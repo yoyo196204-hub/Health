@@ -75,7 +75,11 @@ function calPairs() {
     const rest = Object.keys(S.hrv).filter(k => S.rhr[k] != null && gapDays(k, now) <= 180).sort().map(k => ({ k, w: S.rhr[k], s: S.hrv[k].hr }));
     const ex = [];
     for (const k of Object.keys(S.cardio).sort()) for (const c of S.cardio[k]) { const p = c.t && S.pairs[c.t]; if (p && p.n >= 20) ex.push({ k, w: p.a, s: c.avg }); }
-    return { rest, ex };
+    // Resting pairs taken on purpose: the strap and the watch over the same 3 still minutes. The watch's own minutes
+    // from Health Connect win over a number typed from the watch face (that is one glance, not an average).
+    const same = Object.keys(S.calr || {}).sort().map(t => { const x = S.calr[t], w = x.h?.a ?? x.w; return w == null ? null : { k: dk(new Date(+t)), t, w, s: x.s, src: x.h ? 'hc' : 'typed', n: x.h?.n }; })
+      .filter(x => x && gapDays(x.k, now) <= 365);
+    return { rest, ex, same };
   });
 }
 // When to check again, and whether the latest pairs have moved away from the correction in use.
@@ -102,12 +106,12 @@ function calState() {
 }
 // Bland–Altman: the difference (watch − strap) against the mean of the two, with the bias and its 95% limits.
 function baPlot(P, C) {
-  const pts = P.rest.map(x => ({ ...x, r: 1 })).concat(P.ex);
+  const pts = P.rest.map(x => ({ ...x, r: 1 })).concat(P.same.map(x => ({ ...x, q: 1 })), P.ex);
   if (pts.length < 3) return '';
   const xs = pts.map(p => (p.w + p.s) / 2), ys = pts.map(p => p.w - p.s);
   // Each kind has its own bias and limits, drawn only across the heart rates it covers.
   const span = a => a.length ? [Math.min(...a.map(p => (p.w + p.s) / 2)) - 3, Math.max(...a.map(p => (p.w + p.s) / 2)) + 3] : null;
-  const groups = [[C.rest, span(P.rest)], [C.ex, span(P.ex)]].filter(([A, sp]) => A.bias != null && sp);
+  const groups = [[C.rest, span(P.rest)], [agreement(P.same.map(x => [x.w, x.s])), span(P.same)], [C.ex, span(P.ex)]].filter(([A, sp]) => A.bias != null && sp);
   const lines = groups.flatMap(([A]) => [A.bias, A.lo, A.hi]);
   let x0 = Math.min(...xs) - 5, x1 = Math.max(...xs) + 5, y0 = Math.min(...ys, ...lines, -5) - 2, y1 = Math.max(...ys, ...lines, 5) + 2;
   const W = 340, H = 180, L = 30, R = 8, T = 8, B = 22, X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
@@ -115,9 +119,11 @@ function baPlot(P, C) {
   s += niceTicks(y0, y1).map(v => `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="0" y="${(Y(v) + 3.5).toFixed(1)}">${v > 0 ? '+' : ''}${v}</text>`).join('');
   s += `<line class="zero" x1="${L}" x2="${W - R}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`;
   for (const [A, [a, b]] of groups) s += [[A.bias, 'bias'], [A.lo, 'loa'], [A.hi, 'loa']].map(([v, c]) => `<line class="${c}" x1="${X(a).toFixed(1)}" x2="${X(b).toFixed(1)}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>`).join('');
-  s += pts.map((p, i) => `<circle class="${p.r ? 'hollow' : ''}" style="--d:${Math.min(i, 30) * 20}ms" cx="${X(xs[i]).toFixed(1)}" cy="${Y(ys[i]).toFixed(1)}" r="3.2"><title>${dateLabel(p.k)}: watch ${Math.round(p.w)}, strap ${Math.round(p.s)}</title></circle>`).join('');
+  s += pts.map((p, i) => { const tt = `<title>${dateLabel(p.k)}: watch ${Math.round(p.w)}, strap ${Math.round(p.s)}</title>`, st = `style="--d:${Math.min(i, 30) * 20}ms"`;
+    return p.q ? `<rect class="same" ${st} x="${(X(xs[i]) - 3.4).toFixed(1)}" y="${(Y(ys[i]) - 3.4).toFixed(1)}" width="6.8" height="6.8" rx="1">${tt}</rect>`
+      : `<circle class="${p.r ? 'hollow' : ''}" ${st} cx="${X(xs[i]).toFixed(1)}" cy="${Y(ys[i]).toFixed(1)}" r="3.2">${tt}</circle>`; }).join('');
   s += niceTicks(x0, x1).map(v => `<text class="x" x="${X(v).toFixed(1)}" y="${H - 5}" text-anchor="middle">${v}</text>`).join('');
-  return s + '</svg>' + legend([['dot hollow', 'resting mornings'], ['dot', 'shared workouts'], ['line', 'bias'], ['dash', '95% limits']]) + para('Each dot is one reading taken with both: how far the watch was from the strap (up: watch higher) at that heart rate. A cloud that tilts means the watch errs more as effort rises.', 'sub small');
+  return s + '</svg>' + legend([['dot hollow', 'morning check vs watch resting'], ['sq', 'resting pair, same minutes'], ['dot', 'shared workouts'], ['line', 'bias'], ['dash', '95% limits']]) + para('Each dot is one reading taken with both: how far the watch was from the strap (up: watch higher) at that heart rate. A cloud that tilts means the watch errs more as effort rises.', 'sub small');
 }
 function stuCal() {
   const K = calState(), { C, P } = K;
@@ -128,15 +134,186 @@ function stuCal() {
   const row = (label, A, need) => `<tr><td>${label}</td><td>${A.n}</td><td>${A.bias == null ? `${need - A.n} more` : `${sign(A.bias, 1)} bpm`}</td><td>${A.lo == null ? DASH : `${sign(A.lo, 0)} to ${sign(A.hi, 0)}`}</td></tr>`;
   const steps = [['5 min', 'Stand or sit still'], ['10 min', 'Easy: you could sing'], ['10 min', 'Moderate: you can talk in sentences'], ['5 min', 'Hard: a few words at a time'], ['3 min', 'Stand still to recover']];
   return `<section class="card calstat ${status[2]}"><div class="eyebrow">Amazfit against the H9</div><h2>${status[0]}</h2>${para(status[1])}</section>
-    ${sec('How far the watch is off', `<table class="cal"><tr><th></th><th>Pairs</th><th>Watch reads</th><th>95% within</th></tr>${row('Resting', C.rest, 5)}${row('Workouts', C.ex, 3)}</table>
+    ${sec('How far the watch is off', `<table class="cal"><tr><th></th><th>Pairs</th><th>Watch reads</th><th>95% within</th></tr>${row('Mornings', C.rest, 5)}${row('At rest, same minutes', agreement(P.same.map(x => [x.w, x.s])), 5)}${row('Workouts', C.ex, 3)}</table>
+      ${para('Mornings: the strap\'s morning check against the watch\'s own resting figure for that day, which corrects that figure. At rest, same minutes: both read over the same 3 still minutes, which is how close the watch\'s sensor is at rest.', 'sub small')}
       ${C.lineOn ? para(`In use: strap = ${C.line.m.toFixed(2)} × watch ${C.line.b < 0 ? '−' : '+'} ${Math.round(Math.abs(C.line.b))}, within ±${Math.round(1.96 * C.line.se)} bpm (95%).`) : C.exOn ? para(`In use: watch workout heart rate shifted by ${sign(-C.ex.bias, 1)} bpm.`) : ''}
       ${baPlot(P, C)}`, { why: ['devices', 'How this works'] })}
+    ${calrSection()}
+    ${calBandSection()}
     ${sec('A calibration session', `<ol class="calsteps">${steps.map(([t, d], i) => `<li style="--d:${i * 50}ms"><b class="num">${t}</b><span>${d}</span></li>`).join('')}</ol>
       ${para('Watch snug, two fingers above the wrist bone; strap wet and centred. Start a workout on the watch and Cardio here at the same moment. One session gives a pair for every stretch of effort; three spread the line across your range.')}
+      ${CALR.msg === 'nobt-cardio' ? `<p class="flag msg">${NOBT}</p>` : ''}
       <div class="rowb"><button class="solid" data-act="stucal">Start the paired session</button></div>`)}`;
+}
+
+// ---------- a resting pair ----------
+// The watch at rest against the strap over the same minutes. Five minutes sitting or lying still: the first two let
+// heart rate settle after moving, the strap's beats over the last three are averaged (corrected as every recording is),
+// and the watch's own readings for exactly those three minutes come from Health Connect at the next sync. Outside a
+// workout the watch reads about once a minute, so 3 readings are the least that count; starting a workout on the watch
+// makes it read every second. Until then, what the watch face shows at the end can be typed in.
+const CALR_DUR = 300, CALR_WIN = 180;
+const CALR = { t0: 0, timer: null, res: null, msg: '' };
+const NOBT = 'This browser has no Bluetooth, so it cannot read the strap. Open Health in the Android app (or Chrome on Android) with the strap on to record it. Pairs recorded there show here once moved across.';
+function calrStart() {
+  const no = m => { CALR.msg = m; buzz('warn'); render(); return false; };
+  if (!strapSupported()) { toast('No Bluetooth in this browser'); return no('nobt'); }
+  if (HR.conn !== 'on') { toast('Connect the strap first'); return no('Connect the strap first (Connect, at the top), then press Record again. Wet the electrodes: it only wakes on skin.'); }
+  if (HR.mode) { toast('A session is already running'); return no('A strap session is running. Stop it first: a resting pair needs the strap to itself.'); }
+  if (WEAR.who !== 'me') { toast('Only your own readings calibrate your watch'); return no('Switch Wearing it back to You: a resting pair calibrates your own watch.'); }
+  clearInterval(CALR.timer);
+  Object.assign(CALR, { t0: Date.now(), res: null, msg: '' });
+  keepAwake(true); buzz('tick'); sfx('start');
+  CALR.timer = setInterval(calrTick, 1000);
+  render();
+  $('#calr_t')?.closest('section')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  return true;
+}
+function calrStop(why) {
+  clearInterval(CALR.timer); CALR.timer = null; CALR.t0 = 0; keepAwake(false);
+  CALR.msg = why || '';
+  if (why) buzz('warn');
+  render();
+}
+function calrTick() {
+  const now = Date.now(), el = (now - CALR.t0) / 1000;
+  if (HR.conn !== 'on' || now - HR.last > 15000) return calrStop('Lost the strap, so nothing was saved. Wet the electrodes, check the strap is snug and start again.');
+  if (HR.offSkin && now - HR.offSkin > 12000) return calrStop('The strap lost skin contact for over 12 seconds, so nothing was saved. Wet the electrodes and start again.');
+  if (el >= CALR_DUR) return calrDone();
+  const t = $('#calr_t'), ph = $('#calr_ph'), bar = $('#calr_bar'), hr = $('#calr_hr');
+  if (t) t.textContent = clock(CALR_DUR - el);
+  if (ph) ph.textContent = el < CALR_DUR - CALR_WIN ? `Settling: sit or lie still, breathe normally. Measuring starts in ${clock(CALR_DUR - CALR_WIN - el)}.` : 'Measuring: stay still. The watch is reading these same minutes.';
+  if (bar) bar.style.width = `${(el / CALR_DUR * 100).toFixed(1)}%`;
+  if (hr) hr.textContent = HR.bpm ?? DASH;
+  if (Math.floor(el) === CALR_DUR - CALR_WIN) { buzz('tick'); sfx('start'); }
+}
+// The strap's part of the pair, from the beats of the last three minutes; false when they are too few or too noisy.
+function calrFromBeats(t0, beats = HR.beats) {
+  const ws = t0 + (CALR_DUR - CALR_WIN) * 1000, we = ws + CALR_WIN * 1000;
+  const rr = beats.filter(b => b[0] >= ws && b[0] < we).map(b => b[1]);
+  if (rr.length < CALR_WIN * 0.6) return { ok: false, why: `Only ${rr.length} beats arrived in the last three minutes; the strap was not reading steadily. Nothing was saved.` };
+  const C = rrClean(rr);
+  if (C.bad > 0.1) return { ok: false, why: `${Math.round(C.bad * 100)}% of the beats needed correcting (over 10%): too noisy to calibrate against. Wet the electrodes and keep still.` };
+  return { ok: true, ws, s: 60000 / mean(C.rr), q: Math.round((1 - C.bad) * 100) };
+}
+function calrDone() {
+  const t0 = CALR.t0, R = calrFromBeats(t0);
+  clearInterval(CALR.timer); CALR.timer = null; CALR.t0 = 0; keepAwake(false);
+  if (!R.ok) { CALR.msg = R.why; buzz('warn'); return render(); }
+  S.calr[String(R.ws)] = { s: r1(R.s), d: CALR_WIN, q: R.q };
+  CALR.res = String(R.ws); CALR.msg = '';
+  save(); buzz('done'); sfx('done');
+  render();
+}
+function calrRemove(key) {
+  const was = S.calr[key];
+  if (!was) return;
+  delete S.calr[key]; if (CALR.res === key) CALR.res = null; save(); render();
+  toast('Pair removed', 5000, { label: 'Undo', fn: () => { S.calr[key] = was; save(); render(); } });
+}
+function calrType(key) {
+  const v = num($('#calr_w')?.value, 30, 200);
+  if (v == null || !S.calr[key]) { buzz('warn'); toast('A heart rate between 30 and 200'); return; }
+  S.calr[key].w = Math.round(v); save(); buzz('done'); render();
+}
+// One resting pair, read out: the strap, the watch (from Health Connect, typed, or still to come), the difference.
+function calrCard(key) {
+  const x = S.calr[key];
+  if (!x) return '';
+  const w = x.h?.a ?? x.w, when = new Date(+key);
+  const watch = x.h ? `<b>${r1(x.h.a)} bpm</b> from ${plural(x.h.n, 'watch reading')} in Health Connect` : x.w != null ? `<b>${x.w} bpm</b>, typed from the watch face (one glance; the watch's own minutes replace it at the next sync)` : 'not here yet';
+  const diff = w != null ? `<p class="calrdiff">Watch − strap: <b class="num">${sign(w - x.s, 1)} bpm</b></p>` : '';
+  const ask = x.h ? '' : `<div class="calrw"><label for="calr_w">What the watch showed at the end, bpm</label><div class="row"><input id="calr_w" type="number" inputmode="numeric" min="30" max="200" value="${x.w ?? ''}" placeholder="e.g. 64"><button class="ghost small" data-act="stucalw" data-v="${key}">Save</button></div>
+    <p class="sub small">${NATIVE ? `Or open ${watchApp()} so the watch syncs, then come back: Health reads those three minutes from Health Connect by itself.` : 'In the Android app the watch\'s own minutes are read from Health Connect at the next sync.'}</p></div>`;
+  return `<div class="calrres"><div class="eyebrow">${dateLabel(dk(when), { day: 'numeric', month: 'short' })} · ${hm(when.getHours() * 60 + when.getMinutes())}–${hm(when.getHours() * 60 + when.getMinutes() + x.d / 60)}</div>
+    <p>Strap: <b>${r1(x.s)} bpm</b> over ${x.d / 60} minutes${x.q != null ? `, ${x.q}% of beats clean` : ''}.</p><p>Watch: ${watch}.</p>${diff}${ask}
+    <div class="rowb"><button class="ghost small" data-act="stucalx" data-v="${key}">Remove this pair</button></div></div>`;
+}
+function calrSection() {
+  const P = calPairs(), n = P.same.length;
+  if (CALR.t0) {
+    const el = (Date.now() - CALR.t0) / 1000;
+    return sec('A resting pair', `<div class="calrrun"><div class="calrtop"><b class="num" id="calr_t">${clock(CALR_DUR - el)}</b><span class="sub">left · strap <b class="num" id="calr_hr">${HR.bpm ?? DASH}</b> bpm</span></div>
+      <div class="calrbar"><i id="calr_bar" style="width:${(el / CALR_DUR * 100).toFixed(1)}%"></i><b style="left:${((CALR_DUR - CALR_WIN) / CALR_DUR * 100).toFixed(1)}%"></b></div>
+      <p class="sub" id="calr_ph">${el < CALR_DUR - CALR_WIN ? 'Settling: sit or lie still, breathe normally.' : 'Measuring: stay still.'}</p></div>
+      <div class="rowb"><button class="ghost" data-act="stucalstop">Stop, keep nothing</button></div>`);
+  }
+  // The newest pair still waiting for the watch, so it can be finished, or the one just recorded.
+  const waiting = Object.keys(S.calr || {}).sort().reverse().find(t => !S.calr[t].h && S.calr[t].w == null && Date.now() - +t < 3 * DAY);
+  const show = CALR.res && S.calr[CALR.res] ? CALR.res : waiting;
+  const msg = CALR.msg === 'nobt' ? NOBT : CALR.msg && CALR.msg !== 'nobt-cardio' ? CALR.msg : '';
+  const steps = [['Both on', 'Watch snug two fingers above the wrist bone; strap wet and centred. Starting a workout on the watch (Indoor walking or Free training) makes it read every second instead of once a minute.'],
+    ['5 min still', 'Sit or lie down and stay still. The first 2 minutes settle; the strap averages the last 3.'],
+    ['The watch', 'Its readings of those same 3 minutes come from Health Connect at the next sync. Until then you can type what the watch face shows at the end.']];
+  return sec('A resting pair', `${para(`${plural(n, 'pair')} so far${n < 5 ? `; agreement at rest is worked out from 5` : ''}. One a day is plenty: different days, different mornings and evenings.`)}
+    <ol class="calsteps">${steps.map(([t, d], i) => `<li style="--d:${i * 50}ms"><b class="num">${t}</b><span>${d}</span></li>`).join('')}</ol>
+    ${msg ? `<p class="flag msg" role="status">${esc(msg).replace(/^Connect the strap first/, '<b>Connect the strap first</b>')}</p>` : ''}
+    <div class="rowb"><button class="solid" data-act="stucalr">Record a resting pair</button>${!strapSupported() ? '' : HR.conn !== 'on' ? '<button class="ghost" data-act="hrconnect">Connect the strap</button>' : ''}</div>
+    ${show ? calrCard(show) : ''}`, { why: ['devices', 'How this works'] });
+}
+
+// ---------- agreement by intensity ----------
+// Wrist error grows with effort (Bent 2020; Gillinov 2017), so one bias for "workouts" hides where the watch is fine
+// and where it is not. Each minute of a strap cardio session that the watch also read is put in a band by the strap's
+// heart rate as a share of heart-rate reserve (Karvonen: easy under 60%, moderate 60–80%, hard over 80%), and the
+// resting pairs make the rest band. Only steady minutes count (the strap within 10 bpm of the minute before), because
+// in a change of pace the wrist lags behind and that lag is not the error being asked about.
+// Minutes from one session are not independent: limits from them alone come out too narrow (Bland & Altman 2007). So a
+// band needs 20 minutes from at least 3 sessions, the bias's own 95% interval is taken across sessions, and the limits
+// use the spread of every minute, which holds both the within- and between-session parts.
+const BAND_DEF = [['rest', 'Rest'], ['easy', 'Easy', '< 60%'], ['mod', 'Moderate', '60–80%'], ['hard', 'Hard', '> 80%']];
+function strapMinutes(tr) {
+  const out = [];
+  for (let i = 0; i * 12 + 12 <= tr.length; i++) { const v = tr.slice(i * 12, i * 12 + 12).filter(Boolean); out.push(v.length >= 9 ? mean(v) : null); }
+  return out;
+}
+function calBands() {
+  return cached('calBands', () => {
+    const H = hrProfile(), R = Math.max(20, H.max - H.rest), by = { rest: [], easy: [], mod: [], hard: [] };
+    for (const x of calPairs().same) by.rest.push({ w: x.w, s: x.s, g: x.t });
+    for (const k of Object.keys(S.cardio)) for (const c of S.cardio[k]) {
+      const W = c.t && S.wmin?.[c.t];
+      if (!W || !c.tr) continue;
+      const M = strapMinutes(c.tr);
+      for (let i = 0; i < Math.min(M.length, W.length); i++) {
+        if (M[i] == null || W[i] == null || i === 0 || M[i - 1] == null || Math.abs(M[i] - M[i - 1]) > 10) continue;
+        const f = (M[i] - H.rest) / R;
+        by[f < 0.6 ? 'easy' : f <= 0.8 ? 'mod' : 'hard'].push({ w: W[i], s: M[i], g: c.t });
+      }
+    }
+    const bpm = f => Math.round(H.rest + f * R);
+    return BAND_DEF.map(([id, label, pct]) => {
+      const pts = by[id], A = agreement(pts.map(p => [p.w, p.s])), groups = {};
+      for (const p of pts) (groups[p.g] ||= []).push(p.w - p.s);
+      const gm = Object.values(groups).map(mean), ng = gm.length;
+      const enough = id === 'rest' ? pts.length >= 5 : pts.length >= 20 && ng >= 3;
+      const bse = ng >= 2 ? sd(gm) / Math.sqrt(ng) : null, tc = ng >= 2 ? t975(ng - 1) : null;
+      const range = id === 'rest' ? '' : id === 'easy' ? `under ${bpm(0.6)}` : id === 'mod' ? `${bpm(0.6)}–${bpm(0.8)}` : `over ${bpm(0.8)}`;
+      const worst = A.lo == null ? null : Math.max(Math.abs(A.lo), Math.abs(A.hi));
+      const verdict = !enough ? 'need' : worst <= 10 && Math.abs(A.bias) <= 3 ? 'trust' : worst <= 15 ? 'rough' : 'off';
+      return { id, label, pct, range, n: pts.length, sessions: id === 'rest' ? pts.length : ng, A, enough, verdict, blo: bse != null && id !== 'rest' ? A.bias - tc * bse : null, bhi: bse != null && id !== 'rest' ? A.bias + tc * bse : null };
+    });
+  });
+}
+function calBandSection() {
+  const B = calBands(), H = hrProfile();
+  const word = { trust: ['Trust it', 'good'], rough: ['Roughly', 'mid'], off: ['Not for zones', 'bad'], need: ['Needs more pairs', ''] };
+  const rows = B.map(b => {
+    const [w, cls] = word[b.verdict], need = b.id === 'rest' ? `${Math.max(0, 5 - b.n)} more pairs` : `${b.n < 20 ? `${20 - b.n} more min` : ''}${b.n < 20 && b.sessions < 3 ? ', ' : ''}${b.sessions < 3 ? `${3 - b.sessions} more sessions` : ''}`;
+    return `<tr><td>${b.label}<span class="sub small">${b.range ? `${b.range} bpm` : 'still'}</span></td><td>${b.id === 'rest' ? b.n : `${b.n}<span class="sub small">${plural(b.sessions, 'session')}</span>`}</td>
+      <td>${b.A.bias == null ? DASH : `${sign(b.A.bias, 1)}`}</td><td>${b.A.lo == null ? DASH : `${sign(b.A.lo, 0)} to ${sign(b.A.hi, 0)}`}</td><td class="bv ${cls}">${b.enough ? w : need}</td></tr>`;
+  }).join('');
+  const ok = B.filter(b => b.verdict === 'trust').map(b => b.label.toLowerCase()), bad = B.filter(b => b.verdict === 'off' || b.verdict === 'rough').map(b => b.label.toLowerCase());
+  const line = !B.some(b => b.enough) ? 'Not enough pairs in any band yet. Resting pairs fill the first row; each paired cardio session fills the others, minute by minute, once the watch\'s minutes are synced.'
+    : `${ok.length ? `The watch can be trusted ${ok.length > 1 ? 'when ' : 'at '}<b>${ok.join(', ')}</b> (95% of readings within ±10 bpm). ` : ''}${bad.length ? `At <b>${bad.join(', ')}</b> it strays further: read zones there from the strap, or as rough.` : ''}`;
+  const ci = B.filter(b => b.enough && b.blo != null).map(b => `${b.label.toLowerCase()} ${sign(b.blo, 1)} to ${sign(b.bhi, 1)}`).join('; ');
+  return sec('Where the watch can be trusted', `<table class="cal bands"><tr><th></th><th>Minutes</th><th>Bias</th><th>95% within</th><th></th></tr>${rows}</table>
+    ${para(line)}${ci ? para(`The bias itself, across sessions (95% interval): ${ci} bpm.`, 'sub small') : ''}
+    ${para(`Bands by the strap's heart rate as a share of your reserve (resting ${H.rest}, maximum ${H.max}). Only steady minutes count. "Trust it" means bias within ±3 bpm and 95% of single readings within ±10 bpm, about half the width of one zone; that cut-off is this app's, not a standard.`, 'sub small')}`, { why: ['calband', 'How this is read'] });
 }
 // One line on the strap's Live part when a check is due, so it is not forgotten.
 function calNudge() {
+  if (STU.run || HR.mode) return '';
   const K = calState();
   if (K.due === 'ok' || (K.due === 'never' && !Object.keys(S.rhr).length)) return '';
   return `<a class="callout lite2 calnudge" href="#strap-cal" data-act="stupart" data-v="cal"><span><b>${K.due === 'drift' ? 'The watch has drifted from the strap.' : K.due === 'never' ? 'Calibrate the watch to the strap.' : 'Time to check the watch against the strap.'}</b> One paired cardio session ›</span></a>`;

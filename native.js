@@ -47,12 +47,29 @@ function hcCheck() { if (NATIVE) nat('hcStatus'); }
 function hcAsk() { if (NATIVE) nat('hcRequest'); }
 // Reads only what is new since the last sync (plus two days, since the watch fills in late), up to 30 days.
 // Strap workouts in the range are sent along so the app can read the watch's heart rate inside them.
+// The stretches of time Health Connect is asked for the watch's heart rate inside: each strap cardio session as a whole
+// (the workout pair), each of its minutes once it has a trace (agreement by intensity), and the 3 still minutes of each
+// resting pair still waiting for the watch. The third number is the fewest watch readings that make a value: outside a
+// workout the watch reads about once a minute, so a resting pair takes 3; a minute inside a workout, 20.
+const WINQ = new Map();
+function calWindows(days) {
+  const out = [], add = (s, e, need, q) => { out.push(need ? [s, e, need] : [s, e]); if (q) WINQ.set(`${s}-${e}`, q); };
+  WINQ.clear();
+  for (const k of range(Math.min(days, 60))) for (const c of S.cardio[k] || []) {
+    if (!c.t || c.m) continue;
+    add(c.t, Math.round(c.t + c.dur * 1000));
+    const len = Math.min(240, Math.floor(c.dur / 60));
+    if (c.tr && len >= 5 && (!S.wmin[c.t] || (S.wmin[c.t].includes(null) && Date.now() - c.t < 3 * DAY))) for (let i = 0; i < len; i++) add(c.t + i * 60000, c.t + (i + 1) * 60000, 20, { k: 'min', t: c.t, i, len });
+  }
+  const cut = Date.now() - Math.min(days, 60) * DAY;
+  for (const [t, x] of Object.entries(S.calr || {})) if (!x.h && +t >= cut) add(+t, +t + x.d * 1000, 3, { k: 'rest', ws: t });
+  return out;
+}
 function syncNow(days) {
   if (!NATIVE || SYNC.busy) return;
   const last = S.meta.sync;
   days = days || (last ? clamp(Math.ceil((Date.now() - last) / DAY) + 2, 3, 30) : 30);
-  const windows = [];
-  for (const k of range(Math.min(days, 60))) for (const c of S.cardio[k] || []) if (c.t) windows.push([c.t, Math.round(c.t + c.dur * 1000)]);
+  const windows = calWindows(days);
   Object.assign(SYNC, { busy: true, err: '', at: Date.now() });
   clearTimeout(SYNC.timer);
   SYNC.timer = setTimeout(() => { if (SYNC.busy) { SYNC.busy = false; SYNC.err = 'Health Connect did not answer. Pull down to try again.'; renderSoft(); } }, SYNC_WAIT);
@@ -208,9 +225,14 @@ function mergeSync(P, back = false) {
     const to = DATE.test(P.to) && P.to < today ? P.to : today;
     for (let k = P.from; k <= to; k = shift(k, 1)) { if (by[k]) { if (!(back && S.ex[k]?.length)) { S.ex[k] = by[k].slice(0, 20); got.workouts += by[k].length; } } else if (!back) delete S.ex[k]; }
   }
-  if (Array.isArray(P.win)) for (const w of P.win.slice(0, 200)) {
-    const s = num(w?.s, 1e12, 1e13), a = num(w?.a, 30, 230), n = num(w?.n, 1, 1e6);
-    if (s != null && a != null && n != null) { S.pairs[String(Math.round(s))] = { a: r1(a), n }; got.pairs++; }
+  if (Array.isArray(P.win)) for (const w of P.win.slice(0, 4000)) {
+    const s = num(w?.s, 1e12, 1e13), e = num(w?.e, 1e12, 1e13), a = num(w?.a, 30, 230), n = num(w?.n, 1, 1e6);
+    if (s == null || a == null || n == null) continue;
+    // What each window was asked for: a whole session (the pair), a resting pair's minutes, or one minute of a session.
+    const q = e != null && WINQ.get(`${Math.round(s)}-${Math.round(e)}`);
+    if (q?.k === 'rest') { if (S.calr[q.ws]) { S.calr[q.ws].h = { a: r1(a), n }; got.pairs++; } }
+    else if (q?.k === 'min') (S.wmin[q.t] ||= Array(q.len).fill(null))[q.i] = r1(a);
+    else { S.pairs[String(Math.round(s))] = { a: r1(a), n }; got.pairs++; }
   }
   S.meta.watch = last || null;
   // Only the last 45 days of 24-hour curves are kept: they are for looking at days, not for long trends.

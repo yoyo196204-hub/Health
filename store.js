@@ -260,6 +260,25 @@ function sanitize(raw) {
     const v = raw.pairs[t];
     if (/^\d{13}$/.test(t) && obj(v) && num(v.a, 30, 230) != null && num(v.n, 1, 1e6) != null) pairs[t] = { a: +v.a, n: +v.n };
   }
+  // Resting pairs (strap-trends.js): the strap's average over the last 3 of 5 still minutes, keyed by the start of
+  // those 3 minutes, with the watch's own reading of the same minutes from Health Connect (h) and/or as typed (w).
+  const calr = {};
+  if (obj(raw.calr)) for (const t of Object.keys(raw.calr).slice(-200)) {
+    const v = raw.calr[t], s = obj(v) && num(v.s, 30, 200);
+    if (!/^\d{13}$/.test(t) || s == null) continue;
+    const x = { s: Math.round(s * 10) / 10, d: num(v.d, 60, 600) ?? 180, q: num(v.q, 0, 100) ?? null };
+    const w = num(v.w, 30, 200), h = obj(v.h), ha = h && num(h.a, 30, 200), hn = h && num(h.n, 1, 1e5);
+    if (w != null) x.w = Math.round(w);
+    if (ha != null && hn != null) x.h = { a: Math.round(ha * 10) / 10, n: Math.round(hn) };
+    calr[t] = x;
+  }
+  // The watch's heart rate minute by minute inside each strap cardio session (keyed by the session's start), for
+  // agreement by intensity: one value a minute, null where the watch had too few readings.
+  const wmin = {};
+  if (obj(raw.wmin)) for (const t of Object.keys(raw.wmin).slice(-300)) {
+    const a = raw.wmin[t];
+    if (/^\d{13}$/.test(t) && Array.isArray(a) && a.length && a.length <= 600) { const m = a.map(x => num(x, 30, 230)); if (m.some(x => x != null)) wmin[t] = m.map(x => x == null ? null : Math.round(x * 10) / 10); }
+  }
   const h9 = obj(meta.h9), tg = obj(meta.tgt);
   const ids = o => { const r = {}; if (obj(o)) for (const id of Object.keys(o).slice(0, 60)) if (EXD[id] && DATE.test(o[id])) r[id] = o[id]; return r; };
   return {
@@ -288,7 +307,7 @@ function sanitize(raw) {
     // Data you deleted that came from the watch or a scale: a later sync must not bring it back.
     gone: gone(raw.gone),
     cardio: dated(raw.cardio, a => { const x = list(a, 10, cleanCardio); return x.length ? x : null; }),
-    pairs,
+    pairs, calr, wmin,
     custom: list(raw.custom, 300, e => cleanFood(e, false)), freq,
     // Your own plates: a meal saved under a name, logged again in one tap. Each item keeps its own numbers.
     plates: list(raw.plates, 40, cleanPlate),
@@ -505,7 +524,7 @@ function prune(before, groups, dry = false) {
   }
   if (!dry) {
     for (const s of MANUAL) if (keys.includes(s)) for (const d of Object.keys(S.manual[s])) if (d < before) delete S.manual[s][d];
-    if (keys.includes('ex')) { const cut = Date.parse(before + 'T00:00'); for (const t of Object.keys(S.pairs)) if (+t < cut) delete S.pairs[t]; }
+    if (keys.includes('ex')) { const cut = Date.parse(before + 'T00:00'); for (const o of [S.pairs, S.calr, S.wmin]) for (const t of Object.keys(o || {})) if (+t < cut) delete o[t]; }
   }
   return { n, days: days.size };
 }

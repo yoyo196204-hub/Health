@@ -1479,3 +1479,26 @@ html.still .wkfocus { animation: none; }
 .pg.mid { color: var(--mid); background: color-mix(in srgb, var(--mid) 14%, transparent); }
 .grouph { font: 650 12px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--soft); margin: 22px 4px 0; }
 .grouph + .group { margin-top: 8px; }
+
+/* ---------- a resting pair and agreement by intensity (strap-trends.js) ---------- */
+.k.sq { width: 8px; height: 8px; border-radius: 2px; background: var(--bg2); border: 1.4px solid var(--move); }
+.baplot rect.same { fill: var(--bg2); stroke: var(--move); stroke-width: 1.4; animation: bapop .4s var(--spring) both; animation-delay: var(--d); transform-box: fill-box; transform-origin: center; }
+.calrrun { display: grid; gap: 10px; margin: 4px 0 8px; }
+.calrtop { display: flex; align-items: baseline; gap: 10px; }
+.calrtop > .num { font: 700 40px var(--sans); letter-spacing: -.02em; }
+.calrbar { position: relative; height: 8px; border-radius: 4px; background: var(--bg3); overflow: hidden; }
+.calrbar i { position: absolute; inset: 0 auto 0 0; background: var(--move); border-radius: 4px; transition: width 1s linear; }
+.calrbar b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .35; }
+.calrres { margin-top: 12px; padding: 12px 14px; border-radius: var(--r1); background: var(--bg3); display: grid; gap: 4px; }
+.calrres p { margin: 0; }
+.calrdiff b { font-size: 18px; }
+.calrw { display: grid; gap: 6px; margin-top: 6px; }
+.calrw label { font-size: 13px; color: var(--ink2); }
+.calrw .row { display: flex; gap: 8px; align-items: center; }
+.calrw input { width: 96px; }
+table.cal.bands td .sub { display: block; font-weight: 400; }
+table.cal.bands td.bv { font: 600 12.5px var(--sans); white-space: normal; text-align: right; }
+table.cal.bands td.bv.good { color: var(--good); } table.cal.bands td.bv.mid { color: var(--mid); } table.cal.bands td.bv.bad { color: var(--bad); }
+html.still .baplot rect.same { animation: none; }
+@media (prefers-reduced-motion: reduce) { .baplot rect.same { animation: none; } }
+table.cal th { padding-left: 8px; }

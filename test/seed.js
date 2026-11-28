@@ -6,7 +6,7 @@ function seedV3(today = new Date()) {
   let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
   const S = { v: 3, profile: { sex: 'm', dob: '1999-12-18', h: 183, w0: 94.5, waist0: 110, days: 3, equip: 'gym', shoulder: true },
     weights: {}, waist: {}, steps: {}, sleep: {}, rhr: {}, sleepx: {}, manual: { weights: {}, steps: {}, sleep: {} }, wx: {}, ex: {}, food: {}, full: {},
-    lifts: {}, prehab: {}, hrv: {}, cardio: {}, pairs: {}, custom: [], freq: {}, meta: {} };
+    lifts: {}, prehab: {}, hrv: {}, cardio: {}, pairs: {}, calr: {}, wmin: {}, custom: [], freq: {}, meta: {} };
   const meals = [['breakfast', [['poha', 'Pohe', '1 plate', 270, 6, 3], ['whey', 'Whey protein', '1 scoop', 120, 24, 0]]],
     ['lunch', [['chapati', 'Chapati / poli', '1 medium', 100, 3, 3, 3], ['bhaji', 'Bhaji', '1 katori', 120, 3, 4], ['varan', 'Varan', '1 katori', 140, 7, 3]]],
     ['dinner', [['chapati', 'Chapati / poli', '1 medium', 100, 3, 3, 2], ['usal', 'Usal', '1 katori', 200, 11, 7]]]];

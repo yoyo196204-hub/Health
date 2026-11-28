@@ -737,9 +737,51 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await go('strap-cal'); await page.waitForTimeout(400);
     const t = await page.$eval('.calstat h2', x => x.textContent);
     assert.ok(['Not calibrated', 'Check again', 'Calibrated', 'The watch has moved'].includes(t), t);
+    // Without Bluetooth the button stays put and says why, instead of opening a session that cannot run.
+    const bt = await page.evaluate(() => !!navigator.bluetooth);
+    if (!bt) {
+      await page.tap('button[data-act="stucal"]'); await page.waitForTimeout(400);
+      assert.strictEqual(await page.evaluate(() => STU.part), 'cal');
+      assert.match(await page.$eval('.flag.msg', x => x.textContent), /no Bluetooth/);
+      await page.evaluate(() => { navigator.bluetooth = {}; });
+    }
     await page.tap('button[data-act="stucal"]'); await page.waitForTimeout(400);
     assert.strictEqual(await page.evaluate(() => [STU.part, STU.run].join()), 'live,workout');
+    if (!bt) await page.evaluate(() => { delete navigator.bluetooth; });
     await shot('strap-cal'); await go('today');
+  });
+  await test('calibrate: a resting pair is recorded with a timer, saved, finished with the watch and shown in the table', async () => {
+    await page.evaluate(() => { STU.run = null; HR.result = null; });
+    await go('strap-cal'); await page.waitForTimeout(400);
+    const bt = await page.evaluate(() => !!navigator.bluetooth);
+    // No strap reachable: the button answers on screen.
+    await page.tap('button[data-act="stucalr"]'); await page.waitForTimeout(300);
+    assert.match(await page.$eval('.flag.msg', x => x.textContent), bt ? /Connect the strap/ : /no Bluetooth/);
+    // A strap that has been on a while, at 60 bpm (what the strap was before is put back after).
+    const was = await page.evaluate(() => ({ conn: HR.conn, name: HR.name, bpm: HR.bpm, last: HR.last, n: HR.beats.length }));
+    await page.evaluate(() => {
+      if (!navigator.bluetooth) navigator.bluetooth = {};
+      const now = Date.now(); let t = now - 400000, i = 0;
+      while (t < now) { const rr = 1000 + 25 * Math.sin(i / 2.4); t += rr; HR.beats.push([t, rr]); i++; }
+      Object.assign(HR, { conn: 'on', name: 'Test strap', bpm: 60, last: now }); render();
+    });
+    await page.waitForTimeout(200);
+    await page.tap('button[data-act="stucalr"]'); await page.waitForTimeout(1300);
+    assert.match(await page.textContent('#calr_t'), /^4:5\d$/, 'the timer counts down from five minutes');
+    // Five minutes on.
+    await page.evaluate(() => { CALR.t0 -= 299000; HR.last = Date.now(); });
+    await page.waitForTimeout(1500);
+    const key = await page.evaluate(() => CALR.res);
+    const x = await page.evaluate(k => S.calr[k], key);
+    assert.ok(x && Math.abs(x.s - 60) < 1 && x.d === 180, JSON.stringify(x));
+    assert.match(await page.textContent('.calrres'), /Strap: (59|60|61)(\.\d)? bpm/);
+    await page.fill('#calr_w', '63'); await page.tap('button[data-act="stucalw"]'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('.calrres'), /Watch − strap: \+\d/);
+    assert.match(await page.$eval('table.cal', x => x.textContent), /At rest, same minutes1/);
+    await shot('strap-cal-rest');
+    await page.evaluate(([k, w]) => { delete S.calr[k]; CALR.res = null; HR.beats.length = w.n; Object.assign(HR, { conn: w.conn, name: w.name, bpm: w.bpm, last: w.last }); save(); }, [key, was]);
+    if (!bt) await page.evaluate(() => { delete navigator.bluetooth; });
+    await go('today');
   });
   await test('no text is covered by other text or by anything drawn, on any main screen or the log sheet', async () => {
     const audit = () => {
