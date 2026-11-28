@@ -1558,3 +1558,6 @@ table.cal th { padding-left: 8px; }
 .navrow.card { padding: 14px 16px; }
 .parts .part.none { opacity: .55; }
 .parts .part.none .zmeter { visibility: hidden; }
+/* Cards below the screen are not laid out or painted until they come near it: a long tab opens as fast as a short one.
+   The size each card last had is remembered, so the scrollbar and jumps to a section stay where they belong. */
+#view > section.card, #view > section.block, #view > .duo { content-visibility: auto; contain-intrinsic-size: auto 360px; }
