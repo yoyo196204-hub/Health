@@ -193,10 +193,16 @@ function runChecks() {
 }
 // One line for Me, and a banner on Insights only when something does not add up or is worth a look.
 function checkLine() { const s = checkSummary(); return s.bad + s.look ? `${s.bad ? `${s.bad} do not add up · ` : ''}${s.look} worth a look · ${s.ok} passed` : `All ${s.ok} passed${s.na ? ` · ${s.na} need more data` : ''}`; }
+// At the top of Insights only when something does not add up; "worth a look" waits at the bottom (checkRow).
 function checkBanner() {
   const s = checkSummary();
-  if (!s.bad && !s.look) return '';
+  if (!s.bad) return '';
   return `<a class="ckbanner ${s.bad ? 'bad' : 'look'}" href="#set-checks"><i class="ckdot"></i><span class="grow"><b>Data checks</b><span class="sub">${checkLine()}</span></span><span class="chev">›</span></a>`;
+}
+function checkRow() {
+  const s = checkSummary();
+  if (s.bad) return '';
+  return `<a class="navrow card" href="#set-checks"><span class="grow"><span class="nm">Data checks</span><span class="sub">${checkLine()}</span></span><span class="chev">›</span></a>`;
 }
 function checkSummary() {
   const C = runChecks(), n = s => C.filter(c => c.status === s).length;

@@ -221,12 +221,15 @@ function calrCard(key) {
   const x = S.calr[key];
   if (!x) return '';
   const w = x.h?.a ?? x.w, when = new Date(+key);
-  const watch = x.h ? `<b>${r1(x.h.a)} bpm</b> from ${plural(x.h.n, 'watch reading')} in Health Connect` : x.w != null ? `<b>${x.w} bpm</b>, typed from the watch face (one glance; the watch's own minutes replace it at the next sync)` : 'not here yet';
+  const sparse = !x.h && x.hn != null;
+  const watch = x.h ? `<b>${r1(x.h.a)} bpm</b> from ${plural(x.h.n, 'watch reading')} in Health Connect` : x.w != null ? `<b>${x.w} bpm</b>, typed from the watch face (one glance${sparse ? '' : '; the watch\'s own minutes replace it at the next sync'})` : sparse ? 'too few readings to count' : 'not here yet';
+  // The watch has synced past these minutes but read too rarely in them: why, and what works instead.
+  const few = sparse ? `<p class="flag small">Health Connect has ${x.hn === 0 ? 'no watch reading' : plural(x.hn, 'watch reading')} in those 3 minutes; 3 are needed. Outside a workout the Bip reads heart rate only every few minutes, unless Zepp's heart-rate monitoring is set to every minute${x.w == null ? ', so this pair will not get one by itself' : ''}. Next time, start a workout on the watch (Indoor walking or Free training) before the 5 minutes: it then reads every second. ${x.w == null ? 'For this one, type what the watch face showed, if you saw it.' : ''}</p>` : '';
   const diff = w != null ? `<p class="calrdiff">Watch − strap: <b class="num">${sign(w - x.s, 1)} bpm</b></p>` : '';
   const ask = x.h ? '' : `<div class="calrw"><label for="calr_w">What the watch showed at the end, bpm</label><div class="row"><input id="calr_w" type="number" inputmode="numeric" min="30" max="200" value="${x.w ?? ''}" placeholder="e.g. 64"><button class="ghost small" data-act="stucalw" data-v="${key}">Save</button></div>
     <p class="sub small">${NATIVE ? `Or open ${watchApp()} so the watch syncs, then come back: Health reads those three minutes from Health Connect by itself.` : 'In the Android app the watch\'s own minutes are read from Health Connect at the next sync.'}</p></div>`;
   return `<div class="calrres"><div class="eyebrow">${dateLabel(dk(when), { day: 'numeric', month: 'short' })} · ${hm(when.getHours() * 60 + when.getMinutes())}–${hm(when.getHours() * 60 + when.getMinutes() + x.d / 60)}</div>
-    <p>Strap: <b>${r1(x.s)} bpm</b> over ${x.d / 60} minutes${x.q != null ? `, ${x.q}% of beats clean` : ''}.</p><p>Watch: ${watch}.</p>${diff}${ask}
+    <p>Strap: <b>${r1(x.s)} bpm</b> over ${x.d / 60} minutes${x.q != null ? `, ${x.q}% of beats clean` : ''}.</p><p>Watch: ${watch}.</p>${diff}${few}${ask}
     <div class="rowb"><button class="ghost small" data-act="stucalx" data-v="${key}">Remove this pair</button></div></div>`;
 }
 function calrSection() {
@@ -244,7 +247,7 @@ function calrSection() {
   const msg = CALR.msg === 'nobt' ? NOBT : CALR.msg && CALR.msg !== 'nobt-cardio' ? CALR.msg : '';
   const steps = [['Both on', 'Watch snug two fingers above the wrist bone; strap wet and centred. Starting a workout on the watch (Indoor walking or Free training) makes it read every second instead of once a minute.'],
     ['5 min still', 'Sit or lie down and stay still. The first 2 minutes settle; the strap averages the last 3.'],
-    ['The watch', 'Its readings of those same 3 minutes come from Health Connect at the next sync. Until then you can type what the watch face shows at the end.']];
+    ['The watch', 'Its readings of those same 3 minutes come from Health Connect at the next sync. Outside a workout the Bip reads only every few minutes, too rarely for 3 minutes; a workout on the watch fixes that. Without one, type what the watch face shows at the end.']];
   return sec('A resting pair', `${para(`${plural(n, 'pair')} so far${n < 5 ? `; agreement at rest is worked out from 5` : ''}. One a day is plenty: different days, different mornings and evenings.`)}
     <ol class="calsteps">${steps.map(([t, d], i) => `<li style="--d:${i * 50}ms"><b class="num">${t}</b><span>${d}</span></li>`).join('')}</ol>
     ${msg ? `<p class="flag msg" role="status">${esc(msg).replace(/^Connect the strap first/, '<b>Connect the strap first</b>')}</p>` : ''}

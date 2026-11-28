@@ -1736,6 +1736,109 @@ atest('a draft left by a session that never ended is kept, marked recovered, nev
   assert.strictEqual(run(c, 'recList().length'), 1);
 });
 
+// ---------- the screens, the week, day tags ----------
+// The same files the phone loads (index.html's list, all but app.js), in a sandbox with just enough of a page that
+// every screen can be drawn as text. A screen that throws, or a part that falls back to "could not be shown",
+// fails here instead of on the phone.
+function screens(raw, native) {
+  const store = new Map(), noop = () => {}, el = { addEventListener: noop, style: { setProperty: noop }, classList: { toggle: noop, add: noop, remove: noop } };
+  const ctx = {
+    console: { ...console, error: noop }, Date, Math, JSON, Number, String, Object, Array, Set, Map, Blob, Intl, setTimeout, clearTimeout, setInterval: noop,
+    scrollY: 0, innerHeight: 915, innerWidth: 412,
+    localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
+    document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: noop, documentElement: el, scripts: [], createElement: () => el, body: el, getElementById: () => null },
+    addEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }), navigator: {}, CSS: { supports: () => false },
+    performance: { now: () => Date.now() }, location: { hash: '', origin: 'https://x', pathname: '/' }, history: {},
+  };
+  ctx.self = ctx; ctx.window = ctx;
+  if (native) ctx.HealthNative = native;
+  vm.createContext(ctx);
+  const files = fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/src="[^"]+"/g).map(x => x.slice(5, -1).split('?')[0]).filter(f => f !== 'app.js');
+  for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+  ctx.raw = raw || {};
+  vm.runInContext("var S = sanitize(raw), tab = 'today', overlay = null, pending = null, day = todayKey(), lastToday = day, cat = 'usual', query = '', installEvt = null, BUILD = 'test'; settleTargets();", ctx);
+  return ctx;
+}
+const PARTS = ['vToday()', 'vFood()', "(SUB.recovery = 'rec', vRecovery())", "(SUB.recovery = 'sleep', vRecovery())", "(SUB.recovery = 'cardio', vRecovery())",
+  "(SUB.review = 'energy', vReview())", "(SUB.review = 'week', vReview())", "(SUB.review = 'body', vReview())", "(SUB.review = 'long', vReview())", "(SUB.review = 'links', vReview())",
+  'vMe()', 'vLog()', "vStrap('live')", "vStrap('sessions')", "vStrap('trends')", "vStrap('cal')", 'vWatch()', 'vSetFeel()'];
+const drawAll = c => { for (const code of PARTS) { const h = vm.runInContext(code, c); assert.ok(typeof h === 'string' && h.length > 200, `${code} drew nothing`); assert.ok(!/could not be shown/.test(h), `${code}: ${(h.match(/could not be shown \([^)]*\)/) || [''])[0]}`); } };
+test('every tab and every part of it draws on six weeks of data, with nothing falling back to "could not be shown"', () => drawAll(screens(seedV3())));
+test('every tab and part draws on a first day with no data at all', () => drawAll(screens({})));
+test('the week: a change is called real only when its 95% interval is clear of zero', () => {
+  const c = screens(seedV3());
+  const end = run(c, 'weekEnd()');
+  // Steps: about 10,000 a day last week, about 5,000 this week: real. Sleep the same both weeks: about the same.
+  run(c, `for (let i = 0; i < 14; i++) { const k = shift('${end}', -i); S.steps[k] = (i < 7 ? 5000 : 10000) + (i % 3) * 200; S.sleep[k] = 7 + (i % 2) * 0.2; S.manual.steps[k] = 1; } save();`);
+  const rows = run(c, `weekRows('${end}').rows.map(r => ({ key: r.key, clear: !!r.C?.clear, now: r.now, was: r.was }))`);
+  const st = rows.find(r => r.key === 'steps'), sl = rows.find(r => r.key === 'sleep');
+  assert.ok(st.clear && st.now < st.was, 'halved steps are a real change');
+  assert.ok(!sl.clear, 'the same sleep is not');
+  assert.match(run(c, `weekChange(weekRows('${end}').rows.find(r => r.key === 'sleep'))`), /about the same/);
+});
+test('the week’s one focus: fewer than four complete days first, then protein under 90% of target, then short sleep', () => {
+  const c = screens(seedV3());
+  run(c, 'S.food = {}; save()');
+  const T = run(c, 'targets()');
+  const R = (o, food = 7) => `({ end: todayKey(), foodDays: ${food}, L: { per: 3, lifts: 3 }, rows: [{ key: 'protein', now: ${o.p ?? T.protein} }, { key: 'sleep', now: ${o.sl ?? 7.5} }, { key: 'steps', now: ${o.st ?? T.stepGoal} }, { key: 'kcal', now: ${o.k ?? T.kcal} }] })`;
+  assert.match(run(c, `weekFocus(${R({}, 3)}).t`), /four complete days/);
+  // 88% of target: short by the one rule every screen uses (90%), where the week used to accept 85%.
+  assert.match(run(c, `weekFocus(${R({ p: T.protein * 0.88 })}).t`), /^Protein/);
+  assert.match(run(c, `weekFocus(${R({ p: T.protein * 0.92 })}).t`), /Keep it as it is/);
+  assert.match(run(c, `weekFocus(${R({ sl: 6.2 })}).t`), /Sleep/);
+  assert.match(run(c, `weekFocus(${R({ k: T.kcal * 1.15 })}).t`), /^Calories/);
+  assert.match(run(c, `weekFocus(${R({ st: T.stepGoal * 0.7 })}).t`), /^Steps/);
+});
+test('one rule for "on target": a day at 85% of the calorie target is under everywhere, at 95% on target everywhere', () => {
+  const c = screens(seedV3());
+  const T = run(c, 'targets()'), k = run(c, "shift(todayKey(), -1)");
+  for (const [f, good] of [[0.85, false], [0.95, true], [1.12, false]]) {
+    run(c, `S.food['${k}'] = [{ id: 'x', n: 'x', u: '1', k: ${Math.round(T.kcal * f)}, p: 10, fb: 0, cat: 'quick', q: 1, m: 'lunch' }]; S.full['${k}'] = true; save();`);
+    assert.strictEqual(run(c, `dayColor('${k}')`) === 'var(--good)', good, `Food strip at ${f}`);
+    assert.strictEqual(run(c, `dayCells('${k}', targets()).kcal.s`) === 2, good, `Week table at ${f}`);
+  }
+});
+test('day tags: answered days count, unanswered days are left out, and alcohol the evening before shows in morning HRV', () => {
+  const c = screens({});
+  assert.deepStrictEqual(run(c, "[cleanTags(['alc', 'none']), cleanTags(['none']), cleanTags(['bogus']), cleanTags(['str', 'alc'])]"), [['alc'], ['none'], null, ['alc', 'str']]);
+  // 120 mornings; every third evening had alcohol and the morning after reads 25% lower. The last 30 days were never answered.
+  run(c, `for (let i = 120; i >= 1; i--) { const k = shift(todayKey(), -i), y = shift(k, -1), alc = i % 3 === 0;
+    S.hrv[k] = { rmssd: (alc ? 30 : 40) * (1 + ((i * 7) % 5 - 2) / 100), hr: 58, q: 95 };
+    if (i > 30) S.tags[y] = alc ? ['alc'] : ['none']; } save();`);
+  const f = run(c, "hrvDrivers().factors.find(x => x.id === 'alc')");
+  assert.strictEqual(f.status, 'tested');
+  assert.ok(f.holds, 'survives the correction');
+  assert.ok(Math.abs(f.eff + 25) < 4, `about −25%: ${f.eff}`);
+  assert.ok(f.n1 + f.n0 <= 92, `unanswered days left out (${f.n1} + ${f.n0})`);
+  assert.strictEqual(run(c, "hrvDrivers().factors.find(x => x.id === 'caf').n1"), 0, 'never tagged: no mornings after it');
+  // Survives a backup round trip.
+  assert.deepStrictEqual(run(c, `sanitize(JSON.parse(JSON.stringify(S))).tags['${run(c, "Object.keys(S.tags)[0]")}']`), run(c, "S.tags[Object.keys(S.tags)[0]]"));
+});
+test('a resting pair the watch read too rarely says so, and what to do, instead of waiting for ever', () => {
+  const c = screens(seedV3());
+  const t = run(c, 'Date.now() - 3600e3');
+  run(c, `S.calr['${t}'] = { s: 61.4, d: 180, q: 99 }; calWindows(3);`);
+  run(c, `mergeSync({ from: shift(todayKey(), -2), to: todayKey(), days: {}, win: [{ s: ${t}, e: ${t + 180000}, n: 1, few: true }] })`);
+  assert.strictEqual(run(c, `S.calr['${t}'].hn`), 1);
+  assert.strictEqual(run(c, `sanitize(JSON.parse(JSON.stringify(S))).calr['${t}'].hn`), 1, 'kept');
+  const h = run(c, `calrCard('${t}')`);
+  assert.match(h, /too few readings/); assert.match(h, /start a workout on the watch/);
+  // A later sync with enough readings fills it in as usual.
+  run(c, `calWindows(3); mergeSync({ from: shift(todayKey(), -2), to: todayKey(), days: {}, win: [{ s: ${t}, e: ${t + 180000}, a: 64.2, n: 180 }] })`);
+  assert.deepStrictEqual(run(c, `S.calr['${t}'].h`), { a: 64.2, n: 180 });
+  assert.doesNotMatch(run(c, `calrCard('${t}')`), /too few/);
+});
+test('reads made in the background are merged on open, oldest first, as a sync', () => {
+  const d = new Date(), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const q = [{ from: k, to: k, days: { [k]: { st: 4000 } }, read: Date.now() - 7200e3 }, { from: k, to: k, days: { [k]: { st: 6500 } }, read: Date.now() - 3600e3 }];
+  let taken = 0;
+  const c = screens({}, { hcBgTake: () => { taken++; return taken > 1 ? '[]' : JSON.stringify(q); }, hcBgInfo: () => JSON.stringify({ last: Date.now() - 3600e3, waiting: 2 }) });
+  assert.strictEqual(run(c, 'hcBgIn()'), 2);
+  assert.strictEqual(run(c, `S.steps['${k}']`), 6500, 'the newer read wins');
+  assert.ok(run(c, 'S.meta.sync') > Date.now() - 3700e3);
+  assert.strictEqual(run(c, 'hcBgIn()'), 0, 'taken once');
+});
+
 (async () => {
   for (const [name, fn] of later) {
     try { await fn(sandbox()); passed++; console.log('  ok  ', name); }

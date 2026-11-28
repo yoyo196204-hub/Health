@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Crash.install(this)
         shortcuts()
-        health = HealthReader(this); strap = Strap(this); files = Files(this); feel = Feel(this); og = OpenGym(this)
+        health = HealthReader(this, this); strap = Strap(this); files = Files(this); feel = Feel(this); og = OpenGym(this)
         vault = Vault(this) { e, j -> emit(e, j) }
         Remind.channel(this)
 
@@ -214,9 +214,16 @@ class MainActivity : ComponentActivity() {
             try { startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (e2: Exception) { }
         }
     }
-    /** Sounds play only when the phone is on ring, never on vibrate or silent. */
+    /** Whether the phone is on ring, vibrate or silent (the OnePlus alert slider sets this). */
     fun ringer(): String = when ((getSystemService(AUDIO_SERVICE) as android.media.AudioManager).ringerMode) {
         android.media.AudioManager.RINGER_MODE_NORMAL -> "normal"; android.media.AudioManager.RINGER_MODE_VIBRATE -> "vibrate"; else -> "silent" }
+    /** What decides whether the page's sounds are heard: the ringer, and the media volume they play at (the page's
+     *  Web Audio goes out on the media stream, so media volume 0 is silence whatever the ringer says). */
+    fun audio(): String {
+        val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
+        val m = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC); val mx = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+        return """{"ringer":"${ringer()}","media":$m,"mediaMax":$mx}"""
+    }
 
     /** The page chose light or dark: match the status bar icons and the background behind the page. */
     fun setTheme(dark: Boolean) = main.post {

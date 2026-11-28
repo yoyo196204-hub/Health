@@ -28,46 +28,85 @@ function buzz(kind) {
   try { navigator.vibrate?.(HAPTIC[kind] || 8); } catch (e) { /* no vibration here */ }
 }
 // ---------- sounds ----------
-// Short tones made on the spot (no sound files), soft enough to sit under the haptic rather than over it: a two-note
-// rise for saved, a three-note chord for a finished session, a falling pair for a refusal, a low thump for a removal.
-// The strap has its own: a rising fifth when it connects, the same falling when it drops, a single bell when a
-// measurement starts, and on the breathing pacer a low note to breathe in and a lower one to breathe out, so the
-// pacer can be followed with the eyes closed.
-// Key moments (the default) plays the saves, finishes, refusals and strap cues; Every touch adds a faint tick.
-// Inside the app nothing plays unless the phone is on ring: vibrate and silent mean silent.
+// Short tones made on the spot (no sound files), one for each haptic, so a sound always means what its buzz means:
+// press a soft click under the finger, tick and detent a faint tick, swipe a quick rising sweep, ok a two-note rise,
+// done a three-note chord, warn a falling pair, heavy a low thump. The strap has its own: a rising fifth when it
+// connects, the same falling when it drops, a bell when a measurement starts, and on the breathing pacer a low note
+// to breathe in and a lower one to breathe out, so the pacer can be followed with the eyes closed.
+// Key moments plays the saves, finishes, refusals, removals and strap cues; Every touch adds press, tick and swipe.
+//
+// Why a sound can stay silent, each one checked and said by the test button in You › Feel (sfxWhy):
+// - the browser lets a page make sound only after a tap: the first tap anywhere unlocks it (audioUnlock below);
+// - inside the app, the phone on vibrate or silent (the alert slider) means quiet, unless you choose otherwise;
+// - the tones go out at the phone's media volume, so media volume 0 is silence.
 const SFX = {
-  tick: [[1760, 0, .025, .018, 'sine']],
-  ok: [[880, 0, .14, .05], [1318.5, .06, .18, .045]],
-  done: [[1046.5, 0, .5, .045], [1318.5, .07, .5, .04], [1568, .14, .7, .04]],
-  warn: [[466, 0, .16, .05, 'triangle'], [370, .11, .22, .05, 'triangle']],
-  heavy: [[180, 0, .22, .07, 'sine', 90]],
-  swipe: [[1174.7, 0, .09, .025]],
-  connect: [[659.3, 0, .22, .045], [987.8, .09, .35, .045]],
-  lost: [[987.8, 0, .2, .045], [659.3, .1, .35, .045]],
-  start: [[1568, 0, .9, .035], [3136, 0, .5, .008]],
-  inhale: [[392, 0, 1.1, .03, 'sine', 523.3]], exhale: [[392, 0, 1.3, .028, 'sine', 293.7]],
+  press: [[2400, 0, .018, .05, 'triangle']],
+  detent: [[3000, 0, .014, .035, 'triangle']],
+  hold: [[1200, 0, .03, .04, 'sine']],
+  tick: [[1760, 0, .03, .06, 'sine']],
+  swipe: [[880, 0, .1, .07, 'sine', 1480]],
+  ok: [[880, 0, .14, .2], [1318.5, .06, .2, .18]],
+  done: [[1046.5, 0, .5, .17], [1318.5, .07, .5, .15], [1568, .14, .7, .15]],
+  warn: [[466, 0, .16, .2, 'triangle'], [370, .11, .22, .2, 'triangle']],
+  heavy: [[180, 0, .22, .28, 'sine', 90]],
+  connect: [[659.3, 0, .22, .18], [987.8, .09, .35, .18]],
+  lost: [[987.8, 0, .2, .18], [659.3, .1, .35, .18]],
+  start: [[1568, 0, .9, .14], [3136, 0, .5, .03]],
+  inhale: [[392, 0, 1.1, .12, 'sine', 523.3]], exhale: [[392, 0, 1.3, .11, 'sine', 293.7]],
 };
 const SFX_KEY = new Set(['ok', 'done', 'warn', 'heavy', 'connect', 'lost', 'start', 'inhale', 'exhale']);
-let actx = null, ringAt = 0, ringOk = true;
+const SFX_VOL = { soft: 0.45, normal: 1, loud: 1.8 };
+let actx = null, phoneAt = 0, phone = null;
+// What the phone says about sound, asked at most every 3 seconds (the alert slider can move at any time).
+function phoneAudio() {
+  if (!NATIVE) return null;
+  const now = Date.now();
+  if (now - phoneAt > 3000 || !phone) { phoneAt = now; phone = parse(nat('audio')) || { ringer: nat('ringer') || 'normal', media: null }; }
+  return phone;
+}
+// Why a sound would not be heard now, or '' if it would.
+function sfxWhy(kind = 'ok') {
+  const mode = S?.settings?.sound || 'key';
+  if (mode === 'off') return 'off';
+  if (mode === 'key' && !SFX_KEY.has(kind)) return 'key';
+  const p = phoneAudio();
+  if (p && S?.settings?.sndRing !== 'always' && (p.ringer === 'silent' || p.ringer === 'vibrate')) return p.ringer;
+  if (p && p.media === 0) return 'media';
+  if (!actx || actx.state !== 'running') return 'locked';
+  return '';
+}
 function sfx(kind) {
-  const mode = S?.settings?.sound || 'key', notes = SFX[kind];
-  if (!notes || mode === 'off' || (mode === 'key' && !SFX_KEY.has(kind))) return;
-  if (NATIVE) { const now = Date.now(); if (now - ringAt > 3000) { ringAt = now; ringOk = nat('ringer') !== 'silent' && nat('ringer') !== 'vibrate'; } if (!ringOk) return; }
+  const notes = SFX[kind], why = sfxWhy(kind);
+  if (!notes || (why && why !== 'locked')) return why;
   try {
-    actx ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume();
+    actx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    if (actx.state !== 'running') actx.resume().catch(() => {});
     const t0 = actx.currentTime + .005, out = actx.createGain();
-    out.gain.value = 1; out.connect(actx.destination);
+    out.gain.value = SFX_VOL[S?.settings?.sndVol] || 1; out.connect(actx.destination);
     for (const [f, at, len, vol, type = 'sine', to] of notes) {
       const o = actx.createOscillator(), g = actx.createGain(), t = t0 + at;
       o.type = type; o.frequency.setValueAtTime(f, t);
       if (to) o.frequency.exponentialRampToValueAtTime(to, t + len * .8);
       // A quick rise and an exponential fall: a struck tone, not a beep.
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.008, len / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
       o.connect(g); g.connect(out); o.start(t); o.stop(t + len + .02);
     }
+  } catch (e) { return 'none'; }
+  return why;
+}
+// The first tap (and the first after the phone suspended audio, as it does in the background) unlocks sound:
+// the audio context is made or resumed inside the tap itself, which is the only moment a browser allows it.
+// A silent sample is played so the phone's audio path is already awake when the first real tone comes.
+function audioUnlock() {
+  if (S?.settings?.sound === 'off' || (actx && actx.state === 'running')) return;
+  try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    actx.resume().catch(() => {});
+    const b = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource();
+    src.buffer = b; src.connect(actx.destination); src.start(0);
   } catch (e) { /* no audio here */ }
 }
+for (const t of ['pointerup', 'touchend', 'keydown', 'click']) document.addEventListener(t, audioUnlock, { capture: true, passive: true });
 // A light press under the finger the moment it lands on anything that navigates or acts, before the click.
 document.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse') return;
@@ -91,7 +130,7 @@ function fresh(dir) {
   const v = $('#view');
   if (!v || !motionOK()) return;
   v.classList.remove('fresh'); void v.offsetWidth;
-  v.dataset.dir = dir || ''; v.classList.add('fresh');
+  v.dataset.dir = dir || ''; v.classList.toggle('fixkids', !!v.querySelector(':scope > .addfoot')); v.classList.add('fresh');
   clearTimeout(fresh.t); fresh.t = setTimeout(() => v.classList.remove('fresh'), 400);
 }
 

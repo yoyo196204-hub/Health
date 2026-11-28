@@ -270,7 +270,7 @@ function readiness(k = todayKey()) {
     if (R.delta != null && R.delta >= 5) why.push([2, `Resting heart rate ${sign(R.delta)} bpm above the previous three weeks`, 'rhr']);
     else if (R.delta != null && R.delta >= 3) why.push([1, `Resting heart rate ${sign(R.delta)} bpm above the previous three weeks`, 'rhr']);
     if (sl != null && sl < 6) why.push([1, `${r1(sl)} h of sleep last night`, 'sleep']);
-    else { const n3 = range(3, k).map(sleepOn).filter(v => v != null); if (n3.length === 3 && mean(n3) < 6.5) why.push([1, `${r1(mean(n3))} h of sleep a night over the last three`, 'sleep']); }
+    else { const n3 = range(3, k).map(sleepOn).filter(v => v != null); if (n3.length === 3 && mean(n3) < OK.sleepAvg) why.push([1, `${r1(mean(n3))} h of sleep a night over the last three`, 'sleep']); }
     const sx = S.sleepx[k], sh = sleepStats(28, shift(k, -1));
     const shr = sleepHrOn(k);
     if (shr && sh.hr && shr - sh.hr >= 4) why.push([1, `Sleeping heart rate ${Math.round(shr)}, ${Math.round(shr - sh.hr)} above your 4-week average`, 'rhr']);

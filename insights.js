@@ -169,6 +169,8 @@ const sessionsVig = k => sessions(k).reduce((a, s) => a + ((s.z?.[2] || 0) + (s.
 const dayKnown = k => validDay(k) !== false || !!S.lifts[k] || (S.cardio[k] || []).length > 0;
 const dayLoadOf = k => sessions(k).reduce((a, s) => a + (s.load || 0), 0);
 // Each factor: a label for each side, and a function of the morning's key giving true, false, or null (unknown).
+// A day tag: true, false (the day was answered without it), or null (never answered).
+function tagOn(k, t) { const a = S.tags?.[k]; return a ? a.includes(t) : null; }
 function hrvFactors(days) {
   const prev = k => shift(k, -1);
   const known = days.map(prev).filter(dayKnown), loads = known.map(dayLoadOf).filter(v => v > 0).sort((a, b) => a - b);
@@ -185,6 +187,14 @@ function hrvFactors(days) {
       test: 'Move 300 kcal from dinner to lunch for a week, then back, twice over (ABAB).' },
     { id: 'sleep', x: 'Under 7 hours of sleep', yes: 'after under 7 hours', no: 'after 7 hours or more', f: k => { const v = sleepOn(k); return v == null ? null : v < 7; },
       test: 'Go to bed 45 minutes earlier for a week, then as usual, twice over (ABAB).' },
+    { id: 'alc', x: 'Alcohol the day before', yes: 'after a day with alcohol', no: 'after days without', f: k => tagOn(prev(k), 'alc'),
+      test: 'No alcohol for two weeks, then as usual for two, twice over (ABAB), checking every morning.' },
+    { id: 'caf', x: 'Caffeine after 2 pm the day before', yes: 'after late caffeine', no: 'after none after 2 pm', f: k => tagOn(prev(k), 'caf'),
+      test: 'Last coffee or tea by 2 pm for a week, then as usual for a week, twice over (ABAB).' },
+    { id: 'str', x: 'A stressful day before', yes: 'after a stressful day', no: 'after calmer days', f: k => tagOn(prev(k), 'str'),
+      test: 'Stress cannot be switched on and off, but its answer can: ten minutes of slow breathing (Lab › Breathe) on stressful evenings for a week, then not, twice over.' },
+    { id: 'ill', x: 'Feeling ill that day or the day before', yes: 'while ill', no: 'while well', f: k => { const a = tagOn(k, 'ill'), b = tagOn(prev(k), 'ill'); return a || b ? true : a === false && b === false ? false : null; },
+      test: 'Nothing to test: a low HRV while ill is expected. It shows how far illness moves yours, and it keeps ill mornings from being blamed on anything else.' },
     { id: 'steps', x: 'More steps than your usual', yes: `after ${stMed ? fmt(stMed) : 'your median'}+ steps`, no: 'after fewer', f: k => { const v = stepsOn(prev(k)); return v == null || stMed == null ? null : v >= stMed; },
       test: 'Add a 30-minute walk on alternate weeks, twice over (ABAB).' },
   ];
@@ -292,7 +302,7 @@ function widgetData(k = todayKey()) {
     day: k, at: Date.now(),
     rec: { f: D.rec.score != null ? D.rec.score / 100 : 0, v: D.rec.score != null ? String(D.rec.score) : '–', u: D.rec.score != null ? '%' : 'learning', l: D.rec.word, z: D.rec.level },
     fuel: { f: D.fuel.target ? D.fuel.eaten / D.fuel.target : 0, v: fmt(Math.abs(D.fuel.left)), u: D.fuel.left < 0 ? 'over' : 'left', over: D.fuel.left < 0 },
-    sleep: { f: D.sleep.h != null ? D.sleep.h / D.sleep.need : 0, v: D.sleep.h != null ? hm(D.sleep.h) : '–', u: D.sleep.h != null ? 'hours' : 'no night', l: D.sleep.word },
+    sleep: { f: D.sleep.h != null ? D.sleep.h / D.sleep.need : 0, v: D.sleep.h != null ? hm(D.sleep.h) : '–', u: D.sleep.h != null ? 'hours' : 'no night', l: D.sleep.word, need: D.sleep.need },
     line: D.fuel.left < 0 ? `${fmt(-D.fuel.left)} kcal over · ${fmt(D.fuel.eaten)} of ${fmt(D.fuel.target)}` : `${fmt(D.fuel.left)} kcal left · ${fmt(D.fuel.eaten)} of ${fmt(D.fuel.target)}`,
   };
 }
@@ -301,7 +311,7 @@ function widgetData(k = todayKey()) {
 function intakePatterns(end = todayKey()) {
   return cached('IP' + end, () => {
     const T = targets(), days = range(28, end), logged = days.filter(k => S.food[k]), full = days.filter(k => S.food[k] && isComplete(k));
-    const kc = full.map(k => totals(k).k), on = full.filter(k => Math.abs(totals(k).k - T.kcal) <= T.kcal * 0.1).length;
+    const kc = full.map(k => totals(k).k), on = full.filter(k => Math.abs(totals(k).k - T.kcal) <= T.kcal * OK.kcal).length;
     const out = { days: days.length, logged: logged.length, full: full.length, avg: kc.length ? mean(kc) : null, sd: kc.length >= 3 ? sd(kc) : null, on };
     // Weekend against weekdays, over eight weeks of complete days, with a Welch interval.
     const w8 = range(56, end).filter(k => S.food[k] && isComplete(k)), we = w8.filter(k => [0, 6].includes(new Date(k + 'T12:00').getDay())).map(k => totals(k).k), wd = w8.filter(k => ![0, 6].includes(new Date(k + 'T12:00').getDay())).map(k => totals(k).k);
@@ -325,7 +335,7 @@ function intakePatterns(end = todayKey()) {
 // Each logged breakfast, lunch and dinner against the per-meal target (about 0.4 g/kg; Schoenfeld & Aragon 2018). A meal
 // counts as reached at 90% of it: a few grams short is within the error of a food log. One function for Food, Insights,
 // the week and the headline, so they never count differently.
-const PM_OK = 0.9, PM_MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner']];
+const PM_OK = OK.share, PM_MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner']];
 function proteinMeals(end = todayKey(), n = 14) {
   return cached(`PM${end}${n}`, () => {
     const T = targets(), days = range(n, end), target = T.perMeal;

@@ -43,7 +43,7 @@ const SYNC = { busy: false, err: '', status: null, got: null, at: 0, zepp: 0, ti
 // How long Health Connect may take before the read counts as failed: a read that never answers must not leave the
 // app saying "Syncing…" forever and refusing every later sync.
 const SYNC_WAIT = 45000;
-function hcCheck() { if (NATIVE) nat('hcStatus'); }
+function hcCheck() { if (NATIVE) { hcBgIn(); nat('hcStatus'); } }
 function hcAsk() { if (NATIVE) nat('hcRequest'); }
 // Reads only what is new since the last sync (plus two days, since the watch fills in late), up to 30 days.
 // Strap workouts in the range are sent along so the app can read the watch's heart rate inside them.
@@ -141,7 +141,32 @@ function backIn(P) {
   renderSoft();
   if (!S.meta.back.done) setTimeout(() => { if (!document.hidden) backStep(); }, 3000);
 }
-NEV.resume = () => { batteryFreeAt = 0; rollDay(); strapAuto(); if (!zeppBack()) autoSync(); autoBackup(); ogAuto(); renderSoft(); };
+// ---------- read while the app was closed ----------
+// Where Health Connect allows it, the app reads it about once an hour in the background (HcSync.kt); each read waits
+// in a queue until the page opens, then is merged here exactly as a sync is, oldest first. The newest freshness wins.
+const BG = { last: 0, n: 0 };
+function hcBgIn() {
+  if (!NATIVE || typeof NATIVE.hcBgTake !== 'function') return 0;
+  const info = parse(nat('hcBgInfo')) || {};
+  BG.last = num(info.last, 1e12, 1e13) || BG.last; BG.err = str(info.failed, 200);
+  const list = parse(nat('hcBgTake'));
+  if (!Array.isArray(list) || !list.length) return 0;
+  let n = 0;
+  for (const P of list) {
+    if (!obj(P) || P.error || !DATE.test(P.to)) continue;
+    mergeSync(P); n++;
+    const read = num(P.read, 1e12, 1e13);
+    if (read && read > (S.meta.fresh?.read || 0)) {
+      const f = cleanFresh(Object.assign({}, obj(P.fresh) || {}, { read, err: Array.isArray(P.errors) ? P.errors : [] }));
+      if (f) S.meta.fresh = f;
+    }
+    if (read && read > (S.meta.sync || 0)) S.meta.sync = read;
+  }
+  BG.n = n;
+  if (n) save();
+  return n;
+}
+NEV.resume = () => { batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); autoBackup(); ogAuto(); renderSoft(); };
 NEV.pause = () => { remindPlan(); flushMirror(); widgetPush(); };
 // The home-screen widget (TodayWidget.kt) shows today's three rings and the kcal left. The page hands it plain
 // values when the app goes to the background and after each sync; the widget does no sums of its own.
@@ -227,9 +252,12 @@ function mergeSync(P, back = false) {
   }
   if (Array.isArray(P.win)) for (const w of P.win.slice(0, 4000)) {
     const s = num(w?.s, 1e12, 1e13), e = num(w?.e, 1e12, 1e13), a = num(w?.a, 30, 230), n = num(w?.n, 1, 1e6);
-    if (s == null || a == null || n == null) continue;
     // What each window was asked for: a whole session (the pair), a resting pair's minutes, or one minute of a session.
     const q = e != null && WINQ.get(`${Math.round(s)}-${Math.round(e)}`);
+    // The watch's data reaches past a resting pair's minutes but holds too few readings in them: kept as a count, so
+    // the pair says why it has no watch value instead of waiting for one that will never come.
+    if (w?.few === true && q?.k === 'rest' && S.calr[q.ws] && !S.calr[q.ws].h) { S.calr[q.ws].hn = num(w.n, 0, 1e6) ?? 0; continue; }
+    if (s == null || a == null || n == null) continue;
     if (q?.k === 'rest') { if (S.calr[q.ws]) { S.calr[q.ws].h = { a: r1(a), n }; got.pairs++; } }
     else if (q?.k === 'min') (S.wmin[q.t] ||= Array(q.len).fill(null))[q.i] = r1(a);
     else { S.pairs[String(Math.round(s))] = { a: r1(a), n }; got.pairs++; }

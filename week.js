@@ -31,7 +31,7 @@ function weekRows(end) {
       row('protein', 'Protein', k => full(k) ? totals(k).p : null, { unit: 'g', target: T.protein, d: 0, better: 'up', why: 'protein' }),
       row('fibre', 'Fibre', k => full(k) ? totals(k).fb : null, { unit: 'g', target: T.fibre, d: 0, better: 'up', why: 'fibre' }),
       row('steps', 'Steps', k => S.steps[k] ?? null, { unit: '', target: T.stepGoal, d: 0, better: 'up', why: 'steps' }),
-      row('sleep', 'Sleep', sleepOn, { unit: 'h', target: 7, d: 1, better: 'up', why: 'sleepdur' }),
+      row('sleep', 'Sleep', sleepOn, { unit: 'h', target: OK.sleep, d: 1, better: 'up', why: 'sleepdur' }),
       row('rhr', 'Resting heart rate', k => restingHR(k)?.v ?? null, { unit: 'bpm', d: 0, better: 'down', why: 'rhr' }),
       row('hrv', 'Morning HRV', k => S.hrv[k] ? Math.log(S.hrv[k].rmssd) : null, { unit: 'ms', d: 0, better: 'up', why: 'hrv', need: 3, ln: true }),
     ];
@@ -52,13 +52,13 @@ function weekFocus(R) {
   const g = k => R.rows.find(r => r.key === k), T = targets();
   const p = g('protein'), sl = g('sleep'), st = g('steps'), kc = g('kcal');
   if (R.foodDays < 4) return { t: 'Log four complete days', b: `Only ${plural(R.foodDays, 'day')} were marked complete. Averages from fewer days are not trustworthy, and your burn is learned only from complete days.`, why: 'logging' };
-  if (p.now != null && p.now < T.protein * 0.85) return { t: `Protein to ${T.protein} g`, b: `You averaged ${Math.round(p.now)} g. Protein is what keeps muscle while losing fat; about ${T.perMeal} g at each main meal gets there.`, why: 'protein' };
+  if (p.now != null && p.now < T.protein * OK.share) return { t: `Protein to ${T.protein} g`, b: `You averaged ${Math.round(p.now)} g. Protein is what keeps muscle while losing fat; about ${T.perMeal} g at each main meal gets there.`, why: 'protein' };
   // Enough protein in the day, but not at each meal: the refinement, with foods from your own log.
   const PM = proteinMeals(R.end, 7);
   if (PM.tot >= 9 && PM.pct < 50 && PM.short) return { t: `${PM.target} g protein at ${PM.short.label.toLowerCase()}`, b: `${PM.hit} of ${PM.tot} main meals reached ${PM.target} g this week; ${PM.short.label.toLowerCase()} the least often (${PM.short.hit} of ${PM.short.logged}), about ${Math.round(PM.short.gap)} g short.${PM.fix.length ? ` From your own foods: ${fixText(PM.fix)}.` : ''}`, why: 'spread' };
-  if (sl.now != null && sl.now < 6.5) return { t: 'Sleep at least 7 hours', b: `You averaged ${r1(sl.now)} h. In a deficit, short sleep shifts the loss from fat towards muscle.`, why: 'sleep' };
-  if (kc.now != null && kc.now > T.kcal * 1.1) return { t: `Calories to ${fmt(T.kcal)}`, b: `You averaged ${fmt(kc.now)} kcal on complete days, ${fmt(kc.now - T.kcal)} over.`, why: 'kcal' };
-  if (st.now != null && st.now < T.stepGoal * 0.8) return { t: `Steps to ${fmt(T.stepGoal)}`, b: `You averaged ${fmt(st.now)}. The mortality benefit keeps rising up to about 8,000–10,000 a day.`, why: 'steps' };
+  if (sl.now != null && sl.now < OK.sleepAvg) return { t: 'Sleep at least 7 hours', b: `You averaged ${r1(sl.now)} h. In a deficit, short sleep shifts the loss from fat towards muscle.`, why: 'sleep' };
+  if (kc.now != null && kc.now > T.kcal * (1 + OK.kcal)) return { t: `Calories to ${fmt(T.kcal)}`, b: `You averaged ${fmt(kc.now)} kcal on complete days, ${fmt(kc.now - T.kcal)} over.`, why: 'kcal' };
+  if (st.now != null && st.now < T.stepGoal * OK.steps) return { t: `Steps to ${fmt(T.stepGoal)}`, b: `You averaged ${fmt(st.now)}. The mortality benefit keeps rising up to about 8,000–10,000 a day.`, why: 'steps' };
   if (R.L.per && R.L.lifts < R.L.per) return { t: `All ${R.L.per} sessions`, b: `${R.L.lifts} of ${R.L.per} done. Volume across the week is what builds and keeps muscle.`, why: 'lift' };
   return { t: 'Keep it as it is', b: 'Every target was met or close. Change nothing for a week, and the next trend reading will be cleaner.', why: 'rate' };
 }

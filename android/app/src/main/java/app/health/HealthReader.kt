@@ -1,5 +1,6 @@
 package app.health
 
+import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.aggregate.AggregateMetric
@@ -46,7 +47,8 @@ import kotlin.reflect.KClass
  * Reads everything Health Connect holds that the app can use, reduced to daily figures.
  * Every data type is read on its own: a type that is not allowed, or fails, is skipped and the rest still arrive.
  */
-class HealthReader(private val a: MainActivity) {
+class HealthReader(private val ctx: Context, private val act: MainActivity? = null) {
+    private val a: MainActivity get() = act!!
     private val types: Map<String, KClass<out Record>> = linkedMapOf(
         "steps" to StepsRecord::class, "distance" to DistanceRecord::class,
         "active" to ActiveCaloriesBurnedRecord::class, "total" to TotalCaloriesBurnedRecord::class,
@@ -59,12 +61,12 @@ class HealthReader(private val a: MainActivity) {
     )
     private val perm = types.mapValues { HealthPermission.getReadPermission(it.value) }
 
-    private fun sdk() = when (HealthConnectClient.getSdkStatus(a)) {
+    private fun sdk() = when (HealthConnectClient.getSdkStatus(ctx)) {
         HealthConnectClient.SDK_AVAILABLE -> "ok"
         HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> "update"
         else -> "none"
     }
-    private fun client() = HealthConnectClient.getOrCreate(a)
+    private fun client() = HealthConnectClient.getOrCreate(ctx)
     // Skin temperature is a newer kind: asked for only where this phone's Health Connect has it.
     private fun skinAvailable(c: HealthConnectClient) = try {
         c.features.getFeatureStatus(HealthConnectFeatures.FEATURE_SKIN_TEMPERATURE) == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
@@ -72,6 +74,17 @@ class HealthReader(private val a: MainActivity) {
     private fun historyAvailable(c: HealthConnectClient) = try {
         c.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY) == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
     } catch (e: Throwable) { false }
+
+    // Reading while the app is closed: a newer Health Connect feature and its own permission (Android 14 and later,
+    // or a recent Health Connect app on Android 13 and older). Checked before it is asked for or used.
+    fun backgroundAvailable(c: HealthConnectClient = client()) = try {
+        c.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND) == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+    } catch (e: Throwable) { false }
+    suspend fun backgroundAllowed(): Boolean = sdk() == "ok" && backgroundAvailable() &&
+        HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in client().permissionController.getGrantedPermissions()
+
+    /** One read for the background worker: the last [days] days, no heart-rate windows. */
+    suspend fun readQuietly(days: Int): JSONObject = collect(days.coerceIn(1, 30), JSONArray(), 0)
 
     fun status() {
         val s = sdk()
@@ -82,6 +95,9 @@ class HealthReader(private val a: MainActivity) {
                 val granted = client().permissionController.getGrantedPermissions()
                 out.put("granted", JSONArray(perm.filterValues { it in granted }.keys))
                 out.put("history", HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in granted)
+                val bgOk = backgroundAvailable()
+                out.put("bg", if (!bgOk) "unavailable" else if (HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in granted) "on" else "off")
+                if (bgOk && HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in granted) HcSync.schedule(ctx) else HcSync.cancel(ctx)
             } catch (e: Exception) { out.put("granted", JSONArray()).put("error", e.message ?: "unknown") }
             a.emit("hc-status", out.toString())
         }
@@ -93,6 +109,7 @@ class HealthReader(private val a: MainActivity) {
                 val want = perm.values.toMutableSet()
                 if (!skinAvailable(client())) want -= perm.getValue("skin")
                 if (historyAvailable(client())) want += HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
+                if (backgroundAvailable(client())) want += HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
                 try { a.healthPermissions.launch(want) } catch (e: Exception) { status() }
             }
             else -> status()
@@ -109,6 +126,7 @@ class HealthReader(private val a: MainActivity) {
             val out = try { collect(days, windows, end) } catch (e: Throwable) {
                 JSONObject().put("error", "Could not read Health Connect: ${e.message ?: e.javaClass.simpleName}")
             }
+            if (!out.has("error") && end == 0) HcSync.mark(ctx)
             a.emit("hc-data", out.toString())
         }
     }
@@ -130,7 +148,7 @@ class HealthReader(private val a: MainActivity) {
             val page = c.readRecords(ReadRecordsRequest(type, range, pageSize = 1000, pageToken = token))
             for (r in page.records) {
                 val pkg = r.metadata.dataOrigin.packageName
-                if (pkg != a.packageName) {
+                if (pkg != ctx.packageName) {
                     origins += pkg
                     val w = r.metadata.lastModifiedTime.toEpochMilli()
                     if (w > (seen[pkg] ?: 0L)) seen[pkg] = w
@@ -361,7 +379,7 @@ class HealthReader(private val a: MainActivity) {
             try {
                 readAll(c, ExerciseSessionRecord::class, instants) { r ->
                     val pkg = r.metadata.dataOrigin.packageName
-                    if (pkg == a.packageName || dateOf(r.startTime) < from) return@readAll
+                    if (pkg == ctx.packageName || dateOf(r.startTime) < from) return@readAll
                     val j = JSONObject().put("s", r.startTime.toEpochMilli()).put("e", r.endTime.toEpochMilli())
                         .put("k", kind(r.exerciseType, r.title)).put("src", appName(pkg))
                     // openGym writes each finished workout here with the routine's name as its title.
@@ -439,7 +457,11 @@ class HealthReader(private val a: MainActivity) {
                 // [start, end] or [start, end, fewest readings]: a resting stretch outside a workout has a reading
                 // about once a minute, so the page says how many it needs; a workout's default stays 10.
                 val r = samples(w.optLong(0), w.optLong(1)); val need = w.optInt(2, 10).coerceIn(1, 1000)
-                if (r.last - r.first + 1 >= need) win.put(JSONObject().put("s", w.optLong(0)).put("e", w.optLong(1)).put("a", Math.round(r.map { hrB[it] }.average() * 10) / 10.0).put("n", r.last - r.first + 1))
+                val got = maxOf(0, r.last - r.first + 1)
+                if (got >= need) win.put(JSONObject().put("s", w.optLong(0)).put("e", w.optLong(1)).put("a", Math.round(r.map { hrB[it] }.average() * 10) / 10.0).put("n", got))
+                // Too few, and the watch's heart rate has already reached past the window: say how many there were, so
+                // the page can tell "not synced yet" from "the watch did not read often enough then".
+                else if (hrEnd >= w.optLong(1)) win.put(JSONObject().put("s", w.optLong(0)).put("e", w.optLong(1)).put("n", got).put("few", true))
             }
             return finish(days, from, today, sessions.map { it.json }, has("exercise") && !exFailed, win, granted, errors, fresh(watch, stepEnd, hrEnd, mainSleep.values.maxOfOrNull { it.end.toEpochMilli() } ?: 0L))
         }
