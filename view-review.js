@@ -103,7 +103,7 @@ function hrvDriversCard() {
     ${hold.length ? `<div class="lrows">${hold.map(row).join('')}</div>` : para(D.tested ? `Nothing holds yet after correcting for ${plural(D.tested, 'factor')} tested at once.` : 'No factor has enough mornings on both sides yet.')}
     ${para(`From ${plural(D.mornings, 'morning check')} in six months, each against its own 15-day average. Association, not proof: a day you train hard may also be a day you sleep less. The way to know is a self-experiment: change one thing for a week, then back, twice over (ABAB).`, 'sub small')}
     ${more ? `<details class="inner"><summary>Not clear or not testable yet · ${more}</summary>${other.length ? `<div class="lrows">${other.map(row).join('')}</div>` : ''}
-      ${wait.length ? `<div class="lneed">${wait.map(f => `<span>${f.x}: ${f.n1} and ${f.n0} mornings; ${DRV_MIN} each needed</span>`).join('')}</div>` : ''}
+      ${wait.length ? `<div class="lneed">${wait.map(f => `<span>${f.x}: ${[f.n1 < DRV_MIN ? `${DRV_MIN - f.n1} more days after it` : '', f.n0 < DRV_MIN ? `${DRV_MIN - f.n0} more days without it` : ''].filter(Boolean).join(', ')} (${f.n1} and ${f.n0} so far)</span>`).join('')}</div>` : ''}
       <p class="sub small">Alcohol is not in the food log, so it cannot be tested.</p></details>` : '<p class="sub small">Alcohol is not in the food log, so it cannot be tested.</p>'}</section>`;
 }
 // How you eat across the week: logging, consistency, the weekday profile, weekends, protein spread.
