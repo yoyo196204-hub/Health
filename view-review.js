@@ -7,11 +7,11 @@ function dayCells(k, T) {
   const t = totals(k), V = S.hrv[k] ? hrvState(k) : null, st = S.steps[k], sl = S.sleep[k], full = S.food[k] && isComplete(k);
   const ss = sessions(k), act = ss.reduce((a, s) => a + (s.z[1] + 2 * (s.z[2] + s.z[3])) / 60, 0);
   return {
-    kcal: t.n ? { v: (t.k / 1000).toFixed(1), s: !full ? 1 : t.k > T.kcal * 1.1 ? 0 : t.k >= T.kcal * 0.8 ? 2 : 1, x: full ? t.k : null, part: !full } : null,
-    protein: t.n ? { v: Math.round(t.p), s: grade(t.p, T.protein * 0.9, T.protein * 0.7), x: t.p } : null,
-    fibre: t.n ? { v: Math.round(t.fb), s: grade(t.fb, T.fibre * 0.9, T.fibre * 0.6), x: t.fb } : null,
-    steps: st ? { v: (st / 1000).toFixed(1), s: grade(st, T.stepGoal, T.stepGoal * 0.7), x: st } : null,
-    sleep: sl ? { v: r1(sl), s: grade(sl, 7, 6), x: sl } : null,
+    kcal: t.n ? { v: (t.k / 1000).toFixed(1), s: !full ? 1 : t.k > T.kcal * (1 + OK.kcal) ? 0 : t.k >= T.kcal * (1 - OK.kcal) ? 2 : 1, x: full ? t.k : null, part: !full } : null,
+    protein: t.n ? { v: Math.round(t.p), s: grade(t.p, T.protein * OK.share, T.protein * 0.7), x: t.p } : null,
+    fibre: t.n ? { v: Math.round(t.fb), s: grade(t.fb, T.fibre * OK.share, T.fibre * 0.6), x: t.fb } : null,
+    steps: st ? { v: (st / 1000).toFixed(1), s: grade(st, T.stepGoal, T.stepGoal * OK.steps), x: st } : null,
+    sleep: sl ? { v: r1(sl), s: grade(sl, OK.sleep, OK.sleepLow), x: sl } : null,
     train: S.lifts[k] ? { v: S.lifts[k].day, s: 2 } : ss.length ? { v: Math.round(act) || '♥', s: 2 } : null,
     hrv: V && V.lo ? { v: Math.round(V.now.rmssd), s: V.day === 'low' ? 0 : 2, x: V.now.rmssd } : V ? { v: Math.round(S.hrv[k].rmssd), s: 1, x: S.hrv[k].rmssd } : null,
   };
@@ -103,8 +103,8 @@ function hrvDriversCard() {
     ${hold.length ? `<div class="lrows">${hold.map(row).join('')}</div>` : para(D.tested ? `Nothing holds yet after correcting for ${plural(D.tested, 'factor')} tested at once.` : 'No factor has enough mornings on both sides yet.')}
     ${para(`From ${plural(D.mornings, 'morning check')} in six months, each against its own 15-day average. Association, not proof: a day you train hard may also be a day you sleep less. The way to know is a self-experiment: change one thing for a week, then back, twice over (ABAB).`, 'sub small')}
     ${more ? `<details class="inner"><summary>Not clear or not testable yet · ${more}</summary>${other.length ? `<div class="lrows">${other.map(row).join('')}</div>` : ''}
-      ${wait.length ? `<div class="lneed">${wait.map(f => `<span>${f.x}: ${[f.n1 < DRV_MIN ? `${DRV_MIN - f.n1} more days after it` : '', f.n0 < DRV_MIN ? `${DRV_MIN - f.n0} more days without it` : ''].filter(Boolean).join(', ')} (${f.n1} and ${f.n0} so far)</span>`).join('')}</div>` : ''}
-      <p class="sub small">Alcohol is not in the food log, so it cannot be tested.</p></details>` : '<p class="sub small">Alcohol is not in the food log, so it cannot be tested.</p>'}</section>`;
+      ${wait.length ? `<div class="lneed">${wait.map(f => `<span>${f.x}: ${[f.n1 < DRV_MIN ? `${DRV_MIN - f.n1} more days after it` : '', f.n0 < DRV_MIN ? `${DRV_MIN - f.n0} more days without it` : ''].filter(Boolean).join(', ')} (${f.n1} and ${f.n0} so far)</span>`).join('')}</div>` : ''}</details>` : ''}
+    ${Object.keys(S.tags).length < 2 * DRV_MIN ? para('Alcohol, late caffeine, illness and stress are tested from the day tags: the log button › Your day, one tap each. A day you never answer is left out.', 'sub small') : ''}</section>`;
 }
 // How you eat across the week: logging, consistency, the weekday profile, weekends, protein spread.
 function patternsCard() {

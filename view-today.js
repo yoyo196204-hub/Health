@@ -198,6 +198,21 @@ function vToday() {
 // ---------- the log button ----------
 // Everything that can be logged, from any screen: the meals (the one that is due first), a quick number, the scale,
 // the tape, and the strap.
+// ---------- day tags ----------
+// What the day held that nothing else records: one tap each, for today or yesterday (the morning check is read
+// against the day before, so before noon yesterday comes first while it is unanswered).
+let TAGK = null;
+function tagDay() {
+  const t = todayKey(), y = shift(t, -1);
+  if (TAGK === t || TAGK === y) return TAGK;
+  return new Date().getHours() < 12 && !S.tags[y] ? y : t;
+}
+function tagRow() {
+  const k = tagDay(), on = S.tags[k] || [], t = todayKey();
+  return `<div class="tagrow">${seg('tagday', [[shift(t, -1), 'Yesterday'], [t, 'Today']], k, 'tight')}
+    <div class="tagchips">${DAYTAGS.map(([v, l]) => `<button class="chip ${on.includes(v) ? 'on' : ''}" aria-pressed="${on.includes(v)}" data-act="daytag" data-v="${v}" data-k="${k}">${l}</button>`).join('')}</div>
+    <p class="sub small">${on.length ? 'Answered: what is not lit counts as not that day.' : 'Not answered yet: this day is left out of what moves your HRV.'}</p></div>`;
+}
 function vLog() {
   const k = overlay ? day : tab === 'food' ? day : todayKey(), m = nextMeal(), when = k === todayKey() ? 'today' : dateLabel(k, { weekday: 'long', day: 'numeric', month: 'short' });
   const tile = (icn, c, l, s, at, next) => `<${at.startsWith('href') ? 'a' : 'button'} class="qa ${next ? 'next' : ''}" ${at} style="--c:${c}"><span class="qi">${ic(icn)}</span><span class="ql">${l}</span>${s ? `<span class="qs">${s}</span>` : ''}</${at.startsWith('href') ? 'a' : 'button'}>`;
@@ -208,6 +223,7 @@ function vLog() {
     <div class="qgrid">${meals}${tile('bolt', 'var(--fuel)', 'Quick kcal', 'a meal out', `data-act="addto" data-m="${m}" data-k="${k}" data-c="quick"`)}${tile('copy', 'var(--fuel)', 'Plates', `${S.plates.length + THALI.length}`, `data-act="addto" data-m="${m}" data-k="${k}" data-c="thali"`)}${tile('search', 'var(--fuel)', 'Search', 'any food', `data-act="addto" data-m="${m}" data-k="${k}" data-c="find"`)}${tile('scan', 'var(--fuel)', 'Barcode', 'a pack', `data-act="scango" data-m="${m}" data-k="${k}"`)}</div>
     <div class="eyebrow qlabel">Body</div>
     <div class="qgrid">${tile('body', 'var(--body)', 'Weight', S.weights[todayKey()] != null ? `${kg(S.weights[todayKey()])} kg` : '', 'data-act="weigh" data-s="weights"')}${tile('tape', 'var(--body)', 'Waist', '', 'data-act="weigh" data-s="waist"')}${tile('move', 'var(--move)', 'Cardio', '', 'data-act="cardioadd"')}${tile('sleep', 'var(--sleep)', 'Your day', '', `data-act="dayx" data-k="${todayKey()}"`)}</div>
+    <div class="eyebrow qlabel">Your day</div>${tagRow()}
     <div class="eyebrow qlabel">Heart, with the strap</div>
     <div class="qgrid">${tile('strap', 'var(--heart)', 'Strap', HR.conn === 'on' ? `${HR.bpm ?? DASH} bpm` : `${recList().length} sessions`, 'href="#strap-live" data-act="popnav"')}${tile('heart', 'var(--heart)', strap ? 'Morning check' : 'Morning', S.hrv[todayKey()] ? 'done' : '', 'href="#recovery-rec" data-act="popnav"')}${tile('breathe', 'var(--pro)', 'Breathe', '', 'href="#lab-breathe" data-act="popnav"')}${tile('pulse', 'var(--heart)', 'Spot check', '', 'href="#lab-spot" data-act="popnav"')}${tile('insight', 'var(--heart)', 'Live', '', 'href="#lab-live" data-act="popnav"')}${tile('wave', 'var(--good)', 'Resonance', 'finder', 'href="#lab-rf" data-act="popnav"')}${tile('stand', 'var(--sleep)', 'Stand-up', 'test', 'href="#lab-ortho" data-act="popnav"')}</div></aside>`;
 }
@@ -237,6 +253,14 @@ function wgNote() {
   if (el) el.firstChild.textContent = WG.s === 'weights' ? `${Math.abs(d) < 0.05 ? 'On' : `${sign(d, 1)} kg from`} your trend of ${r1(base)} kg` : `${Math.abs(d) < 0.25 ? 'Same as' : `${sign(d, 1)} cm from`} the last, ${r1(base)} cm`;
 }
 function todayAct(a, el) {
+  if (a === 'tagday') { TAGK = el.dataset.v; buzz('tick'); renderView(); return true; }
+  if (a === 'daytag') {
+    const k = el.dataset.k, v = el.dataset.v, was = S.tags[k] || [];
+    let next = v === 'none' ? (was.includes('none') ? [] : ['none']) : was.includes(v) ? was.filter(x => x !== v) : [...was.filter(x => x !== 'none'), v];
+    next = cleanTags(next);
+    if (next) S.tags[k] = next; else delete S.tags[k];
+    TAGK = k; save(); buzz(next?.includes(v) ? 'ok' : 'tick'); render(); return true;
+  }
   if (a === 'gotoday') { if (tab !== 'food') day = todayKey(); return false; }
   if (a === 'popnav') { const h = el.getAttribute('href'); if (!h) return false; navTo(h.slice(1)); return 'nav'; }
   if (a === 'addto') {

@@ -26,7 +26,7 @@ function coach(T, t, k = day) {
 function nextMeal() { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 18 ? 'snack' : 'dinner'; }
 const mealName = m => MEALS.find(x => x[0] === m)?.[1] || m;
 // The colour a day earns: green within 10% of the target, red more than 10% over, saffron under.
-function dayColor(k, T = targets()) { const t = totals(k), f = t.k / T.kcal; return !t.n ? 'var(--track)' : f > 1.1 ? 'var(--bad)' : f >= 0.9 ? 'var(--good)' : 'var(--fuel)'; }
+function dayColor(k, T = targets()) { const t = totals(k), f = t.k / T.kcal; return !t.n ? 'var(--track)' : f > 1 + OK.kcal ? 'var(--bad)' : f >= 1 - OK.kcal ? 'var(--good)' : 'var(--fuel)'; }
 
 // ---------- the diary ----------
 // The week the day sits in, Monday first: each day a ring of its calories against the target. Tap one to go to it;
@@ -112,7 +112,7 @@ function proteinGridCard() {
 function weekCard(T) {
   const ws = weekStart(day), ks = range(7, shift(ws, 6)), vals = ks.map(k => totals(k).k), top = Math.max(T.kcal * 1.25, ...vals);
   const logged = ks.filter(k => S.food[k] && k <= todayKey()), done = ks.filter(k => S.food[k] && isComplete(k));
-  const avg = done.length ? mean(done.map(k => totals(k).k)) : null, on = done.filter(k => Math.abs(totals(k).k - T.kcal) <= T.kcal * 0.1).length;
+  const avg = done.length ? mean(done.map(k => totals(k).k)) : null, on = done.filter(k => Math.abs(totals(k).k - T.kcal) <= T.kcal * OK.kcal).length;
   return `<section class="card">${cardHead('This week', 'cal', 'var(--fuel)', `<a class="more-link" href="#review-energy">Trends ›</a>`)}
     <div class="wkbars"><span class="tgt" style="bottom:${(T.kcal / top * 96 + 22).toFixed(1)}px" title="Target ${fmt(T.kcal)} kcal"></span>${ks.map((k, i) => `<button class="wb ${!vals[i] ? 'empty' : ''} ${k === day ? 'on' : ''}" data-act="gday" data-k="${k}" ${k > todayKey() ? 'disabled' : ''} style="--c:${dayColor(k, T)}"><i style="height:${Math.max(3, vals[i] / top * 96).toFixed(1)}px;animation-delay:${i * 40}ms"></i><span>${weekday(k)}</span></button>`).join('')}</div>
     ${stats([[avg != null ? fmt(avg) : DASH, 'kcal a day, complete days'], [`${on}<i>/ ${done.length}</i>`, 'within 10% of target'], [`${logged.length}<i>/ 7</i>`, 'days logged']])}</section>`;

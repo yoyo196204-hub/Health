@@ -22,6 +22,14 @@ const SETTINGS = {
   haptics: [['full', 'subtle', 'off'], 'full'], sound: [['key', 'all', 'off'], 'key'], sndRing: [['follow', 'always'], 'follow'], sndVol: [['soft', 'normal', 'loud'], 'normal'], motion: [['system', 'full', 'reduced'], 'system'], theme: [['system', 'light', 'dark'], 'system'],
 };
 let loadNote = '', saveFailed = false, loadedMain = false, recovered = '';
+// Day tags (insights.js hrvFactors): what the day held that the rest of the data cannot show. A day with any tag,
+// or with None, is answered, and what was not tapped on it counts as absent; a day never answered stays unknown.
+const DAYTAGS = [['alc', 'Alcohol'], ['caf', 'Caffeine after 2 pm'], ['ill', 'Ill'], ['str', 'Stressed'], ['none', 'None of these']];
+function cleanTags(a) {
+  if (!Array.isArray(a)) return null;
+  const t = DAYTAGS.map(x => x[0]).filter(x => a.includes(x));
+  return t.length > 1 ? t.filter(x => x !== 'none') : t.length ? t : null;
+}
 
 function num(v, lo, hi) {
   if (v === null || v === undefined || v === '' || typeof v === 'boolean' || typeof v === 'object') return null;
@@ -270,6 +278,8 @@ function sanitize(raw) {
     const w = num(v.w, 30, 200), h = obj(v.h), ha = h && num(h.a, 30, 200), hn = h && num(h.n, 1, 1e5);
     if (w != null) x.w = Math.round(w);
     if (ha != null && hn != null) x.h = { a: Math.round(ha * 10) / 10, n: Math.round(hn) };
+    // Readings the watch had in those minutes when there were too few to count (a sparse watch outside a workout).
+    else { const few = num(v.hn, 0, 2); if (few != null) x.hn = Math.round(few); }
     calr[t] = x;
   }
   // The watch's heart rate minute by minute inside each strap cardio session (keyed by the session's start), for
@@ -301,6 +311,7 @@ function sanitize(raw) {
     swaps: dated(raw.swaps, v => { const r = {}; if (obj(v)) for (const a of Object.keys(v).slice(0, 12)) if (EXD[a] && EXD[v[a]]) r[a] = v[a]; return Object.keys(r).length ? r : null; }, 30),
     cleared: ids(raw.cleared),
     hrv: dated(raw.hrv, cleanHrv),
+    tags: dated(raw.tags, cleanTags),
     lab: dated(raw.lab, a => { const x = list(a, 30, cleanLab); return x.length ? x : null; }),
     // The watch's heart rate through each day, in 5-minute steps (288 a day, 0 where there was none); kept for a year, for the Watch page’s day curves and HR baselines.
     hrd: dated(raw.hrd, a => Array.isArray(a) && a.length === 288 ? a.map(x => Math.round(num(x, 25, 230) || 0)) : null, 366),

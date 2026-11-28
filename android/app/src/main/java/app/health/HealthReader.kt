@@ -457,7 +457,11 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
                 // [start, end] or [start, end, fewest readings]: a resting stretch outside a workout has a reading
                 // about once a minute, so the page says how many it needs; a workout's default stays 10.
                 val r = samples(w.optLong(0), w.optLong(1)); val need = w.optInt(2, 10).coerceIn(1, 1000)
-                if (r.last - r.first + 1 >= need) win.put(JSONObject().put("s", w.optLong(0)).put("e", w.optLong(1)).put("a", Math.round(r.map { hrB[it] }.average() * 10) / 10.0).put("n", r.last - r.first + 1))
+                val got = maxOf(0, r.last - r.first + 1)
+                if (got >= need) win.put(JSONObject().put("s", w.optLong(0)).put("e", w.optLong(1)).put("a", Math.round(r.map { hrB[it] }.average() * 10) / 10.0).put("n", got))
+                // Too few, and the watch's heart rate has already reached past the window: say how many there were, so
+                // the page can tell "not synced yet" from "the watch did not read often enough then".
+                else if (hrEnd >= w.optLong(1)) win.put(JSONObject().put("s", w.optLong(0)).put("e", w.optLong(1)).put("n", got).put("few", true))
             }
             return finish(days, from, today, sessions.map { it.json }, has("exercise") && !exFailed, win, granted, errors, fresh(watch, stepEnd, hrEnd, mainSleep.values.maxOfOrNull { it.end.toEpochMilli() } ?: 0L))
         }

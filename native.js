@@ -252,9 +252,12 @@ function mergeSync(P, back = false) {
   }
   if (Array.isArray(P.win)) for (const w of P.win.slice(0, 4000)) {
     const s = num(w?.s, 1e12, 1e13), e = num(w?.e, 1e12, 1e13), a = num(w?.a, 30, 230), n = num(w?.n, 1, 1e6);
-    if (s == null || a == null || n == null) continue;
     // What each window was asked for: a whole session (the pair), a resting pair's minutes, or one minute of a session.
     const q = e != null && WINQ.get(`${Math.round(s)}-${Math.round(e)}`);
+    // The watch's data reaches past a resting pair's minutes but holds too few readings in them: kept as a count, so
+    // the pair says why it has no watch value instead of waiting for one that will never come.
+    if (w?.few === true && q?.k === 'rest' && S.calr[q.ws] && !S.calr[q.ws].h) { S.calr[q.ws].hn = num(w.n, 0, 1e6) ?? 0; continue; }
+    if (s == null || a == null || n == null) continue;
     if (q?.k === 'rest') { if (S.calr[q.ws]) { S.calr[q.ws].h = { a: r1(a), n }; got.pairs++; } }
     else if (q?.k === 'min') (S.wmin[q.t] ||= Array(q.len).fill(null))[q.i] = r1(a);
     else { S.pairs[String(Math.round(s))] = { a: r1(a), n }; got.pairs++; }

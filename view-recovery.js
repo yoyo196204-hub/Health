@@ -61,14 +61,14 @@ function rhrSection() {
 }
 function sleepSection() {
   const L = sleepStats(14), days = range(14), bars = {};
-  for (const k of days) if (S.sleep[k] != null) bars[k] = { v: S.sleep[k], cls: S.sleep[k] < 6 ? 'low' : S.sleep[k] >= 7 ? 'ok' : '' };
+  for (const k of days) if (S.sleep[k] != null) bars[k] = { v: S.sleep[k], cls: S.sleep[k] < OK.sleepLow ? 'low' : S.sleep[k] >= OK.sleep ? 'ok' : '' };
   const c = chart({ days, bars, goal: 7, zero: true, fy: v => r1(v), h: 130 });
   const Q = sri(), J = socialJetlag();
   // One line: how long, how regular, and the one thing to change if there is one.
   const reg = Q.v != null ? `regularity ${Math.round(Q.v)} (${{ high: 'more regular than most', typical: 'typical', low: 'less regular than most', verylow: 'among the least regular' }[Q.band]})`
     : L.midSd != null ? `timing ±${Math.round(L.midSd)} min` : '';
   const fix = J.v != null && J.v >= 1 ? `Weekends run ${r1(J.v)} h later: wake within an hour of your weekday time.`
-    : L.avg != null && L.avg < 6.5 ? 'Short: protect sleep before cutting calories.'
+    : L.avg != null && L.avg < OK.sleepAvg ? 'Short: protect sleep before cutting calories.'
     : (Q.band === 'low' || Q.band === 'verylow' || (L.midSd ?? 0) > 60) ? 'A fixed wake time, days off included, is the lever.' : '';
   const left = L.out ? ` ${plural(L.out, 'night')} left out: watch off during it.` : '';
   const line = L.avg != null ? `${r1(L.avg)} h a night${reg ? ` · ${reg}` : ''}.${left} ${fix} ${why('sleep', 'Why it matters')}` : `Bars under 6 h are marked. ${why('sleep', 'Why sleep matters here')}`;
