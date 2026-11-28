@@ -88,6 +88,24 @@ function linksCard() {
     ${wn ? `<p class="sub small">${wn}.</p>` : ''}
     ${more ? `<details class="inner"><summary>Not clear yet · ${more}</summary>${rest.length ? `<div class="lrows">${rest.map(row).join('')}</div>` : ''}${wait.length ? `<div class="lneed">${wait.map(l => `<span>${l.x} → ${l.y}: ${l.need} more days</span>`).join('')}</div>` : ''}</details>` : ''}</section>`;
 }
+// What moves your HRV: the day before each morning check, factor by factor, kept only when it survives the correction
+// for testing several at once. The rest is one line that opens.
+function hrvDriversCard() {
+  const D = hrvDrivers(), F = D.factors, hold = F.filter(f => f.holds), other = F.filter(f => f.status === 'tested' && !f.holds), wait = F.filter(f => f.status === 'need');
+  const forest = f => { const m = Math.max(Math.abs(f.lo), Math.abs(f.hi), 1) * 1.12, x = v => (50 + v / m * 50).toFixed(1);
+    return `<div class="forest" style="--c:${f.holds ? 'var(--good)' : 'var(--soft)'}" aria-hidden="true"><i class="zero"></i><i class="cib" style="left:${x(f.lo)}%;width:${(x(f.hi) - x(f.lo)).toFixed(1)}%"></i><i class="pt" style="left:${x(f.eff)}%"></i></div>`; };
+  const row = f => `<div class="lrow"><div class="lt"><b>${f.x}<span class="lst ${f.holds ? 'clear' : 'none'}">${f.holds ? 'Holds' : 'Not clear'}</span></b>
+      <span class="sub">Morning HRV <b>${sign(f.eff, 0)}%</b> <span class="ci">(${sign(f.lo, 0)} to ${sign(f.hi, 0)}%)</span> ${f.yes}, against ${f.no}: ${f.n1} and ${f.n0} mornings</span></div>
+      ${forest(f)}${f.holds ? `<span class="ltest">Test it: ${f.test}</span>` : ''}</div>`;
+  if (D.mornings < 2 * DRV_MIN) return `<section class="card" id="in-hrvd">${cardHead('What moves your HRV', 'heart', 'var(--heart)', why('hrvdrivers', 'how'))}${para(`${plural(D.mornings, 'morning check')} in the last six months. Each factor needs ${DRV_MIN} mornings after it and ${DRV_MIN} without; take the check most mornings.`)}</section>`;
+  const more = other.length + wait.length;
+  return `<section class="card" id="in-hrvd">${cardHead('What moves your HRV', 'heart', 'var(--heart)', why('hrvdrivers', 'how'))}
+    ${hold.length ? `<div class="lrows">${hold.map(row).join('')}</div>` : para(D.tested ? `Nothing holds yet after correcting for ${plural(D.tested, 'factor')} tested at once.` : 'No factor has enough mornings on both sides yet.')}
+    ${para(`From ${plural(D.mornings, 'morning check')} in six months, each against its own 15-day average. Association, not proof: a day you train hard may also be a day you sleep less. The way to know is a self-experiment: change one thing for a week, then back, twice over (ABAB).`, 'sub small')}
+    ${more ? `<details class="inner"><summary>Not clear or not testable yet · ${more}</summary>${other.length ? `<div class="lrows">${other.map(row).join('')}</div>` : ''}
+      ${wait.length ? `<div class="lneed">${wait.map(f => `<span>${f.x}: ${f.n1} and ${f.n0} mornings; ${DRV_MIN} each needed</span>`).join('')}</div>` : ''}
+      <p class="sub small">Alcohol is not in the food log, so it cannot be tested.</p></details>` : '<p class="sub small">Alcohol is not in the food log, so it cannot be tested.</p>'}</section>`;
+}
 // How you eat across the week: logging, consistency, the weekday profile, weekends, protein spread.
 function patternsCard() {
   const P = intakePatterns(), T = targets();
@@ -104,7 +122,7 @@ function patternsCard() {
 function vReview() {
   const parts = [['energy', 'Energy'], ['week', 'Week'], ['body', 'Body'], ['long', 'Long game'], ['links', 'Links']];
   const nav = subnav('review', parts), on = SUB.review;
-  const body = on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(linksCard) : part(burnCard) + part(patternsCard);
+  const body = on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(patternsCard);
   return `${appbar('Insights', 'What your data says', `<button class="mini" data-act="shareweek" aria-label="Share this week">Share</button>`)}
     ${part(checkBanner)}${nav}${body}`;
 }

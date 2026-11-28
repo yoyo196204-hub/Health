@@ -1346,6 +1346,26 @@ test('agreement by intensity: close at easy effort, off when hard, "needs more" 
   run(c, `for (const k of Object.keys(S.cardio).slice(1)) delete S.cardio[k]; memo.clear()`);
   assert.ok(run(c, 'calBands()').every(b => b.verdict === 'need'));
 });
+// ---------- what moves your HRV ----------
+test('HRV drivers: t and Benjamini–Hochberg are right, a real effect holds, a null one does not, thin ones wait', c => {
+  // Student's t: two-sided p of 2.228 on 10 df is 0.05; of 1.96 on a huge df, 0.05.
+  assert.ok(Math.abs(run(c, 'tP2(2.228, 10)') - 0.05) < 0.001 && Math.abs(run(c, 'tP2(1.96, 1e6)') - 0.05) < 0.001);
+  assert.deepStrictEqual(run(c, 'bhAdjust([0.01, 0.04, 0.03, 0.2]).map(x => Math.round(x * 1000) / 1000)'), [0.04, 0.053, 0.053, 0.2]);
+  run(c, "S.hrv = {}; S.sleep = {}; S.cardio = {}; S.lifts = {}; S.steps = {}; S.food = {}; memo.clear()");
+  // 120 mornings. A hard session every third day lowers the next morning by about 18%; sleep under 7 h on alternate
+  // days (independent of the hard days) does nothing. A small wobble on top.
+  for (let i = 120; i >= 1; i--) {
+    const k = run(c, `shift(todayKey(), -${i})`), prev = run(c, `shift('${k}', -1)`), hard = i % 3 === 0, wob = Math.sin(i * 1.7) * 0.08;
+    if (hard) run(c, `S.cardio['${prev}'] = [{ t: Date.parse('${prev}T18:00'), dur: 2400, avg: 160, max: 180, z: [0, 600, 1500, 300] }]`);
+    run(c, `S.sleep['${k}'] = ${i % 2 ? 6.2 : 7.8}; S.hrv['${k}'] = { rmssd: ${Math.exp(Math.log(50) + (hard ? -0.2 : 0) + wob)}, hr: 58 }`);
+  }
+  run(c, 'memo.clear()');
+  const D = run(c, 'hrvDrivers()'), F = Object.fromEntries(D.factors.map(f => [f.id, f]));
+  assert.ok(F.hard.holds && F.hard.eff < -12 && F.hard.hi < 0, JSON.stringify(F.hard));
+  assert.ok(F.sleep.status === 'tested' && !F.sleep.holds, JSON.stringify(F.sleep));
+  assert.strictEqual(F.late.status, 'need', 'no dinner times logged: not tested');
+  assert.ok(D.tested >= 2 && F.hard.q >= F.hard.p, 'the corrected p is never below the raw one');
+});
 // ---------- training load ----------
 test('training load: Edwards zone TRIMP from the strap, the watch only once matched, the rest left out and named', c => {
   run(c, "S.profile.dob = '1990-01-01'; S.cardio = {}; S.pairs = {}; S.ex = {}; S.lifts = {}; memo.clear()");
