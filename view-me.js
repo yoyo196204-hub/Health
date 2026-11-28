@@ -119,8 +119,10 @@ function vSetFeel() {
   const s = S.settings;
   return `${sec('Haptics', seg('haptics', [['full', 'Full'], ['subtle', 'Subtle'], ['off', 'Off']], s.haptics) + para(s.haptics === 'off' ? 'No vibration at all.' : s.haptics === 'subtle' ? 'Only for finished sets, saves and warnings.' : 'A light tick for every change and each gesture threshold, a click when something is saved, a triple click when a check or session is finished, a double for a refusal.') +
       `<div class="rowb tight">${['tick', 'ok', 'done', 'warn'].map(k => `<button class="mini" data-act="trybuzz" data-v="${k}">${{ tick: 'Tick', ok: 'Saved', done: 'Finished', warn: 'Refused' }[k]}</button>`).join('')}</div>`)}
-    ${sec('Sound', seg('sound', [['key', 'Key moments'], ['all', 'Every touch'], ['off', 'Off']], s.sound) + para(s.sound === 'off' ? 'No sounds.' : `Soft tones for saved, finished and refused, the strap connecting or dropping out, a measurement starting, and breathing in and out on the pacer${s.sound === 'all' ? ', plus a faint tick for every change' : ''}. ${NATIVE ? 'Only when the phone is on ring.' : ''}`) +
-      `<div class="rowb tight">${[['ok', 'Saved'], ['done', 'Finished'], ['connect', 'Strap'], ['start', 'Start'], ['inhale', 'Breathe']].map(([k, l]) => `<button class="mini" data-act="trysound" data-v="${k}">${l}</button>`).join('')}</div>`)}
+    ${sec('Sound', seg('sound', [['key', 'Key moments'], ['all', 'Every touch'], ['off', 'Off']], s.sound) + para(s.sound === 'off' ? 'No sounds.' : s.sound === 'all' ? 'A sound with every haptic: a soft click as a finger lands, a tick for each change, a sweep for a swipe, and the key moments below.' : 'Saved, finished, refused and removed, the strap connecting or dropping out, a measurement starting, and breathing in and out on the pacer. Taps and ticks stay silent.') +
+      (s.sound === 'off' ? '' : `<h3>Loudness</h3>${seg('sndVol', [['soft', 'Soft'], ['normal', 'Normal'], ['loud', 'Loud']], s.sndVol)}${NATIVE ? `<h3>Phone on vibrate or silent</h3>${seg('sndRing', [['follow', 'Stay quiet'], ['always', 'Play anyway']], s.sndRing)}${para('The alert slider on the side of the phone sets this. Sounds play at the media volume.')}` : ''}
+      <div class="rowb tight"><button class="solid" data-act="trysound" data-v="ok">Play a test sound</button>${[['done', 'Finished'], ['warn', 'Refused'], ['connect', 'Strap'], ['inhale', 'Breathe']].map(([k, l]) => `<button class="mini" data-act="trysound" data-v="${k}">${l}</button>`).join('')}</div>
+      <p class="sub small" id="sndwhy" aria-live="polite"></p>`))}
     ${sec('Motion', seg('motion', [['system', 'As the phone'], ['full', 'Full'], ['reduced', 'Reduced']], s.motion) + para('Screens slide and numbers count up. Reduced switches all of it off.'))}
     ${sec('Theme', seg('theme', [['system', 'As the phone'], ['light', 'Light'], ['dark', 'Dark']], s.theme))}`;
 }
@@ -290,7 +292,20 @@ function setAct(a, el) {
     case 'trybuzz': { const was = s.haptics; if (was === 'off') toast('Haptics are off'); buzz(v); return true; }
     case 'motion': return set('motion', v);
     case 'sound': return set('sound', v);
-    case 'trysound': { const was = s.sound; if (was === 'off') toast('Sound is off'); else { if (v === 'inhale') setTimeout(() => sfx('exhale'), 1400); sfx(v); } return true; }
+    case 'sndVol': case 'sndRing': s[a] = v; save(); render(); sfx('ok'); return true;
+    case 'trysound': {
+      audioUnlock();
+      const why = sfx(v);
+      if (v === 'inhale' && !why) setTimeout(() => sfx('exhale'), 1400);
+      // Said plainly when nothing can be heard, with what to change.
+      const p = phoneAudio(), el = $('#sndwhy');
+      const say = { off: 'Sound is off.', key: '', vibrate: 'The phone is on vibrate (the alert slider), so the app stays quiet. Move the slider to ring, or choose Play anyway above.',
+        silent: 'The phone is on silent (the alert slider, or Do Not Disturb), so the app stays quiet. Move the slider to ring, or choose Play anyway above.',
+        media: 'Media volume is at zero. Press the volume up key while a sound plays to raise it.', none: 'This browser cannot make sounds.',
+        locked: 'Sound was blocked until now. It is unlocked; tap again.' }[why] ?? '';
+      if (el) el.textContent = say || `Playing${p && p.media != null ? ` at media volume ${p.media} of ${p.mediaMax}` : ''}. If you hear nothing, raise the media volume.`;
+      return true;
+    }
     case 'theme': s.theme = v; save(); applyTheme(); buzz('tick'); render(); return true;
     case 'cutm': CUT.months = +v; buzz('tick'); render(); return true;
     case 'welcomed': S.meta.welcomed = true; save(); buzz('tick'); render(); return true;

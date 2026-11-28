@@ -85,6 +85,7 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun batteryFree(): Boolean = a.batteryFree()
     @JavascriptInterface fun batteryAsk() { a.askBattery() }
     @JavascriptInterface fun ringer(): String = a.ringer()
+    @JavascriptInterface fun audio(): String = a.audio()
     @JavascriptInterface fun setTheme(dark: Boolean) { a.setTheme(dark) }
     @JavascriptInterface fun openZepp() = a.main.post { a.zeppIntent()?.let { try { a.startActivity(it) } catch (e: Exception) { } } }
     @JavascriptInterface fun openGadgetbridge() = a.main.post { a.gadgetbridgeIntent()?.let { try { a.startActivity(it) } catch (e: Exception) { } } }
