@@ -104,35 +104,34 @@ function o2Card() {
     <span class="sub">In sleep it averaged under ${O2_LOW}% on ${O.low.length} of your last ${plural(O.nights.length, 'measured night')} (lowest ${r1(lowest)}%). That is worth mentioning to a doctor. Wrist SpO2 is not medical grade and can read low, so this is a reason to ask, not a finding.</span>
     ${why('spo2', 'How this is read')}</div>`;
 }
-// What is due today, each one tap from being done.
-function todoStrip() {
-  const k = todayKey(), D = dueList(), items = [], T = targets();
+// What is due today, each one tap from being done: at most three, as full rows (nothing hidden off the side of the
+// screen). The meal due now leads unless the morning check is waiting; in the morning, yesterday's day tags are asked
+// for in place, one tap each, because the morning check is read against the day before.
+function nowList() {
+  const k = todayKey(), D = dueList(), items = [], T = targets(), hr = new Date().getHours();
   const m = nextMeal(), mt = totals(k, m);
   for (const x of D) {
-    if (x.id === 'weight') items.push(['body', 'var(--body)', 'Weigh in', 'Before food or water', 'data-act="weigh" data-s="weights"']);
-    else if (x.id === 'waist') items.push(['tape', 'var(--body)', 'Waist', 'Once a week', 'data-act="weigh" data-s="waist"']);
-    else if (x.id === 'hrv') items.push(['heart', 'var(--heart)', 'Morning check', '1–5 min with the strap', `href="${x.href}"`]);
-    else items.push(['check', x.id === 'bk' ? 'var(--bad)' : 'var(--move)', x.t, x.s.replace(/<[^>]+>/g, '').slice(0, 40), `href="${x.href}"`]);
+    if (x.id === 'weight') items.push(['body', 'var(--body)', 'Weigh in', 'After the toilet, before food or water', 'data-act="weigh" data-s="weights"']);
+    else if (x.id === 'waist') items.push(['tape', 'var(--body)', 'Waist', 'Once a week, midway between rib and hip bone', 'data-act="weigh" data-s="waist"']);
+    else if (x.id === 'hrv') items.push(['heart', 'var(--heart)', 'Morning check', '1–5 minutes lying still with the strap', `href="${x.href}"`]);
+    else items.push(['check', x.id === 'bk' ? 'var(--bad)' : 'var(--move)', x.t, x.s.replace(/<[^>]+>/g, ''), `href="${x.href}"`]);
   }
-  if (!mt.n) items.splice(D[0]?.id === 'hrv' ? 1 : 0, 0, [MEAL_IC[m], 'var(--fuel)', `Log ${mealName(m).toLowerCase()}`, `${Math.max(0, Math.round(T.protein - totals(k).p))} g protein to go`, `data-act="addto" data-m="${m}"`]);
-  if (!items.length) return '';
-  return `<div class="todo" aria-label="Due today">${items.map(([icn, c, t, s, at]) => `<${at.startsWith('href') ? 'a' : 'button'} class="td" ${at} style="--c:${c}"><span class="ti">${ic(icn)}</span><span><b>${esc(t)}</b><span class="sub">${esc(s)}</span></span></${at.startsWith('href') ? 'a' : 'button'}>`).join('')}</div>`;
+  if (!mt.n) items.splice(D[0]?.id === 'hrv' ? 1 : 0, 0, [MEAL_IC[m], 'var(--fuel)', `Log ${mealName(m).toLowerCase()}`, `${Math.max(0, Math.round(T.protein - totals(k).p))} g protein to go today`, `data-act="addto" data-m="${m}"`]);
+  const y = shift(k, -1), ask = hr >= 5 && hr < 14 && (!S.tags[y] || TAGNOW === y) && (S.meta.h9 || Object.keys(S.hrv).length);
+  if (!items.length && !ask) return '';
+  const row = ([icn, c, t, s, at]) => `<${at.startsWith('href') ? 'a' : 'button'} class="nw" ${at} style="--c:${c}"><span class="ti">${ic(icn)}</span><span class="grow"><b>${esc(t)}</b><span class="sub">${esc(s)}</span></span><span class="chev">›</span></${at.startsWith('href') ? 'a' : 'button'}>`;
+  const tags = ask ? `<div class="nw tags" style="--c:var(--sleep)"><span class="ti">${ic('sleep')}</span><span class="grow"><b>Yesterday had…</b><span class="tagchips">${DAYTAGS.map(([v, l]) => { const on = (S.tags[y] || []).includes(v); return `<button class="chip ${on ? 'on' : ''}" aria-pressed="${on}" data-act="daytag" data-now="1" data-v="${v}" data-k="${y}">${l}</button>`; }).join('')}</span></span></div>` : '';
+  return `<section class="nowlist" aria-label="Due today">${items.slice(0, ask ? 2 : 3).map(row).join('')}${tags}</section>`;
 }
-// Today's food in one card: eaten against the target, the macros, each meal one tap from adding, and what to eat next.
+// Today's meals in one card: each meal one tap from adding, with its kcal and protein, and what to eat next.
+// The kcal left are in the ring above and the macros on Food, so neither is repeated here.
 function fuelCard() {
-  const k = todayKey(), T = targets(), t = totals(k), left = T.kcal - t.k;
-  const carbRef = Math.max(50, (T.kcal - 4 * T.protein - 0.3 * T.kcal) / 4), fatRef = 0.3 * T.kcal / 9;
-  const mac = (label, c, v, of, unit, ref) => `<div class="mac" style="--c:${c}"><span class="ml">${label}</span><b class="num">${Math.round(v)}<i>${of ? ` / ${of}` : ''} ${unit}</i></b>${meter2(v / (ref || of), c)}</div>`;
-  // The four meals as tiles: what each holds in kcal and protein, the one due now marked, one tap to add to it.
-  const due = nextMeal();
+  const k = todayKey(), T = targets(), t = totals(k), due = nextMeal();
   const rows = MEALS.map(([m, l]) => {
     const mt = totals(k, m);
     return `<button class="mtile ${mt.n ? 'has' : ''} ${m === due && !mt.n ? 'due' : ''}" data-act="addto" data-m="${m}" aria-label="Add to ${l}"><span class="mi">${ic(MEAL_IC[m])}</span><span class="ml">${l}</span>${mt.n ? `<b class="num">${fmt(mt.k)}</b><span class="msub">${Math.round(mt.p)} g protein</span>` : `<b class="add">${ic('plus')}</b><span class="msub">${m === due ? 'due now' : 'empty'}</span>`}</button>`;
   }).join('');
-  return `<section class="card" id="fuel">${cardHead('Fuel', 'food', 'var(--fuel)', '<a class="more-link" href="#food" data-act="gotoday">Diary ›</a>')}
-    <div class="eatline"><b class="num">${fmt(t.k)}</b><i>of ${fmt(T.kcal)} kcal</i><span class="grow ${left < 0 ? 'over' : ''}">${fmt(Math.abs(left))} ${left < 0 ? 'over' : 'left'}</span></div>
-    ${meter2(t.k / T.kcal, left < 0 ? 'var(--bad)' : 'var(--fuel)', null, true)}
-    <div class="macs">${mac('Protein', 'var(--pro)', t.p, T.protein, 'g')}${mac('Carbs', 'var(--carb)', t.c, null, 'g', carbRef)}${mac('Fat', 'var(--fat)', t.ft, null, 'g', fatRef)}${mac('Fibre', 'var(--fibre)', t.fb, T.fibre, 'g')}</div>
+  return `<section class="card" id="fuel">${cardHead('Meals', 'food', 'var(--fuel)', `<a class="more-link" href="#food" data-act="gotoday">${Math.round(t.p)} / ${T.protein} g protein ›</a>`)}
     <div class="mtiles">${rows}</div>
     <p class="coach">${coach(T, t, k)}</p></section>`;
 }
@@ -192,7 +191,7 @@ function vToday() {
   const h = new Date().getHours(), greet = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   return `${appbar(greet, dateLabel(todayKey(), { weekday: 'long', day: 'numeric', month: 'long' }), syncPill())}
     ${welcome()}${needsSyncLine() ? syncLine() : ''}
-    ${part(illCard)}${part(o2Card)}${part(trio)}${part(weekDue)}${part(todoStrip)}${part(insightCard)}${part(fuelCard)}${part(bodyMove)}${part(nightCard)}${part(shoulderCard)}${part(trainCard)}`;
+    ${part(illCard)}${part(o2Card)}${part(trio)}${part(nowList)}${part(weekDue)}${part(insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`;
 }
 
 // ---------- the log button ----------
@@ -201,7 +200,7 @@ function vToday() {
 // ---------- day tags ----------
 // What the day held that nothing else records: one tap each, for today or yesterday (the morning check is read
 // against the day before, so before noon yesterday comes first while it is unanswered).
-let TAGK = null;
+let TAGK = null, TAGNOW = null;   // TAGNOW: the day being answered on Today, kept on screen until the app is closed
 function tagDay() {
   const t = todayKey(), y = shift(t, -1);
   if (TAGK === t || TAGK === y) return TAGK;
@@ -259,7 +258,7 @@ function todayAct(a, el) {
     let next = v === 'none' ? (was.includes('none') ? [] : ['none']) : was.includes(v) ? was.filter(x => x !== v) : [...was.filter(x => x !== 'none'), v];
     next = cleanTags(next);
     if (next) S.tags[k] = next; else delete S.tags[k];
-    TAGK = k; save(); buzz(next?.includes(v) ? 'ok' : 'tick'); render(); return true;
+    TAGK = k; if (el.dataset.now) TAGNOW = k; save(); buzz(next?.includes(v) ? 'ok' : 'tick'); render(); return true;
   }
   if (a === 'gotoday') { if (tab !== 'food') day = todayKey(); return false; }
   if (a === 'popnav') { const h = el.getAttribute('href'); if (!h) return false; navTo(h.slice(1)); return 'nav'; }
