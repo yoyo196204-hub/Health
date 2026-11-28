@@ -1346,6 +1346,28 @@ test('agreement by intensity: close at easy effort, off when hard, "needs more" 
   run(c, `for (const k of Object.keys(S.cardio).slice(1)) delete S.cardio[k]; memo.clear()`);
   assert.ok(run(c, 'calBands()').every(b => b.verdict === 'need'));
 });
+// ---------- protein at each main meal ----------
+test('protein per meal: counted once for every screen, the short meal named, foods from your own log suggested', c => {
+  run(c, "S.food = {}; S.freq = { breakfast: { poha: 9, whey: 3 }, lunch: { usal: 5, chapati: 8 }, snack: {}, dinner: { chapati: 6 } }; memo.clear()");
+  const T = run(c, 'targets()'), pm = T.perMeal;
+  // 10 days: breakfast poha only (short), lunch and dinner with usal and curd enough.
+  const big = Math.ceil(pm / 2);
+  for (let i = 0; i < 10; i++) {
+    const k = run(c, `shift(todayKey(), -${i})`);
+    run(c, `S.food['${k}'] = [{ id: 'poha', n: 'Poha', m: 'breakfast', q: 1, k: 250, p: 5 }, { id: 'x1', n: 'A', m: 'lunch', q: 1, k: 300, p: ${big} }, { id: 'x2', n: 'B', m: 'lunch', q: 1, k: 300, p: ${big} }, { id: 'x3', n: 'C', m: 'dinner', q: 1, k: 400, p: ${pm} }]`);
+  }
+  run(c, 'memo.clear()');
+  const P = run(c, 'proteinMeals()');
+  assert.strictEqual(P.tot, 30); assert.strictEqual(P.hit, 20);
+  assert.strictEqual(P.short.m, 'breakfast'); assert.strictEqual(P.short.gap, pm - 5);
+  assert.ok(P.fix.length >= 1 && P.fix.every(f => f.p >= 5), JSON.stringify(P.fix));
+  assert.ok(P.fix.some(f => f.id === 'whey'), 'whey is in your own breakfasts and closes the gap');
+  assert.ok(!P.fix.some(f => f.id === 'poha' || f.id === 'chapati'), 'low-protein foods are never suggested');
+  assert.strictEqual(P.rows[0].cells.filter(v => v != null).length, 10);
+  // Insights counts the same meals the same way.
+  const IP = run(c, 'intakePatterns()');
+  assert.deepStrictEqual([IP.protein.hit, IP.protein.tot], [20, 30]);
+});
 // ---------- what moves your HRV ----------
 test('HRV drivers: t and Benjamini–Hochberg are right, a real effect holds, a null one does not, thin ones wait', c => {
   // Student's t: two-sided p of 2.228 on 10 df is 0.05; of 1.96 on a huge df, 0.05.

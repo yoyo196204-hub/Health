@@ -53,6 +53,9 @@ function weekFocus(R) {
   const p = g('protein'), sl = g('sleep'), st = g('steps'), kc = g('kcal');
   if (R.foodDays < 4) return { t: 'Log four complete days', b: `Only ${plural(R.foodDays, 'day')} were marked complete. Averages from fewer days are not trustworthy, and your burn is learned only from complete days.`, why: 'logging' };
   if (p.now != null && p.now < T.protein * 0.85) return { t: `Protein to ${T.protein} g`, b: `You averaged ${Math.round(p.now)} g. Protein is what keeps muscle while losing fat; about ${T.perMeal} g at each main meal gets there.`, why: 'protein' };
+  // Enough protein in the day, but not at each meal: the refinement, with foods from your own log.
+  const PM = proteinMeals(R.end, 7);
+  if (PM.tot >= 9 && PM.pct < 50 && PM.short) return { t: `${PM.target} g protein at ${PM.short.label.toLowerCase()}`, b: `${PM.hit} of ${PM.tot} main meals reached ${PM.target} g this week; ${PM.short.label.toLowerCase()} the least often (${PM.short.hit} of ${PM.short.logged}), about ${Math.round(PM.short.gap)} g short.${PM.fix.length ? ` From your own foods: ${fixText(PM.fix)}.` : ''}`, why: 'spread' };
   if (sl.now != null && sl.now < 6.5) return { t: 'Sleep at least 7 hours', b: `You averaged ${r1(sl.now)} h. In a deficit, short sleep shifts the loss from fat towards muscle.`, why: 'sleep' };
   if (kc.now != null && kc.now > T.kcal * 1.1) return { t: `Calories to ${fmt(T.kcal)}`, b: `You averaged ${fmt(kc.now)} kcal on complete days, ${fmt(kc.now - T.kcal)} over.`, why: 'kcal' };
   if (st.now != null && st.now < T.stepGoal * 0.8) return { t: `Steps to ${fmt(T.stepGoal)}`, b: `You averaged ${fmt(st.now)}. The mortality benefit keeps rising up to about 8,000–10,000 a day.`, why: 'steps' };

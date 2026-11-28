@@ -305,7 +305,7 @@ function calBandSection() {
   }).join('');
   const ok = B.filter(b => b.verdict === 'trust').map(b => b.label.toLowerCase()), bad = B.filter(b => b.verdict === 'off' || b.verdict === 'rough').map(b => b.label.toLowerCase());
   const line = !B.some(b => b.enough) ? 'Not enough pairs in any band yet. Resting pairs fill the first row; each paired cardio session fills the others, minute by minute, once the watch\'s minutes are synced.'
-    : `${ok.length ? `The watch can be trusted ${ok.length > 1 ? 'when ' : 'at '}<b>${ok.join(', ')}</b> (95% of readings within ±10 bpm). ` : ''}${bad.length ? `At <b>${bad.join(', ')}</b> it strays further: read zones there from the strap, or as rough.` : ''}`;
+    : `${ok.length ? `Trust the watch: <b>${ok.join(', ')}</b> (95% of its readings within ±10 bpm of the strap). ` : ''}${bad.length ? `Not for zones: <b>${bad.join(', ')}</b>; there, read effort from the strap, or take the watch as rough.` : ''}`;
   const ci = B.filter(b => b.enough && b.blo != null).map(b => `${b.label.toLowerCase()} ${sign(b.blo, 1)} to ${sign(b.bhi, 1)}`).join('; ');
   return sec('Where the watch can be trusted', `<table class="cal bands"><tr><th></th><th>Minutes</th><th>Bias</th><th>95% within</th><th></th></tr>${rows}</table>
     ${para(line)}${ci ? para(`The bias itself, across sessions (95% interval): ${ci} bpm.`, 'sub small') : ''}

@@ -1502,3 +1502,18 @@ table.cal.bands td.bv.good { color: var(--good); } table.cal.bands td.bv.mid { c
 html.still .baplot rect.same { animation: none; }
 @media (prefers-reduced-motion: reduce) { .baplot rect.same { animation: none; } }
 table.cal th { padding-left: 8px; }
+
+/* ---------- protein at each meal, 14 days (view-food.js) ---------- */
+.pgrid { display: grid; gap: 4px; margin: 10px 0 6px; }
+.pgrow { display: grid; grid-template-columns: 78px repeat(14, 1fr); gap: 3px; align-items: center; }
+.pgl { font-size: 12.5px; color: var(--ink2); display: flex; flex-direction: column; line-height: 1.15; }
+.pgl b { font: 650 12px var(--sans); color: var(--ink); }
+.pgd { font: 500 10px var(--sans); color: var(--soft); text-align: center; }
+.pgc { display: grid; place-items: center; aspect-ratio: 1; border-radius: 5px; font: 600 9px var(--sans); font-style: normal; color: var(--ink2); background: var(--bg3); overflow: hidden; }
+.pgc.ok { background: var(--pro); color: var(--bg2); }
+.pgc.half { background: color-mix(in srgb, var(--pro) 40%, var(--bg3)); color: var(--ink); }
+.pgc.low { background: var(--bg3); box-shadow: inset 0 0 0 1.4px color-mix(in srgb, var(--pro) 60%, transparent); }
+.pgc.none { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.k.pgk { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.k.pgk.ok { background: var(--pro); } .k.pgk.half { background: color-mix(in srgb, var(--pro) 40%, var(--bg3)); }
+.k.pgk.low { background: var(--bg3); box-shadow: inset 0 0 0 1.4px var(--pro); } .k.pgk.none { box-shadow: inset 0 0 0 1px var(--line); }

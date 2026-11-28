@@ -313,14 +313,44 @@ function intakePatterns(end = todayKey()) {
     const byWd = [1, 2, 3, 4, 5, 6, 0].map(w => { const v = w8.filter(k => new Date(k + 'T12:00').getDay() === w).map(k => totals(k).k); return v.length ? mean(v) : null; });
     out.byWd = byWd;
     // Protein at the main meals against 0.4 g/kg (Schoenfeld & Aragon 2018), over two weeks.
-    let hit = 0, tot = 0;
-    for (const k of range(14, end)) for (const m of ['breakfast', 'lunch', 'dinner']) { const t = totals(k, m); if (t.n) { tot++; if (t.p >= T.perMeal * 0.9) hit++; } }
-    out.protein = tot >= 6 ? { hit, tot, pct: hit / tot * 100 } : null;
+    const PM = proteinMeals(end, 14);
+    out.protein = PM.tot >= 6 ? { hit: PM.hit, tot: PM.tot, pct: PM.pct } : null;
     const pd = full.slice(-14).map(k => totals(k).p);
     out.pAvg = pd.length ? mean(pd) : null;
     return out;
   });
 }
+
+// ---------- protein at each main meal ----------
+// Each logged breakfast, lunch and dinner against the per-meal target (about 0.4 g/kg; Schoenfeld & Aragon 2018). A meal
+// counts as reached at 90% of it: a few grams short is within the error of a food log. One function for Food, Insights,
+// the week and the headline, so they never count differently.
+const PM_OK = 0.9, PM_MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner']];
+function proteinMeals(end = todayKey(), n = 14) {
+  return cached(`PM${end}${n}`, () => {
+    const T = targets(), days = range(n, end), target = T.perMeal;
+    const rows = PM_MEALS.map(([m, label]) => {
+      const cells = days.map(k => { const t = totals(k, m); return t.n ? Math.round(t.p) : null; });
+      const got = cells.filter(v => v != null), hit = got.filter(v => v >= target * PM_OK).length;
+      const gaps = got.filter(v => v < target * PM_OK).map(v => target - v);
+      return { m, label, cells, logged: got.length, hit, gap: gaps.length ? median(gaps) : null };
+    });
+    const tot = rows.reduce((a, r) => a + r.logged, 0), hit = rows.reduce((a, r) => a + r.hit, 0);
+    // The meal that most often falls short, from 3 or more logged.
+    const short = rows.filter(r => r.logged >= 3 && r.hit < r.logged).sort((a, b) => a.hit / a.logged - b.hit / b.logged || b.gap - a.gap)[0] || null;
+    return { days, target, rows, tot, hit, pct: tot ? hit / tot * 100 : null, short, fix: short ? proteinFix(short.gap, short.m) : [] };
+  });
+}
+// Foods from your own log (the ones you reach for most, at any meal) that would close a gap: at least 5 g of protein
+// in one usual amount and at least 6 g per 100 kcal, those that fit this meal first, nearest to the gap.
+function proteinFix(gap, meal) {
+  const fr = {};
+  for (const [m] of MEALS) for (const [id, n] of Object.entries(S.freq[m] || {})) fr[id] = (fr[id] || 0) + n * (m === meal ? 2 : 1);
+  const own = Object.keys(fr).sort((a, b) => fr[b] - fr[a]).slice(0, 40).map(id => food(id)).filter(f => f && f.p >= 5 && f.k > 0 && f.p / f.k * 100 >= 6);
+  return own.sort((a, b) => Math.abs(a.p - gap) - Math.abs(b.p - gap)).slice(0, 2).map(f => ({ id: f.id, n: f.n, u: f.u, p: Math.round(f.p), k: Math.round(f.k) }));
+}
+// "a katori of usal (+9 g, 160 kcal) or whey (+24 g, 120 kcal)"
+function fixText(F) { return F.map(f => `${f.n} (${f.u}, +${f.p} g, ${f.k} kcal)`).join(' or '); }
 
 // ---------- the one thing worth knowing today ----------
 // Picked in order of how much it matters and how sure it is: a clear link that disagrees with your plan, a weekend
