@@ -37,6 +37,25 @@ class TodayWidget : AppWidgetProvider() {
             if (ids.isNotEmpty()) { val v = views(c); ids.forEach { m.updateAppWidget(it, v) } }
         }
 
+        /**
+         * A background read (HcSync) found last night's sleep: the sleep ring shows it, as the page would (hours of
+         * sleep against your need, which the page passed with its last push, else 8). Recovery and food are the page's
+         * to work out, so on a new day they stay as dashes until the app is opened.
+         */
+        fun sleepFrom(c: Context, data: JSONObject) {
+            val today = LocalDate.now().toString()
+            val sl = data.optJSONObject("days")?.optJSONObject(today)?.optJSONObject("sl") ?: return
+            val min = sl.optDouble("d", 0.0) + sl.optDouble("l", 0.0) + sl.optDouble("r", 0.0)
+            if (min < 30 || min > 1440) return
+            val prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val old = try { prefs.getString("today", null)?.let { JSONObject(it) } } catch (e: Exception) { null }
+            val need = old?.optJSONObject("sleep")?.optDouble("need", 8.0)?.takeIf { !it.isNaN() && it > 3 } ?: 8.0
+            val h = min / 60.0
+            val d = if (old?.optString("day") == today) old else JSONObject().put("day", today).put("line", "Open Health for recovery and food")
+            d.put("sleep", JSONObject().put("f", h / need).put("v", "${h.toInt()}:${"%02d".format(((h % 1) * 60).toInt())}").put("u", "hours").put("need", need))
+            push(c, d.toString())
+        }
+
         private fun views(c: Context): RemoteViews {
             val raw = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("today", null)
             val d = try { raw?.let { JSONObject(it) } } catch (e: Exception) { null }

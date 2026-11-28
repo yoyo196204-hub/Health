@@ -86,6 +86,9 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun batteryAsk() { a.askBattery() }
     @JavascriptInterface fun ringer(): String = a.ringer()
     @JavascriptInterface fun audio(): String = a.audio()
+    // Health Connect read while the app was closed (HcSync.kt): the reads waiting, taken once, and the status
+    @JavascriptInterface fun hcBgTake(): String = HcSync.take(a).toString()
+    @JavascriptInterface fun hcBgInfo(): String = HcSync.info(a)
     @JavascriptInterface fun setTheme(dark: Boolean) { a.setTheme(dark) }
     @JavascriptInterface fun openZepp() = a.main.post { a.zeppIntent()?.let { try { a.startActivity(it) } catch (e: Exception) { } } }
     @JavascriptInterface fun openGadgetbridge() = a.main.post { a.gadgetbridgeIntent()?.let { try { a.startActivity(it) } catch (e: Exception) { } } }

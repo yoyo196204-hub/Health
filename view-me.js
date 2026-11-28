@@ -172,6 +172,9 @@ function sourcesSection() {
       : st.sdk !== 'ok' ? para(st.sdk === 'update' ? 'Health Connect needs an update from the Play Store.' : 'Health Connect is not available on this phone.', 'flag')
       : `${para(granted ? `${granted} of ${st.all} data types allowed${st.history ? ', including history older than 30 days' : ''}. ${S.meta.sync ? `Synced ${ago(S.meta.sync)}.` : 'Not synced yet.'} The app syncs by itself each time you open it.` : 'Not connected yet. Allow access and the app fills itself in each time you open it.')}
         ${para(got)}
+        ${granted ? para(st.bg === 'on' ? `Reading in the background about once an hour while the app is closed${BG.last ? `; last read ${ago(BG.last)}` : ''}. The widget's sleep ring updates from it; recovery and food are worked out when you open the app.${BG.err ? ` The last background read failed (${esc(BG.err)}); it is tried again.` : ''}`
+          : st.bg === 'off' ? 'Background reading is off: the widget and reminders only move on when you open the app. Tap Permissions and allow “Access data in the background” to read about once an hour while it is closed.'
+          : st.bg === 'unavailable' ? 'This phone’s Health Connect cannot read while the app is closed, so data arrives when you open it. A Health Connect update from the Play Store may add it.' : '') : ''}
         <div class="rowb">${granted ? `<button class="solid" data-act="sync" ${SYNC.busy ? 'disabled' : ''}>${SYNC.busy ? 'Syncing…' : 'Sync now'}</button><button class="ghost" data-act="fullsync">Re-read 90 days</button>` : ''}<button class="${granted ? 'ghost' : 'solid'}" data-act="hcask">${granted ? 'Permissions' : 'Allow access'}</button></div>
         ${watchSetup()}`;
   } else {
