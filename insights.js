@@ -125,6 +125,89 @@ function effText(L, ci = true) {
   return `${f(L.eff)}${u}${ci ? ` <span class="ci">(${f(L.elo)} to ${f(L.ehi)}${u})</span>` : ''}`;
 }
 
+// ---------- what moves your HRV ----------
+// One question asked of each thing the data holds about the day before a morning check: are mornings after it
+// different? Each morning's ln RMSSD is taken as its deviation from its own 15-day running mean (so a slow drift over a
+// fat-loss phase is not credited to anything), and mornings after the thing are set against mornings after its absence
+// (Welch). Daily values are autocorrelated, so the standard error is widened by √((1+r)/(1−r)) from the lag-1
+// autocorrelation of the mornings. Only factors with 8 or more mornings on each side are tested, and the p-values are
+// corrected for how many were tested (Benjamini & Hochberg 1995): a finding is shown only if it survives that.
+// Alcohol is not in the food library, so it cannot be tested.
+// Two-sided p from Student's t, through the regularised incomplete beta (Numerical Recipes' continued fraction).
+function lnGamma(x) {
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let ser = 1.000000000190015;
+  for (const v of c) ser += v / ++y;
+  return -t + Math.log(2.5066282746310005 * ser / x);
+}
+function betaI(a, b, x) {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const bt = Math.exp(lnGamma(a + b) - lnGamma(a) - lnGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  const cf = (a, b, x) => {
+    let c = 1, d = 1 - (a + b) * x / (a + 1); d = 1 / (Math.abs(d) < 1e-30 ? 1e-30 : d); let h = d;
+    for (let m = 1; m <= 200; m++) {
+      const m2 = 2 * m; let aa = m * (b - m) * x / ((a + m2 - 1) * (a + m2));
+      d = 1 + aa * d; d = 1 / (Math.abs(d) < 1e-30 ? 1e-30 : d); c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; h *= d * c;
+      aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1));
+      d = 1 + aa * d; d = 1 / (Math.abs(d) < 1e-30 ? 1e-30 : d); c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+      const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-12) break;
+    }
+    return h;
+  };
+  return x < (a + 1) / (a + b + 2) ? bt * cf(a, b, x) / a : 1 - bt * cf(b, a, 1 - x) / b;
+}
+function tP2(t, df) { return betaI(df / 2, 0.5, df / (df + t * t)); }
+// Benjamini–Hochberg adjusted p-values (q), in the order given.
+function bhAdjust(ps) {
+  const m = ps.length, idx = ps.map((p, i) => [p, i]).sort((a, b) => a[0] - b[0]), q = Array(m);
+  let min = 1;
+  for (let j = m - 1; j >= 0; j--) { min = Math.min(min, idx[j][0] * m / (j + 1)); q[idx[j][1]] = min; }
+  return q;
+}
+const DRV_MIN = 8;
+const sessionsVig = k => sessions(k).reduce((a, s) => a + ((s.z?.[2] || 0) + (s.z?.[3] || 0)) / 60, 0);
+const dayKnown = k => validDay(k) !== false || !!S.lifts[k] || (S.cardio[k] || []).length > 0;
+const dayLoadOf = k => sessions(k).reduce((a, s) => a + (s.load || 0), 0);
+// Each factor: a label for each side, and a function of the morning's key giving true, false, or null (unknown).
+function hrvFactors(days) {
+  const prev = k => shift(k, -1);
+  const known = days.map(prev).filter(dayKnown), loads = known.map(dayLoadOf).filter(v => v > 0).sort((a, b) => a - b);
+  const top = loads.length >= 6 ? quantile(loads, 2 / 3) : null;
+  const st = days.map(k => stepsOn(prev(k))).filter(v => v != null), stMed = st.length >= 16 ? median(st) : null;
+  return [
+    { id: 'hard', x: 'A hard session the day before', yes: 'after a hard session', no: 'after other days', f: k => { const d = prev(k); if (!dayKnown(d)) return null; return sessionsVig(d) >= 20 || (setsOn(d) || 0) >= 15; },
+      test: 'Keep hard days as they are, but note the mornings after: if they stay low for two days, not one, space hard sessions further apart.' },
+    { id: 'load', x: 'Training load in your top third', yes: 'after your heaviest training days', no: 'after lighter or rest days', f: k => { const d = prev(k); if (top == null || !dayKnown(d)) return null; return dayLoadOf(d) >= top; },
+      test: 'Alternate a week of your usual load with a week a third lighter, twice (ABAB), checking every morning.' },
+    { id: 'late', x: 'Dinner after 9 pm', yes: 'after a late dinner', no: 'after an earlier one', f: k => { const h = lastMealHour(prev(k)); return h == null ? null : h >= 21; },
+      test: 'Finish dinner by 8 pm for one week, then back to usual for one, twice over (ABAB), and compare the mornings.' },
+    { id: 'big', x: 'A large dinner (40%+ of the day)', yes: 'after a large dinner', no: 'after a smaller one', f: k => { const d = prev(k); if (!S.food[d] || !isComplete(d)) return null; const t = totals(d).k; return t > 0 ? totals(d, 'dinner').k / t >= 0.4 : null; },
+      test: 'Move 300 kcal from dinner to lunch for a week, then back, twice over (ABAB).' },
+    { id: 'sleep', x: 'Under 7 hours of sleep', yes: 'after under 7 hours', no: 'after 7 hours or more', f: k => { const v = sleepOn(k); return v == null ? null : v < 7; },
+      test: 'Go to bed 45 minutes earlier for a week, then as usual, twice over (ABAB).' },
+    { id: 'steps', x: 'More steps than your usual', yes: `after ${stMed ? fmt(stMed) : 'your median'}+ steps`, no: 'after fewer', f: k => { const v = stepsOn(prev(k)); return v == null || stMed == null ? null : v >= stMed; },
+      test: 'Add a 30-minute walk on alternate weeks, twice over (ABAB).' },
+  ];
+}
+function hrvDrivers(end = todayKey()) {
+  return cached('HD' + end, () => {
+    const days = range(180, end), Y = detrend(seriesOf(lnHrv, days)), ks = Object.keys(Y).sort(), r = Math.max(0, lag1(Y)), infl = Math.sqrt((1 + r) / (1 - r));
+    const F = hrvFactors(ks).map(f => {
+      const y1 = [], y0 = [];
+      for (const k of ks) { const v = f.f(k); if (v === true) y1.push(Y[k]); else if (v === false) y0.push(Y[k]); }
+      const out = { id: f.id, x: f.x, yes: f.yes, no: f.no, test: f.test, n1: y1.length, n0: y0.length };
+      if (y1.length < DRV_MIN || y0.length < DRV_MIN) return Object.assign(out, { status: 'need' });
+      const v1 = sd(y1) ** 2 / y1.length, v0 = sd(y0) ** 2 / y0.length, se = Math.sqrt(v1 + v0) * infl, d = mean(y1) - mean(y0);
+      const df = Math.max(2, (v1 + v0) ** 2 / (v1 ** 2 / (y1.length - 1) + v0 ** 2 / (y0.length - 1)) / (infl * infl));
+      const tc = t975(df), pc = v => (Math.exp(v) - 1) * 100;
+      return Object.assign(out, { status: 'tested', d, df, se, p: se > 0 ? tP2(d / se, df) : 1, eff: pc(d), lo: pc(d - tc * se), hi: pc(d + tc * se) });
+    });
+    const tested = F.filter(f => f.status === 'tested'), q = bhAdjust(tested.map(f => f.p));
+    tested.forEach((f, i) => { f.q = q[i]; f.holds = q[i] < 0.05; });
+    return { factors: F, tested: tested.length, mornings: ks.length, r };
+  });
+}
+
 // ---------- sleep regularity ----------
 // Sleep Regularity Index (Phillips 2017): the chance of being in the same state (asleep or awake) at any two moments
 // 24 hours apart, scaled to −100…100. 100 is the same sleep every day. Computed minute by minute from the onset and
@@ -230,14 +313,44 @@ function intakePatterns(end = todayKey()) {
     const byWd = [1, 2, 3, 4, 5, 6, 0].map(w => { const v = w8.filter(k => new Date(k + 'T12:00').getDay() === w).map(k => totals(k).k); return v.length ? mean(v) : null; });
     out.byWd = byWd;
     // Protein at the main meals against 0.4 g/kg (Schoenfeld & Aragon 2018), over two weeks.
-    let hit = 0, tot = 0;
-    for (const k of range(14, end)) for (const m of ['breakfast', 'lunch', 'dinner']) { const t = totals(k, m); if (t.n) { tot++; if (t.p >= T.perMeal * 0.9) hit++; } }
-    out.protein = tot >= 6 ? { hit, tot, pct: hit / tot * 100 } : null;
+    const PM = proteinMeals(end, 14);
+    out.protein = PM.tot >= 6 ? { hit: PM.hit, tot: PM.tot, pct: PM.pct } : null;
     const pd = full.slice(-14).map(k => totals(k).p);
     out.pAvg = pd.length ? mean(pd) : null;
     return out;
   });
 }
+
+// ---------- protein at each main meal ----------
+// Each logged breakfast, lunch and dinner against the per-meal target (about 0.4 g/kg; Schoenfeld & Aragon 2018). A meal
+// counts as reached at 90% of it: a few grams short is within the error of a food log. One function for Food, Insights,
+// the week and the headline, so they never count differently.
+const PM_OK = 0.9, PM_MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner']];
+function proteinMeals(end = todayKey(), n = 14) {
+  return cached(`PM${end}${n}`, () => {
+    const T = targets(), days = range(n, end), target = T.perMeal;
+    const rows = PM_MEALS.map(([m, label]) => {
+      const cells = days.map(k => { const t = totals(k, m); return t.n ? Math.round(t.p) : null; });
+      const got = cells.filter(v => v != null), hit = got.filter(v => v >= target * PM_OK).length;
+      const gaps = got.filter(v => v < target * PM_OK).map(v => target - v);
+      return { m, label, cells, logged: got.length, hit, gap: gaps.length ? median(gaps) : null };
+    });
+    const tot = rows.reduce((a, r) => a + r.logged, 0), hit = rows.reduce((a, r) => a + r.hit, 0);
+    // The meal that most often falls short, from 3 or more logged.
+    const short = rows.filter(r => r.logged >= 3 && r.hit < r.logged).sort((a, b) => a.hit / a.logged - b.hit / b.logged || b.gap - a.gap)[0] || null;
+    return { days, target, rows, tot, hit, pct: tot ? hit / tot * 100 : null, short, fix: short ? proteinFix(short.gap, short.m) : [] };
+  });
+}
+// Foods from your own log (the ones you reach for most, at any meal) that would close a gap: at least 5 g of protein
+// in one usual amount and at least 6 g per 100 kcal, those that fit this meal first, nearest to the gap.
+function proteinFix(gap, meal) {
+  const fr = {};
+  for (const [m] of MEALS) for (const [id, n] of Object.entries(S.freq[m] || {})) fr[id] = (fr[id] || 0) + n * (m === meal ? 2 : 1);
+  const own = Object.keys(fr).sort((a, b) => fr[b] - fr[a]).slice(0, 40).map(id => food(id)).filter(f => f && f.p >= 5 && f.k > 0 && f.p / f.k * 100 >= 6);
+  return own.sort((a, b) => Math.abs(a.p - gap) - Math.abs(b.p - gap)).slice(0, 2).map(f => ({ id: f.id, n: f.n, u: f.u, p: Math.round(f.p), k: Math.round(f.k) }));
+}
+// "a katori of usal (+9 g, 160 kcal) or whey (+24 g, 120 kcal)"
+function fixText(F) { return F.map(f => `${f.n} (${f.u}, +${f.p} g, ${f.k} kcal)`).join(' or '); }
 
 // ---------- the one thing worth knowing today ----------
 // Picked in order of how much it matters and how sure it is: a clear link that disagrees with your plan, a weekend

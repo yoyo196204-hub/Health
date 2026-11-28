@@ -436,8 +436,10 @@ class HealthReader(private val a: MainActivity) {
             val win = JSONArray()
             for (i in 0 until windows.length()) {
                 val w = windows.optJSONArray(i) ?: continue
-                val r = samples(w.optLong(0), w.optLong(1))
-                if (r.last - r.first >= 9) win.put(JSONObject().put("s", w.optLong(0)).put("a", Math.round(r.map { hrB[it] }.average() * 10) / 10.0).put("n", r.last - r.first + 1))
+                // [start, end] or [start, end, fewest readings]: a resting stretch outside a workout has a reading
+                // about once a minute, so the page says how many it needs; a workout's default stays 10.
+                val r = samples(w.optLong(0), w.optLong(1)); val need = w.optInt(2, 10).coerceIn(1, 1000)
+                if (r.last - r.first + 1 >= need) win.put(JSONObject().put("s", w.optLong(0)).put("e", w.optLong(1)).put("a", Math.round(r.map { hrB[it] }.average() * 10) / 10.0).put("n", r.last - r.first + 1))
             }
             return finish(days, from, today, sessions.map { it.json }, has("exercise") && !exFailed, win, granted, errors, fresh(watch, stepEnd, hrEnd, mainSleep.values.maxOfOrNull { it.end.toEpochMilli() } ?: 0L))
         }

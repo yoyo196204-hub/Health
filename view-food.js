@@ -61,7 +61,7 @@ function usualFor(m, n = 3) {
 function mealCard(T, m, label, y) {
   const mt = totals(day, m), main = m !== 'snack', list = S.food[day] || [];
   const rows = list.map((e, i) => [e, i]).filter(([e]) => e.m === m).map(([e, i]) => `<li data-flash="${esc(m + e.id)}" data-swipe="fdelrow" data-i="${i}" data-press="fentry"><button class="rowbtn grow" data-act="fedit" data-i="${i}"><span class="nm">${esc(e.n)}</span><span class="sub">${esc(portion(e))} · ${r1(e.p * e.q)} g protein</span></button><span class="kc num">${fmt(e.k * e.q)}<i>kcal</i></span></li>`);
-  const pOk = main && mt.p >= T.perMeal * 0.8;
+  const pOk = main && mt.p >= T.perMeal * PM_OK;
   const pm = main && mt.n ? `<span class="pm" title="Protein against ${T.perMeal} g for a main meal"><span class="${pOk ? 'ok' : ''}">${Math.round(mt.p)} / ${T.perMeal} g</span><span class="pmeter"><i style="width:${clamp(mt.p / T.perMeal * 100, 0, 100).toFixed(0)}%" class="${pOk ? 'ok' : ''}"></i></span></span>` : '';
   const yt = totals(y, m), chips = [];
   if (!mt.n && yt.n) chips.push(`<button class="chip" data-act="copy" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Same as yesterday · ${fmt(yt.k)}</button>`);
@@ -89,6 +89,25 @@ function nutritionCard(T, t) {
     <h3>Energy by meal</h3>${kcalSplit}
     ${(m => m ? `<h3>Macro split</h3>${m}` : '')(macroLine(t))}</section>`;
 }
+// Protein at each main meal over the last 14 days, as a grid: how many reached the target, which meal falls short most
+// often, and foods from your own log that would close its usual gap. The day's own bars are in Where it went above.
+function proteinGridCard() {
+  const P = proteinMeals(day, 14);
+  if (P.tot < 3) return '';
+  const head = P.days.map(k => `<span class="pgd">${'MTWTFSS'[(new Date(k + 'T12:00').getDay() + 6) % 7]}</span>`).join('');
+  const rows = P.rows.map(r => `<div class="pgrow"><span class="pgl">${r.label}<b>${r.hit}/${r.logged}</b></span>${r.cells.map((v, i) => {
+    const cls = v == null ? 'none' : v >= P.target * PM_OK ? 'ok' : v >= P.target * 0.5 ? 'half' : 'low';
+    return `<i class="pgc ${cls}" title="${dateLabel(P.days[i])}: ${v == null ? 'not logged' : `${v} g`}">${v == null ? '' : v}</i>`; }).join('')}</div>`).join('');
+  const S1 = P.short;
+  const tip = !S1 ? `Every logged main meal reached about ${P.target} g. Keep it.`
+    : P.fix.length ? `${S1.label} falls short most often (${S1.hit} of ${S1.logged}), usually by about ${Math.round(S1.gap)} g. From your own foods: ${esc(fixText(P.fix))}.`
+    : `${S1.label} falls short most often (${S1.hit} of ${S1.logged}), usually by about ${Math.round(S1.gap)} g. None of your usual foods carries 5 g or more of protein at 6 g per 100 kcal; whey, usal, dahi or eggs would.`;
+  return `<section class="card">${cardHead('Protein at each meal, 14 days', 'bowl', 'var(--pro)', why('spread', 'why'))}
+    <p class="sub"><b>${P.hit} of ${P.tot}</b> logged main meals reached ${P.target} g (${Math.round(P.target * PM_OK)} g or more counts).</p>
+    <div class="pgrid"><div class="pgrow pghead"><span class="pgl"></span>${head}</div>${rows}</div>
+    ${legend([['pgk ok', `${Math.round(P.target * PM_OK)} g+`], ['pgk half', 'half or more'], ['pgk low', 'under half'], ['pgk none', 'not logged']])}
+    ${para(tip)}</section>`;
+}
 // The week the day is in: intake bars against the target line, tap a bar to go to the day.
 function weekCard(T) {
   const ws = weekStart(day), ks = range(7, shift(ws, 6)), vals = ks.map(k => totals(k).k), top = Math.max(T.kcal * 1.25, ...vals);
@@ -108,6 +127,7 @@ function vFood() {
     <div class="meals">${MEALS.map(([m, label]) => part(mealCard, T, m, label, y)).join('')}</div>
     ${fullLine()}
     ${part(nutritionCard, T, t)}
+    ${part(proteinGridCard)}
     ${part(weekCard, T)}`;
 }
 

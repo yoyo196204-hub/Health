@@ -15,7 +15,7 @@ function sandbox() {
   };
   ctx.self = ctx;
   vm.createContext(ctx);
-  for (const f of ['lib.js', 'errlog.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'train.js', 'markers.js'])
+  for (const f of ['lib.js', 'errlog.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'train.js', 'markers.js', 'strap-trends.js'])
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   // What native.js would define outside the app, then the openGym link, which uses it.
   ctx.window = ctx; ctx.location = { origin: 'https://x', pathname: '/' };
@@ -1290,6 +1290,103 @@ test('watch workout heart rate: a fixed shift from 3 pairs, a line by effort fro
   pairUp(c, [[100, 160], [110, 100], [120, 165], [130, 105], [140, 150], [150, 110]]);
   C = run(c, 'calibration()');
   assert.ok(!C.lineOn && C.exOn, JSON.stringify(C.line));
+});
+// ---------- resting pairs and agreement by intensity ----------
+test('a resting pair: the strap over the last 3 of 5 still minutes, refused when too few or too noisy beats', c => {
+  const t0 = Date.parse('2026-11-20T07:00:00Z');
+  c.mk = (rrOf, n = 400) => { const b = []; let t = t0; for (let i = 0; i < n; i++) { const rr = rrOf(i); t += rr; b.push([t, rr]); } return b; };
+  const R = run(c, `calrFromBeats(${t0}, mk(i => 1000 + 20 * Math.sin(i / 2.4)))`);
+  assert.ok(R.ok && Math.abs(R.s - 60) < 0.5 && R.q === 100, JSON.stringify(R));
+  assert.strictEqual(R.ws, t0 + 120000, 'the pair is keyed by the start of the measured 3 minutes');
+  assert.ok(!run(c, `calrFromBeats(${t0}, mk(i => 1000, 150))`).ok, 'beats stop after 2.5 minutes: refused');
+  assert.ok(!run(c, `calrFromBeats(${t0}, mk(i => 1000 + (i % 3 === 0 ? (i % 2 ? 300 : -300) : 0)))`).ok, 'a third of beats 300 ms off: refused');
+});
+test('resting pairs and watch minutes: kept by sanitize, asked of Health Connect, filled in from its answer', c => {
+  c.raw = { calr: { '1795000000000': { s: 61.2, d: 180, q: 99, w: 64 }, 'nope': { s: 60 }, '1795000100000': { s: 500 } }, wmin: { '1795000000000': [120, null, 'x'], '1795000200000': ['a'] } };
+  const S2 = run(c, 'sanitize(raw)');
+  assert.deepStrictEqual(S2.calr, { '1795000000000': { s: 61.2, d: 180, q: 99, w: 64 } });
+  assert.deepStrictEqual(S2.wmin, { '1795000000000': [120, null, null] });
+  // A strap session yesterday with a 10-minute trace, and a resting pair this morning still waiting for the watch.
+  const t = Date.now() - 864e5, ws = Date.now() - 3600e3, k = run(c, `dk(new Date(${t}))`);
+  run(c, `S.cardio = { '${k}': [{ t: ${t}, dur: 600, avg: 130, max: 150, z: [0, 600, 0, 0], tr: Array(120).fill(130) }] }; S.calr = { '${ws}': { s: 62, d: 180, q: 100 } }; S.wmin = {}; S.pairs = {}`);
+  const W = run(c, 'calWindows(3)');
+  assert.ok(W.some(w => w[0] === t && w[1] === t + 600000 && w.length === 2), 'the session as a whole');
+  assert.strictEqual(W.filter(w => w[2] === 20).length, 10, 'each of its 10 minutes');
+  assert.ok(W.some(w => w[0] === ws && w[1] === ws + 180000 && w[2] === 3), 'the resting pair, 3 readings enough');
+  run(c, `mergeSync({ win: [{ s: ${ws}, e: ${ws + 180000}, a: 65.4, n: 4 }, { s: ${t + 60000}, e: ${t + 120000}, a: 127, n: 55 }, { s: ${t}, e: ${t + 600000}, a: 128, n: 600 }] })`);
+  assert.deepStrictEqual(run(c, `S.calr['${ws}'].h`), { a: 65.4, n: 4 });
+  assert.strictEqual(run(c, `S.wmin['${t}'][1]`), 127);
+  assert.strictEqual(run(c, `S.wmin['${t}'].length`), 10);
+  assert.deepStrictEqual(run(c, `S.pairs['${t}']`), { a: 128, n: 600 }, 'the whole-session pair as before');
+  assert.ok(!run(c, 'calWindows(3)').some(w => w[0] === ws), 'a pair with the watch in is not asked for again');
+  assert.deepStrictEqual(run(c, 'memo.clear(), calPairs().same.map(x => [x.w, x.s, x.src])'), [[65.4, 62, 'hc']]);
+});
+test('agreement by intensity: close at easy effort, off when hard, "needs more" when thin', c => {
+  run(c, "S.profile.dob = '1990-01-01'; S.hrv = {}; S.rhr = {}; S.cardio = {}; S.wmin = {}; S.calr = {}; memo.clear()");
+  const H = run(c, 'hrProfile()'), R = H.max - H.rest, at = f => Math.round(H.rest + f * R);
+  // Four sessions, each 10 steady minutes easy, 10 moderate, 10 hard. The watch is within a beat when easy, and
+  // reads 12 ± 8 low when hard.
+  for (let s = 0; s < 4; s++) {
+    const t = Date.parse('2026-11-01T07:00:00Z') + s * 864e5, k = run(c, `dk(new Date(${t}))`), tr = [], wm = [];
+    [[0.45, i => (i % 3) - 1], [0.7, i => (i % 5) - 2], [0.9, i => -12 + ((i * 7 + s * 3) % 17) - 8]].forEach(([f, err]) => {
+      for (let i = 0; i < 10; i++) { const hr = at(f) + (i % 2); for (let j = 0; j < 12; j++) tr.push(hr); wm.push(hr + err(i)); }
+    });
+    run(c, `(S.cardio['${k}'] ||= []).push({ t: ${t}, dur: 1800, avg: 140, max: 170, z: [0, 1800, 0, 0], tr: ${JSON.stringify(tr)} }); S.wmin['${t}'] = ${JSON.stringify(wm)}`);
+  }
+  run(c, 'memo.clear()');
+  const B = Object.fromEntries(run(c, 'calBands()').map(b => [b.id, b]));
+  assert.strictEqual(B.rest.verdict, 'need');
+  assert.strictEqual(B.easy.verdict, 'trust', JSON.stringify(B.easy));
+  assert.ok(B.easy.n >= 30 && B.easy.sessions === 4);
+  assert.ok(['off', 'rough'].includes(B.hard.verdict) && B.hard.A.bias < -8, JSON.stringify(B.hard));
+  assert.ok(B.hard.bhi < 0, 'the hard bias is clear of zero across sessions');
+  // The change of pace between bands is not counted: the first minute after each jump is left out.
+  assert.strictEqual(B.easy.n + B.mod.n + B.hard.n, 4 * (30 - 3));
+  // One session alone: every band needs more.
+  run(c, `for (const k of Object.keys(S.cardio).slice(1)) delete S.cardio[k]; memo.clear()`);
+  assert.ok(run(c, 'calBands()').every(b => b.verdict === 'need'));
+});
+// ---------- protein at each main meal ----------
+test('protein per meal: counted once for every screen, the short meal named, foods from your own log suggested', c => {
+  run(c, "S.food = {}; S.freq = { breakfast: { poha: 9, whey: 3 }, lunch: { usal: 5, chapati: 8 }, snack: {}, dinner: { chapati: 6 } }; memo.clear()");
+  const T = run(c, 'targets()'), pm = T.perMeal;
+  // 10 days: breakfast poha only (short), lunch and dinner with usal and curd enough.
+  const big = Math.ceil(pm / 2);
+  for (let i = 0; i < 10; i++) {
+    const k = run(c, `shift(todayKey(), -${i})`);
+    run(c, `S.food['${k}'] = [{ id: 'poha', n: 'Poha', m: 'breakfast', q: 1, k: 250, p: 5 }, { id: 'x1', n: 'A', m: 'lunch', q: 1, k: 300, p: ${big} }, { id: 'x2', n: 'B', m: 'lunch', q: 1, k: 300, p: ${big} }, { id: 'x3', n: 'C', m: 'dinner', q: 1, k: 400, p: ${pm} }]`);
+  }
+  run(c, 'memo.clear()');
+  const P = run(c, 'proteinMeals()');
+  assert.strictEqual(P.tot, 30); assert.strictEqual(P.hit, 20);
+  assert.strictEqual(P.short.m, 'breakfast'); assert.strictEqual(P.short.gap, pm - 5);
+  assert.ok(P.fix.length >= 1 && P.fix.every(f => f.p >= 5), JSON.stringify(P.fix));
+  assert.ok(P.fix.some(f => f.id === 'whey'), 'whey is in your own breakfasts and closes the gap');
+  assert.ok(!P.fix.some(f => f.id === 'poha' || f.id === 'chapati'), 'low-protein foods are never suggested');
+  assert.strictEqual(P.rows[0].cells.filter(v => v != null).length, 10);
+  // Insights counts the same meals the same way.
+  const IP = run(c, 'intakePatterns()');
+  assert.deepStrictEqual([IP.protein.hit, IP.protein.tot], [20, 30]);
+});
+// ---------- what moves your HRV ----------
+test('HRV drivers: t and Benjamini–Hochberg are right, a real effect holds, a null one does not, thin ones wait', c => {
+  // Student's t: two-sided p of 2.228 on 10 df is 0.05; of 1.96 on a huge df, 0.05.
+  assert.ok(Math.abs(run(c, 'tP2(2.228, 10)') - 0.05) < 0.001 && Math.abs(run(c, 'tP2(1.96, 1e6)') - 0.05) < 0.001);
+  assert.deepStrictEqual(run(c, 'bhAdjust([0.01, 0.04, 0.03, 0.2]).map(x => Math.round(x * 1000) / 1000)'), [0.04, 0.053, 0.053, 0.2]);
+  run(c, "S.hrv = {}; S.sleep = {}; S.cardio = {}; S.lifts = {}; S.steps = {}; S.food = {}; memo.clear()");
+  // 120 mornings. A hard session every third day lowers the next morning by about 18%; sleep under 7 h on alternate
+  // days (independent of the hard days) does nothing. A small wobble on top.
+  for (let i = 120; i >= 1; i--) {
+    const k = run(c, `shift(todayKey(), -${i})`), prev = run(c, `shift('${k}', -1)`), hard = i % 3 === 0, wob = Math.sin(i * 1.7) * 0.08;
+    if (hard) run(c, `S.cardio['${prev}'] = [{ t: Date.parse('${prev}T18:00'), dur: 2400, avg: 160, max: 180, z: [0, 600, 1500, 300] }]`);
+    run(c, `S.sleep['${k}'] = ${i % 2 ? 6.2 : 7.8}; S.hrv['${k}'] = { rmssd: ${Math.exp(Math.log(50) + (hard ? -0.2 : 0) + wob)}, hr: 58 }`);
+  }
+  run(c, 'memo.clear()');
+  const D = run(c, 'hrvDrivers()'), F = Object.fromEntries(D.factors.map(f => [f.id, f]));
+  assert.ok(F.hard.holds && F.hard.eff < -12 && F.hard.hi < 0, JSON.stringify(F.hard));
+  assert.ok(F.sleep.status === 'tested' && !F.sleep.holds, JSON.stringify(F.sleep));
+  assert.strictEqual(F.late.status, 'need', 'no dinner times logged: not tested');
+  assert.ok(D.tested >= 2 && F.hard.q >= F.hard.p, 'the corrected p is never below the raw one');
 });
 // ---------- training load ----------
 test('training load: Edwards zone TRIMP from the strap, the watch only once matched, the rest left out and named', c => {

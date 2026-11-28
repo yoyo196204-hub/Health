@@ -506,7 +506,16 @@ function stuAct(a, el) {
   switch (a) {
     case 'stupart': STU.part = v; buzz('tick'); if (overlay?.type === 'strap') { history.replaceState(null, '', `#strap-${v}`); overlay.key = v; } renderView(); scrollTo(0, 0); break;
     // The calibration session is a cardio session worn with the watch: the pair is made when the two meet.
-    case 'stucal': STU.part = 'live'; STU.run = 'workout'; HR.result = null; if (overlay?.type === 'strap') { history.replaceState(null, '', '#strap-live'); overlay.key = 'live'; } buzz('tick'); render(); scrollTo(0, 0); break;
+    case 'stucal':
+      // Without Bluetooth there is nothing to start: say so where the button is, instead of moving to a page that can't run it.
+      if (!strapSupported()) { CALR.msg = 'nobt-cardio'; buzz('warn'); toast('No Bluetooth in this browser'); renderView(); break; }
+      CALR.msg = ''; STU.part = 'live'; STU.run = 'workout'; HR.result = null; if (overlay?.type === 'strap') { history.replaceState(null, '', '#strap-live'); overlay.key = 'live'; } buzz('tick'); render(); scrollTo(0, 0);
+      toast(HR.conn === 'on' ? 'Start a workout on the watch, then Start here at the same moment' : 'Connect the strap, then Start here as the watch starts its workout', 4000);
+      break;
+    case 'stucalr': calrStart(); break;
+    case 'stucalstop': buzz('tick'); calrStop(''); break;
+    case 'stucalw': calrType(v); break;
+    case 'stucalx': calrRemove(v); break;
     case 'stuwear': WEAR.who = v; buzz('tick'); render(); break;
     case 'sturun': STU.run = v || null; if (!v || !HR.result || (v === 'morning') !== (HR.result.type === 'morning')) HR.result = null; buzz('tick'); render(); scrollTo(0, 0); break;
     case 'stufwho': STU.fWho = v; buzz('tick'); renderView(); break;
