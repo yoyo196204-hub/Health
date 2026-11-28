@@ -1550,3 +1550,11 @@ table.cal th { padding-left: 8px; }
 .nw.tags { align-items: flex-start; }
 .nw.tags .tagchips { margin-top: 6px; }
 .nw.tags .chip { min-height: 32px; padding: 0 12px; font-size: 12.5px; }
+/* An empty meal's choices on one line: the last one gives way (ellipsis) rather than wrapping. */
+.mempty { flex-wrap: nowrap; }
+.mempty .chip { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; line-height: 34px; }
+.mempty .chip:first-child { flex: none; }
+.mempty .chip svg { vertical-align: -3px; margin-right: 6px; }
+.navrow.card { padding: 14px 16px; }
+.parts .part.none { opacity: .55; }
+.parts .part.none .zmeter { visibility: hidden; }

@@ -23,8 +23,12 @@ function recoveryHero() {
   const parts = RS.parts.map(p => {
     const z = clamp(p.z, -2.5, 2.5), c = z <= -1 ? 'var(--bad)' : z <= -0.5 ? 'var(--mid)' : 'var(--good)';
     return `<button class="part rowbtn" data-act="jump" data-to="${sec[p.id]}"><span class="pl">${p.label}<i>${esc(p.note)}</i></span><span class="zmeter" style="--c:${c}"><i style="left:${(50 + z * 20).toFixed(1)}%"></i></span><b>${p.val}</b></button>`;
-  }).join('');
-  const missing = [!RS.parts.some(p => p.id === 'hrv' || p.id === 'whrv') && 'HRV', !RS.parts.some(p => p.id === 'sleep') && 'sleep', !RS.parts.some(p => p.id === 'rhr') && 'resting heart rate'].filter(Boolean);
+  }).join('') + [
+    // The four parts are always listed: one that has nothing today says so, in its place, instead of vanishing.
+    [['hrv', 'whrv'], 'HRV', 'rc-hrv', 'no morning check or watch night'], [['rhr'], 'Resting HR', 'rc-rhr', 'nothing for today yet'],
+    [['sleep'], 'Sleep', 'rc-sleep', 'no night synced'], [['br'], 'Breathing', 'rc-night', 'not in the watch data'],
+  ].filter(([ids]) => !RS.parts.some(p => ids.includes(p.id))).map(([, l, to, why]) => `<button class="part rowbtn none" data-act="jump" data-to="${to}"><span class="pl">${l}<i>${why}</i></span><span class="zmeter"></span><b>${DASH}</b></button>`).join('');
+  const missing = [];
   return `<section class="card rhero lv-${R.level}" style="--c:${zc}">
     <div class="rh-top">${ring('rec', RS.score != null ? RS.score / 100 : 0, { c: zc, size: 132, stroke: 10, glow: RS.score != null, inner: RS.score != null ? `<b class="num">${RS.score}<small>%</small></b><span>recovery</span>` : `<b>${DASH}</b><span>learning</span>` })}
       <div><span class="zone">${RS.score != null ? zw : R.level === 'unknown' ? 'Calibrating' : zw}</span><h2>${head}</h2><p class="sub">${sub}</p></div></div>
@@ -128,9 +132,11 @@ function illLine() {
 }
 function vRecovery() {
   const H = hrProfile(), nav = subnav('recovery', [['rec', 'Recovery'], ['sleep', 'Sleep'], ['cardio', 'Cardio']]), on = SUB.recovery;
+  // Until this morning's check is done (or a session is running), it comes first: it is what the day's number waits for.
+  const amFirst = !S.hrv[todayKey()] && (new Date().getHours() < 12 || HR.mode === 'morning') && (S.meta.h9 || Object.keys(S.hrv).length);
   const body = on === 'sleep' ? part(sleepSection) + part(nightSection)
     : on === 'cardio' ? part(cardioHeart) + part(devicesSection)
-    : `${part(recoveryHero)}${sec('Morning check', strapBlock('morning') + strapMsg() + `<a class="navrow strapnav" href="#strap-sessions"><span class="ic" style="--c:var(--heart)">${ic('strap')}</span><span class="grow"><span class="nm">Every strap session</span><span class="sub">${plural(recList().length, 'recording')}, beat by beat, for you and anyone else</span></span><span class="chev">›</span></a>`, { why: ['hrv', 'Why mornings'] })}${part(hrvSection)}${part(rhrSection)}${part(illLine)}`;
+    : `${amFirst ? '' : part(recoveryHero)}${sec('Morning check', strapBlock('morning') + strapMsg() + `<a class="navrow strapnav" href="#strap-sessions"><span class="ic" style="--c:var(--heart)">${ic('strap')}</span><span class="grow"><span class="nm">Every strap session</span><span class="sub">${plural(recList().length, 'recording')}, beat by beat, for you and anyone else</span></span><span class="chev">›</span></a>`, { why: ['hrv', 'Why mornings'] })}${amFirst ? part(recoveryHero) : ''}${part(hrvSection)}${part(rhrSection)}${part(illLine)}`;
   return `${appbar('Heart', `Resting ${H.rest} · max ${H.max} bpm`, `${strapPill()}${NATIVE ? syncPill() : ''}`)}${nav}${body}${watchRow()}`;
 }
 // The watch's own page, next to the strap's.

@@ -117,14 +117,14 @@ function patternsCard() {
     ${stats([[`${P.logged}<i>/ ${P.days}</i>`, 'days logged, 4 weeks'], [`${P.on}<i>/ ${P.full}</i>`, 'complete days within 10% of target'], [P.sd != null ? `±${fmt(P.sd)}` : DASH, 'kcal day to day']])}
     <h3>By day of the week, 8 weeks</h3>${bars}
     ${W ? para(W.lo > 100 ? `Weekends run <b>${fmt(W.d)}</b> kcal higher than weekdays (95% interval ${fmt(W.lo)} to ${fmt(W.hi)}): about ${fmt(W.d * 2 / 7)} kcal a day of the week's deficit.` : W.hi < -100 ? `Weekends run ${fmt(-W.d)} kcal lower than weekdays.` : `Weekends and weekdays are alike (difference ${sign(W.d, 0)} kcal, interval ${fmt(W.lo)} to ${fmt(W.hi)}).`) : ''}
-    ${P.protein ? para(`Protein reached ${T.perMeal} g at <b>${P.protein.hit} of ${P.protein.tot}</b> main meals in two weeks${P.pAvg != null ? `; ${Math.round(P.pAvg)} g a day on average against ${T.protein}` : ''}.`) : ''}</section>`;
+    ${P.pAvg != null ? para(`Protein: ${Math.round(P.pAvg)} g a day on average against ${T.protein}.`) : ''}</section>`;
 }
 function vReview() {
-  const parts = [['energy', 'Energy'], ['week', 'Week'], ['body', 'Body'], ['long', 'Long game'], ['links', 'Links']];
+  const parts = [['energy', 'Eating'], ['week', 'Week'], ['body', 'Body'], ['long', 'Long game'], ['links', 'Links']];
   const nav = subnav('review', parts), on = SUB.review;
-  const body = on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(patternsCard);
+  const body = on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(weekCard, targets()) + part(proteinGridCard) + part(patternsCard);
   return `${appbar('Insights', 'What your data says', `<button class="mini" data-act="shareweek" aria-label="Share this week">Share</button>`)}
-    ${part(checkBanner)}${nav}${body}`;
+    ${part(checkBanner)}${nav}${body}${part(checkRow)}`;
 }
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('view-review.js');

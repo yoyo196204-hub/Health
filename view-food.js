@@ -65,7 +65,8 @@ function mealCard(T, m, label, y) {
   const pm = main && mt.n ? `<span class="pm" title="Protein against ${T.perMeal} g for a main meal"><span class="${pOk ? 'ok' : ''}">${Math.round(mt.p)} / ${T.perMeal} g</span><span class="pmeter"><i style="width:${clamp(mt.p / T.perMeal * 100, 0, 100).toFixed(0)}%" class="${pOk ? 'ok' : ''}"></i></span></span>` : '';
   const yt = totals(y, m), chips = [];
   if (!mt.n && yt.n) chips.push(`<button class="chip" data-act="copy" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Same as yesterday · ${fmt(yt.k)}</button>`);
-  for (const f of usualFor(m, mt.n ? 2 : 3)) chips.push(`<button class="chip" data-act="q" data-m="${m}" data-id="${esc(f.id)}" data-d="1">+ ${esc(f.n.replace(/ \(.*| \/.*/, ''))} <span class="muted">${fmt(f.k)}</span></button>`);
+  // One line: yesterday's meal again and your most usual food for it (the + opens the rest).
+  for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push(`<button class="chip" data-act="q" data-m="${m}" data-id="${esc(f.id)}" data-d="1">+ ${esc(f.n.replace(/ \(.*| \/.*/, ''))} <span class="muted">${fmt(f.k)}</span></button>`);
   return `<section class="meal card ${mt.n ? '' : 'empty'}" id="meal-${m}">
     <div class="mh"><span class="ico" style="--c:var(--fuel)">${ic(MEAL_IC[m])}</span><h2>${label}<span class="sub num">${mt.n ? `${fmt(mt.k)} kcal` : 'Nothing yet'}</span></h2>${pm}<a class="plus" href="#add-${m}" aria-label="Add to ${label}">${ic('plus')}</a></div>
     ${rows.length ? `<ul class="mlist">${rows.join('')}</ul>` : ''}
@@ -90,9 +91,10 @@ function nutritionCard(T, t) {
     ${(m => m ? `<h3>Macro split</h3>${m}` : '')(macroLine(t))}</section>`;
 }
 // Protein at each main meal over the last 14 days, as a grid: how many reached the target, which meal falls short most
-// often, and foods from your own log that would close its usual gap. The day's own bars are in Where it went above.
-function proteinGridCard() {
-  const P = proteinMeals(day, 14);
+// often, and foods from your own log that would close its usual gap. Shown in Insights › Energy & eating; Food keeps
+// one line of it (proteinLine).
+function proteinGridCard(end = todayKey()) {
+  const P = proteinMeals(end, 14);
   if (P.tot < 3) return '';
   const head = P.days.map(k => `<span class="pgd">${'MTWTFSS'[(new Date(k + 'T12:00').getDay() + 6) % 7]}</span>`).join('');
   const rows = P.rows.map(r => `<div class="pgrow"><span class="pgl">${r.label}<b>${r.hit}/${r.logged}</b></span>${r.cells.map((v, i) => {
@@ -102,19 +104,25 @@ function proteinGridCard() {
   const tip = !S1 ? `Every logged main meal reached about ${P.target} g. Keep it.`
     : P.fix.length ? `${S1.label} falls short most often (${S1.hit} of ${S1.logged}), usually by about ${Math.round(S1.gap)} g. From your own foods: ${esc(fixText(P.fix))}.`
     : `${S1.label} falls short most often (${S1.hit} of ${S1.logged}), usually by about ${Math.round(S1.gap)} g. None of your usual foods carries 5 g or more of protein at 6 g per 100 kcal; whey, usal, dahi or eggs would.`;
-  return `<section class="card">${cardHead('Protein at each meal, 14 days', 'bowl', 'var(--pro)', why('spread', 'why'))}
+  return `<section class="card" id="in-pgrid">${cardHead('Protein at each meal, 14 days', 'bowl', 'var(--pro)', why('spread', 'why'))}
     <p class="sub"><b>${P.hit} of ${P.tot}</b> logged main meals reached ${P.target} g (${Math.round(P.target * PM_OK)} g or more counts).</p>
     <div class="pgrid"><div class="pgrow pghead"><span class="pgl"></span>${head}</div>${rows}</div>
     ${legend([['pgk ok', `${Math.round(P.target * PM_OK)} g+`], ['pgk half', 'half or more'], ['pgk low', 'under half'], ['pgk none', 'not logged']])}
     ${para(tip)}</section>`;
 }
-// The week the day is in: intake bars against the target line, tap a bar to go to the day.
-function weekCard(T) {
-  const ws = weekStart(day), ks = range(7, shift(ws, 6)), vals = ks.map(k => totals(k).k), top = Math.max(T.kcal * 1.25, ...vals);
+// One line on Food for the 14-day protein grid, which lives in Insights with the rest of how you eat.
+function proteinLine() {
+  const P = proteinMeals(todayKey(), 14);
+  if (P.tot < 3) return '';
+  return `<a class="navrow card" href="#review-energy" data-act="jump" data-to="in-pgrid"><span class="grow"><span class="nm">Protein at each meal, 14 days</span><span class="sub"><b>${P.hit} of ${P.tot}</b> main meals reached ${P.target} g${P.short ? `; ${P.short.label.toLowerCase()} falls short most` : ''}</span></span><span class="chev">›</span></a>`;
+}
+// The week a day is in: intake bars against the target line, tap a bar to open that day in Food. In Insights.
+function weekCard(T, end = todayKey()) {
+  const ws = weekStart(end), ks = range(7, shift(ws, 6)), vals = ks.map(k => totals(k).k), top = Math.max(T.kcal * 1.25, ...vals);
   const logged = ks.filter(k => S.food[k] && k <= todayKey()), done = ks.filter(k => S.food[k] && isComplete(k));
   const avg = done.length ? mean(done.map(k => totals(k).k)) : null, on = done.filter(k => Math.abs(totals(k).k - T.kcal) <= T.kcal * OK.kcal).length;
-  return `<section class="card">${cardHead('This week', 'cal', 'var(--fuel)', `<a class="more-link" href="#review-energy">Trends ›</a>`)}
-    <div class="wkbars"><span class="tgt" style="bottom:${(T.kcal / top * 96 + 22).toFixed(1)}px" title="Target ${fmt(T.kcal)} kcal"></span>${ks.map((k, i) => `<button class="wb ${!vals[i] ? 'empty' : ''} ${k === day ? 'on' : ''}" data-act="gday" data-k="${k}" ${k > todayKey() ? 'disabled' : ''} style="--c:${dayColor(k, T)}"><i style="height:${Math.max(3, vals[i] / top * 96).toFixed(1)}px;animation-delay:${i * 40}ms"></i><span>${weekday(k)}</span></button>`).join('')}</div>
+  return `<section class="card" id="in-week">${cardHead('Eaten this week', 'cal', 'var(--fuel)')}
+    <div class="wkbars"><span class="tgt" style="bottom:${(T.kcal / top * 96 + 22).toFixed(1)}px" title="Target ${fmt(T.kcal)} kcal"></span>${ks.map((k, i) => `<button class="wb ${!vals[i] ? 'empty' : ''} ${k === end ? 'on' : ''}" data-act="gday" data-k="${k}" ${k > todayKey() ? 'disabled' : ''} style="--c:${dayColor(k, T)}"><i style="height:${Math.max(3, vals[i] / top * 96).toFixed(1)}px;animation-delay:${i * 40}ms"></i><span>${weekday(k)}</span></button>`).join('')}</div>
     ${stats([[avg != null ? fmt(avg) : DASH, 'kcal a day, complete days'], [`${on}<i>/ ${done.length}</i>`, 'within 10% of target'], [`${logged.length}<i>/ 7</i>`, 'days logged']])}</section>`;
 }
 function vFood() {
@@ -127,8 +135,7 @@ function vFood() {
     <div class="meals">${MEALS.map(([m, label]) => part(mealCard, T, m, label, y)).join('')}</div>
     ${fullLine()}
     ${part(nutritionCard, T, t)}
-    ${part(proteinGridCard)}
-    ${part(weekCard, T)}`;
+    ${part(proteinLine)}`;
 }
 
 // ---------- add food ----------
@@ -426,7 +433,7 @@ SWIPE.fdelrow = el => {
   undoable(`${e.n} removed`, () => { (S.food[k] ||= []).splice(i, 0, e); });
 };
 function foodAct(a, el) {
-  if (a === 'gday') { const k = el.dataset.k; if (!k || k === day || k > todayKey()) return true; transition(k < day ? 'back' : 'fwd', () => { day = k; buzz('tick'); render(); }); return true; }
+  if (a === 'gday') { const k = el.dataset.k; if (!k || k > todayKey()) return true; if (tab !== 'food') { day = k; location.hash = 'food'; return true; } if (k === day) return true; transition(k < day ? 'back' : 'fwd', () => { day = k; buzz('tick'); render(); }); return true; }
   if (a === 'addmeal') { const m = el.dataset.v; if (m && overlay?.type === 'add' && m !== overlay.key) { buzz('tick'); location.replace(`#add-${m}`); } return true; }
   if (a === 'qweigh') { const i = document.querySelector('input[data-log="weights"]'); if (i) { i.scrollIntoView({ block: 'center', behavior: motionOK() ? 'smooth' : 'auto' }); setTimeout(() => i.focus(), motionOK() ? 350 : 0); } return true; }
   if (a === 'fedit') { openPop({ kind: 'fedit', i: +el.dataset.i }); return true; }
