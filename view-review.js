@@ -104,7 +104,7 @@ function hrvDriversCard() {
     ${para(`From ${plural(D.mornings, 'morning check')} in six months, each against its own 15-day average. Association, not proof: a day you train hard may also be a day you sleep less. The way to know is a self-experiment: change one thing for a week, then back, twice over (ABAB).`, 'sub small')}
     ${more ? `<details class="inner"><summary>Not clear or not testable yet · ${more}</summary>${other.length ? `<div class="lrows">${other.map(row).join('')}</div>` : ''}
       ${wait.length ? `<div class="lneed">${wait.map(f => `<span>${f.x}: ${[f.n1 < DRV_MIN ? `${DRV_MIN - f.n1} more days after it` : '', f.n0 < DRV_MIN ? `${DRV_MIN - f.n0} more days without it` : ''].filter(Boolean).join(', ')} (${f.n1} and ${f.n0} so far)</span>`).join('')}</div>` : ''}</details>` : ''}
-    ${Object.keys(S.tags).length < 2 * DRV_MIN ? para('Alcohol, late caffeine, illness and stress are tested from the day tags: the log button › Your day, one tap each. A day you never answer is left out.', 'sub small') : ''}</section>`;
+    ${Object.keys(S.tags).length < 2 * DRV_MIN ? para('Alcohol, late caffeine, illness and stress are tested from the day tags: the log button › What the day held, or Today in the morning, one tap each. A day you never answer is left out.', 'sub small') : ''}</section>`;
 }
 // How you eat across the week: logging, consistency, the weekday profile, weekends, protein spread.
 function patternsCard() {
