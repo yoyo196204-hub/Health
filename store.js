@@ -19,7 +19,7 @@ const SETTINGS = {
   hrvDur: [[60, 120, 180, 300], 60], hrvPos: [['lying', 'sitting'], 'lying'],
   brPat: [['rf', 'sigh', 'box'], 'rf'], brRate: [[4.5, 5, 5.5, 6, 6.5, 7], 6], brMin: [[2, 3, 5, 10, 15, 20], 5], brHaptic: [['on', 'off'], 'on'],
   spDur: [[60, 120, 180, 300], 120], spPos: [['sitting', 'lying', 'standing'], 'sitting'],
-  haptics: [['full', 'subtle', 'off'], 'full'], sound: [['key', 'all', 'off'], 'key'], motion: [['system', 'full', 'reduced'], 'system'], theme: [['system', 'light', 'dark'], 'system'],
+  haptics: [['full', 'subtle', 'off'], 'full'], sound: [['key', 'all', 'off'], 'key'], sndRing: [['follow', 'always'], 'follow'], sndVol: [['soft', 'normal', 'loud'], 'normal'], motion: [['system', 'full', 'reduced'], 'system'], theme: [['system', 'light', 'dark'], 'system'],
 };
 let loadNote = '', saveFailed = false, loadedMain = false, recovered = '';
 
@@ -364,10 +364,26 @@ function load() {
   else if (main === undefined && !VH) { try { localStorage.getItem('x'); } catch (e) { loadNote = 'This browser is blocking storage. Nothing you enter will be kept.'; } }
   return sanitize({});
 }
+// A save is two parts. The counter moves at once, so nothing can be written over by an older copy; the writing
+// itself (the whole of S as text, about half a megabyte with a year of watch data) waits until the frame that shows
+// the change has been drawn, and several saves in one moment become one write. A tap therefore answers on its next
+// frame instead of after the write. Going to the background, closing, an export or a backup write it at once.
+const SAVEQ = { on: false, t: 0 };
 function save() {
   memo.clear();   // cached figures depend on the data
   // Always higher than any copy seen, even after an import or an undo brings in an older counter.
   S.meta.seq = SEQ.hi = Math.max(S.meta.seq || 0, SEQ.hi, VAULT.seq || 0) + 1;
+  if (typeof requestAnimationFrame !== 'function' || typeof document === 'undefined' || document.hidden) return saveWrite();
+  if (SAVEQ.on) return;
+  SAVEQ.on = true;
+  // After the next frame; and at the latest in 300 ms, since a phone may hold frames back.
+  requestAnimationFrame(() => setTimeout(saveFlush, 0));
+  SAVEQ.t = setTimeout(saveFlush, 300);
+}
+// Write now whatever save() has queued.
+function saveFlush() { if (SAVEQ.on) saveWrite(); }
+function saveWrite() {
+  SAVEQ.on = false; clearTimeout(SAVEQ.t);
   let text;
   try { text = JSON.stringify(S); } catch (e) { logError?.(e); return; }
   let local = true;
@@ -375,6 +391,8 @@ function save() {
   if (VH) {
     // The vault is the main copy: a full localStorage only means the quick copy lags. The start always picks the newest.
     if (!local) try { localStorage.removeItem(KEY); } catch (e) { /* nothing to free */ }
+    // The vault gets this same text (made once, not twice) unless the data changes again first.
+    VAULT.text = text; VAULT.textSeq = S.meta.seq;
     clearTimeout(VAULT.timer);
     VAULT.timer = setTimeout(vaultPush, 250);
     saveFailed = VAULT.ok === false && VAULT.fails > 2;
@@ -384,9 +402,15 @@ function save() {
     saveFailed = !local && !IDBS.ok;
   }
 }
-function vaultPush() { VAULT.timer = null; try { VH.vaultWrite(JSON.stringify(S), S.meta.seq || 0); } catch (e) { VAULT.ok = false; VAULT.err = String(e.message || e); VAULT.fails++; } }
+function vaultPush() {
+  VAULT.timer = null; saveFlush();
+  const text = VAULT.textSeq === S.meta.seq && VAULT.text ? VAULT.text : JSON.stringify(S);
+  VAULT.text = null;
+  try { VH.vaultWrite(text, S.meta.seq || 0); } catch (e) { VAULT.ok = false; VAULT.err = String(e.message || e); VAULT.fails++; }
+}
 // Called when the app goes to the background: everything queued reaches the disk now.
 function flushMirror() {
+  saveFlush();
   if (VH) { if (VAULT.timer) { clearTimeout(VAULT.timer); vaultPush(); } try { VH.vaultFlush(); } catch (e) { /* nothing queued */ } }
   else idbFlush();
 }
@@ -599,6 +623,8 @@ function halftoneMerge(conv) {
 
 // Derived figures are recomputed at most once per render; save() clears them.
 const memo = new Map();
+// Each clear starts a new generation, so work done ahead of time (app.js warm) knows when it is out of date.
+memo.gen = 0; { const clr = memo.clear.bind(memo); memo.clear = () => { memo.gen++; clr(); }; }
 function cached(key, fn) { if (!memo.has(key)) memo.set(key, fn()); return memo.get(key); }
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('store.js');

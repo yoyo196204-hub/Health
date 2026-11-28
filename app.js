@@ -127,6 +127,28 @@ function render() {
   $('#tabs').style.setProperty('--tc', { today: 'var(--accent)', food: 'var(--fuel)', recovery: 'var(--heart)', review: 'var(--sleep)' }[tab] || 'var(--accent)');
   document.documentElement.classList.toggle('still', !motionOK());
   sheetEntered(); sheetLift(); settle(); liveKick(); labKick(); bxKick(); stuKick();
+  warm();
+}
+// The other tabs, worked out ahead in the phone's idle moments after a screen is drawn: their figures land in the
+// cache, so moving to them later is a redraw, not a recalculation. One part per idle moment, and only while the
+// phone is idle; any change to the data starts it again.
+const WARM = { gen: -1, todo: [] };
+function warm() {
+  if (typeof requestIdleCallback !== 'function' || WARM.gen === memo.gen) return;
+  WARM.gen = memo.gen;
+  const parts = { recovery: ['rec', 'sleep', 'cardio'], review: ['energy', 'week', 'body', 'long', 'links'] };
+  WARM.todo = TABS.flatMap(t => parts[t] ? parts[t].map(p => [t, p]) : [[t]]).filter(([t, p]) => !(t === tab && (!p || SUB[t] === p)));
+  const step = dl => {
+    if (WARM.gen !== memo.gen || !WARM.todo.length) return;
+    // A page or a recording is up: stop, and start again with the next drawing.
+    if (overlay || pop || HR.mode) { WARM.gen = -1; return; }
+    if (dl.timeRemaining() < 20) return requestIdleCallback(step);
+    const [t, p] = WARM.todo.shift(), was = SUB[t];
+    try { if (p) SUB[t] = p; VIEWS[t](); } catch (e) { /* shown, and logged, when the screen is opened */ }
+    if (p) SUB[t] = was;
+    if (WARM.todo.length) requestIdleCallback(step);
+  };
+  requestIdleCallback(step);
 }
 // Renders caused by the watch or the strap wait until you have finished typing in a field.
 function renderSoft() {
@@ -399,6 +421,8 @@ document.addEventListener('change', e => {
 });
 
 addEventListener('hashchange', route);
+// Closing the page or the app: anything save() queued is written now.
+addEventListener('pagehide', flushMirror);
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab === 'me' && !overlay) render(); });
 // Another tab changed the data: reload it rather than overwrite it.
 addEventListener('storage', e => { if (e.key === KEY) { S = load(); render(); } });

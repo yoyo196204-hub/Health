@@ -316,7 +316,7 @@ table.mt td:last-child { font-size: 15px; }
 .rangebar { position: relative; height: 10px; border-radius: 99px; background: var(--track); margin: 10px 0 4px; }
 .rangebar .band { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: color-mix(in srgb, var(--good) 40%, var(--track)); }
 .rangebar .mark { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--ink); animation: slidein .6s var(--spring) both; }
-@keyframes slidein { from { left: 50%; opacity: 0; } }
+@keyframes slidein { from { transform: scaleY(.2); opacity: 0; } }
 .pmeter { display: block; width: 64px; height: 4px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .pmeter i { display: block; height: 100%; background: var(--pro); border-radius: 4px; transition: width .6s var(--ease); opacity: .55; }
 .pmeter i.ok { opacity: 1; }
@@ -448,8 +448,15 @@ body.setting { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 /* A new screen is drawn at once and fades in over a sixth of a second; a page pushed on top slides in a little.
    No snapshots, no staggered cards: taps land on the next frame. */
 #view.fresh { animation: view-in .17s var(--ease) both; }
-#view.fresh[data-dir="push"] > *:not(.addfoot) { animation: view-slide .28s var(--ease) both; --fx: 22px; }
-#view.fresh[data-dir="pop"] > *:not(.addfoot) { animation: view-slide .24s var(--ease) both; --fx: -14px; }
+/* A page pushed or popped slides as one layer. Only a page with a bar fixed to the screen (adding food) slides its
+   parts one by one, since a moving parent would carry that bar with it. */
+#view.fresh[data-dir="push"]:not(.fixkids) { animation: view-push .28s var(--ease) both; --fx: 22px; }
+#view.fresh[data-dir="pop"]:not(.fixkids) { animation: view-push .24s var(--ease) both; --fx: -14px; }
+#view.fresh.fixkids[data-dir="push"] > *:not(.addfoot) { animation: view-slide .28s var(--ease) both; --fx: 22px; }
+#view.fresh.fixkids[data-dir="pop"] > *:not(.addfoot) { animation: view-slide .24s var(--ease) both; --fx: -14px; }
+@keyframes view-push { from { opacity: 0; transform: translateX(var(--fx, 0)); } }
+/* While a sheet is held, the page behind is scaled every frame: as its own layer it is scaled, not drawn again. */
+body.lifting #view { will-change: transform; }
 @keyframes view-in { from { opacity: 0; } }
 @keyframes view-slide { from { transform: translateX(var(--fx, 0)); } }
 html.still *, html.still *::before, html.still *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -929,10 +936,12 @@ table.segt td i { display: block; font: 400 11.5px var(--sans); color: var(--sof
 .vitals.n4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, .9fr); gap: 10px; }
 .vitals label { position: relative; display: block; min-width: 0; font-size: 12px; color: var(--soft); }
 .vitals .src { margin-top: 6px; }
-.vitals .duedot { position: absolute; top: 2px; right: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); animation: duepulse 2.4s var(--ease) infinite; }
+.vitals .duedot { position: absolute; top: 2px; right: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
+/* The pulse is a ring that grows and fades: transform and opacity only, so the compositor plays it and the page is never repainted for it. */
+.vitals .duedot::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 30%, transparent); animation: ringpulse 2.4s var(--ease) infinite; }
 .vitals label.due .f { border-color: var(--accent); }
-@keyframes duepulse { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 0%, transparent); } }
-html.still .vitals .duedot { animation: none; }
+@keyframes ringpulse { 0% { transform: scale(.6); opacity: .9; } 70%, 100% { transform: scale(1.9); opacity: 0; } }
+html.still .vitals .duedot::after { animation: none; display: none; }
 
 /* =====================================================================================================
    The beat explorer
@@ -988,10 +997,13 @@ canvas.bx.sq { aspect-ratio: 1; height: auto; background: var(--bg2); border-rad
 .dvtop b { display: block; font-size: 16px; }
 .dvtop .solid.small, .dvtop .ghost.small { min-height: 38px; padding: 0 16px; font-size: 14px; }
 .dvdot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--faint); box-shadow: 0 0 0 4px color-mix(in srgb, var(--faint) 18%, transparent); }
-.device.st-on .dvdot { background: var(--good); animation: dvbeat 1.6s var(--ease) infinite; }
-.device.st-connecting .dvdot { background: var(--accent); animation: dvbeat .9s var(--ease) infinite; }
-@keyframes dvbeat { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 55%, transparent); } 70% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--good) 0%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
-html.still .dvdot { animation: none !important; }
+.dvdot { position: relative; }
+.dvdot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--c); opacity: 0; }
+.device.st-on .dvdot { background: var(--good); --c: var(--good); }
+.device.st-on .dvdot::after { animation: ringpulse 1.6s var(--ease) infinite; }
+.device.st-connecting .dvdot { background: var(--accent); --c: var(--accent); }
+.device.st-connecting .dvdot::after { animation: ringpulse .9s var(--ease) infinite; }
+html.still .dvdot::after { animation: none !important; }
 .dvfacts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .dv { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--bg3); color: var(--soft); font-variant-numeric: tabular-nums; }
 .dv:empty { display: none; }
@@ -1392,7 +1404,7 @@ body.lifting #view, body.lifting .scrim { transition: none !important; animation
 .wvchart { display: block; width: 100%; height: auto; margin: 10px 0 6px; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .wvchart text { font: 500 10px var(--sans); fill: var(--faint); font-variant-numeric: tabular-nums; }
 .wvchart .grid { stroke: var(--line); }
-.wvchart .b { fill: var(--c); opacity: .85; transform-box: fill-box; transform-origin: bottom; animation: wvgrow .55s var(--spring) both; animation-delay: var(--d); }
+.wvchart .b { fill: var(--c); opacity: .85; }
 .wvchart .ln { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: wvdraw .9s var(--ease) forwards; }
 .wvchart circle { fill: var(--c); }
 .wvchart .avg { stroke: var(--ink2); stroke-dasharray: 3 4; opacity: .45; }
@@ -1423,9 +1435,12 @@ html.still .wvchart .ln, html.still .wvspark path { animation: none; stroke-dash
 .baplot .zero { stroke: var(--line2); }
 .baplot .bias { stroke: var(--accent); stroke-width: 2; }
 .baplot .loa { stroke: var(--soft); stroke-dasharray: 4 4; }
-.baplot circle { fill: var(--heart); opacity: .75; animation: bapop .4s var(--spring) both; animation-delay: var(--d); transform-box: fill-box; transform-origin: center; }
+.baplot circle { fill: var(--heart); opacity: .75; }
+/* The chart comes in as one piece: an SVG mark's own transform is animated on the main thread, one layout per frame for every dot. */
+.baplot, .wvchart { animation: svgin .45s var(--ease) both; }
+@keyframes svgin { from { opacity: 0; transform: translateY(8px); } }
+html.still .baplot, html.still .wvchart { animation: none; }
 .baplot circle.hollow { fill: var(--bg2); stroke: var(--heart); stroke-width: 1.4; }
-@keyframes bapop { from { transform: scale(0); opacity: 0; } }
 .calstat { box-shadow: var(--shadow), var(--hi), inset 4px 0 0 var(--c, var(--soft)); }
 .calstat.good { --c: var(--good); } .calstat.mid { --c: var(--mid); } .calstat.bad { --c: var(--bad); }
 .calstat h2 { margin: 4px 0 6px; color: var(--c); }
@@ -1434,8 +1449,8 @@ html.still .wvchart .ln, html.still .wvspark path { animation: none; stroke-dash
 .calsteps li::before { content: counter(s); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--move); color: var(--bg2); font: 700 12px var(--sans); }
 .calsteps b { font-size: 13.5px; } .calsteps span { color: var(--ink2); font-size: 13.5px; }
 .calnudge { text-decoration: none; color: inherit; box-shadow: var(--shadow), var(--hi), inset 3px 0 0 var(--mid); }
-html.still .baplot circle, html.still .calsteps li { animation: none; }
-@media (prefers-reduced-motion: reduce) { .baplot circle, .calsteps li { animation: none; } }
+html.still .calsteps li { animation: none; }
+@media (prefers-reduced-motion: reduce) { .baplot, .wvchart, .calsteps li { animation: none; } }
 
 /* ---------- Backup and data ---------- */
 .jumps { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 6px; margin: 0 0 4px; }
@@ -1482,7 +1497,7 @@ html.still .wkfocus { animation: none; }
 
 /* ---------- a resting pair and agreement by intensity (strap-trends.js) ---------- */
 .k.sq { width: 8px; height: 8px; border-radius: 2px; background: var(--bg2); border: 1.4px solid var(--move); }
-.baplot rect.same { fill: var(--bg2); stroke: var(--move); stroke-width: 1.4; animation: bapop .4s var(--spring) both; animation-delay: var(--d); transform-box: fill-box; transform-origin: center; }
+.baplot rect.same { fill: var(--bg2); stroke: var(--move); stroke-width: 1.4; }
 .calrrun { display: grid; gap: 10px; margin: 4px 0 8px; }
 .calrtop { display: flex; align-items: baseline; gap: 10px; }
 .calrtop > .num { font: 700 40px var(--sans); letter-spacing: -.02em; }

@@ -17,7 +17,10 @@ function shift(key, n) {
 }
 // The n days ending on `end`, oldest first.
 function range(n, end = todayKey()) { return Array.from({ length: n }, (_, i) => shift(end, i - n + 1)); }
-function gapDays(a, b) { return Math.round((Date.parse(b + 'T12:00') - Date.parse(a + 'T12:00')) / DAY); }
+// Whole days from a to b. Read from the digits (a day number in UTC), not by parsing a date: it runs in every loop
+// over the days, and string parsing made it the slowest line of a save.
+function dayNum(k) { if (typeof k !== 'string') return NaN; return Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) / DAY; }
+function gapDays(a, b) { return dayNum(b) - dayNum(a); }
 // Dates in words, with one formatter per style made once: formatting dates is the slowest thing a screen does.
 const DTF = new Map(), LABELS = new Map();
 function dateLabel(k, o = { day: 'numeric', month: 'short' }) {
