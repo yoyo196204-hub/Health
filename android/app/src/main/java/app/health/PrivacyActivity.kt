@@ -13,7 +13,8 @@ class PrivacyActivity : Activity() {
             setPadding(pad, pad, pad, pad)
             textSize = 16f
             text = "Health reads steps, sleep, heart rate, workouts, weight and related figures from Health Connect " +
-                "to set your daily targets and show your trends. It only reads; it never writes or deletes. " +
+                "to set your daily targets and show your trends. The one thing it writes is your weight, when you type a " +
+                "weigh-in in the app (You › Data sources turns this off); it deletes only weigh-ins it wrote itself. " +
                 "The app has no internet permission, so nothing it reads can leave this phone."
         })
     }

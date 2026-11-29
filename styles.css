@@ -210,7 +210,7 @@ ul { list-style: none; margin: 8px 0 0; padding: 0; }
 .navrow + .navrow { border-top: 1px solid var(--line); }
 .navrow:active { background: var(--bg3); transform: none; }
 .navrow .ic { width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--c, var(--accent)) 15%, transparent); color: var(--c, var(--accent)); display: grid; place-items: center; flex: none; }
-.navrow .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+.navrow .sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 12.5px; }
 .navrow .nm { font-weight: 600; }
 /* Swipe a row away */
 .swipelist, .meal ul, .mlist { overflow: hidden; }
@@ -1267,9 +1267,9 @@ body { padding-bottom: calc(var(--tabh) + 28px + env(safe-area-inset-bottom)); }
 #toast { bottom: calc(var(--tabh) + 18px + env(safe-area-inset-bottom)); box-shadow: 0 16px 36px -14px rgba(0, 0, 0, .5); }
 
 /* Training on Today: what is next, how hard, and two buttons. */
-.trnext { display: grid; gap: 1px; margin: 4px 0 0; }
+.trnext { display: grid; gap: 1px; margin: 2px 0 10px; }
 .trnext b { font: 650 18px/1.25 var(--sans); letter-spacing: -.015em; }
-.trcard .ease { margin: 6px 0 0; display: flex; align-items: center; background: none; padding: 0; border-radius: 0; }
+.trcard .ease { margin: 4px 0 0; display: flex; align-items: center; background: none; padding: 0; border-radius: 0; }
 .trcard .ease .dot { margin: 0 8px 0 0; width: 8px; height: 8px; }
 .rowb.duo2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
 .rowb.duo2 > * { margin: 0; min-height: 44px; }
@@ -1469,13 +1469,14 @@ button.sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
 /* ---------- the week in review ---------- */
 .wkrev { padding-bottom: 14px; }
 .wkrev h2 { margin: 2px 0 10px; }
-table.wk { width: 100%; border-collapse: collapse; font-size: 14px; }
-table.wk td { padding: 9px 0; border-top: 1px solid var(--line); vertical-align: middle; }
-table.wk tr:first-child td { border-top: 0; }
-table.wk td:last-child { text-align: right; }
-table.wk td:last-child b { display: block; font-size: 15px; }
-table.wk td i { font-style: normal; font-weight: 500; color: var(--soft); font-size: 12px; }
-table.wk tr.muted td:first-child { color: var(--soft); }
+/* The week as tiles, two to a row: half the height of a table, every figure still with its change. */
+.wk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 2px; }
+.wkt { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 8px 11px 9px; border-radius: 12px; background: var(--bg3); }
+.wkt .wkl, .wkt .wkl a { font-size: 11.5px; font-weight: 550; color: var(--soft); text-decoration: none; text-transform: none; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wkt { padding: 7px 9px 8px; }
+.wkt b { font-size: 17px; line-height: 1.2; }
+.wkt b i { font-style: normal; font-weight: 500; color: var(--soft); font-size: 12px; }
+.wkt.muted b { color: var(--soft); }
 .wkchg { display: block; margin-top: 1px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--ink2); }
 .wkchg.same { color: var(--soft); font-weight: 500; }
 .wkchg.good { color: var(--good); } .wkchg.bad { color: var(--bad); }
@@ -1550,10 +1551,9 @@ table.cal th { padding-left: 8px; }
 .nw.tags { align-items: flex-start; }
 .nw.tags .tagchips { margin-top: 6px; }
 .nw.tags .chip { min-height: 32px; padding: 0 12px; font-size: 12.5px; }
-/* An empty meal's choices on one line: the last one gives way (ellipsis) rather than wrapping. */
-.mempty { flex-wrap: nowrap; }
-.mempty .chip { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; line-height: 34px; }
-.mempty .chip:first-child { flex: none; }
+/* An empty meal's choices: whole names, wrapping to a second line rather than cutting a food's name. */
+.mempty { flex-wrap: wrap; }
+.mempty .chip { flex: 0 1 auto; white-space: nowrap; display: block; line-height: 34px; }
 .mempty .chip svg { vertical-align: -3px; margin-right: 6px; }
 .navrow.card { padding: 14px 16px; }
 .parts .part.none { opacity: .55; }
@@ -1561,3 +1561,70 @@ table.cal th { padding-left: 8px; }
 /* Cards below the screen are not laid out or painted until they come near it: a long tab opens as fast as a short one.
    The size each card last had is remembered, so the scrollbar and jumps to a section stay where they belong. */
 #view > section.card, #view > section.block, #view > .duo { content-visibility: auto; contain-intrinsic-size: auto 360px; }
+
+
+/* Recovery, condensed: the four parts as a 2 x 2 of tiles under the ring, not four tall rows. */
+.rhero .rh-top { gap: 16px; }
+.rhero .ring { width: 112px; height: 112px; }
+.rhero .ring > div b { font-size: 34px; }
+.rhero .parts { grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 2px; }
+.rhero .part { grid-template-columns: 1fr auto; grid-template-areas: "pl v" "z z"; gap: 6px 8px; padding: 9px 11px 10px; border: 0; border-radius: 12px; background: var(--bg3); min-width: 0; }
+.rhero .part .pl { grid-area: pl; min-width: 0; }
+.rhero .part .pl i { line-height: 1.25; }
+.rhero .part b { grid-area: v; font-size: 14px; }
+.rhero .part .zmeter { grid-area: z; height: 6px; }
+.rhero .part .zmeter i { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
+.rhero .amline { margin: 10px 0 0; }
+.trends .seg { margin: 2px 0 10px; }
+.trends .anchor { position: relative; top: -60px; }
+.wkt .wkchg { white-space: normal; font-size: 11.5px; }
+
+/* What is due, as tiles side by side: one row of the screen for up to three things. */
+.nwtiles { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 1px; background: var(--line); }
+.nwtiles.n2 { --n: 2; }
+.nwt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 11px 12px 12px; border: 0; background: var(--bg2); color: var(--ink); text-decoration: none; text-align: left; font: inherit; }
+.nwt:active { background: var(--bg3); }
+.nwt .ti { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 4px; background: color-mix(in srgb, var(--c, var(--accent)) 14%, transparent); color: var(--c, var(--accent)); }
+.nwt .ti svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nwt b { font-size: 14px; line-height: 1.2; }
+.nwt .sub { font-size: 12px; }
+
+/* The brief: three short lists, each line a number against its evidence band and the grade of that evidence. */
+.brief .bl { margin: 10px 0 0; }
+.brief h3 { margin: 0 0 4px; font: 700 12px var(--sans); letter-spacing: .07em; text-transform: uppercase; }
+.brief h3 .sub { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.brief .more h3 { color: var(--move); } .brief .cut h3 { color: var(--bad); } .brief .keep h3 { color: var(--good); }
+.brief ul { list-style: none; margin: 0; padding: 0; }
+.brief li a { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "t lv" "v lv"; gap: 0 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+.brief li:first-child a { border-top: 0; }
+.brief .bt { grid-area: t; font: 600 14px var(--sans); }
+.brief .bv { grid-area: v; font-size: 12.5px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.brief .lv { grid-area: lv; font: 700 11px var(--sans); font-style: normal; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: var(--bg3); color: var(--soft); }
+.brief .lv1 { color: var(--good); } .brief .lv2 { color: var(--mid); }
+.brief .bl > .sub { margin: 2px 0 0; }
+.brief .bread { margin: 12px 0 0; }
+
+/* Calibrate, condensed: the protocol as one wrapping line of steps. */
+.calline { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.calline span { padding: 5px 10px; border-radius: 999px; background: var(--bg3); font-size: 12.5px; }
+.calstat .mh { align-items: flex-start; }
+.calstat h2 { margin: 2px 0 0; }
+.calstat .mh > div { flex: 1; min-width: 0; }
+
+/* The latest reading against your own usual and the reading before. */
+.latest { display: block; color: inherit; text-decoration: none; padding: 14px 16px 12px; box-shadow: var(--shadow), var(--hi), inset 4px 0 0 var(--c, var(--soft)); }
+.latest.lv-good { --c: var(--good); } .latest.lv-bad { --c: var(--bad); }
+.latest h2 { margin: 2px 0 0; font-size: 18px; color: var(--c, var(--ink)); }
+.latest .mh > div { flex: 1; min-width: 0; }
+.ltrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 6px; }
+.ltrow b { display: block; font-size: 19px; }
+.ltrow b i { font-style: normal; font-size: 12px; color: var(--soft); margin-left: 2px; }
+.ltrow .sub { font-size: 11.5px; }
+.ltd { display: block; font-size: 11.5px; font-weight: 600; color: var(--soft); }
+.ltd.good { color: var(--good); } .ltd.bad { color: var(--bad); }
+.latest > .sub { margin: 0; }
+.fhrv .sub { -webkit-line-clamp: 4; }
+/* An empty meal: its name, its +, and one row of one-tap choices; no "Nothing yet" when the choices say it. */
+.meal.card.empty { padding: 10px 14px 2px; }
+.meal.empty .mh { margin-bottom: 0; min-height: 0; }
+.meal.empty .mempty { padding: 4px 0 10px; }

@@ -1083,6 +1083,58 @@ test('recovery shows each part of its number, each against your own normal and l
   assert.ok(sl.z < 0, `sleep z ${sl.z}`);
   if (R.score != null) assert.match(html, new RegExp(`>${R.score}<small>%`));
 });
+test('the brief: at most three lines a list, each tied to evidence, and every stream that was read counted', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
+  for (const f of ['ui.js', 'view-review.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  const B = run(c, 'memo.clear(), briefData()');
+  for (const l of ['more', 'cut', 'keep']) {
+    assert.ok(B[l].length <= 3, l);
+    for (const x of B[l]) { assert.ok(run(c, `!!EVID[${JSON.stringify(x.ev)}]`), `no evidence for ${x.ev}`); assert.ok(x.v.length < 80, `too long: ${x.v}`); }
+  }
+  assert.ok(B.more.length + B.cut.length + B.keep.length >= 3, 'six weeks of data say something');
+  assert.deepStrictEqual(B.read.map(r => r[0]), ['food days', 'weigh-ins', 'waists', 'strap checks', 'watch nights', 'step days', 'sessions']);
+  // A day eaten well over target puts calories under Cut down, with the number in it.
+  run(c, `for (const k of range(14)) S.food[k] = [{ id: 'x', n: 'big', k: 3200, p: 120, c: 300, ft: 120, fb: 20, q: 1, m: 'lunch' }]; S.meta.done = Object.fromEntries(range(14).map(k => [k, 1]));`);
+  const B2 = run(c, 'memo.clear(), briefData()'), cal = B2.cut.find(x => x.t === 'Calories');
+  if (run(c, 'range(14).every(isComplete)')) assert.ok(cal && /target/.test(cal.v), JSON.stringify(B2.cut));
+  const html = run(c, 'briefCard()');
+  assert.match(html, /Do more/); assert.match(html, /Cut down/); assert.match(html, /Read: /);
+});
+test('the latest strap reading: against your own usual and the reading before, in one word', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {}, WEAR = { who: "me" };');
+  vm.runInContext(fs.readFileSync(path.join(root, 'ui.js'), 'utf8'), c, { filename: 'ui.js' });
+  const k = run(c, 'todayKey()');
+  // A morning well under the usual with a heart rate well over it: the strain pattern.
+  run(c, `S.hrv['${k}'] = { rmssd: 20, hr: 75, q: 98, t: Date.now() };`);
+  const L = run(c, 'latestData()');
+  assert.strictEqual(L.day, k); assert.strictEqual(L.ref.word, 'below'); assert.strictEqual(L.hrRef.word, 'above');
+  assert.ok(L.prev && L.n >= 5, 'it reads against earlier checks');
+  const html = run(c, 'latestCard()');
+  assert.match(html, /Below your usual/); assert.match(html, /take it easier/); assert.match(html, /vs last/);
+  // An ordinary morning is called noise, not news.
+  run(c, `S.hrv['${k}'] = { rmssd: Math.exp(${JSON.stringify(L.ref.m)}), hr: 60, q: 98, t: Date.now() };`);
+  assert.match(run(c, 'latestCard()'), /Within your usual/);
+});
+test('weigh-ins to Health Connect: only your own, only what changed, and a deleted one taken back', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw)');
+  run(c, `S.weights = { '2026-01-01': 90.1, '2026-01-02': 90.0, '2026-01-03': 89.8 }; S.manual.weights = { '2026-01-01': 1, '2026-01-02': 1 };
+    S.meta.hcw = { '2026-01-01': 90.1, '2026-01-05': 88 };`);
+  const D = run(c, 'hcwDiff()');
+  // 01: already there; 02: new; 03: came from Health Connect, never written back; 05: deleted here, taken back there.
+  assert.deepStrictEqual(D.put.map(x => [x.k, x.kg]), [['2026-01-02', 90]]);
+  assert.deepStrictEqual(D.del, ['2026-01-05']);
+  assert.ok(D.put[0].t > 0);
+  // A changed value is written again; what was written survives a save and reload.
+  run(c, `S.weights['2026-01-01'] = 89.9;`);
+  assert.deepStrictEqual(run(c, 'hcwDiff().put.map(x => x.k)'), ['2026-01-01', '2026-01-02']);
+  assert.deepStrictEqual(run(c, 'sanitize(JSON.parse(JSON.stringify(S))).meta.hcw'), { '2026-01-01': 90.1, '2026-01-05': 88 });
+  assert.strictEqual(run(c, 'sanitize({}).settings.hcWrite'), 'on');
+  // The answer from the phone: written days remembered, taken-back days forgotten.
+  run(c, 'var renderSoft = () => {}');
+  run(c, `HCW.want = hcwDiff().want; NEV['hc-write']({ ok: true, put: ['2026-01-01', '2026-01-02'], del: ['2026-01-05'] })`);
+  assert.deepStrictEqual(run(c, 'S.meta.hcw'), { '2026-01-01': 89.9, '2026-01-02': 90 });
+  assert.deepStrictEqual(run(c, 'hcwDiff()').put, []);
+});
 test('the page root keeps its default overflow, so the page scrolls by touch', () => {
   const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/(?:^|})\s*(?:html|:root)\s*\{([^}]*)\}/g)) assert.ok(!/overflow(-[xy])?\s*:/.test(m[1]), 'html must not set overflow: ' + m[1].trim());

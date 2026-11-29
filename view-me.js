@@ -162,6 +162,13 @@ function watchSetup() {
   const zepp = para('In Zepp: Profile › Health Connect (under third-party access). Turn on every type, so steps, sleep, heart rate, workouts and weight all flow through.');
   return APP?.gb && !APP?.zepp ? gb : APP?.zepp && !APP?.gb ? zepp : watchApp() === 'Gadgetbridge' ? gb + zepp : zepp + gb;
 }
+// Where the weigh-ins typed here stand in Health Connect, in one line.
+function hcwLine(st) {
+  if (S.settings.hcWrite === 'off') return 'Weigh-ins stay in this app and its backup.';
+  if (st.writeWeight === false) return 'Not allowed yet: tap Permissions and allow Weight under “Write”.';
+  const n = Object.keys(S.meta.hcw || {}).length, err = HCW.last && HCW.last.ok === false && HCW.last.perm !== false ? ` The last write failed (${esc(HCW.last.error || 'unknown')}); it is tried again after the next save.` : '';
+  return `${plural(n, 'weigh-in')} written, so other apps and phones reading Health Connect see them. Waist has no Health Connect type: it stays here and in the backup.${err}`;
+}
 function sourcesSection() {
   const n = o => Object.keys(o).filter(k => gapDays(k, todayKey()) < 30).length;
   const got = `Last 30 days in the app: steps ${n(S.steps)} · sleep ${n(S.sleep)} · resting heart rate ${n(S.rhr)} · watch workouts ${n(S.ex)} · weigh-ins ${n(S.weights)}`;
@@ -175,6 +182,7 @@ function sourcesSection() {
         ${granted ? para(st.bg === 'on' ? `Reading in the background about once an hour while the app is closed${BG.last ? `; last read ${ago(BG.last)}` : ''}. The widget's sleep ring updates from it; recovery and food are worked out when you open the app.${BG.err ? ` The last background read failed (${esc(BG.err)}); it is tried again.` : ''}`
           : st.bg === 'off' ? 'Background reading is off: the widget and reminders only move on when you open the app. Tap Permissions and allow “Access data in the background” to read about once an hour while it is closed.'
           : st.bg === 'unavailable' ? 'This phone’s Health Connect cannot read while the app is closed, so data arrives when you open it. A Health Connect update from the Play Store may add it.' : '') : ''}
+        ${granted ? `<div class="opts"><span class="sub">Weigh-ins to Health Connect</span>${seg('hcwrite', [['on', 'Write them'], ['off', 'Keep here']], S.settings.hcWrite, 'tight')}</div>${para(hcwLine(st))}` : ''}
         <div class="rowb">${granted ? `<button class="solid" data-act="sync" ${SYNC.busy ? 'disabled' : ''}>${SYNC.busy ? 'Syncing…' : 'Sync now'}</button><button class="ghost" data-act="fullsync">Re-read 90 days</button>` : ''}<button class="${granted ? 'ghost' : 'solid'}" data-act="hcask">${granted ? 'Permissions' : 'Allow access'}</button></div>
         ${watchSetup()}`;
   } else {

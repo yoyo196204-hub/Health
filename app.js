@@ -136,7 +136,7 @@ const WARM = { gen: -1, todo: [] };
 function warm() {
   if (typeof requestIdleCallback !== 'function' || WARM.gen === memo.gen) return;
   WARM.gen = memo.gen;
-  const parts = { recovery: ['rec', 'sleep', 'cardio'], review: ['energy', 'week', 'body', 'long', 'links'] };
+  const parts = { recovery: ['rec', 'sleep', 'cardio'], review: ['brief', 'energy', 'week', 'body', 'long', 'links'] };
   WARM.todo = TABS.flatMap(t => parts[t] ? parts[t].map(p => [t, p]) : [[t]]).filter(([t, p]) => !(t === tab && (!p || SUB[t] === p)));
   const step = dl => {
     if (WARM.gen !== memo.gen || !WARM.todo.length) return;
@@ -305,11 +305,14 @@ const ACT = {
   importno: () => { pending = null; render(); },
   move: () => moveToApp(),
   sync: () => { buzz('tick'); syncNow(); },
+  hcwrite: el => { S.settings.hcWrite = el.dataset.v; save(); buzz('ok'); render(); if (el.dataset.v === 'on') hcwPush(); },
   fullsync: () => syncNow(90),
   hcask: () => hcAsk(),
   zepp: () => openZepp(),
+  htr: el => { if (HT.k === el.dataset.v) return; HT.k = el.dataset.v; buzz('tick'); renderView(); },
   jump: el => {
     const id = el.dataset.to, owner = SUBOF[id];
+    if ((id === 'rc-rhr' || id === 'rc-hrv') && HT.k !== id.slice(3)) { HT.k = id.slice(3); renderView(); }
     // A section in another part of the tab: that part first, then the section.
     if (!document.getElementById(id) && owner && owner[0] === tab) { SUB[tab] = owner[1]; renderView(); }
     const t = document.getElementById(id);

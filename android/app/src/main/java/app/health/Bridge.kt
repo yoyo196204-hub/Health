@@ -35,6 +35,7 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun hcStatus() = a.main.post { a.health.status() }
     @JavascriptInterface fun hcRequest() = a.main.post { a.health.request() }
     @JavascriptInterface fun hcRead(json: String) = a.main.post { a.health.read(json) }
+    @JavascriptInterface fun hcWriteWeights(json: String) = a.main.post { a.health.writeWeights(json) }
 
     // The heart-rate strap
     @JavascriptInterface fun bleConnect(id: String) = a.main.post { a.strap.connect(id.ifBlank { null }) }
