@@ -32,8 +32,12 @@ import java.util.UUID
 class Strap(private val a: MainActivity) {
     private val hrService = uuid(0x180D)
     private val hrMeasure = uuid(0x2A37)
+    private val sensorLocation = uuid(0x2A38)
     private val batteryService = uuid(0x180F)
     private val batteryLevel = uuid(0x2A19)
+    private val infoService = uuid(0x180A)
+    private val modelNumber = uuid(0x2A24)
+    private val firmware = uuid(0x2A26)
     private val cccd = uuid(0x2902)
 
     private var gatt: BluetoothGatt? = null
@@ -44,6 +48,11 @@ class Strap(private val a: MainActivity) {
     private var userClosed = false
     private var connected = false
     private var retries = 0
+    // Once the strap has been connected, a drop is a strap that slipped or got dry mid-session: it is called back
+    // straight away and then with a growing pause, for up to RECONNECT_MS, before the session is given up.
+    private var wasOn = false
+    private var dropAt = 0L
+    private val reads = ArrayDeque<Pair<UUID, UUID>>()
     private val found = ArrayList<BluetoothDevice>()
     private val labels = ArrayList<String>()
 
@@ -62,7 +71,7 @@ class Strap(private val a: MainActivity) {
         val ad = adapter() ?: return fail("This phone has no Bluetooth.")
         if (!ad.isEnabled) { a.turnOnBluetooth { ok -> if (ok) connect(remembered) else fail("Bluetooth is off.") }; return }
         close()
-        userClosed = false; retries = 0
+        userClosed = false; retries = 0; wasOn = false; dropAt = 0L
         scan(remembered)
     }
 
@@ -71,7 +80,7 @@ class Strap(private val a: MainActivity) {
         if (gatt != null || device != null || scanning != null) return
         if (needed().any { a.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) return
         val scanner = adapter()?.takeIf { it.isEnabled }?.bluetoothLeScanner ?: return
-        userClosed = false; retries = 0
+        userClosed = false; retries = 0; wasOn = false; dropAt = 0L
         found.clear(); labels.clear()
         val cb = object : ScanCallback() {
             override fun onScanResult(type: Int, r: ScanResult) { if (r.device.address == remembered) pick(r.device) }
@@ -136,13 +145,15 @@ class Strap(private val a: MainActivity) {
         userClosed = true
         stopScan(); picker?.dismiss(); picker = null
         val g = gatt
-        if (g != null) g.disconnect() else state("disconnected")
-        if (g != null && !connected) { g.close(); gatt = null; device = null; StrapService.stop(a); state("disconnected") }
+        if (g != null && connected) { g.disconnect(); return }
+        // Not connected (still connecting, or between reconnection tries): nothing will call back, so end it here.
+        g?.close(); gatt = null; device = null; wasOn = false; dropAt = 0L
+        StrapService.stop(a); state("disconnected")
     }
 
     fun close() {
         stopScan()
-        gatt?.close(); gatt = null; device = null; connected = false
+        gatt?.close(); gatt = null; device = null; connected = false; wasOn = false; dropAt = 0L
         StrapService.stop(a)
     }
 
@@ -160,17 +171,32 @@ class Strap(private val a: MainActivity) {
             connected = false
             g.close()
             if (gatt === g) gatt = null
-            // A strap that drops mid-workout (sweat, a loose strap) gets three chances to come back on its own.
             val dev = device
-            if (!userClosed && dev != null && retries < 3) {
+            // A strap that drops mid-session (sweat, a loose strap, the phone in another room for a moment) is called
+            // back at once, then after 0.5, 1, 2, 4 s and so on up to 10 s between tries, for up to three minutes. A
+            // direct connection (not Android's slow background one) is used, so it is back within a second or two of
+            // being in range. The page keeps the session going and marks the stretch with no beats as a gap.
+            if (!userClosed && dev != null && wasOn) {
+                val now = System.currentTimeMillis()
+                if (dropAt == 0L) dropAt = now
+                if (now - dropAt < RECONNECT_MS) {
+                    val wait = if (retries == 0) 0L else minOf(10000L, 250L shl minOf(retries, 6))
+                    retries++
+                    state("reconnecting") { put("name", name); put("since", dropAt); put("try", retries) }
+                    a.main.postDelayed({ if (!userClosed && gatt == null && device === dev) gatt = dev.connectGatt(a, false, this, BluetoothDevice.TRANSPORT_LE) }, wait)
+                    return
+                }
+            } else if (!userClosed && dev != null && retries < 3) {
+                // Never reached yet: three quick tries before saying so.
                 retries++
                 state("connecting") { put("name", name) }
-                a.main.postDelayed({ if (!userClosed && gatt == null) gatt = dev.connectGatt(a, true, this, BluetoothDevice.TRANSPORT_LE) }, 1500)
+                a.main.postDelayed({ if (!userClosed && gatt == null && device === dev) gatt = dev.connectGatt(a, false, this, BluetoothDevice.TRANSPORT_LE) }, 1500)
                 return
             }
+            wasOn = false; dropAt = 0L
             device = null
             StrapService.stop(a)
-            state("disconnected") { put("msg", if (userClosed) "" else if (was) "The strap disconnected." else "Could not reach the strap. Wet the electrodes and try again.") }
+            state("disconnected") { put("msg", if (userClosed) "" else if (was || dropAt > 0) "The strap did not come back within three minutes." else "Could not reach the strap. Wet the electrodes and try again.") }
         }
 
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
@@ -184,11 +210,16 @@ class Strap(private val a: MainActivity) {
         }
 
         override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, status: Int) {
-            connected = true; retries = 0
+            connected = true; retries = 0; wasOn = true; dropAt = 0L
             // From here until it disconnects for good (retries included), the app stays alive with the screen off.
             StrapService.start(a, name)
             state("connected") { put("name", name); put("id", g.device.address) }
-            g.getService(batteryService)?.getCharacteristic(batteryLevel)?.let { g.readCharacteristic(it) }
+            // What else the strap tells over standard Bluetooth, one read at a time (GATT allows one in flight):
+            // battery, where it is worn, its model and firmware. There is nothing more: no ECG or movement stream.
+            reads.clear()
+            reads.add(batteryService to batteryLevel); reads.add(hrService to sensorLocation)
+            reads.add(infoService to modelNumber); reads.add(infoService to firmware)
+            nextRead(g)
         }
 
         override fun onCharacteristicChanged(g: BluetoothGatt, ch: BluetoothGattCharacteristic, value: ByteArray) = beat(ch, value)
@@ -196,10 +227,18 @@ class Strap(private val a: MainActivity) {
         override fun onCharacteristicChanged(g: BluetoothGatt, ch: BluetoothGattCharacteristic) {
             if (Build.VERSION.SDK_INT < 33) beat(ch, ch.value ?: return)
         }
-        override fun onCharacteristicRead(g: BluetoothGatt, ch: BluetoothGattCharacteristic, value: ByteArray, status: Int) = battery(ch, value)
+        override fun onCharacteristicRead(g: BluetoothGatt, ch: BluetoothGattCharacteristic, value: ByteArray, status: Int) { info(ch, value); nextRead(g) }
         @Deprecated("Android 12 and older")
         override fun onCharacteristicRead(g: BluetoothGatt, ch: BluetoothGattCharacteristic, status: Int) {
-            if (Build.VERSION.SDK_INT < 33) battery(ch, ch.value ?: return)
+            if (Build.VERSION.SDK_INT < 33) { ch.value?.let { info(ch, it) }; nextRead(g) }
+        }
+    }
+
+    private fun nextRead(g: BluetoothGatt) {
+        while (reads.isNotEmpty()) {
+            val (sv, c) = reads.removeFirst()
+            val ch = g.getService(sv)?.getCharacteristic(c) ?: continue
+            if (g.readCharacteristic(ch)) return
         }
     }
 
@@ -210,7 +249,15 @@ class Strap(private val a: MainActivity) {
         if (v.size >= 2) StrapService.bpm(a, name, if ((v[0].toInt() and 1) == 1 && v.size >= 3) (v[1].toInt() and 0xFF) or ((v[2].toInt() and 0xFF) shl 8) else v[1].toInt() and 0xFF)
         a.emit("hr", "{\"t\":${System.currentTimeMillis()},\"v\":" + v.joinToString(",", "[", "]") { (it.toInt() and 0xFF).toString() } + "}")
     }
-    private fun battery(ch: BluetoothGattCharacteristic, v: ByteArray) {
-        if (ch.uuid == batteryLevel && v.isNotEmpty()) state("battery") { put("battery", v[0].toInt() and 0xFF) }
+    private fun info(ch: BluetoothGattCharacteristic, v: ByteArray) {
+        if (v.isEmpty()) return
+        when (ch.uuid) {
+            batteryLevel -> state("battery") { put("battery", v[0].toInt() and 0xFF) }
+            sensorLocation -> state("info") { put("loc", v[0].toInt() and 0xFF) }
+            modelNumber -> state("info") { put("model", String(v, Charsets.UTF_8).trim().take(40)) }
+            firmware -> state("info") { put("fw", String(v, Charsets.UTF_8).trim().take(40)) }
+        }
     }
+
+    companion object { private const val RECONNECT_MS = 180_000L }
 }

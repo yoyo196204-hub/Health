@@ -998,6 +998,8 @@ canvas.bx.sq { aspect-ratio: 1; height: auto; background: var(--bg2); border-rad
 .device.st-on .dvdot::after { animation: ringpulse 1.6s var(--ease) infinite; }
 .device.st-connecting .dvdot { background: var(--accent); --c: var(--accent); }
 .device.st-connecting .dvdot::after { animation: ringpulse .9s var(--ease) infinite; }
+.device.st-re .dvdot { background: var(--mid); --c: var(--mid); }
+.device.st-re .dvdot::after { animation: ringpulse .9s var(--ease) infinite; }
 html.still .dvdot::after { animation: none !important; }
 .dvfacts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .dv { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--bg3); color: var(--soft); font-variant-numeric: tabular-nums; }
