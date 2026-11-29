@@ -308,8 +308,10 @@ const ACT = {
   fullsync: () => syncNow(90),
   hcask: () => hcAsk(),
   zepp: () => openZepp(),
+  htr: el => { if (HT.k === el.dataset.v) return; HT.k = el.dataset.v; buzz('tick'); renderView(); },
   jump: el => {
     const id = el.dataset.to, owner = SUBOF[id];
+    if ((id === 'rc-rhr' || id === 'rc-hrv') && HT.k !== id.slice(3)) { HT.k = id.slice(3); renderView(); }
     // A section in another part of the tab: that part first, then the section.
     if (!document.getElementById(id) && owner && owner[0] === tab) { SUB[tab] = owner[1]; renderView(); }
     const t = document.getElementById(id);

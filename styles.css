@@ -1561,3 +1561,18 @@ table.cal th { padding-left: 8px; }
    The size each card last had is remembered, so the scrollbar and jumps to a section stay where they belong. */
 #view > section.card, #view > section.block, #view > .duo { content-visibility: auto; contain-intrinsic-size: auto 360px; }
 
+
+/* Recovery, condensed: the four parts as a 2 x 2 of tiles under the ring, not four tall rows. */
+.rhero .rh-top { gap: 16px; }
+.rhero .ring { width: 112px; height: 112px; }
+.rhero .ring > div b { font-size: 34px; }
+.rhero .parts { grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 2px; }
+.rhero .part { grid-template-columns: 1fr auto; grid-template-areas: "pl v" "z z"; gap: 6px 8px; padding: 9px 11px 10px; border: 0; border-radius: 12px; background: var(--bg3); min-width: 0; }
+.rhero .part .pl { grid-area: pl; min-width: 0; }
+.rhero .part .pl i { line-height: 1.25; }
+.rhero .part b { grid-area: v; font-size: 14px; }
+.rhero .part .zmeter { grid-area: z; height: 6px; }
+.rhero .part .zmeter i { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
+.rhero .amline { margin: 10px 0 0; }
+.trends .seg { margin: 2px 0 10px; }
+.trends .anchor { position: relative; top: -60px; }
