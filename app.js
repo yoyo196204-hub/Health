@@ -223,11 +223,14 @@ const ACT = {
   dismissnote: () => { loadNote = ''; render(); },
   q: el => {
     const m = el.dataset.m, f = pickFood(el.dataset.id), d = +el.dataset.d, was = (S.food[day] || []).some(x => x.m === m && x.id === f?.id);
+    // From the diary, a chip pressed twice in a moment is one press (in the add list, + and − repeat on purpose).
+    if (overlay?.type !== 'add' && d > 0 && doubleTap(`${day}|${m}|${el.dataset.id}`)) return;
+    const sn = snapDay();
     bump(m, f, d);
-    if (overlay?.type !== 'add' && f && d > 0 && !was) toast(`${f.n} · ${mealName(m).toLowerCase()}`, 3500, { label: 'Undo', fn: () => { bump(m, f, -d); render(); } });
+    if (overlay?.type !== 'add' && f && d > 0 && !was) addedToast(`${f.n} · ${whereTo(m)}`, sn, f.k * d);
     return overlay?.type === 'add' ? refreshAdd() : render();
   },
-  thali: el => { const [name, parts] = THALI[+el.dataset.i]; for (const [id, n] of parts) bump(el.dataset.m, food(id), n); buzz('ok'); toast(`${name} added`); refreshAdd(); },
+  thali: el => { const [name, parts] = THALI[+el.dataset.i], sn = snapDay(), b = totals(day).k; for (const [id, n] of parts) bump(el.dataset.m, food(id), n); buzz('ok'); addedToast(`${name} · ${whereTo(el.dataset.m)}`, sn, totals(day).k - b); refreshAdd(); },
   cat: el => {
     cat = el.dataset.c; if (cat !== 'quick') query = ''; buzz('tick'); render();
     $('#chips button.on')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: motionOK() ? 'smooth' : 'auto' });
@@ -238,7 +241,8 @@ const ACT = {
     const f = cleanFood({ id: 'x' + Date.now(), n: $('#c_n').value, u: $('#c_u').value.trim() || (v.g ? `${v.g} g` : ''), k: v.k, p: v.p, c: v.c, ft: v.ft, fb: v.fb, g: v.g, src: 'mine', cat: 'mine', bc: CUSTOM.bc }, false);
     if (!f) { buzz('warn'); return toast('Name and kcal are needed'); }
     if (S.custom.length >= 300) { buzz('warn'); return toast('Limit of 300 own foods reached'); }
-    S.custom.push(f); CUSTOM.bc = null; bump(el.dataset.m, f, 1); buzz('ok'); render();
+    const sn = snapDay(); S.custom.push(f); CUSTOM.bc = null; bump(el.dataset.m, f, 1); buzz('ok'); render();
+    addedToast(`${f.n} · ${whereTo(el.dataset.m)}`, sn, f.k);
   },
   cbasis: el => { CUSTOM.basis = el.dataset.v; buzz('tick'); $$('.seg button[data-act="cbasis"]').forEach(b => b.classList.toggle('on', b.dataset.v === CUSTOM.basis)); customCheck(); },
   quick: el => {
@@ -247,7 +251,7 @@ const ACT = {
     const f = { id: 'q' + Date.now(), n: $('#k_n').value.trim().slice(0, 60) || 'Quick add', u: 'entry', k, p, fb: 0, cat: 'quick' };
     if (c != null && ft != null) Object.assign(f, { c, ft });
     query = '';
-    bump(el.dataset.m, f, 1); buzz('ok'); toast(`${fmt(k)} kcal added`); render();
+    const sn = snapDay(); bump(el.dataset.m, f, 1); buzz('ok'); addedToast(`${fmt(k)} kcal · ${whereTo(el.dataset.m)}`, sn, k); render();
   },
   delcustom: el => {
     const f = S.custom.find(x => x.id === el.dataset.id);
@@ -266,7 +270,12 @@ const ACT = {
   },
   day: el => { const d = +el.dataset.d; transition(d < 0 ? 'back' : 'fwd', () => { day = shift(day, d); if (day > todayKey()) day = todayKey(); buzz('tick'); render(); }); },
   today: () => transition('fwd', () => { day = todayKey(); buzz('tick'); render(); }),
-  full: () => { S.full[day] = !isComplete(day); save(); buzz('tick'); render(); },
+  full: () => {
+    const was = S.full[day], on = !isComplete(day), T = targets(), k = totals(day).k;
+    S.full[day] = on; save(); buzz('tick'); render();
+    // A day marked complete teaches the burn model what you eat: one with too little in it teaches it wrong.
+    if (on && k < T.kcal * FS.thin) { buzz('warn'); toast(`Only ${fmt(k)} kcal logged. Marked complete, it would teach your burn that you eat this little.`, 7000, { label: 'Undo', fn: () => { if (was === undefined) delete S.full[day]; else S.full[day] = was; save(); render(); } }); }
+  },
   profile: () => {
     const dob = $('#p_dob').value, age = (Date.now() - Date.parse(dob)) / (365.25 * DAY);
     Object.assign(S.profile, {

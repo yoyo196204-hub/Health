@@ -486,7 +486,8 @@ function liveHead(lean) {
     <span>bpm · <span id="zone">${zoneWord()}</span>${HR.battery != null && !lean ? ` · battery ${HR.battery}%` : ''}</span></div>${waveSvg()}${lean ? '' : `<div class="lchips" id="lchips">${liveChips()}</div>`}`;
 }
 function strapIdle(purpose) {
-  if (!strapSupported() && HR.conn !== 'on') return `<p class="sub">Bluetooth is not available here. Use the Android app, or Chrome on Android.</p>`;
+  // On the strap's own page the one line at the top has said it; elsewhere (Recovery, Training) once, briefly.
+  if (!strapSupported() && HR.conn !== 'on') return overlay?.type === 'strap' ? '' : `<p class="sub small">No Bluetooth in this browser.</p>`;
   if (HR.conn === 'connecting') return `<div class="strap st-connecting"><div class="seek" aria-hidden="true"><i></i><i></i><i></i></div>
     <p class="sub center">Connecting${S.meta.h9 ? ` to ${esc(S.meta.h9.name)}` : ''}… Wet the electrodes and wear the strap; it only wakes up on skin.</p><button class="ghost wide" data-act="hrdisconnect">Cancel</button></div>`;
   if (HR.conn !== 'on') return `<div class="strap st-idle"><p class="sub">${purpose === 'morning' ? 'On waking, before getting up: wet the strap, put it on, connect, then lie still.' : purpose === 'lab' ? 'Wet the electrodes, put the strap on, then connect.' : 'Wet the electrodes, put the strap on, then connect.'} Close Polar Beat or Zepp first if either is holding the strap.</p>

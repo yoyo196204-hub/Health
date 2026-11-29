@@ -1639,3 +1639,66 @@ table.cal th { padding-left: 8px; }
 .cwk .sub.small { margin: 0; }
 .calrow.bad .nm { color: var(--bad); } .calrow.good .nm { color: var(--good); }
 .cwk .pmeter { width: 100%; max-width: none; background: var(--track); border-radius: 99px; overflow: hidden; }
+
+/* ---------- Insights: the brief holds the week ---------- */
+.bwk { margin: 0 0 10px; }
+.bwh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 6px; }
+.bwh .eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.bwh .link { font: 600 12.5px var(--sans); white-space: nowrap; color: var(--accent); text-decoration: none; }
+.bwk .wk { margin: 0; }
+a.wkt { color: inherit; text-decoration: none; transition: transform .18s var(--spring, ease), background .18s; }
+a.wkt:active { transform: scale(.97); background: var(--bg4); }
+.brief .bl { margin: 6px 0 0; }
+.brief li a { padding: 5px 0; }
+.brief .bt { font-size: 13.5px; }
+.brief .bv { font-size: 12px; }
+.bkeep { display: flex; flex-wrap: wrap; gap: 6px; }
+.bkeep a { font: 600 12.5px var(--sans); padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--good) 12%, transparent); color: var(--good); text-decoration: none; }
+.bkeep .sub { align-self: center; font-size: 12px; }
+.brief .bread { margin: 8px 0 0; font-size: 11.5px; }
+.backrow { display: flex; align-items: center; gap: 6px; width: 100%; margin: 0 0 10px; padding: 6px 4px; border: 0; background: none; color: var(--soft); font: 600 13px var(--sans); cursor: pointer; }
+.backrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.backrow b { margin-left: auto; color: var(--ink); font-weight: 700; }
+
+/* ---------- You, on one screen ---------- */
+.mnums { padding: 12px; }
+.mnumg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mnum { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 7px 9px 8px; border-radius: 12px; background: var(--bg3); color: inherit; text-decoration: none; transition: transform .18s var(--spring, ease); }
+.mnum:active { transform: scale(.97); }
+.mnum span { font-size: 11.5px; font-weight: 550; color: var(--soft); }
+.mnum b { font-size: 16px; line-height: 1.2; }
+.mnum b i { font-style: normal; font-weight: 500; color: var(--soft); font-size: 11.5px; margin-left: 2px; }
+.mnum.hi b { color: var(--fuel); }
+.mnums > .sub { margin: 8px 2px 0; }
+.mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 6px; }
+.mtile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 10px 10px 11px; border-radius: var(--r3); background: var(--bg2); box-shadow: var(--shadow), var(--hi); color: inherit; text-decoration: none; transition: transform .18s var(--spring, ease); }
+:root[data-theme="light"] .mtile { box-shadow: var(--shadow), 0 0 0 1px var(--line); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .mtile { box-shadow: var(--shadow), 0 0 0 1px var(--line); } }
+.mtile:active { transform: scale(.96); }
+.mtile .ic { width: 30px; height: 30px; border-radius: 9px; background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); display: grid; place-items: center; margin-bottom: 4px; }
+.mtile b { font: 650 13.5px var(--sans); }
+.mtile .sub { font-size: 11.5px; line-height: 1.3; }
+.mtile.warn::after { content: ''; position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
+.mtile, .mnum { text-align: left; }
+.mtile { padding: 9px 10px 10px; }
+.mtile .ic { width: 26px; height: 26px; margin-bottom: 2px; }
+.mtile .ic svg { width: 16px; height: 16px; }
+.mnum b { white-space: nowrap; }
+.mgrid { align-items: start; } .mgrid .mtile { min-height: 0; height: auto; }
+.mnum b.num { font-size: 15.5px; letter-spacing: -.01em; }
+
+/* ---------- Strap: no Bluetooth, said once ---------- */
+.nobt { display: flex; gap: 8px; align-items: flex-start; margin: 2px 4px 10px; font-size: 12.5px; color: var(--soft); line-height: 1.4; }
+.nobt i { flex: none; width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: var(--soft); }
+
+/* ---------- Food: motion that says what changed ---------- */
+.dstrip .fg { transition: stroke-dasharray .6s var(--spring, ease); }
+.mlist li.flash { animation: rowin .42s var(--spring, ease) both, flash 1.1s var(--ease); }
+@keyframes rowin { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+.mempty .chip { transition: transform .16s var(--spring, ease); }
+.mempty .chip:active { transform: scale(.94); }
+.meal .plus { transition: transform .2s var(--spring, ease); }
+.meal .plus:active { transform: scale(.88) rotate(90deg); }
+.fullline .chip.on { animation: pop .35s var(--spring, ease); }
+@keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mlist li.flash, .fullline .chip.on { animation: none; } .dstrip .fg, .meal .plus, .mempty .chip { transition: none; } }

@@ -8,47 +8,45 @@ const SETPAGES = {
   records: ['All your data', () => vRecords()], update: ['Updates', () => vSetUpdate()],
   evid: ['The evidence', () => `<ul class="list evid">${Object.entries(EVID).map(([k, e]) => `<li><a href="#why-${k}"><span class="nm">${e.t} ${pill(e.lv)}</span><span class="sub">${e.g}</span></a></li>`).join('')}</ul>`],
 };
+// You, on one screen: the numbers as tiles (each opens its reasoning), then every setting as a tile with its state in
+// two or three words. A dot marks the one that needs you.
+function mtile(href, label, sub, icon, warn) {
+  return `<a class="mtile ${warn ? 'warn' : ''}" href="${href}"><span class="ic">${icon}</span><b>${label}</b><span class="sub">${sub}</span></a>`;
+}
+function meNumbers(T, H, cls) {
+  const t = (ev, label, v, c = '') => `<a class="mnum ${c}" href="#why-${ev}"><span>${label}</span><b class="num">${v}</b></a>`;
+  const gap = T.measured != null && Math.abs(T.measured - T.tdee) >= 25;
+  const note = gap ? `Measured burn ${fmt(T.measured)}, ${fmt(Math.abs(T.measured - T.formula))} ${T.measured < T.formula ? 'below' : 'above'} the formula; the target moves at most 25% from it` : '';
+  return `<section class="card mnums"><div class="mnumg">
+    ${t('kcal', 'Calories', `${fmt(T.kcal)}<i>kcal</i>`, 'hi')}${t('protein', 'Protein', `${T.protein}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
+    ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fmt(T.stepGoal))}${t('burn', T.trust ? `Burn, ${Math.round(T.trust * 100)}% you` : 'Burn, formula', `${fmt(T.tdee)}<i>kcal</i>`)}
+    ${t('zones', 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`)}${t('waist', 'BMI, Indian', `${r1(T.bmi)}<i>${cls}</i>`)}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
+  </div>${note ? `<p class="sub small">${note}. ${why('burn', 'Why')}</p>` : ''}</section>`;
+}
 function vMe() {
   const p = S.profile, T = targets(), H = hrProfile(), P = prog();
   const cls = T.bmi >= 25 ? 'obese' : T.bmi >= 23 ? 'overweight' : T.bmi >= 18.5 ? 'normal' : 'underweight';
   const standalone = NATIVE || matchMedia('(display-mode: standalone)').matches;
-  const bk = !NATIVE ? (S.meta.exported ? `Last export ${dateLabel(S.meta.exported)}` : 'Never exported') : BACKUP.folder ? `Daily to ${esc(BACKUP.folder)}${S.meta.backup ? `, last ${dateLabel(S.meta.backup)}` : ''}` : 'No backup folder yet';
+  const bk = !NATIVE ? (S.meta.exported ? `Exported ${dateLabel(S.meta.exported, { day: 'numeric', month: 'short' })}` : 'Never exported') : BACKUP.folder ? (S.meta.backup ? `Daily · ${dateLabel(S.meta.backup, { day: 'numeric', month: 'short' })}` : 'Daily') : 'No folder yet';
   const stale = NATIVE && BACKUP.folder && S.meta.backup && gapDays(S.meta.backup, todayKey()) >= 3;
   return `${masthead('You', `${Math.floor(ageYears())} years · ${p.h} cm · ${r1(T.wt)} kg`, { before: `<button class="nav" data-act="meback" aria-label="Back">${ic('back')}</button>` })}
     ${stale ? `<p class="flag banner">The daily backup has not been written since ${dateLabel(S.meta.backup)}. Open Backup and data and choose the folder again.</p>` : ''}
-    ${sec('Your numbers', table([
-      trow(why('kcal', 'Calories'), `${fmt(T.kcal)} kcal`, 'strong'),
-      trow(why('protein', 'Protein'), `${T.protein} g`, 'strong'),
-      trow(why('spread', 'Protein per main meal'), `${T.perMeal} g`),
-      trow(why('fibre', 'Fibre'), `${T.fibre} g`),
-      trow(why('steps', 'Steps'), fmt(T.stepGoal)),
-      trow(why('burn', T.trust ? `Daily burn the target uses, ${Math.round(T.trust * 100)}% from your data` : 'Daily burn, from the formula'), `${fmt(T.tdee)} kcal`),
-      ...(T.measured != null && Math.abs(T.measured - T.tdee) >= 25 ? [trow(why('burn', 'Measured from your scale and log'), `${fmt(T.measured)} kcal`, 'muted')] : []),
-      trow(why('zones', 'Heart-rate zones'), `${H.zones[0]} / ${H.zones[1]} / ${H.zones[2]}`),
-      trow(why('waist', 'BMI, Indian cut-offs'), `${r1(T.bmi)}, ${cls}`)]) +
-      (T.measured != null && Math.abs(T.measured - T.tdee) >= 25 ? para(`Measured is ${fmt(Math.abs(T.measured - T.formula))} kcal ${T.measured < T.formula ? 'below' : 'above'} the formula; the target moves at most 25% from it, since a gap that large is usually unlogged food. ${why('burn', 'Why')}`) : '') + (T.locked ? para(`Targets hold until ${dateLabel(T.next, { weekday: 'long', day: 'numeric', month: 'short' })}. ${why('lock', 'Why')}`) : ''))}
-    <h3 class="grouph">Your plan</h3>
-    <nav class="group" aria-label="Your plan">
-      ${navrow('#set-goal', 'Goal and targets', `${PACE[S.settings.pace][0]}${PACE[S.settings.pace][1] ? ` · ${PACE[S.settings.pace][1]}% a week` : ''} · protein ${S.settings.protein === 'high' ? 'higher' : 'standard'}`, ICON.goal)}
-      ${navrow('#set-train', 'Training', `${esc(P.short)} · ${p.equip === 'home' ? 'home' : 'gym'}${p.shoulder ? ' · shoulder care' : ''}${ogPlanStale() ? ' · plan changed: send it to openGym' : ''}`, ICON.lift)}
-      ${navrow('#set-profile', 'Profile', `${p.sex === 'm' ? 'Male' : 'Female'} · ${p.h} cm · started at ${p.w0} kg`, ICON.person)}
+    ${meNumbers(T, H, cls)}
+    <nav class="mgrid" aria-label="Your plan and your data">
+      ${mtile('#set-goal', 'Goal', `${PACE[S.settings.pace][0]}${PACE[S.settings.pace][1] ? ` · ${PACE[S.settings.pace][1]}%/wk` : ''}`, ICON.goal)}
+      ${mtile('#set-train', 'Training', ogPlanStale() ? 'Send to openGym' : `${esc(P.short)} · ${p.equip === 'home' ? 'home' : 'gym'}`, ICON.lift, ogPlanStale())}
+      ${mtile('#set-profile', 'Profile', `From ${p.w0} kg`, ICON.person)}
+      ${mtile('#set-sources', 'Sources', NATIVE ? (SYNC.status?.granted?.length ? `Synced ${S.meta.sync ? ago(S.meta.sync) : 'not yet'}` : 'Not connected') : 'Files, H9', ICON.link, NATIVE && !SYNC.status?.granted?.length)}
+      ${mtile('#watch', 'Watch history', 'By week, month', `<svg viewBox="0 0 24 24">${IC.watch}</svg>`)}
+      ${mtile('#set-records', 'All data', 'See or change', ICON.list)}
+      ${mtile('#set-checks', 'Data checks', (c => c.bad + c.look ? `${c.bad ? `${c.bad} off · ` : ''}${c.look} to look at` : `All ${c.ok} passed`)(checkSummary()), ICON.check, checkSummary().bad > 0)}
+      ${mtile('#set-data', 'Backup', bk, ICON.box, stale || (!NATIVE && !S.meta.exported))}
+      ${mtile('#set-remind', 'Reminders', !NATIVE ? 'Android app' : remindOn() ? 'On' : 'Off', ICON.bell)}
+      ${mtile('#set-feel', 'Feel', `Haptics ${S.settings.haptics}`, ICON.hand)}
+      ${mtile('#set-update', 'Updates', (NATIVE ? APP.version : RELEASE?.name) ? `v${esc(NATIVE ? APP.version : RELEASE.name).replace(/^v/i, '')}` : 'This version', ICON.update, buildAge() >= 21)}
+      ${mtile('#set-evid', 'Evidence', `${Object.keys(EVID).length} topics`, ICON.book)}
     </nav>
-    <h3 class="grouph">Your data</h3>
-    <nav class="group" aria-label="Your data">
-      ${navrow('#set-sources', 'Data sources', (NATIVE ? (SYNC.status?.granted?.length ? `Health Connect · synced ${S.meta.sync ? ago(S.meta.sync) : 'not yet'}` : 'Health Connect not connected') : 'Watch files, H9') + (OGF.folder || S.meta.og ? ' · openGym' : ''), ICON.link)}
-      ${navrow('#watch', 'Watch history', 'Every figure by week, month, year', `<svg viewBox="0 0 24 24">${IC.watch}</svg>`)}
-      ${navrow('#set-records', 'All your data', 'See, change or delete any record', ICON.list)}
-      ${navrow('#set-checks', 'Data checks', checkLine(), ICON.check)}
-      ${navrow('#set-data', 'Backup and data', bk, ICON.box)}
-    </nav>
-    <h3 class="grouph">The app</h3>
-    <nav class="group" aria-label="The app">
-      ${navrow('#set-remind', 'Reminders', !NATIVE ? 'In the Android app' : remindOn() ? [S.settings.remAm !== 'off' && `morning ${S.settings.remAm}`, S.settings.remWk !== 'off' && `waist ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][+S.settings.remWk]}`, S.settings.remPm !== 'off' && `food ${S.settings.remPm}`].filter(Boolean).join(' · ') : 'Off', ICON.bell)}
-      ${navrow('#set-feel', 'Feel', `Haptics ${S.settings.haptics} · sound ${({ key: 'key', all: 'all', off: 'off' })[S.settings.sound]} · ${S.settings.theme} theme`, ICON.hand)}
-      ${navrow('#set-update', 'Updates', updateLine(), ICON.update)}
-      ${navrow('#set-evid', 'The evidence', `${Object.keys(EVID).length} topics, each with its sources`, ICON.book)}
-    </nav>
-    ${standalone ? '' : sec('Use as an app in Chrome', installEvt ? '<button class="solid" data-act="install">Install</button>' : para('Open this page in Chrome itself, not inside another app. Tap ⋮ at the top right, then <b>Add to Home screen</b>.'))}
+    ${standalone ? '' : installEvt ? '<div class="rowb"><button class="solid" data-act="install">Install as an app</button></div>' : '<p class="note">To use it as an app: open this page in Chrome itself, tap ⋮, then <b>Add to Home screen</b>.</p>'}
     <p class="note">${NATIVE ? `Health ${esc(APP.version || '')}, build ${esc(BUILD)}. The app has no internet permission: nothing you log, and nothing from the watch, can leave this phone.` : `Build ${esc(BUILD)}. Everything stays in this browser on this device. Nothing is sent anywhere.`}</p>`;
 }
 function vSet(key) {

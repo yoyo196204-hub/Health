@@ -453,7 +453,7 @@ let repeated = '';
 // Elements with data-to count from data-from; arcs with data-dash ease from their old length to the new one.
 const last = {};
 function settle() {
-  if (!motionOK()) return;
+  if (!motionOK()) { for (const el of $$('[data-w]')) { el.style.width = el.dataset.w + '%'; delete el.dataset.w; } return; }
   for (const el of $$('[data-to]')) {
     const from = +el.dataset.from, to = +el.dataset.to, fmtf = el.dataset.fmt === 'int' ? fmt : x => r1(x);
     if (!Number.isFinite(from) || from === to) continue;
@@ -466,6 +466,7 @@ function settle() {
     const to = el.dataset.dash;
     requestAnimationFrame(() => requestAnimationFrame(() => el.setAttribute('stroke-dasharray', `${to} 100`)));
   }
+  for (const el of $$('[data-w]')) { const w = el.dataset.w; delete el.dataset.w; requestAnimationFrame(() => requestAnimationFrame(() => { el.style.width = w + '%'; })); }
   for (const el of $$('[data-flash]')) if (el.dataset.flash === FLASH) el.classList.add('flash');
   FLASH = '';
 }
