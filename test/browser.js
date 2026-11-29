@@ -119,6 +119,15 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     const b = await page.evaluate(() => { const r = recList({ who: 'me' })[0]; return { hrv: S.hrv[todayKey()], ref: r.ref, id: r.id, rs: recRead(r).A.rmssd }; });
     assert.ok(b.hrv && b.ref?.s === 'hrv', 'yours is the day\'s morning check, linked to its recording');
     assert.ok(Math.abs(b.hrv.rmssd - b.rs) / b.rs < 0.08, `the same reading either way: ${b.hrv.rmssd} and ${b.rs}`);
+    // The app sent to the background mid-session: the draft is written at that moment, not up to 10 s later.
+    await page.evaluate(() => { HR.result = null; HR.pk = []; HR.beats = []; hrStart('morning'); HR.t0 -= 30000; });
+    await feed(30, 0);
+    const n0 = await page.evaluate(async () => { HR.draftAt = Date.now(); await new Promise(r => setTimeout(r, 300)); const r = recList({ who: 'me' }).find(x => x.id === 'r' + HR.t0); return r ? r.ru.length : 0; });
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await page.waitForTimeout(400);
+    const n1 = await page.evaluate(() => { const r = recAll().find(x => x.id === 'r' + HR.t0); return r ? { n: r.ru.length, live: !!r.live } : null; });
+    assert.ok(n1 && n1.live && n1.n > n0 && n1.n >= 20, `draft written on hide: ${n0} → ${JSON.stringify(n1)}`);
+    await page.evaluate(() => { delete document.hidden; recDrop(); hrEnd(); HR.pk = []; HR.beats = []; });
     // A live session elsewhere in the app stays in sight.
     await page.evaluate(() => { HR.result = null; hrStart('morning'); });
     await go('today');

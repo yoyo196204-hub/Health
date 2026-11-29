@@ -425,14 +425,14 @@ document.addEventListener('change', e => {
 
 addEventListener('hashchange', route);
 // Closing the page or the app: anything save() queued is written now.
-addEventListener('pagehide', flushMirror);
+addEventListener('pagehide', () => { recDraftNow(); flushMirror(); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab === 'me' && !overlay) render(); });
 // Another tab changed the data: reload it rather than overwrite it.
 addEventListener('storage', e => { if (e.key === KEY) { S = load(); render(); } });
 addEventListener('error', () => toast('Something went wrong. Your data is safe.'));
 addEventListener('unhandledrejection', () => toast('Something went wrong. Your data is safe.'));
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { remindPlan(); return flushMirror(); }
+  if (document.hidden) { recDraftNow(); remindPlan(); return flushMirror(); }
   if (!NATIVE && rollDay()) render();
 });
 
