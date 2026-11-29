@@ -1745,6 +1745,8 @@ test('what a recording may hold: hostile or broken input is cut down to known, b
   assert.deepStrictEqual(r.edits, { ex: [[1, 2]], beat: { 3: 'keep' } });
   assert.strictEqual(r.ref, undefined); assert.ok(!Object.prototype.hasOwnProperty.call(r.x, 'constructor'));
   assert.strictEqual(run(c, "cleanRec({ id: 'x', t0: 1 })"), null);
+  // An interval kept exactly as the strap sent it, even a pause no single beat makes (two missed beats at 45 bpm).
+  assert.deepStrictEqual(run(c, "cleanRec({ id: 'r1763700000001', t0: 1763700000000, kind: 'spot', ru: [1000, 2800, 150, 1000] }).ru"), [1000, 2800, 150, 1000]);
   const noAt = t => t.replace(/"at":\d+/, '');
   assert.strictEqual(noAt(run(c, 'JSON.stringify(cleanRec(cleanRec(bad)))')), noAt(run(c, 'JSON.stringify(cleanRec(bad))')), 'idempotent');
   assert.deepStrictEqual(run(c, "sanitize({ people: [{ id: 'pab12cd', n: ' Asha ', by: 1990, sex: 'f' }, { id: 'bad', n: 'x' }, { id: 'pzz99zz' }] }).people"), [{ id: 'pab12cd', n: 'Asha', sex: 'f', by: 1990 }]);
