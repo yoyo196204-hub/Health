@@ -210,7 +210,7 @@ ul { list-style: none; margin: 8px 0 0; padding: 0; }
 .navrow + .navrow { border-top: 1px solid var(--line); }
 .navrow:active { background: var(--bg3); transform: none; }
 .navrow .ic { width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--c, var(--accent)) 15%, transparent); color: var(--c, var(--accent)); display: grid; place-items: center; flex: none; }
-.navrow .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+.navrow .sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 12.5px; }
 .navrow .nm { font-weight: 600; }
 /* Swipe a row away */
 .swipelist, .meal ul, .mlist { overflow: hidden; }
@@ -1550,10 +1550,9 @@ table.cal th { padding-left: 8px; }
 .nw.tags { align-items: flex-start; }
 .nw.tags .tagchips { margin-top: 6px; }
 .nw.tags .chip { min-height: 32px; padding: 0 12px; font-size: 12.5px; }
-/* An empty meal's choices on one line: the last one gives way (ellipsis) rather than wrapping. */
-.mempty { flex-wrap: nowrap; }
-.mempty .chip { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; line-height: 34px; }
-.mempty .chip:first-child { flex: none; }
+/* An empty meal's choices: whole names, wrapping to a second line rather than cutting a food's name. */
+.mempty { flex-wrap: wrap; }
+.mempty .chip { flex: 0 1 auto; white-space: nowrap; display: block; line-height: 34px; }
 .mempty .chip svg { vertical-align: -3px; margin-right: 6px; }
 .navrow.card { padding: 14px 16px; }
 .parts .part.none { opacity: .55; }
@@ -1561,3 +1560,8 @@ table.cal th { padding-left: 8px; }
 /* Cards below the screen are not laid out or painted until they come near it: a long tab opens as fast as a short one.
    The size each card last had is remembered, so the scrollbar and jumps to a section stay where they belong. */
 #view > section.card, #view > section.block, #view > .duo { content-visibility: auto; contain-intrinsic-size: auto 360px; }
+
+/* Heart as one long page: each run under a small heading, the row at the top jumping between them. */
+.hpart { display: contents; }
+.hpart > .grp { margin: 22px 2px 8px; font: 650 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+#hp-rec > .grp { margin-top: 6px; }

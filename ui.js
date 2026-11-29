@@ -181,8 +181,35 @@ function subnav(t, items) {
   if (!items.some(([v]) => v === SUB[t])) SUB[t] = items[0][0];
   return `<nav class="subnav" aria-label="Parts of this page"><div class="seg">${items.map(([v, l]) => `<button class="${v === SUB[t] ? 'on' : ''}" aria-pressed="${v === SUB[t]}" data-act="sub" data-t="${t}" data-v="${v}">${l}</button>`).join('')}</div></nav>`;
 }
+// A long page's row of runs: a tap scrolls to the run, and the one being read is lit as the page scrolls (spyJump).
+function jumpnav(t, items) {
+  if (!items.some(([v]) => v === SUB[t])) SUB[t] = items[0][0];
+  return `<nav class="subnav jumpnav" aria-label="Jump to"><div class="seg">${items.map(([v, l]) => `<button class="${v === SUB[t] ? 'on' : ''}" aria-pressed="${v === SUB[t]}" data-act="hjump" data-t="${t}" data-v="${v}">${l}</button>`).join('')}</div></nav>`;
+}
+// Which run is being read: the last whose heading has passed under the row. Classes only, no redraw.
+function spyJump() {
+  const nav = $('#view > .jumpnav'); if (!nav || overlay) return;
+  const btns = [...nav.querySelectorAll('button')], line = nav.getBoundingClientRect().bottom + 24;
+  let on = null;
+  for (const b of btns) { const el = document.getElementById(`hp-${b.dataset.v}`); if (el && el.firstElementChild.getBoundingClientRect().top <= line) on = b.dataset.v; }
+  // At the very bottom the last run is the one being read, however short it is.
+  if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = btns[btns.length - 1]?.dataset.v;
+  on ||= btns[0]?.dataset.v;
+  const t = btns[0]?.dataset.t;
+  if (!t || SUB[t] === on) return;
+  SUB[t] = on;
+  btns.forEach(b => { b.classList.toggle('on', b.dataset.v === on); b.setAttribute('aria-pressed', b.dataset.v === on); });
+}
+// Scroll a long page to one of its runs (or a section), under the row that stays at the top.
+function jumpTo(id, smooth) {
+  const el = document.getElementById(id); if (!el) return false;
+  const nav = $('#view > .subnav'), off = nav ? nav.offsetHeight + 6 : 0, box = (el.firstElementChild && getComputedStyle(el).display === 'contents' ? el.firstElementChild : el);
+  scrollTo({ top: Math.max(0, box.getBoundingClientRect().top + scrollY - off), behavior: smooth && motionOK() ? 'smooth' : 'auto' });
+  return true;
+}
+if (typeof addEventListener === 'function') addEventListener('scroll', () => { if (!spyJump.q) { spyJump.q = true; requestAnimationFrame(() => { spyJump.q = false; spyJump(); }); } }, { passive: true });
 // Which part of which tab a section lives in, for links that point straight at a section.
-const SUBOF = { 'rc-hrv': ['recovery', 'rec'], 'rc-rhr': ['recovery', 'rec'], 'rc-sleep': ['recovery', 'sleep'], 'rc-night': ['recovery', 'sleep'] };
+const SUBOF = {};
 // A card's heading with its domain icon in its colour.
 function cardHead(title, icon, c, right = '') { return `<div class="mh"><span class="ico" style="--c:${c}">${ic(icon)}</span><h2>${title}</h2>${right}</div>`; }
 // Loaded: this file ran to the end.

@@ -64,7 +64,7 @@ function mealCard(T, m, label, y) {
   const pOk = main && mt.p >= T.perMeal * PM_OK;
   const pm = main && mt.n ? `<span class="pm" title="Protein against ${T.perMeal} g for a main meal"><span class="${pOk ? 'ok' : ''}">${Math.round(mt.p)} / ${T.perMeal} g</span><span class="pmeter"><i style="width:${clamp(mt.p / T.perMeal * 100, 0, 100).toFixed(0)}%" class="${pOk ? 'ok' : ''}"></i></span></span>` : '';
   const yt = totals(y, m), chips = [];
-  if (!mt.n && yt.n) chips.push(`<button class="chip" data-act="copy" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Same as yesterday · ${fmt(yt.k)}</button>`);
+  if (!mt.n && yt.n) chips.push(`<button class="chip" data-act="copy" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Yesterday’s · ${fmt(yt.k)}</button>`);
   // One line: yesterday's meal again and your most usual food for it (the + opens the rest).
   for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push(`<button class="chip" data-act="q" data-m="${m}" data-id="${esc(f.id)}" data-d="1">+ ${esc(f.n.replace(/ \(.*| \/.*/, ''))} <span class="muted">${fmt(f.k)}</span></button>`);
   return `<section class="meal card ${mt.n ? '' : 'empty'}" id="meal-${m}">
