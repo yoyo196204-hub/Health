@@ -45,6 +45,9 @@
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" tools:targetApi="s" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <!-- While the strap is connected, a quiet ongoing notification keeps the session recording with the screen off. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
@@ -80,6 +83,9 @@
                 <data android:host="import" android:scheme="app.health" />
             </intent-filter>
         </activity>
+
+        <!-- Keeps the app alive while the strap is connected (StrapService.kt). -->
+        <service android:name=".StrapService" android:exported="false" android:foregroundServiceType="connectedDevice" />
 
         <!-- Reminders fire here, and are set again after a restart or an update. -->
         <receiver android:name=".RemindReceiver" android:exported="false">

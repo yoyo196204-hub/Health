@@ -335,12 +335,15 @@ function recBuild(extra = {}) {
   if (mode === 'morning' || mode === 'spot') { const tr = [r1(off + (mode === 'morning' ? SETTLE : SPOT_SETTLE)), r1(off + (Date.now() - HR.t0) / 1000 + 5)]; r.edits = { trim: tr }; r.x = Object.assign({}, r.x, { trim0: tr }); }
   return r;
 }
-function recDraft() {
-  if (!HR.mode || Date.now() - HR.draftAt < 10000) return;
+function recDraft(now) {
+  if (!HR.mode || (!now && Date.now() - HR.draftAt < 10000)) return;
   HR.draftAt = Date.now();
   const r = recBuild({ live: true });
   if (r && r.ru.length >= 5) recPut(r, true);
 }
+// The app going to the background, or being closed, while a session runs: the draft is written now rather than up
+// to 10 seconds later, so a phone that kills the app in the background loses no beats.
+function recDraftNow() { try { if (HR.mode) { recDraft(true); if (HR.mode === 'workout') draftWrite(); } } catch (e) { logError(e); } }
 // The session ended: kept as it was, with its place in your data when it is yours.
 function recFinish(extra) {
   const r = recBuild(Object.assign({ live: false }, extra));

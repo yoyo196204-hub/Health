@@ -119,6 +119,15 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     const b = await page.evaluate(() => { const r = recList({ who: 'me' })[0]; return { hrv: S.hrv[todayKey()], ref: r.ref, id: r.id, rs: recRead(r).A.rmssd }; });
     assert.ok(b.hrv && b.ref?.s === 'hrv', 'yours is the day\'s morning check, linked to its recording');
     assert.ok(Math.abs(b.hrv.rmssd - b.rs) / b.rs < 0.08, `the same reading either way: ${b.hrv.rmssd} and ${b.rs}`);
+    // The app sent to the background mid-session: the draft is written at that moment, not up to 10 s later.
+    await page.evaluate(() => { HR.result = null; HR.pk = []; HR.beats = []; hrStart('morning'); HR.t0 -= 30000; });
+    await feed(30, 0);
+    const n0 = await page.evaluate(async () => { HR.draftAt = Date.now(); await new Promise(r => setTimeout(r, 300)); const r = recList({ who: 'me' }).find(x => x.id === 'r' + HR.t0); return r ? r.ru.length : 0; });
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await page.waitForTimeout(400);
+    const n1 = await page.evaluate(() => { const r = recAll().find(x => x.id === 'r' + HR.t0); return r ? { n: r.ru.length, live: !!r.live } : null; });
+    assert.ok(n1 && n1.live && n1.n > n0 && n1.n >= 20, `draft written on hide: ${n0} → ${JSON.stringify(n1)}`);
+    await page.evaluate(() => { delete document.hidden; recDrop(); hrEnd(); HR.pk = []; HR.beats = []; });
     // A live session elsewhere in the app stays in sight.
     await page.evaluate(() => { HR.result = null; hrStart('morning'); });
     await go('today');
@@ -355,8 +364,11 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     const r = await page.evaluate(() => [...document.querySelectorAll('.ck')].find(l => /corrected by effort/.test(l.textContent))?.querySelector('summary .sub').textContent);
     assert.ok(/strap = 1\.2\d × watch − 2\d, from 6 workouts over \d+ bpm; 95% of corrected workouts within ±\d bpm/.test(r), r);
     await go('recovery'); await page.evaluate(() => { SUB.recovery = 'cardio'; renderView(); }); await page.waitForTimeout(300);
+    // Heart says where calibration stands in one row; the line in use and the protocol are on Strap › Calibrate.
+    assert.ok(/Watch against strap · /.test(await page.textContent('.calrow')), 'one row on Heart');
+    await go('strap-cal'); await page.waitForTimeout(300);
     const t = await page.evaluate(() => document.getElementById('view').textContent);
-    assert.ok(/put on the strap's scale by effort/.test(t) && /5 min resting, 10 min easy, 10 min moderate, 3–5 min hard/.test(t), 'the line and the protocol');
+    assert.ok(/In use: strap = 1\.\d\d × watch/.test(t) && /10 min moderate/.test(t) && /5 min hard/.test(t), 'the line and the protocol');
     await shot('calibration');
     await page.evaluate(() => { Object.assign(S, window.__cal); save(); render(); });
   });
@@ -399,7 +411,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       for (const v of parts) { await part(t, v); const h = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight); assert.ok(h < 2.6, `${t} ${v} is ${h.toFixed(1)} screens`); }
     }
     await go('recovery'); await page.tap('.subnav button[data-v="cardio"]'); await page.waitForTimeout(400);
-    assert.ok(await page.evaluate(() => [...document.querySelectorAll('#view .block h2')].some(h => /Cardio with the H9/.test(h.textContent))), 'strap cardio lives on Heart');
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('#view .block h2')].some(h => /Cardio, 14 days/.test(h.textContent))), 'strap cardio lives on Heart');
     // No Train tab: an old link lands on Today, whose training card is two buttons: the next session and what you lifted.
     assert.strictEqual(await page.evaluate(() => document.querySelectorAll('#tabs a').length), 4);
     await go('training');
