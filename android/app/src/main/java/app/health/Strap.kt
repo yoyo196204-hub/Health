@@ -137,12 +137,13 @@ class Strap(private val a: MainActivity) {
         stopScan(); picker?.dismiss(); picker = null
         val g = gatt
         if (g != null) g.disconnect() else state("disconnected")
-        if (g != null && !connected) { g.close(); gatt = null; device = null; state("disconnected") }
+        if (g != null && !connected) { g.close(); gatt = null; device = null; StrapService.stop(a); state("disconnected") }
     }
 
     fun close() {
         stopScan()
         gatt?.close(); gatt = null; device = null; connected = false
+        StrapService.stop(a)
     }
 
     private val callback = object : BluetoothGattCallback() {
@@ -168,6 +169,7 @@ class Strap(private val a: MainActivity) {
                 return
             }
             device = null
+            StrapService.stop(a)
             state("disconnected") { put("msg", if (userClosed) "" else if (was) "The strap disconnected." else "Could not reach the strap. Wet the electrodes and try again.") }
         }
 
@@ -183,6 +185,8 @@ class Strap(private val a: MainActivity) {
 
         override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, status: Int) {
             connected = true; retries = 0
+            // From here until it disconnects for good (retries included), the app stays alive with the screen off.
+            StrapService.start(a, name)
             state("connected") { put("name", name); put("id", g.device.address) }
             g.getService(batteryService)?.getCharacteristic(batteryLevel)?.let { g.readCharacteristic(it) }
         }
@@ -201,7 +205,10 @@ class Strap(private val a: MainActivity) {
 
     private fun beat(ch: BluetoothGattCharacteristic, v: ByteArray) {
         // Stamped here, the moment Bluetooth delivers it, before any queue: beat times on the page stay true to the strap.
-        if (ch.uuid == hrMeasure) a.emit("hr", "{\"t\":${System.currentTimeMillis()},\"v\":" + v.joinToString(",", "[", "]") { (it.toInt() and 0xFF).toString() } + "}")
+        if (ch.uuid != hrMeasure) return
+        // The heart rate for the ongoing notification: uint16 when bit 0 of the flags is set, else uint8.
+        if (v.size >= 2) StrapService.bpm(a, name, if ((v[0].toInt() and 1) == 1 && v.size >= 3) (v[1].toInt() and 0xFF) or ((v[2].toInt() and 0xFF) shl 8) else v[1].toInt() and 0xFF)
+        a.emit("hr", "{\"t\":${System.currentTimeMillis()},\"v\":" + v.joinToString(",", "[", "]") { (it.toInt() and 0xFF).toString() } + "}")
     }
     private fun battery(ch: BluetoothGattCharacteristic, v: ByteArray) {
         if (ch.uuid == batteryLevel && v.isNotEmpty()) state("battery") { put("battery", v[0].toInt() and 0xFF) }
