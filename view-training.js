@@ -180,8 +180,16 @@ function loadBlock() {
     ${stats([[fmt(L.week), 'last 7 days'], [L.usual != null ? fmt(L.usual) : DASH, L.usual != null ? 'usual week' : 'usual after 4 weeks'], [L.mono != null ? r1(L.mono) : DASH, 'monotony']])}
     ${L.out.length ? `<p class="sub small">${plural(L.out.length, 'session')} left out: ${esc(why7)}.</p>` : ''}</div>`;
 }
+// Cardio from every source in one place: this week against the WHO 150 first, then every session of the last two
+// weeks (strap, watch, openGym, typed) in one list, then starting one with the strap.
+function cardioWeekBar() {
+  const A = activityWeek(), pct = clamp(A.who / 150 * 100, 0, 100), H = hrProfile();
+  return `<div class="cwk"><div class="cwkh"><b class="num">${Math.round(A.who)}</b><span class="sub">of 150 active min this week · ${Math.round(A.mod)} moderate + ${Math.round(A.vig)} vigorous ×2</span></div>
+    <span class="pmeter"><i class="${A.who >= 150 ? 'ok' : ''}" style="width:${pct.toFixed(0)}%"></i></span>
+    <p class="sub small">Moderate from ${H.zones[0]} bpm, vigorous from ${H.zones[1]}. ${A.who >= 150 ? 'Meets the WHO aim.' : `${Math.round(150 - A.who)} min to the WHO aim.`}</p></div>`;
+}
 function cardioHeart() {
-  return `${sec('Cardio with the H9', strapBlock('workout') + strapMsg() + part(cardioList) + '<div class="rowb"><button class="ghost" data-act="cardioadd">Log cardio by hand</button></div>', { why: ['zones', 'Zones'] })}
+  return `${sec('Cardio, 14 days', part(cardioWeekBar) + part(cardioList) + strapBlock('workout') + strapMsg() + '<div class="rowb"><button class="ghost" data-act="cardioadd">Log cardio by hand</button></div>', { why: ['zones', 'Zones'] })}
     ${sec('Aerobic threshold', part(thresholdBlock), { why: ['dfa', 'From your beats'] })}`;
 }
 

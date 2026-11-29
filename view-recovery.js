@@ -113,6 +113,13 @@ function o2Line(O) {
   return `${head} Wrist SpO2 is not medical grade.${left} ${why('spo2', 'How')}`;
 }
 function V7(W) { return W.state === 'low' ? 'Below range: a nudge toward an easier day when there is no strap reading.' : W.state === 'high' ? 'Above range.' : W.state ? 'Inside range.' : ''; }
+// The watch against the strap, in one row: its status and the pairs so far. The table and the how live in Strap › Calibrate.
+function calRow() {
+  const K = calState(), C = K.C;
+  const word = { never: 'Not calibrated', due: 'Check overdue', drift: 'Drifted: recalibrate', ok: 'Calibrated' }[K.due];
+  const line = `${C.rest.n} morning ${C.rest.n === 1 ? 'pair' : 'pairs'}${C.rest.bias != null ? ` (watch ${sign(C.rest.bias, 1)} bpm)` : ''} · ${C.ex.n} shared ${C.ex.n === 1 ? 'workout' : 'workouts'}${C.ex.bias != null ? ` (${sign(C.ex.bias, 1)} bpm)` : ''}`;
+  return `<a class="navrow card calrow ${K.due === 'ok' ? 'good' : K.due === 'never' ? '' : 'bad'}" href="#strap-cal"><span class="ic" style="--c:var(--move)">${ic('watch')}</span><span class="grow"><span class="nm">Watch against strap · ${word}</span><span class="sub">${line}</span></span><span class="chev">›</span></a>`;
+}
 function devicesSection() {
   const C = calibration(), fmtA = (A, need) => A.bias == null ? `${need - A.n} more` : `${sign(A.bias, 1)} bpm`, lim = A => A.lo == null ? DASH : `${sign(A.lo, 0)} to ${sign(A.hi, 0)}`;
   const used = [C.restOn ? `Watch resting heart rate is shifted by ${sign(-C.rest.bias, 1)} bpm on days without a morning check.` : `Resting correction starts at 5 paired mornings (${C.rest.n} so far).`,
@@ -148,7 +155,7 @@ function vRecovery() {
   // Until this morning's check is done (or a session is running), it comes first: it is what the day's number waits for.
   const amFirst = !S.hrv[todayKey()] && (new Date().getHours() < 12 || HR.mode === 'morning') && (S.meta.h9 || Object.keys(S.hrv).length);
   const body = on === 'sleep' ? part(sleepSection) + part(nightSection)
-    : on === 'cardio' ? part(cardioHeart) + part(devicesSection)
+    : on === 'cardio' ? part(cardioHeart) + part(calRow)
     : `${amFirst ? '' : part(recoveryHero)}${amCardDue() ? sec('Morning check', strapBlock('morning') + strapMsg(), { why: ['hrv', 'Why mornings'] }) : ''}${amFirst ? part(recoveryHero) : ''}${part(trendSection)}${part(illLine)}`;
   return `${appbar('Heart', `Resting ${H.rest} · max ${H.max} bpm`, `${strapPill()}${NATIVE ? syncPill() : ''}`)}${nav}${body}${watchRow()}`;
 }
