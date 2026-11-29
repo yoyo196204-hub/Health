@@ -90,10 +90,10 @@ function hrvDriversCard() {
   const more = other.length + wait.length;
   return `<section class="card" id="in-hrvd">${cardHead('What moves your HRV', 'heart', 'var(--heart)', why('hrvdrivers', 'how'))}
     ${hold.length ? `<div class="lrows">${hold.map(row).join('')}</div>` : para(D.tested ? `Nothing holds yet after correcting for ${plural(D.tested, 'factor')} tested at once.` : 'No factor has enough mornings on both sides yet.')}
-    ${para(`From ${plural(D.mornings, 'morning check')} in six months, each against its own 15-day average. Association, not proof: a day you train hard may also be a day you sleep less. The way to know is a self-experiment: change one thing for a week, then back, twice over (ABAB).`, 'sub small')}
+    ${para(`From ${plural(D.mornings, 'morning check')} in six months, each against its own 15-day average. Association, not proof (how › says how to test one).`, 'sub small')}
     ${more ? `<details class="inner"><summary>Not clear or not testable yet · ${more}</summary>${other.length ? `<div class="lrows">${other.map(row).join('')}</div>` : ''}
       ${wait.length ? `<div class="lneed">${wait.map(f => `<span>${f.x}: ${[f.n1 < DRV_MIN ? `${DRV_MIN - f.n1} more days after it` : '', f.n0 < DRV_MIN ? `${DRV_MIN - f.n0} more days without it` : ''].filter(Boolean).join(', ')} (${f.n1} and ${f.n0} so far)</span>`).join('')}</div>` : ''}</details>` : ''}
-    ${Object.keys(S.tags).length < 2 * DRV_MIN ? para('Alcohol, late caffeine, illness and stress are tested from the day tags: the log button › What the day held, or Today in the morning, one tap each. A day you never answer is left out.', 'sub small') : ''}</section>`;
+    ${Object.keys(S.tags).length < 2 * DRV_MIN ? para('Alcohol, late caffeine, illness and stress come from the day tags, one tap each on Today in the morning.', 'sub small') : ''}</section>`;
 }
 // How you eat across the week: logging, consistency, the weekday profile, weekends. (Protein is on the Brief.)
 function patternsCard() {
