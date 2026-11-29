@@ -68,7 +68,7 @@ function mealCard(T, m, label, y) {
   // One line: yesterday's meal again and your most usual food for it (the + opens the rest).
   for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push(`<button class="chip" data-act="q" data-m="${m}" data-id="${esc(f.id)}" data-d="1">+ ${esc(f.n.replace(/ \(.*| \/.*/, ''))} <span class="muted">${fmt(f.k)}</span></button>`);
   return `<section class="meal card ${mt.n ? '' : 'empty'}" id="meal-${m}">
-    <div class="mh"><span class="ico" style="--c:var(--fuel)">${ic(MEAL_IC[m])}</span><h2>${label}<span class="sub num">${mt.n ? `${fmt(mt.k)} kcal` : 'Nothing yet'}</span></h2>${pm}<a class="plus" href="#add-${m}" aria-label="Add to ${label}">${ic('plus')}</a></div>
+    <div class="mh"><span class="ico" style="--c:var(--fuel)">${ic(MEAL_IC[m])}</span><h2>${label}${mt.n ? `<span class="sub num">${fmt(mt.k)} kcal</span>` : chips.length ? '' : '<span class="sub num">Nothing yet</span>'}</h2>${pm}<a class="plus" href="#add-${m}" aria-label="Add to ${label}">${ic('plus')}</a></div>
     ${rows.length ? `<ul class="mlist">${rows.join('')}</ul>` : ''}
     ${chips.length ? `<div class="mempty">${chips.join('')}</div>` : ''}
     ${rows.length >= 2 ? `<button class="link saveplate" data-act="psaveopen" data-m="${m}">Save as a plate</button>` : ''}</section>`;
@@ -135,7 +135,23 @@ function vFood() {
     <div class="meals">${MEALS.map(([m, label]) => part(mealCard, T, m, label, y)).join('')}</div>
     ${fullLine()}
     ${part(nutritionCard, T, t)}
-    ${part(proteinLine)}`;
+    ${part(proteinLine)}${part(foodHrvLine)}`;
+}
+// What your own mornings say about the evening's eating: a dinner after 9 pm and a large dinner (40%+ of the day),
+// each read against the morning HRV after it (Insights › Links, Welch on detrended ln RMSSD with a false-discovery
+// correction). One row: the effect with its 95% interval, or how many more mornings each side still needs. With
+// last night's dinner named, so the number is about something you can still see.
+function foodHrvLine() {
+  if (!Object.keys(S.hrv).length) return '';
+  const D = hrvDrivers(), F = id => D.factors.find(f => f.id === id), lines = [];
+  for (const [id, short] of [['late', 'Dinner after 9 pm'], ['big', 'Large dinner']]) {
+    const f = F(id); if (!f) continue;
+    lines.push(f.status === 'need' ? `${short}: ${Math.max(0, DRV_MIN - f.n1)} more such and ${Math.max(0, DRV_MIN - f.n0)} other mornings to read`
+      : `${short}: HRV ${sign(f.eff, 0)}% next morning (95% ${sign(f.lo, 0)} to ${sign(f.hi, 0)})${f.holds ? '' : ', not clear'}`);
+  }
+  if (!lines.length) return '';
+  const y = shift(todayKey(), -1), h = lastMealHour(y), last = h != null ? `Last eaten yesterday at ${hm(Math.round((h % 24) * 60))}${h >= 21 ? ' (late)' : ''}. ` : '';
+  return `<a class="navrow card fhrv" href="#review-links"><span class="ic" style="--c:var(--heart)">${ic('heart')}</span><span class="grow"><span class="nm">Food and your mornings</span><span class="sub">${last}${lines.map(esc).join('. ')}.</span></span><span class="chev">›</span></a>`;
 }
 
 // ---------- add food ----------
