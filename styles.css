@@ -1704,3 +1704,51 @@ a.wkt:active { transform: scale(.97); background: var(--bg4); }
 .fullline .chip.on { animation: pop .35s var(--spring, ease); }
 @keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .mlist li.flash, .fullline .chip.on { animation: none; } .dstrip .fg, .meal .plus, .mempty .chip { transition: none; } }
+
+/* ---------- a recording: what it means, then the evidence folded away ---------- */
+.take { padding: 16px 18px 14px; box-shadow: var(--shadow), var(--hi), inset 4px 0 0 var(--c, var(--soft)); }
+.take.tk-good { --c: var(--good); } .take.tk-ok { --c: var(--accent); } .take.tk-warn { --c: var(--mid); } .take.tk-bad { --c: var(--bad); }
+.take h2 { margin: 4px 0 8px; font-size: 21px; line-height: 1.2; letter-spacing: -.015em; color: var(--c, var(--ink)); }
+.take p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.5; color: var(--ink2); }
+.take .tkact { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--track); color: var(--ink); }
+.take .tkact b { display: block; font: 650 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin-bottom: 2px; }
+.stats.facts.three, .stats.facts.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stats.facts b i { font: 500 12px var(--sans); font-style: normal; color: var(--soft); margin-left: 2px; letter-spacing: 0; }
+.folds { padding-top: 4px; padding-bottom: 4px; }
+details.fold { border-top: 1px solid var(--line); padding: 0; }
+details.fold:first-child { border-top: 0; }
+details.fold > summary { padding: 14px 0; min-height: 48px; }
+details.fold > summary b { display: block; font: 650 15px var(--sans); color: var(--ink); }
+details.fold > summary .sub { display: block; font-size: 12.5px; margin-top: 1px; }
+details.fold[open] > summary { padding-bottom: 10px; }
+details.fold > :not(summary) { animation: foldin .28s var(--spring) both; }
+details.fold[open] { padding-bottom: 14px; }
+@keyframes foldin { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { details.fold > :not(summary) { animation: none; } }
+details.fold > summary .sub { font-weight: 450; color: var(--soft); }
+.latest.lv-warn { --c: var(--mid); }
+.latest .ltact { margin: 8px 0 0; font: 550 13.5px/1.4 var(--sans); color: var(--ink); }
+/* Rows of recordings: the red Delete behind a row must not show in the list's side padding. */
+.list.recs { padding: 0; }
+.list.recs > li > .recrow { padding-left: 14px; padding-right: 10px; }
+.block .list.recs > li > .recrow, .card .list.recs > li > .recrow { padding-left: 0; padding-right: 0; }
+.recrow .grow { min-width: 0; }
+.recrow .nm, .recrow .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+@media (max-width: 400px) { .recrow .rspark { width: 44px; } }
+/* Calibrate tables fit a 360 px phone: labels wrap, numbers stay on one line. */
+table.cal { width: 100%; }
+table.cal td:first-child, table.cal th { white-space: normal; }
+table.cal.bands td.bv { min-width: 64px; }
+@media (max-width: 380px) { table.cal td { font-size: 13.5px; padding-left: 4px; } table.cal td:first-child { font-size: 13.5px; } table.cal th { padding-left: 4px; font-size: 11px; } }
+/* The strap's card: a long device name gives way to the button, never the other way round. */
+.dvtop .grow { min-width: 0; }
+.dvtop b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dvtop > button { flex: none; }
+.seg.panels button { padding: 7px 4px; font-size: 13px; }
+@media (max-width: 400px) { .opts { grid-template-columns: 1fr; } .opts > .sub { margin-top: 6px; } }
+.mnumg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mnum.tight b.num { font-size: 13.5px; letter-spacing: -.02em; }
+.mnum.tight b i { margin: 0 1px; font-size: 11px; }
+.ltrow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ltrow b { white-space: nowrap; }
+@media (max-width: 380px) { .ltrow b { font-size: 17px; } }

@@ -63,11 +63,12 @@ function bxPanel() {
       <canvas id="bxd" class="bx" role="img" aria-label="Change from each beat to the next, with RMSSD over 30 beats"></canvas>
       <canvas id="bxo" class="bx bxo" role="img" aria-label="The whole recording; drag to move the window"></canvas></div>
     <div class="bxsel" id="bxsel">${bxSelBar()}</div>
-    <p class="key"><i class="k bxl"></i>corrected<i class="k bxr"></i>as sent<i class="k bxf"></i>corrected beat<i class="k bxx"></i>excluded<i class="k bxg"></i>beats lost<i class="k bxm"></i>RMSSD, 30 beats</p>
+    <p class="key">${[['bxl', 'corrected'], ['bxr', 'as sent'], ['bxf', 'corrected beat'], ['bxx', 'excluded'], ['bxg', 'beats lost'], ['bxm', 'RMSSD, 30 beats']].map(([c, l]) => `<span class="kk"><i class="k ${c}"></i>${l}</span>`).join('')}</p>
+    <details class="fold bxmore"><summary><span class="grow"><b>What is on screen</b><span class="sub">Its numbers, Poincaré plot and spectrum; the beats as sent</span></span></summary>
     <label class="toggle small"><input type="checkbox" data-act="bxraw" ${BX.raw ? 'checked' : ''}><span class="grow">Show each beat as the strap sent it</span><i class="sw"></i></label>
     <div class="bxstats" id="bxstats">${bxStatsHtml()}</div>
     <div class="bxtwo"><figure><canvas id="bxp" class="bx sq" role="img" aria-label="Poincaré plot of the window"></canvas><figcaption class="key">Each beat against the next, on screen. Ellipse: SD1 across, SD2 along</figcaption></figure>
-      <figure><canvas id="bxs" class="bx sq" role="img" aria-label="Spectrum of the window"></canvas><figcaption class="key" id="bxscap">Spectrum of the window</figcaption></figure></div>`;
+      <figure><canvas id="bxs" class="bx sq" role="img" aria-label="Spectrum of the window"></canvas><figcaption class="key" id="bxscap">Spectrum of the window</figcaption></figure></div></details>`;
 }
 function bxZoomName() {
   const w = BX.v1 - BX.v0, D = BX.D;
@@ -364,6 +365,8 @@ function bxGo(i) {
 }
 
 // Called after every render: size and draw the canvases, and attach the gestures once to each new canvas.
+// The plots folded under "What is on screen" have no size while closed: draw them when it opens.
+document.addEventListener('toggle', e => { if (e.target.classList?.contains('bxmore') && e.target.open && BX.D) bxPaint(); }, true);
 function bxKick() {
   const t = document.getElementById('bxt');
   if (!t || !BX.D) return;

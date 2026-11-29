@@ -15,7 +15,7 @@ function sandbox() {
   };
   ctx.self = ctx;
   vm.createContext(ctx);
-  for (const f of ['lib.js', 'errlog.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'train.js', 'markers.js', 'strap-trends.js'])
+  for (const f of ['lib.js', 'errlog.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   // What native.js would define outside the app, then the openGym link, which uses it.
   ctx.window = ctx; ctx.location = { origin: 'https://x', pathname: '/' };
@@ -1112,10 +1112,32 @@ test('the latest strap reading: against your own usual and the reading before, i
   assert.strictEqual(L.day, k); assert.strictEqual(L.ref.word, 'below'); assert.strictEqual(L.hrRef.word, 'above');
   assert.ok(L.prev && L.n >= 5, 'it reads against earlier checks');
   const html = run(c, 'latestCard()');
-  assert.match(html, /Below your usual/); assert.match(html, /take it easier/); assert.match(html, /vs last/);
-  // An ordinary morning is called noise, not news.
+  assert.match(html, /Under strain/); assert.match(html, /Keep today easy/); assert.match(html, /vs last/);
+  // An ordinary morning is called normal, with nothing to change.
   run(c, `S.hrv['${k}'] = { rmssd: Math.exp(${JSON.stringify(L.ref.m)}), hr: 60, q: 98, t: Date.now() };`);
-  assert.match(run(c, 'latestCard()'), /Within your usual/);
+  assert.match(run(c, 'latestCard()'), /Normal for you[\s\S]*Train as planned/);
+});
+test('a strap recording says what it means: normal, under strain, or still learning, with one thing to do', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); RSTORE.map.clear(); RSTORE.sum.clear();');
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'strap-synth.js'), 'utf8'), c, { filename: 'strap-synth.js' });
+  run(c, `var day = 864e5, now = Date.now();
+    for (let i = 3; i >= 1; i--) { const r = strapSynth('morning', now - i * day, 7 + i * 13); r.pos = 'lying'; recPut(r, true); }`);
+  // Three earlier mornings: no usual yet, so it says so and what to do about it.
+  run(c, `var m = strapSynth('morning', now - 3600e3, 99); m.pos = 'lying'; recPut(m, true);`);
+  let T = run(c, 'recTakeaway(recGet(m.id), recRead(recGet(m.id)))');
+  assert.match(T.head, /Learning your usual/); assert.match(T.act, /each morning/);
+  run(c, `for (let i = 12; i >= 4; i--) { const r = strapSynth('morning', now - i * day, 7 + i * 13); r.pos = 'lying'; recPut(r, true); } RSTORE.sum.clear();`);
+  T = run(c, 'recTakeaway(recGet(m.id), recRead(recGet(m.id)))');
+  assert.strictEqual(T.head, 'Normal for you'); assert.strictEqual(T.act, 'Train as planned.');
+  // Lower variability at a higher heart rate: the strain pattern, and the advice to keep the day easy.
+  run(c, `var low = strapSynth('morning', now - 1800e3, 98); low.pos = 'lying'; low.ru = low.ru.map(u => Math.round(900 + (u - 1055) * 0.5)); recPut(low, true);`);
+  T = run(c, 'recTakeaway(recGet(low.id), recRead(recGet(low.id)))');
+  assert.strictEqual(T.head, 'Under strain'); assert.strictEqual(T.tone, 'bad'); assert.match(T.act, /easy/);
+  assert.match(run(c, 'recTakeawayCard(recGet(low.id), recRead(recGet(low.id)))'), /What to do/);
+  // A ramp on the bike: described by where the time went, never left without a verdict.
+  run(c, `var cr = strapSynth('cardio', now - 2 * day, 5); cr.pos = 'moving'; recPut(cr, true);`);
+  T = run(c, 'recTakeaway(recGet(cr.id), recRead(recGet(cr.id)))');
+  assert.ok(T && T.head && T.act, 'cardio has a verdict'); assert.match(T.why[0], /% of the time was easy/);
 });
 test('weigh-ins to Health Connect: only your own, only what changed, and a deleted one taken back', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw)');
