@@ -48,7 +48,7 @@ function foodSummary(T, t) {
     return `<div class="mac" style="--c:${c}"><span class="ml">${label}</span><b class="num"><span data-from="${was}" data-to="${now}" data-fmt="int">${now}</span><i>${of ? ` / ${of}` : ''} ${unit}</i></b>${meter2(v / (tick || of), c, null, false, 'mac' + key)}</div>`; };
   const burn = M.E != null && M.conf !== 'calibrating' ? `${fmt(M.E)}<i>±${fmt(1.96 * M.sd)}</i>` : `${fmt(T.formula)}<i>est.</i>`;
   return `<section class="card fsum" id="fuel">
-    <div class="fs-top">${ring('fuel' + day, t.k / T.kcal, { c: over ? 'var(--bad)' : 'var(--fuel)', size: 136, stroke: 10, over: t.k > T.kcal, glow: true,
+    <div class="fs-top">${ring('fuel' + day, t.k / T.kcal, { c: over ? 'var(--bad)' : 'var(--fuel)', size: 118, stroke: 9, over: t.k > T.kcal, glow: true,
       inner: `<b class="num" data-from="${lastLeft ?? Math.abs(Math.round(left))}" data-to="${Math.abs(Math.round(left))}" data-fmt="int">${fmt(Math.abs(left))}</b><span>kcal ${over ? 'over' : 'left'}</span>` })}
       <div class="fs-kv"><div><span>Eaten</span><b class="num">${fmt(t.k)}</b></div><div><span>Target ${why('kcal', 'why')}</span><b class="num">${fmt(T.kcal)}</b></div><div><span>You burn ${why('burn', 'how')}</span><b class="num">${burn}</b></div></div></div>
     <div class="macs">${mac('Protein', 'var(--pro)', t.p, T.protein, 'g')}${mac('Carbs', 'var(--carb)', t.c, null, 'g', carbRef)}${mac('Fat', 'var(--fat)', t.ft, null, 'g', fatRef)}${mac('Fibre', 'var(--fibre)', t.fb, T.fibre, 'g')}</div>
@@ -101,7 +101,7 @@ function proteinLine() {
   const S1 = P.short;
   const tip = !S1 ? '' : P.fix.length ? ` ${S1.label} falls short most (${S1.hit} of ${S1.logged}), by about ${Math.round(S1.gap)} g. From your own foods: ${esc(fixText(P.fix))}.`
     : ` ${S1.label} falls short most (${S1.hit} of ${S1.logged}), by about ${Math.round(S1.gap)} g; whey, usal, dahi or eggs would close it.`;
-  return `<div class="navrow card"><span class="grow"><span class="nm">Protein at each meal, 14 days</span><span class="sub"><b>${P.hit} of ${P.tot}</b> main meals reached ${P.target} g.${tip} ${why('spread', 'why')}</span></span></div>`;
+  return `<div class="navrow pmeal"><span class="grow"><span class="nm">Protein at each meal, 14 days</span><span class="sub"><b>${P.hit} of ${P.tot}</b> main meals reached ${P.target} g.${tip} ${why('spread', 'why')}</span></span></div>`;
 }
 function vFood() {
   const T = targets(), t = totals(day), isToday = day === todayKey(), y = shift(day, -1);
@@ -113,7 +113,12 @@ function vFood() {
     <div class="meals">${MEALS.map(([m, label]) => part(mealCard, T, m, label, y)).join('')}</div>
     ${fullLine()}
     ${part(nutritionCard, T, t)}
-    ${part(proteinLine)}${part(foodHrvLine)}`;
+    ${foodLines()}`;
+}
+// What 14 days of eating and your mornings say, as two rows of one card under the day.
+function foodLines() {
+  const rows = part(proteinLine) + part(foodHrvLine);
+  return rows ? `<section class="card flines">${rows}</section>` : '';
 }
 // What your own mornings say about the evening's eating: a dinner after 9 pm and a large dinner (40%+ of the day),
 // each read against the morning HRV after it (Insights › Links, Welch on detrended ln RMSSD with a false-discovery
@@ -129,7 +134,7 @@ function foodHrvLine() {
   }
   if (!lines.length) return '';
   const y = shift(todayKey(), -1), h = lastMealHour(y), last = h != null ? `Last eaten yesterday at ${hm(Math.round((h % 24) * 60))}${h >= 21 ? ' (late)' : ''}. ` : '';
-  return `<a class="navrow card fhrv" href="#review-links"><span class="ic" style="--c:var(--heart)">${ic('heart')}</span><span class="grow"><span class="nm">Food and your mornings</span><span class="sub">${last}${lines.map(esc).join('. ')}.</span></span><span class="chev">›</span></a>`;
+  return `<a class="navrow fhrv" href="#review-links"><span class="ic" style="--c:var(--heart)">${ic('heart')}</span><span class="grow"><span class="nm">Food and your mornings</span><span class="sub">${last}${lines.map(esc).join('. ')}.</span></span><span class="chev">›</span></a>`;
 }
 
 // ---------- failsafes ----------

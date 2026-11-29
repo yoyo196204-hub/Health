@@ -561,8 +561,8 @@ html.still *, html.still *::before, html.still *::after { animation-duration: .0
 .ds:disabled { opacity: .3; }
 .ds .full { position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--good); }
 .fsum .fs-top { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
-.fsum .ring { width: 136px; height: 136px; }
-.fsum .ring > div b { font-size: 34px; }
+.fsum .ring { width: 118px; height: 118px; }
+.fsum .ring > div b { font-size: 30px; }
 .fsum .ring > div span { font-size: 11.5px; }
 .fsum .fs-kv { display: grid; gap: 10px; }
 .fsum .fs-kv > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
@@ -1611,9 +1611,11 @@ table.cal th { padding-left: 8px; }
 .ltd { display: block; font-size: 11.5px; font-weight: 600; color: var(--soft); }
 .ltd.good { color: var(--good); } .ltd.bad { color: var(--bad); }
 .latest > .sub { margin: 0; }
-.fhrv .sub { -webkit-line-clamp: 4; }
+.fhrv .sub, .pmeal .sub { -webkit-line-clamp: 4; }
+.card.flines { padding: 0; }
 /* An empty meal: its name, its +, and one row of one-tap choices; no "Nothing yet" when the choices say it. */
 .meal.card.empty { padding: 10px 14px 2px; }
+.meals > .meal.card { margin: 8px 0; }
 .meal.empty .mh { margin-bottom: 0; min-height: 0; }
 .meal.empty .mempty { padding: 4px 0 10px; }
 
