@@ -45,22 +45,23 @@ function latestCard(who = 'me', line = false) {
   const { r, A, ref, hrRef, prev } = L, d = new Date(L.when);
   // Lower HRV with a higher heart rate is the pattern that usually means strain; one alone is the weaker signal.
   const word = ref.word == null ? ['Learning your usual', '', `${L.n} earlier of this kind; a band appears from 5`]
-    : ref.word === 'within' ? ['Within your usual', 'good', 'Day-to-day noise: nothing to act on']
-    : ref.word === 'above' ? ['Above your usual', 'good', hrRef.word === 'below' ? 'With a lower heart rate: well recovered' : 'Usually good']
-    : ['Below your usual', 'bad', hrRef.word === 'above' ? 'With a higher heart rate: take it easier today' : 'Heart rate normal: the weaker signal'];
+    : ref.word === 'within' ? ['Normal for you', 'good', 'Train as planned']
+    : ref.word === 'above' ? (hrRef.word === 'above' ? ['Higher than usual', 'good', 'Train as planned, and ease off if you feel flat'] : ['Well recovered', 'good', 'A good day for a hard session if one is planned'])
+    : hrRef.word === 'above' ? ['Under strain', 'bad', 'Keep today easy: rest, a walk or easy cardio'] : ['A little low', 'warn', 'Train as planned but add nothing extra; check again tomorrow'];
+  // A recording says it in the same words as its own page.
+  if (r) { const T = recTakeaway(r, recRead(r)); if (T) { word[0] = T.head; word[2] = T.act.replace(/\.$/, ''); word[1] = T.tone === 'bad' ? 'bad' : T.tone === 'warn' ? 'warn' : T.tone === 'none' ? '' : 'good'; } }
   const cell = (v, l, d) => `<div><b class="num">${v}</b><span class="sub">${l}</span>${d || ''}</div>`;
   const chg = (a, b, unit, better) => { if (b == null) return ''; const d = a - b, cls = Math.abs(d) < 0.5 ? '' : (d > 0) === (better === 'up') ? 'good' : 'bad'; return `<span class="ltd ${cls}">${sign(d, 0)} ${unit} vs last</span>`; };
   const open = r ? `href="#rec-${r.id}"` : `role="button" tabindex="0" data-act="hrinfo" data-k="${L.day}"`;
   // With the strap on, the live figures lead: the latest reading shrinks to one row.
-  if (line) return `<a class="card navrow latestline lv-${word[1]}" ${open}><span class="grow"><span class="nm">${word[0]} · ${r1(A.rmssd)} ms</span><span class="sub">Latest ${esc(L.title.toLowerCase())}, ${esc(dateLabel(dk(d), { weekday: 'short', day: 'numeric', month: 'short' }))}${ref.lo != null ? ` · usual ${Math.round(Math.exp(ref.lo))}–${Math.round(Math.exp(ref.hi))} ms` : ''}</span></span><span class="chev">›</span></a>`;
+  if (line) return `<a class="card navrow latestline lv-${word[1]}" ${open}><span class="grow"><span class="nm">${word[0]} · ${r1(A.rmssd)} ms</span><span class="sub">Latest ${esc(L.title.toLowerCase())}, ${esc(dateLabel(dk(d), { weekday: 'short', day: 'numeric', month: 'short' }))}${ref.lo != null ? ` · usual ${bandTxt(ref)} ms` : ''}</span></span><span class="chev">›</span></a>`;
   return `<a class="card latest lv-${word[1]}" ${open}><div class="mh"><div><span class="eyebrow">Latest · ${esc(L.title)} · ${esc(dateLabel(dk(d), { weekday: 'short', day: 'numeric', month: 'short' }))}${L.day && !S.hrv[L.day].t ? '' : ` · ${hm(d.getHours() * 60 + d.getMinutes())}`}</span><h2>${word[0]}</h2></div><span class="chev">›</span></div>
-    <div class="ltrow">${cell(`${r1(A.rmssd)}<i>ms</i>`, 'RMSSD', chg(A.rmssd, prev?.rmssd, 'ms', 'up'))}${cell(ref.lo != null ? `${Math.round(Math.exp(ref.lo))}–${Math.round(Math.exp(ref.hi))}` : DASH, `your usual${ref.n ? `, ${ref.n}` : ''}`)}${cell(`${Math.round(A.hr)}<i>bpm</i>`, 'heart rate', chg(A.hr, prev?.hr, 'bpm', 'down'))}</div>
-    <p class="sub small">${word[2]}.</p></a>`;
+    <div class="ltrow">${cell(`${r1(A.rmssd)}<i>ms</i>`, 'RMSSD', chg(A.rmssd, prev?.rmssd, 'ms', 'up'))}${cell(ref.lo != null ? bandTxt(ref) : DASH, `your usual${ref.n ? `, ${ref.n}` : ''}`)}${cell(`${Math.round(A.hr)}<i>bpm</i>`, 'heart rate', chg(A.hr, prev?.hr, 'bpm', 'down'))}</div>
+    <p class="ltact">${word[2]}.</p></a>`;
 }
 function stuTrends() {
-  const top = part(latestCard, WEAR.who || 'me');
   const now = todayKey(), d60 = range(60), ln = hrvSeries(range(120)), got = d60.filter(k => ln[k] != null);
-  let hrvBody;
+  let hrvBody, trendTake = '';
   if (got.length < 7) hrvBody = para(`${plural(got.length, 'morning check')} in the last 60 days. The trend needs 7; the normal range 14. Take one most mornings on waking, lying still.`);
   else {
     const vals = got.map(k => ln[k]), m = mean(vals), s = sd(vals) || 0, lo = Math.exp(m - 0.5 * s), hi = Math.exp(m + 0.5 * s);
@@ -77,8 +78,16 @@ function stuTrends() {
     const verdict = wk == null ? `Only ${plural(last7.length, 'morning')} this week: a weekly mean needs 3 or more.`
       : `This week's mean <b>${Math.round(wk)} ms</b> is <b>${where}</b> your normal of ${Math.round(lo)}–${Math.round(hi)} ms.`
         + (cvNow != null && cvUsual != null ? ` Its day-to-day variation is ${r1(cvNow)}% (usually ${r1(cvUsual)}%)${cvNow > cvUsual * 1.5 ? ': <b>unsettled</b>, often the first sign of strain, poor sleep or illness' : ''}.` : '');
+    if (wk != null) {
+      const unsettled = cvNow != null && cvUsual != null && cvNow > cvUsual * 1.5;
+      const T = unsettled ? ['warn', 'Unsettled', `Your mornings have swung more than usual this week (${r1(cvNow)}% against ${r1(cvUsual)}%). Swings like this often come a few days before HRV drops: from hard training, short sleep, travel, stress or a cold on the way.`, 'Hold training steady, don\'t add load, and protect sleep until the swings settle.']
+        : where === 'inside' ? ['good', 'Steady', `This week's mornings average ${Math.round(wk)} ms, inside your normal of ${Math.round(lo)}–${Math.round(hi)} ms, and day to day they are as settled as usual.`, 'You are absorbing your training. Keep the plan.']
+        : where === 'above' ? ['good', 'Trending up', `This week's mornings average ${Math.round(wk)} ms, above your normal of ${Math.round(lo)}–${Math.round(hi)} ms. Recovery is outpacing load.`, 'A good week to push: add a session or some intensity if you want to.']
+        : ['bad', 'Trending down', `This week's mornings average ${Math.round(wk)} ms, below your normal of ${Math.round(lo)}–${Math.round(hi)} ms. Recovery is falling behind what you ask of your body.`, 'Make the next few days easier and sleep more; it usually comes back within a week.'];
+      trendTake = `<section class="card take tk-${T[0]}"><span class="eyebrow">Your last 7 mornings</span><h2>${T[1]}</h2><p>${T[2]}</p><p class="tkact"><b>What to do</b>${T[3]}</p></section>`;
+    } else trendTake = `<section class="card take tk-none"><span class="eyebrow">Your last 7 mornings</span><h2>Not enough mornings this week</h2><p>Only ${plural(last7.length, 'morning check')} in the last 7 days. A week's trend needs 3 or more.</p><p class="tkact"><b>What to do</b>Take a morning check on waking, lying still, most days.</p></section>`;
     hrvBody = `${chart({ days: d60, dots, line: roll, band: [lo, hi], fy: v => Math.round(v), c: 'var(--heart)', now: true })}
-      ${legend([['dot', 'each morning'], ['line', '7-day mean'], ['band', 'your normal (±½ SD)']])}${para(verdict)}
+      ${legend([['dot', 'each morning'], ['line', '7-day mean'], ['band', 'your normal (±½ SD)']])}${wk == null ? para(verdict) : ''}
       ${stats([[`${last7.length}/7`, 'mornings this week'], [`${got.length}`, 'in 60 days'], [cvNow != null ? `${r1(cvNow)}%` : DASH, 'variation, 7 days']], 'three')}`;
   }
   // Cardio: threshold and recovery, each with a direction once there are enough sessions.
@@ -101,7 +110,7 @@ function stuTrends() {
     : para('Not found yet. A cardio session that starts easy and climbs steadily past moderate (20 minutes or more) lets α1 cross 0.75.');
   const hrrBody = hrr.length ? `${hrr.length >= 2 ? chart({ days: sparkDays, dots: Object.fromEntries(hrr), fy: v => Math.round(v), c: 'var(--move)', h: 120 }) : ''}${para(`Latest <b>${hrr[hrr.length - 1][1]} bpm</b> in the first minute, from sessions stopped near ${Math.round(mid)} bpm. ${dir(hrr, 'bpm', 1)} Under 12 bpm after hard effort is worth mentioning to a doctor (Cole 1999).`)}`
     : para('End a cardio session with the Recovery minute, standing still, to measure it.');
-  return `${top}${sec('Morning HRV', hrvBody, { why: ['hrv', 'How it is read'] })}
+  return `${trendTake}${sec('Morning HRV', hrvBody, { why: ['hrv', 'How it is read'] })}
     ${sec('Aerobic threshold', vtBody, { why: ['dfa', 'The method'] })}
     ${sec('Heart-rate recovery', hrrBody, { why: ['hrr', 'Why it matters'] })}`;
 }
@@ -342,7 +351,7 @@ function calBandSection() {
   const B = calBands(), H = hrProfile();
   const word = { trust: ['Trust it', 'good'], rough: ['Roughly', 'mid'], off: ['Not for zones', 'bad'], need: ['Needs more pairs', ''] };
   const rows = B.map(b => {
-    const [w, cls] = word[b.verdict], need = b.id === 'rest' ? `${Math.max(0, 5 - b.n)} more pairs` : `${b.n < 20 ? `${20 - b.n} more min` : ''}${b.n < 20 && b.sessions < 3 ? ', ' : ''}${b.sessions < 3 ? `${3 - b.sessions} more sessions` : ''}`;
+    const [w, cls] = word[b.verdict], need = b.id === 'rest' ? `${Math.max(0, 5 - b.n)} pairs to go` : [b.n < 20 ? `${20 - b.n} min` : '', b.sessions < 3 ? plural(3 - b.sessions, 'session') : ''].filter(Boolean).join(' · ') + ' to go';
     return `<tr><td>${b.label}<span class="sub small">${b.range ? `${b.range} bpm` : 'still'}</span></td><td>${b.id === 'rest' ? b.n : `${b.n}<span class="sub small">${plural(b.sessions, 'session')}</span>`}</td>
       <td>${b.A.bias == null ? DASH : `${sign(b.A.bias, 1)}`}</td><td>${b.A.lo == null ? DASH : `${sign(b.A.lo, 0)} to ${sign(b.A.hi, 0)}`}</td><td class="bv ${cls}">${b.enough ? w : need}</td></tr>`;
   }).join('');

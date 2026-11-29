@@ -141,6 +141,9 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     const id = await page.evaluate(() => recList({ who: 'me', kind: 'morning' })[0].id);
     await go(`rec-${id}`); await page.waitForTimeout(400);
     const before = await page.evaluate(() => S.hrv[todayKey()].rmssd);
+    // What it means comes first; the chart is a scroll below it.
+    assert.ok(await page.isVisible('.take h2'), 'the verdict leads the page');
+    await page.evaluate(() => document.getElementById('bxt').scrollIntoView({ block: 'center' })); await page.waitForTimeout(200);
     await page.tap('[data-act="bxmode"][data-v="select"]');
     const box = await page.evaluate(() => { const r = document.getElementById('bxt').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
     await drag(box.x + box.w * 0.72, box.y + box.h / 2, box.x + box.w * 0.84, box.y + box.h / 2);
@@ -153,6 +156,9 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await page.tap('#toast button');
     await page.waitForTimeout(300);
     assert.strictEqual(await page.evaluate(() => S.hrv[todayKey()].rmssd), before, 'undone');
+    await page.tap('[data-act="bxmode"][data-v="read"]');
+    // The evidence and the files are folded away until asked for.
+    for (const sm of await page.$$('details.fold:not(.bxmore) > summary')) { await sm.scrollIntoViewIfNeeded(); await sm.tap(); }
     for (const p of ['minutes', 'time', 'signal', 'measures']) { await page.tap(`[data-act="stupanel"][data-v="${p}"]`); await page.waitForTimeout(150); }
     assert.ok((await page.textContent('table.mt.wide')).includes('RMSSD'), 'every measure');
     const [csv] = await Promise.all([page.waitForEvent('download'), page.tap('[data-act="stuxcsv"]')]);
@@ -186,6 +192,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     });
     await go(`beats-h${k}`); await page.waitForTimeout(400);
     await shot('beats');
+    await page.evaluate(() => document.getElementById('bxt').scrollIntoView({ block: 'center' })); await page.waitForTimeout(200);
     const box = await page.evaluate(() => { const r = document.getElementById('bxt').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
     assert.ok(box.w > 250 && box.h > 150, 'the chart has room');
     const inked = await page.evaluate(() => { const c = document.getElementById('bxt'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; });
@@ -207,6 +214,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(after[0] < before[0] * 0.6, `pinch zoomed in: ${before[0]} → ${after[0]} s`);
     assert.notStrictEqual(after[1], before[1], 'the window’s numbers changed with it');
     await page.evaluate(() => { STU.panel = 'signal'; renderView(); }); await page.waitForTimeout(300);
+    const fold = await page.$('details.fold:not(.bxmore) > summary'); await fold.scrollIntoViewIfNeeded(); await fold.tap(); await page.waitForTimeout(200);
     await page.tap('[data-act="bxgo"]');
     assert.ok(/missed beat, split/.test(await page.evaluate(() => document.getElementById('bxread').textContent)), 'a correction can be gone to and read');
     await shot('beats-zoomed');

@@ -20,7 +20,7 @@ function meNumbers(T, H, cls) {
   return `<section class="card mnums"><div class="mnumg">
     ${t('kcal', 'Calories', `${fmt(T.kcal)}<i>kcal</i>`, 'hi')}${t('protein', 'Protein', `${T.protein}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
     ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fmt(T.stepGoal))}${t('burn', T.trust ? `Burn, ${Math.round(T.trust * 100)}% you` : 'Burn, formula', `${fmt(T.tdee)}<i>kcal</i>`)}
-    ${t('zones', 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`)}${t('waist', 'BMI, Indian', `${r1(T.bmi)}<i>${cls}</i>`)}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
+    ${t('zones', 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight')}${t('waist', 'BMI, Indian', `${r1(T.bmi)}<i>${cls}</i>`)}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
   </div>${note ? `<p class="sub small">${note}. ${why('burn', 'Why')}</p>` : ''}</section>`;
 }
 function vMe() {

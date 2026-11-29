@@ -40,13 +40,14 @@ function recSpark(r) {
 function recLine(r) {
   const R = recRead(r), A = R?.A;
   const head = r.kind === 'cardio' || r.kind === 'hrr' ? (A ? `${Math.round(A.hr)} avg · ${Math.round(A.maxHr)} max bpm` : r.x?.avg ? `${r.x.avg} avg · ${r.x.max} max bpm` : '') : A ? `${r1(A.rmssd)} ms · ${Math.round(A.hr)} bpm` : '';
-  return [head, clock(R?.dur || 0), r.pos ? REC_POS[r.pos].toLowerCase() : ''].filter(Boolean).join(' · ');
+  // A resting check is always about the same length, so its length says nothing in a list.
+  return [head, ['morning', 'spot'].includes(r.kind) && A ? '' : clock(R?.dur || 0)].filter(Boolean).join(' · ');
 }
 function recRow(r, mine) {
   const K = REC_KINDS[r.kind], A = recRead(r)?.A;
   return `<li data-swipe="recdel" data-id="${r.id}"><a class="rowbtn recrow" href="#rec-${r.id}"><span class="ri" style="--c:${r.kind === 'cardio' ? 'var(--move)' : r.kind === 'breathe' || r.kind === 'rf' ? 'var(--pro)' : r.kind === 'ortho' ? 'var(--sleep)' : 'var(--heart)'}">${ic(K[1] === 'run' ? 'move' : K[1] === 'trend' ? 'insight' : K[1] === 'breath' ? 'breathe' : K[1] === 'down' ? 'pulse' : K[1])}</span>
     <span class="grow"><span class="nm">${esc(recTitle(r))} ${mine ? '' : whoChip(r.who)}${r.inc ? '<span class="tagx">incomplete</span>' : ''}${r.rcv ? '<span class="tagx">recovered</span>' : ''}${recEdited(r) ? '<span class="tagx ed">edited</span>' : ''}</span>
-    <span class="sub num">${hms(new Date(r.t0)).slice(0, 5)} · ${recLine(r)}</span></span>${recSpark(r)}${A ? qBadge(A.q) : ''}<span class="chev">›</span></a></li>`;
+    <span class="sub num">${hms(new Date(r.t0)).slice(0, 5)} · ${recLine(r)}</span></span>${recSpark(r)}${A && A.q < 95 ? qBadge(A.q) : ''}<span class="chev">›</span></a></li>`;
 }
 function dayGroups(list, max = 400, mine = false) {
   const by = new Map();
@@ -71,7 +72,7 @@ function stuDevice() {
     HR.loc != null && SENSOR_LOC[HR.loc] ? `<span class="dv">Worn on the ${SENSOR_LOC[HR.loc]}</span>` : '',
     HR.fw ? `<span class="dv">${esc(HR.model || 'Firmware')} ${esc(HR.fw)}</span>` : '', why('strapdata', 'what it sends')].join('') : '';
   const btn = on ? '<button class="ghost small" data-act="hrdisconnect">Disconnect</button>' : HR.conn === 'connecting' ? '<button class="ghost small" data-act="hrdisconnect">Cancel</button>'
-    : `<button class="solid small" data-act="hrconnect">${S.meta.h9 && NATIVE ? `Connect ${esc(S.meta.h9.name)}` : 'Connect'}</button>`;
+    : '<button class="solid small" data-act="hrconnect">Connect</button>';
   return `<section class="card device st-${on ? HR.re ? 're' : 'on' : HR.conn}"><div class="dvtop"><span class="dvdot" aria-hidden="true"></span>
     <span class="grow"><b>${esc(on ? HR.name || 'Strap' : S.meta.h9?.name || 'Polar H9')}</b><span class="sub">${state}</span></span>${btn}</div>
     ${facts ? `<div class="dvfacts">${facts}</div>` : ''}${!on && strapSupported() ? `<p class="sub small">Wet the electrodes and put the strap on: it only wakes on skin. Close Polar Beat or Zepp if either holds it.</p>` : ''}
@@ -180,10 +181,11 @@ const PE = { sex: null };
 // ---------- a session ----------
 function recFacts(r, R) {
   const A = R.A, out = [];
-  if (A && (r.kind === 'cardio' || r.kind === 'hrr')) { const max = hrMaxOf(r.who), L = max && R.X ? hrLoad(R.X, max) : null; out.push([Math.round(A.hr), 'mean bpm'], [Math.round(A.maxHr), 'highest bpm'], [clock(R.dur), 'long'], [L ? Math.round(L.trimp) : DASH, 'TRIMP'], [`${A.q}%`, 'as recorded']); }
-  else if (A) out.push([r1(A.rmssd), 'RMSSD ms'], [r1(A.hr), 'mean bpm'], [r1(A.sdnn), 'SDNN ms'], [clock(A.dur), 'analysed'], [`${A.q}%`, 'as recorded']);
+  // Three numbers, the ones the verdict above rests on. The rest is under Every measure.
+  if (A && (r.kind === 'cardio' || r.kind === 'hrr')) out.push([Math.round(A.hr), 'avg bpm'], [Math.round(A.maxHr), 'highest bpm'], [clock(R.dur), 'long']);
+  else if (A) out.push([`${r1(A.rmssd)}<i>ms</i>`, 'HRV (RMSSD)'], [`${Math.round(A.hr)}<i>bpm</i>`, 'heart rate'], [clock(A.dur), 'analysed']);
   else if (r.x?.avg) out.push([r.x.avg, 'avg bpm'], [r.x.max, 'max bpm'], [clock(R.dur), 'long']);
-  return out.length ? stats(out, 'facts') : '';
+  return out.length ? stats(out, 'facts three') : '';
 }
 // The reading against the same person's own earlier ones, in one line and a strip of dots.
 function recOwn(r, R) {
@@ -193,7 +195,7 @@ function recOwn(r, R) {
   if (O.m == null) return para(`${plural(O.n, 'earlier reading')} of this kind${r.pos ? `, ${REC_POS[r.pos].toLowerCase()}` : ''}. From the sixth, each is read against ${who} own usual.`, 'sub small');
   const all = peers.map(a => a.ln).concat([v]), lo = Math.min(...all, O.lo) - 0.1, hi = Math.max(...all, O.hi) + 0.1, X = x => ((x - lo) / (hi - lo) * 100).toFixed(1);
   return `<div class="ownstrip" role="img" aria-label="This reading among the earlier ones"><i class="band" style="left:${X(O.lo)}%;right:${(100 - X(O.hi))}%"></i>${peers.map(a => `<i class="pd" style="left:${X(a.ln)}%"></i>`).join('')}<i class="me ${O.word}" style="left:${X(v)}%"></i></div>
-    <p class="sub small">RMSSD <b>${O.word}</b> ${who} usual band of ${r1(Math.exp(O.lo))}–${r1(Math.exp(O.hi))} ms (mean ± the smallest worthwhile change, half an SD of ln RMSSD, from ${O.n} earlier ${REC_KINDS[r.kind][0].toLowerCase()}s${r.pos ? ` ${REC_POS[r.pos].toLowerCase()}` : ''}). Day-to-day variation of ${r1(O.cv)}% on the log scale. ${why('hrv', 'Why this band')}</p>`;
+    <p class="sub small">${O.word === 'within' ? 'Inside' : O.word === 'above' ? 'Above' : 'Below'} ${who} usual band of ${bandTxt(O)} ms, from ${O.n} earlier ${REC_KINDS[r.kind][0].toLowerCase()}s${r.pos ? ` ${REC_POS[r.pos].toLowerCase()}` : ''}. ${why('hrv', 'Why this band')}</p>`;
 }
 // Each measure, for the whole recording and for what is on screen, with what it means and when it can be trusted.
 const MEASURES = [
@@ -307,7 +309,7 @@ function recKind(r, R) {
     const max = hrMaxOf(r.who), L = X && max ? hrLoad(X, max) : null;
     const zl = ['50–60%', '60–70%', '70–80%', '80–90%', '90%+'], zc = ['var(--track)', 'var(--good)', 'var(--move)', 'var(--accent)', 'var(--bad)'];
     const tot = L ? L.z.reduce((a, b) => a + b, 0) : 0;
-    return sec('Effort', `${stats([[x.avg ?? (R.A ? Math.round(R.A.hr) : DASH), 'avg bpm'], [x.max ?? (R.A ? Math.round(R.A.maxHr) : DASH), 'max bpm'], [L ? Math.round(L.trimp) : DASH, 'TRIMP'], [x.hrr != null ? x.hrr : DASH, 'bpm drop, 1 min after']])}
+    return sec('Effort', `${stats([[L ? Math.round(L.trimp) : DASH, 'load (TRIMP)'], [x.vt1 ?? DASH, 'threshold bpm'], [x.hrr != null ? x.hrr : DASH, 'bpm drop, 1 min after']])}
       ${tot ? `<div class="zbar">${L.z.map((s, i) => s ? `<i style="flex:${s};background:${zc[i]}"></i>` : '').join('')}</div><p class="key">${L.z.map((s, i) => s ? `<span class="kk"><i class="k" style="background:${zc[i]}"></i>${zl[i]} ${clock(s)}</span>` : '').join('')}</p>` : ''}
       ${para(`${max ? `Zones as shares of a maximum of ${max} bpm${r.who === 'me' ? '' : ' from age (Tanaka 2001)'}. ` : 'Add a year of birth for this person to see zones. '}TRIMP: minutes in each zone weighted 1 to 5 (Edwards 1993), comparable between your own sessions only.${x.vt1 ? ` Aerobic threshold saved with the session: ${x.vt1} bpm.` : ''}${X ? '' : ' Saved before beats were kept, so α1 and the explorer are not available for it.'}`)}`);
   }
@@ -348,18 +350,21 @@ function vRec(id) {
   const back = `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>`, r = recGet(id);
   if (!r) return `${masthead('Recording', '', { before: back })}${para(RSTORE.ready ? 'This recording is not here: it may have been deleted.' : 'Opening the recordings…')}`;
   const R = recRead(r), D = R.X ? bxLoad(r) : (BX.D = null, BX.key = r.id, null);
-  const panel = STU.panel, panels = [['measures', 'Measures'], ['minutes', 'Minutes'], ['time', 'Through time'], ['signal', 'Signal']];
+  const panel = STU.panel, panels = [['measures', 'Measures'], ['minutes', 'Minutes'], ['time', 'Over time'], ['signal', 'Signal']];
   const pbody = panel === 'minutes' ? recMinutes(r, R) : panel === 'time' ? recThrough(r, R) : panel === 'signal' ? recSignal(r, R) : recMeasures(r, R);
   const cardioOld = !R.X && r.tr ? traceChart({ tr: r.tr, a1: r.x?.a1, vt1: r.x?.vt1 }) : '';
   return `${masthead(esc(recTitle(r)), `${r.who !== 'me' ? `${esc(personName(r.who))} · ` : ''}${recWhen(r, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`, { before: back, after: `<button class="nav" data-act="stushare" aria-label="Share">${ic('share')}</button>` })}
+    ${part(recTakeawayCard, r, R)}
     <section class="card rechero">${r.inc ? `<p class="flag small">${r.rcv ? 'Recovered after the app closed while it ran.' : 'Incomplete: the session stopped before it finished.'} Every beat that arrived is here.</p>` : ''}
-      <div class="rhtags">${r.pos ? `<span class="tagx">${REC_POS[r.pos]}</span>` : ''}${r.dev ? `<span class="tagx">${esc(r.dev)}</span>` : ''}<span class="tagx">${clock(R.dur)} recorded</span>${R.A ? qBadge(R.A.q) : ''}${recEdited(r) ? '<span class="tagx ed">edited</span>' : ''}</div>
+      <div class="rhtags">${r.pos ? `<span class="tagx">${REC_POS[r.pos]}</span>` : ''}<span class="tagx">${clock(R.dur)} recorded</span>${R.A ? qBadge(R.A.q) : ''}${recEdited(r) ? '<span class="tagx ed">edited</span>' : ''}</div>
       ${recFacts(r, R)}${recOwn(r, R)}${r.note ? `<p class="recnote">${esc(r.note)}</p>` : ''}</section>
     ${D ? `<section class="block explorer">${bxPanel()}</section>` : cardioOld ? sec('Heart rate', cardioOld) : ''}
     ${part(recKind, r, R)}
-    ${R.A ? `<section class="block">${seg('stupanel', panels, panel, 'tight panels')}<div class="panel">${part(() => pbody)}</div></section>` : ''}
-    ${sec('Edit', recEdit(r), { id: 'recedit' })}
-    ${sec('Files', recFiles(r))}`;
+    <section class="block folds">
+      ${R.A ? `<details class="fold"><summary><span class="grow"><b>Every measure</b><span class="sub">Minute by minute, through time, the signal${r.dev ? ` from ${esc(r.dev)}` : ''}</span></span></summary>${seg('stupanel', panels, panel, 'tight panels')}<div class="panel">${part(() => pbody)}</div></details>` : ''}
+      <details class="fold" id="recedit"><summary><span class="grow"><b>Edit</b><span class="sub">Whose it is, position, name, notes, marks</span></span></summary>${recEdit(r)}</details>
+      <details class="fold"><summary><span class="grow"><b>Export or delete</b><span class="sub">Report, strap file, CSV, Kubios</span></span></summary>${recFiles(r)}</details>
+    </section>`;
 }
 
 // The older beat-by-beat addresses: the recording's page once the store has it.
