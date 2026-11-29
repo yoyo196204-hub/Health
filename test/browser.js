@@ -34,7 +34,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
   for (const tab of ['today', 'recovery', 'review', 'me']) await test(`${tab}: a finger scrolls the page`, async () => {
     await go(tab); await page.evaluate(() => scrollTo(0, 0));
     await drag(200, 620, 200, 220);
-    assert.ok(await page.evaluate(() => scrollY) > 150, `scrolled ${await page.evaluate(() => scrollY)} px of ${await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)}`);
+    assert.ok(await page.evaluate(() => scrollY >= Math.min(150, document.documentElement.scrollHeight - innerHeight - 2)), `scrolled ${await page.evaluate(() => scrollY)} px of ${await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)}`);
   });
   await test('a sideways swipe changes tab, and the page is left where it belongs', async () => {
     await go('today'); await page.evaluate(() => scrollTo(0, 0));

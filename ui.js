@@ -176,7 +176,7 @@ function backupDue() {
 }
 // The long tabs show one part at a time, picked from a row at the top, so a tab is a screen or two and never a
 // document to scroll through. Which part each tab is on is kept while the app is open.
-const SUB = { recovery: 'rec', review: 'energy' };
+const SUB = { recovery: 'rec', review: 'brief' };
 function subnav(t, items) {
   if (!items.some(([v]) => v === SUB[t])) SUB[t] = items[0][0];
   return `<nav class="subnav" aria-label="Parts of this page"><div class="seg">${items.map(([v, l]) => `<button class="${v === SUB[t] ? 'on' : ''}" aria-pressed="${v === SUB[t]}" data-act="sub" data-t="${t}" data-v="${v}">${l}</button>`).join('')}</div></nav>`;

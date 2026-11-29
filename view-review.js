@@ -119,10 +119,66 @@ function patternsCard() {
     ${W ? para(W.lo > 100 ? `Weekends run <b>${fmt(W.d)}</b> kcal higher than weekdays (95% interval ${fmt(W.lo)} to ${fmt(W.hi)}): about ${fmt(W.d * 2 / 7)} kcal a day of the week's deficit.` : W.hi < -100 ? `Weekends run ${fmt(-W.d)} kcal lower than weekdays.` : `Weekends and weekdays are alike (difference ${sign(W.d, 0)} kcal, interval ${fmt(W.lo)} to ${fmt(W.hi)}).`) : ''}
     ${P.pAvg != null ? para(`Protein: ${Math.round(P.pAvg)} g a day on average against ${T.protein}.`) : ''}</section>`;
 }
+// ---------- the brief ----------
+// Everything the app reads, on one screen, in three lists: what to do more of, what to cut down, what to keep. Each
+// line is one of your numbers against the threshold the evidence sets, never a paragraph; the study is one tap away
+// and its grade is shown (1 trials or meta-analyses, 2 cohorts or validated methods, 3 smaller or n-of-1). At most
+// three lines a list, the largest gap first. Then what was read: how many days of each stream, and what is missing.
+const BRIEF_MAX = 3;
+function briefData(end = todayKey()) {
+  return cached('BR' + end, () => {
+    const more = [], cut = [], keep = [], T = targets(), P = intakePatterns(end), M = self.markers ? markers(end) : [];
+    const days = range(28, end), full = days.filter(k => S.food[k] && isComplete(k));
+    const add = (list, w, t, v, ev) => list.push({ w, t, v, ev });
+    const by = id => M.find(m => m.id === id);
+    // Behaviours the cohorts reward: more of them, while under the band where the benefit levels off.
+    const st = by('steps'); if (st?.st != null) (st.st < 2 ? add(more, st.st === 0 ? 0.40 : 0.2, 'Steps', `${st.v} a day · aim ${fmt(ageYears() >= 60 ? 6000 : 8000)}`, 'steps') : add(keep, 0, 'Steps', `${st.v} a day`, 'steps'));
+    const sm = by('str'); if (sm) (sm.st === 2 ? add(keep, 0, 'Strength training', `${sm.v} min a week`, 'msa') : sm.at > 140 ? add(cut, 0.05, 'Strength volume', `${sm.v} min a week · cohort benefit fades past 140`, 'msa') : add(more, sm.st === 0 ? 0.15 : 0.08, 'Strength training', `${sm.v} min a week · aim 30–60`, 'msa'));
+    const ae = by('aer'); if (ae) (ae.st === 2 ? add(keep, 0, 'Active minutes', `${ae.v} a week`, 'zones') : add(more, ae.st === 0 ? 0.14 : 0.07, 'Active minutes', `${ae.v} a week · WHO 150`, 'zones'));
+    const sl = by('sleep'); if (sl?.st != null) (sl.st === 2 ? add(keep, 0, 'Sleep', `${sl.v} h a night`, 'sleepdur') : sl.at > 9 ? add(cut, 0.05, 'Time asleep', `${sl.v} h · over 9`, 'sleepdur') : add(more, sl.st === 0 ? 0.12 : 0.06, 'Sleep', `${sl.v} h · aim 7–9`, 'sleepdur'));
+    const sr = by('sri'); if (sr?.st != null) (sr.st === 2 ? add(keep, 0, 'Sleep regularity', `SRI ${sr.v}`, 'regular') : add(more, sr.st === 0 ? 0.10 : 0.04, 'Regular sleep times', `SRI ${sr.v} · median 81`, 'regular'));
+    const sj = by('sjl'); if (sj?.st != null && sj.st < 2) add(cut, sj.st === 0 ? 0.08 : 0.04, 'Weekend clock shift', `${sj.v} h · keep under 1`, 'sjl');
+    // Food: protein (daily and at each main meal), fibre, and energy against the target on complete days.
+    if (P.pAvg != null && full.length >= 5) (P.pAvg >= T.protein * 0.9 ? add(keep, 0, 'Protein', `${Math.round(P.pAvg)} g a day`, 'protein') : add(more, 0.13, 'Protein', `${Math.round(P.pAvg)} g a day · target ${T.protein}`, 'protein'));
+    if (P.protein && P.protein.pct < 50) add(more, 0.09, 'Protein at each meal', `${P.protein.hit} of ${P.protein.tot} meals reached ${T.perMeal} g`, 'spread');
+    const fb = full.slice(-14).map(k => totals(k).fb).filter(v => v > 0);
+    if (fb.length >= 5) (mean(fb) >= T.fibre * 0.9 ? add(keep, 0, 'Fibre', `${Math.round(mean(fb))} g a day`, 'fibre') : add(more, 0.06, 'Fibre', `${Math.round(mean(fb))} g a day · target ${T.fibre}`, 'fibre'));
+    if (P.avg != null && full.length >= 5) {
+      const d = P.avg - T.kcal;
+      if (d > T.kcal * OK.kcal) add(cut, 0.2 + d / T.kcal, 'Calories', `${fmt(P.avg)} a day · target ${fmt(T.kcal)} (+${fmt(d)})`, 'kcal');
+      else if (d >= -T.kcal * OK.kcal) add(keep, 0, 'Calories on target', `${fmt(P.avg)} a day`, 'kcal');
+    }
+    if (P.weekend && P.weekend.lo > 100) add(cut, 0.1, 'Weekend eating', `+${fmt(P.weekend.d)} kcal a day (95% ${fmt(P.weekend.lo)} to ${fmt(P.weekend.hi)})`, 'logging');
+    // Outcomes the cohorts read: shown where they are off, as the thing the behaviours above move.
+    const wh = by('whtr'); if (wh?.st != null && wh.st < 2) add(cut, 0.12, 'Waist', `${wh.v} of height · under 0.5`, 'waist');
+    // What your own HRV says, only factors that survived the false-discovery correction.
+    if (self.hrvDrivers) for (const f of hrvDrivers(end).factors.filter(f => f.holds)) {
+      const v = `HRV ${sign(f.eff, 0)}% ${f.yes} (95% ${sign(f.lo, 0)} to ${sign(f.hi, 0)})`;
+      if (f.id === 'ill' || f.id === 'hard' || f.id === 'load') continue;
+      (f.eff < 0 ? add(cut, 0.1 + Math.abs(f.eff) / 100, f.x.replace(/ the day before$/, ''), v, 'hrvdrivers') : add(keep, 0, f.x.replace(/ the day before$/, ''), v, 'hrvdrivers'));
+    }
+    const top = a => a.sort((x, y) => y.w - x.w).slice(0, BRIEF_MAX);
+    // What was read in the last four weeks: each stream, its days, and an empty one named.
+    const n = o => days.filter(k => o[k] != null && (!Array.isArray(o[k]) || o[k].length)).length;
+    const read = [['food days', full.length], ['weigh-ins', n(S.weights)], ['waists', n(S.waist)], ['strap checks', n(S.hrv)], ['watch nights', n(S.sleep)], ['step days', n(S.steps)], ['sessions', n(S.lifts) + n(S.cardio)]];
+    return { more: top(more), cut: top(cut), keep: keep.slice(0, BRIEF_MAX), nMore: more.length, nCut: cut.length, nKeep: keep.length, read };
+  });
+}
+function briefCard() {
+  const B = briefData(), lv = ev => EVID[ev]?.lv;
+  const li = x => `<li><a href="#why-${x.ev}"><span class="bt">${esc(x.t)}</span><span class="bv">${x.v}</span>${lv(x.ev) ? `<i class="lv lv${lv(x.ev)}" title="Grade of the evidence">${lv(x.ev)}</i>` : ''}</a></li>`;
+  const list = (cls, h, a, all, empty) => `<div class="bl ${cls}"><h3>${h}${all > a.length ? ` <span class="sub">${a.length} of ${all}</span>` : ''}</h3>${a.length ? `<ul>${a.map(li).join('')}</ul>` : `<p class="sub">${empty}</p>`}</div>`;
+  const missing = B.read.filter(([, c]) => !c).map(([l]) => l);
+  return `<section class="card brief" id="in-brief">${cardHead('Brief, last 4 weeks', 'insight', 'var(--sleep)', why('markers', 'Grades'))}
+    ${list('more', 'Do more', B.more, B.nMore, 'Nothing below its evidence band.')}
+    ${list('cut', 'Cut down', B.cut, B.nCut, 'Nothing over its band.')}
+    ${list('keep', 'Keep', B.keep, B.nKeep, 'Nothing in its best band yet.')}
+    <p class="sub small bread">Read: ${B.read.filter(([, c]) => c).map(([l, c]) => c === 1 ? `1 ${l.replace(/s$/, '').replace(/s /, ' ')}` : `${c} ${l}`).join(' · ') || 'nothing yet'}.${missing.length ? ` None: ${missing.join(', ')}.` : ''}</p></section>`;
+}
 function vReview() {
-  const parts = [['energy', 'Eating'], ['week', 'Week'], ['body', 'Body'], ['long', 'Long game'], ['links', 'Links']];
+  const parts = [['brief', 'Brief'], ['energy', 'Eating'], ['week', 'Week'], ['body', 'Body'], ['long', 'Long run'], ['links', 'Links']];
   const nav = subnav('review', parts), on = SUB.review;
-  const body = on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(weekCard, targets()) + part(proteinGridCard) + part(patternsCard);
+  const body = on === 'brief' ? part(briefCard) : on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(weekCard, targets()) + part(proteinGridCard) + part(patternsCard);
   return `${appbar('Insights', 'What your data says', `<button class="mini" data-act="shareweek" aria-label="Share this week">Share</button>`)}
     ${part(checkBanner)}${nav}${body}${part(checkRow)}`;
 }

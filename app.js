@@ -136,7 +136,7 @@ const WARM = { gen: -1, todo: [] };
 function warm() {
   if (typeof requestIdleCallback !== 'function' || WARM.gen === memo.gen) return;
   WARM.gen = memo.gen;
-  const parts = { recovery: ['rec', 'sleep', 'cardio'], review: ['energy', 'week', 'body', 'long', 'links'] };
+  const parts = { recovery: ['rec', 'sleep', 'cardio'], review: ['brief', 'energy', 'week', 'body', 'long', 'links'] };
   WARM.todo = TABS.flatMap(t => parts[t] ? parts[t].map(p => [t, p]) : [[t]]).filter(([t, p]) => !(t === tab && (!p || SUB[t] === p)));
   const step = dl => {
     if (WARM.gen !== memo.gen || !WARM.todo.length) return;

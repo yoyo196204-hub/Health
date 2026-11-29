@@ -1083,6 +1083,23 @@ test('recovery shows each part of its number, each against your own normal and l
   assert.ok(sl.z < 0, `sleep z ${sl.z}`);
   if (R.score != null) assert.match(html, new RegExp(`>${R.score}<small>%`));
 });
+test('the brief: at most three lines a list, each tied to evidence, and every stream that was read counted', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
+  for (const f of ['ui.js', 'view-review.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  const B = run(c, 'memo.clear(), briefData()');
+  for (const l of ['more', 'cut', 'keep']) {
+    assert.ok(B[l].length <= 3, l);
+    for (const x of B[l]) { assert.ok(run(c, `!!EVID[${JSON.stringify(x.ev)}]`), `no evidence for ${x.ev}`); assert.ok(x.v.length < 80, `too long: ${x.v}`); }
+  }
+  assert.ok(B.more.length + B.cut.length + B.keep.length >= 3, 'six weeks of data say something');
+  assert.deepStrictEqual(B.read.map(r => r[0]), ['food days', 'weigh-ins', 'waists', 'strap checks', 'watch nights', 'step days', 'sessions']);
+  // A day eaten well over target puts calories under Cut down, with the number in it.
+  run(c, `for (const k of range(14)) S.food[k] = [{ id: 'x', n: 'big', k: 3200, p: 120, c: 300, ft: 120, fb: 20, q: 1, m: 'lunch' }]; S.meta.done = Object.fromEntries(range(14).map(k => [k, 1]));`);
+  const B2 = run(c, 'memo.clear(), briefData()'), cal = B2.cut.find(x => x.t === 'Calories');
+  if (run(c, 'range(14).every(isComplete)')) assert.ok(cal && /target/.test(cal.v), JSON.stringify(B2.cut));
+  const html = run(c, 'briefCard()');
+  assert.match(html, /Do more/); assert.match(html, /Cut down/); assert.match(html, /Read: /);
+});
 test('the page root keeps its default overflow, so the page scrolls by touch', () => {
   const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/(?:^|})\s*(?:html|:root)\s*\{([^}]*)\}/g)) assert.ok(!/overflow(-[xy])?\s*:/.test(m[1]), 'html must not set overflow: ' + m[1].trim());

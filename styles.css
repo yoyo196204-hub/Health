@@ -1588,3 +1588,18 @@ table.cal th { padding-left: 8px; }
 .nwt .ti svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nwt b { font-size: 14px; line-height: 1.2; }
 .nwt .sub { font-size: 12px; }
+
+/* The brief: three short lists, each line a number against its evidence band and the grade of that evidence. */
+.brief .bl { margin: 10px 0 0; }
+.brief h3 { margin: 0 0 4px; font: 700 12px var(--sans); letter-spacing: .07em; text-transform: uppercase; }
+.brief h3 .sub { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.brief .more h3 { color: var(--move); } .brief .cut h3 { color: var(--bad); } .brief .keep h3 { color: var(--good); }
+.brief ul { list-style: none; margin: 0; padding: 0; }
+.brief li a { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "t lv" "v lv"; gap: 0 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+.brief li:first-child a { border-top: 0; }
+.brief .bt { grid-area: t; font: 600 14px var(--sans); }
+.brief .bv { grid-area: v; font-size: 12.5px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.brief .lv { grid-area: lv; font: 700 11px var(--sans); font-style: normal; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: var(--bg3); color: var(--soft); }
+.brief .lv1 { color: var(--good); } .brief .lv2 { color: var(--mid); }
+.brief .bl > .sub { margin: 2px 0 0; }
+.brief .bread { margin: 12px 0 0; }
