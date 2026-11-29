@@ -1034,7 +1034,7 @@ html.still .stu, html.still .selbar { animation: none; }
 .stile .qi svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .stile b { display: block; font-size: 15px; }
 .stile .sub { font-size: 12.5px; }
-.stile.needs { opacity: .62; }
+.stneed { margin: 8px 4px 0; }
 .livemon .stats { margin-top: 4px; }
 .list.recs { margin: 0 0 4px; padding: 0 14px; background: var(--bg2); border-radius: var(--r3); box-shadow: var(--shadow), var(--hi); overflow: hidden; }
 .list li > a.recrow { display: flex; }

@@ -752,6 +752,9 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       await go(`strap-${p}`);
       const n = await page.evaluate(() => (document.querySelector('#view').innerText.match(/No Bluetooth/g) || []).length);
       assert.strictEqual(n, p === 'live' ? 1 : 0, `${p}: ${n}`);
+      // With nothing connected, Live offers Breathe (it needs no strap) and names the rest in one line.
+      if (p === 'live') { await page.evaluate(() => { STU.run = null; render(); }); assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('.stiles .stile b')].map(b => b.textContent)), ['Breathe']); }
+      if (p === 'live') assert.ok(await page.evaluate(() => /Connect the strap to start/.test(document.querySelector('.stneed')?.textContent)));
     }
     if (real) await page.evaluate(() => { strapSupported = self.__sb; });
     await go('today');

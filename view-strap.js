@@ -89,13 +89,16 @@ function stuLive() {
   else if (which === 'workout') body = sec('Cardio', strapBlock('workout') + strapMsg() + other, { why: ['dfa', 'α1'] });
   else if (which === 'lab') body = `<section class="card"><div class="strap st-live">${liveHead()}<p class="sub center">${LABS[run]?.n || 'A session'} is running. <a class="link" href="#lab-${run}">Go to it ›</a></p></div></section>`;
   else if (HR.conn === 'on' && HR.bpm != null) body = `<section class="card livemon"><div class="strap st-live">${liveHead(true)}</div><div id="stulive">${stuLiveGrid()}</div></section>`;
-  const tiles = STARTS.map(([k, n, d, to, icn]) => {
-    const href = to === 'run' ? '' : to, need = k !== 'breathe' && HR.conn !== 'on';
-    const attr = to === 'run' ? `data-act="sturun" data-v="${k}"` : `href="${href}"`;
-    return `<${to === 'run' ? 'button' : 'a'} class="stile ${need ? 'needs' : ''}" ${attr}><span class="qi">${ic(icn)}</span><span class="grow"><b>${n}</b><span class="sub">${d}</span></span><span class="chev">›</span></${to === 'run' ? 'button' : 'a'}>`;
+  // With nothing connected, only Breathe can start (it paces without the strap); the rest are named in one line
+  // instead of six greyed-out tiles.
+  const on = HR.conn === 'on', shown = on ? STARTS : STARTS.filter(([k]) => k === 'breathe');
+  const tiles = shown.map(([k, n, d, to, icn]) => {
+    const attr = to === 'run' ? `data-act="sturun" data-v="${k}"` : `href="${to}"`;
+    return `<${to === 'run' ? 'button' : 'a'} class="stile" ${attr}><span class="qi">${ic(icn)}</span><span class="grow"><b>${n}</b><span class="sub">${d}</span></span><span class="chev">›</span></${to === 'run' ? 'button' : 'a'}>`;
   }).join('');
+  const rest = on ? '' : '<p class="sub small stneed">Connect the strap to start a morning check, spot check, Live session, cardio, stand-up test or resonance finder.</p>';
   const recent = recList().slice(0, 4);
-  return `${body}${run || which ? '' : `<h3 class="sech">Start a session</h3><div class="stiles">${tiles}</div>`}
+  return `${body}${run || which ? '' : `<h3 class="sech">Start a session</h3><div class="stiles">${tiles}</div>${rest}`}
     ${recent.length ? `<div class="secttl"><h3>Recent</h3><a href="#strap-sessions" data-act="stupart" data-v="sessions">All ${recList().length} ›</a></div><ul class="list recs">${recent.map(recRow).join('')}</ul>` : ''}`;
 }
 // Every measure over the last minute, refreshed in place once a second while the strap is on.
