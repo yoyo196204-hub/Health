@@ -412,11 +412,11 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     }
     await go('recovery'); await page.tap('.subnav button[data-v="cardio"]'); await page.waitForTimeout(400);
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('#view .block h2')].some(h => /Cardio, 14 days/.test(h.textContent))), 'strap cardio lives on Heart');
-    // No Train tab: an old link lands on Today, whose training card is two buttons: the next session and what you lifted.
+    // No Train tab: an old link lands on Today, whose training card has two ways in: the next session and what you lifted.
     assert.strictEqual(await page.evaluate(() => document.querySelectorAll('#tabs a').length), 4);
     await go('training');
     assert.strictEqual(await page.evaluate(() => tab), 'today');
-    assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.trcard .rowb button').length), 2, 'two buttons');
+    assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.trcard [data-act="nextgo"], .trcard [data-act="trainlog"]').length), 2, 'two ways in');
     await page.tap('.trcard [data-act="trainlog"]'); await page.waitForTimeout(600);
     assert.ok(await page.evaluate(() => pop?.kind === 'train' && document.querySelector('#in-train').querySelectorAll(':scope > ul.list > li').length <= 4 + 7), 'short session list');
     await page.evaluate(() => closePop()); await page.waitForTimeout(400);
