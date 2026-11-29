@@ -111,17 +111,20 @@ function nowList() {
   const k = todayKey(), D = dueList(), items = [], T = targets(), hr = new Date().getHours();
   const m = nextMeal(), mt = totals(k, m);
   for (const x of D) {
-    if (x.id === 'weight') items.push(['body', 'var(--body)', 'Weigh in', 'After the toilet, before food or water', 'data-act="weigh" data-s="weights"']);
-    else if (x.id === 'waist') items.push(['tape', 'var(--body)', 'Waist', 'Once a week, midway between rib and hip bone', 'data-act="weigh" data-s="waist"']);
-    else if (x.id === 'hrv') items.push(['heart', 'var(--heart)', 'Morning check', '1–5 minutes lying still with the strap', `href="${x.href}"`]);
+    if (x.id === 'weight') items.push(['body', 'var(--body)', 'Weigh in', 'After the toilet, before food or water', 'data-act="weigh" data-s="weights"', 'before food']);
+    else if (x.id === 'waist') items.push(['tape', 'var(--body)', 'Waist', 'Once a week, midway between rib and hip bone', 'data-act="weigh" data-s="waist"', 'weekly']);
+    else if (x.id === 'hrv') items.push(['heart', 'var(--heart)', 'Morning check', '1–5 minutes lying still with the strap', `href="${x.href}"`, 'lying still']);
     else items.push(['check', x.id === 'bk' ? 'var(--bad)' : 'var(--move)', x.t, x.s.replace(/<[^>]+>/g, ''), `href="${x.href}"`]);
   }
-  if (!mt.n) items.splice(D[0]?.id === 'hrv' ? 1 : 0, 0, [MEAL_IC[m], 'var(--fuel)', `Log ${mealName(m).toLowerCase()}`, `${Math.max(0, Math.round(T.protein - totals(k).p))} g protein to go today`, `data-act="addto" data-m="${m}"`]);
+  if (!mt.n) items.splice(D[0]?.id === 'hrv' ? 1 : 0, 0, [MEAL_IC[m], 'var(--fuel)', `Log ${mealName(m).toLowerCase()}`, `${Math.max(0, Math.round(T.protein - totals(k).p))} g protein to go today`, `data-act="addto" data-m="${m}"`, `${Math.max(0, Math.round(T.protein - totals(k).p))} g protein left`]);
   const y = shift(k, -1), ask = hr >= 5 && hr < 14 && (!S.tags[y] || TAGNOW === y) && (S.meta.h9 || Object.keys(S.hrv).length);
   if (!items.length && !ask) return '';
   const row = ([icn, c, t, s, at]) => `<${at.startsWith('href') ? 'a' : 'button'} class="nw" ${at} style="--c:${c}"><span class="ti">${ic(icn)}</span><span class="grow"><b>${esc(t)}</b><span class="sub">${esc(s)}</span></span><span class="chev">›</span></${at.startsWith('href') ? 'a' : 'button'}>`;
   const tags = ask ? `<div class="nw tags" style="--c:var(--sleep)"><span class="ti">${ic('sleep')}</span><span class="grow"><b>Yesterday had…</b><span class="tagchips">${DAYTAGS.map(([v, l]) => { const on = (S.tags[y] || []).includes(v); return `<button class="chip ${on ? 'on' : ''}" aria-pressed="${on}" data-act="daytag" data-now="1" data-v="${v}" data-k="${y}">${l}</button>`; }).join('')}</span></span></div>` : '';
-  return `<section class="nowlist" aria-label="Due today">${items.slice(0, ask ? 2 : 3).map(row).join('')}${tags}</section>`;
+  // Two or three things due sit side by side as tiles (one row of the screen, not three); one alone keeps its full line.
+  const shown = items.slice(0, 3), tile = ([icn, c, t, s, at, sh]) => `<${at.startsWith('href') ? 'a' : 'button'} class="nwt" ${at} style="--c:${c}" aria-label="${esc(t)}: ${esc(s)}"><span class="ti">${ic(icn)}</span><b>${esc(t)}</b><span class="sub">${esc(sh || s)}</span></${at.startsWith('href') ? 'a' : 'button'}>`;
+  const list = shown.length >= 2 ? `<div class="nwtiles n${shown.length}">${shown.map(tile).join('')}</div>` : shown.map(row).join('');
+  return `<section class="nowlist" aria-label="Due today">${list}${tags}</section>`;
 }
 // Today's meals in one card: each meal one tap from adding, with its kcal and protein, and what to eat next.
 // The kcal left are in the ring above and the macros on Food, so neither is repeated here.
@@ -182,8 +185,7 @@ function trainCard() {
   if (!plan.lifts.length) return '';
   const never = !S.meta.ogplan, stale = never || ogPlanStale();
   return `<section class="card trcard">${cardHead(S.lifts[k] ? 'Done today · next in openGym' : 'Next in openGym', 'train', 'var(--move)')}
-    <div class="trnext"><b>${esc(plan.name)}</b><span class="sub">${esc(plan.focus)}</span></div>
-    <p class="sub ease lv-${R.level}"><span class="dot"></span>${EASE[R.level][0]}</p>
+    <div class="trnext"><b>${esc(plan.name)}</b><span class="sub">${esc(plan.focus)}</span><span class="sub ease lv-${R.level}"><span class="dot"></span>${EASE[R.level][0]}</span></div>
     <div class="rowb duo2"><button class="solid" data-act="nextgo">Session</button><button class="ghost" data-act="trainlog">History</button></div>
     ${stale ? `<a class="trplan" href="#set-train">${never ? 'Put your plan in openGym' : 'Plan changed: send it to openGym again'}<span class="chev">›</span></a>` : ''}</section>`;
 }

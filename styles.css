@@ -1267,9 +1267,9 @@ body { padding-bottom: calc(var(--tabh) + 28px + env(safe-area-inset-bottom)); }
 #toast { bottom: calc(var(--tabh) + 18px + env(safe-area-inset-bottom)); box-shadow: 0 16px 36px -14px rgba(0, 0, 0, .5); }
 
 /* Training on Today: what is next, how hard, and two buttons. */
-.trnext { display: grid; gap: 1px; margin: 4px 0 0; }
+.trnext { display: grid; gap: 1px; margin: 2px 0 10px; }
 .trnext b { font: 650 18px/1.25 var(--sans); letter-spacing: -.015em; }
-.trcard .ease { margin: 6px 0 0; display: flex; align-items: center; background: none; padding: 0; border-radius: 0; }
+.trcard .ease { margin: 4px 0 0; display: flex; align-items: center; background: none; padding: 0; border-radius: 0; }
 .trcard .ease .dot { margin: 0 8px 0 0; width: 8px; height: 8px; }
 .rowb.duo2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
 .rowb.duo2 > * { margin: 0; min-height: 44px; }
@@ -1469,13 +1469,14 @@ button.sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
 /* ---------- the week in review ---------- */
 .wkrev { padding-bottom: 14px; }
 .wkrev h2 { margin: 2px 0 10px; }
-table.wk { width: 100%; border-collapse: collapse; font-size: 14px; }
-table.wk td { padding: 9px 0; border-top: 1px solid var(--line); vertical-align: middle; }
-table.wk tr:first-child td { border-top: 0; }
-table.wk td:last-child { text-align: right; }
-table.wk td:last-child b { display: block; font-size: 15px; }
-table.wk td i { font-style: normal; font-weight: 500; color: var(--soft); font-size: 12px; }
-table.wk tr.muted td:first-child { color: var(--soft); }
+/* The week as tiles, two to a row: half the height of a table, every figure still with its change. */
+.wk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 2px; }
+.wkt { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 8px 11px 9px; border-radius: 12px; background: var(--bg3); }
+.wkt .wkl, .wkt .wkl a { font-size: 11.5px; font-weight: 550; color: var(--soft); text-decoration: none; text-transform: none; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wkt { padding: 7px 9px 8px; }
+.wkt b { font-size: 17px; line-height: 1.2; }
+.wkt b i { font-style: normal; font-weight: 500; color: var(--soft); font-size: 12px; }
+.wkt.muted b { color: var(--soft); }
 .wkchg { display: block; margin-top: 1px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--ink2); }
 .wkchg.same { color: var(--soft); font-weight: 500; }
 .wkchg.good { color: var(--good); } .wkchg.bad { color: var(--bad); }
@@ -1576,3 +1577,14 @@ table.cal th { padding-left: 8px; }
 .rhero .amline { margin: 10px 0 0; }
 .trends .seg { margin: 2px 0 10px; }
 .trends .anchor { position: relative; top: -60px; }
+.wkt .wkchg { white-space: normal; font-size: 11.5px; }
+
+/* What is due, as tiles side by side: one row of the screen for up to three things. */
+.nwtiles { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 1px; background: var(--line); }
+.nwtiles.n2 { --n: 2; }
+.nwt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 11px 12px 12px; border: 0; background: var(--bg2); color: var(--ink); text-decoration: none; text-align: left; font: inherit; }
+.nwt:active { background: var(--bg3); }
+.nwt .ti { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 4px; background: color-mix(in srgb, var(--c, var(--accent)) 14%, transparent); color: var(--c, var(--accent)); }
+.nwt .ti svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nwt b { font-size: 14px; line-height: 1.2; }
+.nwt .sub { font-size: 12px; }

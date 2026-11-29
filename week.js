@@ -78,18 +78,20 @@ function weekChange(r) {
 function wkCard(end = weekEnd(), compact = false) {
   const R = weekRows(end), F = weekFocus(R), start = shift(end, -6);
   const lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
-  const cell = (v, c) => `<td><b class="num">${v}</b>${c || ''}</td>`;
-  const tr = r => `<tr class="${r.now == null ? 'muted' : ''}"><td>${why(r.why, r.label)}</td>${r.now == null ? `<td><span class="sub">${r.n} of ${r.need} days</span></td>` : cell(weekVal(r, r.now), weekChange(r))}</tr>`;
+  // Each figure a tile, three to a row: the label, the week's value, and its change (or how many days it still needs).
+  const tile = (label, v, c, muted) => `<div class="wkt ${muted ? 'muted' : ''}"><span class="wkl">${label}</span><b class="num">${v}</b>${c || ''}</div>`;
+  const SHORT = { 'Resting heart rate': 'Resting HR', 'Weight trend': 'Weight' }, lb = r => why(r.why, SHORT[r.label] || r.label);
+  const tr = r => r.now == null ? tile(lb(r), DASH, `<span class="wkchg same">${r.n} of ${r.need} days</span>`, true) : tile(lb(r), weekVal(r, r.now), weekChange(r));
   const W = R.W, V = R.V;
   const wline = W.now == null ? `<span class="sub">${W.n} weigh-ins; needs 3</span>` : `${r1(W.now)} <i>kg</i>`;
   const wchg = W.change == null ? '' : `<span class="wkchg ${Math.abs(W.pct) <= 1 && W.change <= 0.05 ? 'good' : W.change > 0.3 ? 'bad' : ''}">${sign(W.change, 1)} kg · ${sign(W.pct, 1)}%</span>`;
   const hrvNote = V.state ? `HRV week ${V.state === 'normal' ? 'inside' : V.state === 'low' ? 'below' : 'above'} your range (${Math.round(V.lo)}–${Math.round(V.hi)} ms).` : '';
   const head = `<div class="eyebrow">Week ${lbl(start)} – ${lbl(end)}</div><h2>${compact ? 'Your week' : 'The week in numbers'}</h2>`;
-  const table = `<table class="wk">
-    <tr><td>${why(W.why, W.label)}</td>${W.now == null ? `<td>${wline}</td>` : cell(wline, wchg)}</tr>
+  const table = `<div class="wk">
+    ${W.now == null ? tile(lb(W), DASH, `<span class="wkchg same">${W.n} weigh-ins; needs 3</span>`, true) : tile(lb(W), wline, wchg)}
     ${R.rows.map(tr).join('')}
-    <tr><td>${why('lift', 'Lifting sessions')}</td>${cell(`${R.L.lifts}${R.L.per ? ` <i>of ${R.L.per}</i>` : ''}`, `<span class="wkchg same">${R.L.liftsB} the week before</span>`)}</tr>
-    <tr><td>${why('zones', 'Active minutes')}</td>${cell(Math.round(R.L.who), `<span class="wkchg ${R.L.who >= 150 ? 'good' : ''}">WHO aims for 150</span>`)}</tr></table>`;
+    ${tile(why('lift', 'Lifting'), `${R.L.lifts}${R.L.per ? ` <i>of ${R.L.per}</i>` : ''}`, `<span class="wkchg same">${R.L.liftsB} the week before</span>`)}
+    ${tile(why('zones', 'Active min'), Math.round(R.L.who), `<span class="wkchg ${R.L.who >= 150 ? 'good' : ''}">WHO: 150</span>`)}</div>`;
   const foot = `<p class="sub small">Daily averages over days with data. A change is shown only when its 95% interval is clear of zero; otherwise it is within the normal day-to-day spread. ${hrvNote}</p>`;
   const focus = `<div class="wkfocus"><span class="eyebrow">Next week</span><b>${F.t}</b><p class="sub">${F.b} ${why(F.why, 'Why')}</p></div>`;
   return `<section class="block wkrev">${head}${table}${focus}${compact ? `<div class="rowb"><button class="ghost" data-act="wkread" data-v="${end}">Done</button><button class="ghost" data-act="wkshare" data-v="${end}">Share</button></div>` : foot}</section>`;
