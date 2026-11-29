@@ -34,8 +34,7 @@ function recoveryHero() {
       <div><span class="zone">${RS.score != null ? zw : R.level === 'unknown' ? 'Calibrating' : zw}</span><h2>${head}</h2><p class="sub">${sub}</p></div></div>
     ${parts ? `<div class="parts">${parts}</div>` : ''}
     ${R.why.length ? `<ul class="reasons">${R.why.map(([, t, ev]) => `<li><a href="#why-${ev}">${t}</a></li>`).join('')}</ul>` : ''}
-    ${amCardDue() ? '' : `<p class="sub small amline">${S.hrv[todayKey()] ? `Morning check done · ${r1(S.hrv[todayKey()].rmssd)} ms` : 'No morning check today.'} <a href="#strap-live">Strap ›</a></p>`}
-    <p class="sub small" style="margin:10px 0 0">${basis(R) || ''}${missing.length && R.level !== 'unknown' ? ` Not in today's number: ${missing.join(', ')}.` : ''} ${why('score', 'How the number is made')}</p></section>`;
+    <p class="sub small amline">${amCardDue() ? '' : `${S.hrv[todayKey()] ? `Morning check done · ${r1(S.hrv[todayKey()].rmssd)} ms.` : 'No morning check today.'} <a href="#strap-live">Strap ›</a> `}${basis(R) || ''}${missing.length && R.level !== 'unknown' ? ` Not in today's number: ${missing.join(', ')}.` : ''} ${why('score', 'How the number is made')}</p></section>`;
 }
 function hrvSection(bare) {
   const V = hrvState(), days = range(30), dots = {}, line = {};
@@ -43,14 +42,14 @@ function hrvSection(bare) {
     if (S.hrv[k]) dots[k] = S.hrv[k].rmssd;
     const W = hrvState(k); if (W.roll && W.week >= 3) line[k] = W.roll;
   }
-  const c = chart({ days, dots, line, band: V.lo ? [V.lo, V.hi] : null, fy: v => Math.round(v) });
+  const c = chart({ days, dots, line, band: V.lo ? [V.lo, V.hi] : null, fy: v => Math.round(v), h: 120 });
   const status = !V.lo ? `${plural(V.n, 'reading')} so far. ${V.need} more and your normal range appears.`
     : !V.state ? `Your normal range is ${Math.round(V.lo)}–${Math.round(V.hi)} ms${V.provisional ? ' (provisional until 2 weeks of readings)' : ''}. Three readings this week give a 7-day average to compare with it.`
     : `7-day average ${r1(V.roll)} ms is ${V.state === 'low' ? 'below' : V.state === 'high' ? 'above' : 'inside'} your range of ${Math.round(V.lo)}–${Math.round(V.hi)} ms${V.provisional ? ' (provisional)' : ''}.${V.state === 'high' ? ' Usually good; persistently high after hard training can mean saturation.' : ''}`;
   const pat = V.state && V.hrDelta != null ? ` Morning heart rate over the same days: ${sign(V.hrDelta, 1)} bpm against the baseline weeks${V.state === 'low' ? (V.hrDelta >= 3 ? ', the pattern that usually means fatigue, illness, short sleep or alcohol.' : ', so the fall in HRV is the weaker kind of signal.') : '.'}` : '';
   const body = `${stats([[V.now ? r1(V.now.rmssd) : DASH, 'today, ms'], [V.roll ? r1(V.roll) : DASH, '7-day average'], [V.lo ? `${Math.round(V.lo)}–${Math.round(V.hi)}` : DASH, 'normal range']])}
     ${c}${c ? legend([['dot', 'daily'], ['line', '7-day average'], ['band', 'your normal range']]) : ''}
-    ${para(status + (V.state === 'low' ? pat : ''), V.state === 'low' ? 'flag' : 'sub')}
+    ${V.state === 'normal' && !V.provisional ? '' : para(status + (V.state === 'low' ? pat : ''), V.state === 'low' ? 'flag' : 'sub')}
     ${historyList('Every morning check', Object.keys(S.hrv).sort().reverse().slice(0, 60).map(k => [k, `${r1(S.hrv[k].rmssd)} ms · ${Math.round(S.hrv[k].hr)} bpm${S.hrv[k].q ? ` · ${S.hrv[k].q}% clean` : ''}`]), 'hrv')}`;
   return bare ? body : sec('Morning HRV', body, { why: ['hrv', 'How it is read'], id: 'rc-hrv' });
 }
@@ -58,7 +57,7 @@ function rhrSection(bare) {
   const days = range(30), dots = {}, R = rhrTrend(), C = calibration();
   for (const k of days) { const r = restingHR(k); if (r) dots[k] = { v: r.v, hollow: r.src === 'watch' }; }
   const sleepHr = {}; for (const k of days) if (S.sleepx[k]?.hr) sleepHr[k] = S.sleepx[k].hr;
-  const c = chart({ days, dots, line: sleepHr, fy: v => Math.round(v) });
+  const c = chart({ days, dots, line: sleepHr, fy: v => Math.round(v), h: 120 });
   const mode = rhrMode(), note = mode === 'both' ? `Strap mornings are used as they are; watch days are shifted by ${sign(-C.rest.bias, 1)} bpm to match the strap.`
     : mode === 'watch' ? 'From the watch alone until 5 mornings have both a morning check and a watch reading; mixing them earlier would show the change of device as a change in you.'
     : 'From morning checks with the strap.';

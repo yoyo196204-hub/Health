@@ -13,7 +13,7 @@
 
 const HR = { conn: 'idle', name: '', battery: null, bpm: null, ibpm: null, contact: null, offSkin: 0, mode: null, kind: 'walk', t0: 0, last: 0,
   z: [0, 0, 0, 0], sum: 0, n: 0, max: 0, beats: [], wave: [], tr: [], bin: [], a1: [], a1At: 0, msg: '', tick: null, lock: null, gatt: null,
-  result: null, painted: 0, live: null, liveAt: 0, nextBeat: 0, stopHr: null, hrrFor: null, scale: null, raf: 0, pk: [], draftAt: 0 };
+  result: null, painted: 0, paintT: 0, re: 0, userOff: false, loc: null, model: '', fw: '', live: null, liveAt: 0, nextBeat: 0, stopHr: null, hrrFor: null, scale: null, raf: 0, pk: [], draftAt: 0 };
 // Who is wearing the strap. Anyone but you: their recordings are kept apart (rec.js) and never reach your verdict,
 // baselines, calibration or training load. Back to you whenever the strap disconnects, so a friend's check can never
 // run on into your morning.
@@ -32,20 +32,57 @@ async function strapConnect() {
   if (NATIVE) { HR.conn = 'connecting'; render(); nat('bleConnect', S.meta.h9?.id || ''); return; }
   try {
     HR.conn = 'connecting'; render();
-    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }], optionalServices: ['battery_service'] });
-    dev.addEventListener('gattserverdisconnected', () => strapLost('The strap disconnected.'));
-    const gatt = await dev.gatt.connect(), svc = await gatt.getPrimaryService('heart_rate');
-    const ch = await svc.getCharacteristic('heart_rate_measurement');
-    ch.addEventListener('characteristicvaluechanged', e => hrData(e.target.value, Date.now()));
-    await ch.startNotifications();
-    Object.assign(HR, { conn: 'on', name: dev.name || 'Strap', gatt });
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }], optionalServices: ['battery_service', 'device_information'] });
+    HR.userOff = false;
+    dev.addEventListener('gattserverdisconnected', () => webDropped(dev));
+    await webAttach(dev);
     buzz('ok');
-    try { HR.battery = (await (await (await gatt.getPrimaryService('battery_service')).getCharacteristic('battery_level')).readValue()).getUint8(0); } catch (e) { /* no battery service */ }
   } catch (e) {
     HR.conn = 'idle';
     setMsg(e.name === 'NotFoundError' ? '' : `Could not connect: ${e.message}`);
   }
   render();
+}
+// Chrome: connect to the chosen strap and subscribe to its beats; again after a drop.
+async function webAttach(dev) {
+  const gatt = await dev.gatt.connect(), svc = await gatt.getPrimaryService('heart_rate');
+  const ch = await svc.getCharacteristic('heart_rate_measurement');
+  if (!ch.__h) { ch.__h = e => hrData(e.target.value, Date.now()); ch.addEventListener('characteristicvaluechanged', ch.__h); }
+  await ch.startNotifications();
+  Object.assign(HR, { conn: 'on', name: dev.name || 'Strap', gatt, dev });
+  try { HR.battery = (await (await (await gatt.getPrimaryService('battery_service')).getCharacteristic('battery_level')).readValue()).getUint8(0); } catch (e) { /* no battery service */ }
+  try { HR.loc = (await svc.getCharacteristic('body_sensor_location').then(c => c.readValue())).getUint8(0); } catch (e) { /* not reported */ }
+}
+// The strap dropped in Chrome. Unless you disconnected it, it is called back as on Android: at once, then with a
+// growing pause up to 10 s, for three minutes, while the session goes on and the stretch without beats is a gap.
+async function webDropped(dev) {
+  if (HR.userOff || HR.conn !== 'on') return strapLost(HR.userOff ? '' : 'The strap disconnected.');
+  strapDrop(Date.now());
+  for (let i = 0; Date.now() - HR.re < RECONNECT_MS && !HR.userOff; i++) {
+    await new Promise(r => setTimeout(r, i ? Math.min(10000, 250 * 2 ** Math.min(i, 6)) : 0));
+    if (HR.userOff) break;
+    try { await webAttach(dev); return strapBack(); } catch (e) { /* not in range yet */ }
+  }
+  HR.re = 0;
+  strapLost(HR.userOff ? '' : 'The strap did not come back within three minutes.');
+}
+const RECONNECT_MS = 180000;
+// A drop during a session: the session goes on where a gap does no harm (Cardio, Live, Breathe: every measure is
+// worked out over the beats on either side, never across the gap). A check that is a fixed protocol (the morning
+// check, a spot check, the stand-up test, the resonance finder, heart-rate recovery) stops, as it would anyway.
+const GAP_OK = ['workout', 'live', 'breathe'];
+function strapDrop(at) {
+  if (HR.re) return;
+  HR.re = at || Date.now();
+  sfx('lost'); buzz('warn');
+  if (HR.mode && !GAP_OK.includes(HR.mode)) { const m = HR.mode, kept = HR.mode === 'hrr' ? '' : recKeepFailed(m); if (m === 'hrr') recDrop(); hrEnd(); HR.result = { type: m === 'morning' ? 'morning' : m, ok: false, why: `The strap dropped during the recording, so no result was saved.${kept}` }; }
+  renderSoft();
+}
+function strapBack() {
+  const gap = HR.re ? (Date.now() - HR.re) / 1000 : 0;
+  HR.re = 0; HR.last = Date.now(); buzz('ok'); sfx('connect');
+  if (HR.mode) toast(`Strap back after ${r1(gap)} s. The stretch without beats is marked as a gap.`);
+  renderSoft();
 }
 // The remembered strap connects by itself when the app opens with it on your chest: no dialogs and no errors.
 function strapAuto() {
@@ -64,11 +101,13 @@ function amAuto() {
   hrStart('morning');
   toast('Morning check started. Lie still.');
 }
-function strapDisconnect() { if (NATIVE) nat('bleDisconnect'); else HR.gatt?.disconnect?.(); }
+function strapDisconnect() { HR.userOff = true; if (NATIVE) nat('bleDisconnect'); else if (HR.gatt?.connected) HR.gatt.disconnect(); else if (HR.re) { HR.re = 0; strapLost(''); } }
 function strapForget() { S.meta.h9 = null; save(); if (NATIVE) nat('bleForget'); strapDisconnect(); }
 function strapLost(msg) {
   if (HR.conn === 'on') sfx('lost');
+  HR.re = 0;
   if (HR.mode === 'workout') hrStop();
+  else if (HR.mode === 'live' && typeof labDone === 'function') labDone();
   else if (HR.mode && HR.mode !== 'breathe') { const m = HR.mode, kept = recKeepFailed(m); hrEnd(); HR.result = { type: m === 'morning' ? 'morning' : m, ok: false, why: `The strap disconnected during the recording, so no result was saved.${kept}` }; msg = ''; }
   Object.assign(HR, { conn: 'idle', bpm: null, ibpm: null, contact: null, gatt: null, live: null });
   WEAR.who = 'me';
@@ -79,7 +118,12 @@ function strapLost(msg) {
 NEV.ble = e => {
   if (!e) return;
   if (e.battery != null) HR.battery = e.battery;
+  if (e.state === 'info') { if (e.loc != null) HR.loc = e.loc; if (e.model) HR.model = e.model; if (e.fw) HR.fw = e.fw; return; }
+  // Android is calling a dropped strap back: the session goes on (strapDrop), and the beats resume on reconnection.
+  if (e.state === 'reconnecting') { if (HR.conn === 'on') strapDrop(Number.isFinite(e.since) ? e.since : Date.now()); return; }
+  if (e.state === 'connected' && HR.re) { HR.userOff = false; Object.assign(HR, { conn: 'on', name: e.name || HR.name }); return strapBack(); }
   if (e.state === 'connected') {
+    HR.userOff = false;
     if (HR.conn !== 'on') { buzz('ok'); sfx('connect'); HR.amTry = Date.now(); }
     Object.assign(HR, { conn: 'on', name: e.name || 'Strap' });
     if (e.id && S.meta.h9?.id !== e.id) { S.meta.h9 = { id: e.id, name: e.name || 'Strap' }; save(); }
@@ -131,7 +175,16 @@ function hrData(v, now = Date.now()) {
   HR.last = now;
   if (HR.amTry) amAuto();
   if (first && !overlay?.type?.match?.(/add|set/)) return renderSoft();
-  if (now - HR.painted > 180) hrPaint();
+  hrPaintSoon();
+}
+// Each packet reaches the screen at once. A paint costs about 2 ms on a mid-range phone and packets come once a
+// second, so paints are kept at most one per 50 ms, and a packet inside that window is painted at its end. (It used to
+// be held until the next packet: one in ten reached the screen up to a second late.)
+const PAINT_MS = 50;
+function hrPaintSoon() {
+  const since = Date.now() - HR.painted;
+  if (since > PAINT_MS) { clearTimeout(HR.paintT); HR.paintT = 0; return hrPaint(); }
+  if (!HR.paintT) HR.paintT = setTimeout(() => { HR.paintT = 0; hrPaint(); }, PAINT_MS + 1 - since);
 }
 // The stretch of the timeline from t on: RR intervals, or [time, RR] pairs.
 // The timeline is in time order, so the start is found by stepping back from the end: reading the last minute costs
@@ -145,6 +198,8 @@ function beatsSince(t, until = Infinity) {
   while (j > i && B[j - 1][0] >= until) j--;
   return B.slice(i, j);
 }
+// Whether a stretch of the timeline has beats missing: one ends more than 0.7 s before the next begins.
+function beatGap(bs) { for (let i = 1; i < bs.length; i++) if (bs[i][0] - bs[i][1] - bs[i - 1][0] > 700) return true; return false; }
 function rrSince(t, until) { return beatsSince(t, until).map(b => b[1]); }
 // Once a second while connected: RMSSD, signal quality and breathing rate over the last minute of beats.
 function liveMetrics() {
@@ -254,7 +309,8 @@ function hrStart(mode) {
 // The clock runs on its own, so a strap that stops sending is noticed instead of freezing the screen.
 function hrTick() {
   const now = Date.now(), el = (now - HR.t0) / 1000;
-  const silent = now - HR.last > 15000, off = HR.offSkin && now - HR.offSkin > 12000;
+  // While a dropped strap is being called back, a session that tolerates a gap is not 'silent'.
+  const silent = now - HR.last > 15000 && !(HR.re && GAP_OK.includes(HR.mode)), off = HR.offSkin && now - HR.offSkin > 12000;
   if (HR.mode === 'morning') {
     if (silent || off) { const kept = recKeepFailed('morning'); hrEnd(); HR.result = { type: 'morning', ok: false, why: (off ? 'The strap lost skin contact for over 12 seconds. Wet the electrodes, tighten the strap and start again.' : 'Lost contact with the strap. Wet the electrodes and start again.') + kept }; buzz('warn'); return render(); }
     if (Math.floor(el) === SETTLE && !HR.started) { HR.started = 1; buzz('tick'); sfx('start'); }
@@ -264,8 +320,9 @@ function hrTick() {
     if (HR.bin.length >= 5) { const ok = HR.bin.filter(Boolean); HR.tr.push(ok.length ? Math.round(mean(ok)) : 0); HR.bin = []; if (HR.tr.length > 1440) HR.tr.shift(); }
     if (el >= 120 && now - HR.a1At >= 30000) {
       HR.a1At = now;
-      const raw = rrSince(now - 120000), C = rrClean(raw);
-      if (raw.length >= 100 && C.bad <= 0.05) {
+      const bs = beatsSince(now - 120000), raw = bs.map(b => b[1]), C = rrClean(raw);
+      // Two minutes with a gap in them (the strap dropped) are skipped: α1 needs the beats to follow each other.
+      if (raw.length >= 100 && C.bad <= 0.05 && !beatGap(bs)) {
         const a = dfaA1(C.rr);
         if (a != null && a > 0.1 && a < 2.5) { HR.a1.push([Math.round(el), Math.round(a * 1000) / 1000, Math.round(60000 / mean(C.rr))]); if (HR.a1.length > 300) HR.a1.shift(); }
       }

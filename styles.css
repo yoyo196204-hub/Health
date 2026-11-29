@@ -346,7 +346,7 @@ table.mt td:last-child { font-size: 15px; }
 .k.band { background: var(--good); opacity: .3; }
 .spark { width: 80px; height: 24px; flex: none; }
 .spark path { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
-.mspark { width: 100%; height: 34px; display: block; } .mspark path { fill: none; stroke: var(--c, var(--accent)); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.mspark { width: 100%; height: 26px; display: block; } .mspark path { fill: none; stroke: var(--c, var(--accent)); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .mspark .fill { fill: color-mix(in srgb, var(--c, var(--accent)) 16%, transparent); stroke: none; }
 
 /* ---------- rings ---------- */
@@ -484,10 +484,10 @@ html.still *, html.still *::before, html.still *::after { animation-duration: .0
 /* =====================================================================================================
    Today
    ===================================================================================================== */
-.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 18px 8px 14px; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 14px 8px 12px; }
 .tri { display: grid; justify-items: center; gap: 8px; text-decoration: none; color: inherit; min-width: 0; border-radius: 18px; padding: 4px 0; }
 .tri:active { transform: scale(.95); }
-.tri .ring { width: min(26vw, 104px); height: min(26vw, 104px); }
+.tri .ring { width: min(23vw, 92px); height: min(23vw, 92px); }
 .tri .ring > div b { font-size: min(6.6vw, 27px); }
 .tri .ring > div span { font-size: 10.5px; }
 .tri .tl { font: 650 12px var(--sans); letter-spacing: .02em; }
@@ -533,10 +533,12 @@ html.still *, html.still *::before, html.still *::after { animation-duration: .0
 .insight b { display: block; font-size: 15px; letter-spacing: -.01em; }
 .insight .sub { font-size: 12.5px; margin-top: 2px; }
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.duo > .card { margin: 0; display: grid; align-content: start; gap: 4px; min-height: 150px; }
+.duo > .card { margin: 0; display: grid; align-content: start; gap: 4px; }
 .duo .kpi b { font-size: 28px; }
-.duo .ring { width: 58px; height: 58px; }
+.duo .ring { width: 46px; height: 46px; }
 .duo .ring > div b { font-size: 13px; }
+.duo.slim .kpi b { font-size: 24px; } .duo.slim .kpi .sub { font-size: 11.5px; margin-top: 3px; line-height: 1.3; }
+.duo.slim .mspark { width: 54px; flex: none; height: 30px; }
 .dualrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sync-card { display: flex; align-items: center; gap: 12px; }
 
@@ -559,8 +561,8 @@ html.still *, html.still *::before, html.still *::after { animation-duration: .0
 .ds:disabled { opacity: .3; }
 .ds .full { position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--good); }
 .fsum .fs-top { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
-.fsum .ring { width: 136px; height: 136px; }
-.fsum .ring > div b { font-size: 34px; }
+.fsum .ring { width: 118px; height: 118px; }
+.fsum .ring > div b { font-size: 30px; }
 .fsum .ring > div span { font-size: 11.5px; }
 .fsum .fs-kv { display: grid; gap: 10px; }
 .fsum .fs-kv > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
@@ -590,13 +592,6 @@ html.still *, html.still *::before, html.still *::after { animation-duration: .0
 .pbar { display: grid; grid-template-columns: 74px 1fr 64px; gap: 10px; align-items: center; font-size: 13px; }
 .pbar b { text-align: right; font: 650 13px var(--sans); font-variant-numeric: tabular-nums; }
 .pbar .meter2 { height: 10px; }
-.wkbars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 120px; margin: 14px 0 2px; position: relative; }
-.wkbars .wb { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 6px; text-align: center; min-width: 0; border: 0; background: none; padding: 0; color: inherit; font: inherit; }
-.wkbars .wb i { align-self: end; display: block; border-radius: 8px 8px 4px 4px; background: var(--c, var(--fuel)); min-height: 3px; transform-origin: bottom; animation: grow .8s var(--spring) both; opacity: .9; }
-.wkbars .wb.empty i { background: var(--track); }
-.wkbars .wb.on i { box-shadow: 0 0 0 2px var(--bg2), 0 0 0 3.5px var(--c, var(--fuel)); }
-.wkbars .wb span { font: 600 10.5px var(--sans); color: var(--soft); letter-spacing: .04em; }
-.wkbars .tgt { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--soft); opacity: .7; pointer-events: none; }
 @keyframes grow { from { transform: scaleY(0); } }
 
 /* =====================================================================================================
@@ -1003,6 +998,8 @@ canvas.bx.sq { aspect-ratio: 1; height: auto; background: var(--bg2); border-rad
 .device.st-on .dvdot::after { animation: ringpulse 1.6s var(--ease) infinite; }
 .device.st-connecting .dvdot { background: var(--accent); --c: var(--accent); }
 .device.st-connecting .dvdot::after { animation: ringpulse .9s var(--ease) infinite; }
+.device.st-re .dvdot { background: var(--mid); --c: var(--mid); }
+.device.st-re .dvdot::after { animation: ringpulse .9s var(--ease) infinite; }
 html.still .dvdot::after { animation: none !important; }
 .dvfacts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .dv { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--bg3); color: var(--soft); font-variant-numeric: tabular-nums; }
@@ -1039,7 +1036,7 @@ html.still .stu, html.still .selbar { animation: none; }
 .stile .qi svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .stile b { display: block; font-size: 15px; }
 .stile .sub { font-size: 12.5px; }
-.stile.needs { opacity: .62; }
+.stneed { margin: 8px 4px 0; }
 .livemon .stats { margin-top: 4px; }
 .list.recs { margin: 0 0 4px; padding: 0 14px; background: var(--bg2); border-radius: var(--r3); box-shadow: var(--shadow), var(--hi); overflow: hidden; }
 .list li > a.recrow { display: flex; }
@@ -1267,7 +1264,9 @@ body { padding-bottom: calc(var(--tabh) + 28px + env(safe-area-inset-bottom)); }
 #toast { bottom: calc(var(--tabh) + 18px + env(safe-area-inset-bottom)); box-shadow: 0 16px 36px -14px rgba(0, 0, 0, .5); }
 
 /* Training on Today: what is next, how hard, and two buttons. */
-.trnext { display: grid; gap: 1px; margin: 2px 0 10px; }
+.trnext { display: grid; gap: 1px; margin: 2px 0 0; min-width: 0; }
+.trrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .trrow .solid { flex: none; padding-inline: 22px; }
+.trcard button.more-link { background: none; border: 0; padding: 0; cursor: pointer; }
 .trnext b { font: 650 18px/1.25 var(--sans); letter-spacing: -.015em; }
 .trcard .ease { margin: 4px 0 0; display: flex; align-items: center; background: none; padding: 0; border-radius: 0; }
 .trcard .ease .dot { margin: 0 8px 0 0; width: 8px; height: 8px; }
@@ -1305,8 +1304,9 @@ body { padding-bottom: calc(var(--tabh) + 28px + env(safe-area-inset-bottom)); }
 }
 
 /* Today's meals as four tiles: the one due now is lit, a full one shows its kcal and protein. */
-.mtiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
-.mtile { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 11px 4px 10px; border: 0; border-radius: 16px; color: var(--ink); text-align: center; min-height: 104px;
+.mtiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+#fuel.card { padding: 10px; }
+.mtile { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 9px 4px 8px; border: 0; border-radius: 16px; color: var(--ink); text-align: center; min-height: 0;
   background: var(--bg3); box-shadow: none; transition: transform .2s var(--spring), background-color .2s; }
 .mtile:active { transform: scale(.95); }
 .mtile .mi { width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; color: var(--soft); background: var(--bg2); }
@@ -1343,6 +1343,8 @@ body.lifting #view, body.lifting .scrim { transition: none !important; animation
 /* The insight deck: the cards waiting behind the top one show as edges under it. */
 .card.insight.deck { overflow: visible; }
 .deckdots { display: flex; gap: 4px; justify-content: center; margin: 8px 0 0; grid-column: 1 / -1; }
+.insight .deckdots { position: absolute; left: 0; right: 0; bottom: 7px; margin: 0; }
+.card.insight.deck { padding-bottom: 20px; }
 .deckdots i { width: 5px; height: 5px; border-radius: 3px; background: var(--line2); transition: width .4s var(--spring), background .3s; }
 .deckdots i.on { width: 14px; background: var(--accent); }
 .insight.enter { animation: deck-in .55s var(--spring) both; }
@@ -1520,19 +1522,6 @@ html.still .baplot rect.same { animation: none; }
 table.cal th { padding-left: 8px; }
 
 /* ---------- protein at each meal, 14 days (view-food.js) ---------- */
-.pgrid { display: grid; gap: 4px; margin: 10px 0 6px; }
-.pgrow { display: grid; grid-template-columns: 78px repeat(14, 1fr); gap: 3px; align-items: center; }
-.pgl { font-size: 12.5px; color: var(--ink2); display: flex; flex-direction: column; line-height: 1.15; }
-.pgl b { font: 650 12px var(--sans); color: var(--ink); }
-.pgd { font: 500 10px var(--sans); color: var(--soft); text-align: center; }
-.pgc { display: grid; place-items: center; aspect-ratio: 1; border-radius: 5px; font: 600 9px var(--sans); font-style: normal; color: var(--ink2); background: var(--bg3); overflow: hidden; }
-.pgc.ok { background: var(--pro); color: var(--bg2); }
-.pgc.half { background: color-mix(in srgb, var(--pro) 40%, var(--bg3)); color: var(--ink); }
-.pgc.low { background: var(--bg3); box-shadow: inset 0 0 0 1.4px color-mix(in srgb, var(--pro) 60%, transparent); }
-.pgc.none { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
-.k.pgk { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-.k.pgk.ok { background: var(--pro); } .k.pgk.half { background: color-mix(in srgb, var(--pro) 40%, var(--bg3)); }
-.k.pgk.low { background: var(--bg3); box-shadow: inset 0 0 0 1.4px var(--pro); } .k.pgk.none { box-shadow: inset 0 0 0 1px var(--line); }
 
 /* ---------- day tags (the log sheet) ---------- */
 .tagrow { display: grid; gap: 8px; margin: 2px 0 6px; }
@@ -1549,7 +1538,8 @@ table.cal th { padding-left: 8px; }
 .nw .sub { font-size: 12.5px; }
 .nw .chev { color: var(--faint); font-size: 20px; }
 .nw.tags { align-items: flex-start; }
-.nw.tags .tagchips { margin-top: 6px; }
+.nw.tags .tagchips { margin-top: 6px; gap: 6px; }
+.nw.tags .chip { padding: 6px 11px; font-size: 13px; min-height: 0; }
 .nw.tags .chip { min-height: 32px; padding: 0 12px; font-size: 12.5px; }
 /* An empty meal's choices: whole names, wrapping to a second line rather than cutting a food's name. */
 .mempty { flex-wrap: wrap; }
@@ -1623,9 +1613,11 @@ table.cal th { padding-left: 8px; }
 .ltd { display: block; font-size: 11.5px; font-weight: 600; color: var(--soft); }
 .ltd.good { color: var(--good); } .ltd.bad { color: var(--bad); }
 .latest > .sub { margin: 0; }
-.fhrv .sub { -webkit-line-clamp: 4; }
+.fhrv .sub, .pmeal .sub { -webkit-line-clamp: 4; }
+.card.flines { padding: 0; }
 /* An empty meal: its name, its +, and one row of one-tap choices; no "Nothing yet" when the choices say it. */
 .meal.card.empty { padding: 10px 14px 2px; }
+.meals > .meal.card { margin: 8px 0; }
 .meal.empty .mh { margin-bottom: 0; min-height: 0; }
 .meal.empty .mempty { padding: 4px 0 10px; }
 

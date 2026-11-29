@@ -75,7 +75,7 @@ function weekChange(r) {
   const d = r.ln ? Math.exp(r.now) - Math.exp(r.was) : C.d, good = r.better === 'up' ? d > 0 : r.better === 'down' ? d < 0 : r.target ? Math.abs(r.now - r.target) < Math.abs(r.was - r.target) : null;
   return `<span class="wkchg ${good == null ? '' : good ? 'good' : 'bad'}">${sign(d, r.d || 0)} ${r.unit === 'kcal' ? '' : r.unit}</span>`;
 }
-function wkCard(end = weekEnd(), compact = false) {
+function wkCard(end = weekEnd()) {
   const R = weekRows(end), F = weekFocus(R), start = shift(end, -6);
   const lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
   // Each figure a tile, three to a row: the label, the week's value, and its change (or how many days it still needs).
@@ -86,7 +86,7 @@ function wkCard(end = weekEnd(), compact = false) {
   const wline = W.now == null ? `<span class="sub">${W.n} weigh-ins; needs 3</span>` : `${r1(W.now)} <i>kg</i>`;
   const wchg = W.change == null ? '' : `<span class="wkchg ${Math.abs(W.pct) <= 1 && W.change <= 0.05 ? 'good' : W.change > 0.3 ? 'bad' : ''}">${sign(W.change, 1)} kg · ${sign(W.pct, 1)}%</span>`;
   const hrvNote = V.state ? `HRV week ${V.state === 'normal' ? 'inside' : V.state === 'low' ? 'below' : 'above'} your range (${Math.round(V.lo)}–${Math.round(V.hi)} ms).` : '';
-  const head = `<div class="eyebrow">Week ${lbl(start)} – ${lbl(end)}</div><h2>${compact ? 'Your week' : 'The week in numbers'}</h2>`;
+  const head = `<div class="eyebrow">Week ${lbl(start)} – ${lbl(end)}</div><h2>The week in numbers</h2>`;
   const table = `<div class="wk">
     ${W.now == null ? tile(lb(W), DASH, `<span class="wkchg same">${W.n} weigh-ins; needs 3</span>`, true) : tile(lb(W), wline, wchg)}
     ${R.rows.map(tr).join('')}
@@ -94,26 +94,31 @@ function wkCard(end = weekEnd(), compact = false) {
     ${tile(why('zones', 'Active min'), Math.round(R.L.who), `<span class="wkchg ${R.L.who >= 150 ? 'good' : ''}">WHO: 150</span>`)}</div>`;
   const foot = `<p class="sub small">Daily averages over days with data. A change is shown only when its 95% interval is clear of zero; otherwise it is within the normal day-to-day spread. ${hrvNote}</p>`;
   const focus = `<div class="wkfocus"><span class="eyebrow">Next week</span><b>${F.t}</b><p class="sub">${F.b} ${why(F.why, 'Why')}</p></div>`;
-  return `<section class="block wkrev">${head}${table}${focus}${compact ? `<div class="rowb"><button class="ghost" data-act="wkread" data-v="${end}">Done</button><button class="ghost" data-act="wkshare" data-v="${end}">Share</button></div>` : foot}</section>`;
+  return `<section class="block wkrev">${head}${table}${focus}${foot}<div class="rowb"><button class="ghost" data-act="wkshare" data-v="${end}">Share this week</button></div></section>`;
 }
 // On Today: from Sunday 17:00 through Monday, until marked read.
 function weekDue() {
   const end = weekEnd(), now = new Date();
   if (S.meta.wk === end || gapDays(end, todayKey()) > 1) return '';
   if (Object.keys(S.food).length + Object.keys(S.steps).length < 5) return '';
-  return wkCard(end, true);
+  // One row on Today: the week's one change, a tap from the whole week (Insights › Week), which counts as read.
+  const F = weekFocus(weekRows(end));
+  return `<section class="nowlist" aria-label="Your week"><a class="nw" href="#review-week" data-act="wkopen" data-v="${end}" style="--c:var(--accent)"><span class="ti">${ic('spark')}</span><span class="grow"><b>Your week is in</b><span class="sub">Next week: ${esc(F.t)}</span></span><span class="chev">›</span></a></section>`;
 }
 function weekText(end) {
   const R = weekRows(end), F = weekFocus(R), W = R.W;
   const lines = [`Week ${dateLabel(shift(end, -6), { day: 'numeric', month: 'short' })} – ${dateLabel(end, { day: 'numeric', month: 'short' })}`];
   if (W.now != null) lines.push(`Weight trend ${r1(W.now)} kg${W.change != null ? ` (${sign(W.change, 1)} kg)` : ''}`);
   for (const r of R.rows) lines.push(`${r.label}: ${r.now == null ? `not enough days (${r.n})` : `${(r.ln ? Math.exp(r.now) : r.now).toFixed(r.d || 0)} ${r.unit}`.trim()}`);
-  lines.push(`Lifting ${R.L.lifts}${R.L.per ? ` of ${R.L.per}` : ''} · active minutes ${Math.round(R.L.who)}`, `Next week: ${F.t}`);
+  lines.push(`Lifting ${R.L.lifts}${R.L.per ? ` of ${R.L.per}` : ''} · active minutes ${Math.round(R.L.who)}`);
+  const M = targets().model;
+  if (M.E != null) lines.push(`Burn learned from intake and weight: ${fmt(M.E)} ± ${fmt(1.96 * M.sd)} kcal a day (95%)`);
+  lines.push(`Next week: ${F.t}`);
   return lines.join('\n');
 }
 function weekAct(a, el) {
-  if (a === 'wkread') { S.meta.wk = el.dataset.v; save(); buzz('ok'); render(); return true; }
-  if (a === 'wkshare') { const t = weekText(el.dataset.v); if (NATIVE) nat('share', 'My week', t); else if (navigator.share) navigator.share({ text: t }).catch(() => {}); else { navigator.clipboard?.writeText(t); toast('Copied'); } return true; }
+  if (a === 'wkopen') { WKV.end = null; S.meta.wk = el.dataset.v; save(); return false; }
+  if (a === 'wkshare') { shareText('My week', weekText(el.dataset.v)); return true; }
   if (a === 'wkprev' || a === 'wknext') { WKV.end = shift(WKV.end || weekEnd(), a === 'wkprev' ? -7 : 7); if (WKV.end > weekEnd()) WKV.end = weekEnd(); buzz('tick'); render(); return true; }
   return false;
 }

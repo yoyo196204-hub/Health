@@ -339,7 +339,6 @@ const ACT = {
     fresh(null);
   },
   bkpick: () => { S.meta.welcomed = true; save(); nat('backupPick'); },
-  shareweek: () => { const T = targets(); shareText('Health · week', shareWeek(T, range(7).map(k => dayCells(k, T)), energy())); },
   // The log button: everything you might log, from anywhere.
   log: () => { if (pop?.kind === 'log') return closePop(); openPop({ kind: 'log' }); },
 };

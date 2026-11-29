@@ -70,11 +70,11 @@ function needsSyncLine() {
 // The three numbers the day turns on: how recovered you are, what is left to eat, and how you slept.
 function trio() {
   const D = trioData(), [zw, zc] = ZONE[D.rec.level], { score } = D.rec, { eaten, target, left } = D.fuel, sl = D.sleep.h;
-  const rec = ring('t-rec', score != null ? score / 100 : 0, { c: zc, size: 104, stroke: 9, glow: score != null,
+  const rec = ring('t-rec', score != null ? score / 100 : 0, { c: zc, size: 92, stroke: 8, glow: score != null,
     inner: score != null ? `<b class="num">${score}</b><span>%</span>` : `<b>${DASH}</b><span>${D.rec.level === 'unknown' ? 'learning' : ''}</span>` });
-  const fuel = ring('t-fuel', eaten / target, { c: left < 0 ? 'var(--bad)' : 'var(--fuel)', size: 104, stroke: 9, glow: true, over: eaten > target,
+  const fuel = ring('t-fuel', eaten / target, { c: left < 0 ? 'var(--bad)' : 'var(--fuel)', size: 92, stroke: 8, glow: true, over: eaten > target,
     inner: `<b class="num">${fmt(Math.abs(left))}</b><span>${left < 0 ? 'over' : 'left'}</span>` });
-  const slp = ring('t-sleep', sl != null ? sl / D.sleep.need : 0, { c: 'var(--sleep)', size: 104, stroke: 9, glow: sl != null,
+  const slp = ring('t-sleep', sl != null ? sl / D.sleep.need : 0, { c: 'var(--sleep)', size: 92, stroke: 8, glow: sl != null,
     inner: sl != null ? `<b class="num">${Math.floor(sl)}:${String(Math.round((sl % 1) * 60)).padStart(2, '0')}</b><span>hours</span>` : `<b>${DASH}</b><span>no night</span>` });
   return `<section class="card trio" style="--tint:${zc}">
     <a class="tri" href="#recovery-rec" style="--c:${zc}">${rec}<span class="tl">Recovery</span><span class="ts">${zw}</span></a>
@@ -126,19 +126,17 @@ function nowList() {
   const list = shown.length >= 2 ? `<div class="nwtiles n${shown.length}">${shown.map(tile).join('')}</div>` : shown.map(row).join('');
   return `<section class="nowlist" aria-label="Due today">${list}${tags}</section>`;
 }
-// Today's meals in one card: each meal one tap from adding, with its kcal and protein, and what to eat next.
-// The kcal left are in the ring above and the macros on Food, so neither is repeated here.
+// Today's meals in one card: each meal one tap from adding, with its kcal and protein. The kcal left are in the ring
+// above, the protein left on the meal due, and the macros and what to eat next on Food, so none is repeated here.
 function fuelCard() {
   const k = todayKey(), T = targets(), t = totals(k), due = nextMeal();
   const rows = MEALS.map(([m, l]) => {
     const mt = totals(k, m);
     return `<button class="mtile ${mt.n ? 'has' : ''} ${m === due && !mt.n ? 'due' : ''}" data-act="addto" data-m="${m}" aria-label="Add to ${l}"><span class="mi">${ic(MEAL_IC[m])}</span><span class="ml">${l}</span>${mt.n ? `<b class="num">${fmt(mt.k)}</b><span class="msub">${Math.round(mt.p)} g protein</span>` : `<b class="add">${ic('plus')}</b><span class="msub">${m === due ? 'due now' : 'empty'}</span>`}</button>`;
   }).join('');
-  return `<section class="card" id="fuel">${cardHead('Meals', 'food', 'var(--fuel)', `<a class="more-link" href="#food" data-act="gotoday">${Math.round(t.p)} / ${T.protein} g protein ›</a>`)}
-    <div class="mtiles">${rows}</div>
-    <p class="coach">${coach(T, t, k)}</p></section>`;
+  return `<section class="card" id="fuel" aria-label="Meals: ${Math.round(t.p)} of ${T.protein} g protein"><div class="mtiles">${rows}</div></section>`;
 }
-// The one thing your data says that is most worth knowing today.
+// The one thing your data says that is most worth knowing today, in one line: the tap opens where it is explained.
 function insightCard() {
   const H = headline();
   if (!H.length) return '';
@@ -146,7 +144,7 @@ function insightCard() {
   const start = new Date().getDate() % H.length, i = (start + (deckI ?? 0)) % H.length, h = H[i];
   const c = { food: 'var(--fuel)', heart: 'var(--heart)', sleep: 'var(--sleep)', body: 'var(--body)', move: 'var(--move)', train: 'var(--move)' }[h.dom] || 'var(--accent)';
   const many = H.length > 1;
-  return `<a class="card tap insight ${many ? 'deck' : ''} ${deckI ? 'enter' : ''}" href="${h.href}" ${many ? 'data-fling="deck"' : ''} data-k="ins${i}"><span class="ico" style="--c:${c}">${ic('spark')}</span><span><span class="eyebrow">From your data${many ? ` · ${(i - start + H.length) % H.length + 1} of ${H.length}` : ''}</span><b>${esc(h.t)}</b><span class="sub">${h.s}</span></span><span class="chev">›</span>${many ? `<span class="deckdots">${H.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</span>` : ''}</a>`;
+  return `<a class="card tap insight ${many ? 'deck' : ''} ${deckI ? 'enter' : ''}" href="${h.href}" ${many ? 'data-fling="deck"' : ''} data-k="ins${i}"><span class="ico" style="--c:${c}">${ic('spark')}</span><span><span class="eyebrow">From your data${many ? ` · ${(i - start + H.length) % H.length + 1} of ${H.length}` : ''}</span><b>${esc(h.t)}</b></span><span class="chev">›</span>${many ? `<span class="deckdots">${H.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</span>` : ''}</a>`;
 }
 // The body and movement side by side: the weight trend with its rate, and today's steps against the goal.
 function bodyMove() {
@@ -159,15 +157,13 @@ function bodyMove() {
     spark = `<svg class="mspark" viewBox="0 0 120 38" preserveAspectRatio="none" style="--c:var(--body)" aria-hidden="true"><path class="fill" d="M${pts.map(p => p.join(',')).join('L')}L120,38L0,38Z"/><path d="M${pts.map(p => p.join(',')).join('L')}"/></svg>`;
   }
   const rate = M.rate ?? (T.slope != null ? T.slope * 7 : null);
-  return `<div class="duo">
+  return `<div class="duo slim">
     <button class="card tap" data-act="weigh" data-s="weights" style="text-align:left;font:inherit;color:inherit;border:0">
       <span class="eyebrow">Weight ${w != null ? '· today' : '· trend'}</span>
-      <span class="kpi"><b class="num">${r1(w ?? M.W ?? T.wt)}<i>kg</i></b><span class="sub">${rate != null ? `${sign(rate, 2)} kg a week` : 'trend after a week'}</span></span>${spark}
-      <span class="sub">${w == null ? 'Tap to weigh in' : `Trend ${r1(M.W ?? T.wt)} kg`}</span></button>
+      <div class="dualrow"><span class="kpi"><b class="num">${r1(w ?? M.W ?? T.wt)}<i>kg</i></b><span class="sub">${rate != null ? `${sign(rate, 2)} kg a week` : 'trend after a week'}${w != null ? `<br>trend ${r1(M.W ?? T.wt)} kg` : ''}</span></span>${spark}</div></button>
     <a class="card tap" href="#review-long">
       <span class="eyebrow">Move</span>
-      <div class="dualrow">${ring('t-steps', st / T.stepGoal, { c: 'var(--move)', size: 58, stroke: 10, inner: `<b class="num">${Math.round(Math.min(999, st / T.stepGoal * 100))}</b>` })}<span class="kpi"><b class="num" style="font-size:22px">${fmt(st)}</b><span class="sub">of ${fmt(T.stepGoal)}</span></span></div>
-      <span class="sub">${Math.round(A.who)} of 150 active min this week</span></a></div>`;
+      <div class="dualrow">${ring('t-steps', st / T.stepGoal, { c: 'var(--move)', size: 46, stroke: 8, inner: `<b class="num">${Math.round(Math.min(999, st / T.stepGoal * 100))}</b>` })}<span class="kpi"><b class="num">${fmt(st)}</b><span class="sub">of ${fmt(T.stepGoal)} steps<br>${Math.round(A.who)} of 150 min this week</span></span></div></a></div>`;
 }
 // Last night: length, stages, heart rate asleep, and how regular the week's sleep has been.
 function nightCard() {
@@ -184,9 +180,8 @@ function trainCard() {
   const k = todayKey(), did = nextDay(shift(k, 1)), plan = sessionPlan(shift(k, 1), did), R = readiness();
   if (!plan.lifts.length) return '';
   const never = !S.meta.ogplan, stale = never || ogPlanStale();
-  return `<section class="card trcard">${cardHead(S.lifts[k] ? 'Done today · next in openGym' : 'Next in openGym', 'train', 'var(--move)')}
-    <div class="trnext"><b>${esc(plan.name)}</b><span class="sub">${esc(plan.focus)}</span><span class="sub ease lv-${R.level}"><span class="dot"></span>${EASE[R.level][0]}</span></div>
-    <div class="rowb duo2"><button class="solid" data-act="nextgo">Session</button><button class="ghost" data-act="trainlog">History</button></div>
+  return `<section class="card trcard">${cardHead(S.lifts[k] ? 'Done today · next in openGym' : 'Next in openGym', 'train', 'var(--move)', '<button class="more-link" data-act="trainlog">History ›</button>')}
+    <div class="trrow"><div class="trnext"><b>${esc(plan.name)}</b><span class="sub">${esc(plan.focus)}</span><span class="sub ease lv-${R.level}"><span class="dot"></span>${EASE[R.level][0]}</span></div><button class="solid" data-act="nextgo">Session</button></div>
     ${stale ? `<a class="trplan" href="#set-train">${never ? 'Put your plan in openGym' : 'Plan changed: send it to openGym again'}<span class="chev">›</span></a>` : ''}</section>`;
 }
 function vToday() {
