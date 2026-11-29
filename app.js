@@ -136,7 +136,7 @@ const WARM = { gen: -1, todo: [] };
 function warm() {
   if (typeof requestIdleCallback !== 'function' || WARM.gen === memo.gen) return;
   WARM.gen = memo.gen;
-  const parts = { review: ['energy', 'week', 'body', 'long', 'links'] };
+  const parts = { recovery: ['rec', 'sleep', 'cardio'], review: ['energy', 'week', 'body', 'long', 'links'] };
   WARM.todo = TABS.flatMap(t => parts[t] ? parts[t].map(p => [t, p]) : [[t]]).filter(([t, p]) => !(t === tab && (!p || SUB[t] === p)));
   const step = dl => {
     if (WARM.gen !== memo.gen || !WARM.todo.length) return;
@@ -168,15 +168,14 @@ function route() {
   // The older beat-by-beat addresses open the recording's own page.
   if (a === 'beats') { const r = bxRec(b || ''); if (r) { location.replace(`#rec-${r.id}`); return; } }
   const was = overlay, wasTab = tab;
-  let next = null, nextTab = tab, land = null;
+  let next = null, nextTab = tab;
   if (PAGES.includes(a)) next = { type: a, key: b };
   else if (VIEWS[a]) {
     nextTab = a;
     // #recovery-sleep, #review-links…: a tab can be opened at one of its parts. A strap recording that is running
     // brings up the part it lives in.
-    if (b && a in SUB) { SUB[a] = b; if (a === 'recovery') land = `hp-${b}`; }
-    else if (a === 'recovery' && nextTab !== wasTab && HR.mode) { SUB.recovery = HR.mode === 'morning' ? 'rec' : HR.mode === 'workout' || HR.mode === 'hrr' ? 'cardio' : SUB.recovery; land = `hp-${SUB.recovery}`; }
-    else if (a === 'recovery' && nextTab !== wasTab) SUB.recovery = 'rec';
+    if (b && a in SUB) SUB[a] = b;
+    else if (a === 'recovery' && nextTab !== wasTab && HR.mode) SUB.recovery = HR.mode === 'morning' ? 'rec' : HR.mode === 'workout' || HR.mode === 'hrr' ? 'cardio' : SUB.recovery;
   }
   if (next?.type === 'why' && was) next.under = was.type === 'why' ? was.under : was;
   if (next?.type === 'add') { offLoad().catch(() => {}); wholeLoad().catch(() => {}); }
@@ -198,8 +197,6 @@ function route() {
     renderView();
     if (top) scrollTo(0, 0);
     else if (dir === 'pop') scrollTo(0, scrollMem[tab] || 0);
-    // #recovery-sleep and the like: the long page opens scrolled to that run (the first run is the top).
-    if (land && !overlay) { if (land === 'hp-rec') scrollTo(0, 0); else jumpTo(land, !top && dir !== 'pop'); SUB.recovery = land.slice(3); }
     if (addNext === 'find' && overlay?.type === 'add') setTimeout(() => $('#q')?.focus(), 60);
     addNext = null;
   };
@@ -316,14 +313,7 @@ const ACT = {
     // A section in another part of the tab: that part first, then the section.
     if (!document.getElementById(id) && owner && owner[0] === tab) { SUB[tab] = owner[1]; renderView(); }
     const t = document.getElementById(id);
-    if (t) { buzz('tick'); jumpTo(id, true); }
-  },
-  // A run of a long page: scroll to it, the row staying at the top.
-  hjump: el => {
-    buzz('tick');
-    SUB[el.dataset.t] = el.dataset.v;
-    if (el.dataset.v === 'rec') scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' }); else jumpTo(`hp-${el.dataset.v}`, true);
-    $$('#view > .jumpnav button').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); });
+    if (t) { buzz('tick'); t.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }); }
   },
   // A part of a long tab: the row stays where it is on screen and the part below it changes.
   sub: el => {

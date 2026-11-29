@@ -1561,7 +1561,3 @@ table.cal th { padding-left: 8px; }
    The size each card last had is remembered, so the scrollbar and jumps to a section stay where they belong. */
 #view > section.card, #view > section.block, #view > .duo { content-visibility: auto; contain-intrinsic-size: auto 360px; }
 
-/* Heart as one long page: each run under a small heading, the row at the top jumping between them. */
-.hpart { display: contents; }
-.hpart > .grp { margin: 22px 2px 8px; font: 650 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
-#hp-rec > .grp { margin-top: 6px; }

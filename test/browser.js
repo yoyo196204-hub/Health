@@ -393,23 +393,13 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(await page.evaluate(() => Math.abs(document.getElementById('rc-sleep').getBoundingClientRect().top) < 200), 'tapping an input scrolls to its section');
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('.nights .sub')].some(e => /23:00–04:30/.test(e.textContent))), 'a night with no time in bed ends when its stages do');
     await shot('recovery');
-    // Insights is one part at a time, never pages long.
-    for (const [t, parts] of [['review', ['energy', 'body', 'long', 'links']]]) {
+    // Heart and Insights are one part at a time, never pages long.
+    for (const [t, parts] of [['recovery', ['rec', 'sleep', 'cardio']], ['review', ['energy', 'body', 'long', 'links']]]) {
       await go(t);
       for (const v of parts) { await part(t, v); const h = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight); assert.ok(h < 2.6, `${t} ${v} is ${h.toFixed(1)} screens`); }
     }
-    // Heart is one long page: the row jumps to a run, keeps the row at the top, and lights the run being read.
-    await go('recovery'); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(200);
-    assert.ok(await page.evaluate(() => ['hp-rec', 'hp-sleep', 'hp-cardio'].every(id => document.getElementById(id))), 'all three runs on one page');
-    await page.tap('.jumpnav button[data-v="cardio"]'); await page.waitForTimeout(900);
+    await go('recovery'); await page.tap('.subnav button[data-v="cardio"]'); await page.waitForTimeout(400);
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('#view .block h2')].some(h => /Cardio with the H9/.test(h.textContent))), 'strap cardio lives on Heart');
-    assert.ok(await page.evaluate(() => { const n = document.querySelector('.jumpnav').getBoundingClientRect(), g = document.querySelector('#hp-cardio > .grp').getBoundingClientRect(); return n.top <= 40 && g.top >= n.bottom - 2 && g.top < n.bottom + 60; }), 'the run lands right under the row');
-    assert.strictEqual(await page.evaluate(() => document.querySelector('.jumpnav button.on')?.dataset.v), 'cardio');
-    // Scrolling back up by finger lights Sleep, then Recovery, without a redraw.
-    await page.evaluate(() => { const g = document.querySelector('#hp-sleep > .grp'); scrollTo(0, g.getBoundingClientRect().top + scrollY - 70); }); await page.waitForTimeout(300);
-    assert.deepStrictEqual(await page.evaluate(() => [SUB.recovery, document.querySelector('.jumpnav button.on')?.dataset.v]), ['sleep', 'sleep']);
-    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300);
-    assert.strictEqual(await page.evaluate(() => document.querySelector('.jumpnav button.on')?.dataset.v), 'rec');
     // No Train tab: an old link lands on Today, whose training card is two buttons: the next session and what you lifted.
     assert.strictEqual(await page.evaluate(() => document.querySelectorAll('#tabs a').length), 4);
     await go('training');
@@ -698,9 +688,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await go('today');
   });
   await test('a tab opens at the part its link names', async () => {
-    await go('today'); await go('recovery-sleep'); await page.waitForTimeout(300);
+    await go('recovery-sleep');
     assert.deepStrictEqual(await page.evaluate(() => [tab, SUB.recovery, !!document.getElementById('rc-sleep'), document.querySelector('#tabs a.on')?.hash]), ['recovery', 'sleep', true, '#recovery']);
-    assert.ok(await page.evaluate(() => { const g = document.querySelector('#hp-sleep > .grp').getBoundingClientRect(); return g.top > 0 && g.top < 140; }), 'Heart opens scrolled to Sleep');
     await go('review-links');
     assert.deepStrictEqual(await page.evaluate(() => [tab, SUB.review, !!document.getElementById('in-links')]), ['review', 'links', true]);
     await go('today');

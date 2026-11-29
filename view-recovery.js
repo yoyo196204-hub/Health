@@ -130,17 +130,14 @@ function illLine() {
     : `Not read yet: ${esc(I.missing.join('; '))}.`;
   return `<p class="sub illline">Early sign of illness: ${t} ${why('ill', 'How')}</p>`;
 }
-// Heart is one long page in three runs, recovery, sleep and cardio, each under its own small heading. The row at
-// the top jumps to a run and lights the one you are reading, so the page is read by scrolling, never by switching.
-const HEART_PARTS = [['rec', 'Recovery'], ['sleep', 'Sleep'], ['cardio', 'Cardio']];
 function vRecovery() {
-  const H = hrProfile(), nav = jumpnav('recovery', HEART_PARTS);
+  const H = hrProfile(), nav = subnav('recovery', [['rec', 'Recovery'], ['sleep', 'Sleep'], ['cardio', 'Cardio']]), on = SUB.recovery;
   // Until this morning's check is done (or a session is running), it comes first: it is what the day's number waits for.
   const amFirst = !S.hrv[todayKey()] && (new Date().getHours() < 12 || HR.mode === 'morning') && (S.meta.h9 || Object.keys(S.hrv).length);
-  const run = (id, label, body) => body.trim() ? `<div class="hpart" id="hp-${id}"><p class="grp">${label}</p>${body}</div>` : '';
-  const rec = `${amFirst ? '' : part(recoveryHero)}${sec('Morning check', strapBlock('morning') + strapMsg(), { why: ['hrv', 'Why mornings'] })}${amFirst ? part(recoveryHero) : ''}${part(hrvSection)}${part(rhrSection)}${part(illLine)}`;
-  return `${appbar('Heart', `Resting ${H.rest} · max ${H.max} bpm`, `${strapPill()}${NATIVE ? syncPill() : ''}`)}${nav}
-    ${run('rec', 'Recovery', rec)}${run('sleep', 'Sleep', part(sleepSection) + part(nightSection))}${run('cardio', 'Cardio', part(cardioHeart) + part(devicesSection))}${watchRow()}`;
+  const body = on === 'sleep' ? part(sleepSection) + part(nightSection)
+    : on === 'cardio' ? part(cardioHeart) + part(devicesSection)
+    : `${amFirst ? '' : part(recoveryHero)}${sec('Morning check', strapBlock('morning') + strapMsg() + `<a class="navrow strapnav" href="#strap-sessions"><span class="ic" style="--c:var(--heart)">${ic('strap')}</span><span class="grow"><span class="nm">Every strap session</span><span class="sub">${plural(recList().length, 'recording')}, beat by beat, for you and anyone else</span></span><span class="chev">›</span></a>`, { why: ['hrv', 'Why mornings'] })}${amFirst ? part(recoveryHero) : ''}${part(hrvSection)}${part(rhrSection)}${part(illLine)}`;
+  return `${appbar('Heart', `Resting ${H.rest} · max ${H.max} bpm`, `${strapPill()}${NATIVE ? syncPill() : ''}`)}${nav}${body}${watchRow()}`;
 }
 // The watch's own page, next to the strap's.
 function watchRow() {
