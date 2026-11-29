@@ -26,7 +26,7 @@ function burnCard() {
   if (M.E == null) return sec('Your energy', para('Weigh in on a few mornings and log some complete days: your own burn is learned from both, and the interval narrows week by week.'), { why: ['burn', 'How'] });
   const hist = M.hist.slice(-90), days = hist.map(h => h.k), line = {}, ci = {}, bars = {};
   for (const h of hist) { line[h.k] = h.E; ci[h.k] = [h.E - 1.96 * h.sdE, h.E + 1.96 * h.sdE]; const t = S.food[h.k] && isComplete(h.k) ? totals(h.k).k : null; if (t != null) bars[h.k] = { v: t, cls: 'dim' }; }
-  const c = days.length >= 7 ? chart({ days, line, ci, bars, goal: T.kcal, c: 'var(--fuel)', fy: v => fmt(v), h: 170, now: true }) : '';
+  const c = days.length >= 7 ? chart({ days, line, ci, bars, goal: T.kcal, c: 'var(--fuel)', fy: v => fmt(v), h: 130, now: true }) : '';
   const conf = { calibrating: 'Learning', rough: 'Rough', good: 'Good', tight: 'Tight' }[M.conf];
   const wk = M.week, fatWk = wk ? wk.bal * 7 / M.rho : null;
   return `<section class="card" id="in-burn">${cardHead('Your energy', 'bolt', 'var(--fuel)', why('burn', 'how'))}
@@ -95,7 +95,7 @@ function hrvDriversCard() {
       ${wait.length ? `<div class="lneed">${wait.map(f => `<span>${f.x}: ${[f.n1 < DRV_MIN ? `${DRV_MIN - f.n1} more days after it` : '', f.n0 < DRV_MIN ? `${DRV_MIN - f.n0} more days without it` : ''].filter(Boolean).join(', ')} (${f.n1} and ${f.n0} so far)</span>`).join('')}</div>` : ''}</details>` : ''}
     ${Object.keys(S.tags).length < 2 * DRV_MIN ? para('Alcohol, late caffeine, illness and stress are tested from the day tags: the log button › What the day held, or Today in the morning, one tap each. A day you never answer is left out.', 'sub small') : ''}</section>`;
 }
-// How you eat across the week: logging, consistency, the weekday profile, weekends, protein spread.
+// How you eat across the week: logging, consistency, the weekday profile, weekends. (Protein is on the Brief.)
 function patternsCard() {
   const P = intakePatterns(), T = targets();
   if (P.full < 3) return '';
@@ -103,10 +103,9 @@ function patternsCard() {
   const bars = `<div class="wdbars">${P.byWd.map((v, i) => `<div class="${i >= 5 ? 'we' : ''}"><i style="height:${v != null ? Math.max(3, v / top * 70).toFixed(1) : 0}px;animation-delay:${i * 40}ms"></i><b>${v != null ? (v / 1000).toFixed(1) + 'k' : ''}</b><span>${wl[i]}</span></div>`).join('')}</div>`;
   const W = P.weekend;
   return `<section class="card" id="in-patterns">${cardHead('How you eat', 'food', 'var(--fuel)', why('logging', 'why logging matters'))}
-    ${stats([[`${P.logged}<i>/ ${P.days}</i>`, 'days logged, 4 weeks'], [`${P.on}<i>/ ${P.full}</i>`, 'complete days within 10% of target'], [P.sd != null ? `±${fmt(P.sd)}` : DASH, 'kcal day to day']])}
+    ${stats([[`${P.logged}<i>/ ${P.days}</i>`, 'days logged, 4 weeks'], [`${P.on}<i>/ ${P.full}</i>`, 'complete days within 10%'], [P.sd != null ? `±${fmt(P.sd)}` : DASH, 'kcal day to day']])}
     <h3>By day of the week, 8 weeks</h3>${bars}
-    ${W ? para(W.lo > 100 ? `Weekends run <b>${fmt(W.d)}</b> kcal higher than weekdays (95% interval ${fmt(W.lo)} to ${fmt(W.hi)}): about ${fmt(W.d * 2 / 7)} kcal a day of the week's deficit.` : W.hi < -100 ? `Weekends run ${fmt(-W.d)} kcal lower than weekdays.` : `Weekends and weekdays are alike (difference ${sign(W.d, 0)} kcal, interval ${fmt(W.lo)} to ${fmt(W.hi)}).`) : ''}
-    ${P.pAvg != null ? para(`Protein: ${Math.round(P.pAvg)} g a day on average against ${T.protein}.`) : ''}</section>`;
+    ${W ? para(W.lo > 100 ? `Weekends run <b>${fmt(W.d)}</b> kcal higher than weekdays (95% interval ${fmt(W.lo)} to ${fmt(W.hi)}): about ${fmt(W.d * 2 / 7)} kcal a day of the week's deficit.` : W.hi < -100 ? `Weekends run ${fmt(-W.d)} kcal lower than weekdays.` : `Weekends and weekdays are alike (difference ${sign(W.d, 0)} kcal, interval ${fmt(W.lo)} to ${fmt(W.hi)}).`) : ''}</section>`;
 }
 // ---------- the brief ----------
 // Everything the app reads, on one screen, in three lists: what to do more of, what to cut down, what to keep. Each
