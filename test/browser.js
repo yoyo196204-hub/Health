@@ -706,6 +706,56 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.deepStrictEqual(await page.evaluate(() => [tab, SUB.review, !!document.getElementById('in-links')]), ['review', 'links', true]);
     await go('today');
   });
+  // Insights in four parts: the brief opens on the week's figures, and Eating and Week open from them with a way back.
+  await test('insights: the brief holds the week; eating and week open from its figures and come back', async () => {
+    await go('review-brief');
+    const tabs = await page.$$eval('.subnav .seg button', b => b.map(x => x.textContent));
+    assert.deepStrictEqual(tabs, ['Brief', 'Body', 'Long run', 'Links']);
+    assert.ok(await page.$('.bwk .wk a.wkt[href="#review-energy"]'), 'the burn tile opens Eating');
+    assert.ok(await page.$('#in-brief'), 'the brief is under the week');
+    await page.tap('.bwk a.wkt[href="#review-energy"]'); await page.waitForTimeout(500);
+    assert.ok(await page.$('#in-burn'), 'Eating opened');
+    await page.tap('.backrow'); await page.waitForTimeout(500);
+    assert.deepStrictEqual(await page.evaluate(() => [SUB.review, !!document.querySelector('.bwk')]), ['brief', true]);
+    await go('today');
+  });
+  // You on one screen: no scrolling at the phone's size.
+  await test('you: the numbers and every setting fit on one screen', async () => {
+    await go('me');
+    const h = await page.evaluate(() => document.documentElement.scrollHeight);
+    assert.ok(h <= 915, `You is ${h} px tall; the Nord CE 5's screen is 915`);
+    assert.strictEqual(await page.$$eval('.mgrid .mtile', t => t.length), 12);
+    await go('today');
+  });
+  // A tap twice on the same chip is one food, every add can be undone, and a likely slip is said.
+  await test('food failsafes: a double tap adds once, an add is undone, a large entry is flagged', async () => {
+    await page.evaluate(() => { delete S.food[todayKey()]; save(); }); await go('food');
+    const chip = '#meal-breakfast .mempty .chip[data-act="q"]';
+    await page.waitForSelector(chip);
+    const id = await page.$eval(chip, b => b.dataset.id);
+    await page.evaluate(s => { const b = document.querySelector(s); b.click(); }, chip);
+    await page.evaluate(id => document.querySelector(`[data-act="q"][data-m="breakfast"][data-id="${id}"]`)?.click(), id);
+    assert.strictEqual(await page.evaluate(id => (S.food[todayKey()] || []).find(e => e.id === id && e.m === 'breakfast')?.q, id), 1, 'two quick taps add one');
+    await page.evaluate(() => { FS.last = null; const f = { id: 'qbig', n: 'Typo', u: 'entry', k: 1800, p: 0, fb: 0, cat: 'quick' }, sn = snapDay(); bump('lunch', f, 1); addedToast('Typo · lunch', sn, 1800); });
+    await page.waitForTimeout(100);
+    assert.match(await page.$eval('#toast', t => t.textContent), /1,800 kcal in one entry/);
+    await page.evaluate(() => document.querySelector('#toast button')?.click()); await page.waitForTimeout(200);
+    assert.ok(!await page.evaluate(() => (S.food[todayKey()] || []).some(e => e.id === 'qbig')), 'undo took it back');
+    await page.evaluate(() => { delete S.food[todayKey()]; save(); render(); });
+    await go('today');
+  });
+  // No Bluetooth: said once, on Live, and on no other part of the strap's page.
+  await test('strap without Bluetooth: said once, on Live only', async () => {
+    const real = await page.evaluate(() => strapSupported());
+    if (real) { await page.evaluate(() => { self.__sb = strapSupported; strapSupported = () => false; }); }
+    for (const p of ['live', 'sessions', 'trends', 'cal', 'people']) {
+      await go(`strap-${p}`);
+      const n = await page.evaluate(() => (document.querySelector('#view').innerText.match(/No Bluetooth/g) || []).length);
+      assert.strictEqual(n, p === 'live' ? 1 : 0, `${p}: ${n}`);
+    }
+    if (real) await page.evaluate(() => { strapSupported = self.__sb; });
+    await go('today');
+  });
   // Nothing drawn on a screen may sit on top of text: no two runs of text overlap, and no icon, button, meter or
   // input covers text it does not contain. Rings (text in the middle of a drawn circle) are what they are.
   await test('kirana shelf: packs by shop shelf under plain names, and a tap logs exactly what the row shows', async () => {

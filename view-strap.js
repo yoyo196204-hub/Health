@@ -54,19 +54,23 @@ function dayGroups(list, max = 400, mine = false) {
 }
 
 // ---------- the studio ----------
+// Without Bluetooth (a desktop browser, Firefox, iOS), there is nothing to connect: said once, in one line, on Live,
+// and on no other part of the strap's page. Everything recorded is still here to read.
+function stuNoBt() { return `<p class="nobt"><i aria-hidden="true"></i><span>No Bluetooth in this browser. Connect from the Android app or Chrome on Android; everything recorded reads here.</span></p>`; }
 function stuDevice() {
+  if (!strapSupported() && HR.conn !== 'on') return STU.part === 'live' ? stuNoBt() : '';
   const on = HR.conn === 'on', L = on ? liveMetrics() : null, since = HR.last ? (Date.now() - HR.last) / 1000 : null;
-  const state = on ? (HR.bpm == null ? 'Connected · waiting for a beat' : 'Connected') : HR.conn === 'connecting' ? 'Connecting…' : !strapSupported() ? 'No Bluetooth here' : S.meta.h9 ? 'Not connected' : 'No strap yet';
+  const state = on ? (HR.bpm == null ? 'Connected · waiting for a beat' : 'Connected') : HR.conn === 'connecting' ? 'Connecting…' : S.meta.h9 ? 'Not connected' : 'No strap yet';
   const facts = on ? [HR.battery != null ? `<span class="dv"><i class="batt" style="--b:${HR.battery}%"></i>${HR.battery}%</span>` : '',
     HR.contact === false ? '<span class="dv bad">No skin contact</span>' : HR.contact ? '<span class="dv good">Skin contact</span>' : '',
     L ? `<span class="dv ${L.q >= 95 ? 'good' : L.q >= 85 ? '' : 'bad'}">Signal ${L.q}%</span>` : '',
     `<span class="dv" id="stulag">${since != null && since < 600 ? `last beat ${r1(since)} s ago` : ''}</span>`].join('') : '';
   const btn = on ? '<button class="ghost small" data-act="hrdisconnect">Disconnect</button>' : HR.conn === 'connecting' ? '<button class="ghost small" data-act="hrdisconnect">Cancel</button>'
-    : !strapSupported() ? '' : `<button class="solid small" data-act="hrconnect">${S.meta.h9 && NATIVE ? `Connect ${esc(S.meta.h9.name)}` : 'Connect'}</button>`;
+    : `<button class="solid small" data-act="hrconnect">${S.meta.h9 && NATIVE ? `Connect ${esc(S.meta.h9.name)}` : 'Connect'}</button>`;
   return `<section class="card device st-${on ? 'on' : HR.conn}"><div class="dvtop"><span class="dvdot" aria-hidden="true"></span>
     <span class="grow"><b>${esc(on ? HR.name || 'Strap' : S.meta.h9?.name || 'Polar H9')}</b><span class="sub">${state}</span></span>${btn}</div>
     ${facts ? `<div class="dvfacts">${facts}</div>` : ''}${!on && strapSupported() ? `<p class="sub small">Wet the electrodes and put the strap on: it only wakes on skin. Close Polar Beat or Zepp if either holds it.</p>` : ''}
-    ${!strapSupported() && !on ? '<p class="sub small">Use the Android app, or Chrome on Android, to connect. Everything recorded is here to read either way.</p>' : ''}</section>`;
+</section>`;
 }
 // Who is wearing it: you, or someone whose readings stay theirs.
 function stuWearer() {

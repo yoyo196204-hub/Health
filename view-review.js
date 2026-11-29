@@ -169,18 +169,38 @@ function briefCard() {
   const li = x => `<li><a href="#why-${x.ev}"><span class="bt">${esc(x.t)}</span><span class="bv">${x.v}</span>${lv(x.ev) ? `<i class="lv lv${lv(x.ev)}" title="Grade of the evidence">${lv(x.ev)}</i>` : ''}</a></li>`;
   const list = (cls, h, a, all, empty) => `<div class="bl ${cls}"><h3>${h}${all > a.length ? ` <span class="sub">${a.length} of ${all}</span>` : ''}</h3>${a.length ? `<ul>${a.map(li).join('')}</ul>` : `<p class="sub">${empty}</p>`}</div>`;
   const missing = B.read.filter(([, c]) => !c).map(([l]) => l);
-  return `<section class="card brief" id="in-brief">${cardHead('Brief, last 4 weeks', 'insight', 'var(--sleep)', why('markers', 'Grades'))}
+  return `<section class="card brief" id="in-brief">${cardHead('Last 4 weeks', 'insight', 'var(--sleep)', why('markers', 'Grades'))}
     ${list('more', 'Do more', B.more, B.nMore, 'Nothing below its evidence band.')}
     ${list('cut', 'Cut down', B.cut, B.nCut, 'Nothing over its band.')}
-    ${list('keep', 'Keep', B.keep, B.nKeep, 'Nothing in its best band yet.')}
+    <div class="bl keep"><h3>Keep</h3>${B.keep.length ? `<div class="bkeep">${B.keep.map(x => `<a href="#why-${x.ev}" title="${esc(x.v)}">${esc(x.t)}</a>`).join('')}${B.nKeep > B.keep.length ? `<span class="sub">+${B.nKeep - B.keep.length}</span>` : ''}</div>` : '<p class="sub">Nothing in its best band yet.</p>'}</div>
     <p class="sub small bread">Read: ${B.read.filter(([, c]) => c).map(([l, c]) => c === 1 ? `1 ${l.replace(/s$/, '').replace(/s /, ' ')}` : `${c} ${l}`).join(' · ') || 'nothing yet'}.${missing.length ? ` None: ${missing.join(', ')}.` : ''}</p></section>`;
 }
+// The week at the top of the brief: the figures Eating and Week used to open on, six tiles, each one tap from its
+// detail. The burn the model has learned stands beside what was eaten, so the headline of Eating is here too.
+function briefWeek() {
+  const end = weekEnd(), R = weekRows(end), M = targets().model, g = k => R.rows.find(r => r.key === k), W = R.W;
+  const tile = (href, label, v, c, muted) => `<a class="wkt ${muted ? 'muted' : ''}" href="${href}"><span class="wkl">${label}</span><b class="num">${v}</b>${c}</a>`;
+  const row = (href, r, label) => r.now == null ? tile(href, label, DASH, `<span class="wkchg same">${r.n} of ${r.need} days</span>`, true) : tile(href, label, weekVal(r, r.now), weekChange(r) || '<span class="wkchg same">first week</span>');
+  const wt = W.now == null ? tile('#review-body', 'Weight', DASH, `<span class="wkchg same">${W.n} of 3 weigh-ins</span>`, true)
+    : tile('#review-body', 'Weight', `${r1(W.now)} <i>kg</i>`, W.change == null ? '<span class="wkchg same">first week</span>' : `<span class="wkchg ${W.change <= 0.05 ? 'good' : W.change > 0.3 ? 'bad' : ''}">${sign(W.change, 1)} kg</span>`);
+  const burn = M.E == null ? tile('#review-energy', 'You burn', DASH, '<span class="wkchg same">learning</span>', true)
+    : tile('#review-energy', 'You burn', `${fmt(M.E)}`, `<span class="wkchg same">±${fmt(1.96 * M.sd)} kcal</span>`);
+  const lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
+  return `<div class="bwk"><div class="bwh"><span class="eyebrow">${lbl(shift(end, -6))} – ${lbl(end)} · vs week before</span><a class="link" href="#review-week">Any week ›</a></div>
+    <div class="wk">${wt}${burn}${row('#review-energy', g('kcal'), 'Calories')}${row('#review-energy', g('protein'), 'Protein')}${row('#review-week', g('steps'), 'Steps')}${row('#review-week', g('sleep'), 'Sleep')}</div></div>`;
+}
+// Insights: four parts. Eating and Week are folded into the brief (their figures are its top row); their full pages
+// still open from those figures, under the brief, with a way back.
+const REVIEW_MORE = { energy: 'Eating', week: 'Week' };
 function vReview() {
-  const parts = [['brief', 'Brief'], ['energy', 'Eating'], ['week', 'Week'], ['body', 'Body'], ['long', 'Long run'], ['links', 'Links']];
-  const nav = subnav('review', parts), on = SUB.review;
-  const body = on === 'brief' ? part(briefCard) : on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(weekCard, targets()) + part(proteinGridCard) + part(patternsCard);
+  const parts = [['brief', 'Brief'], ['body', 'Body'], ['long', 'Long run'], ['links', 'Links']];
+  const deep = REVIEW_MORE[SUB.review] ? SUB.review : null;
+  const nav = deep ? `<nav class="subnav" aria-label="Parts of this page"><div class="seg">${parts.map(([v, l]) => `<button class="${v === 'brief' ? 'on' : ''}" aria-pressed="${v === 'brief'}" data-act="sub" data-t="review" data-v="${v}">${l}</button>`).join('')}</div></nav>` : subnav('review', parts);
+  const on = deep || SUB.review;
+  const back = deep ? `<button class="backrow" data-act="sub" data-t="review" data-v="brief">${ic('back')}<span>Brief</span><b>${REVIEW_MORE[deep]}</b></button>` : '';
+  const body = on === 'brief' ? part(briefWeek) + part(briefCard) : on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(weekCard, targets()) + part(proteinGridCard) + part(patternsCard);
   return `${appbar('Insights', 'What your data says', `<button class="mini" data-act="shareweek" aria-label="Share this week">Share</button>`)}
-    ${part(checkBanner)}${nav}${body}${part(checkRow)}`;
+    ${part(checkBanner)}${nav}${back}${body}${part(checkRow)}`;
 }
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('view-review.js');

@@ -35,7 +35,7 @@ function dayStrip() {
   const T = targets(), ws = weekStart(day), now = todayKey();
   return `<nav class="dstrip" id="dstrip" aria-label="Days of the week">${range(7, shift(ws, 6)).map(k => {
     const t = totals(k), f = clamp(t.k / T.kcal, 0, 1) * 100, fut = k > now;
-    return `<button class="ds ${k === day ? 'on' : ''} ${k === now ? 'today' : ''}" data-act="gday" data-k="${k}" ${fut ? 'disabled' : ''} aria-label="${dateLabel(k, { weekday: 'long', day: 'numeric', month: 'long' })}"><span class="dw">${weekday(k)}</span><span class="dr" style="--c:${dayColor(k, T)}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15" pathLength="100"/>${t.n ? `<circle class="fg" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${f.toFixed(1)} 100"/>` : ''}</svg><span class="dn">${+k.slice(8)}</span></span>${S.food[k] && isComplete(k) ? '<i class="full"></i>' : ''}</button>`;
+    return `<button class="ds ${k === day ? 'on' : ''} ${k === now ? 'today' : ''}" data-act="gday" data-k="${k}" ${fut ? 'disabled' : ''} aria-label="${dateLabel(k, { weekday: 'long', day: 'numeric', month: 'long' })}"><span class="dw">${weekday(k)}</span><span class="dr" style="--c:${dayColor(k, T)}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15" pathLength="100"/>${t.n ? `<circle class="fg" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${(ringLast['ds' + k] ?? f).toFixed(1)} 100" data-dash="${(ringLast['ds' + k] = f).toFixed(1)}"/>` : ''}</svg><span class="dn">${+k.slice(8)}</span></span>${S.food[k] && isComplete(k) ? '<i class="full"></i>' : ''}</button>`;
   }).join('')}</nav>`;
 }
 // The day at a glance: what is left as a ring, eaten / target / burn beside it, the four macros, and one suggestion.
@@ -43,7 +43,9 @@ function foodSummary(T, t) {
   const left = T.kcal - t.k, over = left < 0, M = T.model, lastLeft = foodSummary.last?.[day];
   (foodSummary.last ||= {})[day] = Math.abs(Math.round(left));
   const carbRef = Math.max(50, (T.kcal - 4 * T.protein - 0.3 * T.kcal) / 4), fatRef = 0.3 * T.kcal / 9;
-  const mac = (label, c, v, of, unit, tick) => `<div class="mac" style="--c:${c}"><span class="ml">${label}</span><b class="num">${Math.round(v)}<i>${of ? ` / ${of}` : ''} ${unit}</i></b>${meter2(v / (tick || of), c)}</div>`;
+  const LM = foodSummary.mac ||= {};
+  const mac = (label, c, v, of, unit, tick) => { const key = day + label, now = Math.round(v), was = LM[key] ?? now; LM[key] = now;
+    return `<div class="mac" style="--c:${c}"><span class="ml">${label}</span><b class="num"><span data-from="${was}" data-to="${now}" data-fmt="int">${now}</span><i>${of ? ` / ${of}` : ''} ${unit}</i></b>${meter2(v / (tick || of), c, null, false, 'mac' + key)}</div>`; };
   const burn = M.E != null && M.conf !== 'calibrating' ? `${fmt(M.E)}<i>±${fmt(1.96 * M.sd)}</i>` : `${fmt(T.formula)}<i>est.</i>`;
   return `<section class="card fsum" id="fuel">
     <div class="fs-top">${ring('fuel' + day, t.k / T.kcal, { c: over ? 'var(--bad)' : 'var(--fuel)', size: 136, stroke: 10, over: t.k > T.kcal, glow: true,
@@ -68,7 +70,7 @@ function mealCard(T, m, label, y) {
   // One line: yesterday's meal again and your most usual food for it (the + opens the rest).
   for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push(`<button class="chip" data-act="q" data-m="${m}" data-id="${esc(f.id)}" data-d="1">+ ${esc(f.n.replace(/ \(.*| \/.*/, ''))} <span class="muted">${fmt(f.k)}</span></button>`);
   return `<section class="meal card ${mt.n ? '' : 'empty'}" id="meal-${m}">
-    <div class="mh"><span class="ico" style="--c:var(--fuel)">${ic(MEAL_IC[m])}</span><h2>${label}${mt.n ? `<span class="sub num">${fmt(mt.k)} kcal</span>` : chips.length ? '' : '<span class="sub num">Nothing yet</span>'}</h2>${pm}<a class="plus" href="#add-${m}" aria-label="Add to ${label}">${ic('plus')}</a></div>
+    <div class="mh"><span class="ico" style="--c:var(--fuel)">${ic(MEAL_IC[m])}</span><h2>${label}${mt.n ? `<span class="sub num"><span data-from="${(mealCard.last ||= {})[day + m] ?? Math.round(mt.k)}" data-to="${(mealCard.last[day + m] = Math.round(mt.k))}" data-fmt="int">${fmt(mt.k)}</span> kcal</span>` : chips.length ? '' : '<span class="sub num">Nothing yet</span>'}</h2>${pm}<a class="plus" href="#add-${m}" aria-label="Add to ${label}">${ic('plus')}</a></div>
     ${rows.length ? `<ul class="mlist">${rows.join('')}</ul>` : ''}
     ${chips.length ? `<div class="mempty">${chips.join('')}</div>` : ''}
     ${rows.length >= 2 ? `<button class="link saveplate" data-act="psaveopen" data-m="${m}">Save as a plate</button>` : ''}</section>`;
@@ -153,6 +155,27 @@ function foodHrvLine() {
   const y = shift(todayKey(), -1), h = lastMealHour(y), last = h != null ? `Last eaten yesterday at ${hm(Math.round((h % 24) * 60))}${h >= 21 ? ' (late)' : ''}. ` : '';
   return `<a class="navrow card fhrv" href="#review-links"><span class="ic" style="--c:var(--heart)">${ic('heart')}</span><span class="grow"><span class="nm">Food and your mornings</span><span class="sub">${last}${lines.map(esc).join('. ')}.</span></span><span class="chev">›</span></a>`;
 }
+
+// ---------- failsafes ----------
+// Food is logged in a hurry, one-handed, often for a day already gone. So every way of adding can be taken back, a
+// second tap that lands on the same chip within a moment is read as one tap, an amount that is likely a slip (one
+// entry of 1,500 kcal or more, or a day past two and a half times its target) is said out loud, and a day marked
+// complete with too little in it (it would teach the burn model that you eat less than you do) can be undone.
+const FS = { big: 1500, dayX: 2.5, thin: 0.5, tapMs: 700, last: null };
+// One snapshot of the day's diary before a change, put back whole by Undo.
+function snapDay(k = day) { const L = S.food[k]; return { k, L: L ? L.map(e => ({ ...e })) : null }; }
+function putBack(sn) { if (sn.L) S.food[sn.k] = sn.L; else delete S.food[sn.k]; save(); render(); buzz('tick'); }
+// Where it went, in words: the meal, and the day when it is not today (a slip onto the wrong day is the common one).
+function whereTo(m, k = day) { return `${mealName(m).toLowerCase()}${k === todayKey() ? '' : `, ${dateLabel(k, { weekday: 'long' })}`}`; }
+function addedToast(msg, sn, kcal) {
+  const big = kcal >= FS.big;
+  // The add's own toast carries Undo, so the milestone that the same add sets off waits its turn (it would cover it).
+  FS.held = Date.now();
+  if (big) buzz('warn');
+  toast(big ? `${msg} · ${fmt(kcal)} kcal in one entry: check the amount` : msg, big ? 7000 : 4500, { label: 'Undo', fn: () => putBack(sn) });
+}
+// A double tap on the same chip within a moment adds once.
+function doubleTap(key) { const now = Date.now(), dup = FS.last && FS.last.key === key && now - FS.last.t < FS.tapMs; FS.last = { key, t: now }; return dup; }
 
 // ---------- add food ----------
 const CUSTOM = { basis: '100', bc: null };
@@ -332,9 +355,11 @@ function bump(meal, f, d) {
 function milestones() {
   const w = bump.was; bump.was = null;
   if (!w) return;
+  if (FS.held && Date.now() - FS.held < 300) { FS.held = 0; bump.was = w; return void setTimeout(milestones, 4600); }
   const T = targets(), b = w.t, a = totals(w.day);
   if (b.p < T.protein && a.p >= T.protein) { buzz('done'); toast(`Protein target reached: ${Math.round(a.p)} of ${T.protein} g`, 3200); }
   else if (b.k <= T.kcal && a.k > T.kcal) { buzz('warn'); toast(`${fmt(a.k - T.kcal)} kcal past the target. The weekly average is what counts.`, 4200); }
+  else if (b.k <= T.kcal * FS.dayX && a.k > T.kcal * FS.dayX) { buzz('warn'); toast(`${fmt(a.k)} kcal on ${w.day === todayKey() ? 'today' : dateLabel(w.day, { weekday: 'long' })}: more than twice the target. Worth a look for an entry logged twice.`, 6000); }
 }
 
 // ---------- any amount: the portion sheet ----------
@@ -403,8 +428,9 @@ function foodSum(e) {
   const cell = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
   const per = e.g ? `Per 100 ${unit}: ${Math.round(e.k / e.g * 100)} kcal · ${r1(e.p / e.g * 100)} g protein${has ? ` · ${r1(e.c / e.g * 100)} g carbs · ${r1(e.ft / e.g * 100)} g fat` : ''} · ${r1((e.fb || 0) / e.g * 100)} g fibre` : '';
   const off = atwaterOff(e);
+  const slip = e.k * q >= FS.big ? `<p class="flag small">${fmt(e.k * q)} kcal in one entry. If that is not a whole meal's worth, check the amount.</p>` : '';
   const chk = off != null && e.k >= 20 && Math.abs(off) > 0.2 ? `<p class="flag small">The energy and the macros of this food disagree by ${Math.round(Math.abs(off) * 100)}%: one of the numbers is probably mistyped.</p>` : '';
-  return `<div class="pmacs num">${cell(fmt(e.k * q), 'kcal')}${cell(r1(e.p * q), 'protein')}${cell(has ? r1(e.c * q) : DASH, 'carbs')}${cell(has ? r1(e.ft * q) : DASH, 'fat')}${cell(r1((e.fb || 0) * q), 'fibre')}</div>${per ? `<p class="sub small num center">${per}</p>` : ''}${chk}`;
+  return `<div class="pmacs num">${cell(fmt(e.k * q), 'kcal')}${cell(r1(e.p * q), 'protein')}${cell(has ? r1(e.c * q) : DASH, 'carbs')}${cell(has ? r1(e.ft * q) : DASH, 'fat')}${cell(r1((e.fb || 0) * q), 'fibre')}</div>${per ? `<p class="sub small num center">${per}</p>` : ''}${slip}${chk}`;
 }
 // One food's own numbers from a form: name, portion, weight, kcal and macros. Carbs and fat only as a pair.
 function formFood(px, base) {
@@ -469,8 +495,9 @@ function foodAct(a, el) {
   }
   if (a === 'plate') {
     const pl = S.plates[+el.dataset.i]; if (!pl) return true;
+    const sn = snapDay(), b = totals(day).k;
     for (const e of pl.items) bump(el.dataset.m, e, e.q);
-    buzz('ok'); toast(`${pl.n} added`); refreshAdd(); return true;
+    buzz('ok'); addedToast(`${pl.n} · ${whereTo(el.dataset.m)}`, sn, totals(day).k - b); refreshAdd(); return true;
   }
   if (a === 'delplate') {
     const i = +el.dataset.i, pl = S.plates[i]; if (!pl) return true;
@@ -494,8 +521,8 @@ function foodAct(a, el) {
     else if (a === 'pg') { const g = num(el.value, 1, 5000); if (g != null && f.g) { PORT.q = clamp(r2(g / f.g), 0.01, 50); paint(); } }
     else if (a === 'pmeal') { PORT.m = el.dataset.v; buzz('tick'); $$('.seg button[data-act="pmeal"]').forEach(b => b.classList.toggle('on', b.dataset.v === PORT.m)); const b = $('[data-act="padd"]'); if (b) b.textContent = `Add to ${mealName(PORT.m).toLowerCase()}`; }
     else {
-      bump(PORT.m, f, PORT.q); buzz('ok');
-      toast(`${qtxt(PORT.q)} × ${f.n} · ${MEALS.find(m => m[0] === PORT.m)[1].toLowerCase()}`);
+      const sn = snapDay(); bump(PORT.m, f, PORT.q); buzz('ok');
+      addedToast(`${qtxt(PORT.q)} × ${f.n} · ${whereTo(PORT.m)}`, sn, f.k * PORT.q);
       closePop();
     }
     return true;
