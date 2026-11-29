@@ -12,14 +12,15 @@ const STU = { part: 'live', run: null, fWho: 'all', fKind: 'all', panel: 'measur
 const STU_PARTS = [['live', 'Live'], ['sessions', 'Sessions'], ['trends', 'Trends'], ['cal', 'Calibrate'], ['people', 'People']];
 const REST_KINDS = ['morning', 'spot', 'live', 'breathe', 'rf', 'ortho', 'raw'];
 // What each session is for, in a line, and where it runs.
+// Each session: key, name, what it is, where it opens, icon, and the few words its tile shows (two tiles a row).
 const STARTS = [
-  ['morning', 'Morning check', 'On waking, lying still: the reading your recovery is built on', 'run', 'heart'],
-  ['spot', 'Spot check', 'Every measure at any time, in any position', '#lab-spot', 'pulse'],
-  ['live', 'Live', 'Open-ended, marked as you go, every measure moving', '#lab-live', 'insight'],
-  ['workout', 'Cardio', 'Zones, α1 every 30 s, your aerobic threshold, recovery after', 'run', 'move'],
-  ['breathe', 'Breathe', 'Paced slow breathing with your heart following it', '#lab-breathe', 'breathe'],
-  ['ortho', 'Stand-up test', 'Lying, then standing: the rise, the 30:15 ratio', '#lab-ortho', 'stand'],
-  ['rf', 'Resonance finder', 'Five breathing rates: the one your heart follows most', '#lab-rf', 'wave'],
+  ['morning', 'Morning check', 'On waking, lying still: the reading your recovery is built on', 'run', 'heart', 'on waking'],
+  ['spot', 'Spot check', 'Every measure at any time, in any position', '#lab-spot', 'pulse', 'any time'],
+  ['live', 'Live', 'Open-ended, marked as you go, every measure moving', '#lab-live', 'insight', 'open-ended'],
+  ['workout', 'Cardio', 'Zones, α1 every 30 s, your aerobic threshold, recovery after', 'run', 'move', 'zones · α1'],
+  ['breathe', 'Breathe', 'Paced slow breathing with your heart following it', '#lab-breathe', 'breathe', 'slow breathing'],
+  ['ortho', 'Stand-up test', 'Lying, then standing: the rise, the 30:15 ratio', '#lab-ortho', 'stand', 'lie, then stand'],
+  ['rf', 'Resonance finder', 'Five breathing rates: the one your heart follows most', '#lab-rf', 'wave', 'your best rate'],
 ];
 
 // ---------- small pieces ----------
@@ -57,17 +58,21 @@ function dayGroups(list, max = 400, mine = false) {
 // Without Bluetooth (a desktop browser, Firefox, iOS), there is nothing to connect: said once, in one line, on Live,
 // and on no other part of the strap's page. Everything recorded is still here to read.
 function stuNoBt() { return `<p class="nobt"><i aria-hidden="true"></i><span>No Bluetooth in this browser. Connect from the Android app or Chrome on Android; everything recorded reads here.</span></p>`; }
+// Body sensor location (0x2A38), as the strap reports it.
+const SENSOR_LOC = ['body', 'chest', 'wrist', 'finger', 'hand', 'ear lobe', 'foot'];
 function stuDevice() {
   if (!strapSupported() && HR.conn !== 'on') return STU.part === 'live' ? stuNoBt() : '';
   const on = HR.conn === 'on', L = on ? liveMetrics() : null, since = HR.last ? (Date.now() - HR.last) / 1000 : null;
-  const state = on ? (HR.bpm == null ? 'Connected · waiting for a beat' : 'Connected') : HR.conn === 'connecting' ? 'Connecting…' : S.meta.h9 ? 'Not connected' : 'No strap yet';
+  const state = on ? (HR.re ? `Reconnecting… ${HR.mode ? 'the session goes on; the gap is marked' : 'calling it back'}` : HR.bpm == null ? 'Connected · waiting for a beat' : 'Connected') : HR.conn === 'connecting' ? 'Connecting…' : S.meta.h9 ? 'Not connected' : 'No strap yet';
   const facts = on ? [HR.battery != null ? `<span class="dv"><i class="batt" style="--b:${HR.battery}%"></i>${HR.battery}%</span>` : '',
     HR.contact === false ? '<span class="dv bad">No skin contact</span>' : HR.contact ? '<span class="dv good">Skin contact</span>' : '',
     L ? `<span class="dv ${L.q >= 95 ? 'good' : L.q >= 85 ? '' : 'bad'}">Signal ${L.q}%</span>` : '',
-    `<span class="dv" id="stulag">${since != null && since < 600 ? `last beat ${r1(since)} s ago` : ''}</span>`].join('') : '';
+    `<span class="dv" id="stulag">${since != null && since < 600 ? `last beat ${r1(since)} s ago` : ''}</span>`,
+    HR.loc != null && SENSOR_LOC[HR.loc] ? `<span class="dv">Worn on the ${SENSOR_LOC[HR.loc]}</span>` : '',
+    HR.fw ? `<span class="dv">${esc(HR.model || 'Firmware')} ${esc(HR.fw)}</span>` : '', why('strapdata', 'what it sends')].join('') : '';
   const btn = on ? '<button class="ghost small" data-act="hrdisconnect">Disconnect</button>' : HR.conn === 'connecting' ? '<button class="ghost small" data-act="hrdisconnect">Cancel</button>'
     : `<button class="solid small" data-act="hrconnect">${S.meta.h9 && NATIVE ? `Connect ${esc(S.meta.h9.name)}` : 'Connect'}</button>`;
-  return `<section class="card device st-${on ? 'on' : HR.conn}"><div class="dvtop"><span class="dvdot" aria-hidden="true"></span>
+  return `<section class="card device st-${on ? HR.re ? 're' : 'on' : HR.conn}"><div class="dvtop"><span class="dvdot" aria-hidden="true"></span>
     <span class="grow"><b>${esc(on ? HR.name || 'Strap' : S.meta.h9?.name || 'Polar H9')}</b><span class="sub">${state}</span></span>${btn}</div>
     ${facts ? `<div class="dvfacts">${facts}</div>` : ''}${!on && strapSupported() ? `<p class="sub small">Wet the electrodes and put the strap on: it only wakes on skin. Close Polar Beat or Zepp if either holds it.</p>` : ''}
 </section>`;
@@ -89,20 +94,24 @@ function stuLive() {
   else if (which === 'workout') body = sec('Cardio', strapBlock('workout') + strapMsg() + other, { why: ['dfa', 'α1'] });
   else if (which === 'lab') body = `<section class="card"><div class="strap st-live">${liveHead()}<p class="sub center">${LABS[run]?.n || 'A session'} is running. <a class="link" href="#lab-${run}">Go to it ›</a></p></div></section>`;
   else if (HR.conn === 'on' && HR.bpm != null) body = `<section class="card livemon"><div class="strap st-live">${liveHead(true)}</div><div id="stulive">${stuLiveGrid()}</div></section>`;
-  const tiles = STARTS.map(([k, n, d, to, icn]) => {
-    const href = to === 'run' ? '' : to, need = k !== 'breathe' && HR.conn !== 'on';
-    const attr = to === 'run' ? `data-act="sturun" data-v="${k}"` : `href="${href}"`;
-    return `<${to === 'run' ? 'button' : 'a'} class="stile ${need ? 'needs' : ''}" ${attr}><span class="qi">${ic(icn)}</span><span class="grow"><b>${n}</b><span class="sub">${d}</span></span><span class="chev">›</span></${to === 'run' ? 'button' : 'a'}>`;
+  // With nothing connected, only Breathe can start (it paces without the strap); the rest are named in one line
+  // instead of six greyed-out tiles.
+  const on = HR.conn === 'on', shown = on ? STARTS : STARTS.filter(([k]) => k === 'breathe');
+  const two = shown.length > 1;
+  const tiles = shown.map(([k, n, d, to, icn, sh]) => {
+    const attr = to === 'run' ? `data-act="sturun" data-v="${k}"` : `href="${to}"`;
+    return `<${to === 'run' ? 'button' : 'a'} class="stile" ${attr} aria-label="${esc(n)}: ${esc(d)}"><span class="qi">${ic(icn)}</span><span class="grow"><b>${n}</b><span class="sub">${two ? sh : d}</span></span>${two ? '' : '<span class="chev">›</span>'}</${to === 'run' ? 'button' : 'a'}>`;
   }).join('');
+  const rest = on ? '' : '<p class="sub small stneed">Connect the strap to start a morning check, spot check, Live session, cardio, stand-up test or resonance finder.</p>';
   const recent = recList().slice(0, 4);
-  return `${body}${run || which ? '' : `<h3 class="sech">Start a session</h3><div class="stiles">${tiles}</div>`}
+  return `${body}${run || which ? '' : `<h3 class="sech">Start a session</h3><div class="stiles ${two ? 'two' : ''}">${tiles}</div>${rest}`}
     ${recent.length ? `<div class="secttl"><h3>Recent</h3><a href="#strap-sessions" data-act="stupart" data-v="sessions">All ${recList().length} ›</a></div><ul class="list recs">${recent.map(recRow).join('')}</ul>` : ''}`;
 }
 // Every measure over the last minute, refreshed in place once a second while the strap is on.
 function stuLiveGrid() {
   const L = HR.live || liveMetrics(), cell = (v, l) => `<div><b class="num">${v ?? DASH}</b><span class="sub">${l}</span></div>`;
   return `<div class="stats four lv">${cell(HR.ibpm ? Math.round(HR.ibpm) : null, 'this beat, bpm')}${cell(L?.rmssd != null ? Math.round(L.rmssd) : null, 'RMSSD, 1 min')}${cell(L?.sd != null ? Math.round(L.sd) : null, 'SDNN, 1 min')}${cell(L?.br != null ? r1(L.br) : null, 'breaths/min')}</div>
-    <p class="sub small center">From the last minute of beats, corrected as every recording is. Nothing here is saved until you start a session.</p>`;
+    <p class="sub small center">The last minute of beats, corrected. Saved only once a session starts.</p>`;
 }
 function stuSessions() {
   const all = recList(), who = STU.fWho, kind = STU.fKind;
@@ -128,7 +137,7 @@ function stuPeople() {
 function vStrap(part) {
   if (part && STU_PARTS.some(p => p[0] === part)) STU.part = part;
   const back = `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>`;
-  const body = STU.part === 'sessions' ? part2(stuSessions) : STU.part === 'people' ? part2(stuPeople) : STU.part === 'trends' ? part2(stuTrends) : STU.part === 'cal' ? part2(stuCal) : `${S.meta.h9 ? batteryBlock('A session keeps reading the strap with the screen off.') : ''}${part2(latestCard, WEAR.who || 'me')}${part2(calNudge)}${part2(stuWearer)}${part2(stuLive)}`;
+  const body = STU.part === 'sessions' ? part2(stuSessions) : STU.part === 'people' ? part2(stuPeople) : STU.part === 'trends' ? part2(stuTrends) : STU.part === 'cal' ? part2(stuCal) : `${S.meta.h9 ? batteryBlock('A session keeps reading the strap with the screen off.') : ''}${part2(latestCard, WEAR.who || 'me', HR.conn === 'on')}${part2(calNudge)}${part2(stuWearer)}${part2(stuLive)}`;
   return `${masthead('Strap', HR.conn === 'on' ? `${esc(HR.name || 'Strap')} · ${HR.bpm ?? DASH} bpm` : 'Polar H9', { before: back, after: why('metrics', 'The measures') })}
     ${part2(stuDevice)}${seg('stupart', STU_PARTS, STU.part, 'subnav2')}<div class="stu stu-${STU.part}">${body}</div>`;
 }

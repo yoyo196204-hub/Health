@@ -368,7 +368,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(/Watch against strap · /.test(await page.textContent('.calrow')), 'one row on Heart');
     await go('strap-cal'); await page.waitForTimeout(300);
     const t = await page.evaluate(() => document.getElementById('view').textContent);
-    assert.ok(/In use: strap = 1\.\d\d × watch/.test(t) && /10 min moderate/.test(t) && /5 min hard/.test(t), 'the line and the protocol');
+    assert.ok(/In use: strap = 1\.\d\d × watch/.test(t) && /10 min ?moderate/i.test(t) && /5 min ?hard/i.test(t), 'the line and the protocol');
     await shot('calibration');
     await page.evaluate(() => { Object.assign(S, window.__cal); save(); render(); });
   });
@@ -412,11 +412,11 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     }
     await go('recovery'); await page.tap('.subnav button[data-v="cardio"]'); await page.waitForTimeout(400);
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('#view .block h2')].some(h => /Cardio, 14 days/.test(h.textContent))), 'strap cardio lives on Heart');
-    // No Train tab: an old link lands on Today, whose training card is two buttons: the next session and what you lifted.
+    // No Train tab: an old link lands on Today, whose training card has two ways in: the next session and what you lifted.
     assert.strictEqual(await page.evaluate(() => document.querySelectorAll('#tabs a').length), 4);
     await go('training');
     assert.strictEqual(await page.evaluate(() => tab), 'today');
-    assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.trcard .rowb button').length), 2, 'two buttons');
+    assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.trcard [data-act="nextgo"], .trcard [data-act="trainlog"]').length), 2, 'two ways in');
     await page.tap('.trcard [data-act="trainlog"]'); await page.waitForTimeout(600);
     assert.ok(await page.evaluate(() => pop?.kind === 'train' && document.querySelector('#in-train').querySelectorAll(':scope > ul.list > li').length <= 4 + 7), 'short session list');
     await page.evaluate(() => closePop()); await page.waitForTimeout(400);
@@ -744,6 +744,40 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await page.evaluate(() => { delete S.food[todayKey()]; save(); render(); });
     await go('today');
   });
+  // A strap that drops mid-session: Cardio goes on with the gap marked, a morning check stops honestly, and a
+  // packet that arrives just after a paint is on screen within a frame or two, not a second later.
+  await test('strap drops: cardio carries on over the gap and reconnects; a morning check stops; every packet is painted', async () => {
+    await go('strap-live');
+    const pkt = (bpm, rrMs, t) => page.evaluate(([b, r, at]) => { const v = new DataView(new ArrayBuffer(4)); v.setUint8(0, 16 | 4 | 2); v.setUint8(1, b); v.setUint16(2, Math.round(r * 1.024), true); hrData(v, at); }, [bpm, rrMs, t]);
+    await page.evaluate(() => { HR.beats = []; HR.pk = []; HR.result = null; STU.run = null; NEV.ble({ state: 'connected', name: 'Polar H9 TEST', id: 'AA:BB' }); });
+    const t0 = await page.evaluate(() => Date.now());
+    for (let i = 0; i < 5; i++) await pkt(100, 600, t0 - 5000 + i * 1000);
+    await page.evaluate(() => { hrStart('workout'); });
+    await page.evaluate(() => NEV.ble({ state: 'reconnecting', since: Date.now(), try: 1 }));
+    let st = await page.evaluate(() => ({ mode: HR.mode, re: !!HR.re, conn: HR.conn, txt: document.querySelector('.device .sub')?.textContent || '' }));
+    assert.deepStrictEqual([st.mode, st.re, st.conn], ['workout', true, 'on']);
+    assert.match(st.txt, /Reconnecting/);
+    // 20 s without beats while it is being called back: Cardio is still running.
+    await page.evaluate(() => { HR.last -= 20000; hrTick(); });
+    assert.strictEqual(await page.evaluate(() => HR.mode), 'workout');
+    await page.evaluate(() => NEV.ble({ state: 'connected', name: 'Polar H9 TEST', id: 'AA:BB' }));
+    st = await page.evaluate(() => ({ mode: HR.mode, re: HR.re }));
+    assert.deepStrictEqual(st, { mode: 'workout', re: 0 });
+    // A packet just after a paint is shown at the end of the 180 ms window, not held for the next packet.
+    await page.evaluate(() => { HR.painted = Date.now(); });
+    await pkt(123, 488, await page.evaluate(() => Date.now()));
+    await page.waitForTimeout(260);
+    assert.strictEqual(await page.evaluate(() => HR.painted > 0 && Date.now() - HR.painted < 400 && HR.bpm), 123);
+    // A drop during a morning check ends it with a reason, and the strap is still being called back.
+    await page.evaluate(() => { hrStop(); HR.result = null; hrStart('morning'); NEV.ble({ state: 'reconnecting', since: Date.now(), try: 1 }); });
+    st = await page.evaluate(() => ({ mode: HR.mode, ok: HR.result?.ok, why: HR.result?.why || '' }));
+    assert.strictEqual(st.mode, null); assert.strictEqual(st.ok, false); assert.match(st.why, /dropped/);
+    // Given up after three minutes: disconnected for good.
+    await page.evaluate(() => NEV.ble({ state: 'disconnected', msg: 'The strap did not come back within three minutes.' }));
+    assert.deepStrictEqual(await page.evaluate(() => [HR.conn, HR.re]), ['idle', 0]);
+    await page.evaluate(() => { HR.result = null; setMsg(''); });
+    await go('today');
+  });
   // No Bluetooth: said once, on Live, and on no other part of the strap's page.
   await test('strap without Bluetooth: said once, on Live only', async () => {
     const real = await page.evaluate(() => strapSupported());
@@ -752,6 +786,9 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       await go(`strap-${p}`);
       const n = await page.evaluate(() => (document.querySelector('#view').innerText.match(/No Bluetooth/g) || []).length);
       assert.strictEqual(n, p === 'live' ? 1 : 0, `${p}: ${n}`);
+      // With nothing connected, Live offers Breathe (it needs no strap) and names the rest in one line.
+      if (p === 'live') { await page.evaluate(() => { STU.run = null; render(); }); assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('.stiles .stile b')].map(b => b.textContent)), ['Breathe']); }
+      if (p === 'live') assert.ok(await page.evaluate(() => /Connect the strap to start/.test(document.querySelector('.stneed')?.textContent)));
     }
     if (real) await page.evaluate(() => { strapSupported = self.__sb; });
     await go('today');

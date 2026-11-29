@@ -1098,7 +1098,9 @@ test('the brief: at most three lines a list, each tied to evidence, and every st
   const B2 = run(c, 'memo.clear(), briefData()'), cal = B2.cut.find(x => x.t === 'Calories');
   if (run(c, 'range(14).every(isComplete)')) assert.ok(cal && /target/.test(cal.v), JSON.stringify(B2.cut));
   const html = run(c, 'briefCard()');
-  assert.match(html, /Do more/); assert.match(html, /Cut down/); assert.match(html, /Read: /);
+  assert.match(html, /Do more/); assert.match(html, /Cut down/); assert.doesNotMatch(html, /Nothing read/, 'with every source read, the line is not shown');
+  run(c, 'S.waist = {}; memo.clear()');
+  assert.match(run(c, 'briefCard()'), /Nothing read in 4 weeks from: waists/);
 });
 test('the latest strap reading: against your own usual and the reading before, in one word', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {}, WEAR = { who: "me" };');
@@ -1743,6 +1745,8 @@ test('what a recording may hold: hostile or broken input is cut down to known, b
   assert.deepStrictEqual(r.edits, { ex: [[1, 2]], beat: { 3: 'keep' } });
   assert.strictEqual(r.ref, undefined); assert.ok(!Object.prototype.hasOwnProperty.call(r.x, 'constructor'));
   assert.strictEqual(run(c, "cleanRec({ id: 'x', t0: 1 })"), null);
+  // An interval kept exactly as the strap sent it, even a pause no single beat makes (two missed beats at 45 bpm).
+  assert.deepStrictEqual(run(c, "cleanRec({ id: 'r1763700000001', t0: 1763700000000, kind: 'spot', ru: [1000, 2800, 150, 1000] }).ru"), [1000, 2800, 150, 1000]);
   const noAt = t => t.replace(/"at":\d+/, '');
   assert.strictEqual(noAt(run(c, 'JSON.stringify(cleanRec(cleanRec(bad)))')), noAt(run(c, 'JSON.stringify(cleanRec(bad))')), 'idempotent');
   assert.deepStrictEqual(run(c, "sanitize({ people: [{ id: 'pab12cd', n: ' Asha ', by: 1990, sex: 'f' }, { id: 'bad', n: 'x' }, { id: 'pzz99zz' }] }).people"), [{ id: 'pab12cd', n: 'Asha', sex: 'f', by: 1990 }]);

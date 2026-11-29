@@ -43,8 +43,9 @@ function cleanRec(v) {
   const id = str(v.id, 24), t0 = num(v.t0, 1e12, 1e13);
   if (!/^r\d{13}[a-z0-9]{0,4}$/.test(id) || t0 == null) return null;
   const r = { id, v: 1, kind: REC_KINDS[v.kind] ? v.kind : 'raw', who: whoOk(v.who), t0: Math.round(t0) };
-  // Beats: ru in the strap's 1/1024 s (lossless), or rr in ms for recordings made before raw units were kept.
-  const ru = intArr(v.ru, 200, 2700, 60000), rr = ru.length ? [] : intArr(v.rr, 195, 2600, 60000);
+  // Beats: ru in the strap's 1/1024 s (lossless: every value a uint16 can carry, as sent, even one no heart could
+  // make; correction happens on reading, never on storing), or rr in ms for recordings made before raw units were kept.
+  const ru = intArr(v.ru, 1, 65535, 60000), rr = ru.length ? [] : intArr(v.rr, 195, 2600, 60000);
   if (ru.length) r.ru = ru; else if (rr.length) r.rr = rr;
   // Packets: [index of the last beat in it, ms from t0 at arrival, bpm, contact 0 none / 1 yes / 2 not reported].
   if (Array.isArray(v.pk) && (r.ru || r.rr)) {

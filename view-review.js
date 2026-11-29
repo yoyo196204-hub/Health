@@ -17,17 +17,6 @@ function dayCells(k, T) {
   };
 }
 // The week as text, for sharing with a coach or a doctor.
-function shareWeek(T, cells, E) {
-  const avg = key => { const v = cells.map(c => c[key]).filter(c => c && c.x != null); return v.length ? mean(v.map(c => c.x)) : null; };
-  const A = activityWeek(), L = sleepStats(7), R = rhrTrend(), wk = T.slope == null ? null : T.slope * 7;
-  const lines = [`Week to ${dateLabel(todayKey(), { day: 'numeric', month: 'long' })}`,
-    `Weight trend ${r1(T.wt)} kg${wk != null ? ` (${sign(wk, 2)} kg/week)` : ''}`,
-    `Calories ${avg('kcal') ? fmt(avg('kcal')) : '–'} of ${fmt(T.kcal)} · protein ${avg('protein') ? Math.round(avg('protein')) : '–'} of ${T.protein} g · fibre ${avg('fibre') ? Math.round(avg('fibre')) : '–'} g`,
-    `Steps ${avg('steps') ? fmt(avg('steps')) : '–'} a day · active minutes ${Math.round(A.who)} · strength days ${A.strengthDays}`,
-    `Sleep ${L.avg != null ? r1(L.avg) + ' h' : '–'} · resting HR ${R.now ? Math.round(R.now) : '–'} bpm`];
-  if (E.implied != null) lines.push(`Burn learned from intake and weight: ${fmt(E.implied)} ± ${fmt(1.96 * E.sd)} kcal/day`);
-  return lines.join('\n');
-}
 // ---------- Insights ----------
 // What the data says, one part at a time: your energy (the burn your body has shown, and how you eat), the body, the
 // long game, and the links that are real in your own data. The headlines live on Today; nothing here repeats them.
@@ -37,7 +26,7 @@ function burnCard() {
   if (M.E == null) return sec('Your energy', para('Weigh in on a few mornings and log some complete days: your own burn is learned from both, and the interval narrows week by week.'), { why: ['burn', 'How'] });
   const hist = M.hist.slice(-90), days = hist.map(h => h.k), line = {}, ci = {}, bars = {};
   for (const h of hist) { line[h.k] = h.E; ci[h.k] = [h.E - 1.96 * h.sdE, h.E + 1.96 * h.sdE]; const t = S.food[h.k] && isComplete(h.k) ? totals(h.k).k : null; if (t != null) bars[h.k] = { v: t, cls: 'dim' }; }
-  const c = days.length >= 7 ? chart({ days, line, ci, bars, goal: T.kcal, c: 'var(--fuel)', fy: v => fmt(v), h: 170, now: true }) : '';
+  const c = days.length >= 7 ? chart({ days, line, ci, bars, goal: T.kcal, c: 'var(--fuel)', fy: v => fmt(v), h: 130, now: true }) : '';
   const conf = { calibrating: 'Learning', rough: 'Rough', good: 'Good', tight: 'Tight' }[M.conf];
   const wk = M.week, fatWk = wk ? wk.bal * 7 / M.rho : null;
   return `<section class="card" id="in-burn">${cardHead('Your energy', 'bolt', 'var(--fuel)', why('burn', 'how'))}
@@ -101,12 +90,12 @@ function hrvDriversCard() {
   const more = other.length + wait.length;
   return `<section class="card" id="in-hrvd">${cardHead('What moves your HRV', 'heart', 'var(--heart)', why('hrvdrivers', 'how'))}
     ${hold.length ? `<div class="lrows">${hold.map(row).join('')}</div>` : para(D.tested ? `Nothing holds yet after correcting for ${plural(D.tested, 'factor')} tested at once.` : 'No factor has enough mornings on both sides yet.')}
-    ${para(`From ${plural(D.mornings, 'morning check')} in six months, each against its own 15-day average. Association, not proof: a day you train hard may also be a day you sleep less. The way to know is a self-experiment: change one thing for a week, then back, twice over (ABAB).`, 'sub small')}
+    ${para(`From ${plural(D.mornings, 'morning check')} in six months, each against its own 15-day average. Association, not proof (how › says how to test one).`, 'sub small')}
     ${more ? `<details class="inner"><summary>Not clear or not testable yet · ${more}</summary>${other.length ? `<div class="lrows">${other.map(row).join('')}</div>` : ''}
       ${wait.length ? `<div class="lneed">${wait.map(f => `<span>${f.x}: ${[f.n1 < DRV_MIN ? `${DRV_MIN - f.n1} more days after it` : '', f.n0 < DRV_MIN ? `${DRV_MIN - f.n0} more days without it` : ''].filter(Boolean).join(', ')} (${f.n1} and ${f.n0} so far)</span>`).join('')}</div>` : ''}</details>` : ''}
-    ${Object.keys(S.tags).length < 2 * DRV_MIN ? para('Alcohol, late caffeine, illness and stress are tested from the day tags: the log button › What the day held, or Today in the morning, one tap each. A day you never answer is left out.', 'sub small') : ''}</section>`;
+    ${Object.keys(S.tags).length < 2 * DRV_MIN ? para('Alcohol, late caffeine, illness and stress come from the day tags, one tap each on Today in the morning.', 'sub small') : ''}</section>`;
 }
-// How you eat across the week: logging, consistency, the weekday profile, weekends, protein spread.
+// How you eat across the week: logging, consistency, the weekday profile, weekends. (Protein is on the Brief.)
 function patternsCard() {
   const P = intakePatterns(), T = targets();
   if (P.full < 3) return '';
@@ -114,16 +103,15 @@ function patternsCard() {
   const bars = `<div class="wdbars">${P.byWd.map((v, i) => `<div class="${i >= 5 ? 'we' : ''}"><i style="height:${v != null ? Math.max(3, v / top * 70).toFixed(1) : 0}px;animation-delay:${i * 40}ms"></i><b>${v != null ? (v / 1000).toFixed(1) + 'k' : ''}</b><span>${wl[i]}</span></div>`).join('')}</div>`;
   const W = P.weekend;
   return `<section class="card" id="in-patterns">${cardHead('How you eat', 'food', 'var(--fuel)', why('logging', 'why logging matters'))}
-    ${stats([[`${P.logged}<i>/ ${P.days}</i>`, 'days logged, 4 weeks'], [`${P.on}<i>/ ${P.full}</i>`, 'complete days within 10% of target'], [P.sd != null ? `±${fmt(P.sd)}` : DASH, 'kcal day to day']])}
+    ${stats([[`${P.logged}<i>/ ${P.days}</i>`, 'days logged, 4 weeks'], [`${P.on}<i>/ ${P.full}</i>`, 'complete days within 10%'], [P.sd != null ? `±${fmt(P.sd)}` : DASH, 'kcal day to day']])}
     <h3>By day of the week, 8 weeks</h3>${bars}
-    ${W ? para(W.lo > 100 ? `Weekends run <b>${fmt(W.d)}</b> kcal higher than weekdays (95% interval ${fmt(W.lo)} to ${fmt(W.hi)}): about ${fmt(W.d * 2 / 7)} kcal a day of the week's deficit.` : W.hi < -100 ? `Weekends run ${fmt(-W.d)} kcal lower than weekdays.` : `Weekends and weekdays are alike (difference ${sign(W.d, 0)} kcal, interval ${fmt(W.lo)} to ${fmt(W.hi)}).`) : ''}
-    ${P.pAvg != null ? para(`Protein: ${Math.round(P.pAvg)} g a day on average against ${T.protein}.`) : ''}</section>`;
+    ${W ? para(W.lo > 100 ? `Weekends run <b>${fmt(W.d)}</b> kcal higher than weekdays (95% interval ${fmt(W.lo)} to ${fmt(W.hi)}): about ${fmt(W.d * 2 / 7)} kcal a day of the week's deficit.` : W.hi < -100 ? `Weekends run ${fmt(-W.d)} kcal lower than weekdays.` : `Weekends and weekdays are alike (difference ${sign(W.d, 0)} kcal, interval ${fmt(W.lo)} to ${fmt(W.hi)}).`) : ''}</section>`;
 }
 // ---------- the brief ----------
 // Everything the app reads, on one screen, in three lists: what to do more of, what to cut down, what to keep. Each
 // line is one of your numbers against the threshold the evidence sets, never a paragraph; the study is one tap away
 // and its grade is shown (1 trials or meta-analyses, 2 cohorts or validated methods, 3 smaller or n-of-1). At most
-// three lines a list, the largest gap first. Then what was read: how many days of each stream, and what is missing.
+// three lines a list, the largest gap first. A source with nothing in the four weeks is named under it.
 const BRIEF_MAX = 3;
 function briefData(end = todayKey()) {
   return cached('BR' + end, () => {
@@ -173,7 +161,7 @@ function briefCard() {
     ${list('more', 'Do more', B.more, B.nMore, 'Nothing below its evidence band.')}
     ${list('cut', 'Cut down', B.cut, B.nCut, 'Nothing over its band.')}
     <div class="bl keep"><h3>Keep</h3>${B.keep.length ? `<div class="bkeep">${B.keep.map(x => `<a href="#why-${x.ev}" title="${esc(x.v)}">${esc(x.t)}</a>`).join('')}${B.nKeep > B.keep.length ? `<span class="sub">+${B.nKeep - B.keep.length}</span>` : ''}</div>` : '<p class="sub">Nothing in its best band yet.</p>'}</div>
-    <p class="sub small bread">Read: ${B.read.filter(([, c]) => c).map(([l, c]) => c === 1 ? `1 ${l.replace(/s$/, '').replace(/s /, ' ')}` : `${c} ${l}`).join(' · ') || 'nothing yet'}.${missing.length ? ` None: ${missing.join(', ')}.` : ''}</p></section>`;
+    ${missing.length ? `<p class="sub small bread">Nothing read in 4 weeks from: ${missing.join(', ')}.</p>` : ''}</section>`;
 }
 // The week at the top of the brief: the figures Eating and Week used to open on, six tiles, each one tap from its
 // detail. The burn the model has learned stands beside what was eaten, so the headline of Eating is here too.
@@ -198,8 +186,8 @@ function vReview() {
   const nav = deep ? `<nav class="subnav" aria-label="Parts of this page"><div class="seg">${parts.map(([v, l]) => `<button class="${v === 'brief' ? 'on' : ''}" aria-pressed="${v === 'brief'}" data-act="sub" data-t="review" data-v="${v}">${l}</button>`).join('')}</div></nav>` : subnav('review', parts);
   const on = deep || SUB.review;
   const back = deep ? `<button class="backrow" data-act="sub" data-t="review" data-v="brief">${ic('back')}<span>Brief</span><b>${REVIEW_MORE[deep]}</b></button>` : '';
-  const body = on === 'brief' ? part(briefWeek) + part(briefCard) : on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(weekCard, targets()) + part(proteinGridCard) + part(patternsCard);
-  return `${appbar('Insights', 'What your data says', `<button class="mini" data-act="shareweek" aria-label="Share this week">Share</button>`)}
+  const body = on === 'brief' ? part(briefWeek) + part(briefCard) : on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(patternsCard);
+  return `${appbar('Insights', 'What your data says')}
     ${part(checkBanner)}${nav}${back}${body}${part(checkRow)}`;
 }
 // Loaded: this file ran to the end.
