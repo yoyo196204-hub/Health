@@ -110,12 +110,15 @@ function weekText(end) {
   const lines = [`Week ${dateLabel(shift(end, -6), { day: 'numeric', month: 'short' })} – ${dateLabel(end, { day: 'numeric', month: 'short' })}`];
   if (W.now != null) lines.push(`Weight trend ${r1(W.now)} kg${W.change != null ? ` (${sign(W.change, 1)} kg)` : ''}`);
   for (const r of R.rows) lines.push(`${r.label}: ${r.now == null ? `not enough days (${r.n})` : `${(r.ln ? Math.exp(r.now) : r.now).toFixed(r.d || 0)} ${r.unit}`.trim()}`);
-  lines.push(`Lifting ${R.L.lifts}${R.L.per ? ` of ${R.L.per}` : ''} · active minutes ${Math.round(R.L.who)}`, `Next week: ${F.t}`);
+  lines.push(`Lifting ${R.L.lifts}${R.L.per ? ` of ${R.L.per}` : ''} · active minutes ${Math.round(R.L.who)}`);
+  const M = targets().model;
+  if (M.E != null) lines.push(`Burn learned from intake and weight: ${fmt(M.E)} ± ${fmt(1.96 * M.sd)} kcal a day (95%)`);
+  lines.push(`Next week: ${F.t}`);
   return lines.join('\n');
 }
 function weekAct(a, el) {
   if (a === 'wkopen') { WKV.end = null; S.meta.wk = el.dataset.v; save(); return false; }
-  if (a === 'wkshare') { const t = weekText(el.dataset.v); if (NATIVE) nat('share', 'My week', t); else if (navigator.share) navigator.share({ text: t }).catch(() => {}); else { navigator.clipboard?.writeText(t); toast('Copied'); } return true; }
+  if (a === 'wkshare') { shareText('My week', weekText(el.dataset.v)); return true; }
   if (a === 'wkprev' || a === 'wknext') { WKV.end = shift(WKV.end || weekEnd(), a === 'wkprev' ? -7 : 7); if (WKV.end > weekEnd()) WKV.end = weekEnd(); buzz('tick'); render(); return true; }
   return false;
 }

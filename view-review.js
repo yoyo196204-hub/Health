@@ -17,17 +17,6 @@ function dayCells(k, T) {
   };
 }
 // The week as text, for sharing with a coach or a doctor.
-function shareWeek(T, cells, E) {
-  const avg = key => { const v = cells.map(c => c[key]).filter(c => c && c.x != null); return v.length ? mean(v.map(c => c.x)) : null; };
-  const A = activityWeek(), L = sleepStats(7), R = rhrTrend(), wk = T.slope == null ? null : T.slope * 7;
-  const lines = [`Week to ${dateLabel(todayKey(), { day: 'numeric', month: 'long' })}`,
-    `Weight trend ${r1(T.wt)} kg${wk != null ? ` (${sign(wk, 2)} kg/week)` : ''}`,
-    `Calories ${avg('kcal') ? fmt(avg('kcal')) : '–'} of ${fmt(T.kcal)} · protein ${avg('protein') ? Math.round(avg('protein')) : '–'} of ${T.protein} g · fibre ${avg('fibre') ? Math.round(avg('fibre')) : '–'} g`,
-    `Steps ${avg('steps') ? fmt(avg('steps')) : '–'} a day · active minutes ${Math.round(A.who)} · strength days ${A.strengthDays}`,
-    `Sleep ${L.avg != null ? r1(L.avg) + ' h' : '–'} · resting HR ${R.now ? Math.round(R.now) : '–'} bpm`];
-  if (E.implied != null) lines.push(`Burn learned from intake and weight: ${fmt(E.implied)} ± ${fmt(1.96 * E.sd)} kcal/day`);
-  return lines.join('\n');
-}
 // ---------- Insights ----------
 // What the data says, one part at a time: your energy (the burn your body has shown, and how you eat), the body, the
 // long game, and the links that are real in your own data. The headlines live on Today; nothing here repeats them.
@@ -123,7 +112,7 @@ function patternsCard() {
 // Everything the app reads, on one screen, in three lists: what to do more of, what to cut down, what to keep. Each
 // line is one of your numbers against the threshold the evidence sets, never a paragraph; the study is one tap away
 // and its grade is shown (1 trials or meta-analyses, 2 cohorts or validated methods, 3 smaller or n-of-1). At most
-// three lines a list, the largest gap first. Then what was read: how many days of each stream, and what is missing.
+// three lines a list, the largest gap first. A source with nothing in the four weeks is named under it.
 const BRIEF_MAX = 3;
 function briefData(end = todayKey()) {
   return cached('BR' + end, () => {
@@ -173,7 +162,7 @@ function briefCard() {
     ${list('more', 'Do more', B.more, B.nMore, 'Nothing below its evidence band.')}
     ${list('cut', 'Cut down', B.cut, B.nCut, 'Nothing over its band.')}
     <div class="bl keep"><h3>Keep</h3>${B.keep.length ? `<div class="bkeep">${B.keep.map(x => `<a href="#why-${x.ev}" title="${esc(x.v)}">${esc(x.t)}</a>`).join('')}${B.nKeep > B.keep.length ? `<span class="sub">+${B.nKeep - B.keep.length}</span>` : ''}</div>` : '<p class="sub">Nothing in its best band yet.</p>'}</div>
-    <p class="sub small bread">Read: ${B.read.filter(([, c]) => c).map(([l, c]) => c === 1 ? `1 ${l.replace(/s$/, '').replace(/s /, ' ')}` : `${c} ${l}`).join(' · ') || 'nothing yet'}.${missing.length ? ` None: ${missing.join(', ')}.` : ''}</p></section>`;
+    ${missing.length ? `<p class="sub small bread">Nothing read in 4 weeks from: ${missing.join(', ')}.</p>` : ''}</section>`;
 }
 // The week at the top of the brief: the figures Eating and Week used to open on, six tiles, each one tap from its
 // detail. The burn the model has learned stands beside what was eaten, so the headline of Eating is here too.
@@ -199,7 +188,7 @@ function vReview() {
   const on = deep || SUB.review;
   const back = deep ? `<button class="backrow" data-act="sub" data-t="review" data-v="brief">${ic('back')}<span>Brief</span><b>${REVIEW_MORE[deep]}</b></button>` : '';
   const body = on === 'brief' ? part(briefWeek) + part(briefCard) : on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(patternsCard);
-  return `${appbar('Insights', 'What your data says', `<button class="mini" data-act="shareweek" aria-label="Share this week">Share</button>`)}
+  return `${appbar('Insights', 'What your data says')}
     ${part(checkBanner)}${nav}${back}${body}${part(checkRow)}`;
 }
 // Loaded: this file ran to the end.

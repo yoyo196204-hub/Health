@@ -1098,7 +1098,9 @@ test('the brief: at most three lines a list, each tied to evidence, and every st
   const B2 = run(c, 'memo.clear(), briefData()'), cal = B2.cut.find(x => x.t === 'Calories');
   if (run(c, 'range(14).every(isComplete)')) assert.ok(cal && /target/.test(cal.v), JSON.stringify(B2.cut));
   const html = run(c, 'briefCard()');
-  assert.match(html, /Do more/); assert.match(html, /Cut down/); assert.match(html, /Read: /);
+  assert.match(html, /Do more/); assert.match(html, /Cut down/); assert.doesNotMatch(html, /Nothing read/, 'with every source read, the line is not shown');
+  run(c, 'S.waist = {}; memo.clear()');
+  assert.match(run(c, 'briefCard()'), /Nothing read in 4 weeks from: waists/);
 });
 test('the latest strap reading: against your own usual and the reading before, in one word', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {}, WEAR = { who: "me" };');
