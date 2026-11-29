@@ -368,7 +368,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(/Watch against strap · /.test(await page.textContent('.calrow')), 'one row on Heart');
     await go('strap-cal'); await page.waitForTimeout(300);
     const t = await page.evaluate(() => document.getElementById('view').textContent);
-    assert.ok(/In use: strap = 1\.\d\d × watch/.test(t) && /10 min moderate/.test(t) && /5 min hard/.test(t), 'the line and the protocol');
+    assert.ok(/In use: strap = 1\.\d\d × watch/.test(t) && /10 min ?moderate/i.test(t) && /5 min ?hard/i.test(t), 'the line and the protocol');
     await shot('calibration');
     await page.evaluate(() => { Object.assign(S, window.__cal); save(); render(); });
   });

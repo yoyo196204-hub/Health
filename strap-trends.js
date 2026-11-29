@@ -160,7 +160,7 @@ function baPlot(P, C) {
     return p.q ? `<rect class="same" ${st} x="${(X(xs[i]) - 3.4).toFixed(1)}" y="${(Y(ys[i]) - 3.4).toFixed(1)}" width="6.8" height="6.8" rx="1">${tt}</rect>`
       : `<circle class="${p.r ? 'hollow' : ''}" ${st} cx="${X(xs[i]).toFixed(1)}" cy="${Y(ys[i]).toFixed(1)}" r="3.2">${tt}</circle>`; }).join('');
   s += niceTicks(x0, x1).map(v => `<text class="x" x="${X(v).toFixed(1)}" y="${H - 5}" text-anchor="middle">${v}</text>`).join('');
-  return s + '</svg>' + legend([['dot hollow', 'morning check vs watch resting'], ['sq', 'resting pair, same minutes'], ['dot', 'shared workouts'], ['line', 'bias'], ['dash', '95% limits']]) + `<details class="inner"><summary>Reading the plot</summary>${para('Each dot is one reading taken with both: how far the watch was from the strap (up: watch higher) at that heart rate. A cloud that tilts means the watch errs more as effort rises.', 'sub small')}</details>`;
+  return s + '</svg>' + legend([['dot hollow', 'morning check vs watch resting'], ['sq', 'resting pair, same minutes'], ['dot', 'shared workouts'], ['line', 'bias'], ['dash', '95% limits']]);
 }
 function stuCal() {
   const K = calState(), { C, P } = K;
@@ -169,19 +169,13 @@ function stuCal() {
     drift: () => ['The watch has drifted', `The last three shared workouts average ${sign(K.drift.off, 1)} bpm off the correction (chance allows ±${r1(K.drift.meanLim)} for three), and ${K.drift.beyond} of them are each outside its ±${Math.round(K.drift.lim)} bpm limits. Two or three more paired sessions re-fit it.`, 'bad'],
     ok: () => ['Calibrated', `Last checked ${dateLabel(K.lastEx, { day: 'numeric', month: 'long' })}; due again around ${dateLabel(shift(K.lastEx, CAL_DUE), { day: 'numeric', month: 'long' })}.`, 'good'] })[K.due]();
   const row = (label, A, need) => `<tr><td>${label}</td><td>${A.n}</td><td>${A.bias == null ? `${need - A.n} more` : `${sign(A.bias, 1)} bpm`}</td><td>${A.lo == null ? DASH : `${sign(A.lo, 0)} to ${sign(A.hi, 0)}`}</td></tr>`;
-  const steps = [['5 min', 'Stand or sit still'], ['10 min', 'Easy: you could sing'], ['10 min', 'Moderate: you can talk in sentences'], ['5 min', 'Hard: a few words at a time'], ['3 min', 'Stand still to recover']];
   return `<section class="block calstat ${status[2]}"><div class="mh"><div><div class="eyebrow">Amazfit against the H9</div><h2>${status[0]}</h2></div>${why('devices', 'How this works')}</div>${para(status[1], 'sub small')}
       <table class="cal"><tr><th></th><th>Pairs</th><th>Watch reads</th><th>95% within</th></tr>${row('Mornings', C.rest, 5)}${row('At rest, same minutes', agreement(P.same.map(x => [x.w, x.s])), 5)}${row('Workouts', C.ex, 3)}</table>
-      <details class="inner"><summary>What each row is</summary>${para('Mornings: the strap\'s morning check against the watch\'s own resting figure for that day, which corrects that figure. At rest, same minutes: both read over the same 3 still minutes, which is how close the watch\'s sensor is at rest.', 'sub small')}</details>
       ${C.lineOn ? para(`In use: strap = ${C.line.m.toFixed(2)} × watch ${C.line.b < 0 ? '−' : '+'} ${Math.round(Math.abs(C.line.b))}, within ±${Math.round(1.96 * C.line.se)} bpm (95%).`) : C.exOn ? para(`In use: watch workout heart rate shifted by ${sign(-C.ex.bias, 1)} bpm.`) : ''}
-      ${baPlot(P, C)}</section>
-    ${calrSection()}
+      ${baPlot(P, C)}
+      <details class="inner"><summary>Reading the rows and the plot</summary>${para('Mornings: the strap\'s morning check against the watch\'s own resting figure for that day, which corrects that figure. At rest, same minutes: both read over the same 3 still minutes, which is how close the watch\'s sensor is at rest. Workouts: shared cardio sessions.', 'sub small')}${para('Each dot is one reading taken with both: how far the watch was from the strap (up: watch higher) at that heart rate. A cloud that tilts means the watch errs more as effort rises.', 'sub small')}</details></section>
     ${calBandSection()}
-    ${sec('A calibration session', `<p class="calline">${steps.map(([t, d]) => `<span><b class="num">${t}</b> ${d.split(':')[0].toLowerCase()}</span>`).join('')}</p>
-      <details class="inner"><summary>How, step by step</summary><ol class="calsteps">${steps.map(([t, d], i) => `<li style="--d:${i * 50}ms"><b class="num">${t}</b><span>${d}</span></li>`).join('')}</ol>
-      ${para('Watch snug, two fingers above the wrist bone; strap wet and centred. Start a workout on the watch and Cardio here at the same moment. One session gives a pair for every stretch of effort; three spread the line across your range.')}</details>
-      ${CALR.msg === 'nobt-cardio' ? `<p class="flag msg">${NOBT}</p>` : ''}
-      <div class="rowb"><button class="solid" data-act="stucal">Start the paired session</button></div>`)}`;
+    ${calrSection()}`;
 }
 
 // ---------- a resting pair ----------
@@ -283,13 +277,19 @@ function calrSection() {
   const waiting = Object.keys(S.calr || {}).sort().reverse().find(t => !S.calr[t].h && S.calr[t].w == null && Date.now() - +t < 3 * DAY);
   const show = CALR.res && S.calr[CALR.res] ? CALR.res : waiting;
   const msg = CALR.msg === 'nobt' ? NOBT : CALR.msg && CALR.msg !== 'nobt-cardio' ? CALR.msg : '';
-  const steps = [['Both on', 'Watch snug two fingers above the wrist bone; strap wet and centred. Starting a workout on the watch (Indoor walking or Free training) makes it read every second instead of once a minute.'],
+  const rest = [['Both on', 'Watch snug two fingers above the wrist bone; strap wet and centred. Starting a workout on the watch (Indoor walking or Free training) makes it read every second instead of once a minute.'],
     ['5 min still', 'Sit or lie down and stay still. The first 2 minutes settle; the strap averages the last 3.'],
     ['The watch', 'Its readings of those same 3 minutes come from Health Connect at the next sync. Outside a workout the Bip reads only every few minutes, too rarely for 3 minutes; a workout on the watch fixes that. Without one, type what the watch face shows at the end.']];
-  return sec('A resting pair', `${para(`${plural(n, 'pair')} so far${n < 5 ? ` of the 5 agreement at rest needs` : ''}. Five minutes still, both on; one a day.`)}
-    <details class="inner"><summary>How, step by step</summary><ol class="calsteps">${steps.map(([t, d], i) => `<li style="--d:${i * 50}ms"><b class="num">${t}</b><span>${d}</span></li>`).join('')}</ol></details>
+  const ride = [['5 min', 'Stand or sit still'], ['10 min', 'Easy: you could sing'], ['10 min', 'Moderate: you can talk in sentences'], ['5 min', 'Hard: a few words at a time'], ['3 min', 'Stand still to recover']];
+  const ol = a => `<ol class="calsteps">${a.map(([t, d], i) => `<li style="--d:${i * 50}ms"><b class="num">${t}</b><span>${d}</span></li>`).join('')}</ol>`;
+  // Both ways of pairing in one card: what each gives, the two buttons, and how to do each behind one tap.
+  return sec('Record a pair', `${para(`<b>Resting pair</b>: five minutes still, both on, one a day; ${plural(n, 'pair')} so far${n < 5 ? ' of the 5 rest needs' : ''}. <b>Paired session</b>: ${ride.map(([t]) => t).join(' · ')} of cardio with both, a pair for every stretch of effort.`, 'sub')}
+    <details class="inner"><summary>How, step by step</summary><h3>A resting pair</h3>${ol(rest)}<h3>A paired session</h3>${ol(ride)}
+      ${para('Start a workout on the watch and Cardio here at the same moment. Three sessions spread the line across your range.', 'sub small')}</details>
     ${msg ? `<p class="flag msg" role="status">${esc(msg).replace(/^Connect the strap first/, '<b>Connect the strap first</b>')}</p>` : ''}
-    <div class="rowb"><button class="solid" data-act="stucalr">Record a resting pair</button>${!strapSupported() ? '' : HR.conn !== 'on' ? '<button class="ghost" data-act="hrconnect">Connect the strap</button>' : ''}</div>
+    ${CALR.msg === 'nobt-cardio' ? `<p class="flag msg">${NOBT}</p>` : ''}
+    <div class="rowb duo2"><button class="solid" data-act="stucalr">Resting pair</button><button class="solid" data-act="stucal">Paired session</button></div>
+    ${strapSupported() && HR.conn !== 'on' ? '<div class="rowb"><button class="ghost" data-act="hrconnect">Connect the strap</button></div>' : ''}
     ${show ? calrCard(show) : ''}`, { why: ['devices', 'How this works'] });
 }
 
@@ -349,7 +349,7 @@ function calBandSection() {
     : `${ok.length ? `Trust the watch: <b>${ok.join(', ')}</b> (95% of its readings within ±10 bpm of the strap). ` : ''}${bad.length ? `Not for zones: <b>${bad.join(', ')}</b>; there, read effort from the strap, or take the watch as rough.` : ''}`;
   const ci = B.filter(b => b.enough && b.blo != null).map(b => `${b.label.toLowerCase()} ${sign(b.blo, 1)} to ${sign(b.bhi, 1)}`).join('; ');
   // No band has a single minute yet: what it needs, in one line, instead of a table of dashes.
-  if (!B.some(b => b.n)) return sec('Where the watch can be trusted', para('Needs 5 resting pairs for rest, then 20 steady minutes from 3 paired cardio sessions for each of easy, moderate and hard.'), { why: ['calband', 'How this is read'] });
+  if (!B.some(b => b.n)) return `<p class="sub small calneed">Where the watch can be trusted, by effort: after 5 resting pairs, and 20 steady minutes from 3 paired sessions in each of easy, moderate and hard. ${why('calband', 'How this is read')}</p>`;
   return sec('Where the watch can be trusted', `<table class="cal bands"><tr><th></th><th>Minutes</th><th>Bias</th><th>95% within</th><th></th></tr>${rows}</table>
     ${para(line)}${ci ? para(`The bias itself, across sessions (95% interval): ${ci} bpm.`, 'sub small') : ''}
     <details class="inner"><summary>How the bands are cut</summary>${para(`Bands by the strap's heart rate as a share of your reserve (resting ${H.rest}, maximum ${H.max}). Only steady minutes count. "Trust it" means bias within ±3 bpm and 95% of single readings within ±10 bpm, about half the width of one zone; that cut-off is this app's, not a standard.`, 'sub small')}</details>`, { why: ['calband', 'How this is read'] });
