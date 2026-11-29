@@ -172,11 +172,16 @@ function bxDraw() {
     for (const v of bxTicks(lo, hi, 4)) { const y = Y(v); g.beginPath(); g.moveTo(BX_PAD.l, y); g.lineTo(w - BX_PAD.r, y); g.stroke(); g.fillText(String(Math.round(v)), BX_PAD.l - 5, y); }
     g.textAlign = 'center';
     for (const v of bxTicks(BX.v0, BX.v1, Math.max(3, Math.floor(w / 80)))) { const x = bxX(v, w); g.fillText(v >= 60 ? clock(v) : `${+v.toFixed(1)} s`, x, h - 7); }
-    for (const [s, tag] of D.marks) {
-      if (s < BX.v0 || s > BX.v1) continue;
+    // Marks close together (the resonance finder's rates, a minute apart) must not print over each other: each label
+    // gets the room up to the next mark, shortened to its first word if that is all that fits, or left out.
+    const shown = D.marks.filter(([s]) => s >= BX.v0 && s <= BX.v1);
+    shown.forEach(([s, tag], i) => {
       const x = bxX(s, w); g.strokeStyle = col.sky; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, BX_PAD.t - 4); g.lineTo(x, h - BX_PAD.b); g.stroke(); g.setLineDash([]);
-      g.fillStyle = col.sky; g.textAlign = 'left'; g.fillText(tag, x + 3, 8); g.textAlign = 'center';
-    }
+      const room = (i + 1 < shown.length ? bxX(shown[i + 1][0], w) : w) - x - 8;
+      const label = [tag, tag.split(' ')[0]].find(t => g.measureText(t).width <= room);
+      if (label) { g.fillStyle = col.sky; g.textAlign = 'left'; g.fillText(label, x + 3, 8); }
+      g.textAlign = 'center';
+    });
     g.save(); g.beginPath(); g.rect(BX_PAD.l, 0, w - BX_PAD.l - BX_PAD.r, h); g.clip();
     // As the strap sent them: faint dots, clamped to the chart with a tick where one is off it.
     if (BX.raw) {

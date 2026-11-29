@@ -50,7 +50,7 @@ function foodSummary(T, t) {
   return `<section class="card fsum" id="fuel">
     <div class="fs-top">${ring('fuel' + day, t.k / T.kcal, { c: over ? 'var(--bad)' : 'var(--fuel)', size: 118, stroke: 9, over: t.k > T.kcal, glow: true,
       inner: `<b class="num" data-from="${lastLeft ?? Math.abs(Math.round(left))}" data-to="${Math.abs(Math.round(left))}" data-fmt="int">${fmt(Math.abs(left))}</b><span>kcal ${over ? 'over' : 'left'}</span>` })}
-      <div class="fs-kv"><div><span>Eaten</span><b class="num">${fmt(t.k)}</b></div><div><span>Target ${why('kcal', 'why')}</span><b class="num">${fmt(T.kcal)}</b></div><div><span>You burn ${why('burn', 'how')}</span><b class="num">${burn}</b></div></div></div>
+      <div class="fs-kv"><div><span>Eaten</span><b class="num">${fmt(t.k)}</b></div><div><span>Target ${info('kcal', 'Why this target')}</span><b class="num">${fmt(T.kcal)}</b></div><div><span>You burn ${info('burn', 'How your burn is worked out')}</span><b class="num">${burn}</b></div></div></div>
     <div class="macs">${mac('Protein', 'var(--pro)', t.p, T.protein, 'g')}${mac('Carbs', 'var(--carb)', t.c, null, 'g', carbRef)}${mac('Fat', 'var(--fat)', t.ft, null, 'g', fatRef)}${mac('Fibre', 'var(--fibre)', t.fb, T.fibre, 'g')}</div>
     ${t.n && t.kn < t.k * 0.97 ? `<p class="sub small" style="margin:6px 0 0">Carbs and fat known for ${Math.round(t.kn / t.k * 100)}% of the day's energy.</p>` : ''}
     <p class="coach">${coach(T, t)}</p></section>`;
@@ -297,13 +297,13 @@ function addRows(meal) {
 function addFoot(meal) {
   const t = totals(day, meal), T = targets(), all = totals(day), left = T.kcal - all.k;
   const bar = t.n && t.kn ? `<div class="mbar"><i class="mp" style="flex:${4 * t.p}"></i><i class="mc" style="flex:${4 * t.c}"></i><i class="mf" style="flex:${9 * t.ft}"></i></div>` : '<div class="mbar"></div>';
-  return `<div><b class="num">${t.n ? `${mealName(meal)} · ${fmt(t.k)} kcal · ${Math.round(t.p)} g protein` : `Nothing in ${mealName(meal).toLowerCase()} yet`}</b>${bar}<span class="sub num">Day ${fmt(all.k)} of ${fmt(T.kcal)} · <span class="${left < 0 ? 'down' : ''}">${fmt(Math.abs(left))} ${left < 0 ? 'over' : 'left'}</span> · protein ${Math.round(all.p)} / ${T.protein} g</span></div><button class="solid" data-act="close">Done</button>`;
+  return `<div><b class="num">${t.n ? `${mealName(meal)} · ${fmt(t.k)} kcal · ${Math.round(t.p)} g protein` : `Nothing in ${mealName(meal).toLowerCase()} yet`}</b>${bar}<span class="sub num"><span class="${left < 0 ? 'down' : ''}">${fmt(Math.abs(left))} kcal ${left < 0 ? 'over' : 'left'} today</span> · protein ${Math.round(all.p)}/${T.protein} g</span></div><button class="solid" data-act="close">Done</button>`;
 }
 function vAdd(meal) {
   const counts = { recent: recentFoods().length, thali: S.plates.length + THALI.length, mine: S.custom.length };
   const when = day === todayKey() ? 'today' : dateLabel(day, { weekday: 'short', day: 'numeric', month: 'short' });
   return `${masthead(`Add to ${mealName(meal).toLowerCase()}`, `Food · ${when}`, { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>` })}
-    <div class="addhead">${seg('addmeal', MEALS, meal, 'tight')}<div class="searchbar">${ic('search', 'class="mag"')}<input id="q" type="search" placeholder="Search: misal, pizza, roti, anda, chaas" value="${esc(query)}" autocomplete="off" enterkeyhint="search" aria-label="Search foods"><button class="clr" data-act="qclear" aria-label="Clear the search" ${query ? '' : 'hidden'}>×</button><button class="scanbtn" data-act="scango" data-m="${meal}" data-k="${day}" aria-label="Look up a barcode">${ic('scan')}</button></div>
+    <div class="addhead">${seg('addmeal', MEALS, meal, 'tight')}<div class="searchbar">${ic('search', 'class="mag"')}<input id="q" type="search" placeholder="Search: roti, dal, anda…" value="${esc(query)}" autocomplete="off" enterkeyhint="search" aria-label="Search foods"><button class="clr" data-act="qclear" aria-label="Clear the search" ${query ? '' : 'hidden'}>×</button><button class="scanbtn" data-act="scango" data-m="${meal}" data-k="${day}" aria-label="Look up a barcode">${ic('scan')}</button></div>
     <div class="chips" id="chips">${CATS.map(([c, l]) => `<button class="${c === cat && !query ? 'on' : ''}" data-act="cat" data-c="${c}">${l}${counts[c] ? `<i class="cnt">${counts[c]}</i>` : ''}</button>`).join('')}</div>
     </div><p class="hint">Tap to add one · hold, or swipe right, for any amount</p>
     <ul class="foods" id="rows">${addRows(meal)}</ul>

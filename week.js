@@ -80,7 +80,7 @@ function wkCard(end = weekEnd()) {
   const lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
   // Each figure a tile, three to a row: the label, the week's value, and its change (or how many days it still needs).
   const tile = (label, v, c, muted) => `<div class="wkt ${muted ? 'muted' : ''}"><span class="wkl">${label}</span><b class="num">${v}</b>${c || ''}</div>`;
-  const SHORT = { 'Resting heart rate': 'Resting HR', 'Weight trend': 'Weight' }, lb = r => why(r.why, SHORT[r.label] || r.label);
+  const SHORT = { 'Resting heart rate': 'Resting HR', 'Weight trend': 'Weight', 'Morning HRV': 'HRV' }, lb = r => why(r.why, SHORT[r.label] || r.label);
   const tr = r => r.now == null ? tile(lb(r), DASH, `<span class="wkchg same">${r.n} of ${r.need} days</span>`, true) : tile(lb(r), weekVal(r, r.now), weekChange(r));
   const W = R.W, V = R.V;
   const wline = W.now == null ? `<span class="sub">${W.n} weigh-ins; needs 3</span>` : `${r1(W.now)} <i>kg</i>`;

@@ -1,6 +1,7 @@
 'use strict';
 // Building blocks every screen uses, so a stat, a section, a source label or a chart looks and behaves the same everywhere.
 
+function info(key, label) { return EVID[key] ? `<a class="info" href="#why-${key}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a>` : ''; }
 function why(key, label = 'Why') { return EVID[key] ? `<a class="why" href="#why-${key}">${label}</a>` : ''; }
 function masthead(title, eyebrow = '', opts = {}) {
   return `<header class="top ${opts.center ? '' : 'left'}">${opts.before || ''}<div class="grow">${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ''}<h1 ${opts.h1 || ''}>${title}</h1></div>${opts.after || ''}</header>`;

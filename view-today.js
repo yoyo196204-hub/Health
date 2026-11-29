@@ -116,7 +116,6 @@ function nowList() {
     else if (x.id === 'hrv') items.push(['heart', 'var(--heart)', 'Morning check', '1–5 minutes lying still with the strap', `href="${x.href}"`, 'lying still']);
     else items.push(['check', x.id === 'bk' ? 'var(--bad)' : 'var(--move)', x.t, x.s.replace(/<[^>]+>/g, ''), `href="${x.href}"`]);
   }
-  if (!mt.n) items.splice(D[0]?.id === 'hrv' ? 1 : 0, 0, [MEAL_IC[m], 'var(--fuel)', `Log ${mealName(m).toLowerCase()}`, `${Math.max(0, Math.round(T.protein - totals(k).p))} g protein to go today`, `data-act="addto" data-m="${m}"`, `${Math.max(0, Math.round(T.protein - totals(k).p))} g protein left`]);
   const y = shift(k, -1), ask = hr >= 5 && hr < 14 && (!S.tags[y] || TAGNOW === y) && (S.meta.h9 || Object.keys(S.hrv).length);
   if (!items.length && !ask) return '';
   const row = ([icn, c, t, s, at]) => `<${at.startsWith('href') ? 'a' : 'button'} class="nw" ${at} style="--c:${c}"><span class="ti">${ic(icn)}</span><span class="grow"><b>${esc(t)}</b><span class="sub">${esc(s)}</span></span><span class="chev">›</span></${at.startsWith('href') ? 'a' : 'button'}>`;
@@ -163,7 +162,7 @@ function bodyMove() {
       <div class="dualrow"><span class="kpi"><b class="num">${r1(w ?? M.W ?? T.wt)}<i>kg</i></b><span class="sub">${rate != null ? `${sign(rate, 2)} kg a week` : 'trend after a week'}${w != null ? `<br>trend ${r1(M.W ?? T.wt)} kg` : ''}</span></span>${spark}</div></button>
     <a class="card tap" href="#review-long">
       <span class="eyebrow">Move</span>
-      <div class="dualrow">${ring('t-steps', st / T.stepGoal, { c: 'var(--move)', size: 46, stroke: 8, inner: `<b class="num">${Math.round(Math.min(999, st / T.stepGoal * 100))}</b>` })}<span class="kpi"><b class="num">${fmt(st)}</b><span class="sub">of ${fmt(T.stepGoal)} steps<br>${Math.round(A.who)} of 150 min this week</span></span></div></a></div>`;
+      <div class="dualrow">${ring('t-steps', st / T.stepGoal, { c: 'var(--move)', size: 46, stroke: 8, cls: 'mvring', inner: `<b class="num">${Math.round(Math.min(999, st / T.stepGoal * 100))}</b>` })}<span class="kpi"><b class="num">${fmt(st)}</b><span class="sub">of ${fmt(T.stepGoal)} steps<br>${Math.round(A.who)}/150 active min this week</span></span></div></a></div>`;
 }
 // Last night: length, stages, heart rate asleep, and how regular the week's sleep has been.
 function nightCard() {

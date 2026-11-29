@@ -1752,3 +1752,13 @@ table.cal.bands td.bv { min-width: 64px; }
 .ltrow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ltrow b { white-space: nowrap; }
 @media (max-width: 380px) { .ltrow b { font-size: 17px; } }
+
+/* ---------- the rest of the app at phone width ---------- */
+/* A small (i) beside a number opens its reasoning: the convention every app uses, a 44 px target round a 16 px mark. */
+.info { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -8px -6px -8px -2px; vertical-align: middle; color: var(--faint); border-radius: 999px; }
+.info svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.info:active { background: var(--bg3); color: var(--ink); }
+/* A section's evidence link gives way to its heading, never the other way round. */
+@media (max-width: 420px) { .mh > .why { white-space: normal; text-align: right; max-width: 42%; line-height: 1.3; } }
+/* Today › Move: on a narrow phone the steps and minutes need the tile's width more than a second ring does. */
+@media (max-width: 400px) { .mvring { display: none; } }
