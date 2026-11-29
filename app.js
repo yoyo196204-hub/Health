@@ -305,6 +305,7 @@ const ACT = {
   importno: () => { pending = null; render(); },
   move: () => moveToApp(),
   sync: () => { buzz('tick'); syncNow(); },
+  hcwrite: el => { S.settings.hcWrite = el.dataset.v; save(); buzz('ok'); render(); if (el.dataset.v === 'on') hcwPush(); },
   fullsync: () => syncNow(90),
   hcask: () => hcAsk(),
   zepp: () => openZepp(),

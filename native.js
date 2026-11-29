@@ -100,7 +100,39 @@ function zeppBack() {
   return true;
 }
 if (NATIVE) setInterval(() => { if (!document.hidden && !SYNC.busy && S.meta.sync && Date.now() - S.meta.sync > 5 * 6e4) syncNow(3); }, 30000);
-NEV['hc-status'] = st => { SYNC.status = st; autoSync(); renderSoft(); };
+// Weigh-ins you typed (or that came from openGym or an import) are written to Health Connect, so a scale app, another
+// fitness app or another phone reading Health Connect sees them. Health Connect has no record type for a waist, so
+// waists stay in this app (and its backup). Only your own entries are written, never ones that came from Health
+// Connect; each day is one record, keyed by the day, so a change replaces it and a deletion takes it back. What was
+// written is remembered (meta.hcw), and only differences are sent, a few seconds after a save.
+const HCW = { t: 0, busy: false, want: null, last: null };
+function hcwDiff() {
+  const want = {}, had = S.meta.hcw || {}, put = [], del = [];
+  for (const [k, v] of Object.entries(S.weights)) if (S.manual.weights[k] && v != null && Number.isFinite(+v)) want[k] = +v;
+  for (const k of Object.keys(want).sort()) if (had[k] !== want[k]) put.push({ k, kg: want[k], t: k === todayKey() ? Date.now() : new Date(k + 'T07:00').getTime() });
+  for (const k of Object.keys(had)) if (!(k in want)) del.push(k);
+  return { want, put: put.slice(-400), del: del.slice(0, 400) };
+}
+function hcwSoon() { if (!NATIVE || S.settings.hcWrite === 'off') return; clearTimeout(HCW.t); HCW.t = setTimeout(hcwPush, 3000); }
+function hcwPush() {
+  if (!NATIVE || S.settings.hcWrite === 'off' || HCW.busy || SYNC.status?.sdk !== 'ok') return;
+  const D = hcwDiff();
+  if (!D.put.length && !D.del.length) return;
+  HCW.busy = true; HCW.want = D.want;
+  if (nat('hcWriteWeights', JSON.stringify({ put: D.put, del: D.del })) === null) HCW.busy = false;
+}
+NEV['hc-write'] = R => {
+  HCW.busy = false; HCW.last = R;
+  if (!R) return;
+  const had = Object.assign({}, S.meta.hcw || {});
+  for (const k of R.put || []) if (HCW.want && k in HCW.want) had[k] = HCW.want[k];
+  for (const k of R.del || []) delete had[k];
+  S.meta.hcw = had;
+  // Written: remembered (save() comes back here only if something is still different).
+  if ((R.put || []).length || (R.del || []).length) save();
+  renderSoft();
+};
+NEV['hc-status'] = st => { SYNC.status = st; autoSync(); hcwSoon(); renderSoft(); };
 NEV['hc-data'] = P => {
   SYNC.busy = false; clearTimeout(SYNC.timer);
   if (P && !P.error && DATE.test(P.to) && P.to < todayKey()) return backIn(P);

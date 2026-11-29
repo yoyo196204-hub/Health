@@ -25,6 +25,8 @@ import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.units.Mass
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -60,6 +62,7 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
         "cadence" to StepsCadenceRecord::class, "bodytemp" to BodyTemperatureRecord::class,
     )
     private val perm = types.mapValues { HealthPermission.getReadPermission(it.value) }
+    private val writeWeight = HealthPermission.getWritePermission(WeightRecord::class)
 
     private fun sdk() = when (HealthConnectClient.getSdkStatus(ctx)) {
         HealthConnectClient.SDK_AVAILABLE -> "ok"
@@ -95,6 +98,7 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
                 val granted = client().permissionController.getGrantedPermissions()
                 out.put("granted", JSONArray(perm.filterValues { it in granted }.keys))
                 out.put("history", HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in granted)
+                out.put("writeWeight", writeWeight in granted)
                 val bgOk = backgroundAvailable()
                 out.put("bg", if (!bgOk) "unavailable" else if (HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in granted) "on" else "off")
                 if (bgOk && HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in granted) HcSync.schedule(ctx) else HcSync.cancel(ctx)
@@ -107,12 +111,54 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
         when (sdk()) {
             "ok" -> {
                 val want = perm.values.toMutableSet()
+                want += writeWeight
                 if (!skinAvailable(client())) want -= perm.getValue("skin")
                 if (historyAvailable(client())) want += HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
                 if (backgroundAvailable(client())) want += HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
                 try { a.healthPermissions.launch(want) } catch (e: Exception) { status() }
             }
             else -> status()
+        }
+    }
+
+    /**
+     * Weigh-ins typed in the app, written to Health Connect. Each day is one record with the client id "weight-<day>",
+     * so writing a day again replaces it (a higher client version wins) and a deleted day is taken back by that id.
+     * Answers with the days written and taken back; without the write permission, with "perm": false.
+     */
+    fun writeWeights(json: String) {
+        val req = try { JSONObject(json) } catch (e: Exception) { JSONObject() }
+        a.lifecycleScope.launch(Dispatchers.IO) {
+            val out = JSONObject()
+            val done = JSONArray(); val gone = JSONArray()
+            try {
+                if (sdk() != "ok") throw IllegalStateException("Health Connect is not available")
+                val c = client()
+                if (writeWeight !in c.permissionController.getGrantedPermissions()) { out.put("perm", false); throw IllegalStateException("not allowed to write weight") }
+                val put = req.optJSONArray("put") ?: JSONArray()
+                val recs = ArrayList<WeightRecord>(); val days = ArrayList<String>()
+                for (i in 0 until put.length()) {
+                    val o = put.optJSONObject(i) ?: continue
+                    val day = o.optString("k"); val kg = o.optDouble("kg", Double.NaN); val t = o.optLong("t", 0L)
+                    if (day.length != 10 || kg.isNaN() || kg < 20 || kg > 400 || t <= 0) continue
+                    val at = Instant.ofEpochMilli(t)
+                    recs += WeightRecord(time = at, zoneOffset = ZoneId.systemDefault().rules.getOffset(at), weight = Mass.kilograms(kg),
+                        metadata = Metadata.manualEntry(clientRecordId = "weight-$day", clientRecordVersion = System.currentTimeMillis()))
+                    days += day
+                }
+                for (chunk in recs.chunked(100).zip(days.chunked(100))) { c.insertRecords(chunk.first); chunk.second.forEach { done.put(it) } }
+                val del = req.optJSONArray("del") ?: JSONArray()
+                val ids = (0 until del.length()).map { del.optString(it) }.filter { it.length == 10 }
+                for (chunk in ids.chunked(100)) {
+                    c.deleteRecords(WeightRecord::class, recordIdsList = emptyList(), clientRecordIdsList = chunk.map { "weight-$it" })
+                    chunk.forEach { gone.put(it) }
+                }
+                out.put("ok", true)
+            } catch (e: Throwable) {
+                out.put("ok", false).put("error", e.message ?: e.javaClass.simpleName)
+            }
+            out.put("put", done).put("del", gone)
+            a.emit("hc-write", out.toString())
         }
     }
 
@@ -148,12 +194,12 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
             val page = c.readRecords(ReadRecordsRequest(type, range, pageSize = 1000, pageToken = token))
             for (r in page.records) {
                 val pkg = r.metadata.dataOrigin.packageName
-                if (pkg != ctx.packageName) {
-                    origins += pkg
-                    val w = r.metadata.lastModifiedTime.toEpochMilli()
-                    if (w > (seen[pkg] ?: 0L)) seen[pkg] = w
-                    if (key != null && w > (wrote[key]?.first ?: 0L)) wrote[key] = w to pkg
-                }
+                // What this app wrote itself (weigh-ins typed here) is already in the app: never read back as new.
+                if (pkg == ctx.packageName) continue
+                origins += pkg
+                val w = r.metadata.lastModifiedTime.toEpochMilli()
+                if (w > (seen[pkg] ?: 0L)) seen[pkg] = w
+                if (key != null && w > (wrote[key]?.first ?: 0L)) wrote[key] = w to pkg
                 each(r)
             }
             token = page.pageToken

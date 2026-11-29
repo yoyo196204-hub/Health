@@ -16,6 +16,8 @@ const SETTINGS = {
   remWk: [['off', '0', '1', '2', '3', '4', '5', '6'], 'off'], remPm: [['off', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30'], 'off'],
   // The morning check (recorded minutes after one to settle, and position) and the Lab's choices.
   strapAuto: [['on', 'off'], 'on'], amAuto: [['on', 'off'], 'on'],
+  // Weigh-ins typed in this app are written to Health Connect too, so other apps and devices see them.
+  hcWrite: [['on', 'off'], 'on'],
   hrvDur: [[60, 120, 180, 300], 60], hrvPos: [['lying', 'sitting'], 'lying'],
   brPat: [['rf', 'sigh', 'box'], 'rf'], brRate: [[4.5, 5, 5.5, 6, 6.5, 7], 6], brMin: [[2, 3, 5, 10, 15, 20], 5], brHaptic: [['on', 'off'], 'on'],
   spDur: [[60, 120, 180, 300], 120], spPos: [['sitting', 'lying', 'standing'], 'sitting'],
@@ -335,6 +337,8 @@ function sanitize(raw) {
       og: obj(meta.og) && num(meta.og.at, 1e12, 1e13) != null ? { at: +meta.og.at, file: str(meta.og.file, 60), seen: str(meta.og.seen, 90) } : null,
       rf: obj(meta.rf) && num(meta.rf.rate, 3, 10) != null && DATE.test(meta.rf.at) ? { rate: +meta.rf.rate, at: meta.rf.at } : null,
       ogplan: obj(meta.ogplan) && DATE.test(meta.ogplan.at) ? { sig: str(meta.ogplan.sig, 16), at: meta.ogplan.at } : null,
+      // Each day's weight as last written to Health Connect: what to add, change or take back next time.
+      hcw: obj(meta.hcw) ? Object.fromEntries(Object.entries(meta.hcw).filter(([k, v]) => DATE.test(k) && num(v, 20, 400) != null).map(([k, v]) => [k, +v])) : {},
     },
   };
 }
@@ -382,6 +386,7 @@ function load() {
 const SAVEQ = { on: false, t: 0 };
 function save() {
   memo.clear();   // cached figures depend on the data
+  if (typeof hcwSoon === 'function') hcwSoon();
   // Always higher than any copy seen, even after an import or an undo brings in an older counter.
   S.meta.seq = SEQ.hi = Math.max(S.meta.seq || 0, SEQ.hi, VAULT.seq || 0) + 1;
   if (typeof requestAnimationFrame !== 'function' || typeof document === 'undefined' || document.hidden) return saveWrite();

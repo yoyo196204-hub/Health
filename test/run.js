@@ -1115,6 +1115,26 @@ test('the latest strap reading: against your own usual and the reading before, i
   run(c, `S.hrv['${k}'] = { rmssd: Math.exp(${JSON.stringify(L.ref.m)}), hr: 60, q: 98, t: Date.now() };`);
   assert.match(run(c, 'latestCard()'), /Within your usual/);
 });
+test('weigh-ins to Health Connect: only your own, only what changed, and a deleted one taken back', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw)');
+  run(c, `S.weights = { '2026-01-01': 90.1, '2026-01-02': 90.0, '2026-01-03': 89.8 }; S.manual.weights = { '2026-01-01': 1, '2026-01-02': 1 };
+    S.meta.hcw = { '2026-01-01': 90.1, '2026-01-05': 88 };`);
+  const D = run(c, 'hcwDiff()');
+  // 01: already there; 02: new; 03: came from Health Connect, never written back; 05: deleted here, taken back there.
+  assert.deepStrictEqual(D.put.map(x => [x.k, x.kg]), [['2026-01-02', 90]]);
+  assert.deepStrictEqual(D.del, ['2026-01-05']);
+  assert.ok(D.put[0].t > 0);
+  // A changed value is written again; what was written survives a save and reload.
+  run(c, `S.weights['2026-01-01'] = 89.9;`);
+  assert.deepStrictEqual(run(c, 'hcwDiff().put.map(x => x.k)'), ['2026-01-01', '2026-01-02']);
+  assert.deepStrictEqual(run(c, 'sanitize(JSON.parse(JSON.stringify(S))).meta.hcw'), { '2026-01-01': 90.1, '2026-01-05': 88 });
+  assert.strictEqual(run(c, 'sanitize({}).settings.hcWrite'), 'on');
+  // The answer from the phone: written days remembered, taken-back days forgotten.
+  run(c, 'var renderSoft = () => {}');
+  run(c, `HCW.want = hcwDiff().want; NEV['hc-write']({ ok: true, put: ['2026-01-01', '2026-01-02'], del: ['2026-01-05'] })`);
+  assert.deepStrictEqual(run(c, 'S.meta.hcw'), { '2026-01-01': 89.9, '2026-01-02': 90 });
+  assert.deepStrictEqual(run(c, 'hcwDiff()').put, []);
+});
 test('the page root keeps its default overflow, so the page scrolls by touch', () => {
   const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/(?:^|})\s*(?:html|:root)\s*\{([^}]*)\}/g)) assert.ok(!/overflow(-[xy])?\s*:/.test(m[1]), 'html must not set overflow: ' + m[1].trim());
