@@ -211,6 +211,15 @@ between tabs reuses what was already worked out from the data; anything that cha
   its deviation from its own 15-day running mean, lagged the way the physiology runs, with the effective number of days
   cut by both series' autocorrelation, and the effect in real units with a 95% interval. A link is "clear" only when the
   interval leaves out zero; each says whether it agrees with the research and how to test it on yourself.
+- **What the H9 sends** (over standard Bluetooth): heart rate, skin contact and every beat-to-beat interval in 1/1024 s,
+  about once a second; once per connection, battery, where it is worn, model and firmware. Nothing else: no ECG
+  waveform, no accelerometer and no stored recordings, which on Polar's straps come only from the H10 through Polar's
+  own protocol. The published comparisons with a clinical ECG are of the H10 (Gilgen-Ammann 2019, Schaffarczyk 2022);
+  none of the H9 alone was found, so every reading shows the share of beats it needed to correct.
+- **A strap that drops mid-session** (sweat, a loose strap): Android and Chrome call it back at once, then with a
+  growing pause up to 10 s, for three minutes. Cardio, Live and Breathe go on; the stretch with no beats becomes a
+  gap found from the packet times, no beat-to-beat difference is taken across it, and α1 skips any two minutes with
+  one. A morning check, spot check, stand-up test, resonance finder or recovery minute stops with the reason.
 - **Every strap recording** (`rec.js`, `analysis.js`): kept whole in IndexedDB, not in the app's main storage: each beat in
   the strap's own 1/1024 s units (lossless), and each Bluetooth packet's arrival time, heart rate and skin contact. A
   draft is written every 10 seconds while any session runs, so a crash keeps all but the last seconds (kept as
