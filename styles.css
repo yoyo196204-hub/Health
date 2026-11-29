@@ -1030,6 +1030,11 @@ html.still .stu, html.still .selbar { animation: none; }
 .qb.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 13%, transparent); }
 .sech { margin: 22px 2px 10px; }
 .stiles { display: grid; gap: 8px; }
+.stiles.two { grid-template-columns: 1fr 1fr; }
+.stiles.two .stile { gap: 10px; padding: 10px; }
+.stiles.two .stile .qi { width: 34px; height: 34px; border-radius: 11px; }
+.stiles.two .stile .qi svg { width: 18px; height: 18px; }
+.stiles.two .stile b { font-size: 14px; }
 .stile { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: var(--r2); border: 0; background: var(--bg2); box-shadow: var(--shadow), var(--hi); color: var(--ink); text-decoration: none; text-align: left; font: inherit; width: 100%; }
 .stile:active { transform: scale(.98); }
 .stile .qi { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--heart) 15%, transparent); color: var(--heart); }
