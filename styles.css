@@ -1017,8 +1017,9 @@ html.still .dvdot::after { animation: none !important; }
 .stu { animation: fadein .22s var(--ease); }
 @keyframes fadein { from { opacity: 0; transform: translateY(6px); } }
 html.still .stu, html.still .selbar { animation: none; }
-.wearer { margin: 6px 0 2px; }
-.wearer .chips { padding-top: 6px; }
+.wearer { margin: 6px 0 2px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+.wearer .chips { padding-top: 0; flex: 1; min-width: 0; }
+.wearer .wearnote { flex-basis: 100%; }
 .wearer .addp { background: none !important; box-shadow: inset 0 0 0 1.4px var(--line2); color: var(--soft) !important; }
 .wearnote { margin: 0 0 8px; box-shadow: var(--shadow), var(--hi), inset 3px 0 0 var(--heart); }
 .who { display: inline-block; font: 650 11px var(--sans); padding: 2px 8px; border-radius: 999px; margin-left: 4px; vertical-align: 1px; color: var(--heart); background: color-mix(in srgb, var(--heart) 13%, transparent); }
@@ -1043,6 +1044,7 @@ html.still .stu, html.still .selbar { animation: none; }
 .stile .sub { font-size: 12.5px; }
 .stneed { margin: 8px 4px 0; }
 .livemon .stats { margin-top: 4px; }
+.livemon .bpm { margin: 0 0 4px; } .livemon .bpm b { font-size: 72px; } .livemon .wave { height: 64px; margin: 0 0 4px; }
 .list.recs { margin: 0 0 4px; padding: 0 14px; background: var(--bg2); border-radius: var(--r3); box-shadow: var(--shadow), var(--hi); overflow: hidden; }
 .list li > a.recrow { display: flex; }
 .block .list.recs, .card .list.recs { padding: 0; box-shadow: none; background: none; border-radius: 0; }

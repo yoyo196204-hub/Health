@@ -39,7 +39,7 @@ function latestData(who = 'me') {
   const prev = peers[0];
   return { r, title: recTitle(r), when: r.t0, A, ref: ownRef(A.ln, peers.map(p => p.A.ln)), hrRef: ownRef(A.hr, peers.map(p => p.A.hr)), prev: prev ? { rmssd: prev.A.rmssd, hr: prev.A.hr } : null, n: peers.length };
 }
-function latestCard(who = 'me') {
+function latestCard(who = 'me', line = false) {
   const L = latestData(who);
   if (!L) return '';
   const { r, A, ref, hrRef, prev } = L, d = new Date(L.when);
@@ -51,6 +51,8 @@ function latestCard(who = 'me') {
   const cell = (v, l, d) => `<div><b class="num">${v}</b><span class="sub">${l}</span>${d || ''}</div>`;
   const chg = (a, b, unit, better) => { if (b == null) return ''; const d = a - b, cls = Math.abs(d) < 0.5 ? '' : (d > 0) === (better === 'up') ? 'good' : 'bad'; return `<span class="ltd ${cls}">${sign(d, 0)} ${unit} vs last</span>`; };
   const open = r ? `href="#rec-${r.id}"` : `role="button" tabindex="0" data-act="hrinfo" data-k="${L.day}"`;
+  // With the strap on, the live figures lead: the latest reading shrinks to one row.
+  if (line) return `<a class="card navrow latestline lv-${word[1]}" ${open}><span class="grow"><span class="nm">${word[0]} · ${r1(A.rmssd)} ms</span><span class="sub">Latest ${esc(L.title.toLowerCase())}, ${esc(dateLabel(dk(d), { weekday: 'short', day: 'numeric', month: 'short' }))}${ref.lo != null ? ` · usual ${Math.round(Math.exp(ref.lo))}–${Math.round(Math.exp(ref.hi))} ms` : ''}</span></span><span class="chev">›</span></a>`;
   return `<a class="card latest lv-${word[1]}" ${open}><div class="mh"><div><span class="eyebrow">Latest · ${esc(L.title)} · ${esc(dateLabel(dk(d), { weekday: 'short', day: 'numeric', month: 'short' }))}${L.day && !S.hrv[L.day].t ? '' : ` · ${hm(d.getHours() * 60 + d.getMinutes())}`}</span><h2>${word[0]}</h2></div><span class="chev">›</span></div>
     <div class="ltrow">${cell(`${r1(A.rmssd)}<i>ms</i>`, 'RMSSD', chg(A.rmssd, prev?.rmssd, 'ms', 'up'))}${cell(ref.lo != null ? `${Math.round(Math.exp(ref.lo))}–${Math.round(Math.exp(ref.hi))}` : DASH, `your usual${ref.n ? `, ${ref.n}` : ''}`)}${cell(`${Math.round(A.hr)}<i>bpm</i>`, 'heart rate', chg(A.hr, prev?.hr, 'bpm', 'down'))}</div>
     <p class="sub small">${word[2]}.</p></a>`;
