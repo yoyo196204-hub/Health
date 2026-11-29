@@ -92,40 +92,16 @@ function nutritionCard(T, t) {
     <h3>Energy by meal</h3>${kcalSplit}
     ${(m => m ? `<h3>Macro split</h3>${m}` : '')(macroLine(t))}</section>`;
 }
-// Protein at each main meal over the last 14 days, as a grid: how many reached the target, which meal falls short most
-// often, and foods from your own log that would close its usual gap. Shown in Insights › Energy & eating; Food keeps
-// one line of it (proteinLine).
-function proteinGridCard(end = todayKey()) {
-  const P = proteinMeals(end, 14);
-  if (P.tot < 3) return '';
-  const head = P.days.map(k => `<span class="pgd">${'MTWTFSS'[(new Date(k + 'T12:00').getDay() + 6) % 7]}</span>`).join('');
-  const rows = P.rows.map(r => `<div class="pgrow"><span class="pgl">${r.label}<b>${r.hit}/${r.logged}</b></span>${r.cells.map((v, i) => {
-    const cls = v == null ? 'none' : v >= P.target * PM_OK ? 'ok' : v >= P.target * 0.5 ? 'half' : 'low';
-    return `<i class="pgc ${cls}" title="${dateLabel(P.days[i])}: ${v == null ? 'not logged' : `${v} g`}">${v == null ? '' : v}</i>`; }).join('')}</div>`).join('');
-  const S1 = P.short;
-  const tip = !S1 ? `Every logged main meal reached about ${P.target} g. Keep it.`
-    : P.fix.length ? `${S1.label} falls short most often (${S1.hit} of ${S1.logged}), usually by about ${Math.round(S1.gap)} g. From your own foods: ${esc(fixText(P.fix))}.`
-    : `${S1.label} falls short most often (${S1.hit} of ${S1.logged}), usually by about ${Math.round(S1.gap)} g. None of your usual foods carries 5 g or more of protein at 6 g per 100 kcal; whey, usal, dahi or eggs would.`;
-  return `<section class="card" id="in-pgrid">${cardHead('Protein at each meal, 14 days', 'bowl', 'var(--pro)', why('spread', 'why'))}
-    <p class="sub"><b>${P.hit} of ${P.tot}</b> logged main meals reached ${P.target} g (${Math.round(P.target * PM_OK)} g or more counts).</p>
-    <div class="pgrid"><div class="pgrow pghead"><span class="pgl"></span>${head}</div>${rows}</div>
-    ${legend([['pgk ok', `${Math.round(P.target * PM_OK)} g+`], ['pgk half', 'half or more'], ['pgk low', 'under half'], ['pgk none', 'not logged']])}
-    ${para(tip)}</section>`;
-}
-// One line on Food for the 14-day protein grid, which lives in Insights with the rest of how you eat.
+// Protein at each main meal over the last 14 days, in one row on Food: how many reached the target, which meal falls
+// short most often, and foods from your own log that would close its usual gap. (Insights › Brief has the same in a
+// line; the grid that used to sit in Insights showed nothing more.)
 function proteinLine() {
   const P = proteinMeals(todayKey(), 14);
   if (P.tot < 3) return '';
-  return `<a class="navrow card" href="#review-energy" data-act="jump" data-to="in-pgrid"><span class="grow"><span class="nm">Protein at each meal, 14 days</span><span class="sub"><b>${P.hit} of ${P.tot}</b> main meals reached ${P.target} g${P.short ? `; ${P.short.label.toLowerCase()} falls short most` : ''}</span></span><span class="chev">›</span></a>`;
-}
-// The week a day is in: intake bars against the target line, tap a bar to open that day in Food. In Insights.
-function weekCard(T, end = todayKey()) {
-  const ws = weekStart(end), ks = range(7, shift(ws, 6)), vals = ks.map(k => totals(k).k), top = Math.max(T.kcal * 1.25, ...vals);
-  const logged = ks.filter(k => S.food[k] && k <= todayKey()), done = ks.filter(k => S.food[k] && isComplete(k));
-  const avg = done.length ? mean(done.map(k => totals(k).k)) : null, on = done.filter(k => Math.abs(totals(k).k - T.kcal) <= T.kcal * OK.kcal).length;
-  return `<section class="card" id="in-week">${cardHead('Eaten this week', 'cal', 'var(--fuel)')}
-    <div class="wkbars"><span class="tgt" style="bottom:${(T.kcal / top * 96 + 22).toFixed(1)}px" title="Target ${fmt(T.kcal)} kcal"></span>${ks.map((k, i) => `<button class="wb ${!vals[i] ? 'empty' : ''} ${k === end ? 'on' : ''}" data-act="gday" data-k="${k}" ${k > todayKey() ? 'disabled' : ''} style="--c:${dayColor(k, T)}"><i style="height:${Math.max(3, vals[i] / top * 96).toFixed(1)}px;animation-delay:${i * 40}ms"></i><span>${weekday(k)}</span></button>`).join('')}</div>
-    ${stats([[avg != null ? fmt(avg) : DASH, 'kcal a day, complete days'], [`${on}<i>/ ${done.length}</i>`, 'within 10% of target'], [`${logged.length}<i>/ 7</i>`, 'days logged']])}</section>`;
+  const S1 = P.short;
+  const tip = !S1 ? '' : P.fix.length ? ` ${S1.label} falls short most (${S1.hit} of ${S1.logged}), by about ${Math.round(S1.gap)} g. From your own foods: ${esc(fixText(P.fix))}.`
+    : ` ${S1.label} falls short most (${S1.hit} of ${S1.logged}), by about ${Math.round(S1.gap)} g; whey, usal, dahi or eggs would close it.`;
+  return `<div class="navrow card"><span class="grow"><span class="nm">Protein at each meal, 14 days</span><span class="sub"><b>${P.hit} of ${P.tot}</b> main meals reached ${P.target} g.${tip} ${why('spread', 'why')}</span></span></div>`;
 }
 function vFood() {
   const T = targets(), t = totals(day), isToday = day === todayKey(), y = shift(day, -1);
