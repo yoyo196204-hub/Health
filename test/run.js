@@ -1100,6 +1100,21 @@ test('the brief: at most three lines a list, each tied to evidence, and every st
   const html = run(c, 'briefCard()');
   assert.match(html, /Do more/); assert.match(html, /Cut down/); assert.match(html, /Read: /);
 });
+test('the latest strap reading: against your own usual and the reading before, in one word', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {}, WEAR = { who: "me" };');
+  vm.runInContext(fs.readFileSync(path.join(root, 'ui.js'), 'utf8'), c, { filename: 'ui.js' });
+  const k = run(c, 'todayKey()');
+  // A morning well under the usual with a heart rate well over it: the strain pattern.
+  run(c, `S.hrv['${k}'] = { rmssd: 20, hr: 75, q: 98, t: Date.now() };`);
+  const L = run(c, 'latestData()');
+  assert.strictEqual(L.day, k); assert.strictEqual(L.ref.word, 'below'); assert.strictEqual(L.hrRef.word, 'above');
+  assert.ok(L.prev && L.n >= 5, 'it reads against earlier checks');
+  const html = run(c, 'latestCard()');
+  assert.match(html, /Below your usual/); assert.match(html, /take it easier/); assert.match(html, /vs last/);
+  // An ordinary morning is called noise, not news.
+  run(c, `S.hrv['${k}'] = { rmssd: Math.exp(${JSON.stringify(L.ref.m)}), hr: 60, q: 98, t: Date.now() };`);
+  assert.match(run(c, 'latestCard()'), /Within your usual/);
+});
 test('the page root keeps its default overflow, so the page scrolls by touch', () => {
   const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/(?:^|})\s*(?:html|:root)\s*\{([^}]*)\}/g)) assert.ok(!/overflow(-[xy])?\s*:/.test(m[1]), 'html must not set overflow: ' + m[1].trim());
