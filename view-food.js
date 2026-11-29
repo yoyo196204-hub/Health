@@ -99,8 +99,7 @@ function proteinLine() {
   const P = proteinMeals(todayKey(), 14);
   if (P.tot < 3) return '';
   const S1 = P.short;
-  const tip = !S1 ? '' : P.fix.length ? ` ${S1.label} falls short most (${S1.hit} of ${S1.logged}), by about ${Math.round(S1.gap)} g. From your own foods: ${esc(fixText(P.fix))}.`
-    : ` ${S1.label} falls short most (${S1.hit} of ${S1.logged}), by about ${Math.round(S1.gap)} g; whey, usal, dahi or eggs would close it.`;
+  const tip = !S1 ? '' : ` ${S1.label} short most, by about ${Math.round(S1.gap)} g: ${P.fix.length ? esc(fixText(P.fix)) : 'whey, usal, dahi or eggs'}.`;
   return `<div class="navrow pmeal"><span class="grow"><span class="nm">Protein at each meal, 14 days</span><span class="sub"><b>${P.hit} of ${P.tot}</b> main meals reached ${P.target} g.${tip} ${why('spread', 'why')}</span></span></div>`;
 }
 function vFood() {
@@ -127,11 +126,15 @@ function foodLines() {
 function foodHrvLine() {
   if (!Object.keys(S.hrv).length) return '';
   const D = hrvDrivers(), F = id => D.factors.find(f => f.id === id), lines = [];
+  const need = [];
   for (const [id, short] of [['late', 'Dinner after 9 pm'], ['big', 'Large dinner']]) {
     const f = F(id); if (!f) continue;
-    lines.push(f.status === 'need' ? `${short}: ${Math.max(0, DRV_MIN - f.n1)} more such and ${Math.max(0, DRV_MIN - f.n0)} other mornings to read`
-      : `${short}: HRV ${sign(f.eff, 0)}% next morning (95% ${sign(f.lo, 0)} to ${sign(f.hi, 0)})${f.holds ? '' : ', not clear'}`);
+    if (f.status === 'need') need.push([short, Math.max(0, DRV_MIN - f.n1), Math.max(0, DRV_MIN - f.n0)]);
+    else lines.push(`${short}: HRV ${sign(f.eff, 0)}% next morning (95% ${sign(f.lo, 0)} to ${sign(f.hi, 0)})${f.holds ? '' : ', not clear'}`);
   }
+  // Both still waiting for mornings: one sentence, not two that repeat each other.
+  if (need.length === 2) { const a = Math.max(need[0][1], need[1][1]), b = Math.max(need[0][2], need[1][2]); lines.push(`Late and large dinners: readable after ${a} more of each${b ? ` and up to ${b} other mornings` : ''}`); }
+  else for (const [short, a, b] of need) lines.push(`${short}: ${a} more such and ${b} other mornings to read`);
   if (!lines.length) return '';
   const y = shift(todayKey(), -1), h = lastMealHour(y), last = h != null ? `Last eaten yesterday at ${hm(Math.round((h % 24) * 60))}${h >= 21 ? ' (late)' : ''}. ` : '';
   return `<a class="navrow fhrv" href="#review-links"><span class="ic" style="--c:var(--heart)">${ic('heart')}</span><span class="grow"><span class="nm">Food and your mornings</span><span class="sub">${last}${lines.map(esc).join('. ')}.</span></span><span class="chev">›</span></a>`;

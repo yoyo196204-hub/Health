@@ -1621,10 +1621,13 @@ table.cal th { padding-left: 8px; }
 .fhrv .sub, .pmeal .sub { -webkit-line-clamp: 4; }
 .card.flines { padding: 0; }
 /* An empty meal: its name, its +, and one row of one-tap choices; no "Nothing yet" when the choices say it. */
-.meal.card.empty { padding: 10px 14px 2px; }
-.meals > .meal.card { margin: 8px 0; }
+.meal.card.empty { padding: 8px 14px 0; }
+.meals { margin: 12px 0; border-radius: var(--r3); background: var(--surf); box-shadow: var(--drop), var(--rim); overflow: hidden; }
+.meals > .meal.card { margin: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.meals > .meal.card + .meal.card { border-top: 1px solid var(--line); }
 .meal.empty .mh { margin-bottom: 0; min-height: 0; }
-.meal.empty .mempty { padding: 4px 0 10px; }
+.meal.empty .mempty { padding: 4px 0 8px; }
+.meal .mempty .chip { padding: 0 11px; line-height: 30px; min-height: 0; }
 
 /* Cardio: the week against the WHO 150 on top of the list. */
 .cwk { margin: 2px 0 8px; }
