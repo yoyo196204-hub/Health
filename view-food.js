@@ -7,7 +7,7 @@
 // One concrete suggestion, built from what is actually left today.
 function coach(T, t, k = day) {
   const pLeft = T.protein - t.p, kLeft = T.kcal - t.k, isToday = k === todayKey(), hour = new Date().getHours();
-  if (!t.n) return isToday && hour < 11 ? `Start with protein: about ${T.perMeal} g at breakfast. A scoop of whey, or dahi with chilla, covers most of it.` : `Start with protein. Whey, usal or dahi at each meal covers most of ${T.protein} g.`;
+  if (!t.n) return isToday && hour < 11 ? `Start with ${T.perMeal} g protein: whey, or dahi with chilla.` : `Start with protein: whey, usal or dahi.`;
   if (kLeft < -100) return `${fmt(-kLeft)} kcal over. One day does not move the trend; the 7-day average does. Log it and carry on.`;
   if (pLeft <= 8) return t.fb < T.fibre - 8 ? 'Protein done. Fibre is short: a peru, koshimbir, or bhakri instead of poli closes it.' : 'Protein done. Whatever calories remain are yours to spend.';
   const low = isToday ? MEALS.filter(([m]) => m !== 'snack' && totals(k, m).n && totals(k, m).p < T.perMeal * 0.6).map(m => m[1].toLowerCase()) : [];
@@ -133,7 +133,7 @@ function foodHrvLine() {
     else lines.push(`${short}: HRV ${sign(f.eff, 0)}% next morning (95% ${sign(f.lo, 0)} to ${sign(f.hi, 0)})${f.holds ? '' : ', not clear'}`);
   }
   // Both still waiting for mornings: one sentence, not two that repeat each other.
-  if (need.length === 2) { const a = Math.max(need[0][1], need[1][1]), b = Math.max(need[0][2], need[1][2]); lines.push(`Late and large dinners: readable after ${a} more of each${b ? ` and up to ${b} other mornings` : ''}`); }
+  if (need.length === 2) { const a = Math.max(need[0][1], need[1][1]), b = Math.max(need[0][2], need[1][2]); lines.push(`Late and large dinners: ${a} more of each to read`); }
   else for (const [short, a, b] of need) lines.push(`${short}: ${a} more such and ${b} other mornings to read`);
   if (!lines.length) return '';
   const y = shift(todayKey(), -1), h = lastMealHour(y), last = h != null ? `Last eaten yesterday at ${hm(Math.round((h % 24) * 60))}${h >= 21 ? ' (late)' : ''}. ` : '';

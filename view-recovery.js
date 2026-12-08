@@ -2,13 +2,10 @@
 // Recovery: one verdict for today, the morning check, and the trends behind it.
 
 const VERDICT = VERDICT_DO;
-// What today's verdict rests on, and what would sharpen it: the strap leads, the watch fills the days it misses.
-function basis(R, short) {
-  const s = R.src, strap = s.strap ? "this morning's strap check" : s.week ? "the strap's 7-day average" : '', watch = s.night ? 'last night from the watch' : '';
-  if (short) return s.strap && s.night ? 'strap + watch' : s.strap ? 'strap' : s.night ? (s.week ? 'watch + strap week' : 'watch standing in') : s.week ? 'strap week' : '';
-  if (!strap && !watch) return '';
-  const am = new Date().getHours() < 11;
-  return `Based on ${[strap, watch].filter(Boolean).join(' and ')}.${s.strap ? '' : s.night ? ` No morning check today, so the watch stands in: it can advise care, and a strap reading is what settles it.${am ? ' There is still time for one.' : ''}` : ''}${s.night ? '' : ` No night from the watch yet: open ${watchApp()} so it syncs.`}`;
+// No night from the watch: the one step that brings it, in place of a dash.
+function nightHint() {
+  if (!NATIVE) return "";
+  return `<p class="sub small hint">No night synced. Open ${watchApp()}, then pull down here.${NATIVE && watchAppHere() ? ` <button class="link" data-act="zepp">Open ${watchApp()}</button>` : ''}</p>`;
 }
 // Recovery as one number, in its zone, with every part it is made of: each part against your usual, the dot
 // left of centre when it counts against today. Tap a part for its section.
@@ -20,19 +17,21 @@ function recoveryHero() {
     return `<button class="part rowbtn" data-act="jump" data-to="${sec[p.id]}"><span class="pl">${p.label}<i>${esc(p.note)}</i></span><span class="zmeter" style="--c:${c}"><i style="left:${(50 + z * 20).toFixed(1)}%"></i></span><b>${p.val}</b></button>`;
   }).join('') + [
     // The four parts are always listed: one that has nothing today says so, in its place, instead of vanishing.
-    [['hrv', 'whrv'], 'HRV', 'rc-hrv', 'no reading today'], [['rhr'], 'Resting HR', 'rc-rhr', 'none today yet'],
-    [['sleep'], 'Sleep', 'rc-sleep', 'no night synced'], [['br'], 'Breathing', 'rc-night', 'not from the watch'],
+    [['hrv', 'whrv'], 'HRV', 'rc-hrv', 'do a morning check'], [['rhr'], 'Resting HR', 'rc-rhr', 'none yet today'],
+    [['sleep'], 'Sleep', 'rc-sleep', `sync ${watchApp()}`], [['br'], 'Breathing', 'rc-night', 'not from the watch'],
   ].filter(([ids]) => !RS.parts.some(p => ids.includes(p.id))).map(([, l, to, why]) => `<button class="part rowbtn none" data-act="jump" data-to="${to}"><span class="pl">${l}<i>${why}</i></span><span class="zmeter"></span><b>${DASH}</b></button>`).join('');
   const O = RS.only, on = (RS.signals || []).filter(x => x.on).length;
   const inner = RS.score != null ? `<b class="num">${RS.score}</b><span>recovery</span>${pips(RS.signals)}`
     : O ? `<b class="num">${O.n}<small>${O.u === 'hours' ? '' : ' ' + O.u}</small></b><span>${O.id === 'whrv' ? 'HRV' : O.label}</span>${pips(RS.signals)}` : `<b>${DASH}</b><span>learning</span>`;
-  const rests = RS.score != null ? `From ${on} of 4 signals.` : O ? `${O.label} ${O.val}, ${O.word}. One signal today: the number needs ${REC_MIN} of the 4.` : '';
+  const rests = RS.score != null ? `From ${on} of 4 signals.` : O ? `${O.label} ${O.val}, ${O.word}. A score needs ${REC_MIN} of 4 signals.` : '';
   return `<section class="card rhero lv-${R.level}" style="--c:${zc}">
     <div class="rh-top">${ring('rec', RS.score != null ? RS.score / 100 : 0, { c: zc, size: 112, stroke: 9, glow: RS.score != null, inner })}
       <div><span class="zone">${zw}</span><h2>${head}</h2><p class="sub">${sub}</p></div></div>
     ${parts ? `<div class="parts">${parts}</div>` : ''}
     ${R.why.length ? `<ul class="reasons">${R.why.map(([, t, ev]) => `<li><a href="#why-${ev}">${t}</a></li>`).join('')}</ul>` : ''}
-    <p class="sub small amline">${amCardDue() ? '' : `${S.hrv[todayKey()] ? `Morning check done · ${r1(S.hrv[todayKey()].rmssd)} ms.` : 'No morning check today.'} <a href="#strap-live">Strap ›</a> `}${rests ? rests + ' ' : ''}${basis(R) || ''} ${why('score', 'How the number is made')}</p></section>`;
+    <p class="sub small amline">${rests ? rests + ' ' : ''}${S.hrv[todayKey()] ? `Morning check done · ${r1(S.hrv[todayKey()].rmssd)} ms. ` : ''}${why('score', 'How the number is made')}</p>
+    ${amCardDue() || S.hrv[todayKey()] ? '' : `<div class="rowb"><button class="solid" data-act="amstart">Start morning check</button></div>`}
+    ${R.src.night ? '' : nightHint()}</section>`;
 }
 function hrvSection(bare) {
   const V = hrvState(), days = range(30), dots = {}, line = {};
@@ -133,7 +132,7 @@ function devicesSection() {
 function illLine() {
   const I = illness();
   const t = I.on ? `<b>Seen two nights in a row.</b> ${illReasons(I).map(esc).join('. ')}.`
-    : I.ready ? 'Not seen: resting heart rate and HRV were not both off your usual on the last two nights.'
+    : I.ready ? 'Not seen in the last two nights.'
     : `Not read yet: ${esc(I.missing.join('; '))}.`;
   return `<p class="sub illline">Early sign of illness: ${t} ${why('ill', 'How')}</p>`;
 }

@@ -28,7 +28,7 @@ function vMe() {
   const bk = !NATIVE ? (S.meta.exported ? `Exported ${dateLabel(S.meta.exported, { day: 'numeric', month: 'short' })}` : 'Never exported') : BACKUP.folder ? (S.meta.backup ? `Daily · ${dateLabel(S.meta.backup, { day: 'numeric', month: 'short' })}` : 'Daily') : 'No folder yet';
   const stale = NATIVE && BACKUP.folder && S.meta.backup && gapDays(S.meta.backup, todayKey()) >= 3;
   return `${masthead('You', `${Math.floor(ageYears())} years · ${p.h} cm · ${r1(T.wt)} kg`, { before: `<button class="nav" data-act="meback" aria-label="Back">${ic('back')}</button>` })}
-    ${stale ? `<p class="flag banner">The daily backup has not been written since ${dateLabel(S.meta.backup)}. Open Backup and data and choose the folder again.</p>` : ''}
+    ${stale ? `<p class="flag banner">No backup since ${dateLabel(S.meta.backup)}. <a href="#set-data">Choose the folder again ›</a></p>` : ''}
     ${meNumbers(T, H)}
     <nav class="mgrid" aria-label="Your plan and your data">
       ${mtile('#set-goal', 'Goal', `${PACE[S.settings.pace][0]}${PACE[S.settings.pace][1] ? ` · ${PACE[S.settings.pace][1]}%/wk` : ''}`, ICON.goal)}
@@ -44,8 +44,8 @@ function vMe() {
       ${mtile('#set-update', 'Updates', (NATIVE ? APP.version : RELEASE?.name) ? `v${esc(NATIVE ? APP.version : RELEASE.name).replace(/^v/i, '')}` : 'This version', ICON.update, buildAge() >= 21)}
       ${mtile('#set-evid', 'Evidence', `${Object.keys(EVID).length} topics`, ICON.book)}
     </nav>
-    ${standalone ? '' : installEvt ? '<div class="rowb"><button class="solid" data-act="install">Install as an app</button></div>' : '<p class="note">To use it as an app: open this page in Chrome itself, tap ⋮, then <b>Add to Home screen</b>.</p>'}
-    <p class="note">${NATIVE ? `Health ${esc(APP.version || '')}, build ${esc(BUILD)}. The app has no internet permission: nothing you log, and nothing from the watch, can leave this phone.` : `Build ${esc(BUILD)}. Everything stays in this browser on this device. Nothing is sent anywhere.`}</p>`;
+    ${standalone ? '' : installEvt ? '<div class="rowb"><button class="solid" data-act="install">Install as an app</button></div>' : '<p class="note">To install: Chrome ⋮ › <b>Add to Home screen</b>.</p>'}
+    <p class="note">${NATIVE ? `Health ${esc(APP.version || '')}, build ${esc(BUILD)}. No internet permission: nothing leaves this phone.` : `Build ${esc(BUILD)}. Everything stays on this device.`}</p>`;
 }
 function vSet(key) {
   const P = SETPAGES[key];
@@ -57,10 +57,10 @@ function vSet(key) {
 function vSetGoal() {
   const T = targets(), L = liveTargets();
   return `${sec('Pace', `${seg('pace', Object.entries(PACE).map(([k, v]) => [k, v[0]]), S.settings.pace, 'tight')}
-      ${para(`${PACE[S.settings.pace][2]}${PACE[S.settings.pace][1] ? ` Asked for: about ${r1(PACE[S.settings.pace][1] / 100 * T.wt)} kg a week.` : ''}`)}
-      ${PACE[S.settings.pace][1] ? para(`Your deficit is <b>${fmt(L.deficit)} kcal a day</b>, about ${r1(L.deficit * 7 / 7700)} kg a week${PACE[S.settings.pace][1] / 100 * T.wt * 1100 > 0.25 * L.tdee + 1 ? ', held to a quarter of your daily burn so it stays sustainable' : ''}${L.live <= (S.profile.sex === 'm' ? 1600 : 1400) ? `, and calories never go below ${S.profile.sex === 'm' ? '1,600' : '1,400'}` : ''}.`) : ''}`, { why: ['rate', 'Why these'] })}
+      ${para(PACE[S.settings.pace][2])}
+      ${PACE[S.settings.pace][1] ? para(`Deficit <b>${fmt(L.deficit)} kcal a day</b>, about ${r1(L.deficit * 7 / 7700)} kg a week${PACE[S.settings.pace][1] / 100 * T.wt * 1100 > 0.25 * L.tdee + 1 ? ', capped at a quarter of your burn' : ''}.`) : ''}`, { why: ['rate', 'Why these'] })}
     ${sec('Protein', `${seg('protein', [['std', 'Standard · 1.6 g/kg'], ['high', 'Higher · 2.0 g/kg']], S.settings.protein)}
-      ${para(S.settings.protein === 'high' ? 'Upper end of the range, worth it when the deficit is large or appetite is the struggle: protein is the most filling thing you can eat.' : 'Where the benefit for muscle levels off in the meta-analysis. Plenty for most.')}`, { why: ['protein', 'The evidence'] })}
+      ${para(S.settings.protein === 'high' ? 'Worth it when the deficit is large or hunger is the struggle.' : 'Where the benefit for muscle levels off. Plenty for most.')}`, { why: ['protein', 'The evidence'] })}
     ${sec('This week', table([
       trow('Calories', `${fmt(T.kcal)} kcal`, 'strong'), trow('Protein', `${T.protein} g`, 'strong'),
       trow('Live estimate today', `${fmt(L.live)} kcal · ${L.liveProtein} g`, 'muted'),
@@ -74,11 +74,11 @@ function vSetTrain() {
   const s = S.settings, p = S.profile;
   return `${sec('Train in openGym', part(ogPlanBlock), { why: ['block', 'How the block is set up'] })}
     ${sec('Programme', `<ul class="list picks">${Object.entries(PROGRAMS).map(([k, P]) => `<li><button class="rowbtn ${s.prog === k ? 'on' : ''}" data-act="prog" data-v="${k}"><span class="radio"></span><span class="grow"><span class="nm">${esc(P.n)}</span><span class="sub">${esc(P.blurb)}</span></span></button></li>`).join('')}</ul>
-      ${para('Changing programme keeps every session you have logged; the next session starts at the first day of the new one.')}`, { why: ['lift', 'Why this plan'] })}
+      ${para('Changing keeps every session logged.', 'sub small')}`, { why: ['lift', 'Why this plan'] })}
     ${sec('Where you train', seg('equip', [['gym', 'Gym'], ['home', 'Dumbbells at home']], p.equip) + para(p.equip === 'home' ? 'Gym exercises are replaced by the closest dumbbell, band or bodyweight version.' : 'The programme as written.'))}
-    ${sec('Shoulder care', `<label class="toggle"><input type="checkbox" data-act="shoulder" ${p.shoulder ? 'checked' : ''}><span class="grow"><b>Protect a sore shoulder</b><span class="sub">No loaded overhead end range or flyes, laterals to shoulder height, a five-minute warm-up, and a quick “how did it feel” after shoulder exercises.</span></span><i class="sw"></i></label>`, { why: ['shoulder', 'How it works'] })}
-    ${sec('Rest between sets', seg('rest', [[0, 'Auto'], [60, '1:00'], [90, '1:30'], [120, '2:00'], [150, '2:30'], [180, '3:00'], [240, '4:00']], s.rest, 'scroll') + para(`Goes into the plan file as each exercise's rest in openGym. ${s.rest ? 'The same rest after every set.' : 'Auto: 2:30 after exercises that use several big muscles, 1:30 after small ones, 1:00 after holds.'}`), { why: ['rest', 'Why'] })}
-    ${sec('Smallest dumbbell step', `${seg('dbstep', [[1, '1 kg'], [2, '2 kg'], [2.5, '2.5 kg']], s.dbStep)}${para('When a dumbbell exercise earns more weight, it goes up by this much, in openGym too.')}`)}`;
+    ${sec('Shoulder care', `<label class="toggle"><input type="checkbox" data-act="shoulder" ${p.shoulder ? 'checked' : ''}><span class="grow"><b>Protect a sore shoulder</b><span class="sub">No loaded overhead work or flyes, plus a warm-up and a check-in.</span></span><i class="sw"></i></label>`, { why: ['shoulder', 'How it works'] })}
+    ${sec('Rest between sets', seg('rest', [[0, 'Auto'], [60, '1:00'], [90, '1:30'], [120, '2:00'], [150, '2:30'], [180, '3:00'], [240, '4:00']], s.rest, 'scroll') + para(s.rest ? 'The same rest after every set, in openGym too.' : 'Auto: 2:30 after big lifts, 1:30 after small ones.'), { why: ['rest', 'Why'] })}
+    ${sec('Smallest dumbbell step', `${seg('dbstep', [[1, '1 kg'], [2, '2 kg'], [2.5, '2.5 kg']], s.dbStep)}${para('How much a dumbbell lift goes up by.')}`)}`;
 }
 
 // ---------- profile ----------
@@ -91,7 +91,7 @@ function vSetProfile() {
       <label>Training days a week<select id="p_days">${[2, 3, 4, 5, 6].map(n => `<option ${p.days == n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       ${field('Start weight, kg', 'p_w0', p.w0)}
       ${field('Start waist, cm', 'p_waist0', p.waist0)}</div>
-    ${para('Start weight and waist are where the progress lines begin. Training days feed the burn estimate.')}
+    ${para('Start weight and waist begin the progress lines.', 'sub small')}
     <button class="solid wide" data-act="profile">Save profile</button>
     ${sec(bmiLabel(targets().bmi), para(bmiNote(targets().bmi)), { why: ['waist', 'Why waist matters more'] })}`;
 }
@@ -99,7 +99,7 @@ function vSetProfile() {
 // ---------- reminders ----------
 function vSetRemind() {
   const s = S.settings;
-  if (!NATIVE) return para('Reminders come from the Android app, which can notify you even when it is closed. In Chrome, Today lists what is due each time you open it.');
+  if (!NATIVE) return para('Reminders need the Android app. Here, Today lists what is due.');
   const off = REMIND.allowed === false;
   const times = (k, list) => seg(k, [['off', 'Off'], ...list.map(t => [t, t])], s[k], 'scroll');
   return `${para('Each reminder is only sent if the thing is still undone: a morning check already done, or a waist measured this week, is not reminded about. Today also lists everything due.')}
@@ -114,10 +114,10 @@ function vSetRemind() {
 // ---------- feel ----------
 function vSetFeel() {
   const s = S.settings;
-  return `${sec('Haptics', seg('haptics', [['full', 'Full'], ['subtle', 'Subtle'], ['off', 'Off']], s.haptics) + para(s.haptics === 'off' ? 'No vibration at all.' : s.haptics === 'subtle' ? 'Only for finished sets, saves and warnings.' : 'A light tick for every change and each gesture threshold, a click when something is saved, a triple click when a check or session is finished, a double for a refusal.') +
+  return `${sec('Haptics', seg('haptics', [['full', 'Full'], ['subtle', 'Subtle'], ['off', 'Off']], s.haptics) + para(s.haptics === 'off' ? 'No vibration at all.' : s.haptics === 'subtle' ? 'Only for finished sets, saves and warnings.' : 'A tick for each change, a click when saved, more when finished.') +
       `<div class="rowb tight">${['tick', 'ok', 'done', 'warn'].map(k => `<button class="mini" data-act="trybuzz" data-v="${k}">${{ tick: 'Tick', ok: 'Saved', done: 'Finished', warn: 'Refused' }[k]}</button>`).join('')}</div>`)}
-    ${sec('Sound', seg('sound', [['key', 'Key moments'], ['all', 'Every touch'], ['off', 'Off']], s.sound) + para(s.sound === 'off' ? 'No sounds.' : s.sound === 'all' ? 'A sound with every haptic: a soft click as a finger lands, a tick for each change, a sweep for a swipe, and the key moments below.' : 'Saved, finished, refused and removed, the strap connecting or dropping out, a measurement starting, and breathing in and out on the pacer. Taps and ticks stay silent.') +
-      (s.sound === 'off' ? '' : `<h3>Loudness</h3>${seg('sndVol', [['soft', 'Soft'], ['normal', 'Normal'], ['loud', 'Loud']], s.sndVol)}${NATIVE ? `<h3>Phone on vibrate or silent</h3>${seg('sndRing', [['follow', 'Stay quiet'], ['always', 'Play anyway']], s.sndRing)}${para('The alert slider on the side of the phone sets this. Sounds play at the media volume.')}` : ''}
+    ${sec('Sound', seg('sound', [['key', 'Key moments'], ['all', 'Every touch'], ['off', 'Off']], s.sound) + para(s.sound === 'off' ? 'No sounds.' : s.sound === 'all' ? 'A sound with every haptic.' : 'Saves, finishes, the strap and the pacer. Taps stay silent.') +
+      (s.sound === 'off' ? '' : `<h3>Loudness</h3>${seg('sndVol', [['soft', 'Soft'], ['normal', 'Normal'], ['loud', 'Loud']], s.sndVol)}${NATIVE ? `<h3>Phone on vibrate or silent</h3>${seg('sndRing', [['follow', 'Stay quiet'], ['always', 'Play anyway']], s.sndRing)}${para('Sounds play at the media volume.', 'sub small')}` : ''}
       <div class="rowb tight"><button class="solid" data-act="trysound" data-v="ok">Play a test sound</button>${[['done', 'Finished'], ['warn', 'Refused'], ['connect', 'Strap'], ['inhale', 'Breathe']].map(([k, l]) => `<button class="mini" data-act="trysound" data-v="${k}">${l}</button>`).join('')}</div>
       <p class="sub small" id="sndwhy" aria-live="polite"></p>`))}
     ${sec('Motion', seg('motion', [['system', 'As the phone'], ['full', 'Full'], ['reduced', 'Reduced']], s.motion) + para('Screens slide and numbers count up. Reduced switches all of it off.'))}
@@ -183,12 +183,12 @@ function sourcesSection() {
         <div class="rowb">${granted ? `<button class="solid" data-act="sync" ${SYNC.busy ? 'disabled' : ''}>${SYNC.busy ? 'Syncing…' : 'Sync now'}</button><button class="ghost" data-act="fullsync">Re-read 90 days</button>` : ''}<button class="${granted ? 'ghost' : 'solid'}" data-act="hcask">${granted ? 'Permissions' : 'Allow access'}</button></div>
         ${watchSetup()}`;
   } else {
-    hc = `${para('Inside the Android app, steps, sleep, heart rate, workouts and weight arrive by themselves from Health Connect, and the H9 reconnects on its own. In Chrome, import a file below.')}
+    hc = `${para('In the Android app, watch data arrives by itself. Here, import a file below.')}
       <div class="rowb"><a class="solid link" href="${APK}" download>Get the Android app</a><button class="ghost" data-act="move">Move my data to the app</button></div>
-      ${para('Install the app first, then tap Move. Everything here is handed over in one step, and nothing is deleted from Chrome.')}`;
+      ${para('Install the app, then tap Move. Nothing is deleted here.', 'sub small')}`;
   }
   const strap = S.meta.h9 && NATIVE ? `${para(`${esc(S.meta.h9.name)} is remembered and reconnects with one tap${HR.battery != null ? `; battery ${HR.battery}%` : ''}.`)}<button class="ghost" data-act="hrforget">Forget this strap</button>`
-    : para(`Connect it from any strap tool: the log button’s “Heart, with the strap”, or the morning check.${NATIVE ? ' The app remembers it after the first time.' : ''}`);
+    : `${para('Not connected yet.')}<div class="rowb"><a class="ghost link" href="#strap-live">Connect the strap</a></div>`;
   // History from files, read on this phone: Gadgetbridge's database or its export zip, Zepp's export (the zip as it
   // arrives, password and all, or the CSV files inside it), or a Health Connect backup. In the app, Health Connect
   // covers the recent weeks; these bring the history before them.
@@ -197,11 +197,11 @@ function sourcesSection() {
     Zepp: '<b>Zepp.</b> Profile › Settings › Account › Export data. Zepp emails a zip and shows its password: pick the zip as it is, and type the password here.',
   };
   const order = watchApp() === 'Gadgetbridge' ? ['Gadgetbridge', 'Zepp'] : ['Zepp', 'Gadgetbridge'];
-  const files = watchPreview ? watchPreviewBlock() : WZIP.busy || WZIP.need || WZIP.err ? watchZipBlock() : `<details class="inner" ${NATIVE ? '' : 'open'}><summary>${NATIVE ? 'Bring in your older history' : 'Import from Gadgetbridge, Zepp or a Health Connect backup'}</summary>
+  const files = watchPreview ? watchPreviewBlock() : WZIP.busy || WZIP.need || WZIP.err ? watchZipBlock() : `${NATIVE ? '' : para('Gadgetbridge, Zepp or a Health Connect backup, read on this phone.')}<details class="inner"><summary>${NATIVE ? 'Bring in your older history' : 'Where to find each file'}</summary>
       ${order.map(k => para(how[k])).join('')}
       ${para('<b>Health Connect backup.</b> Health Connect’s own settings › Export: the “Health Connect.zip” holds every app’s data, as far back as Health Connect has it.')}
       ${para(`${NATIVE ? 'The daily sync reads at most 120 days; these fill in everything before, for longer baselines and more days for the links in your data. ' : ''}Everything is read on this phone, and days you typed yourself are kept.`)}
-      <button class="ghost" data-act="wpick">Choose a file</button></details>`;
+      </details><button class="ghost" data-act="wpick">Choose a file</button>`;
   return `<h3>Health Connect ${NATIVE ? '' : '<span class="src">in the app</span>'}</h3>${hc}<h3>openGym</h3>${part(ogSourcesBlock)}<h3>Polar H9</h3>${strap}<h3>History files</h3>${files}
     <input type="file" id="wfile" multiple hidden>`;
 }
@@ -225,16 +225,16 @@ function vSetData() {
       trow('Restore points', bytes(V?.points || 0)),
       ...(V?.binN ? [trow('Deleted recordings, kept 30 days', `${V.binN} · ${bytes(V.bin)}`, 'muted')] : []),
       trow('Free on this phone', V?.free ? bytes(V.free) : DASH, 'muted')])
-    + para('Stored as files in the app’s own private storage, limited only by the phone’s free space. Android removes them only if you uninstall the app or press <b>Clear storage</b> in its settings; clearing the cache, the phone’s cleaner and low-storage clean-ups do not touch them. The backup folder below covers uninstalling.')
+    + para('Private files in the app. Only uninstalling or <b>Clear storage</b> removes them; the backup folder covers that.')
     : table([trow('Logs and settings', bytes(U.bytes)), trow('Strap recordings', plural(recN, 'recording')), trow('Kept when space runs low', persisted ? 'Yes, promised' : persisted === false ? 'Not promised' : DASH, persisted ? '' : 'muted')])
-      + para(`Everything stays in this browser on this device.${persisted ? '' : ' Export a backup now and then: the browser may clear it when space runs low.'} The Android app keeps it in files with no size limit.`);
+      + (persisted ? '' : para('The browser may clear this when space is short: export a backup now and then.'));
   // ---- backups ----
   const auto = NATIVE ? (BACKUP.folder ? para(`A copy goes to <b>${esc(BACKUP.folder)}</b> once a day${S.meta.backup ? `, last on ${dateLabel(S.meta.backup)}` : ''}, plus one kept for each month. It survives uninstalling the app.`) + '<div class="rowb"><button class="ghost" data-act="bkpick">Change folder</button><button class="ghost" data-act="bknow">Back up now</button></div>'
-    : para('<b>Choose a folder, say Documents.</b> The app writes a copy there every day, outside the app, so even uninstalling or replacing the phone loses nothing.', 'flag') + '<div class="rowb"><button class="solid" data-act="bkpick">Choose backup folder</button></div>') : '';
+    : para('<b>Choose a folder, say Documents.</b> A daily copy there survives uninstalling or a new phone.', 'flag') + '<div class="rowb"><button class="solid" data-act="bkpick">Choose backup folder</button></div>') : '';
   // ---- restore points ----
   const pts = VH ? vaultPoints() : [], KIND = { day: 'End of day', month: 'Start of month', guard: 'Before a large removal' };
   const ptList = pts.length ? `<ul class="list points">${pts.slice(0, 20).map(x => `<li><div class="row"><span class="grow"><span class="nm">${KIND[x.kind]} · ${new Date(x.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span class="sub">${bytes(x.bytes)}</span></span><button class="ghost sm" data-hold="ptrestore" data-v="${x.kind}|${esc(x.name)}">Hold to restore</button></div></li>`).join('')}</ul>`
-    : para('The first appears tomorrow: the app keeps how your data stood at the end of each of the last 14 days, and at the start of each month for two years.');
+    : para('The first appears tomorrow. One a day is kept for 14 days, one a month for two years.');
   const binRecs = VH && V?.binN ? (() => { try { return JSON.parse(VH.recBin()).filter(x => x && !RSTORE.map.has(x.id)); } catch (e) { return []; } })() : [];
   const fmtN = n => Object.entries(n).filter(([, c]) => c).map(([k, c]) => `${c} ${({ food: 'food days', full: 'day flags', weights: 'weigh-ins', waist: 'waist readings', steps: 'step days', sleep: 'nights', sleepx: 'sleep details', rhr: 'resting HR days', wx: 'watch extras', ex: 'watch workout days', hrv: 'morning checks', hrd: 'heart-rate days', lab: 'lab sessions', lifts: 'lifting sessions', cardio: 'cardio days', prehab: 'warm-ups', swaps: 'swaps' })[k] || k}`).join(', ');
   return jumpSecs([
@@ -242,18 +242,18 @@ function vSetData() {
     { chip: 'Backups', id: 'ds-backup', title: 'Backups', body: `${auto}${para(S.meta.exported ? `Last exported to a file ${dateLabel(S.meta.exported)}.` : 'Never exported to a file.')}
       <div class="rowb"><button class="ghost" data-act="export">Export a file</button><button class="ghost" data-act="import">Import a file</button><input type="file" id="imp" accept="application/json,.json" hidden></div>` },
     { chip: 'Restore', id: 'ds-restore', title: 'Restore', body: `${snap && Date.now() - snap.at < 14 * DAY ? `<h3>Undo the last big change</h3>${para(`A copy was kept ${ago(snap.at)}: ${esc(snap.why)}.`)}<button class="ghost" data-hold="snaprestore">Hold to go back to it</button>` : ''}
-      ${VH ? `<h3>Restore points</h3>${ptList}${para('Restoring keeps how things stand now as the undo copy, so it can be reversed. Strap recordings are kept separately and are not changed.')}` : ''}
+      ${VH ? `<h3>Restore points</h3>${ptList}${para('Restoring can be undone. Strap recordings are not changed.', 'sub small')}` : ''}
       ${binRecs.length ? `<h3>Deleted recordings</h3><ul class="list">${binRecs.slice(0, 15).map(r => `<li><div class="row"><span class="grow"><span class="nm">${esc(REC_KINDS[r.kind]?.[0] || 'Recording')}</span><span class="sub">${r.t0 ? new Date(r.t0).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</span></span><button class="ghost sm" data-act="recundel" data-v="${esc(r.id)}">Put back</button></div></li>`).join('')}</ul>` : ''}` },
-    { chip: 'Bring in', id: 'ds-halftone', title: 'Bring in Halftone', body: `${para('Your lifting history from Halftone: every completed set, shoulder reports, bodyweight and logged cardio. Halftone’s five demonstration sessions are recognised and left out. Days already in Health are kept as they are.')}
+    { chip: 'Bring in', id: 'ds-halftone', title: 'Bring in Halftone', body: `${para('Every set, shoulder report, bodyweight and cardio from a Halftone backup. Days already here are kept.')}
       <div class="rowb"><button class="ghost" data-act="htpick">Choose a Halftone backup</button><input type="file" id="htimp" accept="application/json,.json" hidden></div>` },
     { chip: 'Stored', id: 'ds-stored', title: 'What is stored', body: table(U.groups.map(g => trow(g.label, g.days ? `${fmt(g.days)} days${g.first ? ` <i>since ${dateLabel(g.first, { month: 'short', year: 'numeric' })}</i>` : ''}` : DASH))) },
-    { chip: 'Clean up', id: 'ds-cut', title: 'Remove old data', body: `${para('Nothing is ever removed on its own. This clears everything older than a date, for the kinds you choose; profile, targets, own foods and settings stay. A copy is kept first so it can be undone.')}
+    { chip: 'Clean up', id: 'ds-cut', title: 'Remove old data', body: `${para('Clears the kinds you pick, older than a date. Settings and foods stay; it can be undone.')}
       <h3>Older than</h3>${seg('cutm', [[3, '3 months'], [6, '6 months'], [12, '1 year'], [24, '2 years']], CUT.months, 'tight')}
       <h3>Which</h3><div class="checks">${Object.entries(STREAMS).map(([g, [label]]) => `<label class="check"><input type="checkbox" data-act="cutg" data-v="${g}" ${CUT.groups[g] ? 'checked' : ''}><span>${label}</span></label>`).join('')}</div>
       <p class="sub cutsum">${pre.days ? `Before ${dateLabel(cutDate(), { day: 'numeric', month: 'long', year: 'numeric' })}: ${fmtN(pre.n)}.` : `Nothing older than ${dateLabel(cutDate(), { day: 'numeric', month: 'long', year: 'numeric' })} in what you picked.`}</p>
       ${CUT.groups.body ? para('Removing old weigh-ins shortens the weight trend chart; the trend itself uses the last three weeks.', 'flag') : ''}
       <button class="danger wide" data-hold="cut" ${pre.days ? '' : 'disabled'}>Hold to remove ${pre.days ? plural(pre.days, 'day') : ''}</button>` },
-    { chip: 'Start again', id: 'ds-erase', title: 'Start again', body: `${para('Erases every log and setting. A copy is kept first, the restore points stay, and the backup folder is left alone.')}<button class="danger wide" data-hold="erase">Hold to erase everything</button>` },
+    { chip: 'Start again', id: 'ds-erase', title: 'Start again', body: `${para('Erases every log and setting. A copy is kept first; backups are left alone.')}<button class="danger wide" data-hold="erase">Hold to erase everything</button>` },
   ]);
 }
 function vHalftone(P) {

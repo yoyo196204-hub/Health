@@ -48,16 +48,25 @@ jobs:
           npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core
           CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/browser.js
 
+      # The word budget: every card's visible words against test/copy-baseline.json. A card that grows past it fails.
+      - name: Copy budget
+        run: CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/copy.js
+
       # The app carries its own number, build date and what changed since the last release, shown under You › Updates
-      # and once after each update. Merge commits and the co-author lines are left out.
+      # and once after each update. A commit's "Notes:" trailer is what users read when it has one; otherwise its
+      # subject, unless that runs over 90 characters (a developer's note, not a release note). Merges are left out.
       - name: Release notes into the app
         run: |
           last="$(git tag -l 'v3.*' --sort=-v:refname | head -1)"
           range="${last:+$last..}HEAD"
-          git log --no-merges --format='%s' $range | head -40 > notes.txt
+          git log --no-merges --format='%x1e%s%x1f%(trailers:key=Notes,valueonly,separator=%x1d)' $range | head -c 200000 > notes.txt
           node -e '
             const fs = require("fs"), n = +process.env.GITHUB_RUN_NUMBER;
-            const notes = fs.readFileSync("notes.txt", "utf8").split("\n").map(s => s.trim()).filter(s => s && !/^(Merge|Co-Authored|Claude-Session)/.test(s));
+            const notes = fs.readFileSync("notes.txt", "utf8").split("\x1e").flatMap(c => {
+              const [subj = "", trailer = ""] = c.split("\x1f"), t = trailer.split("\x1d").map(s => s.trim()).filter(Boolean);
+              return t.length ? t : [subj.trim()].filter(s => s && s.length <= 90);
+            }).filter(s => !/^(Merge|Co-Authored|Claude-Session)/.test(s)).slice(0, 40);
+            fs.writeFileSync("notes.md", notes.map(s => "- " + s).join("\n") + "\n");
             const R = { name: "3." + n, code: 100 + n, at: new Date().toISOString().slice(0, 10), notes, sha: process.env.GITHUB_SHA.slice(0, 7) };
             fs.writeFileSync("release.js", "\x27use strict\x27;\nconst RELEASE = " + JSON.stringify(R) + ";\n(self.LOADED ||= []).push(\x27release.js\x27);\n");
           '
@@ -99,9 +108,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="$(git log -1 --format='%B' | grep -v -e '^Co-Authored-By' -e '^Claude-Session')"
           gh release create "v3.${GITHUB_RUN_NUMBER}" health.apk --target "$GITHUB_SHA" --latest \
-            --title "Health 3.${GITHUB_RUN_NUMBER}" --notes "$notes"
+            --title "Health 3.${GITHUB_RUN_NUMBER}" --notes-file notes.md
 
       - uses: actions/upload-artifact@v4
         with:

@@ -230,11 +230,16 @@ function vChecks() {
   const C = runChecks(), Sm = checkSummary(), groups = [...new Set(C.map(c => c.group))];
   const order = { bad: 0, look: 1, ok: 2, na: 3 };
   const item = x => `<li>${x.k ? `<span class="num ckd">${dateLabel(x.k)}</span>` : ''}<span class="grow">${x.t}</span>${x.fix ? `<button class="mini" data-act="${x.fix}" data-k="${x.k}" data-v="${x.v}">Remove</button>` : x.href ? `<a class="mini" href="${x.href}">Open</a>` : x.act ? `<button class="mini" data-act="${x.act}" data-k="${x.k}">Open</button>` : x.s ? `<button class="mini" data-act="checkrec" data-s="${x.s}" data-k="${x.k}">Open</button>` : ''}</li>`;
-  return `${para(`${Sm.all} checks over the last ${CHECK_DAYS} days, by fixed rules. Each says what it compared and with what numbers; anything that fails lists the records, one tap from where to fix them.`)}
+  // A check that passed or lacks data is its title alone; its numbers open with a tap. One that needs you shows its
+  // result and its first three records, with the rest one more tap away.
+  const FEW = 3, needs = c => c.status === 'bad' || c.status === 'look';
+  const items = c => !c.items.length ? '' : `<ul class="ckitems">${c.items.slice(0, FEW).map(item).join('')}</ul>${c.items.length > FEW || c.more
+    ? `<details class="ckmore"><summary class="sub">All ${c.items.length + (c.more || 0)}</summary><ul class="ckitems">${c.items.slice(FEW).map(item).join('')}${c.more ? `<li class="sub">and ${c.more} more</li>` : ''}</ul></details>` : ''}`;
+  return `${para(`${Sm.all} checks over ${CHECK_DAYS} days. Tap one for its numbers.`)}
     ${stats([[Sm.bad, 'off'], [Sm.look, 'worth a look'], [Sm.ok, 'passed'], [Sm.na, 'need more data']], 'ckstats')}
     ${groups.map(g => sec(g, `<ul class="checks">${C.filter(c => c.group === g).sort((a, b) => order[a.status] - order[b.status]).map(c => `<li class="ck ${c.status}">
-      <details ${c.status === 'bad' ? 'open' : ''}><summary><i class="ckdot" aria-hidden="true"></i><span class="grow"><b>${c.title}</b><span class="sub">${c.result}</span></span><span class="ckw">${CHECKW[c.status]}</span></summary>
-      ${c.items.length ? `<ul class="ckitems">${c.items.map(item).join('')}${c.more ? `<li class="sub">and ${c.more} more</li>` : ''}</ul>` : ''}
+      <details ${c.status === 'bad' ? 'open' : ''}><summary><i class="ckdot" aria-hidden="true"></i><span class="grow"><b>${c.title}</b>${needs(c) ? `<span class="sub">${c.result}</span>` : ''}</span><span class="ckw">${CHECKW[c.status]}</span></summary>
+      ${needs(c) ? '' : `<p class="sub">${c.result}</p>`}${items(c)}
       ${c.why ? `<p class="sub small">${c.why}</p>` : ''}</details></li>`).join('')}</ul>`)).join('')}
     ${vErrors()}`;
 }
@@ -242,7 +247,7 @@ function vChecks() {
 // nothing is sent anywhere.
 function vErrors() {
   const L = errList();
-  return sec('Errors on this phone', !L.length ? para('None recorded. If something goes wrong, it is kept here (the last 50) for you to copy.') :
+  return sec('Errors on this phone', !L.length ? para('None recorded.') :
     `${para(`The last ${plural(L.length, 'error')}, kept only on this phone.`)}
     <ul class="ckitems errs">${L.map(e => `<li><span class="grow"><b>${esc(e.m)}${e.n > 1 ? ` <span class="rep">×${e.n}</span>` : ''}</b><span class="sub">${esc(e.at || 'place unknown')} · ${esc(e.s)} · ${ago(e.t)} · ${esc(e.v)}</span></span></li>`).join('')}</ul>`,
     { right: L.length ? '<button class="mini" data-act="errcopy">Copy</button><button class="mini" data-act="errclear">Clear</button>' : '' });

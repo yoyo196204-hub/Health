@@ -58,7 +58,7 @@ function dayGroups(list, max = 400, mine = false) {
 // ---------- the studio ----------
 // Without Bluetooth (a desktop browser, Firefox, iOS), there is nothing to connect: said once, in one line, on Live,
 // and on no other part of the strap's page. Everything recorded is still here to read.
-function stuNoBt() { return `<p class="nobt"><i aria-hidden="true"></i><span>No Bluetooth in this browser. Connect from the Android app or Chrome on Android; everything recorded reads here.</span></p>`; }
+function stuNoBt() { return `<p class="nobt"><i aria-hidden="true"></i><span>No Bluetooth here. Connect in the Android app; recordings still open here.</span></p>`; }
 // Body sensor location (0x2A38), as the strap reports it.
 const SENSOR_LOC = ['body', 'chest', 'wrist', 'finger', 'hand', 'ear lobe', 'foot'];
 function stuDevice() {
@@ -75,7 +75,7 @@ function stuDevice() {
     : '<button class="solid small" data-act="hrconnect">Connect</button>';
   return `<section class="card device st-${on ? HR.re ? 're' : 'on' : HR.conn}"><div class="dvtop"><span class="dvdot" aria-hidden="true"></span>
     <span class="grow"><b>${esc(on ? HR.name || 'Strap' : S.meta.h9?.name || 'Polar H9')}</b><span class="sub">${state}</span></span>${btn}</div>
-    ${facts ? `<div class="dvfacts">${facts}</div>` : ''}${!on && strapSupported() ? `<p class="sub small">Wet the electrodes and put the strap on: it only wakes on skin. Close Polar Beat or Zepp if either holds it.</p>` : ''}
+    ${facts ? `<div class="dvfacts">${facts}</div>` : ''}${!on && strapSupported() ? `<p class="sub small">Wet the electrodes and put it on; close Polar Beat if it holds the strap.</p>` : ''}
 </section>`;
 }
 // Who is wearing it: you, or someone whose readings stay theirs.
@@ -83,7 +83,7 @@ function stuWearer() {
   const busy = !!HR.mode;
   const chips = [['me', 'You'], ...people().map(p => [p.id, p.n])].map(([id, n]) => `<button class="${WEAR.who === id ? 'on' : ''}" data-act="stuwear" data-v="${id}" ${busy ? 'disabled' : ''}>${esc(n)}</button>`).join('');
   return `<div class="wearer"><span class="eyebrow">Wearing it</span><div class="chips tight wrap">${chips}<button class="addp" data-act="stupnew" ${busy ? 'disabled' : ''}>+ Person</button></div>
-    ${WEAR.who !== 'me' ? `<p class="callout lite2 wearnote"><span><b>Recording for ${esc(personName(WEAR.who))}.</b> Kept apart from your data: not in your recovery, baselines, calibration or training load. Back to you when the strap disconnects.</span></p>` : ''}</div>`;
+    ${WEAR.who !== 'me' ? `<p class="callout lite2 wearnote"><span><b>Recording for ${esc(personName(WEAR.who))}.</b> Kept apart from your data. Back to you when the strap disconnects.</span></p>` : ''}</div>`;
 }
 function stuLive() {
   const run = HR.mode, res = HR.result;
@@ -103,7 +103,7 @@ function stuLive() {
     const attr = to === 'run' ? `data-act="sturun" data-v="${k}"` : `href="${to}"`;
     return `<${to === 'run' ? 'button' : 'a'} class="stile" ${attr} aria-label="${esc(n)}: ${esc(d)}"><span class="qi">${ic(icn)}</span><span class="grow"><b>${n}</b><span class="sub">${two ? sh : d}</span></span>${two ? '' : '<span class="chev">›</span>'}</${to === 'run' ? 'button' : 'a'}>`;
   }).join('');
-  const rest = on ? '' : '<p class="sub small stneed">Connect the strap to start a morning check, spot check, Live session, cardio, stand-up test or resonance finder.</p>';
+  const rest = on ? '' : '<p class="sub small stneed">Connect the strap for every other session.</p>';
   const recent = recList().slice(0, 4);
   return `${body}${run || which ? '' : `<h3 class="sech">Start a session</h3><div class="stiles ${two ? 'two' : ''}">${tiles}</div>${rest}`}
     ${recent.length ? `<div class="secttl"><h3>Recent</h3><a href="#strap-sessions" data-act="stupart" data-v="sessions">All ${recList().length} ›</a></div><ul class="list recs">${recent.map(recRow).join('')}</ul>` : ''}`;
@@ -133,7 +133,7 @@ function stuPeople() {
       <span class="sub">${[P?.sex === 'f' ? 'female' : P?.sex === 'm' ? 'male' : '', age ? `${age} y` : '', plural(rs.length, 'recording'), last ? `last ${dateLabel(dk(new Date(last.t0)))}` : ''].filter(Boolean).join(' · ')}</span></span><span class="chev">›</span></a></li>`;
   }).join('');
   return `<ul class="list">${rows}</ul><div class="rowb"><button class="solid" data-act="stupnew">Add a person</button></div>
-    ${para('Someone else can wear your strap without touching your data: choose them under Wearing it before a session. Their readings are kept here, read only against their own earlier ones, and can be exported as a file for them or their clinician. Age and sex are used only for their maximum heart rate (Tanaka 2001) and are optional.')}`;
+    ${para('Others can wear the strap without touching your data: pick them under Wearing it. Their readings stay theirs.')}`;
 }
 function vStrap(part) {
   if (part && STU_PARTS.some(p => p[0] === part)) STU.part = part;

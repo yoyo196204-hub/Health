@@ -223,7 +223,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await page.evaluate(() => { (S.food[todayKey()] ||= []).push({ id: 'qt', n: 'Typo shake', u: '1', k: 60, p: 40, fb: 0, m: 'snack', q: 1 }); save(); });
     await go('set-checks');
     await shot('checks');
-    const r = await page.evaluate(() => [...document.querySelectorAll('.ck')].map(li => [li.className, li.querySelector('summary .sub').textContent]));
+    const r = await page.evaluate(() => [...document.querySelectorAll('.ck')].map(li => [li.className, li.querySelector('summary .sub, details > p.sub').textContent]));
     assert.ok(r.length >= 15, `${r.length} checks`);
     assert.ok(r.every(([, t]) => t.trim().length > 10), 'each says what it found');
     assert.ok(r.some(([c, t]) => /bad/.test(c) && /more energy in protein/.test(t)));
@@ -369,7 +369,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       save(); render();
     });
     await go('set-checks');
-    const r = await page.evaluate(() => [...document.querySelectorAll('.ck')].find(l => /corrected by effort/.test(l.textContent))?.querySelector('summary .sub').textContent);
+    const r = await page.evaluate(() => [...document.querySelectorAll('.ck')].find(l => /corrected by effort/.test(l.textContent))?.querySelector('summary .sub, details > p.sub').textContent);
     assert.ok(/strap = 1\.2\d × watch − 2\d, from 6 workouts over \d+ bpm; 95% of corrected workouts within ±\d bpm/.test(r), r);
     await go('recovery'); await page.evaluate(() => { SUB.recovery = 'cardio'; renderView(); }); await page.waitForTimeout(300);
     // Heart says where calibration stands in one row; the line in use and the protocol are on Strap › Calibrate.
@@ -796,7 +796,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       assert.strictEqual(n, p === 'live' ? 1 : 0, `${p}: ${n}`);
       // With nothing connected, Live offers Breathe (it needs no strap) and names the rest in one line.
       if (p === 'live') { await page.evaluate(() => { STU.run = null; render(); }); assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('.stiles .stile b')].map(b => b.textContent)), ['Breathe']); }
-      if (p === 'live') assert.ok(await page.evaluate(() => /Connect the strap to start/.test(document.querySelector('.stneed')?.textContent)));
+      if (p === 'live') assert.ok(await page.evaluate(() => /Connect the strap/.test(document.querySelector('.stneed')?.textContent)));
     }
     if (real) await page.evaluate(() => { strapSupported = self.__sb; });
     await go('today');
@@ -1015,6 +1015,14 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await go('review-links');
     assert.ok(await page.$('#in-hrvd') && await page.$('#in-links'), 'the links part opens');
     await go('review-brief');
+  });
+  await test('Today opens with one Next card: one line, one action, and nothing asked twice', async () => {
+    await go('today');
+    const r = await page.evaluate(() => { const c = document.querySelectorAll('#view .nextcard'); return { n: c.length, acts: c[0]?.querySelectorAll('button, a').length, first: document.querySelector('#view .card') === c[0], id: nextAction().id,
+      tiles: [...document.querySelectorAll('.nowlist .nwt b, .nowlist .nw b')].map(b => b.textContent) }; });
+    assert.deepStrictEqual([r.n, r.acts, r.first], [1, 1, true]);
+    if (r.id === 'weight') assert.ok(!r.tiles.includes('Weigh in'), r.tiles.join());
+    if (r.id === 'hrv') assert.ok(!r.tiles.includes('Morning check'), r.tiles.join());
   });
   await test('BMI is on Profile with its cut-offs named, not in the You grid', async () => {
     await go('me');

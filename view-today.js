@@ -44,7 +44,7 @@ function dueList() {
   const strap = S.meta.h9 || Object.keys(S.hrv).length;
   if (strap && !S.hrv[k] && h >= 4 && h < 12) out.push({ id: 'hrv', t: 'Morning check', s: 'Two minutes lying down with the H9, before getting up. Your HRV range is built from these.', href: '#recovery-rec' });
   // A scale that writes to Health Connect fills this in; ask only when nothing has come in today.
-  if (S.weights[k] == null && h >= 5) out.push({ id: 'weight', t: 'Weigh in', s: 'After the toilet, before food or water: the same conditions each day are what make the trend honest.', field: 'weights' });
+  if (S.weights[k] == null && h >= 5 && h < 12) out.push({ id: 'weight', t: 'Weigh in', s: 'After the toilet, before food or water: the same conditions each day are what make the trend honest.', field: 'weights' });
   const lastWaist = Object.keys(S.waist).sort().pop();
   if (!lastWaist || gapDays(lastWaist, k) >= 7) out.push({ id: 'waist', t: 'Waist, once a week', s: 'Tape level, midway between the lowest rib and the top of the hip bone, after breathing out. Same spot every time.', field: 'waist' });
   // The shoulder check and a stale openGym plan are cards of their own on Today, not items here.
@@ -66,6 +66,25 @@ function needsSyncLine() {
   if (!NATIVE) return false;
   const st = SYNC.status;
   return (st && (st.sdk !== 'ok' || !st.granted?.length)) || !!SYNC.err || watchLagging();
+}
+// ---------- Next ----------
+// The one thing most worth doing now, from a fixed order: the morning check (it only counts on waking), the meal that is
+// due, protein behind for the hour, a session that is due, the weigh-in. One line and one button; nothing due says so.
+function nextAction() {
+  const k = todayKey(), h = new Date().getHours(), T = targets(), m = nextMeal(), strap = S.meta.h9 || Object.keys(S.hrv).length;
+  if (strap && !S.hrv[k] && h >= 4 && h < 12) return { id: 'hrv', c: 'var(--heart)', icon: 'heart', t: 'Morning check not done', b: 'Start morning check', at: 'data-act="amstart"' };
+  if (h >= 6 && !totals(k, m).n) return { id: 'meal', c: 'var(--fuel)', icon: MEAL_IC[m], t: `${mealName(m)} not logged`, b: `Log ${mealName(m).toLowerCase()}`, at: `data-act="addto" data-m="${m}"` };
+  const p = Math.round(totals(k).p), want = Math.round(T.protein * clamp((h - 7) / 14, 0, 1));
+  if (h >= 11 && p < want - 20) return { id: 'protein', c: 'var(--fuel)', icon: 'bolt', t: `Protein ${p} of ${T.protein} g, behind for the hour`, b: 'Add protein', at: `data-act="addto" data-m="${m}"` };
+  const did = nextDay(shift(k, 1)), plan = sessionPlan(shift(k, 1), did), last = Object.keys(S.lifts).filter(x => x < k).sort().pop();
+  if (plan.lifts.length && !S.lifts[k] && h >= 6 && h < 21 && (!last || gapDays(last, k) >= 2) && readiness().level !== 'easy')
+    return { id: 'session', c: 'var(--move)', icon: 'train', t: `${plan.name} is due`, b: 'Start session', at: 'data-act="nextgo"' };
+  if (S.weights[k] == null && h >= 5 && h < 12) return { id: 'weight', c: 'var(--body)', icon: 'body', t: 'No weigh-in yet today', b: 'Weigh in', at: 'data-act="weigh" data-s="weights"' };
+  return { id: 'none', c: 'var(--good)', icon: 'check', t: 'All done for now', b: 'Your week', at: 'href="#review-brief"' };
+}
+function nextCard() {
+  const N = nextAction(), done = N.id === 'none', tag = N.at.startsWith('href') ? 'a' : 'button';
+  return `<section class="card nextcard ${done ? 'done' : ''}" style="--c:${N.c}" aria-label="Next"><span class="ti">${ic(N.icon)}</span><span class="grow"><span class="eyebrow">Next</span><b>${esc(N.t)}</b></span><${tag} class="${done ? 'ghost' : 'solid'} mini2" ${N.at}>${esc(N.b)}</${tag}></section>`;
 }
 // The three numbers the day turns on: how recovered you are, what is left to eat, and how you slept.
 function trio() {
@@ -109,8 +128,9 @@ function o2Card() {
 // for in place, one tap each, because the morning check is read against the day before.
 function nowList() {
   const k = todayKey(), D = dueList(), items = [], T = targets(), hr = new Date().getHours();
-  const m = nextMeal(), mt = totals(k, m);
-  for (const x of D) {
+  const m = nextMeal(), mt = totals(k, m), lead = nextAction().id;
+  // What the Next card already asks for is not asked twice.
+  for (const x of D.filter(x => x.id !== lead)) {
     if (x.id === 'weight') items.push(['body', 'var(--body)', 'Weigh in', 'After the toilet, before food or water', 'data-act="weigh" data-s="weights"', 'before food']);
     else if (x.id === 'waist') items.push(['tape', 'var(--body)', 'Waist', 'Once a week, midway between rib and hip bone', 'data-act="weigh" data-s="waist"', 'weekly']);
     else if (x.id === 'hrv') items.push(['heart', 'var(--heart)', 'Morning check', '1–5 minutes lying still with the strap', `href="${x.href}"`, 'lying still']);
@@ -187,7 +207,7 @@ function vToday() {
   const h = new Date().getHours(), greet = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   return `${appbar(greet, dateLabel(todayKey(), { weekday: 'long', day: 'numeric', month: 'long' }), syncPill())}
     ${welcome()}${needsSyncLine() ? syncLine() : ''}
-    ${part(illCard)}${part(o2Card)}${part(trio)}${part(nowList)}${part(weekDue)}${part(insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`;
+    ${part(illCard)}${part(o2Card)}${part(nextCard)}${part(trio)}${part(nowList)}${part(weekDue)}${part(insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`;
 }
 
 // ---------- the log button ----------
@@ -256,6 +276,7 @@ function todayAct(a, el) {
     if (next) S.tags[k] = next; else delete S.tags[k];
     TAGK = k; if (el.dataset.now) TAGNOW = k; save(); buzz(next?.includes(v) ? 'ok' : 'tick'); render(); return true;
   }
+  if (a === 'amstart') { STU.run = 'morning'; if (HR.result && HR.result.type !== 'morning') HR.result = null; navTo('strap-live'); return true; }
   if (a === 'gotoday') { if (tab !== 'food') day = todayKey(); return false; }
   if (a === 'popnav') { const h = el.getAttribute('href'); if (!h) return false; navTo(h.slice(1)); return 'nav'; }
   if (a === 'addto') {

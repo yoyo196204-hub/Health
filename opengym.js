@@ -400,19 +400,18 @@ function vOpenGym(P) {
 // You › Data sources: openGym's workouts coming in.
 function ogSourcesBlock() {
   const last = S.meta.og?.at ? `Last read ${ago(S.meta.og.at)}${S.meta.og.file ? ` from <b>${esc(S.meta.og.file)}</b>` : ''}.` : 'Nothing read yet.';
-  const byHand = `<ol class="sub steps"><li>In openGym: Settings › Data &amp; backup › <b>Export backup</b>, or <b>Export as CSV</b> for the workouts.</li><li>Tap below and pick that file.</li></ol>
+  const byHand = `<ol class="sub steps"><li>In openGym: Settings › Data &amp; backup › <b>Export backup</b>.</li><li>Pick that file here.</li></ol>
     <button class="ghost" data-act="ogpick">Choose an openGym file</button><input type="file" id="ogimp" accept=".json,.csv,application/json,text/csv,text/comma-separated-values" hidden>`;
-  if (!NATIVE) return `${para('Workouts you log in openGym count here: every set goes into Today › History, strength and your next targets. Days logged in Health are never overwritten.')}${byHand}
-    ${para('Inside the Android app this happens by itself each time you open Health.')}`;
+  if (!NATIVE) return `${para('Sets you log in openGym count here. Days logged in Health are kept.')}${byHand}`;
   const link = OGF.folder
     ? `${para(`Linked to <b>${esc(OGF.folder)}</b>. ${last} Health looks for a newer backup each time you open it.`)}
       ${OGF.msg ? para(esc(OGF.msg), 'flag') : ''}
       <div class="rowb"><button class="solid" data-act="ogread" ${OGF.busy ? 'disabled' : ''}>${OGF.busy ? 'Reading…' : 'Read now'}</button><button class="ghost" data-act="oglink">Change folder</button>${OGF.app ? '<button class="ghost" data-act="ogopen">Open openGym</button>' : ''}</div>
       <p class="note"><button class="link" data-act="ogunlink">Unlink</button>: sessions already brought in stay.</p>`
-    : `${para('Workouts you log in openGym come in by themselves: every set counts in History, strength and your next targets. Days logged in Health are never overwritten.')}
+    : `${para('Sets you log in openGym come in by themselves. Days logged in Health are kept.')}
       <ol class="sub steps"><li>In openGym: Settings › Data &amp; backup › turn on <b>Auto-backup on changes</b>.</li><li>Here: tap <b>Link openGym’s folder</b> and choose <b>Documents › openGym</b>, or the backup folder you picked in openGym.</li></ol>
       <div class="rowb"><button class="solid" data-act="oglink">Link openGym’s folder</button></div>`;
-  const hc = `<h3>Through Health Connect</h3>${para('openGym writes each finished workout to Health Connect, where Health reads it with the heart rate your watch saved during it. The session shows in Today › History straight away; its sets arrive with openGym’s next backup.')}
+  const hc = `<h3>Through Health Connect</h3>${para('Each finished workout shows in History at once, with your watch’s heart rate; its sets follow with openGym’s next backup.')}
     <ol class="sub steps"><li>In openGym: Settings › Integrations › <b>Health Connect</b> › turn on <b>Workouts</b>, <b>Heart rate from your watch</b> and <b>Weigh-ins from other apps</b>.</li><li>${watchApp() === 'Gadgetbridge' ? 'In Gadgetbridge: Settings › External integrations › Health Connect › allow heart rate' : 'In Zepp: Profile › Health Connect › allow heart rate'}, so openGym and Health both get it.</li></ol>`;
   return `${link}${hc}<details class="inner"><summary>Or bring in a file by hand</summary>${byHand}</details>`;
 }
