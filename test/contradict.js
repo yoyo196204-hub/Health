@@ -163,7 +163,7 @@ function claims(c) {
   if (F.why === 'rate') for (const s of ['protein', 'sleep', 'kcal', 'steps']) say('week focus', s, 'keep', F.t);
   // The review on Today says the same focus, from the same facts.
   const rv = c.weekReview(c.weekEnd()).find(x => x.k === 'focus');
-  if (fs && rv) say('week review', fs[0], rv.h === `Next week: ${F.t}` ? fs[1] : 'differs', rv.h);
+  if (fs && rv) say('week review', fs[0], rv.body === c.esc(F.t) ? fs[1] : 'differs', rv.body);
   return out;
 }
 // Stances that cannot stand side by side on one subject.

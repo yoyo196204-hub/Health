@@ -1016,27 +1016,22 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(await page.$('#in-hrvd') && await page.$('#in-links'), 'the links part opens');
     await go('review-brief');
   });
-  await test('the week in review: three cards at the top of Today, stepped by buttons, put away with one tap', async () => {
+  await test('the week in review: one compact card under the Next card, the focus a tap from the week, put away with one tap', async () => {
     await page.evaluate(() => { delete S.meta.wk; save(); }); await go('today');
-    const at = () => page.evaluate(() => { const t = document.querySelector('#wkrv'); return t ? { i: Math.round(t.scrollLeft / t.clientWidth), dot: [...document.querySelectorAll('.wkrv .deckdots i')].findIndex(d => d.classList.contains('on')), n: t.children.length, top: document.querySelector('#view .card') === t.children[0] } : null; });
-    let r = await at();
-    assert.deepStrictEqual([r.n, r.i, r.dot, r.top], [3, 0, 0, true]);
-    // Buttons, not only a swipe: each steps one card and the dots follow.
-    await page.click('[data-act=wkrv][data-d="1"]'); await page.waitForTimeout(700);
-    r = await at(); assert.deepStrictEqual([r.i, r.dot], [1, 1]);
-    await page.click('[data-act=wkrv][data-d="1"]'); await page.waitForTimeout(700);
-    assert.match(await page.textContent('.wkrv-focus h2'), /^Next week: /);
-    assert.strictEqual(await page.textContent('.wkrv-focus h2'), 'Next week: ' + await page.evaluate(() => weekFocus(weekRows(weekEnd())).t));
-    // Done puts it away for the week, and the Next card is the top again.
+    const r = await page.evaluate(() => { const cards = [...document.querySelectorAll('#view .card')], w = document.querySelector('.wkrv');
+      return { first: cards[0]?.classList.contains('nextcard'), second: cards[1] === w, rows: [...w.querySelectorAll('dt')].map(d => d.textContent), h: w.getBoundingClientRect().height,
+        focus: w.querySelector('.wkrv-focus dd').textContent, want: weekFocus(weekRows(weekEnd())).t }; });
+    assert.deepStrictEqual([r.first, r.second, r.rows], [true, true, ['Moved', 'Held', 'Next week']]);
+    assert.ok(r.h < 170, `compact: ${r.h}px`);
+    assert.strictEqual(r.focus, r.want + ' ›');
     await page.click('.wkrv-x'); await page.waitForTimeout(400);
-    assert.strictEqual(await at(), null);
-    assert.ok(await page.evaluate(() => document.querySelector('#view .card').classList.contains('nextcard')));
+    assert.strictEqual(await page.$('.wkrv'), null);
   });
   await test('Today opens with one Next card: one line, one action, and nothing asked twice', async () => {
     await go('today');
     const r = await page.evaluate(() => { const c = document.querySelectorAll('#view .nextcard'); return { n: c.length, acts: c[0]?.querySelectorAll('button, a').length, first: document.querySelector('#view .card') === c[0], id: nextAction().id,
-      tiles: [...document.querySelectorAll('.nowlist .nwt b, .nowlist .nw b')].map(b => b.textContent), review: !!document.querySelector('#wkrv') }; });
-    assert.deepStrictEqual([r.n, r.acts, r.first || r.review], [1, 1, true]);
+      tiles: [...document.querySelectorAll('.nowlist .nwt b, .nowlist .nw b')].map(b => b.textContent)}; });
+    assert.deepStrictEqual([r.n, r.acts, r.first], [1, 1, true]);
     if (r.id === 'weight') assert.ok(!r.tiles.includes('Weigh in'), r.tiles.join());
     if (r.id === 'hrv') assert.ok(!r.tiles.includes('Morning check'), r.tiles.join());
   });

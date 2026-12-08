@@ -1255,12 +1255,12 @@ test('the week in review: what moved is only a change clear of the spread, what 
   run(c, 'memo.clear()');
   const C = run(c, 'weekReview(weekEnd())'), R = run(c, 'weekRows(weekEnd())');
   assert.deepStrictEqual(C.map(x => x.k), ['moved', 'held', 'focus']);
-  assert.strictEqual(C[2].h, 'Next week: ' + run(c, 'weekFocus(weekRows(weekEnd())).t'));
+  assert.strictEqual(C[2].body, run(c, 'esc(weekFocus(weekRows(weekEnd())).t)'));
   const clear = R.rows.filter(r => r.now != null && r.C?.clear).map(r => r.key);
   for (const r of R.rows.filter(r => r.now != null && r.was != null && !r.C?.clear)) assert.doesNotMatch(C[0].body, new RegExp(`>${r.label}\\b`), `${r.key} did not move clearly`);
   assert.ok(clear.length || /Weight|Nothing past/.test(C[0].body));
   // Shown until put away, never after the week is over; read is per week.
-  assert.match(run(c, 'weekDue()'), /aria-roledescription="carousel"/);
+  assert.match(run(c, 'weekDue()'), /<dt>Moved<\/dt>[\s\S]*<dt>Held<\/dt>[\s\S]*<dt>Next week<\/dt>/);
   run(c, 'S.meta.wk = weekEnd()'); assert.strictEqual(run(c, 'weekDue()'), '');
 });
 test('no dead code: every top-level function in the app is used somewhere else', () => {
