@@ -7,8 +7,17 @@ function masthead(title, eyebrow = '', opts = {}) {
   return `<header class="top ${opts.center ? '' : 'left'}">${opts.before || ''}<div class="grow">${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ''}<h1 ${opts.h1 || ''}>${title}</h1></div>${opts.after || ''}</header>`;
 }
 // A section: serif heading, optional evidence link on the right, body below a hairline.
+// A section with nothing in it is left out, so no screen can show an empty box with only a heading.
 function sec(title, body, o = {}) {
+  if (!String(body ?? '').trim()) return '';
   return `<section class="block ${o.cls || ''}" ${o.id ? `id="${o.id}"` : ''}><div class="mh"><h2>${title}</h2>${o.why ? why(...o.why) : ''}${o.right || ''}</div>${body}</section>`;
+}
+// Sections with a row of chips on top that jump to them. The chips come from the sections that render, so each lands
+// on its own card. list: [{ chip, title, body, id, ...sec options }].
+function jumpSecs(list) {
+  const on = list.filter(x => String(x.body ?? '').trim());
+  return `<nav class="jumps" aria-label="Sections">${on.filter(x => x.chip).map(x => `<button class="chip" data-act="dsjump" data-v="${x.id}">${x.chip}</button>`).join('')}</nav>`
+    + on.map(x => sec(x.title, x.body, x)).join('');
 }
 function stat(v, label, cls = '') { return `<div class="${cls}"><b class="num">${v}</b><span class="sub">${label}</span></div>`; }
 function stats(items, cls = '') { return `<div class="stats ${cls} n${items.length}">${items.map(x => stat(...x)).join('')}</div>`; }

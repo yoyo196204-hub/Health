@@ -147,7 +147,7 @@ a.ghost.link { color: var(--ink); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button.on { background: var(--bg4); } }
 .seg.scroll { overflow-x: auto; scrollbar-width: none; }
 .seg.scroll button { flex: none; padding: 9px 14px; }
-.seg.tight button { padding: 7px 6px; min-height: 34px; }
+.seg.tight button { padding: 7px 4px; min-height: 34px; font-size: 13px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px var(--gut); margin: 0 calc(-1 * var(--gut)); scrollbar-width: none; scroll-snap-type: x proximity; }
 .chips.wrap { flex-wrap: wrap; overflow: visible; margin: 0; padding: 8px 0 12px; }
 .chips::-webkit-scrollbar { display: none; }
@@ -1466,7 +1466,8 @@ html.still .calsteps li { animation: none; }
 @media (prefers-reduced-motion: reduce) { .baplot, .wvchart, .calsteps li { animation: none; } }
 
 /* ---------- Backup and data ---------- */
-.jumps { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 6px; margin: 0 0 4px; }
+.jumps { display: flex; flex-wrap: nowrap; gap: 8px; padding: 2px 16px 6px; margin: 0 -16px 4px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.jumps .chip { flex: none; white-space: nowrap; }
 .jumps::-webkit-scrollbar { display: none; }
 .savedline { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 550; color: var(--ink); }
 .savedline svg { width: 18px; height: 18px; stroke: var(--good); fill: none; stroke-width: 2.2; flex: none; }
@@ -1548,10 +1549,13 @@ table.cal th { padding-left: 8px; }
 .nw b { font-size: 14.5px; }
 .nw .sub { font-size: 12.5px; }
 .nw .chev { color: var(--faint); font-size: 20px; }
-.nw.tags { align-items: flex-start; }
-.nw.tags .tagchips { margin-top: 6px; gap: 6px; }
-.nw.tags .chip { padding: 6px 11px; font-size: 13px; min-height: 0; }
-.nw.tags .chip { min-height: 32px; padding: 0 12px; font-size: 12.5px; }
+.nw.tags { display: grid; gap: 10px; align-items: stretch; }
+.nw.tags .tagtop { display: flex; align-items: center; gap: 12px; }
+.nw.tags .chip { min-height: 34px; padding: 0 6px; font-size: 12.5px; }
+/* Day tags: always two rows, three over two, so no word is left alone on a line at any phone width. */
+.tagchips.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.tagchips.grid .chip { grid-column: span 2; padding: 0 6px; font-size: 13px; justify-content: center; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tagchips.grid .chip:nth-child(n+4) { grid-column: span 3; }
 /* An empty meal's choices: whole names, wrapping to a second line rather than cutting a food's name. */
 .mempty { flex-wrap: wrap; }
 .mempty .chip { flex: 0 1 auto; white-space: nowrap; display: block; line-height: 34px; }
@@ -1766,3 +1770,11 @@ table.cal.bands td.bv { min-width: 64px; }
 @media (max-width: 420px) { .mh > .why { white-space: normal; text-align: right; max-width: 42%; line-height: 1.3; } }
 /* Today › Move: on a narrow phone the steps and minutes need the tile's width more than a second ring does. */
 @media (max-width: 400px) { .mvring { display: none; } }
+
+/* Insights › Brief: the links in one line until one holds. */
+.card.linkline { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.linkline .grow { display: grid; gap: 2px; min-width: 0; }
+.linkline b { font-size: 14.5px; }
+.linkline .sub { font-size: 12.5px; }
+.linkline .chev { color: var(--faint); font-size: 20px; }
+.mnum.wide { grid-column: span 2; }

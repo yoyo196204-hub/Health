@@ -718,7 +718,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
   await test('insights: the brief holds the week; eating and week open from its figures and come back', async () => {
     await go('review-brief');
     const tabs = await page.$$eval('.subnav .seg button', b => b.map(x => x.textContent));
-    assert.deepStrictEqual(tabs, ['Brief', 'Body', 'Long run', 'Links']);
+    assert.deepStrictEqual(tabs, ['Brief', 'Body', 'Long run', ...(await page.evaluate(() => linksHold()) ? ['Links'] : [])]);
     assert.ok(await page.$('.bwk .wk a.wkt[href="#review-energy"]'), 'the burn tile opens Eating');
     assert.ok(await page.$('#in-brief'), 'the brief is under the week');
     await page.tap('.bwk a.wkt[href="#review-energy"]'); await page.waitForTimeout(500);
@@ -957,6 +957,71 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.strictEqual(await p2.evaluate(() => S.profile.h), 175);
     assert.deepStrictEqual(errs, []);
     await p2.close();
+  });
+  // A card or section with nothing in it but its heading (B1) is a bug on any screen.
+  const emptyCards = () => page.evaluate(() => [...document.querySelectorAll('#view .card, #view .block')].filter(el => {
+    const c = el.cloneNode(true); c.querySelectorAll(':scope > .mh').forEach(h => h.remove());
+    return !c.textContent.trim() && !c.querySelector('button, input, select, a, svg, canvas, img, i');
+  }).map(el => (el.id || el.className) + ': ' + (el.querySelector('h2')?.textContent || '')));
+  const screens = ['today', 'food', 'recovery-rec', 'recovery-sleep', 'recovery-cardio', 'review-brief', 'review-energy', 'review-week', 'review-body', 'review-long', 'review-links', 'me'];
+  await test('no screen shows an empty card', async () => {
+    const pages = await page.evaluate(() => Object.keys(SETPAGES).map(k => 'set-' + k)), bad = [];
+    for (const h of [...screens, ...pages]) { await go(h); for (const e of await emptyCards()) bad.push(`${h} › ${e}`); }
+    await go('today');
+    assert.deepStrictEqual(bad, []);
+  });
+  await test('every jump chip lands on a card with its own title, and the chips stay on one line', async () => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    try {
+      await go('set-data');
+      const chips = await page.evaluate(() => [...document.querySelectorAll('.jumps .chip')].map(b => [b.textContent, b.dataset.v]));
+      assert.ok(chips.length >= 4, `${chips.length} chips`);
+      const tops = await page.evaluate(() => [...new Set([...document.querySelectorAll('.jumps .chip')].map(b => Math.round(b.getBoundingClientRect().top)))]);
+      assert.strictEqual(tops.length, 1, 'the chips sit on one line');
+      const want = { Storage: 'Where your data is', Backups: 'Backups', Restore: 'Restore', 'Bring in': 'Bring in Halftone', Stored: 'What is stored', 'Clean up': 'Remove old data', 'Start again': 'Start again' };
+      for (const [label, id] of chips) {
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.evaluate(v => document.querySelector(`.jumps .chip[data-v="${v}"]`).click(), id);
+        await page.waitForTimeout(900);
+        const r = await page.evaluate(v => { const el = document.getElementById(v); if (!el) return null; const b = el.getBoundingClientRect(), max = document.documentElement.scrollHeight - innerHeight;
+          return { title: el.querySelector('h2')?.textContent, card: el.matches('.card, .block'), seen: b.top < innerHeight && b.bottom > 0, atTop: b.top < 140 || scrollY >= max - 2 }; }, id);
+        assert.ok(r, `${label}: no section ${id}`);
+        assert.deepStrictEqual(r, { title: want[label], card: true, seen: true, atTop: true }, label);
+      }
+    } finally { await page.setViewportSize({ width: 412, height: 839 }); }
+  });
+  await test('the day tags read as answers and never leave one alone on a line, at 360 and 412 px', async () => {
+    // The question is asked between 5 and 14 h: the clock reads 7:30 for this test.
+    const was = await page.evaluate(() => { const y = shift(todayKey(), -1), t = S.tags[y]; delete S.tags[y]; TAGNOW = y; window.__gh = Date.prototype.getHours; Date.prototype.getHours = function () { return 7; }; return t; });
+    try {
+      for (const w of [360, 412]) {
+        await page.setViewportSize({ width: w, height: 800 }); await go('food'); await go('today');
+        const r = await page.evaluate(() => { const b = [...document.querySelectorAll('.nw.tags .chip')];
+          const rows = {}; for (const x of b) { const t = Math.round(x.getBoundingClientRect().top); rows[t] = (rows[t] || 0) + 1; }
+          return { words: b.map(x => x.textContent), rows: Object.values(rows), clipped: b.filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent) }; });
+        assert.ok(r.words.length, 'the morning question is up');
+        assert.ok(!r.words.includes('Ill'), r.words.join(', '));
+        assert.ok(r.rows.every(n => n >= 2), `${w} px: rows of ${r.rows.join(', ')}`);
+        assert.deepStrictEqual(r.clipped, [], `${w} px`);
+      }
+    } finally { await page.evaluate(t => { Date.prototype.getHours = window.__gh; const y = shift(todayKey(), -1); if (t) S.tags[y] = t; TAGNOW = null; renderView(); }, was); const v = pw.devices['Pixel 7'].viewport; await page.setViewportSize(v); }
+  });
+  await test('Links is one line on the brief until something holds, and #review-links still opens it', async () => {
+    const holds = await page.evaluate(() => linksHold());
+    await go('review-brief');
+    const tabs = await page.evaluate(() => [...document.querySelectorAll('.subnav button')].map(b => b.textContent));
+    if (holds) assert.ok(tabs.includes('Links'));
+    else { assert.deepStrictEqual(tabs, ['Brief', 'Body', 'Long run']); assert.ok(await page.$('a.linkline[href="#review-links"]')); }
+    await go('review-links');
+    assert.ok(await page.$('#in-hrvd') && await page.$('#in-links'), 'the links part opens');
+    await go('review-brief');
+  });
+  await test('BMI is on Profile with its cut-offs named, not in the You grid', async () => {
+    await go('me');
+    assert.ok(!(await page.textContent('.mnums')).includes('BMI'));
+    await go('set-profile');
+    assert.match(await page.textContent('#view'), /BMI \d+(\.\d)? \(Asian cut-offs\)/);
+    await go('today');
   });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {
     assert.deepStrictEqual(errors, []);

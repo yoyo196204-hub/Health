@@ -119,7 +119,7 @@ function nowList() {
   const y = shift(k, -1), ask = hr >= 5 && hr < 14 && (!S.tags[y] || TAGNOW === y) && (S.meta.h9 || Object.keys(S.hrv).length);
   if (!items.length && !ask) return '';
   const row = ([icn, c, t, s, at]) => `<${at.startsWith('href') ? 'a' : 'button'} class="nw" ${at} style="--c:${c}"><span class="ti">${ic(icn)}</span><span class="grow"><b>${esc(t)}</b><span class="sub">${esc(s)}</span></span><span class="chev">›</span></${at.startsWith('href') ? 'a' : 'button'}>`;
-  const tags = ask ? `<div class="nw tags" style="--c:var(--sleep)"><span class="ti">${ic('sleep')}</span><span class="grow"><b>Yesterday had…</b><span class="tagchips">${DAYTAGS.map(([v, l]) => { const on = (S.tags[y] || []).includes(v); return `<button class="chip ${on ? 'on' : ''}" aria-pressed="${on}" data-act="daytag" data-now="1" data-v="${v}" data-k="${y}">${l}</button>`; }).join('')}</span></span></div>` : '';
+  const tags = ask ? `<div class="nw tags" style="--c:var(--sleep)"><div class="tagtop"><span class="ti">${ic('sleep')}</span><b>${DAYTAG_ASK}</b></div>${dayTagChips(y, S.tags[y] || [], true)}</div>` : '';
   // Two or three things due sit side by side as tiles (one row of the screen, not three); one alone keeps its full line.
   const shown = items.slice(0, 3), tile = ([icn, c, t, s, at, sh]) => `<${at.startsWith('href') ? 'a' : 'button'} class="nwt" ${at} style="--c:${c}" aria-label="${esc(t)}: ${esc(s)}"><span class="ti">${ic(icn)}</span><b>${esc(t)}</b><span class="sub">${esc(sh || s)}</span></${at.startsWith('href') ? 'a' : 'button'}>`;
   const list = shown.length >= 2 ? `<div class="nwtiles n${shown.length}">${shown.map(tile).join('')}</div>` : shown.map(row).join('');
@@ -205,7 +205,7 @@ function tagDay() {
 function tagRow() {
   const k = tagDay(), on = S.tags[k] || [], t = todayKey();
   return `<div class="tagrow">${seg('tagday', [[shift(t, -1), 'Yesterday'], [t, 'Today']], k, 'tight')}
-    <div class="tagchips">${DAYTAGS.map(([v, l]) => `<button class="chip ${on.includes(v) ? 'on' : ''}" aria-pressed="${on.includes(v)}" data-act="daytag" data-v="${v}" data-k="${k}">${l}</button>`).join('')}</div>
+    ${dayTagChips(k, on)}
     <p class="sub small">${on.length ? 'Answered: what is not lit counts as not that day.' : 'Not answered yet: this day is left out of what moves your HRV.'}</p></div>`;
 }
 function vLog() {

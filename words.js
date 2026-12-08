@@ -31,5 +31,23 @@ const TOO_FEW = 'too few different days to tell';
 // Synonyms that must not come back. Matched case-insensitively against every app file by the test.
 const BANNED = ['normal range', 'your normal', 'your range', 'your own normal', 'your own range', 'well recovered', 'do not add up'];
 
+
+// Day tags: what a day held, asked the next morning as "Yesterday, any of these?". Each reads on its own as an answer.
+// [id, chip, what it means in full].
+const DAYTAGS = [['alc', 'Alcohol', 'Any alcohol'], ['caf', 'Late caffeine', 'Caffeine after 2 pm'], ['ill', 'Felt ill', 'Felt ill or run down'], ['str', 'Stressed', 'A stressful day'], ['none', 'None of these', 'None of these']];
+const DAYTAG_ASK = 'Yesterday, any of these?';
+function dayTagChips(k, on, now = false) {
+  return `<div class="tagchips grid">${DAYTAGS.map(([v, l, full]) => `<button class="chip ${on.includes(v) ? 'on' : ''}" aria-pressed="${on.includes(v)}" title="${full}" data-act="daytag"${now ? ' data-now="1"' : ''} data-v="${v}" data-k="${k}">${l}</button>`).join('')}</div>`;
+}
+
+// BMI, read against the cut-offs for Asian adults (WHO 2004; India's 2008 consensus): lower than the general ones, since
+// the same BMI carries more body fat and risk. Shown with its cut-offs named, and its band only on Profile.
+const BMI_CUTS = 'Asian cut-offs';
+const bmiLabel = bmi => `BMI ${r1(bmi)} (${BMI_CUTS})`;
+function bmiNote(bmi) {
+  const band = bmi >= 25 ? 'the obese band (25 and over)' : bmi >= 23 ? 'the overweight band (23 to 25)' : bmi >= 18.5 ? 'the healthy band (18.5 to 23)' : 'under 18.5, the underweight band';
+  return `From your weight trend and height, in ${band}. For Asian adults the bands start lower than the usual 25 and 30, because the same BMI carries more body fat. Your waist says more about risk than BMI does.`;
+}
+
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('words.js');

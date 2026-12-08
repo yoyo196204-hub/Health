@@ -177,16 +177,27 @@ function briefWeek() {
   return `<div class="bwk"><div class="bwh"><span class="eyebrow">${lbl(shift(end, -6))} – ${lbl(end)} · vs week before</span><a class="link" href="#review-week">Any week ›</a></div>
     <div class="wk">${wt}${burn}${row('#review-energy', g('kcal'), 'Calories')}${row('#review-energy', g('protein'), 'Protein')}${row('#review-week', g('steps'), 'Steps')}${row('#review-week', g('sleep'), 'Sleep')}</div></div>`;
 }
-// Insights: four parts. Eating and Week are folded into the brief (their figures are its top row); their full pages
-// still open from those figures, under the brief, with a way back.
+// Whether anything in the links holds: a factor that moves your HRV, or a link clear of zero.
+function linksHold() {
+  return cached('LHOLD', () => (self.hrvDrivers ? hrvDrivers().factors.some(f => f.holds) : false) || allLinks().some(l => l.status === 'clear'));
+}
+// Until a link holds, Links is this one line on the brief, not a tab of "not clear yet". It opens the full part.
+function linksLine() {
+  const D = self.hrvDrivers ? hrvDrivers() : { mornings: 0, tested: 0 }, need = 2 * DRV_MIN;
+  const n = D.mornings < need ? `${plural(D.mornings, 'morning check')}, need ~${need}` : `${plural(D.tested, 'factor')} tested`;
+  return `<a class="card tap linkline" href="#review-links"><span class="grow"><b>No link holds yet</b><span class="sub">${n}</span></span><span class="chev">›</span></a>`;
+}
+// Insights: three parts, four once a link holds. Eating and Week are folded into the brief (their figures are its top
+// row), and so is Links while nothing holds; their full pages still open from the brief, under it, with a way back.
 const REVIEW_MORE = { energy: 'Eating', week: 'Week' };
 function vReview() {
-  const parts = [['brief', 'Brief'], ['body', 'Body'], ['long', 'Long run'], ['links', 'Links']];
-  const deep = REVIEW_MORE[SUB.review] ? SUB.review : null;
+  const holds = linksHold(), more = holds ? REVIEW_MORE : { ...REVIEW_MORE, links: 'Links' };
+  const parts = [['brief', 'Brief'], ['body', 'Body'], ['long', 'Long run'], ...(holds ? [['links', 'Links']] : [])];
+  const deep = more[SUB.review] ? SUB.review : null;
   const nav = deep ? `<nav class="subnav" aria-label="Parts of this page"><div class="seg">${parts.map(([v, l]) => `<button class="${v === 'brief' ? 'on' : ''}" aria-pressed="${v === 'brief'}" data-act="sub" data-t="review" data-v="${v}">${l}</button>`).join('')}</div></nav>` : subnav('review', parts);
   const on = deep || SUB.review;
-  const back = deep ? `<button class="backrow" data-act="sub" data-t="review" data-v="brief">${ic('back')}<span>Brief</span><b>${REVIEW_MORE[deep]}</b></button>` : '';
-  const body = on === 'brief' ? part(briefWeek) + part(briefCard) : on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(patternsCard);
+  const back = deep ? `<button class="backrow" data-act="sub" data-t="review" data-v="brief">${ic('back')}<span>Brief</span><b>${more[deep]}</b></button>` : '';
+  const body = on === 'brief' ? part(briefWeek) + part(briefCard) + (holds ? '' : part(linksLine)) : on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(patternsCard);
   return `${appbar('Insights', 'What your data says')}
     ${on === 'brief' ? part(checkBanner) : ''}${nav}${back}${body}${part(checkRow)}`;
 }
