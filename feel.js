@@ -175,7 +175,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { if (pop) closePop()
 // belong to the phone's own back gesture, or on anything that scrolls sideways itself.
 (() => {
   let st = null;
-  const NOGO = 'input, textarea, select, [data-fling], .callout, .banner, .chips, .seg.scroll, .cards, .todo, .wave, .trace, .orb, .rfbars, .bx, .scrub, .sheet, #tabs, #fab';
+  const NOGO = 'input, textarea, select, [data-fling], .callout, .banner, .chips, .jumps, .seg.scroll, .cards, .todo, .wave, .trace, .orb, .rfbars, .bx, .scrub, .sheet, #tabs, #fab';
   const pageOpen = () => overlay && ['add', 'set', 'lab', 'beats'].includes(overlay.type);
   // Android 15's back gesture (OxygenOS included) takes about 24 dp in from either edge, wider at its higher
   // sensitivities: nothing of the app's starts there, rows included, so a back swipe never also deletes a row.
@@ -346,7 +346,7 @@ const PTR_AT = 64;
   let y0 = null, x0 = 0, armed = false, active = false;
   const el = () => $('#ptr');
   const blocked = t => document.body.classList.contains('sheet-open') || document.body.classList.contains('adding') || document.body.classList.contains('setting')
-    || t.closest('input, textarea, select, [data-fling], .callout, .banner, #toast, .chips, .seg, .sheet, .wave, .trace, .cards, .todo, [data-swipe], .orb, .bx, .scrub');
+    || t.closest('input, textarea, select, [data-fling], .callout, .banner, #toast, .chips, .jumps, .seg, .sheet, .wave, .trace, .cards, .todo, [data-swipe], .orb, .bx, .scrub');
   document.addEventListener('touchstart', e => {
     y0 = null;
     if (scrollY > 2 || e.touches.length > 1 || blocked(e.target) || REFRESH.on) return;

@@ -13,24 +13,23 @@ const SETPAGES = {
 function mtile(href, label, sub, icon, warn) {
   return `<a class="mtile ${warn ? 'warn' : ''}" href="${href}"><span class="ic">${icon}</span><b>${label}</b><span class="sub">${sub}</span></a>`;
 }
-function meNumbers(T, H, cls) {
+function meNumbers(T, H) {
   const t = (ev, label, v, c = '') => `<a class="mnum ${c}" href="#why-${ev}"><span>${label}</span><b class="num">${v}</b></a>`;
   const B = burnUsed(T), note = B.note;
   return `<section class="card mnums"><div class="mnumg">
     ${t('kcal', 'Calories', `${fmt(T.kcal)}<i>kcal</i>`, 'hi')}${t('protein', 'Protein', `${T.protein}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
     ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fmt(T.stepGoal))}${t('burn', B.label, `${fmt(B.v)}<i>kcal</i>`)}
-    ${t('zones', 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight')}${t('waist', 'BMI, Indian', `${r1(T.bmi)}<i>${cls}</i>`)}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
+    ${t('zones', 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight wide')}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
   </div>${note ? `<p class="sub small">${note}. ${why('burn', 'Why')}</p>` : ''}</section>`;
 }
 function vMe() {
   const p = S.profile, T = targets(), H = hrProfile(), P = prog();
-  const cls = T.bmi >= 25 ? 'obese' : T.bmi >= 23 ? 'overweight' : T.bmi >= 18.5 ? 'normal' : 'underweight';
   const standalone = NATIVE || matchMedia('(display-mode: standalone)').matches;
   const bk = !NATIVE ? (S.meta.exported ? `Exported ${dateLabel(S.meta.exported, { day: 'numeric', month: 'short' })}` : 'Never exported') : BACKUP.folder ? (S.meta.backup ? `Daily · ${dateLabel(S.meta.backup, { day: 'numeric', month: 'short' })}` : 'Daily') : 'No folder yet';
   const stale = NATIVE && BACKUP.folder && S.meta.backup && gapDays(S.meta.backup, todayKey()) >= 3;
   return `${masthead('You', `${Math.floor(ageYears())} years · ${p.h} cm · ${r1(T.wt)} kg`, { before: `<button class="nav" data-act="meback" aria-label="Back">${ic('back')}</button>` })}
     ${stale ? `<p class="flag banner">The daily backup has not been written since ${dateLabel(S.meta.backup)}. Open Backup and data and choose the folder again.</p>` : ''}
-    ${meNumbers(T, H, cls)}
+    ${meNumbers(T, H)}
     <nav class="mgrid" aria-label="Your plan and your data">
       ${mtile('#set-goal', 'Goal', `${PACE[S.settings.pace][0]}${PACE[S.settings.pace][1] ? ` · ${PACE[S.settings.pace][1]}%/wk` : ''}`, ICON.goal)}
       ${mtile('#set-train', 'Training', ogPlanStale() ? 'Send to openGym' : `${esc(P.short)} · ${p.equip === 'home' ? 'home' : 'gym'}`, ICON.lift, ogPlanStale())}
@@ -57,7 +56,7 @@ function vSet(key) {
 // ---------- goal ----------
 function vSetGoal() {
   const T = targets(), L = liveTargets();
-  return `${sec('Pace', `${seg('pace', Object.entries(PACE).map(([k, v]) => [k, v[0]]), S.settings.pace)}
+  return `${sec('Pace', `${seg('pace', Object.entries(PACE).map(([k, v]) => [k, v[0]]), S.settings.pace, 'tight')}
       ${para(`${PACE[S.settings.pace][2]}${PACE[S.settings.pace][1] ? ` Asked for: about ${r1(PACE[S.settings.pace][1] / 100 * T.wt)} kg a week.` : ''}`)}
       ${PACE[S.settings.pace][1] ? para(`Your deficit is <b>${fmt(L.deficit)} kcal a day</b>, about ${r1(L.deficit * 7 / 7700)} kg a week${PACE[S.settings.pace][1] / 100 * T.wt * 1100 > 0.25 * L.tdee + 1 ? ', held to a quarter of your daily burn so it stays sustainable' : ''}${L.live <= (S.profile.sex === 'm' ? 1600 : 1400) ? `, and calories never go below ${S.profile.sex === 'm' ? '1,600' : '1,400'}` : ''}.`) : ''}`, { why: ['rate', 'Why these'] })}
     ${sec('Protein', `${seg('protein', [['std', 'Standard · 1.6 g/kg'], ['high', 'Higher · 2.0 g/kg']], S.settings.protein)}
@@ -93,7 +92,8 @@ function vSetProfile() {
       ${field('Start weight, kg', 'p_w0', p.w0)}
       ${field('Start waist, cm', 'p_waist0', p.waist0)}</div>
     ${para('Start weight and waist are where the progress lines begin. Training days feed the burn estimate.')}
-    <button class="solid wide" data-act="profile">Save profile</button>`;
+    <button class="solid wide" data-act="profile">Save profile</button>
+    ${sec(bmiLabel(targets().bmi), para(bmiNote(targets().bmi)), { why: ['waist', 'Why waist matters more'] })}`;
 }
 
 // ---------- reminders ----------
@@ -226,8 +226,8 @@ function vSetData() {
       ...(V?.binN ? [trow('Deleted recordings, kept 30 days', `${V.binN} · ${bytes(V.bin)}`, 'muted')] : []),
       trow('Free on this phone', V?.free ? bytes(V.free) : DASH, 'muted')])
     + para('Stored as files in the app’s own private storage, limited only by the phone’s free space. Android removes them only if you uninstall the app or press <b>Clear storage</b> in its settings; clearing the cache, the phone’s cleaner and low-storage clean-ups do not touch them. The backup folder below covers uninstalling.')
-    : table([trow('Logs and settings', bytes(U.bytes)), trow('Strap recordings', plural(recN, 'recording')), trow('Kept when space runs low', persisted ? 'Yes, the browser promised' : persisted === false ? 'Not promised: export backups' : DASH, persisted ? '' : 'muted')])
-      + para('Everything stays in this browser on this device. The Android app keeps it in files with no size limit.');
+    : table([trow('Logs and settings', bytes(U.bytes)), trow('Strap recordings', plural(recN, 'recording')), trow('Kept when space runs low', persisted ? 'Yes, promised' : persisted === false ? 'Not promised' : DASH, persisted ? '' : 'muted')])
+      + para(`Everything stays in this browser on this device.${persisted ? '' : ' Export a backup now and then: the browser may clear it when space runs low.'} The Android app keeps it in files with no size limit.`);
   // ---- backups ----
   const auto = NATIVE ? (BACKUP.folder ? para(`A copy goes to <b>${esc(BACKUP.folder)}</b> once a day${S.meta.backup ? `, last on ${dateLabel(S.meta.backup)}` : ''}, plus one kept for each month. It survives uninstalling the app.`) + '<div class="rowb"><button class="ghost" data-act="bkpick">Change folder</button><button class="ghost" data-act="bknow">Back up now</button></div>'
     : para('<b>Choose a folder, say Documents.</b> The app writes a copy there every day, outside the app, so even uninstalling or replacing the phone loses nothing.', 'flag') + '<div class="rowb"><button class="solid" data-act="bkpick">Choose backup folder</button></div>') : '';
@@ -237,23 +237,24 @@ function vSetData() {
     : para('The first appears tomorrow: the app keeps how your data stood at the end of each of the last 14 days, and at the start of each month for two years.');
   const binRecs = VH && V?.binN ? (() => { try { return JSON.parse(VH.recBin()).filter(x => x && !RSTORE.map.has(x.id)); } catch (e) { return []; } })() : [];
   const fmtN = n => Object.entries(n).filter(([, c]) => c).map(([k, c]) => `${c} ${({ food: 'food days', full: 'day flags', weights: 'weigh-ins', waist: 'waist readings', steps: 'step days', sleep: 'nights', sleepx: 'sleep details', rhr: 'resting HR days', wx: 'watch extras', ex: 'watch workout days', hrv: 'morning checks', hrd: 'heart-rate days', lab: 'lab sessions', lifts: 'lifting sessions', cardio: 'cardio days', prehab: 'warm-ups', swaps: 'swaps' })[k] || k}`).join(', ');
-  return `<nav class="jumps" aria-label="Sections">${['Storage', 'Backups', 'Restore', 'Bring in', 'Clean up'].map((t, i) => `<button class="chip" data-act="dsjump" data-v="dsec${i}">${t}</button>`).join('')}</nav>
-    ${sec('Where your data is', `<p class="savedline">${ic('check')} ${saved}</p>${where}`, { id: 'dsec0' })}
-    ${sec('Backups', `${auto}${para(S.meta.exported ? `Last exported to a file ${dateLabel(S.meta.exported)}.` : 'Never exported to a file.')}
-      <div class="rowb"><button class="ghost" data-act="export">Export a file</button><button class="ghost" data-act="import">Import a file</button><input type="file" id="imp" accept="application/json,.json" hidden></div>`, { id: 'dsec1' })}
-    ${sec('Restore', `${snap && Date.now() - snap.at < 14 * DAY ? `<h3>Undo the last big change</h3>${para(`A copy was kept ${ago(snap.at)}: ${esc(snap.why)}.`)}<button class="ghost" data-hold="snaprestore">Hold to go back to it</button>` : ''}
+  return jumpSecs([
+    { chip: 'Storage', id: 'ds-where', title: 'Where your data is', body: `<p class="savedline">${ic('check')} ${saved}</p>${where}` },
+    { chip: 'Backups', id: 'ds-backup', title: 'Backups', body: `${auto}${para(S.meta.exported ? `Last exported to a file ${dateLabel(S.meta.exported)}.` : 'Never exported to a file.')}
+      <div class="rowb"><button class="ghost" data-act="export">Export a file</button><button class="ghost" data-act="import">Import a file</button><input type="file" id="imp" accept="application/json,.json" hidden></div>` },
+    { chip: 'Restore', id: 'ds-restore', title: 'Restore', body: `${snap && Date.now() - snap.at < 14 * DAY ? `<h3>Undo the last big change</h3>${para(`A copy was kept ${ago(snap.at)}: ${esc(snap.why)}.`)}<button class="ghost" data-hold="snaprestore">Hold to go back to it</button>` : ''}
       ${VH ? `<h3>Restore points</h3>${ptList}${para('Restoring keeps how things stand now as the undo copy, so it can be reversed. Strap recordings are kept separately and are not changed.')}` : ''}
-      ${binRecs.length ? `<h3>Deleted recordings</h3><ul class="list">${binRecs.slice(0, 15).map(r => `<li><div class="row"><span class="grow"><span class="nm">${esc(REC_KINDS[r.kind]?.[0] || 'Recording')}</span><span class="sub">${r.t0 ? new Date(r.t0).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</span></span><button class="ghost sm" data-act="recundel" data-v="${esc(r.id)}">Put back</button></div></li>`).join('')}</ul>` : ''}`, { id: 'dsec2' })}
-    ${sec('Bring in Halftone', `${para('Your lifting history from Halftone: every completed set, shoulder reports, bodyweight and logged cardio. Halftone’s five demonstration sessions are recognised and left out. Days already in Health are kept as they are.')}
-      <div class="rowb"><button class="ghost" data-act="htpick">Choose a Halftone backup</button><input type="file" id="htimp" accept="application/json,.json" hidden></div>`, { id: 'dsec3' })}
-    ${sec('What is stored', table(U.groups.map(g => trow(g.label, g.days ? `${fmt(g.days)} days${g.first ? ` <i>since ${dateLabel(g.first, { month: 'short', year: 'numeric' })}</i>` : ''}` : DASH))), { id: 'dsec4' })}
-    ${sec('Remove old data', `${para('Nothing is ever removed on its own. This clears everything older than a date, for the kinds you choose; profile, targets, own foods and settings stay. A copy is kept first so it can be undone.')}
-      <h3>Older than</h3>${seg('cutm', [[3, '3 months'], [6, '6 months'], [12, '1 year'], [24, '2 years']], CUT.months)}
+      ${binRecs.length ? `<h3>Deleted recordings</h3><ul class="list">${binRecs.slice(0, 15).map(r => `<li><div class="row"><span class="grow"><span class="nm">${esc(REC_KINDS[r.kind]?.[0] || 'Recording')}</span><span class="sub">${r.t0 ? new Date(r.t0).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</span></span><button class="ghost sm" data-act="recundel" data-v="${esc(r.id)}">Put back</button></div></li>`).join('')}</ul>` : ''}` },
+    { chip: 'Bring in', id: 'ds-halftone', title: 'Bring in Halftone', body: `${para('Your lifting history from Halftone: every completed set, shoulder reports, bodyweight and logged cardio. Halftone’s five demonstration sessions are recognised and left out. Days already in Health are kept as they are.')}
+      <div class="rowb"><button class="ghost" data-act="htpick">Choose a Halftone backup</button><input type="file" id="htimp" accept="application/json,.json" hidden></div>` },
+    { chip: 'Stored', id: 'ds-stored', title: 'What is stored', body: table(U.groups.map(g => trow(g.label, g.days ? `${fmt(g.days)} days${g.first ? ` <i>since ${dateLabel(g.first, { month: 'short', year: 'numeric' })}</i>` : ''}` : DASH))) },
+    { chip: 'Clean up', id: 'ds-cut', title: 'Remove old data', body: `${para('Nothing is ever removed on its own. This clears everything older than a date, for the kinds you choose; profile, targets, own foods and settings stay. A copy is kept first so it can be undone.')}
+      <h3>Older than</h3>${seg('cutm', [[3, '3 months'], [6, '6 months'], [12, '1 year'], [24, '2 years']], CUT.months, 'tight')}
       <h3>Which</h3><div class="checks">${Object.entries(STREAMS).map(([g, [label]]) => `<label class="check"><input type="checkbox" data-act="cutg" data-v="${g}" ${CUT.groups[g] ? 'checked' : ''}><span>${label}</span></label>`).join('')}</div>
       <p class="sub cutsum">${pre.days ? `Before ${dateLabel(cutDate(), { day: 'numeric', month: 'long', year: 'numeric' })}: ${fmtN(pre.n)}.` : `Nothing older than ${dateLabel(cutDate(), { day: 'numeric', month: 'long', year: 'numeric' })} in what you picked.`}</p>
       ${CUT.groups.body ? para('Removing old weigh-ins shortens the weight trend chart; the trend itself uses the last three weeks.', 'flag') : ''}
-      <button class="danger wide" data-hold="cut" ${pre.days ? '' : 'disabled'}>Hold to remove ${pre.days ? plural(pre.days, 'day') : ''}</button>`)}
-    ${sec('Start again', `${para('Erases every log and setting. A copy is kept first, the restore points stay, and the backup folder is left alone.')}<button class="danger wide" data-hold="erase">Hold to erase everything</button>`)}`;
+      <button class="danger wide" data-hold="cut" ${pre.days ? '' : 'disabled'}>Hold to remove ${pre.days ? plural(pre.days, 'day') : ''}</button>` },
+    { chip: 'Start again', id: 'ds-erase', title: 'Start again', body: `${para('Erases every log and setting. A copy is kept first, the restore points stay, and the backup folder is left alone.')}<button class="danger wide" data-hold="erase">Hold to erase everything</button>` },
+  ]);
 }
 function vHalftone(P) {
   const pr = P.profiles[P.pick], c = pr.conv;

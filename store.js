@@ -24,9 +24,9 @@ const SETTINGS = {
   haptics: [['full', 'subtle', 'off'], 'full'], sound: [['key', 'all', 'off'], 'key'], sndRing: [['follow', 'always'], 'follow'], sndVol: [['soft', 'normal', 'loud'], 'normal'], motion: [['system', 'full', 'reduced'], 'system'], theme: [['system', 'light', 'dark'], 'system'],
 };
 let loadNote = '', saveFailed = false, loadedMain = false, recovered = '';
-// Day tags (insights.js hrvFactors): what the day held that the rest of the data cannot show. A day with any tag,
-// or with None, is answered, and what was not tapped on it counts as absent; a day never answered stays unknown.
-const DAYTAGS = [['alc', 'Alcohol'], ['caf', 'Caffeine after 2 pm'], ['ill', 'Ill'], ['str', 'Stressed'], ['none', 'None of these']];
+// Day tags (insights.js hrvFactors; their words are DAYTAGS in words.js): what the day held that the rest of the data
+// cannot show. A day with any tag, or with None, is answered, and what was not tapped on it counts as absent; a day never
+// answered stays unknown.
 function cleanTags(a) {
   if (!Array.isArray(a)) return null;
   const t = DAYTAGS.map(x => x[0]).filter(x => a.includes(x));
