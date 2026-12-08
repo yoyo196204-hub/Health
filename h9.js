@@ -295,7 +295,7 @@ function a1Line(last) {
 }
 function keepAwake(on) {
   if (NATIVE) return nat('keepAwake', !!on);
-  if (on) navigator.wakeLock?.request('screen').then(l => { HR.lock = l; }).catch(() => {});
+  if (on) navigator.wakeLock?.request('screen').then(l => { HR.lock = l; }).catch(() => {}); // refused when hidden or saving power: the screen may dim
   else { HR.lock?.release?.(); HR.lock = null; }
 }
 function hrStart(mode) {
@@ -422,8 +422,8 @@ function cardioNow() {
   const dur = (Date.now() - HR.t0) / 1000;
   return { t: HR.t0, kind: HR.kind, dur: Math.round(dur), avg: HR.n ? Math.round(HR.sum / HR.n) : null, max: HR.max, z: HR.z.map(Math.round), tr: HR.tr, a1: HR.a1 };
 }
-function draftWrite() { try { localStorage.setItem(DRAFT, JSON.stringify(Object.assign(cardioNow(), { at: Date.now() }))); } catch (e) { /* best effort */ } }
-function draftDrop() { try { localStorage.removeItem(DRAFT); } catch (e) { /* nothing */ } }
+function draftWrite() { try { localStorage.setItem(DRAFT, JSON.stringify(Object.assign(cardioNow(), { at: Date.now() }))); } catch (e) { logError(e, 'h9:draft'); } }
+function draftDrop() { try { localStorage.removeItem(DRAFT); } catch (e) { /* storage blocked: there is no draft to drop */ } }
 // A session interrupted by a crash or a killed app, still unsaved: offered back once.
 function draftFound() {
   if (HR.mode === 'workout') return null;

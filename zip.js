@@ -184,7 +184,7 @@ async function zipLines(u8, e, pw, onLine) {
       rest = parts.pop();
       for (let l of parts) {
         if (first) { l = l.replace(/^\uFEFF/, ''); first = false; }
-        if (l && onLine(l.charCodeAt(l.length - 1) === 13 ? l.slice(0, -1) : l) === false) { rd.cancel().catch(() => {}); return; }
+        if (l && onLine(l.charCodeAt(l.length - 1) === 13 ? l.slice(0, -1) : l) === false) { rd.cancel().catch(() => {}); return; } // stopping early on purpose
       }
     }
   } catch (err) { throw err.code ? err : zipErr(e.encrypted ? 'password' : 'corrupt', e.encrypted ? 'Wrong password.' : `“${e.name}” is damaged inside the zip.`); }

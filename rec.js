@@ -164,7 +164,7 @@ async function recInit() {
     RSTORE.mode = 'idb';
     // Recordings kept in localStorage while IndexedDB was not available move across once.
     const ls = lsAll();
-    if (ls.length) { rows = rows.concat(ls); try { localStorage.removeItem(REC_LS); } catch (e) { /* keep */ } }
+    if (ls.length) { rows = rows.concat(ls); try { localStorage.removeItem(REC_LS); } catch (e) { /* storage blocked: the old copy stays, harmless */ } }
   } catch (e) {
     try { localStorage.getItem('x'); RSTORE.mode = 'ls'; rows = lsAll(); } catch (e2) { RSTORE.mode = 'mem'; }
   }

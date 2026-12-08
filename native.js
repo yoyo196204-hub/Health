@@ -311,7 +311,7 @@ function saveText(name, text, mime = 'application/json') {
 NEV['file-saved'] = r => toast(r?.ok ? `Saved ${r.name || ''}`.trim() : r?.msg || 'Not saved');
 function shareText(title, text) {
   if (NATIVE) return nat('share', title, text);
-  if (navigator.share) return navigator.share({ title, text }).catch(() => {});
+  if (navigator.share) return navigator.share({ title, text }).catch(() => {}); // rejects when you close the share sheet
   navigator.clipboard?.writeText(text).then(() => toast('Copied to clipboard'), () => toast('Could not copy'));
 }
 // The app writes a copy of everything to a folder you choose, once a day. It survives uninstalling the app.

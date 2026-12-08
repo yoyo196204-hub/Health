@@ -1203,6 +1203,15 @@ test('no dead code: every top-level function in the app is used somewhere else',
   try { fs.appendFileSync(p, '\nfunction neverCalledAnywhere() { return 1; }\n'); assert.deepStrictEqual(unused(), ['lab.js: neverCalledAnywhere']); }
   finally { fs.writeFileSync(p, t); }
 });
+test('no error is swallowed without a reason: a silent catch says why on its line, the rest go to the error log', () => {
+  const { assets, lazy } = require('./stamp.js'), bad = [];
+  for (const f of [...assets().filter(f => f.endsWith('.js')), ...lazy()])
+    fs.readFileSync(path.join(root, f), 'utf8').split('\n').forEach((l, i) => {
+      const silent = /catch\s*(\(\s*\w*\s*\))?\s*\{\s*\}|\.catch\(\(\) => (\{\}|null)\)/.test(l), why = /\/\/ \S|\/\* \S/.test(l.replace(/^.*?(catch)/, '$1'));
+      if (silent && !why) bad.push(`${f}:${i + 1}`);
+    });
+  assert.deepStrictEqual(bad, []);
+});
 test('every script reports that it loaded, as its last statement', () => {
   for (const f of scripts) {
     const t = fs.readFileSync(path.join(root, f), 'utf8').trimEnd();

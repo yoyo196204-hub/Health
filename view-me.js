@@ -231,7 +231,7 @@ const CUT = { months: 12, groups: { food: true, activity: true, body: false, tra
 function cutDate() { const d = new Date(); d.setMonth(d.getMonth() - CUT.months); return dk(d); }
 // Persisted: whether the browser promised not to clear this site's storage under pressure (asked for at start).
 let persisted = null;
-navigator.storage?.persisted?.().then(v => { persisted = v; }).catch(() => {});
+navigator.storage?.persisted?.().then(v => { persisted = v; }).catch(() => {}); // unknown: the line is left out
 function vSetData() {
   const U = usage(), snap = snapInfo(), groups = Object.keys(CUT.groups).filter(g => CUT.groups[g]);
   const pre = groups.length ? prune(cutDate(), groups, true) : { days: 0, n: {} };
@@ -355,7 +355,7 @@ function setAct(a, el) {
     case 'htpick': $('#htimp').click(); return true;
     case 'dsjump': document.getElementById(v)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); buzz('tick'); return true;
     case 'recundel': {
-      let r = null; try { r = JSON.parse(VH.recBin()).find(x => x?.id === v); } catch (e) { /* unreadable */ }
+      let r = null; try { r = JSON.parse(VH.recBin()).find(x => x?.id === v); } catch (e) { logError(e, 'me:deleted recordings'); }
       if (r && recPut(r)) { buzz('ok'); toast('Recording put back'); } else toast('That recording could not be read');
       render(); return true;
     }

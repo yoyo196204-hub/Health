@@ -173,7 +173,7 @@ function indbSearch(q, n = 8) { return WHOLE ? findIn(WHOLE.indb.rows, q, n).map
 // No camera: typing the 13 digits under the bars is as quick, needs no permission and costs nothing while you do it.
 // The lookup runs as soon as the digits make a whole barcode (its check digit agrees).
 async function scanFound(code) {
-  await offLoad().catch(() => null);
+  await offLoad().catch(e => logError(e, 'scan:products'));
   const f = lookupCode(code);
   SCAN.code = code;
   if (f) { SCAN.hit = f; SCAN.miss = null; buzz('ok'); } else { SCAN.miss = code; SCAN.hit = null; buzz('warn'); }
@@ -232,7 +232,7 @@ function scanTyped(el) {
   if ((c.length === 8 || c.length === 12 || c.length === 13) && eanOK(c) && c !== SCAN.code) { el.blur(); scanFound(c); }
 }
 function scanAct(a, el) {
-  if (a === 'scango') { day = el.dataset.k || todayKey(); SCAN.hit = SCAN.miss = null; SCAN.code = ''; navTo(`scan-${el.dataset.m || nextMeal()}`); offLoad().catch(() => {}); setTimeout(() => $('#scancode')?.focus(), 350); return true; }
+  if (a === 'scango') { day = el.dataset.k || todayKey(); SCAN.hit = SCAN.miss = null; SCAN.code = ''; navTo(`scan-${el.dataset.m || nextMeal()}`); offLoad().catch(e => logError(e, 'scan:products')); setTimeout(() => $('#scancode')?.focus(), 350); return true; }
   if (a === 'scanagain') { SCAN.hit = SCAN.miss = null; SCAN.code = ''; buzz('tick'); render(); const i = $('#scancode'); if (i) { i.value = ''; i.focus(); } return true; }
   if (a === 'scantype') {
     const c = ($('#scancode')?.value || '').replace(/\D/g, '');

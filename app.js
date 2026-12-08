@@ -198,7 +198,7 @@ function route() {
     else if (a === 'recovery' && nextTab !== wasTab && HR.mode) SUB.recovery = HR.mode === 'morning' ? 'rec' : HR.mode === 'workout' || HR.mode === 'hrr' ? 'cardio' : SUB.recovery;
   }
   if (next?.type === 'why' && was) next.under = was.type === 'why' ? was.under : was;
-  if (next?.type === 'add') { offLoad().catch(() => {}); wholeLoad().catch(() => {}); }
+  if (next?.type === 'add') { offLoad().catch(e => logError(e, 'app:food lists')); wholeLoad().catch(e => logError(e, 'app:food lists')); }
   if (next?.type === 'add' && was?.type !== 'add') { query = ''; cat = addNext && addNext !== 'find' ? addNext : 'usual'; ADDORDER.meal = null; }
   const page = o => o && (o.type === 'add' || FULL.includes(o.type));
   let dir = null, top = false;
@@ -467,7 +467,7 @@ document.addEventListener('visibilitychange', () => {
 applyTheme();
 if (backfillMacros()) save();
 dailyBackup();
-navigator.storage?.persist?.().catch(() => {});
+navigator.storage?.persist?.().catch(() => {}); // the browser may refuse: storage is then best effort, which the app already handles
 if (NATIVE) { document.documentElement.classList.add('native'); crashIn(); hcCheck(); backupInfo(); autoBackup(); ogInfo(); ogAuto(); remindStatus(); remindPlan(); strapAuto(); }
 if (recovered) save();
 updatedNotice();

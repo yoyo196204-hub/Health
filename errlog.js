@@ -28,9 +28,11 @@ function errVersion() {
   try { v += typeof BUILD !== 'undefined' ? BUILD : (document.querySelector('script[src*="app.js"]')?.getAttribute('src') || '').split('v=')[1] || 'dev'; } catch (e) { v += 'dev'; }
   return v;
 }
-// err: an Error, an ErrorEvent-like {message, filename, lineno} or a string. Never throws.
+// err: an Error, an ErrorEvent-like {message, filename, lineno} or a string; o: options, or a place name
+// ('h9:draft') shown before the file:line. Never throws.
 function logError(err, o = {}) {
   try {
+    if (typeof o === 'string') { const w = errWhere(err?.stack); o = { at: w ? `${o} · ${w}` : o }; }
     const m = String(err?.message ?? err?.reason ?? err ?? 'Unknown error').slice(0, 300) || 'Unknown error';
     const at = o.at || errWhere(err?.stack, o.file, o.line), now = o.t || Date.now();
     const list = errList(), last = list[0];
@@ -39,7 +41,7 @@ function logError(err, o = {}) {
     localStorage.setItem(ERRKEY, JSON.stringify(list.slice(0, ERRMAX)));
   } catch (e) { /* storage full or blocked: nothing more can be done */ }
 }
-function errClear() { try { localStorage.removeItem(ERRKEY); } catch (e) { /* nothing */ } }
+function errClear() { try { localStorage.removeItem(ERRKEY); } catch (e) { /* storage blocked: there is no log to clear */ } }
 // Plain text for Copy: newest first, one error to a line.
 function errText(list = errList()) {
   return list.map(e => `${new Date(e.t).toISOString()} | ${e.v} | ${e.s} | ${e.at || '?'} | ${e.m}${e.n > 1 ? ` (×${e.n})` : ''}`).join('\n');
