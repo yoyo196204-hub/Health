@@ -1249,6 +1249,20 @@ test('what changed on the brief: each grade carries an arrow and last week\'s fi
   assert.match(run(c, 'briefChange({ t: "X", n: { v: 100 } }, { all: { X: { v: "101", n: { v: 101, s: "101" } } } }, "up")'), /→ same/);
   assert.match(run(c, 'briefChange({ t: "Y", n: { v: 1 } }, { all: {} }, "up")'), /new/);
 });
+test('the week in review: what moved is only a change clear of the spread, what held the rest, then the week focus', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
+  for (const f of ['ui.js', 'view-watch.js', 'week.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  run(c, 'memo.clear()');
+  const C = run(c, 'weekReview(weekEnd())'), R = run(c, 'weekRows(weekEnd())');
+  assert.deepStrictEqual(C.map(x => x.k), ['moved', 'held', 'focus']);
+  assert.strictEqual(C[2].h, 'Next week: ' + run(c, 'weekFocus(weekRows(weekEnd())).t'));
+  const clear = R.rows.filter(r => r.now != null && r.C?.clear).map(r => r.key);
+  for (const r of R.rows.filter(r => r.now != null && r.was != null && !r.C?.clear)) assert.doesNotMatch(C[0].body, new RegExp(`>${r.label}\\b`), `${r.key} did not move clearly`);
+  assert.ok(clear.length || /Weight|Nothing past/.test(C[0].body));
+  // Shown until put away, never after the week is over; read is per week.
+  assert.match(run(c, 'weekDue()'), /aria-roledescription="carousel"/);
+  run(c, 'S.meta.wk = weekEnd()'); assert.strictEqual(run(c, 'weekDue()'), '');
+});
 test('no dead code: every top-level function in the app is used somewhere else', () => {
   const { unused, PINNED } = require('./dead.js');
   assert.deepStrictEqual(unused(), [], 'delete these, or call them');

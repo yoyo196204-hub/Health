@@ -1769,3 +1769,21 @@ table.cal.bands td.bv { min-width: 64px; }
 .brief .bchg { white-space: nowrap; font-weight: 600; color: var(--soft); margin-left: 2px; }
 .brief .bchg.good { color: var(--good); } .brief .bchg.bad { color: var(--bad); } .brief .bchg.new { font-weight: 500; }
 .bkeep .karr { font-style: normal; color: var(--soft); margin-left: 2px; }
+/* The week in review on Today: three full-width cards that snap, with buttons to step through them. */
+.wkrv { margin: 12px 0; }
+.wkrv-track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: var(--r2); }
+.wkrv-track::-webkit-scrollbar { display: none; }
+.wkrv-c { flex: 0 0 100%; scroll-snap-align: start; margin: 0; display: grid; align-content: start; gap: 4px; box-shadow: var(--shadow), inset 3px 0 0 var(--accent); }
+.wkrv-c h2 { margin: 0; font: 650 18px/1.25 var(--sans); letter-spacing: -.015em; }
+.wkrv-c .eyebrow { margin: 0; color: var(--accent); }
+.wkrl { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 3px; font: 550 14.5px var(--sans); }
+.wkrl li::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; background: var(--faint); vertical-align: 1px; }
+.wkrl li.good::before { background: var(--good); } .wkrl li.bad::before { background: var(--bad); }
+.wkrv-nav { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.wkrv-nav .nav { width: 40px; height: 40px; }
+.wkrv-nav .deckdots { position: static; display: flex; gap: 5px; margin: 0 4px; }
+.wkrv-end { margin-left: auto; display: flex; gap: 2px; }
+.wkrv-l { min-height: 40px; padding: 0 10px; display: inline-flex; align-items: center; border: 0; background: none; color: var(--accent); font: 600 14px var(--sans); text-decoration: none; cursor: pointer; }
+.wkrv-nav .fwd svg { transform: scaleX(-1); }
+.wkrl li.more { color: var(--soft); font-weight: 500; } .wkrl li.more::before { display: none; }
+.wkrv-c h2 a { color: inherit; text-decoration: none; }

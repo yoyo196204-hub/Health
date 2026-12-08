@@ -96,15 +96,49 @@ function wkCard(end = weekEnd()) {
   const focus = `<div class="wkfocus"><span class="eyebrow">Next week</span><b>${F.t}</b><p class="sub">${F.b} ${why(F.why, 'Why')}</p></div>`;
   return `<section class="block wkrev">${head}${table}${focus}${foot}<div class="rowb"><button class="ghost" data-act="wkshare" data-v="${end}">Share this week</button></div></section>`;
 }
-// On Today: from Sunday 17:00 through Monday, until marked read.
-function weekDue() {
-  const end = weekEnd(), now = new Date();
-  if (S.meta.wk === end || gapDays(end, todayKey()) > 1) return '';
-  if (Object.keys(S.food).length + Object.keys(S.steps).length < 5) return '';
-  // One row on Today: the week's one change, a tap from the whole week (Insights › Week), which counts as read.
-  const F = weekFocus(weekRows(end));
-  return `<section class="nowlist" aria-label="Your week"><a class="nw" href="#review-week" data-act="wkopen" data-v="${end}" style="--c:var(--accent)"><span class="ti">${ic('spark')}</span><span class="grow"><b>Your week is in</b><span class="sub">Next week: ${esc(F.t)}</span></span><span class="chev">›</span></a></section>`;
+// The week in three cards, for Today: what moved (a change clear of the day-to-day spread), what held, and the one
+// focus; the whole week is a tap away on the focus card's heading. Built from weekRows and weekFocus, the same facts as Insights › Week, so the two never differ.
+function weekReview(end = weekEnd()) {
+  const R = weekRows(end), F = weekFocus(R), W = R.W;
+  const name = r => ({ 'Resting heart rate': 'Resting HR', 'Weight trend': 'Weight', 'Morning HRV': 'HRV' })[r.label] || r.label;
+  const val = r => weekVal(r, r.now).replace(/<[^>]*>/g, '');
+  const moved = [], held = [];
+  if (W.change != null) (Math.abs(W.change) >= 0.2 ? moved : held).push({ t: `Weight ${sign(W.change, 1)} kg`, good: W.change <= 0.05 });
+  for (const r of R.rows) {
+    if (r.now == null) continue;
+    if (r.C?.clear) {
+      const d = r.ln ? Math.exp(r.now) - Math.exp(r.was) : r.C.d, good = r.better === 'up' ? d > 0 : r.better === 'down' ? d < 0 : r.target ? Math.abs(r.now - r.target) < Math.abs(r.was - r.target) : null;
+      moved.push({ t: `${name(r)} ${sign(d, r.d || 0)}${r.unit && r.unit !== 'kcal' ? ' ' + r.unit : ''}`, good });
+    } else if (r.was != null) held.push({ t: `${name(r)} ${val(r)}` });
+  }
+  const list = a => `<ul class="wkrl">${a.slice(0, 3).map(x => `<li class="${x.good == null ? '' : x.good ? 'good' : 'bad'}">${esc(x.t)}</li>`).join('')}</ul>`;
+  return [
+    { k: 'moved', h: 'What moved', body: moved.length ? list(moved) : '<p class="sub">Nothing past day-to-day wobble.</p>' },
+    { k: 'held', h: 'What held', body: held.length ? list(held.slice(0, 2)) : `<p class="sub">Too few days to say.</p>` },
+    { k: 'focus', h: `Next week: ${F.t}`, body: '', why: F.why },
+  ];
 }
+// On Today, at the top, from Sunday 17:00 through the week after, until it is marked done: the review as three cards to
+// swipe, with buttons to step through them (swiping is never the only way) and one to put it away.
+function weekDue() {
+  const end = weekEnd();
+  if (S.meta.wk === end || gapDays(end, todayKey()) > 6) return '';
+  if (Object.keys(S.food).length + Object.keys(S.steps).length < 5) return '';
+  const C = weekReview(end), lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
+  return `<section class="wkrv" aria-roledescription="carousel" aria-label="Your week, ${lbl(shift(end, -6))} to ${lbl(end)}">
+    <div class="wkrv-track" id="wkrv" tabindex="0">${C.map((c, i) => `<article class="card wkrv-c wkrv-${c.k}" aria-roledescription="slide" aria-label="${i + 1} of 3">` +
+      `<h2>${c.k === 'focus' ? `<a href="#review-week" data-act="wkopen" data-v="${end}">${esc(c.h)}</a>` : esc(c.h)}</h2>${c.body}${c.why ? why(c.why, 'Why') : ''}</article>`).join('')}</div>
+    <div class="wkrv-nav"><button class="nav" data-act="wkrv" data-d="-1" aria-label="Previous card">${ic('back')}</button>` +
+      `<span class="deckdots" aria-hidden="true">${C.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</span>` +
+      `<button class="nav fwd" data-act="wkrv" data-d="1" aria-label="Next card">${ic('back')}</button>` +
+      `<span class="wkrv-end"><button class="nav wkrv-x" data-act="wkopen" data-v="${end}" data-stay="1" aria-label="Done with this week" title="Done">${ic('check')}</button></span></div></section>`;
+}
+// The dots follow the card in view, however it got there.
+function wkrvDots(t) {
+  const i = Math.round(t.scrollLeft / Math.max(1, t.clientWidth));
+  t.parentElement.querySelectorAll('.deckdots i').forEach((d, j) => d.classList.toggle('on', j === i));
+}
+document.addEventListener('scroll', e => { if (e.target?.id === 'wkrv') wkrvDots(e.target); }, true);
 function weekText(end) {
   const R = weekRows(end), F = weekFocus(R), W = R.W;
   const lines = [`Week ${dateLabel(shift(end, -6), { day: 'numeric', month: 'short' })} – ${dateLabel(end, { day: 'numeric', month: 'short' })}`];
@@ -117,7 +151,8 @@ function weekText(end) {
   return lines.join('\n');
 }
 function weekAct(a, el) {
-  if (a === 'wkopen') { WKV.end = null; S.meta.wk = el.dataset.v; save(); return false; }
+  if (a === 'wkopen') { WKV.end = null; S.meta.wk = el.dataset.v; save(); if (el.dataset.stay) { render(); return true; } return false; }
+  if (a === 'wkrv') { const t = $('#wkrv'); if (t) { t.scrollBy({ left: +el.dataset.d * t.clientWidth, behavior: motionOK() ? 'smooth' : 'auto' }); buzz('tick'); } return true; }
   if (a === 'wkshare') { shareText('My week', weekText(el.dataset.v)); return true; }
   if (a === 'wkprev' || a === 'wknext') { WKV.end = shift(WKV.end || weekEnd(), a === 'wkprev' ? -7 : 7); if (WKV.end > weekEnd()) WKV.end = weekEnd(); buzz('tick'); render(); return true; }
   return false;
