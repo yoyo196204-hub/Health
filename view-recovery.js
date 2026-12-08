@@ -152,7 +152,7 @@ function trendSection() {
 }
 // The morning check earns a card of its own only when there is something to do with it: a check running or just
 // finished, or a strap that is known and today's check not done. Otherwise its state is one line in the hero.
-function amCardDue() { if (typeof HR === 'undefined') return false; return !!(HR.mode === 'morning' || (HR.result?.type === 'morning') || HR.msg || HR.conn === 'on' || (strapInUse() && !S.hrv[todayKey()])); }
+function amCardDue() { if (typeof HR === 'undefined') return false; return !!(HR.mode === 'morning' || (HR.result?.type === 'morning') || HR.msg || HR.conn === 'on' || (S.meta.h9 && strapInUse() && !S.hrv[todayKey()])); }
 function vRecovery() {
   const H = hrProfile(), nav = subnav('recovery', [['rec', 'Recovery'], ['sleep', 'Sleep'], ['cardio', 'Cardio']]), on = SUB.recovery;
   // Until this morning's check is done (or a session is running), it comes first: it is what the day's number waits for.
