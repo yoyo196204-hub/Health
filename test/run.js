@@ -11,7 +11,7 @@ function sandbox() {
   const ctx = {
     console, Date, Math, JSON, Number, String, Object, Array, Set, Map, Blob, Intl, setTimeout, clearTimeout,
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
-    toast: () => {}, document: { querySelector: () => null, querySelectorAll: () => [] },
+    toast: () => {}, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} },
   };
   ctx.self = ctx;
   vm.createContext(ctx);
@@ -1086,7 +1086,7 @@ test('recovery shows each part of its number, each against your usual and linked
 });
 test('the brief: at most three lines a list, each tied to evidence, and every stream that was read counted', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
-  for (const f of ['ui.js', 'view-review.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  for (const f of ['ui.js', 'view-watch.js', 'view-review.js', 'week.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
   const B = run(c, 'memo.clear(), briefData()');
   for (const l of ['more', 'cut', 'keep']) {
     assert.ok(B[l].length <= 3, l);
@@ -1115,8 +1115,12 @@ test('the latest strap reading: against your own usual and the reading before, i
   const html = run(c, 'latestCard()');
   assert.match(html, /Under strain/); assert.match(html, /Keep today easy/); assert.match(html, /vs last/);
   // An ordinary morning is called normal, with nothing to change.
-  run(c, `S.hrv['${k}'] = { rmssd: Math.exp(${JSON.stringify(L.ref.m)}), hr: 60, q: 98, t: Date.now() };`);
+  run(c, `S.hrv['${k}'] = { rmssd: Math.exp(${JSON.stringify(L.ref.m)}), hr: 60, q: 98, t: Date.now() }; memo.clear();`);
   assert.match(run(c, 'latestCard()'), /In your usual range[\s\S]*Train as planned/);
+  // What to do is the day's verdict, whatever the reading alone would say: short nights make it "listen to your body".
+  run(c, `for (let i = 0; i < 3; i++) S.sleep[shift('${k}', -i)] = 5.2; memo.clear();`);
+  assert.strictEqual(run(c, 'readiness().level'), 'care');
+  assert.match(run(c, 'latestCard()'), /In your usual range[\s\S]*Train, but listen to your body/);
 });
 test('a strap recording says what it means: normal, under strain, or still learning, with one thing to do', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); RSTORE.map.clear(); RSTORE.sum.clear();');
@@ -1192,6 +1196,72 @@ test('the offline copy list in sw.js is the one index.html loads, plus the files
   for (const f of shell().slice(1)) assert.ok(fs.existsSync(path.join(root, f)), `${f} is listed but missing`);
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.deepStrictEqual(shell().slice(2).filter(f => !html.includes(`"${f}?v=`)), ['products.js', 'whole.js', 'indb.js'], 'the lazy food lists');
+});
+test('styles.css: no stray declaration or brace that would make a browser drop the block after it', () => {
+  const { cssProblems } = require('./css.js');
+  assert.deepStrictEqual(cssProblems(fs.readFileSync(path.join(root, 'styles.css'), 'utf8')), []);
+  // The line that once switched off every phone-width rule is caught, and so are its cousins.
+  assert.ok(cssProblems('.a { color: red; }\n  animation: x 1s both; }\n@media (max-width: 430px) { .b { gap: 1px; } }').length);
+  assert.ok(cssProblems('@media (max-width: 430px) { gap: 2px; .b { gap: 1px; } }').length);
+  assert.ok(cssProblems('.a { color: red; ').length);
+  assert.deepStrictEqual(cssProblems('@import url(x.css);\n.a:has(> .b) { content: "}"; } @media (x) { .c { d: e } }'), []);
+});
+test('no two things the app says on one day disagree, over 300 generated days', () => {
+  const { days, readDay, clashes } = require('./contradict.js'), all = days(), bad = [];
+  assert.ok(all.length >= 200, `${all.length} days`);
+  for (const d of all) for (const x of clashes(readDay(d))) bad.push(`${d.name} day ${d.j}: ${x}`);
+  assert.deepStrictEqual(bad.slice(0, 5), []);
+  // It does catch one: a strap read that says train as planned beside a day that says keep it easy.
+  assert.strictEqual(clashes([{ src: 'a', subj: 'train', stance: 'go', text: 'Train as planned' }, { src: 'b', subj: 'train', stance: 'easy', text: 'Keep today easy' }]).length, 1);
+});
+test('how sure a figure is: one thin bar everywhere, no ±/95% text, no confidence pill, the exact interval in its label', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
+  for (const f of ['ui.js', 'view-watch.js', 'view-review.js', 'week.js', 'view-food.js', 'view-recovery.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  run(c, 'memo.clear()');
+  const M = run(c, 'targets().model');
+  assert.ok(M.E != null && M.conf !== 'calibrating', 'the seed has a learned burn');
+  for (const [name, html] of [['Food', run(c, 'foodSummary(targets(), totals(todayKey()))')], ['Eating', run(c, 'burnCard()')], ['Brief', run(c, 'briefWeek()')], ['Heart', run(c, 'hrvSection(true)')]]) {
+    const text = html.replace(/<[^>]*>/g, ' ');
+    assert.doesNotMatch(text, /±|\(95%\)|Calibrating|\bGood\b|\bTight\b|\bRough\b/, name);
+    assert.match(html, /class="sure" role="img" aria-label="[^"]+"/, name);
+  }
+  assert.match(run(c, 'burnCard()'), new RegExp(`aria-label="±${run(c, 'fmt(1.96 * targets().model.sd)')} kcal a day \\(95% interval\\)"`));
+  // Wider when less sure: the formula's guess is wider than a learned burn, and the bar never vanishes or overflows.
+  const w = h => +/width:(\d+)%/.exec(h)[1];
+  assert.ok(w(run(c, 'burnSure({ E: null })')) > w(run(c, 'burnSure(targets().model)')));
+  assert.strictEqual(w(run(c, 'sure(0.001, "x")')), 8); assert.strictEqual(w(run(c, 'sure(9, "x")')), 100); assert.strictEqual(run(c, 'sure(NaN, "x")'), '');
+  // The why sheet still has the exact interval.
+  assert.match(run(c, 'EVID.burn.b()'), /±[\d,]+ kcal \(95%\)/);
+});
+test('what changed on the brief: each grade carries an arrow and last week\'s figure, from the same facts', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
+  for (const f of ['ui.js', 'view-watch.js', 'view-review.js', 'week.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  // Protein doubled over the last seven days: the grade's figure goes up, and last week's is beside it.
+  run(c, `for (const k of range(7)) if (S.food[k]) S.food[k].forEach(e => { if (e.id === 'whey') e.q = 3; }); memo.clear()`);
+  const B = run(c, 'briefData()'), P = run(c, 'briefData(shift(todayKey(), -7))');
+  const now = B.all.Protein, was = P.all.Protein;
+  assert.ok(now && was && now.n.v > was.n.v, `${now?.v} vs ${was?.v}`);
+  const html = run(c, 'briefCard()');
+  assert.match(html, new RegExp(`Protein</span><span class="bv">[^<]*<span class="bchg good"[^>]*>↑ from ${Math.round(was.n.v)} g</span>`));
+  assert.deepStrictEqual(run(c, 'briefNum("3/12 meals at 35 g")'), { v: 0.25, s: '3/12', a: '3', d: 12 });
+  assert.strictEqual(run(c, 'briefNum("8,887")').v, 8887);
+  // Level when it moved under 3%, and "new" for a line that was not there a week ago.
+  assert.match(run(c, 'briefChange({ t: "X", n: { v: 100 } }, { all: { X: { v: "101", n: { v: 101, s: "101" } } } }, "up")'), /→ same/);
+  assert.match(run(c, 'briefChange({ t: "Y", n: { v: 1 } }, { all: {} }, "up")'), /new/);
+});
+test('the week in review: what moved is only a change clear of the spread, what held the rest, then the week focus', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
+  for (const f of ['ui.js', 'view-watch.js', 'week.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  run(c, 'memo.clear()');
+  const C = run(c, 'weekReview(weekEnd())'), R = run(c, 'weekRows(weekEnd())');
+  assert.deepStrictEqual(C.map(x => x.k), ['moved', 'held', 'focus']);
+  assert.strictEqual(C[2].body, run(c, 'esc(weekFocus(weekRows(weekEnd())).t)'));
+  const clear = R.rows.filter(r => r.now != null && r.C?.clear).map(r => r.key);
+  for (const r of R.rows.filter(r => r.now != null && r.was != null && !r.C?.clear)) assert.doesNotMatch(C[0].body, new RegExp(`>${r.label}\\b`), `${r.key} did not move clearly`);
+  assert.ok(clear.length || /Weight|Nothing past/.test(C[0].body));
+  // Shown until put away, never after the week is over; read is per week.
+  assert.match(run(c, 'weekDue()'), /<dt>Moved<\/dt>[\s\S]*<dt>Held<\/dt>[\s\S]*<dt>Next week<\/dt>/);
+  run(c, 'S.meta.wk = weekEnd()'); assert.strictEqual(run(c, 'weekDue()'), '');
 });
 test('no dead code: every top-level function in the app is used somewhere else', () => {
   const { unused, PINNED } = require('./dead.js');

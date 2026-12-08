@@ -1016,10 +1016,21 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(await page.$('#in-hrvd') && await page.$('#in-links'), 'the links part opens');
     await go('review-brief');
   });
+  await test('the week in review: one compact card under the Next card, the focus a tap from the week, put away with one tap', async () => {
+    await page.evaluate(() => { delete S.meta.wk; save(); }); await go('today');
+    const r = await page.evaluate(() => { const cards = [...document.querySelectorAll('#view .card')], w = document.querySelector('.wkrv');
+      return { first: cards[0]?.classList.contains('nextcard'), second: cards[1] === w, rows: [...w.querySelectorAll('dt')].map(d => d.textContent), h: w.getBoundingClientRect().height,
+        focus: w.querySelector('.wkrv-focus dd').textContent, want: weekFocus(weekRows(weekEnd())).t }; });
+    assert.deepStrictEqual([r.first, r.second, r.rows], [true, true, ['Moved', 'Held', 'Next week']]);
+    assert.ok(r.h < 170, `compact: ${r.h}px`);
+    assert.strictEqual(r.focus, r.want + ' ›');
+    await page.click('.wkrv-x'); await page.waitForTimeout(400);
+    assert.strictEqual(await page.$('.wkrv'), null);
+  });
   await test('Today opens with one Next card: one line, one action, and nothing asked twice', async () => {
     await go('today');
     const r = await page.evaluate(() => { const c = document.querySelectorAll('#view .nextcard'); return { n: c.length, acts: c[0]?.querySelectorAll('button, a').length, first: document.querySelector('#view .card') === c[0], id: nextAction().id,
-      tiles: [...document.querySelectorAll('.nowlist .nwt b, .nowlist .nw b')].map(b => b.textContent) }; });
+      tiles: [...document.querySelectorAll('.nowlist .nwt b, .nowlist .nw b')].map(b => b.textContent)}; });
     assert.deepStrictEqual([r.n, r.acts, r.first], [1, 1, true]);
     if (r.id === 'weight') assert.ok(!r.tiles.includes('Weigh in'), r.tiles.join());
     if (r.id === 'hrv') assert.ok(!r.tiles.includes('Morning check'), r.tiles.join());

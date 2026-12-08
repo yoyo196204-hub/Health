@@ -96,14 +96,39 @@ function wkCard(end = weekEnd()) {
   const focus = `<div class="wkfocus"><span class="eyebrow">Next week</span><b>${F.t}</b><p class="sub">${F.b} ${why(F.why, 'Why')}</p></div>`;
   return `<section class="block wkrev">${head}${table}${focus}${foot}<div class="rowb"><button class="ghost" data-act="wkshare" data-v="${end}">Share this week</button></div></section>`;
 }
-// On Today: from Sunday 17:00 through Monday, until marked read.
+// The week in three lines, for Today: what moved (a change clear of the day-to-day spread), what held, and the one
+// focus. Built from weekRows and weekFocus, the same facts as Insights › Week, so the two never differ.
+function weekReview(end = weekEnd()) {
+  const R = weekRows(end), F = weekFocus(R), W = R.W;
+  const name = r => ({ 'Resting heart rate': 'Resting HR', 'Weight trend': 'Weight', 'Morning HRV': 'HRV' })[r.label] || r.label;
+  const val = r => weekVal(r, r.now).replace(/<[^>]*>/g, '');
+  const moved = [], held = [];
+  if (W.change != null) (Math.abs(W.change) >= 0.2 ? moved : held).push({ t: `Weight ${sign(W.change, 1)} kg`, good: W.change <= 0.05 });
+  for (const r of R.rows) {
+    if (r.now == null) continue;
+    if (r.C?.clear) {
+      const d = r.ln ? Math.exp(r.now) - Math.exp(r.was) : r.C.d, good = r.better === 'up' ? d > 0 : r.better === 'down' ? d < 0 : r.target ? Math.abs(r.now - r.target) < Math.abs(r.was - r.target) : null;
+      moved.push({ t: `${name(r)} ${sign(d, r.d || 0)}${r.unit && r.unit !== 'kcal' ? ' ' + r.unit : ''}`, good });
+    } else if (r.was != null) held.push({ t: `${name(r)} ${val(r)}` });
+  }
+  const line = a => a.slice(0, 2).map(x => `<span class="${x.good == null ? '' : x.good ? 'good' : 'bad'}">${esc(x.t)}</span>`).join(' · ');
+  return [
+    { k: 'moved', h: 'Moved', body: moved.length ? line(moved) : 'Nothing past day-to-day wobble' },
+    { k: 'held', h: 'Held', body: held.length ? line(held) : 'Too few days to say' },
+    { k: 'focus', h: 'Next week', body: esc(F.t), why: F.why },
+  ];
+}
+// On Today, under the Next card, from Sunday 17:00 through the week after, until put away: the review as one compact
+// card of three lines (what moved, what held, next week's focus), the focus a tap from the whole week.
 function weekDue() {
-  const end = weekEnd(), now = new Date();
-  if (S.meta.wk === end || gapDays(end, todayKey()) > 1) return '';
+  const end = weekEnd();
+  if (S.meta.wk === end || gapDays(end, todayKey()) > 6) return '';
   if (Object.keys(S.food).length + Object.keys(S.steps).length < 5) return '';
-  // One row on Today: the week's one change, a tap from the whole week (Insights › Week), which counts as read.
-  const F = weekFocus(weekRows(end));
-  return `<section class="nowlist" aria-label="Your week"><a class="nw" href="#review-week" data-act="wkopen" data-v="${end}" style="--c:var(--accent)"><span class="ti">${ic('spark')}</span><span class="grow"><b>Your week is in</b><span class="sub">Next week: ${esc(F.t)}</span></span><span class="chev">›</span></a></section>`;
+  const C = weekReview(end), lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
+  return `<section class="card wkrv" aria-label="Your week, ${lbl(shift(end, -6))} to ${lbl(end)}">` +
+    `<div class="wkrv-h"><span class="eyebrow">Last week</span>` +
+    `<button class="wkrv-x" data-act="wkopen" data-v="${end}" data-stay="1" aria-label="Done with this week" title="Done">${ic('check')}</button></div>` +
+    `<dl class="wkrv-l">${C.map(c => `<div class="wkrv-${c.k}"><dt>${c.h}</dt><dd>${c.k === 'focus' ? `<a href="#review-week" data-act="wkopen" data-v="${end}">${c.body} ›</a>` : c.body}</dd></div>`).join('')}</dl></section>`;
 }
 function weekText(end) {
   const R = weekRows(end), F = weekFocus(R), W = R.W;
@@ -117,7 +142,7 @@ function weekText(end) {
   return lines.join('\n');
 }
 function weekAct(a, el) {
-  if (a === 'wkopen') { WKV.end = null; S.meta.wk = el.dataset.v; save(); return false; }
+  if (a === 'wkopen') { WKV.end = null; S.meta.wk = el.dataset.v; save(); if (el.dataset.stay) { render(); return true; } return false; }
   if (a === 'wkshare') { shareText('My week', weekText(el.dataset.v)); return true; }
   if (a === 'wkprev' || a === 'wknext') { WKV.end = shift(WKV.end || weekEnd(), a === 'wkprev' ? -7 : 7); if (WKV.end > weekEnd()) WKV.end = weekEnd(); buzz('tick'); render(); return true; }
   return false;

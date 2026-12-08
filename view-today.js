@@ -140,7 +140,7 @@ function nowList() {
   // What the Next card already asks for is not asked twice.
   for (const x of D.filter(x => x.id !== lead)) {
     if (x.id === 'weight') items.push(['body', 'var(--body)', 'Weigh in', 'After the toilet, before food or water', 'data-act="weigh" data-s="weights"', 'before food']);
-    else if (x.id === 'waist') items.push(['tape', 'var(--body)', 'Waist', 'Once a week, midway between rib and hip bone', 'data-act="weigh" data-s="waist"', 'weekly']);
+    else if (x.id === 'waist') items.push(['tape', 'var(--body)', 'Waist', 'Weekly, at the navel', 'data-act="weigh" data-s="waist"', 'weekly']);
     else if (x.id === 'hrv') items.push(['heart', 'var(--heart)', 'Morning check', '1–5 minutes lying still with the strap', `href="${x.href}"`, 'lying still']);
     else items.push(['check', x.id === 'bk' ? 'var(--bad)' : 'var(--move)', x.t, x.s.replace(/<[^>]+>/g, ''), `href="${x.href}"`]);
   }
@@ -229,7 +229,7 @@ function vToday() {
   const h = new Date().getHours(), greet = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   return `${appbar(greet, dateLabel(todayKey(), { weekday: 'long', day: 'numeric', month: 'long' }), syncPill())}
     ${welcome()}${needsSyncLine() ? syncLine() : ''}
-    ${part(illCard)}${part(o2Card)}${part(nextCard)}${part(trio)}${part(nowList)}${part(weekDue)}${part(insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`;
+    ${part(illCard)}${part(o2Card)}${part(nextCard)}${part(weekDue)}${part(trio)}${part(nowList)}${weekDue() ? '' : part(insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`;
 }
 
 // ---------- the log button ----------

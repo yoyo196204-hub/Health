@@ -49,7 +49,7 @@ function foodSummary(T, t) {
   const LM = foodSummary.mac ||= {};
   const mac = (label, c, v, of, unit, tick) => { const key = day + label, now = Math.round(v), was = LM[key] ?? now; LM[key] = now;
     return `<div class="mac" style="--c:${c}"><span class="ml">${label}</span><b class="num"><span data-from="${was}" data-to="${now}" data-fmt="int">${now}</span><i>${of ? ` / ${of}` : ''} ${unit}</i></b>${meter2(v / (tick || of), c, null, false, 'mac' + key)}</div>`; };
-  const burn = M.E != null && M.conf !== 'calibrating' ? `${fmt(M.E)}<i>±${fmt(1.96 * M.sd)}</i>` : `${fmt(T.formula)}<i>est.</i>`;
+  const burn = `${fmt(M.E != null && M.conf !== 'calibrating' ? M.E : T.formula)}${burnSure(M, T.formula)}`;
   return `<section class="card fsum" id="fuel">
     <div class="fs-top">${ring('fuel' + day, t.k / T.kcal, { c: over ? 'var(--bad)' : 'var(--fuel)', size: 118, stroke: 9, over: t.k > T.kcal, glow: true,
       inner: `<b class="num" data-from="${lastLeft ?? Math.abs(Math.round(left))}" data-to="${Math.abs(Math.round(left))}" data-fmt="int">${fmt(Math.abs(left))}</b><span>kcal ${over ? 'over' : 'left'}</span>` })}
