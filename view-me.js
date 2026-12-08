@@ -42,7 +42,6 @@ function vMe() {
       ${mtile('#set-remind', 'Reminders', !NATIVE ? 'Android app' : remindOn() ? 'On' : 'Off', ICON.bell)}
       ${mtile('#set-feel', 'Feel', `Haptics ${S.settings.haptics}`, ICON.hand)}
       ${mtile('#set-update', 'Updates', (NATIVE ? APP.version : RELEASE?.name) ? `v${esc(NATIVE ? APP.version : RELEASE.name).replace(/^v/i, '')}` : 'This version', ICON.update, buildAge() >= 21)}
-      ${mtile('#set-usage', 'Usage', 'Taps, speed, gaps', ICON.list)}
       ${mtile('#set-evid', 'Evidence', `${Object.keys(EVID).length} topics`, ICON.book)}
     </nav>
     ${standalone ? '' : installEvt ? '<div class="rowb"><button class="solid" data-act="install">Install as an app</button></div>' : '<p class="note">To install: Chrome ⋮ › <b>Add to Home screen</b>.</p>'}

@@ -291,7 +291,8 @@ function trInstall() {
   setTimeout(() => trHealth(true), 5000);
   setInterval(trFlush, 15000);
 }
-if (TR.on) setTimeout(trInstall, 0);
+// After every script has run (app.js holds ACT): the page can run a timer between two scripts while it loads them.
+if (TR.on) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', trInstall); else setTimeout(trInstall, 0); }
 
 // ---------- what the log comes to ----------
 const med = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
