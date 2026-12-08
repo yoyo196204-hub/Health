@@ -29,14 +29,31 @@ const WXV = [['o2n', 'Oxygen-in-sleep', '%'], ['sk', 'Skin °C', ''], ['bm', 'Br
 function recRows(s) {
   const t = d => dateLabel(d, { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' });
   const srcOf = (st, k) => RECS[st].man ? (S.manual[st]?.[k] ? '' : src('watch')) : st === 'rhr' ? src('watch') : '';
-  if (['weights', 'waist', 'steps', 'sleep', 'rhr'].includes(s)) return Object.keys(S[s]).sort().reverse().map(k => ({ k, t: t(k), v: `${s === 'steps' ? fmt(S[s][k]) : kg(S[s][k])} ${RECS[s].u}`, b: srcOf(s, k), act: `data-act="recedit" data-s="${s}" data-k="${k}"`, sw: `data-s="${s}" data-k="${k}"` }));
-  if (s === 'wx') return Object.keys(S.wx).sort().reverse().map(k => ({ k, t: t(k), v: WXF.concat(WXV).filter(f => S.wx[k][f[0]] != null).map(f => `${f[1].split(' ')[0]} ${r1(S.wx[k][f[0]])}${f[2] && f[2] !== '%' ? ' ' + f[2] : f[2]}`).join(' · '), b: src('watch'), act: `data-act="recedit" data-s="wx" data-k="${k}"`, sw: `data-s="wx" data-k="${k}"` }));
+  if (['weights', 'waist', 'steps', 'sleep', 'rhr'].includes(s)) return Object.keys(S[s]).sort().reverse().map(k => ({ k,
+      t: t(k), v: `${s === 'steps' ? fmt(S[s][k]) : kg(S[s][k])} ${RECS[s].u}`, b: srcOf(s, k),
+      act: `data-act="recedit" data-s="${s}" data-k="${k}"`, sw: `data-s="${s}" data-k="${k}"` }));
+  if (s === 'wx') return Object.keys(S.wx).sort().reverse().map(k => ({ k, t: t(k),
+      v: WXF.concat(WXV).filter(f => S.wx[k][f[0]] != null).map(f => `${f[1].split(' ')[0]} ${r1(S.wx[k][f[0]])}${f[2] && f[2] !== '%' ? ' ' + f[2] : f[2]}`).join(' · '),
+      b: src('watch'), act: `data-act="recedit" data-s="wx" data-k="${k}"`, sw: `data-s="wx" data-k="${k}"` }));
   if (s === 'hrv') return Object.keys(S.hrv).sort().reverse().map(k => ({ k, t: t(k), v: `${r1(S.hrv[k].rmssd)} ms · ${Math.round(S.hrv[k].hr)} bpm${S.hrv[k].q != null ? ` · ${S.hrv[k].q}%` : ''}`, b: src('strap'), act: `data-act="hrinfo" data-k="${k}"`, sw: `data-s="hrv" data-k="${k}"` }));
   if (s === 'lab') return Object.keys(S.lab).sort().reverse().flatMap(k => S.lab[k].slice().reverse().map(x => ({ k, t: `${t(k)} · ${LABS[x.kind]?.n || ''}`, v: labSummary(x), b: '', act: `data-act="labinfo" data-k="${k}" data-t="${x.t}"`, sw: `data-s="lab" data-k="${k}" data-t="${x.t}"` })));
-  if (s === 'cardio') return Object.keys(S.cardio).sort().reverse().flatMap(k => S.cardio[k].map((c, i) => [c, i]).reverse().map(([c, i]) => ({ k, t: t(k), v: `${(KINDS.find(x => x[0] === c.kind) || KINDS[KINDS.length - 1])[1]} · ${dur(c.dur / 60)}${c.avg ? ` · ${c.avg} bpm` : ''}${c.hrr != null ? ` · recovery ${c.hrr}` : ''}`, b: src(c.m ? 'typed' : 'strap'), act: `data-act="cardioinfo" data-k="${k}" data-t="${c.t || ''}" data-src="${c.m ? 'manual' : 'strap'}"`, sw: `data-s="cardio" data-k="${k}" data-i="${i}"` })));
-  if (s === 'ex') return Object.keys(S.ex).sort().reverse().flatMap(k => S.ex[k].slice().reverse().map(e => ({ k, t: `${t(k)} · ${hm(new Date(e.s).getHours() * 60 + new Date(e.s).getMinutes())}`, v: `${esc(e.og ? e.ti || 'openGym workout' : e.k)} · ${dur((e.e - e.s) / 6e4)}${e.src ? ` · ${esc(e.src)}` : ''}`, b: src('watch'), act: `data-act="cardioinfo" data-k="${k}" data-t="${e.s}" data-src="watch"`, sw: `data-s="ex" data-k="${k}" data-t="${e.s}"` })));
-  if (s === 'lifts') return Object.keys(S.lifts).sort().reverse().map(k => { const St = dayStats(k); return { k, t: t(k), v: `${esc(dayName(k))} · ${plural(St.sets, 'set')} · ${fmt(St.load)} kg`, b: S.lifts[k].src === 'og' ? '<span class="src s-og">openGym</span>' : '', act: `data-act="sessinfo" data-k="${k}"`, sw: `data-s="lifts" data-k="${k}"` }; });
-  if (s === 'food') return Object.keys(S.food).sort().reverse().map(k => { const T = totals(k); return { k, t: t(k), v: `${fmt(T.k)} kcal · ${Math.round(T.p)} g protein · ${plural(T.n, 'item')}`, b: isComplete(k) ? '' : '<span class="src s-typed">partial</span>', act: `data-act="recday" data-k="${k}"`, sw: `data-s="food" data-k="${k}"` }; });
+  if (s === 'cardio') return Object.keys(S.cardio).sort().reverse().flatMap(k => S.cardio[k].map((c, i) => [c, i]).reverse().map(([c, i]) => ({ k,
+      t: t(k), v: `${(KINDS.find(x => x[0] === c.kind) || KINDS[KINDS.length - 1])[1]} · ${dur(c.dur / 60)}${c.avg ? ` · ${c.avg} bpm` : ''}${c.hrr != null ? ` · recovery ${c.hrr}` : ''}`,
+      b: src(c.m ? 'typed' : 'strap'),
+      act: `data-act="cardioinfo" data-k="${k}" data-t="${c.t || ''}" data-src="${c.m ? 'manual' : 'strap'}"`,
+      sw: `data-s="cardio" data-k="${k}" data-i="${i}"` })));
+  if (s === 'ex') return Object.keys(S.ex).sort().reverse().flatMap(k => S.ex[k].slice().reverse().map(e => ({ k,
+      t: `${t(k)} · ${hm(new Date(e.s).getHours() * 60 + new Date(e.s).getMinutes())}`,
+      v: `${esc(e.og ? e.ti || 'openGym workout' : e.k)} · ${dur((e.e - e.s) / 6e4)}${e.src ? ` · ${esc(e.src)}` : ''}`,
+      b: src('watch'), act: `data-act="cardioinfo" data-k="${k}" data-t="${e.s}" data-src="watch"`,
+      sw: `data-s="ex" data-k="${k}" data-t="${e.s}"` })));
+  if (s === 'lifts') return Object.keys(S.lifts).sort().reverse().map(k => { const St = dayStats(k); return { k, t: t(k),
+      v: `${esc(dayName(k))} · ${plural(St.sets, 'set')} · ${fmt(St.load)} kg`, b: S.lifts[k].src === 'og'
+      ? '<span class="src s-og">openGym</span>' : '', act: `data-act="sessinfo" data-k="${k}"`,
+      sw: `data-s="lifts" data-k="${k}"` }; });
+  if (s === 'food') return Object.keys(S.food).sort().reverse().map(k => { const T = totals(k); return { k, t: t(k),
+      v: `${fmt(T.k)} kcal · ${Math.round(T.p)} g protein · ${plural(T.n, 'item')}`, b: isComplete(k) ? ''
+      : '<span class="src s-typed">partial</span>', act: `data-act="recday" data-k="${k}"`, sw: `data-s="food" data-k="${k}"` }; });
   return [];
 }
 function vRecords() {
@@ -45,7 +62,9 @@ function vRecords() {
   return `${para('Newest first. Tap a row to change it; swipe it left to delete it. Deleted watch data stays deleted.')}
     <div class="chips">${Object.entries(RECS).map(([k, R]) => `<button class="${REC.s === k ? 'on' : ''}" data-act="recs" data-v="${k}">${R.n} <i class="cnt">${counts(k)}</i></button>`).join('')}</div>
     ${['weights', 'waist', 'steps', 'sleep', 'rhr'].includes(REC.s) ? `<div class="rowb tight"><button class="ghost" data-act="recadd" data-s="${REC.s}">Add a ${RECS[REC.s].n.toLowerCase()} for another day</button></div>` : ''}
-    ${rows.length ? `<ul class="list swipelist recs">${rows.slice(0, REC.n).map(r => `<li data-swipe="recdel" ${r.sw}><button class="rowbtn" ${r.act}><span class="grow"><span class="nm">${r.t} ${r.b}</span><span class="sub">${r.v}</span></span><span class="chev">›</span></button></li>`).join('')}</ul>
+    ${rows.length ? `<ul class="list swipelist recs">${rows.slice(0, REC.n).map(r => `<li data-swipe="recdel" ${r.sw}>` +
+      `<button class="rowbtn" ${r.act}><span class="grow"><span class="nm">${r.t} ${r.b}</span><span class="sub">${r.v}</span></span>` +
+      `<span class="chev">›</span></button></li>`).join('')}</ul>
       ${more ? `<button class="ghost wide" data-act="recmore">Show ${Math.min(60, rows.length - REC.n)} more of ${rows.length}</button>` : ''}` : para('Nothing of this kind yet.')}
     ${REC.s === 'lifts' ? para('A session that came from openGym returns with openGym’s next backup if it is still there: delete it in openGym too.') : REC.s === 'ex' ? para('The workout stays deleted here even if it is still in the watch app or Health Connect.') : ''}`;
 }
@@ -63,9 +82,14 @@ function vRecEdit(p) {
   const v = S[s][k], man = R.man && S.manual[s]?.[k];
   return `${sheetTop(p.add ? 'Choose the day, then the value' : dateLabel(k, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), R.n, `rec-${s}-${k}-${p.add ? 'a' : ''}`)}
     ${p.add ? `<label class="line">Day<span class="f"><input id="rec_k" type="date" value="${k}" max="${todayKey()}"></span></label>` : ''}
-    <div class="wstep big"><button class="step" data-act="recstep" data-d="-1" data-repeat="rec-">−</button><span class="grow"><input id="rec_v" class="bignum" type="number" inputmode="decimal" step="${R.step}" value="${v ?? ''}" placeholder="${s === 'weights' ? r1(targets().wt) : ''}"> ${R.u}</span><button class="step" data-act="recstep" data-d="1" data-repeat="rec+">+</button></div>
-    ${para(R.man ? (v != null && !man ? 'From the watch or scale. Saving makes it yours: the watch will not change it again.' : man ? 'Typed by you. Clearing it hands the day back to the watch.' : 'Typed values always win over the watch.') : s === 'rhr' ? 'Resting heart rate from the watch. A changed value stays as you set it.' : '')}
-    <div class="rowb">${v != null ? `<button class="danger" data-hold="recdelh" data-s="${s}" data-k="${k}">Hold to delete</button>` : ''}${man ? '<button class="ghost" data-act="recauto">Hand back to the watch</button>' : ''}<span class="grow"></span><button class="solid" data-act="recsave">Save</button></div></aside>`;
+    <div class="wstep big"><button class="step" data-act="recstep" data-d="-1" data-repeat="rec-">−</button><span class="grow">` +
+      `<input id="rec_v" class="bignum" type="number" inputmode="decimal" step="${R.step}" value="${v ?? ''}" placeholder="${s === 'weights' ? r1(targets().wt) : ''}"> ${R.u}</span>` +
+      `<button class="step" data-act="recstep" data-d="1" data-repeat="rec+">+</button></div>
+    ${para(R.man ? (v != null && !man ? 'From the watch or scale. Saving makes it yours: the watch will not change it again.'
+        : man ? 'Typed by you. Clearing it hands the day back to the watch.' : 'Typed values always win over the watch.') : s === 'rhr'
+        ? 'Resting heart rate from the watch. A changed value stays as you set it.' : '')}
+    <div class="rowb">${v != null ? `<button class="danger" data-hold="recdelh" data-s="${s}" data-k="${k}">Hold to delete</button>` : ''}${man ? '<button class="ghost" data-act="recauto">Hand back to the watch</button>' : ''}<span class="grow">` +
+      `</span><button class="solid" data-act="recsave">Save</button></div></aside>`;
 }
 function recSave() {
   const s = pop.s, R = RECS[s], k = $('#rec_k')?.value || pop.k, raw = $('#rec_v')?.value;
@@ -92,7 +116,12 @@ function recRemove(s, k, extra = {}) {
   } else if (s === 'hrv') { const was = S.hrv[k]; if (!was) return; delete S.hrv[k]; undo = () => { S.hrv[k] = was; }; label = `Morning check of ${label}`; }
   else if (s === 'lab') return labRemove(k, extra.t);
   else if (s === 'cardio') { const i = +extra.i, L = S.cardio[k], was = L?.[i]; if (!was) return; L.splice(i, 1); if (!L.length) delete S.cardio[k]; undo = () => { (S.cardio[k] ||= []).splice(i, 0, was); }; label = 'Cardio session'; }
-  else if (s === 'ex') { const L = S.ex[k] || [], i = L.findIndex(e => String(e.s) === String(extra.t)); if (i < 0) return; const was = L[i]; L.splice(i, 1); if (!L.length) delete S.ex[k]; S.gone.ex[String(was.s)] = 1; undo = () => { (S.ex[k] ||= []).splice(i, 0, was); delete S.gone.ex[String(was.s)]; }; label = 'Watch workout'; }
+  else if (s === 'ex') {
+    const L = S.ex[k] || [], i = L.findIndex(e => String(e.s) === String(extra.t));
+    if (i < 0) return;
+    const was = L[i]; L.splice(i, 1); if (!L.length) delete S.ex[k]; S.gone.ex[String(was.s)] = 1;
+    undo = () => { (S.ex[k] ||= []).splice(i, 0, was); delete S.gone.ex[String(was.s)]; }; label = 'Watch workout';
+  }
   else if (s === 'lifts') { const was = S.lifts[k]; if (!was) return; delete S.lifts[k]; undo = () => { S.lifts[k] = was; }; label = 'Lifting session'; }
   else if (s === 'food') { const was = S.food[k], f = S.full[k]; if (!was) return; delete S.food[k]; delete S.full[k]; undo = () => { S.food[k] = was; if (f != null) S.full[k] = f; }; label = `Food of ${label}`; }
   if (!undo) return;
@@ -144,7 +173,9 @@ function dayCurve(k) {
   const r = restingHR(k)?.v, rl = r && r > lo && r < hi ? `<line class="rest" x1="0" x2="${W}" y1="${Y(r).toFixed(1)}" y2="${Y(r).toFixed(1)}"/>` : '';
   const ticks = [0, 6, 12, 18, 24].map(t => `<text x="${X(t * 60).toFixed(1)}" y="${H + 2}" text-anchor="${t === 0 ? 'start' : t === 24 ? 'end' : 'middle'}">${String(t % 24).padStart(2, '0')}:00</text>`).join('');
   const hiT = h.indexOf(Math.max(...h)), loT = h.indexOf(Math.min(...ok));
-  return `<svg class="daycurve" viewBox="0 0 ${W} ${H + 6}" preserveAspectRatio="none" role="img" aria-label="Heart rate through the day">${shade.map(([a, b]) => `<rect class="sl" x="${X(a).toFixed(1)}" y="0" width="${(X(b) - X(a)).toFixed(1)}" height="${H - 12}"/>`).join('')}${rl}<path d="${d}"/>${marks}${ticks}</svg>
+  const sleeps = shade.map(([a, b]) => `<rect class="sl" x="${X(a).toFixed(1)}" y="0" width="${(X(b) - X(a)).toFixed(1)}" height="${H - 12}"/>`).join('');
+  return `<svg class="daycurve" viewBox="0 0 ${W} ${H + 6}" preserveAspectRatio="none" role="img" aria-label="Heart rate through the day">` +
+    `${sleeps}${rl}<path d="${d}"/>${marks}${ticks}</svg>
     <p class="key"><i class="k tl"></i>heart rate, 5-min steps<i class="k slp"></i>asleep${rl ? '<i class="k zl"></i>resting' : ''}${marks ? '<i class="k wkk"></i>workout' : ''}</p>
     ${para(`Lowest ${Math.min(...ok)} bpm at ${hm(loT * 5)}, highest ${Math.max(...h)} at ${hm(hiT * 5)}. ${ok.length * 5 >= 1200 ? 'Worn all day.' : `Readings across about ${dur(ok.length * 5)}.`}`)}`;
 }
@@ -162,7 +193,9 @@ function hypnogram(sx) {
   return `<div class="hypno"><div class="hl">${Object.values(STAGE).sort((a, b) => a[1] - b[1]).map(([n]) => `<span>${n}</span>`).join('')}</div>
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Sleep stages through the night">${bars}<path d="${d}"/></svg></div>
     <p class="key hx"><span>${lab[0]}</span><span>${lab[1]}</span><span>${lab[2]}</span></p>
-    ${para(`${cyc ? `${plural(cyc, 'REM period')}, roughly one per 90-minute cycle. ` : ''}${firstDeep ? `First deep sleep ${firstDeep[0]} min after falling asleep${firstRem ? `, first REM at ${firstRem[0]} min` : ''}. ` : ''}${awak ? `${plural(awak, 'waking')} in the night.` : ''} Deep sleep comes mostly early, REM mostly late. Watch staging agrees with a sleep lab only moderately, so read the shape, not the minutes. ${why('stages', 'Why')}`)}`;
+    ${para(`${cyc ? `${plural(cyc, 'REM period')}, roughly one per 90-minute cycle. ` : ''}${firstDeep
+        ? `First deep sleep ${firstDeep[0]} min after falling asleep${firstRem ? `, first REM at ${firstRem[0]} min` : ''}. `
+        : ''}${awak ? `${plural(awak, 'waking')} in the night.` : ''} Deep sleep comes mostly early, REM mostly late. Watch staging agrees with a sleep lab only moderately, so read the shape, not the minutes. ${why('stages', 'Why')}`)}`;
 }
 // A stage as the watch scored it, and nothing more: no usual, no word. Watch staging agrees with a sleep lab only
 // moderately (de Zambotti 2019; Chinoy 2021), so stages describe a night and never judge it.
@@ -205,7 +238,9 @@ function vDayDetail(p) {
     <div class="rowb spread">${nav(-1)}${nav(1)}</div>
     ${curve ? `<h3>Heart rate, 24 hours</h3>${curve}` : ''}
     ${hyp ? `<h3>Last night${sx.on != null ? `, ${hm(sx.on)} to ${hm(sx.off ?? sx.on + (sx.bed || sx.d + sx.l + sx.r + sx.w))}` : ''}</h3>${hyp}` : sx ? `<h3>Last night</h3>${stageBar(sx)}` : ''}
-    ${rows ? `<h3>Against your previous four weeks</h3><table class="dayt">${rows}</table>${para('Usual is your own average ± one standard deviation over the 28 days before. Beyond it is <i>high</i> or <i>low</i> for you; beyond two is <i>very</i>. Green and red only where the direction has a known meaning.')}` : para('Nothing from the watch for this day.')}
+    ${rows ? `<h3>Against your previous four weeks</h3>` +
+      `<table class="dayt">${rows}</table>${para('Usual is your own average ± one standard deviation over the 28 days before. Beyond it is <i>high</i> or <i>low</i> for you; beyond two is <i>very</i>. Green and red only where the direction has a known meaning.')}`
+          : para('Nothing from the watch for this day.')}
     ${!curve && !hyp && NATIVE ? para('The 24-hour curve and the stage-by-stage night arrive with the next sync from Health Connect.') : ''}</aside>`;
 }
 // Without the stage-by-stage night: its proportions.

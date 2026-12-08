@@ -374,7 +374,7 @@ function load() {
   try {
     const bak = readKey(KEY + '.bak');
     if (bak) { recovered = 'bak'; loadNote = 'Saved data was unreadable. Restored the automatic backup from the day before.'; return bak; }
-  } catch (e) { /* the backup is damaged too */ }
+  } catch (e) { logError(e, 'store:read backup'); }
   if (main === null || vault === null) loadNote = 'Saved data was unreadable and has been set aside. Restore a point from You › Backup and data, or import your last backup.';
   else if (main === undefined && !VH) { try { localStorage.getItem('x'); } catch (e) { loadNote = 'This browser is blocking storage. Nothing you enter will be kept.'; } }
   return sanitize({});
@@ -406,7 +406,7 @@ function saveWrite() {
   try { localStorage.setItem(KEY, text); } catch (e) { local = false; }
   if (VH) {
     // The vault is the main copy: a full localStorage only means the quick copy lags. The start always picks the newest.
-    if (!local) try { localStorage.removeItem(KEY); } catch (e) { /* nothing to free */ }
+    if (!local) try { localStorage.removeItem(KEY); } catch (e) { /* storage blocked: nothing to free */ }
     // The vault gets this same text (made once, not twice) unless the data changes again first.
     VAULT.text = text; VAULT.textSeq = S.meta.seq;
     clearTimeout(VAULT.timer);
@@ -427,7 +427,7 @@ function vaultPush() {
 // Called when the app goes to the background: everything queued reaches the disk now.
 function flushMirror() {
   saveFlush();
-  if (VH) { if (VAULT.timer) { clearTimeout(VAULT.timer); vaultPush(); } try { VH.vaultFlush(); } catch (e) { /* nothing queued */ } }
+  if (VH) { if (VAULT.timer) { clearTimeout(VAULT.timer); vaultPush(); } try { VH.vaultFlush(); } catch (e) { logError(e, 'store:vault flush'); } }
   else idbFlush();
 }
 // The vault's answer to each write: it reads the file back and reports its size.
@@ -448,7 +448,7 @@ function vaultSettle() {
     if (localStorage.getItem(KEY + '.vault') === '1') return;
     for (const k of [KEY + '.bak', KEY + '.bak.date', SNAP]) localStorage.removeItem(k);
     localStorage.setItem(KEY + '.vault', '1');
-  } catch (e) { /* best effort */ }
+  } catch (e) { logError(e, 'store:vault settle'); }
 }
 function vaultStats() { try { return VH ? JSON.parse(VH.vaultStats()) : null; } catch (e) { return null; } }
 function vaultPoints() { try { return VH ? JSON.parse(VH.vaultPoints()) : []; } catch (e) { return []; } }
@@ -500,7 +500,7 @@ function dailyBackup() {
     if (!loadedMain || localStorage.getItem(KEY + '.bak.date') === t) return;
     localStorage.setItem(KEY + '.bak', localStorage.getItem(KEY));
     localStorage.setItem(KEY + '.bak.date', t);
-  } catch (e) { /* backup is best effort */ }
+  } catch (e) { logError(e, 'store:daily backup'); }
 }
 // A typed value marks the day as yours; clearing it hands the day back to the watch.
 function setManual(stream, k, v) {

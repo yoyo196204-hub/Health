@@ -105,22 +105,6 @@ function agreement(pairs) {
 }
 
 // ---------- beat-to-beat (RR) analysis ----------
-// Artefact correction: a beat outside 300–2000 ms, or more than 20% away from the median of the 5 around it, is a
-// missed or extra beat, not physiology. It is replaced by that local median (the usual medium-threshold approach).
-// Returns the corrected series and the share that was corrected.
-function cleanRR(rr) {
-  const out = rr.slice(), n = rr.length;
-  let bad = 0;
-  for (let i = 0; i < n; i++) {
-    const nb = [];
-    for (let j = Math.max(0, i - 2); j <= Math.min(n - 1, i + 2); j++) if (j !== i && rr[j] > 300 && rr[j] < 2000) nb.push(rr[j]);
-    const med = median(nb);
-    const x = rr[i];
-    if (med == null) { if (x <= 300 || x >= 2000) bad++; continue; }
-    if (x <= 300 || x >= 2000 || Math.abs(x - med) > 0.2 * med) { out[i] = med; bad++; }
-  }
-  return { rr: out, bad: n ? bad / n : 0 };
-}
 // Short-term scaling exponent α1 of detrended fluctuation analysis (Peng 1995), box sizes 4 to 16 beats.
 // Near 1 at easy effort; it falls through 0.75 around the aerobic (first ventilatory) threshold and towards 0.5
 // near the second (Rogers 2021). Needs about two minutes of clean beats.

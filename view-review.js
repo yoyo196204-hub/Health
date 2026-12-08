@@ -1,22 +1,6 @@
 'use strict';
 // Insights: what your data says, one part at a time (energy, body, the long game, the links that are real for you).
 
-const grade = (v, hit, part) => v >= hit ? 2 : v >= part ? 1 : 0;
-// Each cell: value shown and 0 (off) / 1 (partial) / 2 (on target); null = no data.
-function dayCells(k, T) {
-  const t = totals(k), V = S.hrv[k] ? hrvState(k) : null, st = S.steps[k], sl = S.sleep[k], full = S.food[k] && isComplete(k);
-  const ss = sessions(k), act = ss.reduce((a, s) => a + (s.z[1] + 2 * (s.z[2] + s.z[3])) / 60, 0);
-  return {
-    kcal: t.n ? { v: (t.k / 1000).toFixed(1), s: !full ? 1 : t.k > T.kcal * (1 + OK.kcal) ? 0 : t.k >= T.kcal * (1 - OK.kcal) ? 2 : 1, x: full ? t.k : null, part: !full } : null,
-    protein: t.n ? { v: Math.round(t.p), s: grade(t.p, T.protein * OK.share, T.protein * 0.7), x: t.p } : null,
-    fibre: t.n ? { v: Math.round(t.fb), s: grade(t.fb, T.fibre * OK.share, T.fibre * 0.6), x: t.fb } : null,
-    steps: st ? { v: (st / 1000).toFixed(1), s: grade(st, T.stepGoal, T.stepGoal * OK.steps), x: st } : null,
-    sleep: sl ? { v: r1(sl), s: grade(sl, OK.sleep, OK.sleepLow), x: sl } : null,
-    train: S.lifts[k] ? { v: S.lifts[k].day, s: 2 } : ss.length ? { v: Math.round(act) || '♥', s: 2 } : null,
-    hrv: V && V.lo ? { v: Math.round(V.now.rmssd), s: V.day === 'low' ? 0 : 2, x: V.now.rmssd } : V ? { v: Math.round(S.hrv[k].rmssd), s: 1, x: S.hrv[k].rmssd } : null,
-  };
-}
-// The week as text, for sharing with a coach or a doctor.
 // ---------- Insights ----------
 // What the data says, one part at a time: your energy (the burn your body has shown, and how you eat), the body, the
 // long game, and the links that are real in your own data. The headlines live on Today; nothing here repeats them.
@@ -52,11 +36,18 @@ function bodyCard() {
   const bf = bodyFat();
   return `<section class="card" id="in-body">${cardHead('Body', 'body', 'var(--body)', why('comp', 'how to read it'))}
     ${wchart ? wchart + legend([['dot', 'weigh-ins'], ['line c-body', 'trend, scale noise filtered out']]) : para('Weigh in on two mornings and the trend line starts here.')}
-    ${stats([[`${r1(M.W ?? T.wt)}<i>kg</i>`, M.rate != null ? `trend, ${sign(M.rate, 2)} kg a week` : 'trend'], [`${r1(bf.pct)}<i>%</i>`, bf.src === 'rfm' ? 'body fat, from waist' : 'body fat, from BMI'], [St ? `${sign(St.pct, 0)}<i>%</i>` : DASH, St ? `strength, ${plural(St.n, 'lift')}` : 'strength']])}
+    ${stats([[`${r1(M.W ?? T.wt)}<i>kg</i>`, M.rate != null ? `trend, ${sign(M.rate, 2)} kg a week` : 'trend'],
+        [`${r1(bf.pct)}<i>%</i>`, bf.src === 'rfm' ? 'body fat, from waist' : 'body fat, from BMI'],
+        [St ? `${sign(St.pct, 0)}<i>%</i>` : DASH, St ? `strength, ${plural(St.n, 'lift')}` : 'strength']])}
     ${para(`${read}. Since the start: ${sign(dW, 1)} kg, ${sign(dWaist, 1)} cm waist. ${why('waist', `Waist ÷ height ${(waist / p.h).toFixed(2)}${waist > cut ? `, ${r1(waist - cut)} cm above ${cut}` : ''}`)}`, read.includes('risk') ? 'flag' : 'sub')}
-    ${P.items.length ? `<table class="ahead">${P.items.map(i => trow(`${i.label} <i>${r1(i.togo)} kg to go</i>`, i.date ? `≈ ${dateLabel(i.date, { month: 'short', year: 'numeric' })}<i class="ci">${i.early && (i.late || i.open) ? `${dateLabel(i.early, { month: 'short', year: '2-digit' })} – ${i.late ? dateLabel(i.late, { month: 'short', year: '2-digit' }) : 'later'}` : ''}</i>` : DASH)).join('')}</table>
+    ${P.items.length ? `<table class="ahead">${P.items.map(i => trow(`${i.label} <i>${r1(i.togo)} kg to go</i>`, i.date
+        ? `≈ ${dateLabel(i.date, { month: 'short', year: 'numeric' })}<i class="ci">${i.early && (i.late || i.open)
+        ? `${dateLabel(i.early, { month: 'short', year: '2-digit' })} – ${i.late ? dateLabel(i.late, { month: 'short', year: '2-digit' })
+        : 'later'}` : ''}</i>` : DASH)).join('')}</table>
       ${para(`${P.rate != null && P.rate < -0.05 ? `At ${r1(-P.rate)} kg a week.` : 'Dates appear once the trend is falling.'} ${why('project', 'How projected')}`, 'sub small')}` : ''}
-    <div class="rowb tight"><button class="ghost" data-act="weigh" data-s="weights">${ic('body', 'width="17" height="17" style="fill:none;stroke:currentColor;stroke-width:1.9"')} Weigh in</button><button class="ghost" data-act="weigh" data-s="waist">${ic('tape', 'width="17" height="17" style="fill:none;stroke:currentColor;stroke-width:1.9"')} Waist</button></div>
+    <div class="rowb tight"><button class="ghost" data-act="weigh" data-s="weights">${ic('body', 'width="17" height="17" style="fill:none;stroke:currentColor;stroke-width:1.9"')} Weigh in</button>` +
+      `<button class="ghost" data-act="weigh" data-s="waist">${ic('tape', 'width="17" height="17" style="fill:none;stroke:currentColor;stroke-width:1.9"')} Waist</button>` +
+      `</div>
     ${historyList('Every weigh-in', Object.keys(S.weights).sort().reverse().slice(0, 120).map(k => [k, `${kg(S.weights[k])} kg${S.manual.weights[k] ? '' : ' · from the watch or scale'}`]), 'weights')}
     ${historyList('Every waist reading', Object.keys(S.waist).sort().reverse().map(k => [k, `${kg(S.waist[k])} cm`]), 'waist')}</section>`;
 }
@@ -75,7 +66,8 @@ function linksCard() {
   return `<section class="card" id="in-links">${cardHead('What moves what', 'insight', 'var(--sleep)', why('links', 'read with care'))}
     ${clear.length ? `<div class="lrows">${clear.map(row).join('')}</div>` : para(L.length ? 'No link is clear yet. Keep logging.' : 'Links need 14 days with both halves of a pair.')}
     ${wn ? `<p class="sub small">${wn}.</p>` : ''}
-    ${more ? `<details class="inner"><summary>Not clear yet · ${more}</summary>${rest.length ? `<div class="lrows">${rest.map(row).join('')}</div>` : ''}${wait.length ? `<div class="lneed">${wait.map(l => `<span>${l.x} → ${l.y}: ${l.need} more days</span>`).join('')}</div>` : ''}</details>` : ''}</section>`;
+    ${more ? `<details class="inner">` +
+      `<summary>Not clear yet · ${more}</summary>${rest.length ? `<div class="lrows">${rest.map(row).join('')}</div>` : ''}${wait.length ? `<div class="lneed">${wait.map(l => `<span>${l.x} → ${l.y}: ${l.need} more days</span>`).join('')}</div>` : ''}</details>` : ''}</section>`;
 }
 // What moves your HRV: the day before each morning check, factor by factor, kept only when it survives the correction
 // for testing several at once. The rest is one line that opens.
@@ -86,12 +78,15 @@ function hrvDriversCard() {
   const row = f => `<div class="lrow"><div class="lt"><b>${f.x}<span class="lst ${f.holds ? 'clear' : 'none'}">${f.holds ? 'Holds' : 'Not clear'}</span></b>
       <span class="sub">Morning HRV <b>${sign(f.eff, 0)}%</b> <span class="ci">(${sign(f.lo, 0)} to ${sign(f.hi, 0)}%)</span> ${f.yes}, against ${f.no}: ${f.n1} and ${f.n0} mornings</span></div>
       ${forest(f)}${f.holds ? `<span class="ltest">Test it: ${f.test}</span>` : ''}</div>`;
-  if (D.mornings < 2 * DRV_MIN) return `<section class="card" id="in-hrvd">${cardHead('What moves your HRV', 'heart', 'var(--heart)', why('hrvdrivers', 'how'))}${para(`${plural(D.mornings, 'morning check')} in the last six months. Each factor needs ${DRV_MIN} mornings after it and ${DRV_MIN} without; take the check most mornings.`)}</section>`;
+  if (D.mornings < 2 * DRV_MIN) return `<section class="card" id="in-hrvd">${cardHead('What moves your HRV', 'heart',
+      'var(--heart)', why('hrvdrivers', 'how'))}${para(`${plural(D.mornings, 'morning check')} in the last six months. Each factor needs ${DRV_MIN} mornings after it and ${DRV_MIN} without; take the check most mornings.`)}</section>`;
   const more = other.length + wait.length;
   return `<section class="card" id="in-hrvd">${cardHead('What moves your HRV', 'heart', 'var(--heart)', why('hrvdrivers', 'how'))}
     ${hold.length ? `<div class="lrows">${hold.map(row).join('')}</div>${para(`From ${plural(D.mornings, 'morning check')}. Association, not proof.`, 'sub small')}` : para(`Nothing holds yet, from ${plural(D.mornings, 'morning check')}.`)}
     ${more ? `<details class="inner"><summary>Not clear yet · ${more}</summary>${other.length ? `<div class="lrows">${other.map(row).join('')}</div>` : ''}
-      ${wait.length ? `<div class="lneed">${wait.map(f => `<span>${f.x}: ${[f.n1 < DRV_MIN ? `${DRV_MIN - f.n1} more days after it` : '', f.n0 < DRV_MIN ? `${DRV_MIN - f.n0} more days without it` : ''].filter(Boolean).join(', ')} (${f.n1} and ${f.n0} so far)</span>`).join('')}</div>` : ''}</details>` : ''}
+      ${wait.length ? `<div class="lneed">${wait.map(f => `<span>${f.x}: ${[f.n1 < DRV_MIN
+          ? `${DRV_MIN - f.n1} more days after it` : '', f.n0 < DRV_MIN ? `${DRV_MIN - f.n0} more days without it`
+          : ''].filter(Boolean).join(', ')} (${f.n1} and ${f.n0} so far)</span>`).join('')}</div>` : ''}</details>` : ''}
     ${Object.keys(S.tags).length < 2 * DRV_MIN ? para('Answer the morning day tags on Today to test alcohol, caffeine, illness and stress.', 'sub small') : ''}</section>`;
 }
 // How you eat across the week: logging, consistency, the weekday profile, weekends. (Protein is on the Brief.)
@@ -99,7 +94,9 @@ function patternsCard() {
   const P = intakePatterns(), T = targets();
   if (P.full < 3) return '';
   const top = Math.max(T.kcal * 1.2, ...P.byWd.filter(v => v != null)), wl = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-  const bars = `<div class="wdbars">${P.byWd.map((v, i) => `<div class="${i >= 5 ? 'we' : ''}"><i style="height:${v != null ? Math.max(3, v / top * 70).toFixed(1) : 0}px;animation-delay:${i * 40}ms"></i><b>${v != null ? (v / 1000).toFixed(1) + 'k' : ''}</b><span>${wl[i]}</span></div>`).join('')}</div>`;
+  const bars = `<div class="wdbars">${P.byWd.map((v, i) => `<div class="${i >= 5 ? 'we' : ''}">` +
+    `<i style="height:${v != null ? Math.max(3, v / top * 70).toFixed(1) : 0}px;animation-delay:${i * 40}ms"></i>` +
+    `<b>${v != null ? (v / 1000).toFixed(1) + 'k' : ''}</b><span>${wl[i]}</span></div>`).join('')}</div>`;
   const W = P.weekend;
   return `<section class="card" id="in-patterns">${cardHead('How you eat', 'food', 'var(--fuel)', why('logging', 'why logging matters'))}
     ${stats([[`${P.logged}<i>/ ${P.days}</i>`, 'days logged, 4 weeks'], [`${P.on}<i>/ ${P.full}</i>`, 'complete days within 10%'], [P.sd != null ? `±${fmt(P.sd)}` : DASH, P.flat ? TOO_FEW : 'kcal day to day']])}
@@ -159,7 +156,9 @@ function briefCard() {
   return `<section class="card brief" id="in-brief">${cardHead('Last 4 weeks', 'insight', 'var(--sleep)', why('markers', 'Grades'))}
     ${list('more', 'Do more', B.more, B.nMore, 'Nothing below its evidence band.')}
     ${list('cut', 'Cut down', B.cut, B.nCut, 'Nothing over its band.')}
-    <div class="bl keep"><h3>Keep</h3>${B.keep.length ? `<div class="bkeep">${B.keep.map(x => `<a href="#why-${x.ev}" title="${esc(x.v)}">${esc(x.t)}</a>`).join('')}${B.nKeep > B.keep.length ? `<span class="sub">+${B.nKeep - B.keep.length}</span>` : ''}</div>` : '<p class="sub">Nothing in its best band yet.</p>'}</div>
+    <div class="bl keep"><h3>Keep</h3>${B.keep.length
+        ? `<div class="bkeep">${B.keep.map(x => `<a href="#why-${x.ev}" title="${esc(x.v)}">${esc(x.t)}</a>`).join('')}${B.nKeep > B.keep.length
+        ? `<span class="sub">+${B.nKeep - B.keep.length}</span>` : ''}</div>` : '<p class="sub">Nothing in its best band yet.</p>'}</div>
     ${missing.length ? `<p class="sub small bread">Nothing read in 4 weeks from: ${missing.join(', ')}.</p>` : ''}</section>`;
 }
 // The week at the top of the brief: the figures Eating and Week used to open on, six tiles, each one tap from its
@@ -193,7 +192,9 @@ function vReview() {
   const holds = linksHold(), more = holds ? REVIEW_MORE : { ...REVIEW_MORE, links: 'Links' };
   const parts = [['brief', 'Brief'], ['body', 'Body'], ['long', 'Long run'], ...(holds ? [['links', 'Links']] : [])];
   const deep = more[SUB.review] ? SUB.review : null;
-  const nav = deep ? `<nav class="subnav" aria-label="Parts of this page"><div class="seg">${parts.map(([v, l]) => `<button class="${v === 'brief' ? 'on' : ''}" aria-pressed="${v === 'brief'}" data-act="sub" data-t="review" data-v="${v}">${l}</button>`).join('')}</div></nav>` : subnav('review', parts);
+  const nav = deep ? `<nav class="subnav" aria-label="Parts of this page">` +
+    `<div class="seg">${parts.map(([v, l]) => `<button class="${v === 'brief' ? 'on' : ''}" aria-pressed="${v === 'brief'}" data-act="sub" data-t="review" data-v="${v}">${l}</button>`).join('')}</div>` +
+    `</nav>` : subnav('review', parts);
   const on = deep || SUB.review;
   const back = deep ? `<button class="backrow" data-act="sub" data-t="review" data-v="brief">${ic('back')}<span>Brief</span><b>${more[deep]}</b></button>` : '';
   const body = on === 'brief' ? part(briefWeek) + part(briefCard) + (holds ? '' : part(linksLine)) : on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(patternsCard);

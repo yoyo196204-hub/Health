@@ -11,12 +11,19 @@ function assets() {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   return [...html.matchAll(/(?:src|href)="([a-z0-9-]+\.(?:js|css|webmanifest))(?:\?v=[a-z0-9]+)?"/g)].map(m => m[1]);
 }
-// Files the page loads only when needed (the food lists): in the offline copy list, not in index.html. They are
-// fetched with the same stamp, so a change to one must change it too.
+// Files the page loads only when needed (the food lists): found from the app's own loadScript('…') calls, not kept
+// by hand. They are fetched with the same stamp, so a change to one must change it too.
 function lazy() {
-  const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), shell = [...sw.matchAll(/'([a-z0-9-]+\.js)'/g)].map(m => m[1]), a = new Set(assets());
-  return shell.filter(f => f !== 'sw.js' && !a.has(f));
+  const a = assets(), out = [];
+  for (const f of a.filter(f => f.endsWith('.js')))
+    for (const m of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/loadScript\('([a-z0-9-]+\.js)'\)/g)) if (!a.includes(m[1]) && !out.includes(m[1])) out.push(m[1]);
+  return out;
 }
+// The offline copy list in sw.js: the page, then everything index.html loads, then the lazy files. Written here, so
+// it can never drift from index.html.
+function shell() { return ['./', 'index.html', ...assets(), ...lazy()]; }
+const SHELL_RE = /const FILES = \[[^\]]*\];/;
+function shellLine() { return `const FILES = ${JSON.stringify(shell()).replace(/"/g, "'").replace(/,/g, ', ')};`; }
 function stamp() {
   const h = crypto.createHash('sha256');
   for (const f of [...assets(), ...lazy()]) h.update(f).update(fs.readFileSync(path.join(root, f)));
@@ -25,14 +32,14 @@ function stamp() {
 function apply(v) {
   const ip = path.join(root, 'index.html'), sp = path.join(root, 'sw.js');
   const html = fs.readFileSync(ip, 'utf8').replace(/((?:src|href)="[a-z0-9-]+\.(?:js|css|webmanifest))(?:\?v=[a-z0-9]+)?"/g, `$1?v=${v}"`);
-  const sw = fs.readFileSync(sp, 'utf8').replace(/const STAMP = '[a-z0-9]*';/, `const STAMP = '${v}';`);
+  const sw = fs.readFileSync(sp, 'utf8').replace(/const STAMP = '[a-z0-9]*';/, `const STAMP = '${v}';`).replace(SHELL_RE, () => shellLine());
   fs.writeFileSync(ip, html); fs.writeFileSync(sp, sw);
 }
 function current() {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const marks = new Set([...html.matchAll(/\.(?:js|css|webmanifest)\?v=([a-z0-9]+)"/g)].map(m => m[1]));
   const swm = (sw.match(/const STAMP = '([a-z0-9]*)';/) || [])[1];
-  return { marks: [...marks], sw: swm, count: assets().length };
+  return { marks: [...marks], sw: swm, count: assets().length, files: (sw.match(SHELL_RE) || [])[0], want: shellLine() };
 }
 if (require.main === module) { const v = stamp(); apply(v); console.log('stamped', v); }
-module.exports = { stamp, current, assets };
+module.exports = { stamp, current, assets, lazy, shell };

@@ -32,7 +32,10 @@ function runChecks() {
       // Double taps: the same food, amount and meal saved twice within 30 seconds. Never removed on its own (two
       // identical entries can be real); one tap removes the extra, with undo.
       const dup = [];
-      for (const k of days) { const L = S.food[k] || []; L.forEach((e, i) => { if (e.t && L.some((x, j) => j < i && x.id === e.id && x.q === e.q && x.m === e.m && x.t && Math.abs(e.t - x.t) < 30000)) dup.push({ k, t: `${esc(e.n)}, ${esc(portion(e))}, saved twice ${Math.round(Math.abs(e.t - L.find((x, j) => j < i && x.id === e.id && x.t).t) / 1000)} s apart`, fix: 'fixdup', v: e.t }); }); }
+      for (const k of days) { const L = S.food[k] || []; L.forEach((e, i) => { if (e.t
+          && L.some((x, j) => j < i && x.id === e.id && x.q === e.q && x.m === e.m && x.t && Math.abs(e.t - x.t) < 30000)) dup.push({ k,
+          t: `${esc(e.n)}, ${esc(portion(e))}, saved twice ${Math.round(Math.abs(e.t - L.find((x, j) => j < i && x.id === e.id && x.t).t) / 1000)} s apart`,
+          fix: 'fixdup', v: e.t }); }); }
       out.push(chk('f-dup', 'Food', 'Nothing logged twice by a double tap', !n ? 'na' : dup.length ? 'look' : 'ok',
         !n ? 'Nothing logged yet.' : dup.length ? `${plural(dup.length, 'entry', 'entries')} saved twice within 30 seconds.` : 'No entry repeated within 30 seconds.', dup,
         'The same food, amount and meal saved twice within 30 seconds is almost always one tap registered twice. It is only flagged: remove it if it was.'));
@@ -154,13 +157,21 @@ function runChecks() {
       const nk = days.filter(k => S.sleepx[k] && nightWorn(k) != null), off = nk.filter(k => nightWorn(k) === false);
       const weeks = [0, 1, 2, 3].map(i => range(7, shift(todayKey(), -1 - 7 * i))).filter(w => w.some(k => wear(k))), thin = weeks.filter(w => w.filter(k => validDay(k)).length < WEAR_WEEK).length;
       out.push(chk('a-wear', 'Movement', 'Watch worn long enough to count', !known.length ? 'na' : short.length > known.length / 4 || off.length ? 'look' : 'ok',
-        !known.length ? 'No heart rate through the day yet to tell when the watch was worn.' : `${plural(known.length - short.length, 'day')} of ${known.length} worn ${WEAR_H} h or more${short.length ? `; ${short.length} left out of step trends, the burn model, the long game and links` : ''}.${nk.length ? ` ${nk.length - off.length} of ${plural(nk.length, 'night')} worn throughout${off.length ? `; ${off.length} left out` : ''}.` : ''}${thin ? ` ${plural(thin, 'week')} of the last 4 under ${WEAR_WEEK} valid days: too thin to report.` : ''}${unknown.length ? ` ${plural(unknown.length, 'day')} with steps but no record of wear time: kept, not counted as valid.` : ''}`,
+        !known.length ? 'No heart rate through the day yet to tell when the watch was worn.'
+            : `${plural(known.length - short.length, 'day')} of ${known.length} worn ${WEAR_H} h or more${short.length
+            ? `; ${short.length} left out of step trends, the burn model, the long game and links` : ''}.${nk.length
+            ? ` ${nk.length - off.length} of ${plural(nk.length, 'night')} worn throughout${off.length ? `; ${off.length} left out` : ''}.`
+            : ''}${thin ? ` ${plural(thin, 'week')} of the last 4 under ${WEAR_WEEK} valid days: too thin to report.` : ''}${unknown.length
+            ? ` ${plural(unknown.length, 'day')} with steps but no record of wear time: kept, not counted as valid.` : ''}`,
         short.map(k => ({ k, t: `worn ${dur(wear(k).min)}`, s: 'steps' })).concat(off.map(k => ({ k, t: 'night: off the wrist an hour or more', s: 'sleep' }))),
         'Non-wear is any hour or more with no heart rate (or, from a history file, no step either). A day counts at 10 hours worn and a week at 4 such days, the rule accelerometer studies use (Troiano 2008); a day the watch spent on the table would read as a lazy day, and a night on the bedside table as sleep.'));
       out.push(chk('a-kcal', 'Movement', 'Active energy within total energy', kcal.length ? 'bad' : 'ok', kcal.length ? `${plural(kcal.length, 'day')} with more active than total energy.` : 'Every day’s active energy is part of its total.', kcal));
       const over = [];
-      for (const k of days) { const L = S.ex[k] || []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const o = overlapMs(L[i].s, L[i].e, L[j].s, L[j].e); if (o > 0.5 * Math.min(L[i].e - L[i].s, L[j].e - L[j].s)) over.push({ k, t: `${esc(L[i].k)} (${esc(L[i].src || '')}) and ${esc(L[j].k)} (${esc(L[j].src || '')}) overlap` }); } }
-      out.push(chk('a-dup', 'Movement', 'No workout recorded twice', over.length ? 'look' : 'ok', over.length ? `${plural(over.length, 'pair')} of workouts over half overlapping: likely one session from two apps. Each pair counts once, as the one with more heart rate.` : 'No overlapping workouts.', over));
+      for (const k of days) { const L = S.ex[k] || []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const o = overlapMs(L[i].s, L[i].e, L[j].s, L[j].e); if (o > 0.5 * Math.min(L[i].e - L[i].s, L[j].e - L[j].s)) over.push({ k,
+          t: `${esc(L[i].k)} (${esc(L[i].src || '')}) and ${esc(L[j].k)} (${esc(L[j].src || '')}) overlap` }); } }
+      out.push(chk('a-dup', 'Movement', 'No workout recorded twice', over.length ? 'look' : 'ok', over.length
+          ? `${plural(over.length, 'pair')} of workouts over half overlapping: likely one session from two apps. Each pair counts once, as the one with more heart rate.`
+          : 'No overlapping workouts.', over));
     }
     // ---------- lifting ----------
     {
@@ -215,21 +226,35 @@ const CHECKW = CHECK_WORD;
 function storageChecks(out) {
   if (typeof VH !== 'undefined' && VH) {
     const V = vaultStats() || {};
-    out.push(chk('s-vault', 'Storage', 'Every change is on the disk', VAULT.ok === false ? 'bad' : 'ok', VAULT.ok === false ? `The last write failed: ${esc(VAULT.err)}. The app keeps retrying.` : `Last saved ${V.saved ? ago(V.saved) : 'not yet'}, ${bytes(V.state || 0)}, read back after writing.`, [], 'Each save goes to a new file that is forced to the disk and then swapped in, so a crash keeps the last whole copy. The size on the disk is compared with what was sent.'));
+    out.push(chk('s-vault', 'Storage', 'Every change is on the disk', VAULT.ok === false ? 'bad' : 'ok', VAULT.ok === false
+        ? `The last write failed: ${esc(VAULT.err)}. The app keeps retrying.`
+        : `Last saved ${V.saved ? ago(V.saved) : 'not yet'}, ${bytes(V.state || 0)}, read back after writing.`, [],
+        'Each save goes to a new file that is forced to the disk and then swapped in, so a crash keeps the last whole copy. The size on the disk is compared with what was sent.'));
     const pts = vaultPoints();
-    out.push(chk('s-points', 'Storage', 'Restore points are being kept', pts.length ? 'ok' : 'na', pts.length ? `${plural(pts.filter(x => x.kind === 'day').length, 'daily point')}, ${plural(pts.filter(x => x.kind === 'month').length, 'monthly one')}.` : 'The first is kept at the end of today.', [], 'The last state of each of the last 14 days and of each month for two years, in the app’s own files.'));
+    out.push(chk('s-points', 'Storage', 'Restore points are being kept', pts.length ? 'ok' : 'na', pts.length
+        ? `${plural(pts.filter(x => x.kind === 'day').length, 'daily point')}, ${plural(pts.filter(x => x.kind === 'month').length,
+        'monthly one')}.` : 'The first is kept at the end of today.', [],
+        'The last state of each of the last 14 days and of each month for two years, in the app’s own files.'));
     out.push(chk('s-out', 'Storage', 'A copy outside the app', BACKUP.folder ? (S.meta.backup && gapDays(S.meta.backup, todayKey()) <= 2 ? 'ok' : 'look') : 'bad',
-      !BACKUP.folder ? 'No backup folder chosen: uninstalling the app would lose everything.' : S.meta.backup ? `Daily to ${esc(BACKUP.folder)}, last ${dateLabel(S.meta.backup)}.` : 'Folder chosen; the first copy is written next time the app opens.', BACKUP.folder ? [] : [{ t: 'Choose a folder in Backup and data', href: '#set-data' }],
+      !BACKUP.folder ? 'No backup folder chosen: uninstalling the app would lose everything.' : S.meta.backup
+          ? `Daily to ${esc(BACKUP.folder)}, last ${dateLabel(S.meta.backup)}.`
+          : 'Folder chosen; the first copy is written next time the app opens.', BACKUP.folder ? []
+          : [{ t: 'Choose a folder in Backup and data', href: '#set-data' }],
       'Files inside the app go when it is uninstalled. The daily copy in a folder you chose survives that, and a new phone.'));
   } else {
     const kept = typeof persisted !== 'undefined' && persisted;
-    out.push(chk('s-web', 'Storage', 'The browser keeps your data', saveFailed ? 'bad' : kept ? 'ok' : 'look', saveFailed ? 'Changes are not being saved.' : kept ? 'Saved twice (localStorage and IndexedDB) and the browser promised to keep them.' : 'Saved, but the browser may clear it when space is short: export a backup now and then.'));
+    out.push(chk('s-web', 'Storage', 'The browser keeps your data', saveFailed ? 'bad' : kept ? 'ok' : 'look', saveFailed
+        ? 'Changes are not being saved.' : kept ? 'Saved twice (localStorage and IndexedDB) and the browser promised to keep them.'
+        : 'Saved, but the browser may clear it when space is short: export a backup now and then.'));
   }
 }
 function vChecks() {
   const C = runChecks(), Sm = checkSummary(), groups = [...new Set(C.map(c => c.group))];
   const order = { bad: 0, look: 1, ok: 2, na: 3 };
-  const item = x => `<li>${x.k ? `<span class="num ckd">${dateLabel(x.k)}</span>` : ''}<span class="grow">${x.t}</span>${x.fix ? `<button class="mini" data-act="${x.fix}" data-k="${x.k}" data-v="${x.v}">Remove</button>` : x.href ? `<a class="mini" href="${x.href}">Open</a>` : x.act ? `<button class="mini" data-act="${x.act}" data-k="${x.k}">Open</button>` : x.s ? `<button class="mini" data-act="checkrec" data-s="${x.s}" data-k="${x.k}">Open</button>` : ''}</li>`;
+  const item = x => `<li>${x.k ? `<span class="num ckd">${dateLabel(x.k)}</span>` : ''}<span class="grow">${x.t}</span>${x.fix
+      ? `<button class="mini" data-act="${x.fix}" data-k="${x.k}" data-v="${x.v}">Remove</button>` : x.href
+      ? `<a class="mini" href="${x.href}">Open</a>` : x.act ? `<button class="mini" data-act="${x.act}" data-k="${x.k}">Open</button>`
+      : x.s ? `<button class="mini" data-act="checkrec" data-s="${x.s}" data-k="${x.k}">Open</button>` : ''}</li>`;
   // A check that passed or lacks data is its title alone; its numbers open with a tap. One that needs you shows its
   // result and its first three records, with the rest one more tap away.
   const FEW = 3, needs = c => c.status === 'bad' || c.status === 'look';

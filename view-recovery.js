@@ -42,8 +42,13 @@ function hrvSection(bare) {
   const c = chart({ days, dots, line, band: V.lo ? [V.lo, V.hi] : null, fy: v => Math.round(v), h: 120 });
   const status = !V.lo ? `${plural(V.n, 'reading')} so far. ${V.need} more and ${RANGE} appears.`
     : !V.state ? `${upper1(RANGE)} is ${Math.round(V.lo)}–${Math.round(V.hi)} ms${V.provisional ? ' (provisional until 2 weeks of readings)' : ''}. Three readings this week give a 7-day average to compare with it.`
-    : `7-day average ${r1(V.roll)} ms is ${V.state === 'low' ? 'below' : V.state === 'high' ? 'above' : 'inside'} ${RANGE} of ${Math.round(V.lo)}–${Math.round(V.hi)} ms${V.provisional ? ' (provisional)' : ''}.${V.state === 'high' ? ' Usually good; persistently high after hard training can mean saturation.' : ''}`;
-  const pat = V.state && V.hrDelta != null ? ` Morning heart rate over the same days: ${sign(V.hrDelta, 1)} bpm against the baseline weeks${V.state === 'low' ? (V.hrDelta >= 3 ? ', the pattern that usually means fatigue, illness, short sleep or alcohol.' : ', so the fall in HRV is the weaker kind of signal.') : '.'}` : '';
+    : `7-day average ${r1(V.roll)} ms is ${V.state === 'low' ? 'below'
+        : V.state === 'high' ? 'above' : 'inside'} ${RANGE} of ${Math.round(V.lo)}–${Math.round(V.hi)} ms${V.provisional ? ' (provisional)' : ''}.${V.state === 'high'
+        ? ' Usually good; persistently high after hard training can mean saturation.' : ''}`;
+  const pat = V.state && V.hrDelta != null
+      ? ` Morning heart rate over the same days: ${sign(V.hrDelta, 1)} bpm against the baseline weeks${V.state === 'low'
+      ? (V.hrDelta >= 3 ? ', the pattern that usually means fatigue, illness, short sleep or alcohol.'
+      : ', so the fall in HRV is the weaker kind of signal.') : '.'}` : '';
   const body = `${stats([[V.now ? r1(V.now.rmssd) : DASH, 'today, ms'], [V.roll ? r1(V.roll) : DASH, '7-day average'], [V.lo ? `${Math.round(V.lo)}–${Math.round(V.hi)}` : DASH, 'usual range']])}
     ${c}${c ? legend([['dot', 'daily'], ['line', '7-day average'], ['band', RANGE]]) : ''}
     ${V.state === 'normal' && !V.provisional ? '' : para(status + (V.state === 'low' ? pat : ''), V.state === 'low' ? 'flag' : 'sub')}
@@ -77,7 +82,8 @@ function sleepSection() {
   const line = L.avg != null ? `${r1(L.avg)} h a night${reg ? ` · ${reg}` : ''}.${left} ${fix} ${why('sleep', 'Why it matters')}` : `Bars under 6 h are marked. ${why('sleep', 'Why sleep matters here')}`;
   const nights = range(7).reverse().filter(k => S.sleep[k] != null || S.sleepx[k]).map(k => {
     const x = S.sleepx[k], V = versus(S.sleep[k], range(28, shift(k, -1)).map(d => S.sleep[d]));
-    return `<li><button class="rowbtn" data-act="dayx" data-k="${k}"><span class="grow"><span class="nm">${dateLabel(k, { weekday: 'short', day: 'numeric', month: 'short' })} · ${S.sleep[k] != null ? `${r1(S.sleep[k])} h` : DASH}${V.word && V.word !== 'usual' ? ` <span class="vw ${V.z < 0 ? 'bad' : 'good'}">${V.word}</span>` : ''}</span>
+    return `<li><button class="rowbtn" data-act="dayx" data-k="${k}"><span class="grow">` +
+      `<span class="nm">${dateLabel(k, { weekday: 'short', day: 'numeric', month: 'short' })} · ${S.sleep[k] != null ? `${r1(S.sleep[k])} h` : DASH}${V.word && V.word !== 'usual' ? ` <span class="vw ${V.z < 0 ? 'bad' : 'good'}">${V.word}</span>` : ''}</span>
       ${x ? miniStages(x) : ''}<span class="sub">${[x?.on != null ? `${hm(x.on)}–${hm(x.off ?? x.on + (x.bed || x.d + x.l + x.r + x.w))}` : '', x?.hr ? `sleeping ${Math.round(x.hr)} bpm` : ''].filter(Boolean).join(' · ')}</span></span><span class="chev">›</span></button></li>`;
   }).join('');
   return sec('Sleep, 14 nights', `${c}${para(line)}
@@ -95,9 +101,15 @@ function nightSection() {
   const o2v = Object.values(o2);
   const lastK = Object.keys(S.wx).sort().pop(), prev = lastK ? range(28, shift(lastK, -1)) : [];
   const word = (f, v) => { const V = versus(v, prev.map(d => S.wx[d]?.[f])); return V.word ? ` Last night: <b>${V.word}</b> for you (z ${sign(V.z, 1)}).` : ''; };
-  return sec('Overnight, from the watch', `${c1 ? `<h3>Overnight HRV</h3>${c1}${para(WH.lo ? `7-day average ${WH.roll ? Math.round(WH.roll) + ' ms' : DASH} against its own range of ${Math.round(WH.lo)}–${Math.round(WH.hi)} ms. ${V7(WH)} Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for.${lastK && S.wx[lastK].hv ? word('hv', S.wx[lastK].hv) : ''}` : `${plural(WH.n, 'night')} so far; its own range appears after ${WH.need} more.`)}` : ''}
-    ${c2 ? `<h3>Breathing rate in sleep</h3>${c2}${para(BR.base != null ? `Usually ${r1(BR.base)} breaths a minute${BR.now != null ? `; last night ${r1(BR.now)}` : ''}. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.` : `${plural(BR.n, 'night')} so far; a baseline needs ${BR.need} more.`)}` : ''}
-    ${o2v.length || O.nights.length || O.left.length || vo ? para(`${o2v.length || O.nights.length || O.left.length ? o2Line(O) : ''} ${vo ? `VO2max estimate ${r1(S.wx[vo].vo)} (${dateLabel(vo)}): a watch estimate, useful as a trend over months.` : ''}`) : ''}`, { why: ['night', 'How these are read'], id: 'rc-night' });
+  return sec('Overnight, from the watch', `${c1 ? `<h3>Overnight HRV</h3>${c1}${para(WH.lo
+      ? `7-day average ${WH.roll ? Math.round(WH.roll) + ' ms' : DASH} against its own range of ${Math.round(WH.lo)}–${Math.round(WH.hi)} ms. ${V7(WH)} Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for.${lastK && S.wx[lastK].hv ? word('hv', S.wx[lastK].hv) : ''}`
+      : `${plural(WH.n, 'night')} so far; its own range appears after ${WH.need} more.`)}` : ''}
+    ${c2 ? `<h3>Breathing rate in sleep</h3>${c2}${para(BR.base != null
+        ? `Usually ${r1(BR.base)} breaths a minute${BR.now != null ? `; last night ${r1(BR.now)}` : ''}. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.`
+        : `${plural(BR.n, 'night')} so far; a baseline needs ${BR.need} more.`)}` : ''}
+    ${o2v.length || O.nights.length || O.left.length || vo ? para(`${o2v.length || O.nights.length || O.left.length ? o2Line(O)
+        : ''} ${vo ? `VO2max estimate ${r1(S.wx[vo].vo)} (${dateLabel(vo)}): a watch estimate, useful as a trend over months.` : ''}`)
+        : ''}`, { why: ['night', 'How these are read'], id: 'rc-night' });
 }
 // Blood oxygen in sleep, in one sentence: what it was over the last two weeks, or what it still needs.
 function o2Line(O) {
@@ -114,19 +126,9 @@ function calRow() {
   const K = calState(), C = K.C;
   const word = { never: 'Not calibrated', due: 'Check overdue', drift: 'Drifted: recalibrate', ok: 'Calibrated' }[K.due];
   const line = `${C.rest.n} morning ${C.rest.n === 1 ? 'pair' : 'pairs'}${C.rest.bias != null ? ` (watch ${sign(C.rest.bias, 1)} bpm)` : ''} · ${C.ex.n} shared ${C.ex.n === 1 ? 'workout' : 'workouts'}${C.ex.bias != null ? ` (${sign(C.ex.bias, 1)} bpm)` : ''}`;
-  return `<a class="navrow card calrow ${K.due === 'ok' ? 'good' : K.due === 'never' ? '' : 'bad'}" href="#strap-cal"><span class="ic" style="--c:var(--move)">${ic('watch')}</span><span class="grow"><span class="nm">Watch against strap · ${word}</span><span class="sub">${line}</span></span><span class="chev">›</span></a>`;
-}
-function devicesSection() {
-  const C = calibration(), fmtA = (A, need) => A.bias == null ? `${need - A.n} more` : `${sign(A.bias, 1)} bpm`, lim = A => A.lo == null ? DASH : `${sign(A.lo, 0)} to ${sign(A.hi, 0)}`;
-  const used = [C.restOn ? `Watch resting heart rate is shifted by ${sign(-C.rest.bias, 1)} bpm on days without a morning check.` : `Resting correction starts at 5 paired mornings (${C.rest.n} so far).`,
-    C.lineOn ? `Watch workout heart rate is put on the strap's scale by effort: strap = ${C.line.m.toFixed(2)} × watch ${C.line.b < 0 ? '−' : '+'} ${Math.round(Math.abs(C.line.b))}, within ±${Math.round(1.96 * C.line.se)} bpm (95%).`
-    : C.exOn ? `Watch workout heart rate is shifted by ${sign(-C.ex.bias, 1)} bpm before zones are counted. ${C.line.n >= 6 && C.line.m != null ? 'The pairs do not yet show a steady line, so the fixed shift stays.' : `A correction by effort needs ${C.line.n < 6 ? `${6 - C.line.n} more shared workouts` : 'workouts'}${C.line.span < 30 ? ` spread over 30 bpm (now ${Math.round(C.line.span)})` : ''}.`}`
-    : `Workout correction starts at 3 shared workouts (${C.ex.n} so far): wear both, start a workout on the watch and in this app.`];
-  const proto = `<details class="inner"><summary>Calibrate the watch to the strap</summary>${para('Wear both, the watch snug two fingers above the wrist bone. Start a workout on the watch and cardio in this app at the same moment, then: 5 min resting, 10 min easy, 10 min moderate, 3–5 min hard. Three such sessions cover the range a line needs; keep the watch in the same place each time.')}</details>`;
-  return sec('Watch against strap', `<table class="cal"><tr><th></th><th>Pairs</th><th>Watch reads</th><th>95% within</th></tr>
-      <tr><td>Resting</td><td>${C.rest.n}</td><td>${fmtA(C.rest, 5)}</td><td>${lim(C.rest)}</td></tr>
-      <tr><td>Workouts</td><td>${C.ex.n}</td><td>${fmtA(C.ex, 3)}</td><td>${lim(C.ex)}</td></tr></table>
-    ${para(used.join(' '))}${proto}`, { why: ['devices', 'How this works'] });
+  return `<a class="navrow card calrow ${K.due === 'ok' ? 'good' : K.due === 'never' ? '' : 'bad'}" href="#strap-cal">` +
+    `<span class="ic" style="--c:var(--move)">${ic('watch')}</span><span class="grow">` +
+    `<span class="nm">Watch against strap · ${word}</span><span class="sub">${line}</span></span><span class="chev">›</span></a>`;
 }
 // One line under the heart rate: whether the early-illness pattern can be read yet, and what it found.
 function illLine() {
@@ -158,7 +160,11 @@ function vRecovery() {
 // The watch's own page, next to the strap's.
 function watchRow() {
   const n = Object.keys(S.wx).length + Object.keys(S.steps).length ? Math.max(Object.keys(S.wx).length, Object.keys(S.steps).length) : 0;
-  return `<section class="card wvnav"><a class="navrow strapnav watchnav" href="#watch"><span class="ic" style="--c:var(--move)">${ic('watch')}</span><span class="grow"><span class="nm">Everything the watch recorded</span><span class="sub">${n ? `${plural(n, 'day')} · by week, month and year` : 'Every figure by week, month and year, once the watch syncs'}</span></span><span class="chev">›</span></a></section>`;
+  return `<section class="card wvnav"><a class="navrow strapnav watchnav" href="#watch">` +
+    `<span class="ic" style="--c:var(--move)">${ic('watch')}</span><span class="grow">` +
+    `<span class="nm">Everything the watch recorded</span>` +
+    `<span class="sub">${n ? `${plural(n, 'day')} · by week, month and year` : 'Every figure by week, month and year, once the watch syncs'}</span>` +
+    `</span><span class="chev">›</span></a></section>`;
 }
 // The strap at the top of Heart: its state at a glance, and the way into its own page.
 function strapPill() {

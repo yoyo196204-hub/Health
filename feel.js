@@ -80,7 +80,7 @@ function sfx(kind) {
   if (!notes || (why && why !== 'locked')) return why;
   try {
     actx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
-    if (actx.state !== 'running') actx.resume().catch(() => {});
+    if (actx.state !== 'running') actx.resume().catch(() => {}); // refused until a tap: the next sound tries again
     const t0 = actx.currentTime + .005, out = actx.createGain();
     out.gain.value = SFX_VOL[S?.settings?.sndVol] || 1; out.connect(actx.destination);
     for (const [f, at, len, vol, type = 'sine', to] of notes) {
@@ -101,7 +101,7 @@ function audioUnlock() {
   if (S?.settings?.sound === 'off' || (actx && actx.state === 'running')) return;
   try {
     actx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
-    actx.resume().catch(() => {});
+    actx.resume().catch(() => {}); // refused until a tap: the next sound tries again
     const b = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource();
     src.buffer = b; src.connect(actx.destination); src.start(0);
   } catch (e) { /* no audio here */ }
