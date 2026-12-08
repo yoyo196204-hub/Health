@@ -247,7 +247,7 @@ const ACT = {
     if (overlay?.type !== 'add' && d > 0 && doubleTap(`${day}|${m}|${el.dataset.id}`)) return;
     const sn = snapDay();
     bump(m, f, d);
-    if (overlay?.type !== 'add' && f && d > 0 && !was) addedToast(`${f.n} · ${whereTo(m)}`, sn, f.k * d);
+    if (overlay?.type !== 'add' && f && d > 0 && !was) addedToast(`${f.n} · ${whereTo(m)}`, sn, f.k * d, d);
     return overlay?.type === 'add' ? refreshAdd() : render();
   },
   thali: el => { const [name, parts] = THALI[+el.dataset.i], sn = snapDay(), b = totals(day).k; for (const [id, n] of parts) bump(el.dataset.m, food(id), n); buzz('ok'); addedToast(`${name} · ${whereTo(el.dataset.m)}`, sn, totals(day).k - b); refreshAdd(); },

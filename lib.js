@@ -40,7 +40,8 @@ function ago(ms) {
 // ---------- formatting ----------
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function r1(x) { return Math.round(x * 10) / 10; }
-const NUMF = new Intl.NumberFormat('en-IN');
+// Thousands in threes (12,345 and 123,456), as everywhere the copy writes a number; not lakh grouping (1,23,456).
+const NUMF = new Intl.NumberFormat('en-US');
 function fmt(n) { return NUMF.format(Math.round(n)); }
 function sign(v, d = 0) { const s = Math.abs(v).toFixed(d); return (+s === 0 ? '±' : v > 0 ? '+' : '−') + s; }
 function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }

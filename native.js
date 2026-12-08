@@ -258,13 +258,13 @@ function mergeSync(P, back = false) {
     const d = obj(days[k]);
     if (!DATE.test(k) || k > today || !d) continue;
     let any = false;
-    const st = num(d.st, ...LIMITS.steps);
+    const st = reading(d.st);
     if (st != null) { any = true; got.steps++; if (!S.manual.steps[k] && !no('steps', k)) S.steps[k] = Math.round(st); }
     const sx = cleanSleepx(d.sl), tot = sx ? sx.d + sx.l + sx.r + (sx.nap || 0) : 0;
     if (sx && tot >= 30 && tot <= 1440) { any = true; got.sleep++; if (!no('sleepx', k)) S.sleepx[k] = sx; if (!S.manual.sleep[k] && !no('sleep', k)) S.sleep[k] = Math.round(tot / 6) / 10; }
-    const rh = num(d.rh ?? d.rp, ...LIMITS.rhr);
+    const rh = reading(d.rh ?? d.rp);
     if (rh != null) { any = true; got.rhr++; if (!no('rhr', k)) S.rhr[k] = Math.round(rh); }
-    const w = num(d.wt, ...LIMITS.weights);
+    const w = reading(d.wt);
     if (w != null) { got.weight++; if (!S.manual.weights[k] && !no('weights', k)) S.weights[k] = r1(w); }
     // Minutes worn, from the day's 5-minute heart rate, kept after the curve itself is let go at 45 days.
     const wm = d.wm ?? (Array.isArray(d.hd) && d.hd.length === 288 ? wornMin(d.hd.map(v => num(v, 25, 230) || 0)) : null);

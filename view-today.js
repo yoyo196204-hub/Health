@@ -183,6 +183,13 @@ function insightCard() {
     `<b>${esc(h.t)}</b></span><span class="chev">›</span>${many ? `<span class="deckdots">${H.map((_, j) => `<i class="${j === i ? 'on' : ''}">` +
     `</i>`).join('')}</span>` : ''}</a>`;
 }
+// The first week: what to do first, in place of claims there is no data for yet (dataDays in insights.js).
+function startCard() {
+  const left = DATA_MIN - dataDays(), strap = S.meta.h9 || Object.keys(S.hrv).length;
+  return `<section class="card insight start"><span class="ico" style="--c:var(--accent)">${ic('spark')}</span><span>` +
+    `<span class="eyebrow">Getting started · ${plural(left, 'day')} to go</span><b>Weigh in, log each meal${strap ? ', do the morning check' : ', wear the watch to bed'}</b>` +
+    `<span class="sub">Your own figures start after a week of data.</span></span></section>`;
+}
 // The body and movement side by side: the weight trend with its rate, and today's steps against the goal.
 function bodyMove() {
   const k = todayKey(), T = targets(), M = T.model, st = S.steps[k] || 0, A = activityWeek();
@@ -229,7 +236,7 @@ function vToday() {
   const h = new Date().getHours(), greet = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   return `${appbar(greet, dateLabel(todayKey(), { weekday: 'long', day: 'numeric', month: 'long' }), syncPill())}
     ${welcome()}${needsSyncLine() ? syncLine() : ''}
-    ${part(illCard)}${part(o2Card)}${part(nextCard)}${part(weekDue)}${part(trio)}${part(nowList)}${weekDue() ? '' : part(insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`;
+    ${part(illCard)}${part(o2Card)}${part(nextCard)}${part(weekDue)}${part(trio)}${part(nowList)}${weekDue() ? '' : part(dataDays() < DATA_MIN ? startCard : insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`;
 }
 
 // ---------- the log button ----------

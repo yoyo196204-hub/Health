@@ -1,3 +1,4 @@
+// SCEN=name seeds a scenario from test/contradict.js (extreme, fresh, sparse, …).
 // Screenshots at the OnePlus Nord CE 5's size (412 x 915 CSS px; W=360 for a narrower phone): node test/shots.js DIR [hash ...].
 // Each screen whole (full page) on the six weeks of test data, for checking a layout by eye.
 'use strict';
@@ -14,7 +15,10 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
   const p = await ctx.newPage();
   // TIME=07:30 draws the screens at that time of today (the morning check, the day tags, the greeting).
   if (process.env.TIME) { const [h, m] = process.env.TIME.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); await p.clock.install({ time: d }); }
-  await p.addInitScript(s => { if (!localStorage.getItem('health.v1')) { const S = JSON.parse(s); S.meta.welcomed = true; localStorage.setItem('health.v1', JSON.stringify(S)); } }, JSON.stringify(seedV3()));
+  // SCEN=extreme|fresh|sparse|… draws a scenario from test/contradict.js instead of the six weeks.
+  const at = new Date(); if (process.env.TIME) { const [h, m] = process.env.TIME.split(':').map(Number); at.setHours(h, m, 0, 0); }
+  const seed = process.env.SCEN ? require('./contradict.js').make(process.env.SCEN, at, 0) : seedV3();
+  await p.addInitScript(s => { if (!localStorage.getItem('health.v1')) { const S = JSON.parse(s); S.meta = S.meta || {}; S.meta.welcomed = true; localStorage.setItem('health.v1', JSON.stringify(S)); } }, JSON.stringify(seed));
   await p.goto(`http://localhost:${srv.address().port}/index.html`); await p.waitForSelector('#view header');
   for (const h of hashes.length ? hashes : ['today', 'food', 'recovery-rec', 'review-energy']) {
     await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(700); await p.evaluate(() => scrollTo(0, 0));

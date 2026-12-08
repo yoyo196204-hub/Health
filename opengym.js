@@ -231,7 +231,7 @@ function ogConvert(P) {
     if (cs.length) cardio[d] = cs.slice(0, 10);
   }
   const weights = {};
-  for (const x of P.weighins) { const w = num(x.kg, ...LIMITS.weights); if (w != null) weights[x.d] = r1(w); }
+  for (const x of P.weighins) { const w = reading(x.kg); if (w != null) weights[x.d] = r1(w); }
   return { kind: P.kind, lifts, cardio, weights, sets, other: [...other.values()], first: dates[0] || null, last: dates[dates.length - 1] || null };
 }
 // Adds openGym's sessions without touching anything logged in Health. A day that came from openGym before is replaced

@@ -143,7 +143,7 @@ async function gbRead(db, onStep = () => {}) {
   // Weight from a scale paired with Gadgetbridge: the day's first.
   await step('GENERIC_WEIGHT_SAMPLE');
   const wt = {};
-  db.each('GENERIC_WEIGHT_SAMPLE', r => { const k = dayOf(r.timestamp), v = num(r.weight_kg, ...LIMITS.weights); if (v != null && r.timestamp > 946684800000 && (!wt[k] || r.timestamp < wt[k][0])) wt[k] = [r.timestamp, v]; });
+  db.each('GENERIC_WEIGHT_SAMPLE', r => { const k = dayOf(r.timestamp), v = reading(r.weight_kg); if (v != null && r.timestamp > 946684800000 && (!wt[k] || r.timestamp < wt[k][0])) wt[k] = [r.timestamp, v]; });
   for (const [k, [, v]] of Object.entries(wt)) { const o = day(k); if (o) o.wt = r1(v); }
 
   // Workouts, from every watch, each with its own watch's heart rate.

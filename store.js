@@ -293,7 +293,7 @@ function sanitize(raw) {
   }
   const h9 = obj(meta.h9), tg = obj(meta.tgt);
   const ids = o => { const r = {}; if (obj(o)) for (const id of Object.keys(o).slice(0, 60)) if (EXD[id] && DATE.test(o[id])) r[id] = o[id]; return r; };
-  return {
+  const R = {
     v: VERSION,
     profile: {
       sex: p.sex === 'f' || p.sex === 'm' ? p.sex : ME.sex, dob: DATE.test(p.dob) ? p.dob : ME.dob,
@@ -302,9 +302,10 @@ function sanitize(raw) {
       shoulder: typeof p.shoulder === 'boolean' ? p.shoulder : ME.shoulder,
     },
     settings: cleanSettings(raw.settings),
-    weights: dated(raw.weights, v => num(v, ...LIMITS.weights)), waist: dated(raw.waist, v => num(v, ...LIMITS.waist)),
-    steps: dated(raw.steps, v => num(v, ...LIMITS.steps)), sleep: dated(raw.sleep, v => num(v, ...LIMITS.sleep)),
-    rhr: dated(raw.rhr, v => num(v, ...LIMITS.rhr)), sleepx: dated(raw.sleepx, cleanSleepx), manual,
+    // Any positive reading is kept as it came; hold() (sane.js) then moves an implausible one to held, listed in Data checks.
+    weights: dated(raw.weights, reading), waist: dated(raw.waist, reading),
+    steps: dated(raw.steps, reading), sleep: dated(raw.sleep, reading),
+    rhr: dated(raw.rhr, reading), sleepx: dated(raw.sleepx, cleanSleepx), manual,
     wx: dated(raw.wx, cleanWx),
     ex: dated(raw.ex, a => { const x = list(a, 20, cleanEx); return x.length ? x : null; }),
     food: dated(raw.food, a => { const x = list(a, 80, e => cleanFood(e, true)); return x.length ? x : null; }),
@@ -340,7 +341,26 @@ function sanitize(raw) {
       // Each day's weight as last written to Health Connect: what to add, change or take back next time.
       hcw: obj(meta.hcw) ? Object.fromEntries(Object.entries(meta.hcw).filter(([k, v]) => DATE.test(k) && num(v, 20, 400) != null).map(([k, v]) => [k, +v])) : {},
     },
+    held: cleanHeld(raw.held), ok: cleanOk(raw.ok),
   };
+  hold(R);
+  return R;
+}
+// A reading as it came: any positive finite number (zero or less means none was taken). Bounds are sane.js's.
+function reading(v) { return num(v, 1e-3, 1e7); }
+// Values held back by sane.js, kept exactly as they came, and the ones you said are right.
+function cleanHeld(v) {
+  const r = {};
+  for (const s of HELD) {
+    const o = obj(v) && v[s];
+    r[s] = s === 'hrv' ? dated(o, cleanHrv) : s === 'food' ? dated(o, a => { const x = Array.isArray(a) ? a.slice(0, 80).map(e => cleanFood(e, true)).filter(Boolean) : []; return x.length ? x : null; }) : dated(o, reading);
+  }
+  return r;
+}
+function cleanOk(v) {
+  const r = {};
+  for (const s of HELD) r[s] = dated(obj(v) && v[s], s === 'food' ? x => x === 1 ? 1 : null : reading);
+  return r;
 }
 
 // ---------- reading and writing ----------
@@ -385,6 +405,7 @@ function load() {
 // frame instead of after the write. Going to the background, closing, an export or a backup write it at once.
 const SAVEQ = { on: false, t: 0 };
 function save() {
+  hold(S);        // nothing implausible reaches a figure, whatever wrote it (sane.js)
   memo.clear();   // cached figures depend on the data
   if (typeof hcwSoon === 'function') hcwSoon();
   // Always higher than any copy seen, even after an import or an undo brings in an older counter.
@@ -503,10 +524,12 @@ function dailyBackup() {
   } catch (e) { logError(e, 'store:daily backup'); }
 }
 // A typed value marks the day as yours; clearing it hands the day back to the watch.
+// A plausible value you typed is your word: it is not held for sitting far from the days around it (the screen asks
+// "A typo?" with an undo instead). One outside what a body can do still is (sane.js).
 function setManual(stream, k, v) {
-  delete S.gone?.[stream]?.[k];
+  delete S.gone?.[stream]?.[k]; delete S.held?.[stream]?.[k]; delete S.ok?.[stream]?.[k];
   if (v == null) { delete S[stream][k]; delete S.manual[stream]?.[k]; }
-  else { S[stream][k] = v; if (S.manual[stream]) S.manual[stream][k] = 1; }
+  else { S[stream][k] = v; if (S.manual[stream]) S.manual[stream][k] = 1; if (sane(stream, v) && S.ok?.[stream]) S.ok[stream][k] = v; }
 }
 
 // ---------- snapshots: every destructive action can be undone ----------
@@ -620,7 +643,7 @@ function halftoneConvert(key, u) {
     sets += Object.values(ex).reduce((a, s) => a + s.length, 0);
   }
   const weights = {}, cardio = {};
-  if (obj(u.hc)) for (const d of Object.keys(u.hc)) { const w = num(u.hc[d]?.wt, ...LIMITS.weights); if (DATE.test(d) && w != null) weights[d] = r1(w); }
+  if (obj(u.hc)) for (const d of Object.keys(u.hc)) { const w = reading(u.hc[d]?.wt); if (DATE.test(d) && w != null) weights[d] = r1(w); }
   const KIND = { 'incline-walk': 'incline', bike: 'cycle', rower: 'row', intervals: 'cardio' };
   if (obj(u.cardio)) for (const d of Object.keys(u.cardio)) {
     const c = obj(u.cardio[d]), min = num(c?.min, 1, 300);

@@ -163,6 +163,7 @@ function markers(end = todayKey()) {
 }
 // The one change that is worth the most, judged by what the cohorts saw, for the headline and the top of the card.
 function bestLever(M = markers()) {
+  if (dataDays() < DATA_MIN) return null;
   const F = fitness(), cand = [];
   const by = id => M.find(m => m.id === id);
   if (by('steps')?.st === 0) cand.push({ w: 0.40, t: 'More steps is your biggest lever', s: `Going from ${by('steps').v} to 6,000 a day went with about ${Math.round((1 - stepsHR(6000) / stepsHR(by('steps').raw)) * 100)}% lower mortality in cohorts.` });

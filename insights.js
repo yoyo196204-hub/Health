@@ -381,8 +381,15 @@ function fixText(F) { return F.map(f => `${f.n} (${f.u}, +${f.p} g, ${f.k} kcal)
 // ---------- the one thing worth knowing today ----------
 // Picked in order of how much it matters and how sure it is: a clear link that disagrees with your plan, a weekend
 // pattern, regularity, then the burn the model has learned.
+// Days of the last four weeks holding anything of yours: until a week of them, nothing is claimed "from your data"
+// (Today shows how to start instead) and no lever is named from empty measures.
+const DATA_MIN = 7;
+function dataDays(end = todayKey()) {
+  return cached('DD' + end, () => range(28, end).filter(k => S.weights[k] != null || S.food[k] || S.steps[k] != null || S.sleep[k] != null || S.hrv[k] || S.lifts[k]).length);
+}
 function headline() {
   return cached('headline', () => {
+    if (dataDays() < DATA_MIN) return [];
     const out = [], M = energyModel(), P = intakePatterns(), T = targets(), L = allLinks().filter(l => l.status === 'clear');
     if (M.E != null && M.conf !== 'calibrating' && Math.abs(M.gap) >= 8) out.push({ dom: 'food', t: `You burn about ${fmt(M.E)} kcal a day`, s: `${sign(M.gap)}% from the textbook ${fmt(M.formula)}, learned from your scale and your log. ${burnWords(M)}`, href: '#review-energy' });
     if (P.weekend && !P.weekend.flat && P.weekend.lo > 100) out.push({ dom: 'food', t: `Weekends run ${fmt(P.weekend.d)} kcal higher`, s: `Over ${P.weekend.n} complete days (95% interval ${fmt(P.weekend.lo)} to ${fmt(P.weekend.hi)}). Two such days a week take back about ${fmt(P.weekend.d * 2 / 7)} kcal a day of the deficit.`, href: '#review-energy' });
