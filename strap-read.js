@@ -41,7 +41,7 @@ function recTakeaway(r, R) {
       `HRV ${ms} is inside ${your} usual band of ${band}${hrUp ? `, though heart rate is a little higher than usual (${bpm})` : ` and heart rate is ${hrDown ? 'lower than' : 'about'} usual (${bpm})`}.`,
       hrUp ? 'Heart rate up on its own is a weak signal: caffeine, a warm room or getting up quickly can do it.' : 'Day-to-day wobble inside this band is noise, not a change.'],
       `${VERDICT_DO.go[0]}.`);
-    else if (O.word === 'above') t = out(hrUp ? 'ok' : 'good', hrUp ? 'Higher than usual' : `Above ${RANGE}`, [
+    else if (O.word === 'above') t = out(hrUp ? 'ok' : 'good', hrUp ? 'Higher than usual' : 'Recovered', [
       `HRV ${ms} is above ${your} usual band of ${band}, with heart rate ${hrUp ? `higher than usual (${bpm})` : hrDown ? `lower than usual (${bpm})` : `about usual (${bpm})`}.`,
       hrUp ? 'High HRV with a raised heart rate is an unusual mix; it can follow a very hard block or poor sleep, so go by how you feel.' : 'Your body is showing it has recovered from recent load.'],
       hrUp ? 'Train as planned, and ease off if you feel flat.' : 'A good day for a hard session if one is planned.');

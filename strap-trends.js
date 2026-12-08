@@ -46,7 +46,7 @@ function latestCard(who = 'me', line = false) {
   // Lower HRV with a higher heart rate is the pattern that usually means strain; one alone is the weaker signal.
   const word = ref.word == null ? ['Learning your usual', '', `${L.n} earlier of this kind; a band appears from 5`]
     : ref.word === 'within' ? [`In ${RANGE}`, 'good', VERDICT_DO.go[0]]
-    : ref.word === 'above' ? (hrRef.word === 'above' ? ['Higher than usual', 'good', 'Train as planned, and ease off if you feel flat'] : [`Above ${RANGE}`, 'good', 'A good day for a hard session if one is planned'])
+    : ref.word === 'above' ? (hrRef.word === 'above' ? ['Higher than usual', 'good', 'Train as planned, and ease off if you feel flat'] : ['Recovered', 'good', 'A good day for a hard session if one is planned'])
     : hrRef.word === 'above' ? ['Under strain', 'bad', 'Keep today easy: rest, a walk or easy cardio'] : ['A little low', 'warn', 'Train as planned but add nothing extra; check again tomorrow'];
   // Your own morning check feeds the day's verdict, so what to do is the verdict's (dayCall in strap-read.js).
   if (L.day && ref.word != null) { const R = readiness(L.day); if (R.level !== 'unknown') word[2] = VERDICT_DO[R.level][0]; }

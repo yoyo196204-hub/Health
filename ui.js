@@ -174,6 +174,22 @@ function pips(signals, cls = '') {
   const on = signals.filter(s => s.on);
   return `<span class="pips ${cls}" role="img" aria-label="${on.length} of ${signals.length} signals${on.length ? `: ${on.map(s => s.label).join(', ')}` : ''}">${signals.map(s => `<i class="${s.on ? 'on' : ''}" title="${esc(s.label)}${s.on ? '' : ': none today'}"></i>`).join('')}</span>`;
 }
+// How sure a figure is, drawn one way on every screen: a thin bar under the number whose filled middle is as wide as
+// the figure's interval. Narrow: the data pins it down. Full width: little better than a guess. `frac` is the interval's
+// half-width as a share of the width that counts as a guess (1); the exact interval is in `label` (read aloud, shown on
+// a long press) and in the figure's why sheet.
+function sure(frac, label) {
+  if (frac == null || !Number.isFinite(frac)) return '';
+  const w = clamp(frac, 0.08, 1) * 100;
+  return `<span class="sure" role="img" aria-label="${esc(label)}" title="${esc(label)}"><i style="width:${w.toFixed(0)}%"></i></span>`;
+}
+// The burn's bar: its 95% interval against ±25% of the burn. While the model is still learning, the formula's own
+// error (about ±15%, wider for one person) stands in.
+function burnSure(M, formula) {
+  if (M.E == null || M.conf === 'calibrating') return sure(0.9, `Estimated by formula while your own burn is learned: about ±15%`);
+  const h = 1.96 * M.sd;
+  return sure(h / M.E / 0.25, `±${fmt(h)} kcal a day (95% interval)`);
+}
 // A thin meter in a colour, with an optional tick (a target inside a longer scale).
 // key: a meter with a name eases from the width it had the last time it was drawn (settle() moves it on).
 const meterLast = {};

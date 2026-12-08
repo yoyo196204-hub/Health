@@ -33,6 +33,9 @@ function recoveryHero() {
     ${amCardDue() || S.hrv[todayKey()] ? '' : `<div class="rowb"><button class="solid" data-act="amstart">Start morning check</button></div>`}
     ${R.src.night ? '' : nightHint()}</section>`;
 }
+// How well the usual range is pinned down: the 95% interval of its middle (1.96 SD over the root of the checks it rests
+// on), against ±10% of it. A few checks: wide; four weeks of them: narrow.
+function hrvRangeSure(V) { const s = Math.log(V.hi / V.lo), n = Math.max(1, Math.min(V.n, 28)); return 1.96 * s / Math.sqrt(n) / 0.1; }
 function hrvSection(bare) {
   const V = hrvState(), days = range(30), dots = {}, line = {};
   for (const k of days) {
@@ -49,7 +52,7 @@ function hrvSection(bare) {
       ? ` Morning heart rate over the same days: ${sign(V.hrDelta, 1)} bpm against the baseline weeks${V.state === 'low'
       ? (V.hrDelta >= 3 ? ', the pattern that usually means fatigue, illness, short sleep or alcohol.'
       : ', so the fall in HRV is the weaker kind of signal.') : '.'}` : '';
-  const body = `${stats([[V.now ? r1(V.now.rmssd) : DASH, 'today, ms'], [V.roll ? r1(V.roll) : DASH, '7-day average'], [V.lo ? `${Math.round(V.lo)}–${Math.round(V.hi)}` : DASH, 'usual range']])}
+  const body = `${stats([[V.now ? r1(V.now.rmssd) : DASH, 'today, ms'], [V.roll ? r1(V.roll) : DASH, '7-day average'], [V.lo ? `${Math.round(V.lo)}–${Math.round(V.hi)}${sure(hrvRangeSure(V), `${upper1(RANGE)} ${r1(V.lo)} to ${r1(V.hi)} ms, from ${plural(V.n, 'morning check')}${V.provisional ? ', provisional' : ''}`)}` : DASH, 'usual range']])}
     ${c}${c ? legend([['dot', 'daily'], ['line', '7-day average'], ['band', RANGE]]) : ''}
     ${V.state === 'normal' && !V.provisional ? '' : para(status + (V.state === 'low' ? pat : ''), V.state === 'low' ? 'flag' : 'sub')}
     ${historyList('Every morning check', Object.keys(S.hrv).sort().reverse().slice(0, 60).map(k => [k, `${r1(S.hrv[k].rmssd)} ms · ${Math.round(S.hrv[k].hr)} bpm${S.hrv[k].q ? ` · ${S.hrv[k].q}% clean` : ''}`]), 'hrv')}`;

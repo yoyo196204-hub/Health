@@ -687,9 +687,6 @@ html.still *, html.still *::before, html.still *::after { animation-duration: .0
    ===================================================================================================== */
 .burnkpi { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 6px 0 2px; }
 .burnkpi .kpi b { font-size: 40px; color: var(--fuel); }
-.confbadge { display: inline-flex; align-items: center; gap: 6px; font: 600 11px var(--sans); letter-spacing: .04em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: var(--bg3); color: var(--soft); margin-bottom: 6px; }
-.confbadge.good, .confbadge.tight { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
-.confbadge.rough { background: color-mix(in srgb, var(--mid) 18%, transparent); color: var(--mid); }
 .lrows { margin: 6px 0 0; }
 .lrow { display: grid; grid-template-columns: 1fr 108px; gap: 6px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
 .lrow:first-child { border-top: 0; }
@@ -1757,3 +1754,18 @@ table.cal.bands td.bv { min-width: 64px; }
 .nextcard.done b { font-weight: 500; }
 /* A narrow phone: the Next card's action drops under its line, so the line reads in one or two lines, not three. */
 @media (max-width: 380px) { .nextcard { flex-wrap: wrap; row-gap: 10px; } .nextcard .grow { flex: 1 1 calc(100% - 48px); } .nextcard .mini2 { flex: 1 1 100%; justify-content: center; } }
+
+/* How sure a figure is (sure() in ui.js), the same everywhere: a thin track under the number, its middle as wide as the
+   interval. Narrow is sure; full width is a guess. */
+.sure { display: block; position: relative; width: 52px; max-width: 100%; height: 3px; margin: 5px 0 1px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.sure i { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); border-radius: 2px; background: var(--c, var(--soft)); opacity: .75; }
+.sure::after { content: ''; position: absolute; left: 50%; top: -1px; bottom: -1px; width: 1.5px; margin-left: -.75px; background: var(--ink); opacity: .55; }
+.ring .sure, .tri .sure { margin-inline: auto; }
+.fs-kv b .sure { margin-left: auto; }
+.fsum .sure, .burnkpi .sure, #in-patterns .sure, a.wkt[href="#review-energy"] .sure { --c: var(--fuel); }
+#rc-hrv .sure { --c: var(--heart); }
+.burnkpi .sure { width: 96px; height: 4px; margin-top: 7px; }
+/* What changed on the brief: an arrow and last week's figure, green when it moved the good way. */
+.brief .bchg { white-space: nowrap; font-weight: 600; color: var(--soft); margin-left: 2px; }
+.brief .bchg.good { color: var(--good); } .brief .bchg.bad { color: var(--bad); } .brief .bchg.new { font-weight: 500; }
+.bkeep .karr { font-style: normal; color: var(--soft); margin-left: 2px; }

@@ -11,10 +11,9 @@ function burnCard() {
   const hist = M.hist.slice(-90), days = hist.map(h => h.k), line = {}, ci = {}, bars = {};
   for (const h of hist) { line[h.k] = h.E; ci[h.k] = [h.E - 1.96 * h.sdE, h.E + 1.96 * h.sdE]; const t = S.food[h.k] && isComplete(h.k) ? totals(h.k).k : null; if (t != null) bars[h.k] = { v: t, cls: 'dim' }; }
   const c = days.length >= 7 ? chart({ days, line, ci, bars, goal: T.kcal, c: 'var(--fuel)', fy: v => fmt(v), h: 130, now: true }) : '';
-  const conf = { calibrating: 'Learning', rough: 'Rough', good: 'Good', tight: 'Tight' }[M.conf];
   const wk = M.week, fatWk = wk ? wk.bal * 7 / M.rho : null;
   return `<section class="card" id="in-burn">${cardHead('Your energy', 'bolt', 'var(--fuel)', why('burn', 'how'))}
-    <div class="burnkpi"><span class="kpi"><b class="num">${fmt(M.E)}<i>kcal a day</i></b><span class="sub">you burn, ±${fmt(1.96 * M.sd)} (95%)</span></span><span class="confbadge ${M.conf}">${conf}</span></div>
+    <div class="burnkpi"><span class="kpi"><b class="num">${fmt(M.E)}<i>kcal a day</i></b><span class="sub">you burn</span>${burnSure(M)}</span></div>
     ${c}${c ? legend([['line c-fuel', 'your burn, learned'], ['band c-fuel', '95% interval'], ['bar c-fuel', 'complete days eaten'], ['goal', 'target']]) : ''}
     ${stats([[fmt(M.formula), 'textbook burn'], [`${sign(M.gap)}<i>%</i>`, 'yours vs textbook'], [fmt(M.rho), 'kcal in 1 kg of change']])}
     ${wk ? para(`Last 7 days: a ${wk.bal < 0 ? 'deficit' : 'surplus'} of <b>${fmt(Math.abs(wk.bal))}</b> kcal a day, about ${r1(Math.abs(fatWk))} kg a week.`) : ''}
@@ -99,7 +98,7 @@ function patternsCard() {
     `<b>${v != null ? (v / 1000).toFixed(1) + 'k' : ''}</b><span>${wl[i]}</span></div>`).join('')}</div>`;
   const W = P.weekend;
   return `<section class="card" id="in-patterns">${cardHead('How you eat', 'food', 'var(--fuel)', why('logging', 'why logging matters'))}
-    ${stats([[`${P.logged}<i>/ ${P.days}</i>`, 'days logged, 4 weeks'], [`${P.on}<i>/ ${P.full}</i>`, 'complete days within 10%'], [P.sd != null ? `±${fmt(P.sd)}` : DASH, P.flat ? TOO_FEW : 'kcal day to day']])}
+    ${stats([[`${P.logged}<i>/ ${P.days}</i>`, 'days logged, 4 weeks'], [`${P.on}<i>/ ${P.full}</i>`, 'complete days within 10%'], [P.sd != null && P.avg ? `${fmt(P.avg)}${sure(P.sd / P.avg / 0.5, `Complete days differ by ±${fmt(P.sd)} kcal (1 SD)`)}` : DASH, P.flat ? TOO_FEW : 'kcal a day, spread']])}
     <h3>By day of the week, 8 weeks</h3>${bars}
     ${W?.flat ? para(`Weekends against weekdays: ${TOO_FEW}.`, 'sub') : W ? para(W.lo > 100 ? `Weekends run <b>${fmt(W.d)}</b> kcal higher than weekdays.` : W.hi < -100 ? `Weekends run ${fmt(-W.d)} kcal lower than weekdays.` : 'Weekends and weekdays are alike.') : ''}</section>`;
 }
@@ -118,21 +117,21 @@ function briefData(end = todayKey()) {
     const add = (list, w, t, v, ev) => list.push({ w, t, v, ev });
     const by = id => M.find(m => m.id === id);
     // Behaviours the cohorts reward: more of them, while under the band where the benefit levels off.
-    const st = by('steps'); if (st?.st != null) (st.st < 2 ? add(more, st.st === 0 ? 0.40 : 0.2, 'Steps', `${st.v} a day · aim ${fmt(ageYears() >= 60 ? 6000 : 8000)}`, 'steps') : add(keep, 0, 'Steps', `${st.v} a day`, 'steps'));
+    const st = by('steps'); if (st?.st != null) (st.st < 2 ? add(more, st.st === 0 ? 0.40 : 0.2, 'Steps', `${st.v} · aim ${fmt(ageYears() >= 60 ? 6000 : 8000)}`, 'steps') : add(keep, 0, 'Steps', `${st.v}`, 'steps'));
     const sm = by('str'); if (sm) (sm.st === 2 ? add(keep, 0, 'Strength training', `${sm.v} min a week`, 'msa') : add(more, sm.st === 0 ? 0.15 : 0.08, 'Strength training', `${sm.v} min a week · aim 30–60`, 'msa'));
-    const ae = by('aer'); if (ae) (ae.st === 2 ? add(keep, 0, 'Active minutes', `${ae.v} a week`, 'zones') : add(more, ae.st === 0 ? 0.14 : 0.07, 'Active minutes', `${ae.v} a week · WHO 150`, 'zones'));
+    const ae = by('aer'); if (ae) (ae.st === 2 ? add(keep, 0, 'Active minutes', `${ae.v} a week`, 'zones') : add(more, ae.st === 0 ? 0.14 : 0.07, 'Active minutes', `${ae.v}/150 a week`, 'zones'));
     const sl = by('sleep'); if (sl?.st != null) (sl.st === 2 ? add(keep, 0, 'Sleep', `${sl.v} h a night`, 'sleepdur') : sl.at > 9 ? add(cut, 0.05, 'Time asleep', `${sl.v} h · over 9`, 'sleepdur') : add(more, sl.st === 0 ? 0.12 : 0.06, 'Sleep', `${sl.v} h · aim 7–9`, 'sleepdur'));
     const sr = by('sri'); if (sr?.st != null) (sr.st === 2 ? add(keep, 0, 'Sleep regularity', `SRI ${sr.v}`, 'regular') : add(more, sr.st === 0 ? 0.10 : 0.04, 'Regular sleep times', `SRI ${sr.v} · median 81`, 'regular'));
     const sj = by('sjl'); if (sj?.st != null && sj.st < 2) add(cut, sj.st === 0 ? 0.08 : 0.04, 'Weekend clock shift', `${sj.v} h · keep under 1`, 'sjl');
     // Food: protein (daily and at each main meal), fibre, and energy against the target on complete days.
-    if (P.pAvg != null && full.length >= 5) (P.pAvg >= T.protein * 0.9 ? add(keep, 0, 'Protein', `${Math.round(P.pAvg)} g a day`, 'protein') : add(more, 0.13, 'Protein', `${Math.round(P.pAvg)} g a day · target ${T.protein}`, 'protein'));
-    if (P.protein && P.protein.pct < 50) add(more, 0.09, 'Protein at each meal', `${P.protein.hit} of ${P.protein.tot} meals reached ${T.perMeal} g`, 'spread');
+    if (P.pAvg != null && full.length >= 5) (P.pAvg >= T.protein * 0.9 ? add(keep, 0, 'Protein', `${Math.round(P.pAvg)} g`, 'protein') : add(more, 0.13, 'Protein', `${Math.round(P.pAvg)} g · target ${T.protein}`, 'protein'));
+    if (P.protein && P.protein.pct < 50) add(more, 0.09, 'Protein at each meal', `${P.protein.hit}/${P.protein.tot} meals at ${T.perMeal} g`, 'spread');
     const fb = full.slice(-14).map(k => totals(k).fb).filter(v => v > 0);
-    if (fb.length >= 5) (mean(fb) >= T.fibre * 0.9 ? add(keep, 0, 'Fibre', `${Math.round(mean(fb))} g a day`, 'fibre') : add(more, 0.06, 'Fibre', `${Math.round(mean(fb))} g a day · target ${T.fibre}`, 'fibre'));
+    if (fb.length >= 5) (mean(fb) >= T.fibre * 0.9 ? add(keep, 0, 'Fibre', `${Math.round(mean(fb))} g`, 'fibre') : add(more, 0.06, 'Fibre', `${Math.round(mean(fb))} g · target ${T.fibre}`, 'fibre'));
     if (P.avg != null && full.length >= 5) {
       const d = P.avg - T.kcal;
-      if (d > T.kcal * OK.kcal) add(cut, 0.2 + d / T.kcal, 'Calories', `${fmt(P.avg)} a day · target ${fmt(T.kcal)} (+${fmt(d)})`, 'kcal');
-      else if (d >= -T.kcal * OK.kcal) add(keep, 0, 'Calories on target', `${fmt(P.avg)} a day`, 'kcal');
+      if (d > T.kcal * OK.kcal) add(cut, 0.2 + d / T.kcal, 'Calories', `${fmt(P.avg)} · target ${fmt(T.kcal)} (+${fmt(d)})`, 'kcal');
+      else if (d >= -T.kcal * OK.kcal) add(keep, 0, 'Calories on target', `${fmt(P.avg)} kcal`, 'kcal');
     }
     if (P.weekend && !P.weekend.flat && P.weekend.lo > 100) add(cut, 0.1, 'Weekend eating', `+${fmt(P.weekend.d)} kcal a day (95% ${fmt(P.weekend.lo)} to ${fmt(P.weekend.hi)})`, 'logging');
     // Outcomes the cohorts read: shown where they are off, as the thing the behaviours above move.
@@ -151,19 +150,39 @@ function briefData(end = todayKey()) {
     // What was read in the last four weeks: each stream, its days, and an empty one named.
     const n = o => days.filter(k => o[k] != null && (!Array.isArray(o[k]) || o[k].length)).length;
     const read = [['food days', full.length], ['weigh-ins', n(S.weights)], ['waists', n(S.waist)], ['strap checks', n(S.hrv)], ['watch nights', n(S.sleep)], ['step days', n(S.steps)], ['sessions', n(S.lifts) + n(S.cardio)]];
-    return { more: top(more), cut: top(cut), keep: keep.slice(0, BRIEF_MAX), nMore: more.length, nCut: cut.length, nKeep: keep.length, read };
+    // Every line's own figure as a number, so the week before can be set beside it (briefChange).
+    const all = {};
+    for (const x of [...more, ...cut, ...keep]) { x.n = briefNum(x.v); all[x.t] = x; }
+    return { more: top(more), cut: top(cut), keep: keep.slice(0, BRIEF_MAX), nMore: more.length, nCut: cut.length, nKeep: keep.length, read, all };
   });
 }
+// A line's figure: the first number in it ("3/12 meals" as a share), and how it is shown ("66 g", "3/12").
+function briefNum(v) {
+  const m = /([+−-]?[\d,]*\.?\d+)(?:\/([\d,]+))?(?: (g|h|kcal|min)\b)?/.exec(String(v).replace(/<[^>]*>/g, ''));
+  if (!m) return null;
+  const a = parseFloat(m[1].replace(/,/g, '').replace('−', '-')), b = m[2] ? parseFloat(m[2].replace(/,/g, '')) : null;
+  return { v: b ? a / b : a, s: m[0], a: m[1], d: b };
+}
+// What changed: the same line four weeks back from a week ago (briefData on the same facts), as an arrow and its figure.
+// Under "Do more" up is the good way, under "Cut down" down; a change under 3% is level.
+function briefChange(x, P, good) {
+  const p = P.all[x.t];
+  if (!x.n || !p?.n) return `<span class="bchg new">new</span>`;
+  const d = x.n.v - p.n.v, lvl = Math.abs(d) <= Math.abs(p.n.v) * 0.03, up = d > 0;
+  const cls = lvl ? 'same' : good == null ? '' : (up === (good === 'up')) ? 'good' : 'bad';
+  return `<span class="bchg ${cls}" title="Last week: ${esc(p.v.replace(/<[^>]*>/g, ''))}">${lvl ? '→ same' : `${up ? '↑' : '↓'} from ${esc(p.n.d && p.n.d === x.n.d ? p.n.a : p.n.s)}`}</span>`;
+}
 function briefCard() {
-  const B = briefData(), lv = ev => EVID[ev]?.lv;
-  const li = x => `<li><a href="#why-${x.ev}"><span class="bt">${esc(x.t)}</span><span class="bv">${x.v}</span>${lv(x.ev) ? `<i class="lv lv${lv(x.ev)}" title="Grade of the evidence">${lv(x.ev)}</i>` : ''}</a></li>`;
-  const list = (cls, h, a, all, empty) => `<div class="bl ${cls}"><h3>${h}${all > a.length ? ` <span class="sub">${a.length} of ${all}</span>` : ''}</h3>${a.length ? `<ul>${a.map(li).join('')}</ul>` : `<p class="sub">${empty}</p>`}</div>`;
+  const B = briefData(), P = briefData(shift(todayKey(), -7)), lv = ev => EVID[ev]?.lv;
+  const li = (x, good) => `<li><a href="#why-${x.ev}"><span class="bt">${esc(x.t)}</span><span class="bv">${x.v} ${briefChange(x, P, good)}</span>${lv(x.ev) ? `<i class="lv lv${lv(x.ev)}" title="Grade of the evidence">${lv(x.ev)}</i>` : ''}</a></li>`;
+  const list = (cls, h, a, all, empty) => `<div class="bl ${cls}"><h3>${h}${all > a.length ? ` <span class="sub">${a.length} of ${all}</span>` : ''}</h3>${a.length ? `<ul>${a.map(x => li(x, cls === 'more' ? 'up' : 'down')).join('')}</ul>` : `<p class="sub">${empty}</p>`}</div>`;
   const missing = B.read.filter(([, c]) => !c).map(([l]) => l);
   return `<section class="card brief" id="in-brief">${cardHead('Last 4 weeks', 'insight', 'var(--sleep)', why('markers', 'Grades'))}
     ${list('more', 'Do more', B.more, B.nMore, 'Nothing below its evidence band.')}
     ${list('cut', 'Cut down', B.cut, B.nCut, 'Nothing over its band.')}
     <div class="bl keep"><h3>Keep</h3>${B.keep.length
-        ? `<div class="bkeep">${B.keep.map(x => `<a href="#why-${x.ev}" title="${esc(x.v)}">${esc(x.t)}</a>`).join('')}${B.nKeep > B.keep.length
+        ? `<div class="bkeep">${B.keep.map(x => { const p = P.all[x.t], d = x.n && p?.n ? x.n.v - p.n.v : null, lvl = d == null || Math.abs(d) <= Math.abs(p.n.v) * 0.03;
+          return `<a href="#why-${x.ev}" title="${esc(x.v)}${p ? `; last week ${esc(p.v)}` : ''}">${esc(x.t)}${lvl ? '' : ` <i class="karr" aria-label="${d > 0 ? 'up' : 'down'} on last week">${d > 0 ? '↑' : '↓'}</i>`}</a>`; }).join('')}${B.nKeep > B.keep.length
         ? `<span class="sub">+${B.nKeep - B.keep.length}</span>` : ''}</div>` : '<p class="sub">Nothing in its best band yet.</p>'}</div>
     ${missing.length ? `<p class="sub small bread">Nothing read in 4 weeks from: ${missing.join(', ')}.</p>` : ''}</section>`;
 }
@@ -176,7 +195,7 @@ function briefWeek() {
   const wt = W.now == null ? tile('#review-body', 'Weight', DASH, `<span class="wkchg same">${W.n} of 3 weigh-ins</span>`, true)
     : tile('#review-body', 'Weight', `${r1(W.now)} <i>kg</i>`, W.change == null ? '<span class="wkchg same">first week</span>' : `<span class="wkchg ${W.change <= 0.05 ? 'good' : W.change > 0.3 ? 'bad' : ''}">${sign(W.change, 1)} kg</span>`);
   const burn = M.E == null ? tile('#review-energy', 'You burn', DASH, '<span class="wkchg same">learning</span>', true)
-    : tile('#review-energy', 'You burn', `${fmt(M.E)}`, `<span class="wkchg same">±${fmt(1.96 * M.sd)} kcal</span>`);
+    : tile('#review-energy', 'You burn', `${fmt(M.E)}`, burnSure(M));
   const lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
   return `<div class="bwk"><div class="bwh"><span class="eyebrow">${lbl(shift(end, -6))} – ${lbl(end)} · vs week before</span><a class="link" href="#review-week">Any week ›</a></div>
     <div class="wk">${wt}${burn}${row('#review-energy', g('kcal'), 'Calories')}${row('#review-energy', g('protein'), 'Protein')}${row('#review-week', g('steps'), 'Steps')}${row('#review-week', g('sleep'), 'Sleep')}</div></div>`;
