@@ -17,8 +17,9 @@ function recoveryHero() {
     return `<button class="part rowbtn" data-act="jump" data-to="${sec[p.id]}"><span class="pl">${p.label}<i>${esc(p.note)}</i></span><span class="zmeter" style="--c:${c}"><i style="left:${(50 + z * 20).toFixed(1)}%"></i></span><b>${p.val}</b></button>`;
   }).join('') + [
     // The four parts are always listed: one that has nothing today says so, in its place, instead of vanishing.
-    [['hrv', 'whrv'], 'HRV', 'rc-hrv', 'do a morning check'], [['rhr'], 'Resting HR', 'rc-rhr', 'none yet today'],
-    [['sleep'], 'Sleep', 'rc-sleep', `sync ${watchApp()}`], [['br'], 'Breathing', 'rc-night', 'not from the watch'],
+    [['hrv', 'whrv'], 'HRV', 'rc-hrv', strapInUse() ? 'do a morning check' : watchSends('hrv', 'hv') ? `sync ${watchApp()}` : `${watchApp()} sends none`],
+    [['rhr'], 'Resting HR', 'rc-rhr', 'none yet today'],
+    [['sleep'], 'Sleep', 'rc-sleep', `sync ${watchApp()}`], [['br'], 'Breathing', 'rc-night', watchSends('breathing', 'br') ? `sync ${watchApp()}` : `${watchApp()} sends none`],
   ].filter(([ids]) => !RS.parts.some(p => ids.includes(p.id))).map(([, l, to, why]) => `<button class="part rowbtn none" data-act="jump" data-to="${to}"><span class="pl">${l}<i>${why}</i></span><span class="zmeter"></span><b>${DASH}</b></button>`).join('');
   const O = RS.only, on = (RS.signals || []).filter(x => x.on).length;
   const inner = RS.score != null ? `<b class="num">${RS.score}</b><span>recovery</span>${pips(RS.signals)}`
@@ -30,7 +31,8 @@ function recoveryHero() {
     ${parts ? `<div class="parts">${parts}</div>` : ''}
     ${R.why.length ? `<ul class="reasons">${R.why.map(([, t, ev]) => `<li><a href="#why-${ev}">${t}</a></li>`).join('')}</ul>` : ''}
     <p class="sub small amline">${rests ? rests + ' ' : ''}${S.hrv[todayKey()] ? `Morning check done · ${r1(S.hrv[todayKey()].rmssd)} ms. ` : ''}${why('score', 'How the number is made')}</p>
-    ${amCardDue() || S.hrv[todayKey()] ? '' : `<div class="rowb"><button class="solid" data-act="amstart">Start morning check</button></div>`}
+    ${amCardDue() || S.hrv[todayKey()] ? '' : strapInUse() ? `<div class="rowb"><button class="solid" data-act="amstart">Start morning check</button></div>`
+      : NATIVE && watchAppHere() && !R.src.night ? `<div class="rowb"><button class="solid" data-act="zepp">Sync ${watchApp()}</button></div>` : ''}
     ${R.src.night ? '' : nightHint()}</section>`;
 }
 // How well the usual range is pinned down: the 95% interval of its middle (1.96 SD over the root of the checks it rests
@@ -150,11 +152,11 @@ function trendSection() {
 }
 // The morning check earns a card of its own only when there is something to do with it: a check running or just
 // finished, or a strap that is known and today's check not done. Otherwise its state is one line in the hero.
-function amCardDue() { if (typeof HR === 'undefined') return false; return !!(HR.mode === 'morning' || (HR.result?.type === 'morning') || HR.msg || HR.conn === 'on' || (S.meta.h9 && !S.hrv[todayKey()])); }
+function amCardDue() { if (typeof HR === 'undefined') return false; return !!(HR.mode === 'morning' || (HR.result?.type === 'morning') || HR.msg || HR.conn === 'on' || (strapInUse() && !S.hrv[todayKey()])); }
 function vRecovery() {
   const H = hrProfile(), nav = subnav('recovery', [['rec', 'Recovery'], ['sleep', 'Sleep'], ['cardio', 'Cardio']]), on = SUB.recovery;
   // Until this morning's check is done (or a session is running), it comes first: it is what the day's number waits for.
-  const amFirst = !S.hrv[todayKey()] && (new Date().getHours() < 12 || HR.mode === 'morning') && (S.meta.h9 || Object.keys(S.hrv).length);
+  const amFirst = !S.hrv[todayKey()] && (new Date().getHours() < 12 || HR.mode === 'morning') && strapInUse();
   const body = on === 'sleep' ? part(sleepSection) + part(nightSection)
     : on === 'cardio' ? part(cardioHeart) + part(calRow)
     : `${amFirst ? '' : part(recoveryHero)}${amCardDue() ? sec('Morning check', strapBlock('morning') + strapMsg(), { why: ['hrv', 'Why mornings'] }) : ''}${amFirst ? part(recoveryHero) : ''}${part(trendSection)}${part(illLine)}`;

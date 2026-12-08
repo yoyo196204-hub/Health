@@ -47,7 +47,7 @@ function miniStages(sx) {
 // nagging for its own sake: each one feeds a number elsewhere (the HRV range, the weight trend, the waist line).
 function dueList() {
   const k = todayKey(), h = new Date().getHours(), out = [];
-  const strap = S.meta.h9 || Object.keys(S.hrv).length;
+  const strap = strapInUse();
   if (strap && !S.hrv[k] && h >= 4 && h < 12) out.push({ id: 'hrv', t: 'Morning check', s: 'Two minutes lying down with the H9, before getting up. Your HRV range is built from these.', href: '#recovery-rec' });
   // A scale that writes to Health Connect fills this in; ask only when nothing has come in today.
   if (S.weights[k] == null && h >= 5 && h < 12) out.push({ id: 'weight', t: 'Weigh in', s: 'After the toilet, before food or water: the same conditions each day are what make the trend honest.', field: 'weights' });
@@ -77,7 +77,7 @@ function needsSyncLine() {
 // The one thing most worth doing now, from a fixed order: the morning check (it only counts on waking), the meal that is
 // due, protein behind for the hour, a session that is due, the weigh-in. One line and one button; nothing due says so.
 function nextAction() {
-  const k = todayKey(), h = new Date().getHours(), T = targets(), m = nextMeal(), strap = S.meta.h9 || Object.keys(S.hrv).length;
+  const k = todayKey(), h = new Date().getHours(), T = targets(), m = nextMeal(), strap = strapInUse();
   if (strap && !S.hrv[k] && h >= 4 && h < 12) return { id: 'hrv', c: 'var(--heart)', icon: 'heart', t: 'Morning check not done', b: 'Start morning check', at: 'data-act="amstart"' };
   if (h >= 6 && !totals(k, m).n) return { id: 'meal', c: 'var(--fuel)', icon: MEAL_IC[m], t: `${mealName(m)} not logged`, b: `Log ${mealName(m).toLowerCase()}`, at: `data-act="addto" data-m="${m}"` };
   const p = Math.round(totals(k).p), want = Math.round(T.protein * clamp((h - 7) / 14, 0, 1));
@@ -144,7 +144,7 @@ function nowList() {
     else if (x.id === 'hrv') items.push(['heart', 'var(--heart)', 'Morning check', '1–5 minutes lying still with the strap', `href="${x.href}"`, 'lying still']);
     else items.push(['check', x.id === 'bk' ? 'var(--bad)' : 'var(--move)', x.t, x.s.replace(/<[^>]+>/g, ''), `href="${x.href}"`]);
   }
-  const y = shift(k, -1), ask = hr >= 5 && hr < 14 && (!S.tags[y] || TAGNOW === y) && (S.meta.h9 || Object.keys(S.hrv).length);
+  const y = shift(k, -1), ask = hr >= 5 && hr < 14 && (!S.tags[y] || TAGNOW === y) && (strapInUse() || Object.keys(S.wx).some(d => S.wx[d]?.hv != null));
   if (!items.length && !ask) return '';
   const row = ([icn, c, t, s, at]) => `<${at.startsWith('href') ? 'a' : 'button'} class="nw" ${at} style="--c:${c}"><span class="ti">${ic(icn)}</span>` +
     `<span class="grow"><b>${esc(t)}</b><span class="sub">${esc(s)}</span></span><span class="chev">›</span></${at.startsWith('href') ? 'a' : 'button'}>`;
@@ -185,7 +185,7 @@ function insightCard() {
 }
 // The first week: what to do first, in place of claims there is no data for yet (dataDays in insights.js).
 function startCard() {
-  const left = DATA_MIN - dataDays(), strap = S.meta.h9 || Object.keys(S.hrv).length;
+  const left = DATA_MIN - dataDays(), strap = strapInUse();
   return `<section class="card insight start"><span class="ico" style="--c:var(--accent)">${ic('spark')}</span><span>` +
     `<span class="eyebrow">Getting started · ${plural(left, 'day')} to go</span><b>Weigh in, log each meal${strap ? ', do the morning check' : ', wear the watch to bed'}</b>` +
     `<span class="sub">Your own figures start after a week of data.</span></span></section>`;
@@ -261,7 +261,7 @@ function vLog() {
   const k = overlay ? day : tab === 'food' ? day : todayKey(), m = nextMeal(), when = k === todayKey() ? 'today' : dateLabel(k, { weekday: 'long', day: 'numeric', month: 'short' });
   const tile = (icn, c, l, s, at, next) => `<${at.startsWith('href') ? 'a' : 'button'} class="qa ${next ? 'next' : ''}" ${at} style="--c:${c}"><span class="qi">${ic(icn)}</span><span class="ql">${l}</span>${s ? `<span class="qs">${s}</span>` : ''}</${at.startsWith('href') ? 'a' : 'button'}>`;
   const meals = MEALS.map(([mm, l]) => { const t = totals(k, mm); return tile(MEAL_IC[mm], 'var(--fuel)', l, t.n ? `${fmt(t.k)} kcal` : '', `data-act="addto" data-m="${mm}" data-k="${k}"`, mm === m && k === todayKey()); }).join('');
-  const strap = S.meta.h9 || Object.keys(S.hrv).length;
+  const strap = strapInUse();
   return `${sheetTop(`Log · ${when}`, 'What happened?', 'log')}
     <div class="eyebrow qlabel">Food</div>
     <div class="qgrid">${meals}${tile('bolt', 'var(--fuel)', 'Quick kcal', 'a meal out',

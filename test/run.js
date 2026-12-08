@@ -246,16 +246,29 @@ test('an openGym workout from Health Connect counts as a lifting day, with its r
 });
 
 // ---- recovery ----
-test('the watch’s overnight HRV can only nudge the day, and only without a strap verdict', c => {
+test('the watch’s overnight HRV weighs a low week, never a single night, and only without a strap verdict', c => {
   for (let i = 1; i <= 30; i++) run(c, `S.wx[shift(todayKey(), -${i})] = { hv: ${i <= 6 ? 30 : 50 + (i % 3)}, br: 14 + ${(i % 2) * 0.2} }`);
   run(c, 'S.wx[todayKey()] = { hv: 30, br: 16.5 }; S.sleep[todayKey()] = 7.5; memo.clear()');
   const R = run(c, 'readiness()');
   assert.strictEqual(R.WH.state, 'low');
   assert.ok(R.why.some(w => w[2] === 'night' && /overnight HRV/.test(w[1])));
   assert.ok(R.why.some(w => /Breathing rate/.test(w[1])), 'breathing 2.4 above usual is flagged');
-  assert.strictEqual(R.level, 'care', 'the watch can only ever nudge: never "keep it easy" on its own');
+  assert.strictEqual(R.level, 'easy', 'a low watch week with breathing up in sleep: keep it easy');
   run(c, 'S.wx[todayKey()].br = 14.2; memo.clear()');
-  assert.ok(!run(c, 'readiness()').why.some(w => /Breathing/.test(w[1])), 'a usual night is not flagged');
+  const R2 = run(c, 'readiness()');
+  assert.ok(!R2.why.some(w => /Breathing/.test(w[1])), 'a usual night is not flagged');
+  assert.strictEqual(R2.level, 'care', 'a low watch week alone is "train, but listen", not "keep it easy"');
+});
+test('a strap used a week ago gives way to last night’s watch HRV; a paired but unused strap is not in use', c => {
+  for (let i = 0; i <= 30; i++) run(c, `S.wx[shift(todayKey(), -${i})] = { hv: ${50 + (i % 3)} }`);
+  for (let i = 6; i <= 30; i++) run(c, `S.hrv[shift(todayKey(), -${i})] = { rmssd: ${60 + (i % 4)}, hr: 55 }`);
+  run(c, "S.meta.h9 = { id: 'x', name: 'H9' }; memo.clear()");
+  assert.strictEqual(run(c, 'strapInUse()'), true, 'a check 6 days ago counts as in use');
+  assert.ok(run(c, 'recoveryScore().parts').some(p => p.id === 'whrv'), 'last night’s watch reading, not the old strap average');
+  run(c, `for (const d of Object.keys(S.hrv)) if (gapDays(d, todayKey()) < 10) delete S.hrv[d]; memo.clear()`);
+  assert.strictEqual(run(c, 'strapInUse()'), false, 'paired long ago, no check in 10 days');
+  run(c, 'S.hrv[todayKey()] = { rmssd: 61, hr: 55 }; memo.clear()');
+  assert.ok(run(c, 'recoveryScore().parts').some(p => p.id === 'hrv'), 'a check this morning leads again');
 });
 test('HRV read with morning heart rate', c => {
   for (let i = 0; i < 35; i++) run(c, `S.hrv[shift(todayKey(), -${i})] = { rmssd: ${i < 5 ? 30 : 60 + (i % 4)}, hr: ${i < 5 ? 62 : 55} }`);
@@ -281,9 +294,13 @@ test('reminders skip what is already done today', c => {
   const Real = c.Date, noon = new Real(); noon.setHours(12, 0, 0, 0);
   c.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [noon.getTime()])); } static now() { return noon.getTime(); } };
   try {
+  // A strap paired long ago and never used asks for no strap check: the watch's nights stand in for it.
   run(c, "S.settings.remAm = '23:59'; S.settings.remPm = '23:58'; S.meta.h9 = { id: 'x', name: 'H9' }");
   const tk = run(c, 'todayKey()');
   let it = run(c, 'remindItems()').filter(x => x.id.endsWith(tk));
+  assert.deepStrictEqual(it.map(x => x.title).sort(), ['Food log', 'Weigh in']);
+  run(c, "S.meta.h9.t = Date.now()");
+  it = run(c, 'remindItems()').filter(x => x.id.endsWith(tk));
   assert.deepStrictEqual(it.map(x => x.title).sort(), ['Food log', 'Morning check']);
   run(c, "S.hrv[todayKey()] = { rmssd: 50, hr: 55 }; S.weights[todayKey()] = 90");
   it = run(c, 'remindItems()').filter(x => x.id.endsWith(tk));

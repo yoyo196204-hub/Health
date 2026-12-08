@@ -126,7 +126,7 @@ NEV.ble = e => {
     HR.userOff = false;
     if (HR.conn !== 'on') { buzz('ok'); sfx('connect'); HR.amTry = Date.now(); }
     Object.assign(HR, { conn: 'on', name: e.name || 'Strap' });
-    if (e.id && S.meta.h9?.id !== e.id) { S.meta.h9 = { id: e.id, name: e.name || 'Strap' }; save(); }
+    if (e.id && S.meta.h9?.id !== e.id) { S.meta.h9 = { id: e.id, name: e.name || 'Strap', t: Date.now() }; save(); }
   } else if (e.state === 'connecting' || e.state === 'scanning') HR.conn = 'connecting';
   else if (e.state === 'disconnected') return strapLost(e.msg);
   else if (e.state === 'error') { HR.conn = 'idle'; setMsg(e.msg || 'Bluetooth error'); buzz('warn'); }

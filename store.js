@@ -330,7 +330,7 @@ function sanitize(raw) {
     meta: {
       exported: DATE.test(meta.exported) ? meta.exported : null, watch: DATE.test(meta.watch) ? meta.watch : null,
       sync: num(meta.sync, 1e12, 1e13), fresh: cleanFresh(meta.fresh), backup: DATE.test(meta.backup) ? meta.backup : null,
-      h9: h9 && str(h9.id, 64) ? { id: str(h9.id, 64), name: str(h9.name, 40) } : null,
+      h9: h9 && str(h9.id, 64) ? Object.assign({ id: str(h9.id, 64), name: str(h9.name, 40) }, num(h9.t, 1e12, 1e13) ? { t: num(h9.t, 1e12, 1e13) } : {}) : null,
       tgt: tg && num(tg.k, 800, 6000) != null && DATE.test(tg.at) ? { k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) } : null,
       welcomed: meta.welcomed === true, seq: num(meta.seq, 0, 1e12) || 0, ver: str(meta.ver, 12) || null, wk: DATE.test(meta.wk) ? meta.wk : null, imported: str(meta.imported, 40) || null,
       // Reading back through Health Connect's history: the oldest day read so far, empty chunks in a row, and whether it is done.

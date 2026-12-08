@@ -261,12 +261,12 @@ function recoveryScore(k = todayKey()) {
     const R = readiness(k), parts = [];
     const hrvBase = Object.keys(S.hrv).filter(d => d < shift(k, -6) && gapDays(d, k) < 60).map(d => Math.log(S.hrv[d].rmssd));
     const hrvNow = S.hrv[k] ? Math.log(S.hrv[k].rmssd) : R.V.roll ? Math.log(R.V.roll) : null;
-    const zh = zOf(hrvNow, hrvBase);
-    if (zh != null) parts.push({ id: 'hrv', label: 'HRV', w: 0.45, z: zh, val: `${Math.round(Math.exp(hrvNow))} ms`, n: Math.round(Math.exp(hrvNow)), u: 'ms', note: S.hrv[k] ? 'this morning' : '7-day average' });
-    else {
-      const W = nightly('hv', k, true);
-      if (W.now != null && W.z != null) parts.push({ id: 'whrv', label: 'Overnight HRV', w: 0.2, z: W.z, val: `${Math.round(W.now)} ms`, n: Math.round(W.now), u: 'ms', note: 'watch, last night' });
-    }
+    const zh = zOf(hrvNow, hrvBase), Wn = nightly('hv', k, true), watchOk = Wn.now != null && Wn.z != null;
+    // The strap leads when it is current (a check today or yesterday). An older strap average gives way to last night's
+    // watch reading, read against the watch's own nights: the two scales are never mixed.
+    const strapNow = !!(S.hrv[k] || S.hrv[shift(k, -1)]);
+    if (zh != null && (strapNow || !watchOk)) parts.push({ id: 'hrv', label: 'HRV', w: 0.45, z: zh, val: `${Math.round(Math.exp(hrvNow))} ms`, n: Math.round(Math.exp(hrvNow)), u: 'ms', note: S.hrv[k] ? 'this morning' : '7-day average' });
+    else if (watchOk) parts.push({ id: 'whrv', label: 'Overnight HRV', w: 0.2, z: Wn.z, val: `${Math.round(Wn.now)} ms`, n: Math.round(Wn.now), u: 'ms', note: 'watch, last night' });
     const rh = restingHR(k), rhBase = range(28, shift(k, -7)).map(d => restingHR(d)?.v).filter(v => v != null);
     const zr = rh ? zOf(rh.v, rhBase) : null;
     if (zr != null) parts.push({ id: 'rhr', label: 'Resting HR', w: 0.2, z: -zr, val: `${Math.round(rh.v)} bpm`, n: Math.round(rh.v), u: 'bpm', note: rh.src === 'strap' ? 'strap' : 'watch' });

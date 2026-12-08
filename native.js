@@ -367,7 +367,7 @@ function refreshAll() {
 // opened or left, the list is worked out again, so a check already done today is not reminded about.
 function remindItems() {
   const s = S.settings, out = [], now = Date.now(), at = (k, t) => Date.parse(`${k}T${t}`);
-  const strap = S.meta.h9 || Object.keys(S.hrv).length;
+  const strap = strapInUse();
   for (const k of range(8, shift(todayKey(), 7))) {
     const today = k === todayKey();
     if (s.remAm !== 'off') {
