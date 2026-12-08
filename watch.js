@@ -18,7 +18,7 @@ function watchParser(name) {
       return c => {
         const k = c[iDate];
         if (!DATE.test(k)) return;
-        const s = num(c[iS], ...LIMITS.steps); if (s != null) day(k).st = Math.round(s);
+        const s = reading(c[iS]); if (s != null) day(k).st = Math.round(s);
         if (iDi >= 0 && num(c[iDi], 0, 200000) != null) day(k).di = +c[iDi];
         if (iC >= 0 && num(c[iC], 0, 10000) != null) day(k).ak = +c[iC];
       };
@@ -72,7 +72,7 @@ function watchParser(name) {
     body() {
       const iW = col('weight'), iT = col('time') >= 0 ? col('time') : iDate, iF = col('fatrate');
       return c => {
-        const w = num(c[iW], ...LIMITS.weights), d = when(c[iT]);
+        const w = reading(c[iW]), d = when(c[iT]);
         if (w == null || !d) return;
         const k = DATE.test(c[iT]) ? c[iT] : dk(d);
         day(k).wt = w;

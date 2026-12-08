@@ -1125,6 +1125,10 @@ html.still #livepill, html.still .lpdot, html.still .strappill.rec::before { ani
 .ckitems { margin: 0 0 8px 20px; box-shadow: inset 2px 0 0 var(--line2); }
 .ckitems li { display: flex; align-items: center; gap: 10px; padding: 7px 0 7px 12px; font-size: 13px; }
 .ckitems .ckd { flex: none; color: var(--soft); min-width: 3.6rem; }
+/* A held value: its two answers sit on their own line under it, so the value is never squeezed. */
+.ckitems li.held { flex-wrap: wrap; row-gap: 6px; }
+.ckitems li.held .grow { flex: 1 1 calc(100% - 4.6rem); }
+.ckitems li.held .ckans { display: flex; gap: 8px; margin-left: calc(3.6rem + 10px); }
 .ck details > p.small { margin: 0 0 12px 20px; }
 .ck details > p.sub:not(.small) { margin: 0 0 10px 20px; font-size: 13px; }
 .ck .ckmore summary { display: block; padding: 4px 0 10px 32px; font: 500 13px var(--sans); color: var(--accent); }

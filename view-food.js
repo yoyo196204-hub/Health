@@ -49,7 +49,7 @@ function foodSummary(T, t) {
   const LM = foodSummary.mac ||= {};
   const mac = (label, c, v, of, unit, tick) => { const key = day + label, now = Math.round(v), was = LM[key] ?? now; LM[key] = now;
     return `<div class="mac" style="--c:${c}"><span class="ml">${label}</span><b class="num"><span data-from="${was}" data-to="${now}" data-fmt="int">${now}</span><i>${of ? ` / ${of}` : ''} ${unit}</i></b>${meter2(v / (tick || of), c, null, false, 'mac' + key)}</div>`; };
-  const burn = `${fmt(M.E != null && M.conf !== 'calibrating' ? M.E : T.formula)}${burnSure(M, T.formula)}`;
+  const burn = M.unclean ? `${DASH}${burnSure(M)}` : `${fmt(M.E != null && M.conf !== 'calibrating' ? M.E : T.formula)}${burnSure(M, T.formula)}`;
   return `<section class="card fsum" id="fuel">
     <div class="fs-top">${ring('fuel' + day, t.k / T.kcal, { c: over ? 'var(--bad)' : 'var(--fuel)', size: 118, stroke: 9, over: t.k > T.kcal, glow: true,
       inner: `<b class="num" data-from="${lastLeft ?? Math.abs(Math.round(left))}" data-to="${Math.abs(Math.round(left))}" data-fmt="int">${fmt(Math.abs(left))}</b><span>kcal ${over ? 'over' : 'left'}</span>` })}
@@ -165,12 +165,13 @@ function snapDay(k = day) { const L = S.food[k]; return { k, L: L ? L.map(e => (
 function putBack(sn) { if (sn.L) S.food[sn.k] = sn.L; else delete S.food[sn.k]; save(); render(); buzz('tick'); }
 // Where it went, in words: the meal, and the day when it is not today (a slip onto the wrong day is the common one).
 function whereTo(m, k = day) { return `${mealName(m).toLowerCase()}${k === todayKey() ? '' : `, ${dateLabel(k, { weekday: 'long' })}`}`; }
-function addedToast(msg, sn, kcal) {
-  const big = kcal >= FS.big;
+// One entry past the soft cap (sane.js: over 2,500 kcal or 6 portions) is asked about; past FS.big it is pointed out.
+function addedToast(msg, sn, kcal, q = 1) {
+  const ask = askItem(kcal / q, q), big = ask || kcal >= FS.big;
   // The add's own toast carries Undo, so the milestone that the same add sets off waits its turn (it would cover it).
   FS.held = Date.now();
   if (big) buzz('warn');
-  toast(big ? `${msg} · ${fmt(kcal)} kcal in one entry: check the amount` : msg, big ? 7000 : 4500, { label: 'Undo', fn: () => putBack(sn) });
+  toast(ask ? `Is this right? ${fmt(kcal)} kcal${q > FOOD_SANE.askQ ? ` (${qtxt(q)} portions)` : ''} in one entry` : big ? `${msg} · ${fmt(kcal)} kcal in one entry: check the amount` : msg, big ? 7000 : 4500, { label: 'Undo', fn: () => putBack(sn) });
 }
 // A double tap on the same chip within a moment adds once.
 function doubleTap(key) { const now = Date.now(), dup = FS.last && FS.last.key === key && now - FS.last.t < FS.tapMs; FS.last = { key, t: now }; return dup; }
@@ -559,7 +560,7 @@ function foodAct(a, el) {
     else if (a === 'pmeal') { PORT.m = el.dataset.v; buzz('tick'); $$('.seg button[data-act="pmeal"]').forEach(b => b.classList.toggle('on', b.dataset.v === PORT.m)); const b = $('[data-act="padd"]'); if (b) b.textContent = `Add to ${mealName(PORT.m).toLowerCase()}`; }
     else {
       const sn = snapDay(); bump(PORT.m, f, PORT.q); buzz('ok');
-      addedToast(`${qtxt(PORT.q)} × ${f.n} · ${whereTo(PORT.m)}`, sn, f.k * PORT.q);
+      addedToast(`${qtxt(PORT.q)} × ${f.n} · ${whereTo(PORT.m)}`, sn, f.k * PORT.q, PORT.q);
       closePop();
     }
     return true;

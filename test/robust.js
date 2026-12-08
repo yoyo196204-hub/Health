@@ -1,0 +1,136 @@
+// Robustness: node test/robust.js. The app must not believe impossible data, and must not claim what it has no data for.
+//
+// Part 1, without a browser: every day of the extreme, sparse and fresh scenarios (test/contradict.js), at three times of
+// day. The burn is either absent or physiological, the weight trend and the energy model's weight stay inside the
+// weigh-ins they came from, the rate of change is one a body can manage, the HRV range is built from plausible
+// mornings, every value that sane.js holds is listed for Data checks, and a fresh install makes no claim from data.
+//
+// Part 2, in a browser (skipped without Playwright, failed without it on CI): the screens themselves for the seeded,
+// extreme, sparse and fresh states at 07:30. No negative burn, no NaN, nothing beyond what a body can do outside Data
+// checks, the held values listed there with their two answers, and on a fresh install no "From your data" and no
+// "Train as planned".
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm');
+const { page, make } = require('./contradict.js');
+const root = path.join(__dirname, '..');
+const bad = [];
+const fail = (where, what) => bad.push(`${where}: ${what}`);
+
+// ---------- part 1: the figures ----------
+const FIG = `(() => {
+  const M = energyModel(), ser = series(), V = hrvState(), w = Object.values(S.weights), H = heldList(), R = readiness();
+  return { E: M.E, bmr: M.bmr, W: M.W, rate: M.rate, conf: M.conf, unclean: !!M.unclean, t: ser.length ? ser[ser.length - 1].t : null,
+    lo: w.length ? Math.min(...w) : null, hi: w.length ? Math.max(...w) : null, vlo: V.lo ?? null, vhi: V.hi ?? null,
+    held: H.length, heldW: Object.keys(S.held.weights).length, heldH: Object.keys(S.held.hrv).length, heldF: Object.keys(S.held.food).length,
+    days: dataDays(), head: headline().map(h => h.t), lever: bestLever()?.t ?? null, level: R.level, ease: EASE[R.level][0],
+    burnWords: burnWords(M), yday: totals(shift(todayKey(), -1)).k, steps: Object.values(S.steps), sleep: Object.values(S.sleep), rhr: Object.values(S.rhr),
+    hrv: Object.values(S.hrv).map(x => x.rmssd), kcalDays: Object.keys(S.food).filter(isComplete).map(k => totals(k).k) };
+})()`;
+function figures(name, j, now) {
+  const c = page(now);
+  c.raw = make(name, now, j);
+  vm.runInContext('var S = sanitize(raw); var day = todayKey(); var trainDay = null; memo.clear();', c);
+  return vm.runInContext(FIG, c);
+}
+let n = 0;
+for (const name of ['extreme', 'sparse', 'fresh', 'normal'])
+  for (let j = 0; j < 10; j++)
+    for (const [h, mi] of [[7, 30], [13, 0], [20, 30]]) {
+      const now = new Date(); now.setDate(now.getDate() - j * 3); now.setHours(h, mi, 0, 0);
+      const at = `${name} day ${j} ${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
+      let F;
+      try { F = figures(name, j, now); } catch (e) { fail(at, `threw ${e.stack.split('\n').slice(0, 2).join(' ')}`); continue; }
+      n++;
+      if (F.E != null && !(F.E >= F.bmr * 0.8 && F.E <= 6000)) fail(at, `burn ${Math.round(F.E)} kcal outside 0.8 × BMR (${Math.round(F.bmr)}) to 6,000`);
+      if (F.unclean && !/clean data/.test(F.burnWords)) fail(at, `a burn that does not add up is not said so: "${F.burnWords}"`);
+      if (F.t != null && !(F.t >= F.lo - 1e-9 && F.t <= F.hi + 1e-9)) fail(at, `trend ${F.t} outside the weigh-ins ${F.lo}–${F.hi}`);
+      if (F.E != null && F.W != null && !(F.W >= F.lo - 2 && F.W <= F.hi + 2)) fail(at, `modelled weight ${F.W} outside the weigh-ins ${F.lo}–${F.hi}`);
+      if (F.rate != null && Math.abs(F.rate) > 2.5) fail(at, `weight changing ${F.rate} kg a week`);
+      if (F.vlo != null && (F.vlo < 6 || F.vhi > 200)) fail(at, `HRV range ${F.vlo}–${F.vhi} ms`);
+      if (F.hi != null && (F.lo < 30 || F.hi > 300)) fail(at, `a weigh-in of ${F.lo}–${F.hi} kg is used`);
+      for (const [s, lo, hi] of [['steps', 1, 60000], ['sleep', 1.5, 14], ['rhr', 33, 110], ['hrv', 6, 200]]) { const v = F[s].filter(x => x < lo || x > hi); if (v.length) fail(at, `${s} ${v.slice(0, 3).join(', ')} used`); }
+      if (F.kcalDays.some(k => k > 10000) || F.yday > 10000) fail(at, `a day of ${Math.round(Math.max(F.yday, ...F.kcalDays))} kcal counts`);
+      if (name === 'extreme') {
+        if (F.heldW < 5) fail(at, `only ${F.heldW} wild weigh-ins held`);
+        if (!F.heldH) fail(at, 'no wild morning check held');
+        if (!F.heldF) fail(at, 'the 47,000 kcal entries were not held');
+        if (F.held < F.heldW + F.heldH) fail(at, 'not every held value is listed for Data checks');
+      }
+      if (name === 'normal' && F.held) fail(at, `${F.held} ordinary values held back`);
+      if (name === 'fresh' && F.days < 7) {
+        if (F.head.length) fail(at, `claims from no data: ${F.head.join(' | ')}`);
+        if (F.lever) fail(at, `a lever from no data: ${F.lever}`);
+        if (/train as planned/i.test(F.ease)) fail(at, `"${F.ease}" before recovery has data`);
+      }
+    }
+console.log(`${n} days read for figures`);
+
+// ---------- part 2: the screens ----------
+let pw; try { pw = require('playwright'); } catch (e) { try { pw = require('playwright-core'); } catch (e2) { pw = null; } }
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+const SCREENS = ['today', 'food', 'review-energy', 'review-brief', 'review-body', 'review-long', 'recovery-rec', 'recovery-sleep', 'set-checks'];
+// A figure no body or day produces. Data checks lists exactly these, so it is read separately.
+const ABSURD = [[/(−|-)\s?[\d,]+\s*kcal a day/, 'a negative daily figure'], [/burn[^.\n]{0,24}(−|-)\d/i, 'a negative burn'], [/NaN|Infinity|undefined/, 'a broken number'],
+  [/\b(\d{1,3}(?:,\d{3})+|\d{5,})\s*kcal/, 'kcal', v => v > 15000], [/\b(\d{3,}(?:\.\d+)?)\s*kg\b/, 'kg', v => v > 300],
+  [/\b(\d{1,3}(?:,\d{3})+|\d{5,})\s*steps/, 'steps', v => v > 60000], [/([+−-]\s?\d+(?:\.\d+)?)\s*kg a week/, 'kg a week', v => Math.abs(v) > 2.5], [/\d,\d\d,\d{3}/, 'lakh grouping']];
+async function screens() {
+  if (!pw) { console.log('Playwright is not installed: screen part skipped.'); if (process.env.CI) fail('screens', 'Playwright missing on CI'); return; }
+  const srv = http.createServer((q, r) => {
+    const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
+    if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
+  }).listen(0);
+  const browser = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : {});
+  for (const name of ['normal', 'extreme', 'sparse', 'fresh']) {
+    const now = new Date(2026, 11, 8, 7, 30);
+    const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    const p = await ctx.newPage(), errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.clock.install({ time: now });
+    await p.addInitScript(s => { if (!localStorage.getItem('health.v1')) { const S = JSON.parse(s); S.meta = S.meta || {}; S.meta.welcomed = true; localStorage.setItem('health.v1', JSON.stringify(S)); } }, JSON.stringify(make(name, now, 0)));
+    await p.goto(`http://localhost:${srv.address().port}/index.html`); await p.waitForSelector('#view header');
+    for (const hash of SCREENS) {
+      await p.evaluate(x => { location.hash = x; }, hash); await p.waitForTimeout(300);
+      const text = await p.evaluate(() => document.querySelector('#view').innerText), at = `${name} › ${hash}`;
+      if (/This screen failed/.test(text)) fail(at, 'the screen failed');
+      if (hash !== 'set-checks') for (const [re, what, test] of ABSURD) {
+        for (const m of text.matchAll(new RegExp(re.source, re.flags + 'g'))) {
+          const v = m[1] != null ? +m[1].replace(/[,\s]/g, '').replace('−', '-') : null;
+          if (!test || test(v)) { fail(at, `${what}: "${text.slice(Math.max(0, m.index - 40), m.index + m[0].length + 10).replace(/\s+/g, ' ')}"`); break; }
+        }
+      }
+      if (name === 'extreme' && hash === 'today') {
+        const tr = /trend ([\d.]+) kg/.exec(text); if (tr && (+tr[1] < 85 || +tr[1] > 100)) fail(at, `trend ${tr[1]} kg, outside the real weigh-ins`);
+        if (/You burn/.test(text)) fail(at, 'a burn from data that does not add up');
+      }
+      if (name === 'extreme' && hash === 'set-checks') {
+        const all = await p.evaluate(() => document.querySelector('#view').textContent);   // the closed "All N" list too
+        for (const v of ['248.6 kg', '38.2 kg', '212 ms', 'Held back']) if (!all.includes(v)) fail(at, `"${v}" is not listed`);
+        if (!(await p.$('[data-act="helduse"]')) || !(await p.$('[data-act="helddrop"]'))) fail(at, 'no way to answer a held value');
+      }
+      if (name === 'normal' && hash === 'set-checks' && /Held back/.test(text)) fail(at, 'ordinary values held back');
+      if (name === 'fresh' && hash === 'today') {
+        for (const w of ['From your data', 'Train as planned', 'Start strength training']) if (text.includes(w)) fail(at, `"${w}" on a fresh install`);
+        if (!/Getting started/i.test(text)) fail(at, 'no getting-started card');
+      }
+    }
+    // "It's right" puts a held weigh-in back, and it stays back.
+    if (name === 'extreme') {
+      await p.evaluate(() => { location.hash = 'set-checks'; }); await p.waitForTimeout(300);
+      const k = await p.evaluate(() => { const b = document.querySelector('[data-act="helduse"][data-s="weights"]'); const k = b.dataset.k; b.click(); return k; });
+      await p.waitForTimeout(300);
+      const st = await p.evaluate(k => ({ w: S.weights[k], held: S.held.weights[k], ok: S.ok.weights[k] }), k);
+      if (st.w == null || st.held != null || st.ok !== st.w) fail('extreme › set-checks', `"It's right" did not put ${k} back: ${JSON.stringify(st)}`);
+    }
+    for (const e of errs) fail(name, `page error: ${e}`);
+    await ctx.close();
+  }
+  await browser.close(); srv.close();
+}
+
+screens().then(() => {
+  for (const b of bad.slice(0, 40)) console.log('  FAIL', b);
+  if (bad.length > 40) console.log(`  … and ${bad.length - 40} more`);
+  console.log(bad.length ? `\n${bad.length} problem(s)` : '\nok    nothing impossible believed, nothing claimed without data');
+  process.exit(bad.length ? 1 : 0);
+}).catch(e => { console.error(e); process.exit(1); });

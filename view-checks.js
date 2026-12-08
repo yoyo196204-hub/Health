@@ -14,6 +14,15 @@ const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 function runChecks() {
   return cached('checks', () => {
     const out = [], days = checkRange(), inWin = k => k >= days[0];
+    // ---------- held back (sane.js): values no body or day can produce, kept as they came but used by nothing ----------
+    {
+      // Shown only while something is held: a check that always passes would be words for nothing.
+      const H = heldList();
+      if (H.length) out.push(chk('held', 'Held back', 'Values a body cannot produce', 'bad',
+        `${plural(H.length, 'value')} held back: no figure uses ${H.length === 1 ? 'it' : 'them'} until you say.`,
+        H.map(x => ({ k: x.k, t: `${HELD_WORD[x.s] || 'Food'}: ${x.t}`, held: x.s })),
+        'Beyond what a body can do (weight 30–300 kg, or 3.5 kg off the days around it; steps up to 60,000; sleep 1.5–14 h; resting HR 33–110; HRV 6–200 ms; one entry up to 6,000 kcal, a day up to 10,000) is a sync or typing error more often than real.'));
+    }
     // ---------- food ----------
     {
       const bad = [], impossible = [];
@@ -251,7 +260,9 @@ function storageChecks(out) {
 function vChecks() {
   const C = runChecks(), Sm = checkSummary(), groups = [...new Set(C.map(c => c.group))];
   const order = { bad: 0, look: 1, ok: 2, na: 3 };
-  const item = x => `<li>${x.k ? `<span class="num ckd">${dateLabel(x.k)}</span>` : ''}<span class="grow">${x.t}</span>${x.fix
+  const item = x => `<li${x.held ? ' class="held"' : ''}>${x.k ? `<span class="num ckd">${dateLabel(x.k)}</span>` : ''}<span class="grow">${x.t}</span>${x.held
+      ? `<span class="ckans"><button class="mini" data-act="helduse" data-s="${x.held}" data-k="${x.k}">It’s right</button>${x.held === 'day' ? ''
+      : `<button class="mini" data-act="helddrop" data-s="${x.held}" data-k="${x.k}">Delete</button>`}</span>` : x.fix
       ? `<button class="mini" data-act="${x.fix}" data-k="${x.k}" data-v="${x.v}">Remove</button>` : x.href
       ? `<a class="mini" href="${x.href}">Open</a>` : x.act ? `<button class="mini" data-act="${x.act}" data-k="${x.k}">Open</button>`
       : x.s ? `<button class="mini" data-act="checkrec" data-s="${x.s}" data-k="${x.k}">Open</button>` : ''}</li>`;
@@ -291,6 +302,14 @@ function checkAct(a, el) {
     if (i < 0) return true;
     const was = L[i]; L.splice(i, 1); save(); buzz('heavy'); render();
     toast(`Removed the second ${was.n}`, 6000, { label: 'Undo', fn: () => { (S.food[k] ||= []).splice(i, 0, was); save(); render(); } });
+    return true;
+  }
+  if (a === 'helduse' || a === 'helddrop') {
+    const s = el.dataset.s, k = el.dataset.k;
+    if (!DATE.test(k) || !(HELD.includes(s) || s === 'day')) return true;
+    snapshot(a === 'helduse' ? 'Before using a held value' : 'Before deleting a held value');
+    (a === 'helduse' ? heldUse : heldDrop)(s, k); save(); buzz('ok'); render();
+    toast(a === 'helduse' ? 'Used from now on' : 'Deleted', 6000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); } });
     return true;
   }
   if (a === 'errclear') { errClear(); render(); return true; }

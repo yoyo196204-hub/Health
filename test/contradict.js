@@ -117,7 +117,32 @@ const SCEN = {
     today(S, now, { hrv: w || 40, rhr: w || 60, sleep: w });
     return S;
   },
+  // A broken import: every 5th weigh-in 248.6 kg and every 7th 38.2, steps 0 / 98,765, nights of 0.3 / 14.5 h, HRV
+  // 4.2 / 212 ms, resting HR 31 / 118, and on the latest day 60 entries of 4,999 kcal × 9.5 with a 110-character name.
+  extreme: (now, j) => extreme(seedV3(now), now, j),
+  // Little data: a weigh-in or two a week, a few logged days, no strap.
+  sparse: (now, j) => {
+    const S = seedV3(now);
+    for (const g of ['weights', 'food', 'hrv', 'steps', 'sleep', 'rhr', 'sleepx']) for (const k of Object.keys(S[g])) if (dayNo(now, k) % (g === 'weights' ? 4 : 5) !== j % 3) delete S[g][k];
+    today(S, now, { check: false, night: j % 2 === 0 });
+    return S;
+  },
 };
+const dayNo = (now, k) => Math.round((new Date(dk(now) + 'T12:00') - new Date(k + 'T12:00')) / 864e5);
+function extreme(S, now, j = 0) {
+  today(S, now);
+  const ks = Object.keys(S.weights).sort();
+  ks.forEach((k, i) => { if (i % 5 === 4) S.weights[k] = 248.6; else if (i % 7 === 6) S.weights[k] = 38.2; });
+  let i = 0;
+  for (const k of Object.keys(S.steps).sort()) S.steps[k] = i++ % 2 ? 98765 : 0;
+  i = 0; for (const k of Object.keys(S.sleep).sort()) S.sleep[k] = i++ % 2 ? 14.5 : 0.3;
+  i = 0; for (const k of Object.keys(S.hrv).sort()) S.hrv[k].rmssd = i++ % 2 ? 212 : 4.2;
+  i = 0; for (const k of Object.keys(S.rhr).sort()) S.rhr[k] = i++ % 2 ? 118 : 31;
+  const k = Object.keys(S.food).sort().pop() || dk(now);
+  S.food[k] = (S.food[k] || []).concat(Array.from({ length: 60 }, (_, n) => ({ id: 'x' + n, n: 'Extremely large thali with everything on the menu and a second helping of every single dish, plus dessert ' + n, u: '1 plate', k: 4999, p: 40, fb: 5, cat: 'roti', q: 9.5, m: ['breakfast', 'lunch', 'dinner', 'snack'][n % 4] })));
+  Object.assign(S.profile, { h: 211, dob: '1931-05-04' });
+  return S;
+}
 
 // ---------- what the app says ----------
 // Each claim: where it is shown, the subject, and its stance on it.
@@ -212,4 +237,4 @@ if (require.main === module) {
   console.log(`\n${n} days read across ${Object.keys(SCEN).length} scenarios, ${bad.length} contradiction(s)${bad.length ? '' : ': none'}`);
   process.exit(bad.length || n < 200 ? 1 : 0);
 }
-module.exports = { days, readDay, clashes, SCEN };
+module.exports = { days, readDay, clashes, SCEN, page, extreme, make };

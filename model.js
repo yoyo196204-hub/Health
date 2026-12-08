@@ -53,6 +53,8 @@ function portion(e) {
 function mainMeals(k) { return ['breakfast', 'lunch', 'dinner'].filter(m => (S.food[k] || []).some(e => e.m === m)).length; }
 // A day counts toward the burn estimate only if it looks complete, unless you say otherwise.
 function isComplete(k) {
+  // A day past the plausible total (sane.js) stays on Food but counts toward nothing, unless you said it is right.
+  if (!dayKcalOk(k)) return false;
   if (S.full[k] != null) return S.full[k];
   return cached('IC' + k, () => totals(k).k >= 1000 && mainMeals(k) >= 2);
 }
@@ -62,7 +64,7 @@ function isComplete(k) {
 function series() {
   return cached('series', () => {
     let t = null, prev = null;
-    return Object.keys(S.weights).sort().map(k => {
+    return Object.keys(S.weights).filter(k => sane('weights', S.weights[k])).sort().map(k => {
       const w = S.weights[k], gap = prev ? gapDays(prev, k) : 1;
       t = t == null ? w : t + (1 - Math.pow(0.9, gap)) * (w - t);
       prev = k;
@@ -75,7 +77,7 @@ function trendOn(k) { let t = null; for (const s of series()) { if (s.k <= k) t 
 function slope() {
   return cached('slope', () => {
     const from = shift(todayKey(), -21);
-    const pts = Object.keys(S.weights).filter(k => k >= from).map(k => [Date.parse(k + 'T12:00') / DAY, S.weights[k]]);
+    const pts = Object.keys(S.weights).filter(k => k >= from && sane('weights', S.weights[k])).map(k => [Date.parse(k + 'T12:00') / DAY, S.weights[k]]);
     if (pts.length < 6) return null;
     const xs = pts.map(p => p[0]);
     if (Math.max(...xs) - Math.min(...xs) < 10) return null;
@@ -86,7 +88,7 @@ function slope() {
 function slopeCI() {
   return cached('slopeCI', () => {
     const from = shift(todayKey(), -21);
-    const pts = Object.keys(S.weights).filter(k => k >= from).map(k => [Date.parse(k + 'T12:00') / DAY, S.weights[k]]);
+    const pts = Object.keys(S.weights).filter(k => k >= from && sane('weights', S.weights[k])).map(k => [Date.parse(k + 'T12:00') / DAY, S.weights[k]]);
     return pts.length >= 6 ? theilSenCI(pts) : null;
   });
 }
@@ -203,9 +205,9 @@ function rhrMode() {
 }
 function restingHR(k) {
   const mode = rhrMode(), C = calibration();
-  if (mode !== 'watch' && S.hrv[k]) return { v: S.hrv[k].hr, src: 'strap' };
+  if (mode !== 'watch' && saneHrv(S.hrv[k])) return { v: S.hrv[k].hr, src: 'strap' };
   // The watch's figure only from a day it was worn long enough to know your resting rate (or not known).
-  if (mode !== 'strap' && S.rhr[k] != null && validDay(k) !== false) return mode === 'both' ? { v: S.rhr[k] - C.rest.bias, src: 'watch', adj: true } : { v: S.rhr[k], src: 'watch' };
+  if (mode !== 'strap' && sane('rhr', S.rhr[k]) && validDay(k) !== false) return mode === 'both' ? { v: S.rhr[k] - C.rest.bias, src: 'watch', adj: true } : { v: S.rhr[k], src: 'watch' };
   return null;
 }
 function hrProfile() {
@@ -232,7 +234,7 @@ function zoneOf(bpm, H = hrProfile()) { return bpm < H.zones[0] ? 0 : bpm < H.zo
 function hrvState(k = todayKey()) {
   return cached('V' + k, () => {
     const ln = d => Math.log(S.hrv[d].rmssd);
-    const keys = Object.keys(S.hrv).filter(d => d <= k && gapDays(d, k) < 60).sort();
+    const keys = Object.keys(S.hrv).filter(d => d <= k && gapDays(d, k) < 60 && saneHrv(S.hrv[d])).sort();
     const week = keys.filter(d => gapDays(d, k) < 7).map(ln), now = S.hrv[k] || null;
     let base = keys.filter(d => gapDays(d, k) >= 7).slice(-28).map(ln), provisional = false;
     if (base.length < 10) { base = keys.slice(-35).map(ln); provisional = true; }
@@ -434,7 +436,7 @@ function validDay(k) {
   return w.min >= WEAR_H * 60 ? true : w.today ? null : false;
 }
 // The day's steps for any trend or model: none from a day the watch was worn under 10 h. A count you typed stands.
-function stepsOn(k) { const v = S.steps[k]; return v == null ? null : S.manual.steps[k] || validDay(k) !== false ? v : null; }
+function stepsOn(k) { const v = S.steps[k]; return v == null || !sane('steps', v) ? null : S.manual.steps[k] || validDay(k) !== false ? v : null; }
 // A run of days read for steps: the values that count, and how many were left out for wear.
 function stepRun(days) {
   const vals = [], out = [];
@@ -460,7 +462,7 @@ function nightWorn(k) {
   });
 }
 // The night's sleep for any conclusion: none from a night the watch was off for an hour or more. Typed sleep stands.
-function sleepOn(k) { const v = S.sleep[k]; return v == null ? null : S.manual.sleep[k] || nightWorn(k) !== false ? v : null; }
+function sleepOn(k) { const v = S.sleep[k]; return v == null || !sane('sleep', v) ? null : S.manual.sleep[k] || nightWorn(k) !== false ? v : null; }
 // Heart rate asleep, only from a night the watch was on through.
 function sleepHrOn(k) { return nightWorn(k) === false ? null : S.sleepx[k]?.hr ?? null; }
 // Days and nights left out for wear in a run of days, in words: "3 days left out: watch worn under 10 h".

@@ -12,7 +12,7 @@ const EASE = {
   go: [VERDICT_DO.go[0], 'Recovery is normal. openGym’s loads are Health’s progression; go by them.'],
   care: [VERDICT_DO.care[0], 'One recovery signal is off. Do the session as written and skip added sets.'],
   easy: [VERDICT_DO.easy[0], 'In openGym: leave out the last set of each exercise and keep last time’s weights, or walk instead. In the HRV-guided trials, easy days on a low week were what made the difference.'],
-  unknown: ['Train as planned', 'Recovery has too little data to adjust anything yet.'],
+  unknown: [VERDICT_DO.unknown[0], 'Do the session as written; recovery adjusts it once it has data.'],
 };
 function vNext() {
   const P = prog(), k = todayKey(), L = S.lifts[k], did = nextDay(shift(k, 1)), plan = sessionPlan(shift(k, 1), did), R = readiness();

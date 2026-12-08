@@ -103,6 +103,10 @@ function energyModel(end = todayKey()) {
       out.days++;
     }
     const last = out.hist[out.hist.length - 1], sd = last.sdE;
+    // A burn no body runs at, or a modelled weight outside every weigh-in it came from, means the data looks wrong
+    // (sane.js should have held the cause). Nothing is shown from it: "Not enough clean data yet", no bar, no headline.
+    const ws = recent.map(k => S.weights[k]), wLo = Math.min(...ws), wHi = Math.max(...ws);
+    if (!(last.E >= F.bmr * BURN_SANE.bmr && last.E <= BURN_SANE.hi) || !(last.W >= wLo - 2 && last.W <= wHi + 2)) return Object.assign(out, { E: null, conf: 'none', unclean: true });
     Object.assign(out, {
       E: last.E, sd, lo: last.E - 1.96 * sd, hi: last.E + 1.96 * sd, W: last.W, sdW: last.sdW, noise: Math.sqrt(R),
       conf: out.nI < 7 || out.nW < 6 ? 'calibrating' : sd > 200 ? 'rough' : sd > 120 ? 'good' : 'tight',
@@ -111,6 +115,7 @@ function energyModel(end = todayKey()) {
     // The trend's own rate, from the filter's weight 14 days apart.
     const back = out.hist.find(h => gapDays(h.k, end) <= 14);
     if (back && back !== last && gapDays(back.k, end) >= 7) out.rate = (last.W - back.W) / gapDays(back.k, end) * 7;
+    if (Math.abs(out.rate) > RATE_SANE) delete out.rate;
     // Energy balance over the last 7 complete days, at today's burn.
     const wk = range(7, end).filter(k => S.food[k] && isComplete(k));
     if (wk.length >= 3) { out.week = { n: wk.length, intake: mean(wk.map(k => totals(k).k)) }; out.week.bal = out.week.intake - out.E; }
@@ -119,6 +124,7 @@ function energyModel(end = todayKey()) {
 }
 // One sentence on how sure the burn is, for the screens.
 function burnWords(M) {
+  if (M?.unclean) return `${NO_CLEAN}: some weigh-ins or logged days look wrong (see Data checks).`;
   if (!M || M.E == null) return 'Weigh in and log full days: the burn is learned from both.';
   if (M.conf === 'calibrating') return `Learning: ${plural(M.nW, 'weigh-in')} and ${plural(M.nI, 'complete day')} so far. Until about 2 weeks of both, it leans on the formula.`;
   return `Within ±${fmt(1.96 * M.sd)} kcal (95%), from ${plural(M.nW, 'weigh-in')} and ${plural(M.nI, 'complete day')} of food.`;
