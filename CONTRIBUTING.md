@@ -19,6 +19,7 @@ for the person using the app.
   Notes: Today now opens with the one thing worth doing next
   ```
 
+  Trailers must sit in the message's last paragraph (with any `Co-Authored-By` lines), with no blank line between.
   The build uses the trailer when present; otherwise it uses the subject, and leaves out any subject over 90 characters.
 
 ## On-screen words
