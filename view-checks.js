@@ -277,7 +277,8 @@ function vChecks() {
       <details ${c.status === 'bad' ? 'open' : ''}><summary><i class="ckdot" aria-hidden="true"></i><span class="grow"><b>${c.title}</b>${needs(c) ? `<span class="sub">${c.result}</span>` : ''}</span><span class="ckw">${CHECKW[c.status]}</span></summary>
       ${needs(c) ? '' : `<p class="sub">${c.result}</p>`}${items(c)}
       ${c.why ? `<p class="sub small">${c.why}</p>` : ''}</details></li>`).join('')}</ul>`)).join('')}
-    ${vErrors()}`;
+    ${vErrors()}
+    <p class="sub"><a href="#set-usage">Usage log ›</a></p>`;
 }
 // The error log (errlog.js): what went wrong in the app itself, newest first. Copy puts it on the clipboard as text;
 // nothing is sent anywhere.

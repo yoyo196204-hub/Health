@@ -277,6 +277,21 @@ function rhrTrend(k = todayKey()) {
   const now = vals(range(7, k)), base = vals(range(21, shift(k, -7)));
   return { now: now.length ? mean(now) : null, delta: now.length >= 3 && base.length >= 7 ? mean(now) - mean(base) : null, n: now.length };
 }
+// The strap counts as in use when it is connected now, a morning check was saved in the last 10 days, or it was paired
+// in the last 10 days. Having paired it once is not enough: someone who wears a watch every day and the strap now and
+// then is not asked for a strap check every morning, and the watch's own nights stand in for it.
+const STRAP_DAYS = 10;
+function strapInUse(k = todayKey()) {
+  if (typeof HR !== 'undefined' && HR.conn === 'on') return true;
+  if (S.meta.h9?.t && Date.now() - S.meta.h9.t < STRAP_DAYS * 864e5) return true;
+  return Object.keys(S.hrv).some(d => d <= k && gapDays(d, k) < STRAP_DAYS);
+}
+// Whether the watch passes a kind of night data at all: Health Connect's last read saw some, or a night in the last
+// 30 days carries it. Used to say "Zepp sends none" instead of asking for something that will never come.
+function watchSends(kind, field) {
+  if (S.meta.fresh?.k?.[kind]) return true;
+  return Object.keys(S.wx).some(d => S.wx[d]?.[field] != null && gapDays(d, todayKey()) < 30);
+}
 // One verdict for the day from everything that bears on recovery. Each reason carries its weight and evidence.
 function readiness(k = todayKey()) {
   return cached('R' + k, () => {
@@ -296,9 +311,10 @@ function readiness(k = todayKey()) {
     const sx = S.sleepx[k], sh = sleepStats(28, shift(k, -1));
     const shr = sleepHrOn(k);
     if (shr && sh.hr && shr - sh.hr >= 4) why.push([1, `Sleeping heart rate ${Math.round(shr)}, ${Math.round(shr - sh.hr)} above your 4-week average`, 'rhr']);
-    // The watch overnight: only when the strap has no verdict of its own this week, and never more than a nudge.
+    // The watch overnight: only when the strap has no verdict of its own this week. A low week weighs like resting heart
+    // rate 5 bpm up; a single low night stays a nudge.
     const WH = nightly('hv', k, true), BR = nightly('br', k);
-    if (!V.state && WH.state === 'low') why.push([1, `The watch's overnight HRV, 7-day average ${Math.round(WH.roll)} ms, is below its own range of ${Math.round(WH.lo)}–${Math.round(WH.hi)}`, 'night']);
+    if (!V.state && WH.state === 'low') why.push([2, `The watch's overnight HRV, 7-day average ${Math.round(WH.roll)} ms, is below its own range of ${Math.round(WH.lo)}–${Math.round(WH.hi)}`, 'night']);
     // A day without a morning check: last night stands in, read against the watch's own nights, and still only a nudge.
     else if (!V.now && WH.z != null && WH.z <= -1.5) why.push([1, `No morning check today, and the watch's overnight HRV last night (${Math.round(WH.now)} ms) is well below its usual ${Math.round(WH.base)}`, 'night']);
     // Breathing rate during sleep rises with fever and infection, often before you feel it (Natarajan 2020).
