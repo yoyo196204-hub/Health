@@ -1193,6 +1193,15 @@ test('the offline copy list in sw.js is the one index.html loads, plus the files
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.deepStrictEqual(shell().slice(2).filter(f => !html.includes(`"${f}?v=`)), ['products.js', 'whole.js', 'indb.js'], 'the lazy food lists');
 });
+test('styles.css: no stray declaration or brace that would make a browser drop the block after it', () => {
+  const { cssProblems } = require('./css.js');
+  assert.deepStrictEqual(cssProblems(fs.readFileSync(path.join(root, 'styles.css'), 'utf8')), []);
+  // The line that once switched off every phone-width rule is caught, and so are its cousins.
+  assert.ok(cssProblems('.a { color: red; }\n  animation: x 1s both; }\n@media (max-width: 430px) { .b { gap: 1px; } }').length);
+  assert.ok(cssProblems('@media (max-width: 430px) { gap: 2px; .b { gap: 1px; } }').length);
+  assert.ok(cssProblems('.a { color: red; ').length);
+  assert.deepStrictEqual(cssProblems('@import url(x.css);\n.a:has(> .b) { content: "}"; } @media (x) { .c { d: e } }'), []);
+});
 test('no dead code: every top-level function in the app is used somewhere else', () => {
   const { unused, PINNED } = require('./dead.js');
   assert.deepStrictEqual(unused(), [], 'delete these, or call them');
