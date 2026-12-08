@@ -1,27 +1,15 @@
 {
  "note": "Cards still over the word budget (heading 6, body 25) and how far. Only ever tighten: UPDATE=1 node test/copy.js.",
  "first": 3295,
- "total": 3295,
+ "total": 2054,
  "over": {
-  "food › fuel [card.fsum]": {
-   "head": 0,
-   "body": 29
-  },
   "food › [card.flines]": {
    "head": 0,
-   "body": 40
+   "body": 35
   },
   "recovery-rec › Train as planned": {
    "head": 3,
-   "body": 69
-  },
-  "recovery-cardio › Cardio# # days": {
-   "head": 3,
-   "body": 32
-  },
-  "recovery-cardio › Aerobic threshold": {
-   "head": 5,
-   "body": 40
+   "body": 46
   },
   "review-brief › in-brief Last # weeks": {
    "head": 8,
@@ -29,151 +17,87 @@
   },
   "review-energy › in-burn Your energy": {
    "head": 3,
-   "body": 38
+   "body": 26
   },
   "review-energy › in-patterns How you eat": {
    "head": 12,
    "body": 23
   },
   "review-week › The week in numbers": {
-   "head": 4,
-   "body": 64
+   "head": 5,
+   "body": 30
   },
   "review-body › in-body Body": {
    "head": 5,
-   "body": 55
+   "body": 36
   },
   "review-long › in-long The long game": {
    "head": 6,
    "body": 29
   },
-  "review-links › in-hrvd What moves your HRV": {
-   "head": 5,
-   "body": 56
-  },
-  "me › (outside cards)": {
-   "head": 0,
-   "body": 32
-  },
-  "set-goal › Pace": {
-   "head": 3,
-   "body": 39
-  },
   "set-train › Train in openGym": {
    "head": 9,
    "body": 0
   },
-  "set-train › Shoulder care": {
-   "head": 5,
-   "body": 28
-  },
   "set-profile › BMI # (Asian cut#offs)": {
    "head": 7,
-   "body": 40
+   "body": 15
   },
   "set-profile › (outside cards)": {
    "head": 0,
-   "body": 34
+   "body": 26
   },
   "set-sources › (outside cards)": {
    "head": 0,
-   "body": 252
+   "body": 97
   },
   "set-data › ds-where Where your data is": {
    "head": 4,
-   "body": 45
-  },
-  "set-data › ds-halftone Bring in Halftone": {
-   "head": 3,
-   "body": 36
+   "body": 26
   },
   "set-data › ds-cut Remove old data": {
    "head": 6,
-   "body": 56
-  },
-  "set-remind › (outside cards)": {
-   "head": 0,
-   "body": 27
-  },
-  "set-feel › Haptics": {
-   "head": 1,
-   "body": 35
-  },
-  "set-feel › Sound": {
-   "head": 2,
-   "body": 35
-  },
-  "set-records › (outside cards)": {
-   "head": 0,
-   "body": 40
+   "body": 37
   },
   "set-checks › Food": {
    "head": 1,
-   "body": 71
+   "body": 46
   },
   "set-checks › Body": {
    "head": 1,
-   "body": 36
+   "body": 30
   },
   "set-checks › Sleep": {
    "head": 1,
-   "body": 344
+   "body": 68
   },
   "set-checks › Heart": {
    "head": 1,
-   "body": 91
-  },
-  "set-checks › Morning checks": {
-   "head": 2,
-   "body": 43
+   "body": 44
   },
   "set-checks › Movement": {
    "head": 1,
-   "body": 87
-  },
-  "set-checks › (outside cards)": {
-   "head": 0,
-   "body": 30
+   "body": 38
   },
   "strap-live › (outside cards)": {
    "head": 0,
-   "body": 60
-  },
-  "strap-trends › Steady": {
-   "head": 1,
-   "body": 35
+   "body": 43
   },
   "strap-cal › Not calibrated": {
    "head": 9,
-   "body": 36
-  },
-  "strap-cal › Record a pair": {
-   "head": 6,
-   "body": 43
-  },
-  "strap-cal › (outside cards)": {
-   "head": 0,
-   "body": 28
-  },
-  "strap-people › (outside cards)": {
-   "head": 0,
-   "body": 60
+   "body": 31
   },
   "lab-breathe › (outside cards)": {
    "head": 0,
-   "body": 56
+   "body": 40
   },
   "lab-rf › (outside cards)": {
    "head": 0,
-   "body": 53
+   "body": 36
   },
   "lab-ortho › (outside cards)": {
    "head": 0,
-   "body": 56
-  },
-  "watch › (outside cards)": {
-   "head": 0,
-   "body": 68
+   "body": 30
   }
  }
 }

@@ -14,11 +14,11 @@
 // Each session runs on the strap's timeline (h9.js) and is analysed by hrv.js. Nothing here changes the day's verdict.
 
 const LABS = {
-  breathe: { n: 'Breathe', d: 'Paced slow breathing, with live heart-rate feedback when the strap is on', ev: 'breathe', strap: false },
-  rf: { n: 'Resonance finder', d: 'Five breathing rates, two minutes each: find the one that moves your heart most', ev: 'rf', strap: true },
-  ortho: { n: 'Orthostatic test', d: 'Lie still, then stand: heart rate and HRV in both, against your own', ev: 'ortho', strap: true },
+  breathe: { n: 'Breathe', d: 'Paced slow breathing', ev: 'breathe', strap: false },
+  rf: { n: 'Resonance finder', d: 'Find the breathing rate your heart follows most', ev: 'rf', strap: true },
+  ortho: { n: 'Orthostatic test', d: 'Lie still, then stand: how your heart answers', ev: 'ortho', strap: true },
   spot: { n: 'Spot check', d: 'Every HRV measure at any time of day, in any position', ev: 'metrics', strap: true },
-  live: { n: 'Live', d: 'Open-ended: every measure as it happens, for as long as you like. Mark what you are doing, then compare the stretches', ev: 'live', strap: true },
+  live: { n: 'Live', d: 'Every measure as it happens; mark what you do', ev: 'live', strap: true },
 };
 // Breathing patterns: phases of [what, seconds]. Resonance follows the rate you choose (breath in 40%, out 60%).
 const BREATHS = {
@@ -342,7 +342,7 @@ function vLab(kind) {
   const L = LABS[kind];
   if (!L) return vRecovery();
   const res = HR.result && HR.result.type === kind ? HR.result : null, running = HR.mode === kind, s = S.settings;
-  const strapLine = HR.conn === 'on' && HR.bpm != null ? '' : L.strap ? strapIdle('lab') || '' : HR.conn === 'on' ? '' : `<div class="callout lite2"><span class="sub">The pacer works on its own. With the strap on, you also see your heart rate follow each breath.</span>${strapSupported() ? `<button class="ghost" data-act="hrconnect">${HR.conn === 'connecting' ? 'Connecting…' : 'Connect the strap'}</button>` : ''}</div>`;
+  const strapLine = HR.conn === 'on' && HR.bpm != null ? '' : L.strap ? strapIdle('lab') || '' : HR.conn === 'on' ? '' : `<div class="callout lite2"><span class="sub">Works without the strap; with it, your heart rate follows each breath.</span>${strapSupported() ? `<button class="ghost" data-act="hrconnect">${HR.conn === 'connecting' ? 'Connecting…' : 'Connect the strap'}</button>` : ''}</div>`;
   let body = '';
   if (res) body = `<div data-swipe="hrresdone">${res.ok ? (res.who && res.who !== 'me' ? recResultCard(res) : labResult(kind, S.lab[res.k][res.i])) : `<div class="result bad"><b>Not saved</b><p class="sub">${esc(res.why)}</p><button class="solid wide" data-act="hrresdone">Done</button></div>`}</div>`;
   else if (kind === 'breathe' || kind === 'rf') {
@@ -355,11 +355,11 @@ function vLab(kind) {
         <h3>How long</h3>${seg('brmin', [2, 3, 5, 10, 15, 20].map(m => [m, `${m} min`]), s.brMin, 'tight')}
         <h3>Feel each breath</h3>${seg('brhap', [['on', 'Vibrate'], ['off', 'Silent']], s.brHaptic, 'tight')}
         <button class="solid wide" data-act="labgo" data-k="breathe">Start · ${s.brMin} min</button>`
-      : `${para('Lie or sit very still with the strap on. Follow the circle at 6.5, 6, 5.5, 5 and 4.5 breaths a minute, two minutes each. Breathe smoothly and not too deep: comfortable, never forced.')}
+      : `${para('Lie still with the strap on and follow the circle: five rates, two minutes each. Smooth, never forced.')}
         <button class="solid wide" data-act="labgo" data-k="rf" ${HR.conn === 'on' ? '' : 'disabled'}>Start · 10 min</button>`}`;
   } else if (kind === 'ortho') {
     body = running ? `<div class="strap st-live">${liveHead()}<p class="eyebrow center" id="labclock"></p><p class="sub center big" id="labstage"></p><button class="ghost wide" data-act="labstop">Cancel</button></div>`
-      : `${para('Lie down with the strap on, phone beside you. After 2½ minutes the phone vibrates: stand up straight away and stay still, arms relaxed, for 2½ minutes more. Best done in the morning, the same way each time.')}
+      : `${para('Lie down with the strap on. When the phone buzzes, stand still for 2½ minutes more.')}
         ${HR.conn === 'on' && HR.bpm != null ? `<div class="strap st-live">${liveHead()}</div>` : ''}<button class="solid wide" data-act="labgo" data-k="ortho" ${HR.conn === 'on' ? '' : 'disabled'}>Start · 5 min</button>`;
   } else if (kind === 'live') {
     const tags = cur => `<div class="chips wrap tight">${Object.entries(LIVETAGS).map(([k, n]) => `<button class="${cur === k ? 'on' : ''}" data-act="livetag" data-v="${k}">${n}</button>`).join('')}</div>`;
@@ -370,13 +370,13 @@ function vLab(kind) {
         <button class="solid wide" data-act="labstop">Stop and save</button></div>`
       : `${HR.conn === 'on' && HR.bpm != null ? `<div class="strap st-live">${liveHead()}</div>` : ''}<h3>Starting with</h3>${tags(LAB.tag0)}
         <button class="solid wide" data-act="labgo" data-k="live" ${HR.conn === 'on' ? '' : 'disabled'}>Start</button>
-        ${para('No protocol and no time limit under four hours: sit with it during work, a breathing practice, a cold shower, a difficult call, or falling asleep. Under a minute is not saved. Phone screen stays on while it runs.')}`;
+        ${para('Up to four hours, during anything. Under a minute is not saved.')}`;
   } else {
     body = running ? `<div class="strap st-live">${liveHead()}<p class="eyebrow center" id="labclock"></p><button class="ghost wide" data-act="labstop">Cancel</button></div>`
       : `<h3>Record</h3>${seg('spdur', [[60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']], s.spDur, 'tight')}
         <h3>Position</h3>${seg('sppos', [['sitting', 'Sitting'], ['lying', 'Lying'], ['standing', 'Standing']], s.spPos, 'tight')}
         ${HR.conn === 'on' && HR.bpm != null ? `<div class="strap st-live">${liveHead()}</div>` : ''}<button class="solid wide" data-act="labgo" data-k="spot" ${HR.conn === 'on' ? '' : 'disabled'}>Start · ${dur((SPOT_SETTLE + s.spDur) / 60)}</button>
-        ${para('30 seconds settle, then the recording. Five minutes is the length the standards use for comparing frequency measures.')}`;
+        ${para('30 seconds to settle, then the recording.')}`;
   }
   const hist = labHist(kind);
   return `${masthead(L.n, 'Strap lab', { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>`, after: why(L.ev, 'Evidence') })}

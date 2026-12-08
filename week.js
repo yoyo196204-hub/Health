@@ -51,16 +51,16 @@ function weekRows(end) {
 function weekFocus(R) {
   const g = k => R.rows.find(r => r.key === k), T = targets();
   const p = g('protein'), sl = g('sleep'), st = g('steps'), kc = g('kcal');
-  if (R.foodDays < 4) return { t: 'Log four complete days', b: `Only ${plural(R.foodDays, 'day')} were marked complete. Averages from fewer days are not trustworthy, and your burn is learned only from complete days.`, why: 'logging' };
-  if (p.now != null && p.now < T.protein * OK.share) return { t: `Protein to ${T.protein} g`, b: `You averaged ${Math.round(p.now)} g. Protein is what keeps muscle while losing fat; about ${T.perMeal} g at each main meal gets there.`, why: 'protein' };
+  if (R.foodDays < 4) return { t: 'Log four complete days', b: `Only ${plural(R.foodDays, 'day')} marked complete; your burn is learned from complete days.`, why: 'logging' };
+  if (p.now != null && p.now < T.protein * OK.share) return { t: `Protein to ${T.protein} g`, b: `You averaged ${Math.round(p.now)} g. About ${T.perMeal} g at each main meal gets there.`, why: 'protein' };
   // Enough protein in the day, but not at each meal: the refinement, with foods from your own log.
   const PM = proteinMeals(R.end, 7);
   if (PM.tot >= 9 && PM.pct < 50 && PM.short) return { t: `${PM.target} g protein at ${PM.short.label.toLowerCase()}`, b: `${PM.hit} of ${PM.tot} main meals reached ${PM.target} g this week; ${PM.short.label.toLowerCase()} the least often (${PM.short.hit} of ${PM.short.logged}), about ${Math.round(PM.short.gap)} g short.${PM.fix.length ? ` From your own foods: ${fixText(PM.fix)}.` : ''}`, why: 'spread' };
-  if (sl.now != null && sl.now < OK.sleepAvg) return { t: 'Sleep at least 7 hours', b: `You averaged ${r1(sl.now)} h. In a deficit, short sleep shifts the loss from fat towards muscle.`, why: 'sleep' };
+  if (sl.now != null && sl.now < OK.sleepAvg) return { t: 'Sleep at least 7 hours', b: `You averaged ${r1(sl.now)} h.`, why: 'sleep' };
   if (kc.now != null && kc.now > T.kcal * (1 + OK.kcal)) return { t: `Calories to ${fmt(T.kcal)}`, b: `You averaged ${fmt(kc.now)} kcal on complete days, ${fmt(kc.now - T.kcal)} over.`, why: 'kcal' };
-  if (st.now != null && st.now < T.stepGoal * OK.steps) return { t: `Steps to ${fmt(T.stepGoal)}`, b: `You averaged ${fmt(st.now)}. The mortality benefit keeps rising up to about 8,000–10,000 a day.`, why: 'steps' };
-  if (R.L.per && R.L.lifts < R.L.per) return { t: `All ${R.L.per} sessions`, b: `${R.L.lifts} of ${R.L.per} done. Volume across the week is what builds and keeps muscle.`, why: 'lift' };
-  return { t: 'Keep it as it is', b: 'Every target was met or close. Change nothing for a week, and the next trend reading will be cleaner.', why: 'rate' };
+  if (st.now != null && st.now < T.stepGoal * OK.steps) return { t: `Steps to ${fmt(T.stepGoal)}`, b: `You averaged ${fmt(st.now)}.`, why: 'steps' };
+  if (R.L.per && R.L.lifts < R.L.per) return { t: `All ${R.L.per} sessions`, b: `${R.L.lifts} of ${R.L.per} done.`, why: 'lift' };
+  return { t: 'Keep it as it is', b: 'Every target was met or close. Change nothing for a week.', why: 'rate' };
 }
 function weekVal(r, v) {
   if (v == null) return DASH;
@@ -86,13 +86,13 @@ function wkCard(end = weekEnd()) {
   const wline = W.now == null ? `<span class="sub">${W.n} weigh-ins; needs 3</span>` : `${r1(W.now)} <i>kg</i>`;
   const wchg = W.change == null ? '' : `<span class="wkchg ${Math.abs(W.pct) <= 1 && W.change <= 0.05 ? 'good' : W.change > 0.3 ? 'bad' : ''}">${sign(W.change, 1)} kg · ${sign(W.pct, 1)}%</span>`;
   const hrvNote = V.state ? `HRV week ${V.state === 'normal' ? 'inside' : V.state === 'low' ? 'below' : 'above'} ${RANGE} (${Math.round(V.lo)}–${Math.round(V.hi)} ms).` : '';
-  const head = `<div class="eyebrow">Week ${lbl(start)} – ${lbl(end)}</div><h2>The week in numbers</h2>`;
+  const head = `<div class="eyebrow">Week ${lbl(start)} – ${lbl(end)}</div><div class="mh"><h2>The week in numbers</h2>${why('week', 'How')}</div>`;
   const table = `<div class="wk">
     ${W.now == null ? tile(lb(W), DASH, `<span class="wkchg same">${W.n} weigh-ins; needs 3</span>`, true) : tile(lb(W), wline, wchg)}
     ${R.rows.map(tr).join('')}
     ${tile(why('lift', 'Lifting'), `${R.L.lifts}${R.L.per ? ` <i>of ${R.L.per}</i>` : ''}`, `<span class="wkchg same">${R.L.liftsB} the week before</span>`)}
     ${tile(why('zones', 'Active min'), Math.round(R.L.who), `<span class="wkchg ${R.L.who >= 150 ? 'good' : ''}">WHO: 150</span>`)}</div>`;
-  const foot = `<p class="sub small">Daily averages over days with data. A change is shown only when its 95% interval is clear of zero; otherwise it is within the normal day-to-day spread. ${hrvNote}</p>`;
+  const foot = hrvNote ? `<p class="sub small">${hrvNote}</p>` : '';
   const focus = `<div class="wkfocus"><span class="eyebrow">Next week</span><b>${F.t}</b><p class="sub">${F.b} ${why(F.why, 'Why')}</p></div>`;
   return `<section class="block wkrev">${head}${table}${focus}${foot}<div class="rowb"><button class="ghost" data-act="wkshare" data-v="${end}">Share this week</button></div></section>`;
 }

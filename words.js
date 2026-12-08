@@ -46,7 +46,7 @@ const BMI_CUTS = 'Asian cut-offs';
 const bmiLabel = bmi => `BMI ${r1(bmi)} (${BMI_CUTS})`;
 function bmiNote(bmi) {
   const band = bmi >= 25 ? 'the obese band (25 and over)' : bmi >= 23 ? 'the overweight band (23 to 25)' : bmi >= 18.5 ? 'the healthy band (18.5 to 23)' : 'under 18.5, the underweight band';
-  return `From your weight trend and height, in ${band}. For Asian adults the bands start lower than the usual 25 and 30, because the same BMI carries more body fat. Your waist says more about risk than BMI does.`;
+  return `In ${band}. Your waist says more about risk than BMI does.`;
 }
 
 // Loaded: this file ran to the end.

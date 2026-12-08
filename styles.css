@@ -1157,6 +1157,8 @@ html.still #livepill, html.still .lpdot, html.still .strappill.rec::before { ani
 .ckitems li { display: flex; align-items: center; gap: 10px; padding: 7px 0 7px 12px; font-size: 13px; }
 .ckitems .ckd { flex: none; color: var(--soft); min-width: 3.6rem; }
 .ck details > p.small { margin: 0 0 12px 20px; }
+.ck details > p.sub:not(.small) { margin: 0 0 10px 20px; font-size: 13px; }
+.ck .ckmore summary { display: block; padding: 4px 0 10px 32px; font: 500 13px var(--sans); color: var(--accent); }
 .ckbanner { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 4px 0 12px; border-radius: var(--r2); background: var(--bg2); color: var(--ink); text-decoration: none; box-shadow: var(--shadow), var(--hi); }
 .ckbanner .grow { display: flex; flex-direction: column; gap: 2px; }
 .ckbanner .ckdot { margin-top: 0; }
@@ -1778,3 +1780,13 @@ table.cal.bands td.bv { min-width: 64px; }
 .linkline .sub { font-size: 12.5px; }
 .linkline .chev { color: var(--faint); font-size: 20px; }
 .mnum.wide { grid-column: span 2; }
+
+/* Today › Next: the one thing to do now, one line and one button. */
+.nextcard { display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; margin: 12px 0; box-shadow: var(--shadow), inset 3px 0 0 var(--c); }
+.nextcard .ti { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); }
+.nextcard .ti svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nextcard .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nextcard .eyebrow { margin: 0; }
+.nextcard b { font: 600 15px/1.3 var(--sans); color: var(--ink); }
+.nextcard .mini2 { flex: none; min-height: 40px; padding: 0 14px; font-size: 14px; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; }
+.nextcard.done b { font-weight: 500; }

@@ -80,12 +80,12 @@ function stuTrends() {
         + (cvNow != null && cvUsual != null ? ` Its day-to-day variation is ${r1(cvNow)}% (usually ${r1(cvUsual)}%)${cvNow > cvUsual * 1.5 ? ': <b>unsettled</b>, often the first sign of strain, poor sleep or illness' : ''}.` : '');
     if (wk != null) {
       const unsettled = cvNow != null && cvUsual != null && cvNow > cvUsual * 1.5;
-      const T = unsettled ? ['warn', 'Unsettled', `Your mornings have swung more than usual this week (${r1(cvNow)}% against ${r1(cvUsual)}%). Swings like this often come a few days before HRV drops: from hard training, short sleep, travel, stress or a cold on the way.`, 'Hold training steady, don\'t add load, and protect sleep until the swings settle.']
-        : where === 'inside' ? ['good', 'Steady', `This week's mornings average ${Math.round(wk)} ms, inside ${RANGE} of ${Math.round(lo)}–${Math.round(hi)} ms, and day to day they are as settled as usual.`, 'You are absorbing your training. Keep the plan.']
-        : where === 'above' ? ['good', 'Trending up', `This week's mornings average ${Math.round(wk)} ms, above ${RANGE} of ${Math.round(lo)}–${Math.round(hi)} ms. Recovery is outpacing load.`, 'A good week to push: add a session or some intensity if you want to.']
-        : ['bad', 'Trending down', `This week's mornings average ${Math.round(wk)} ms, below ${RANGE} of ${Math.round(lo)}–${Math.round(hi)} ms. Recovery is falling behind what you ask of your body.`, 'Make the next few days easier and sleep more; it usually comes back within a week.'];
+      const T = unsettled ? ['warn', 'Unsettled', `Mornings swung more than usual (${r1(cvNow)}% against ${r1(cvUsual)}%), often a few days before HRV drops.`, 'Hold training steady and protect sleep.']
+        : where === 'inside' ? ['good', 'Steady', `${Math.round(wk)} ms this week, inside ${RANGE} (${Math.round(lo)}–${Math.round(hi)}).`, 'Keep the plan.']
+        : where === 'above' ? ['good', 'Trending up', `${Math.round(wk)} ms this week, above ${RANGE} (${Math.round(lo)}–${Math.round(hi)}).`, 'A good week to push, if you want to.']
+        : ['bad', 'Trending down', `${Math.round(wk)} ms this week, below ${RANGE} (${Math.round(lo)}–${Math.round(hi)}).`, 'Make the next few days easier and sleep more.'];
       trendTake = `<section class="card take tk-${T[0]}"><span class="eyebrow">Your last 7 mornings</span><h2>${T[1]}</h2><p>${T[2]}</p><p class="tkact"><b>What to do</b>${T[3]}</p></section>`;
-    } else trendTake = `<section class="card take tk-none"><span class="eyebrow">Your last 7 mornings</span><h2>Not enough mornings this week</h2><p>Only ${plural(last7.length, 'morning check')} in the last 7 days. A week's trend needs 3 or more.</p><p class="tkact"><b>What to do</b>Take a morning check on waking, lying still, most days.</p></section>`;
+    } else trendTake = `<section class="card take tk-none"><span class="eyebrow">Your last 7 mornings</span><h2>Not enough mornings this week</h2><p>${plural(last7.length, 'morning check')} in 7 days; a trend needs 3.</p><p class="tkact"><b>What to do</b><button class="link" data-act="amstart">Start a morning check</button></p></section>`;
     hrvBody = `${chart({ days: d60, dots, line: roll, band: [lo, hi], fy: v => Math.round(v), c: 'var(--heart)', now: true })}
       ${legend([['dot', 'each morning'], ['line', '7-day mean'], ['band', 'your usual (±½ SD)']])}${wk == null ? para(verdict) : ''}
       ${stats([[`${last7.length}/7`, 'mornings this week'], [`${got.length}`, 'in 60 days'], [cvNow != null ? `${r1(cvNow)}%` : DASH, 'variation, 7 days']], 'three')}`;
@@ -175,7 +175,7 @@ function baPlot(P, C) {
 }
 function stuCal() {
   const K = calState(), { C, P } = K;
-  const status = ({ never: () => ['Not calibrated', 'No workout worn with both yet. Until then, watch workout heart rate is used as it reads.', 'bad'],
+  const status = ({ never: () => ['Not calibrated', 'No paired workout yet: watch heart rate is used as it reads.', 'bad'],
     due: () => ['Check overdue', `Last checked ${plural(K.age, 'day')} ago; the rule is every ${CAL_DUE / 7} weeks, because wrist error shifts with firmware, band fit and season. One paired cardio session.`, 'mid'],
     drift: () => ['The watch has drifted', `The last three shared workouts average ${sign(K.drift.off, 1)} bpm off the correction (chance allows ±${r1(K.drift.meanLim)} for three), and ${K.drift.beyond} of them are each outside its ±${Math.round(K.drift.lim)} bpm limits. Two or three more paired sessions re-fit it.`, 'bad'],
     ok: () => ['Calibrated', `Last checked ${dateLabel(K.lastEx, { day: 'numeric', month: 'long' })}; due again around ${dateLabel(shift(K.lastEx, CAL_DUE), { day: 'numeric', month: 'long' })}.`, 'good'] })[K.due]();
@@ -294,7 +294,7 @@ function calrSection() {
   const ride = [['5 min', 'Stand or sit still'], ['10 min', 'Easy: you could sing'], ['10 min', 'Moderate: you can talk in sentences'], ['5 min', 'Hard: a few words at a time'], ['3 min', 'Stand still to recover']];
   const ol = a => `<ol class="calsteps">${a.map(([t, d], i) => `<li style="--d:${i * 50}ms"><b class="num">${t}</b><span>${d}</span></li>`).join('')}</ol>`;
   // Both ways of pairing in one card: what each gives, the two buttons, and how to do each behind one tap.
-  return sec('Record a pair', `${para(`<b>Resting pair</b>: five minutes still, both on, one a day; ${plural(n, 'pair')} so far${n < 5 ? ' of the 5 rest needs' : ''}. <b>Paired session</b>: ${ride.map(([t]) => t).join(' · ')} of cardio with both, a pair for every stretch of effort.`, 'sub')}
+  return sec('Record a pair', `${para(`Wear watch and strap together: 5 min still (${n} of 5 so far), or a 33-minute cardio session.`, 'sub')}
     <details class="inner"><summary>How, step by step</summary><h3>A resting pair</h3>${ol(rest)}<h3>A paired session</h3>${ol(ride)}
       ${para('Start a workout on the watch and Cardio here at the same moment. Three sessions spread the line across the range of efforts.', 'sub small')}</details>
     ${msg ? `<p class="flag msg" role="status">${esc(msg).replace(/^Connect the strap first/, '<b>Connect the strap first</b>')}</p>` : ''}
@@ -360,7 +360,7 @@ function calBandSection() {
     : `${ok.length ? `Trust the watch: <b>${ok.join(', ')}</b> (95% of its readings within ±10 bpm of the strap). ` : ''}${bad.length ? `Not for zones: <b>${bad.join(', ')}</b>; there, read effort from the strap, or take the watch as rough.` : ''}`;
   const ci = B.filter(b => b.enough && b.blo != null).map(b => `${b.label.toLowerCase()} ${sign(b.blo, 1)} to ${sign(b.bhi, 1)}`).join('; ');
   // No band has a single minute yet: what it needs, in one line, instead of a table of dashes.
-  if (!B.some(b => b.n)) return `<p class="sub small calneed">Where the watch can be trusted, by effort: after 5 resting pairs, and 20 steady minutes from 3 paired sessions in each of easy, moderate and hard. ${why('calband', 'How this is read')}</p>`;
+  if (!B.some(b => b.n)) return `<p class="sub small calneed">Trust by effort appears after 5 resting pairs and 3 paired sessions. ${why('calband', 'How this is read')}</p>`;
   return sec('Where the watch can be trusted', `<table class="cal bands"><tr><th></th><th>Minutes</th><th>Bias</th><th>95% within</th><th></th></tr>${rows}</table>
     ${para(line)}${ci ? para(`The bias itself, across sessions (95% interval): ${ci} bpm.`, 'sub small') : ''}
     <details class="inner"><summary>How the bands are cut</summary>${para(`Bands by the strap's heart rate as a share of your reserve (resting ${H.rest}, maximum ${H.max}). Only steady minutes count. "Trust it" means bias within ±3 bpm and 95% of single readings within ±10 bpm, about half the width of one zone; that cut-off is this app's, not a standard.`, 'sub small')}</details>`, { why: ['calband', 'How this is read'] });

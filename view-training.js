@@ -148,7 +148,7 @@ function thresholds() {
 }
 function thresholdBlock() {
   const T = thresholds(), H = hrProfile();
-  if (!T.length) return para(`Wear the H9 for a cardio session that starts easy and builds steadily for 15–20 minutes. Every 30 seconds the app works out α1 from the last two minutes of your beats; where it crosses 0.75 is your aerobic threshold. ${why('dfa', 'How it works')}`);
+  if (!T.length) return para(`Not found yet. Wear the H9 for 15–20 minutes of cardio that starts easy and builds. ${why('dfa', 'How it works')}`);
   const m = Math.round(median(T.slice(0, 3).map(x => x.hr))), pct = Math.round((m - H.rest) / (H.max - H.rest) * 100);
   return `${stats([[m, 'bpm, aerobic threshold'], [`${pct}%`, 'of heart-rate reserve'], [T.length, plural(T.length, 'session').replace(/^\d+ /, '')]])}
     ${para(`Below about ${m} bpm is easy aerobic work you can do a lot of; above it, effort and fatigue climb faster. The WHO zones still count your minutes (moderate from ${H.zones[0]}, vigorous from ${H.zones[1]}). ${T.length < 3 ? 'One estimate can be off by several beats; three that agree are worth trusting.' : ''} ${why('dfa', 'How it works')}`)}
@@ -188,7 +188,7 @@ function cardioWeekBar() {
   return `<div class="cwk"><div class="cwkh"><b class="num">${Math.round(A.who)}</b><span class="sub">of 150 active min this week · ${Math.round(A.mod)} moderate + ${Math.round(A.vig)} vigorous ×2</span></div>
     <span class="pmeter"><i class="${A.who >= 150 ? 'ok' : ''}" style="width:${pct.toFixed(0)}%"></i></span>
     <p class="sub small">${A.who >= 150 ? '<b>The WHO aim is met</b> for this week. More still helps, up to about 300.'
-      : `<b>${Math.round(150 - A.who)} min to go.</b> About ${Math.ceil((150 - A.who) / 30)} brisk 30-minute walks above ${H.zones[0]} bpm close it; minutes above ${H.zones[1]} bpm count double.`}</p></div>`;
+      : `<b>${Math.round(150 - A.who)} min to go:</b> about ${Math.ceil((150 - A.who) / 30)} brisk 30-minute walks above ${H.zones[0]} bpm.`}</p></div>`;
 }
 function cardioHeart() {
   return `${sec('Cardio, 14 days', part(cardioWeekBar) + part(cardioList) + strapBlock('workout') + strapMsg() + '<div class="rowb"><button class="ghost" data-act="cardioadd">Log cardio by hand</button></div>', { why: ['zones', 'Zones'] })}

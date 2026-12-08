@@ -142,7 +142,7 @@ function wvCard(m, c) {
 function wvTop() {
   const F = S.meta.fresh, days = wvDays(WV.range), worn = days.filter(k => (S.wx[k]?.wm ?? 0) >= 600).length, anyWm = days.some(k => S.wx[k]?.wm != null);
   const src = F?.watch ? `${esc(F.watch)} · read ${ago(F.read)}` : S.meta.sync ? `last sync ${ago(S.meta.sync)}` : 'from your imports and the daily sync';
-  return `<p class="sub small wvsrc">${src}${anyWm ? ` · worn 10 h+ on ${worn} of ${days.length} days` : ''}. Each figure is the mean of the days that have it; a day without a reading is left out, never counted as zero.</p>`;
+  return `<p class="sub small wvsrc">${src}${anyWm ? ` · worn 10 h+ on ${worn} of ${days.length} days` : ''}. ${why('wvread', 'How it is read')}</p>`;
 }
 function vWatch(key) {
   const back = `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>`;
@@ -156,10 +156,10 @@ function vWatch(key) {
   const on = cats.find(x => x[0] === WV.cat);
   const chips = cats.map(([id, n, icn, c, rows]) => `<button class="${id === WV.cat ? 'on' : ''} ${rows ? '' : 'none'}" data-act="wvcat" data-v="${id}" style="--c:${c}" ${rows ? '' : 'disabled'}>${ic(icn)}${n}</button>`).join('');
   const body = on?.[4] ? `<section class="card wvlist" style="--c:${on[3]}">${cardHead(on[1], on[2], on[3])}<ul class="list">${on[4]}</ul></section>`
-    : `<section class="card">${para('Nothing from the watch yet in this period. Sync from the Android app, or bring in older history under You › Data sources › History files.')}</section>`;
+    : `<section class="card">${para('Nothing from the watch in this period.')}<div class="rowb">${NATIVE ? '<button class="solid" data-act="sync">Sync now</button>' : ''}<a class="ghost link" href="#set-sources">Bring in history</a></div></section>`;
   return `${masthead('Watch', 'Every day the watch and scale recorded', { before: back, after: why('night', 'What it measures') })}
     ${seg('wvrange', WV_RANGES, WV.range, 'wvseg')}${wvTop()}<div class="chips wvcats">${chips}</div><div class="wvbody" data-k="${WV.cat}-${WV.range}">${body}</div>
-    <p class="sub small">Tap a figure for its chart, its change with a 95% interval, its direction and its weekday pattern. ▲▼ appear only when a change is clear of the day-to-day noise; green or red only where one direction is plainly better.</p>`;
+    <p class="sub small">Tap a figure for its chart and change.</p>`;
 }
 function vWatchMetric(m, back) {
   const c = WV_CATS.find(x => x[0] === m[3])[3], days = wvDays(WV.range), vals = wvVals(days, m[4]);
