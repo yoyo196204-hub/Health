@@ -64,11 +64,11 @@ function usualFor(m, n = 3) {
   return [...new Set([...Object.keys(fr).sort((a, b) => fr[b] - fr[a]), ...USUAL[m]])].map(id => food(id)).filter(f => f && !logged.has(f.id)).slice(0, n);
 }
 // One line: yesterday's meal again and your most usual food for it (the + opens the rest). Also on Today's Next card.
-function mealChips(m, y, mt = totals(day, m)) {
+function mealChips(m, y, mt = totals(day, m), max = 3) {
   const yt = totals(y, m), chips = [];
   if (!mt.n && yt.n) chips.push(`<button class="chip" data-act="copy" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Yesterday’s · ${fmt(yt.k)}</button>`);
   for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push(`<button class="chip" data-act="q" data-m="${m}" data-id="${esc(f.id)}" data-d="1">+ ${esc(f.n.replace(/ \(.*| \/.*/, ''))} <span class="muted">${fmt(f.k)}</span></button>`);
-  return chips;
+  return chips.slice(0, max);
 }
 function mealCard(T, m, label, y) {
   const mt = totals(day, m), main = m !== 'snack', list = S.food[day] || [];

@@ -93,7 +93,7 @@ function nextAction() {
 function nextCard() {
   const N = nextAction(), done = N.id === 'none', tag = N.at.startsWith('href') ? 'a' : 'button';
   // The meal that is due: yesterday's again, or your usual, in one tap from here (the diary day must be today).
-  const k = todayKey(), chips = N.id === 'meal' && day === k ? mealChips(N.m, shift(k, -1)) : [];
+  const k = todayKey(), chips = N.id === 'meal' && day === k ? mealChips(N.m, shift(k, -1), undefined, 1) : [];
   return `<section class="card nextcard ${done ? 'done' : ''} ${chips.length ? 'haschips' : ''}" style="--c:${N.c}" aria-label="Next">` +
     `<span class="ti">${ic(N.icon)}</span><span class="grow"><span class="eyebrow">Next</span><b>${esc(N.t)}</b></span>` +
     `<${tag} class="${done ? 'ghost' : 'solid'} mini2" ${N.at}>${esc(N.b)}</${tag}>${chips.length ? `<div class="mempty">${chips.join('')}</div>` : ''}</section>`;

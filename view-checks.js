@@ -278,7 +278,7 @@ function vChecks() {
       ${needs(c) ? '' : `<p class="sub">${c.result}</p>`}${items(c)}
       ${c.why ? `<p class="sub small">${c.why}</p>` : ''}</details></li>`).join('')}</ul>`)).join('')}
     ${vErrors()}
-    <p class="sub"><a href="#set-usage">Usage log ›</a> How you use the app, and what each tap works out again.</p>`;
+    <p class="sub"><a href="#set-usage">Usage log ›</a></p>`;
 }
 // The error log (errlog.js): what went wrong in the app itself, newest first. Copy puts it on the clipboard as text;
 // nothing is sent anywhere.
