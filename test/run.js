@@ -1957,6 +1957,20 @@ const PARTS = ['vToday()', 'vFood()', "(SUB.recovery = 'rec', vRecovery())", "(S
 const drawAll = c => { for (const code of PARTS) { const h = vm.runInContext(code, c); assert.ok(typeof h === 'string' && h.length > 200, `${code} drew nothing`); assert.ok(!/could not be shown/.test(h), `${code}: ${(h.match(/could not be shown \([^)]*\)/) || [''])[0]}`); } };
 test('every tab and every part of it draws on six weeks of data, with nothing falling back to "could not be shown"', () => drawAll(screens(seedV3())));
 test('every tab and part draws on a first day with no data at all', () => drawAll(screens({})));
+test('the usage log: touches, jobs, ripples and warnings come to a summary, a Usage page and text for Claude', () => {
+  const c = screens(seedV3());
+  const r = run(c, `TR.on = true; const n = Date.now(), E = [{ k: 'life', e: 'open', t: n - 6e5 }, { k: 'tap', g: 'tap', a: 'q:lunch', s: 'today', ok: 1, fx: 'save', n: 9, cms: 20, c: [['readiness verdict', 1, 4]], r: [['kcal eaten', 100, 400]], t: n - 5e5 },
+    { k: 'tap', g: 'tap', a: 'dead touch', s: 'food', ok: 0, fx: '', dead: 'div.card in "Lunch"', t: n - 4e5 }, { k: 'job', j: 'log food', taps: 2, sec: 6, ok: 1, t: n - 3e5 },
+    { k: 'warn', w: 'watch-quiet', d: 'Zepp last wrote 4 h ago', t: n - 2e5 }, { k: 'life', e: 'hide', t: n }];
+    TRV.U = trSummary(E, 7); ({ text: trText(TRV.U), page: vUsage(), figs: trFigs(), U: TRV.U })`);
+  assert.strictEqual(r.U.minutes, 10);
+  assert.deepStrictEqual(r.U.jobs[0], { j: 'log food', n: 1, done: 1, taps: 2, sec: 6 });
+  assert.match(r.text, /q:lunch → kcal eaten: 1/);
+  assert.match(r.text, /watch-quiet: 1, Zepp last wrote/);
+  assert.match(r.page, /Copy for Claude/);
+  assert.match(r.page, /div\.card in &quot;Lunch&quot; on food/);
+  assert.ok(r.figs['kcal target'] > 0 && 'verdict' in r.figs);
+});
 test('the week: a change is called real only when its 95% interval is clear of zero', () => {
   const c = screens(seedV3());
   const end = run(c, 'weekEnd()');
