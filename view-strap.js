@@ -45,7 +45,10 @@ function recLine(r) {
 }
 function recRow(r, mine) {
   const K = REC_KINDS[r.kind], A = recRead(r)?.A;
-  return `<li data-swipe="recdel" data-id="${r.id}"><a class="rowbtn recrow" href="#rec-${r.id}"><span class="ri" style="--c:${r.kind === 'cardio' ? 'var(--move)' : r.kind === 'breathe' || r.kind === 'rf' ? 'var(--pro)' : r.kind === 'ortho' ? 'var(--sleep)' : 'var(--heart)'}">${ic(K[1] === 'run' ? 'move' : K[1] === 'trend' ? 'insight' : K[1] === 'breath' ? 'breathe' : K[1] === 'down' ? 'pulse' : K[1])}</span>
+  return `<li data-swipe="recdel" data-id="${r.id}"><a class="rowbtn recrow" href="#rec-${r.id}">` +
+    `<span class="ri" style="--c:${r.kind === 'cardio' ? 'var(--move)' : r.kind === 'breathe' || r.kind === 'rf' ? 'var(--pro)'
+        : r.kind === 'ortho' ? 'var(--sleep)' : 'var(--heart)'}">${ic(K[1] === 'run' ? 'move' : K[1] === 'trend' ? 'insight'
+        : K[1] === 'breath' ? 'breathe' : K[1] === 'down' ? 'pulse' : K[1])}</span>
     <span class="grow"><span class="nm">${esc(recTitle(r))} ${mine ? '' : whoChip(r.who)}${r.inc ? '<span class="tagx">incomplete</span>' : ''}${r.rcv ? '<span class="tagx">recovered</span>' : ''}${recEdited(r) ? '<span class="tagx ed">edited</span>' : ''}</span>
     <span class="sub num">${hms(new Date(r.t0)).slice(0, 5)} · ${recLine(r)}</span></span>${recSpark(r)}${A && A.q < 95 ? qBadge(A.q) : ''}<span class="chev">›</span></a></li>`;
 }
@@ -120,9 +123,13 @@ function stuSessions() {
   const whoChips = [['all', 'Everyone'], ['me', 'You'], ...people().map(p => [p.id, p.n])].map(([v, n]) => `<button class="${who === v ? 'on' : ''}" data-act="stufwho" data-v="${v}">${esc(n)}</button>`).join('');
   const kinds = [...new Set(all.map(r => r.kind))];
   const kindChips = kinds.length > 1 ? [['all', 'All kinds'], ...kinds.map(k => [k, REC_KINDS[k][0]])].map(([v, n]) => `<button class="${kind === v ? 'on' : ''}" data-act="stufkind" data-v="${v}">${n}</button>`).join('') : '';
-  const store = RSTORE.mode === 'idb' ? '' : RSTORE.mode === 'ls' ? '<p class="flag small">This browser has no IndexedDB, so recordings are kept in its smaller storage. Export them now and then.</p>' : '<p class="flag">Storage is blocked here: recordings last only until the page closes. Export anything you want to keep.</p>';
+  const store = RSTORE.mode === 'idb' ? '' : RSTORE.mode === 'ls'
+      ? '<p class="flag small">This browser has no IndexedDB, so recordings are kept in its smaller storage. Export them now and then.</p>'
+      : '<p class="flag">Storage is blocked here: recordings last only until the page closes. Export anything you want to keep.</p>';
   return `${store}<div class="chips tight wrap">${whoChips}</div>${kindChips ? `<div class="chips tight wrap">${kindChips}</div>` : ''}
-    ${list.length ? `<p class="sub small">${plural(list.length, 'recording')}${list.length > 400 ? ', the newest 400 shown' : ''}. Swipe one left to delete it.</p>${dayGroups(list)}` : `<p class="sub">${all.length ? 'Nothing matches.' : 'No recordings yet. Every session with the strap is kept here, beat by beat.'}</p>`}
+    ${list.length ? `<p class="sub small">${plural(list.length, 'recording')}${list.length > 400 ? ', the newest 400 shown' : ''}. Swipe one left to delete it.</p>${dayGroups(list)}`
+        : `<p class="sub">${all.length ? 'Nothing matches.'
+        : 'No recordings yet. Every session with the strap is kept here, beat by beat.'}</p>`}
     <div class="rowb"><button class="ghost" data-act="stuimp">Open a strap file</button>${list.length ? `<button class="ghost" data-act="stuexpall">Export ${list.length === all.length ? 'all' : 'these'}</button>` : ''}<input type="file" id="stuimpf" accept="application/json,.json" hidden></div>
     ${RSTORE.ready ? '' : '<p class="sub small">Opening the recordings…</p>'}`;
 }
@@ -138,7 +145,10 @@ function stuPeople() {
 function vStrap(part) {
   if (part && STU_PARTS.some(p => p[0] === part)) STU.part = part;
   const back = `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>`;
-  const body = STU.part === 'sessions' ? part2(stuSessions) : STU.part === 'people' ? part2(stuPeople) : STU.part === 'trends' ? part2(stuTrends) : STU.part === 'cal' ? part2(stuCal) : `${S.meta.h9 ? batteryBlock('A session keeps reading the strap with the screen off.') : ''}${part2(latestCard, WEAR.who || 'me', HR.conn === 'on')}${part2(calNudge)}${part2(stuWearer)}${part2(stuLive)}`;
+  const body = STU.part === 'sessions' ? part2(stuSessions) : STU.part === 'people' ? part2(stuPeople) : STU.part === 'trends'
+      ? part2(stuTrends) : STU.part === 'cal' ? part2(stuCal) : `${S.meta.h9
+      ? batteryBlock('A session keeps reading the strap with the screen off.')
+      : ''}${part2(latestCard, WEAR.who || 'me', HR.conn === 'on')}${part2(calNudge)}${part2(stuWearer)}${part2(stuLive)}`;
   return `${masthead('Strap', HR.conn === 'on' ? `${esc(HR.name || 'Strap')} · ${HR.bpm ?? DASH} bpm` : 'Polar H9', { before: back, after: why('metrics', 'The measures') })}
     ${part2(stuDevice)}${seg('stupart', STU_PARTS, STU.part, 'subnav2')}<div class="stu stu-${STU.part}">${body}</div>`;
 }
@@ -158,14 +168,19 @@ function vPerson(id) {
     trend = `<svg class="ptrend" viewBox="0 0 ${W} ${H}" role="img" aria-label="ln RMSSD of each resting reading">${base?.lo != null ? `<rect class="band" x="0" width="${W}" y="${Y(base.hi).toFixed(1)}" height="${Math.max(1, Y(base.lo) - Y(base.hi)).toFixed(1)}"/>` : ''}
       ${rest.map(x => `<a href="#rec-${x.r.id}"><circle class="${x.r.kind}" cx="${X(x.r.t0).toFixed(1)}" cy="${Y(x.A.ln).toFixed(1)}" r="4"/></a>`).join('')}</svg>
       <p class="key"><span class="kk"><i class="k dot"></i>morning check</span><span class="kk"><i class="k dot hollow"></i>spot check</span>${base?.lo != null ? '<span class="kk"><i class="k band"></i>usual ± smallest worthwhile change</span>' : ''}</p>
-      ${para(base?.lo != null ? `Latest RMSSD ${r1(rest[rest.length - 1].A.rmssd)} ms is <b>${base.word}</b> the usual band (${r1(Math.exp(base.lo))}–${r1(Math.exp(base.hi))} ms, from ${base.n} earlier readings). Only changes beyond that band are worth reading as real (Plews 2012).` : `${plural(rest.length, 'resting reading')}; a usual band appears from the sixth.`)}`;
+      ${para(base?.lo != null
+          ? `Latest RMSSD ${r1(rest[rest.length - 1].A.rmssd)} ms is <b>${base.word}</b> the usual band (${r1(Math.exp(base.lo))}–${r1(Math.exp(base.hi))} ms, from ${base.n} earlier readings). Only changes beyond that band are worth reading as real (Plews 2012).`
+          : `${plural(rest.length, 'resting reading')}; a usual band appears from the sixth.`)}`;
   }
   const name = personName(id);
-  return `${masthead(name, [P?.sex === 'f' ? 'Female' : P?.sex === 'm' ? 'Male' : '', age ? `${age} years` : '', hrMaxOf(id) ? `max ${hrMaxOf(id)} bpm${id === 'me' ? '' : ' (from age)'}` : ''].filter(Boolean).join(' · ') || 'Strap readings', { before: back, after: id === 'me' ? '' : `<button class="ghost small" data-act="stupedit" data-v="${id}">Edit</button>` })}
+  return `${masthead(name, [P?.sex === 'f' ? 'Female' : P?.sex === 'm' ? 'Male' : '', age ? `${age} years` : '', hrMaxOf(id)
+      ? `max ${hrMaxOf(id)} bpm${id === 'me' ? '' : ' (from age)'}` : ''].filter(Boolean).join(' · ') || 'Strap readings',
+      { before: back, after: id === 'me' ? '' : `<button class="ghost small" data-act="stupedit" data-v="${id}">Edit</button>` })}
     ${P?.note ? para(esc(P.note)) : ''}
     ${trend ? sec('Resting readings', trend, { why: ['hrv', 'How to read them'] }) : ''}
     ${sec(`Recordings · ${rs.length}`, rs.length ? dayGroups(rs, 400, true) : para(`None yet. Choose ${id === 'me' ? 'You' : esc(name)} under Wearing it on the Strap page before a session.`))}
-    <div class="rowb">${rs.length ? `<button class="ghost" data-act="stuexpwho" data-v="${id}">Export ${id === 'me' ? 'your' : 'their'} recordings</button>` : ''}<span class="grow"></span>${id !== 'me' ? `<button class="danger" data-hold="stupdel" data-v="${id}">Hold to remove</button>` : ''}</div>`;
+    <div class="rowb">${rs.length ? `<button class="ghost" data-act="stuexpwho" data-v="${id}">Export ${id === 'me' ? 'your' : 'their'} recordings</button>` : ''}<span class="grow">` +
+      `</span>${id !== 'me' ? `<button class="danger" data-hold="stupdel" data-v="${id}">Hold to remove</button>` : ''}</div>`;
 }
 function vPersonEdit(p) {
   const P = p.id ? personOf(p.id) : null, y = new Date().getFullYear();
@@ -233,13 +248,22 @@ function recMeasures(r, R) {
     return `<tr><td>${n}${u ? ` <span class="u">${u}</span>` : ''}<i>${mean}${norm}</i></td><td class="num">${fmtM(A[k], d)}</td>${whole ? '' : `<td class="num">${fmtM(W?.[k], d)}</td>`}<td class="num muted">${fmtM(usual, d)}</td></tr>`;
   }).join('');
   return `<table class="mt wide"><tr><th></th><th>Whole</th>${whole ? '' : '<th>On screen</th>'}<th>Usual</th></tr>${rows}</table>
-    <p class="sub small">Whole: the recording as analysed (${clock(A.dur)}, ${fmt(A.n)} beats${A.runs > 1 ? ` in ${A.runs} unbroken stretches` : ''}). ${whole ? 'Zoom the chart to add a column for what is on screen. ' : ''}Usual: the median of ${plural(peers.length, 'earlier recording')} of this kind${r.pos ? `, ${REC_POS[r.pos].toLowerCase()}` : ''}${peers.length < 5 ? ', shown from 5' : ''}.${rest && r.kind !== 'breathe' ? ' Healthy adults: 5-minute lying values pooled across 44 studies (Nunan 2010), a loose reference only.' : ''} ${why('metrics', 'Every measure')}</p>`;
+    <p class="sub small">Whole: the recording as analysed (${clock(A.dur)}, ${fmt(A.n)} beats${A.runs > 1 ? ` in ${A.runs} unbroken stretches` : ''}). ${whole
+        ? 'Zoom the chart to add a column for what is on screen. '
+        : ''}Usual: the median of ${plural(peers.length, 'earlier recording')} of this kind${r.pos ? `, ${REC_POS[r.pos].toLowerCase()}` : ''}${peers.length < 5 ? ', shown from 5' : ''}.${rest && r.kind !== 'breathe'
+        ? ' Healthy adults: 5-minute lying values pooled across 44 studies (Nunan 2010), a loose reference only.'
+        : ''} ${why('metrics', 'Every measure')}</p>`;
 }
 function recMinutes(r, R) {
   const X = R.X;
   if (!X) return para('No beats were kept with this recording.');
   const pm = (R.pm ||= perMinute(X));
-  const rows = pm.map(m => `<tr data-act="bxwin" data-a="${m.m * 60}" data-b="${Math.min(X.dur, m.m * 60 + 60)}" class="tapr ${m.q != null && m.q < 90 ? 'lowq' : ''}"><td class="num">${hms(new Date(r.t0 + m.m * 60000)).slice(0, 5)}<i>${m.m}:00</i></td><td class="num">${m.hr != null ? r1(m.hr) : DASH}<i>${m.minHr != null ? `${Math.round(m.minHr)}–${Math.round(m.maxHr)}` : ''}</i></td><td class="num">${m.rmssd != null ? r1(m.rmssd) : DASH}</td><td class="num">${m.sdnn != null ? r1(m.sdnn) : DASH}</td><td class="num">${m.pnn50 != null ? Math.round(m.pnn50) : DASH}</td><td class="num">${m.q != null ? `${m.q}%` : DASH}${m.out ? `<i>${m.out} out</i>` : ''}</td></tr>`).join('');
+  const rows = pm.map(m => `<tr data-act="bxwin" data-a="${m.m * 60}" data-b="${Math.min(X.dur, m.m * 60 + 60)}" class="tapr ${m.q != null && m.q < 90 ? 'lowq' : ''}">` +
+    `<td class="num">${hms(new Date(r.t0 + m.m * 60000)).slice(0, 5)}<i>${m.m}:00</i></td>` +
+    `<td class="num">${m.hr != null ? r1(m.hr) : DASH}<i>${m.minHr != null ? `${Math.round(m.minHr)}–${Math.round(m.maxHr)}` : ''}</i>` +
+    `</td><td class="num">${m.rmssd != null ? r1(m.rmssd) : DASH}</td><td class="num">${m.sdnn != null ? r1(m.sdnn) : DASH}</td>` +
+    `<td class="num">${m.pnn50 != null ? Math.round(m.pnn50) : DASH}</td>` +
+    `<td class="num">${m.q != null ? `${m.q}%` : DASH}${m.out ? `<i>${m.out} out</i>` : ''}</td></tr>`).join('');
   return `<div class="hscroll"><table class="mt mins"><tr><th>Minute</th><th>bpm</th><th>RMSSD</th><th>SDNN</th><th>pNN50</th><th>Clean</th></tr>${rows}</table></div>
     <p class="sub small">Each minute on its own, from its own beats. Tap a minute to see it on the chart. A minute under 90% clean is shaded: read it loosely.</p>`;
 }
@@ -268,7 +292,10 @@ function recThrough(r, R) {
   return `<div class="tl">${marks ? `<div class="tlmarks">${marks}</div>` : ''}${row('hr', 'Heart rate', v => Math.round(v), null, 'var(--heart)')}${row('rmssd', 'RMSSD, 1 min', v => Math.round(v), null, 'var(--pro)')}
     ${row('a1', 'DFA α1, 2 min', v => v.toFixed(2), ex ? 0.75 : 1, 'var(--accent)')}${row('br', 'Breathing /min', v => r1(v), null, 'var(--move)')}${tl.some(p => p.q != null && p.q < 99) ? row('q', 'Clean beats %', v => Math.round(v), 95, 'var(--soft)') : ''}
     <svg class="tlhit" viewBox="0 0 300 1" preserveAspectRatio="none">${hits}</svg><div class="tlax"><span>0:00</span><span>${clock(T / 2)}</span><span>${clock(T)}</span></div></div>
-    ${ex && (th1 || th2) ? para(`From α1 against heart rate in this session: ${th1 ? `first threshold about <b>${th1.hr} bpm</b> (α1 0.75)` : ''}${th1 && th2 ? '; ' : ''}${th2 ? `second about <b>${th2.hr} bpm</b> (α1 0.5)` : ''}. Agreement with gas-exchange thresholds is good in validation studies when the effort rises gradually and under 5% of beats need correcting (Rogers 2021). ${why('dfa', 'How')}`) : ''}
+    ${ex && (th1 || th2) ? para(`From α1 against heart rate in this session: ${th1
+        ? `first threshold about <b>${th1.hr} bpm</b> (α1 0.75)`
+        : ''}${th1 && th2 ? '; ' : ''}${th2 ? `second about <b>${th2.hr} bpm</b> (α1 0.5)` : ''}. Agreement with gas-exchange thresholds is good in validation studies when the effort rises gradually and under 5% of beats need correcting (Rogers 2021). ${why('dfa', 'How')}`)
+        : ''}
     <p class="sub small">Every point reads the minute before it (α1 the two minutes before, and only where 95% or more of those beats were clean). Tap anywhere to see that stretch on the chart.</p>`;
 }
 function recSignal(r, R) {
@@ -281,10 +308,17 @@ function recSignal(r, R) {
     list.push(`<button class="mini ${X.fix[i] === 6 ? 'kept' : ''}" data-act="bxgo" data-i="${i}">${bxClock(X.T[i] - X.rr[i] / 1000).replace(/\.\d+$/, '')} · ${X.fix[i] === 6 ? 'kept' : FIXK[X.fix[i]] === 'other' ? 'irregular' : FIXK[X.fix[i]]}</button>`);
   }
   const ov = Object.entries(e.beat || {});
-  const exs = (e.ex || []).map(([a, b], i) => `<li><button class="rowbtn" data-act="bxwin" data-a="${Math.max(0, a - 5)}" data-b="${b + 5}"><span class="grow num">${bxClock(a).replace(/\.\d+$/, '')}–${bxClock(b).replace(/\.\d+$/, '')} <span class="sub">${r1(b - a)} s left out</span></span></button><button class="mini" data-act="stuexdel" data-i="${i}">Include again</button></li>`).join('');
-  return `${para(fixedN ? `${fmt(X.C.n)} beats came from the strap; ${fixedN} needed correcting (${r1(X.C.bad * 100)}%): ${Object.entries(K).filter(([, n]) => n).map(([k, n]) => `${n} ${{ missed: 'missed (split in two)', extra: 'extra (merged)', ectopic: 'ectopic (evened across the pair)', other: 'irregular (set to the local median)', range: 'outside 27–222 bpm' }[k]}`).join(', ')}. Tap one to go to it; on the beat you can drop it or use it as recorded.` : `All ${fmt(X.C.n)} beats were used as the strap sent them.`)}
+  const exs = (e.ex || []).map(([a, b], i) => `<li>` +
+    `<button class="rowbtn" data-act="bxwin" data-a="${Math.max(0, a - 5)}" data-b="${b + 5}">` +
+    `<span class="grow num">${bxClock(a).replace(/\.\d+$/, '')}–${bxClock(b).replace(/\.\d+$/, '')} <span class="sub">${r1(b - a)} s left out</span>` +
+    `</span></button><button class="mini" data-act="stuexdel" data-i="${i}">Include again</button></li>`).join('');
+  return `${para(fixedN ? `${fmt(X.C.n)} beats came from the strap; ${fixedN} needed correcting (${r1(X.C.bad * 100)}%): ${Object.entries(K).filter(([, n]) => n).map(([k, n]) => `${n} ${{ missed: 'missed (split in two)',
+      extra: 'extra (merged)', ectopic: 'ectopic (evened across the pair)', other: 'irregular (set to the local median)',
+      range: 'outside 27–222 bpm' }[k]}`).join(', ')}. Tap one to go to it; on the beat you can drop it or use it as recorded.`
+      : `All ${fmt(X.C.n)} beats were used as the strap sent them.`)}
     ${list.length ? `<div class="bxfix">${list.join('')}</div>` : ''}
-    ${X.gaps.length ? para(`${plural(X.gaps.length, 'gap')} where beats never reached the phone (${r1(X.gaps.reduce((s, g) => s + g[1] - g[0], 0))} s in all): shaded violet. No difference between beats is taken across a gap.`) : r.pk ? para('No beats were lost between the strap and the phone.') : ''}
+    ${X.gaps.length ? para(`${plural(X.gaps.length, 'gap')} where beats never reached the phone (${r1(X.gaps.reduce((s, g) => s + g[1] - g[0], 0))} s in all): shaded violet. No difference between beats is taken across a gap.`)
+        : r.pk ? para('No beats were lost between the strap and the phone.') : ''}
     ${nc.length ? para(`Skin contact was lost ${plural(nc.length, 'time')}: ${nc.slice(0, 6).map(([a, b]) => `${clock(a)}–${clock(b)}`).join(', ')}.`) : ''}
     ${exs ? `<h3>Left out by you</h3><ul class="list">${exs}</ul>` : ''}
     ${e.trim ? `<p class="sub">Analysed from ${clock(e.trim[0])} to ${clock(Math.min(e.trim[1], X.dur))}${['morning', 'spot'].includes(r.kind) ? ', the recorded part after settling' : ''}. <button class="link" data-act="stutrimoff">Analyse all of it</button></p>` : ''}
@@ -303,7 +337,9 @@ function recKind(r, R) {
     const R30 = ratio3015(X, st);
     const word = R30 ? (R30.r >= 1.04 ? 'in the range Ewing called normal' : R30.r > 1.0 ? 'borderline by Ewing\'s cut-offs' : 'at or under 1.00') : '';
     return sec('Standing up', `${stats([[L ? Math.round(L.hr) : DASH, 'bpm lying'], [peak ? Math.round(peak) : DASH, 'peak, 30 s'], [Sd ? Math.round(Sd.hr) : DASH, 'bpm standing'], [R30 ? R30.r.toFixed(2) : DASH, '30:15 ratio']])}
-      ${para(`${L && Sd ? `Heart rate rose ${Math.round(Sd.hr - L.hr)} bpm and RMSSD went ${Math.round(L.rmssd)} → ${Math.round(Sd.rmssd)} ms. ` : ''}${R30 ? `30:15 ratio ${R30.r.toFixed(2)} (longest interval near beat 30, ${Math.round(R30.long)} ms, over the shortest near beat 15, ${Math.round(R30.short)} ms): ${word}. It falls with age, and Ewing's cut-offs come from a supervised test, so this is a reading, not a diagnosis. ` : ''}A sustained rise of 30 bpm or more within 10 minutes of standing, with symptoms, is what clinicians look for in postural tachycardia; this test is 2½ minutes, so it cannot say. ${why('ortho', 'Evidence')}`)}`);
+      ${para(`${L && Sd ? `Heart rate rose ${Math.round(Sd.hr - L.hr)} bpm and RMSSD went ${Math.round(L.rmssd)} → ${Math.round(Sd.rmssd)} ms. `
+          : ''}${R30 ? `30:15 ratio ${R30.r.toFixed(2)} (longest interval near beat 30, ${Math.round(R30.long)} ms, over the shortest near beat 15, ${Math.round(R30.short)} ms): ${word}. It falls with age, and Ewing's cut-offs come from a supervised test, so this is a reading, not a diagnosis. `
+          : ''}A sustained rise of 30 bpm or more within 10 minutes of standing, with symptoms, is what clinicians look for in postural tachycardia; this test is 2½ minutes, so it cannot say. ${why('ortho', 'Evidence')}`)}`);
   }
   if (r.kind === 'cardio') {
     const max = hrMaxOf(r.who), L = X && max ? hrLoad(X, max) : null;
@@ -311,14 +347,23 @@ function recKind(r, R) {
     const tot = L ? L.z.reduce((a, b) => a + b, 0) : 0;
     return sec('Effort', `${stats([[L ? Math.round(L.trimp) : DASH, 'load (TRIMP)'], [x.vt1 ?? DASH, 'threshold bpm'], [x.hrr != null ? x.hrr : DASH, 'bpm drop, 1 min after']])}
       ${tot ? `<div class="zbar">${L.z.map((s, i) => s ? `<i style="flex:${s};background:${zc[i]}"></i>` : '').join('')}</div><p class="key">${L.z.map((s, i) => s ? `<span class="kk"><i class="k" style="background:${zc[i]}"></i>${zl[i]} ${clock(s)}</span>` : '').join('')}</p>` : ''}
-      ${para(`${max ? `Zones as shares of a maximum of ${max} bpm${r.who === 'me' ? '' : ' from age (Tanaka 2001)'}. ` : 'Add a year of birth for this person to see zones. '}TRIMP: minutes in each zone weighted 1 to 5 (Edwards 1993), comparable between your own sessions only.${x.vt1 ? ` Aerobic threshold saved with the session: ${x.vt1} bpm.` : ''}${X ? '' : ' Saved before beats were kept, so α1 and the explorer are not available for it.'}`)}`);
+      ${para(`${max ? `Zones as shares of a maximum of ${max} bpm${r.who === 'me' ? '' : ' from age (Tanaka 2001)'}. `
+          : 'Add a year of birth for this person to see zones. '}TRIMP: minutes in each zone weighted 1 to 5 (Edwards 1993), comparable between your own sessions only.${x.vt1
+          ? ` Aerobic threshold saved with the session: ${x.vt1} bpm.` : ''}${X ? ''
+          : ' Saved before beats were kept, so α1 and the explorer are not available for it.'}`)}`);
   }
   if (r.kind === 'rf' && Array.isArray(x.seg)) {
     const mx = Math.max(...x.seg.map(s => s[1] || 0)) || 1;
-    return sec('Resonance', `<div class="rfbars">${x.seg.map(([rt, a]) => `<div class="${rt === x.best ? 'best' : ''}"><i style="height:${a ? (a / mx * 100).toFixed(0) : 2}%"></i><b>${a != null ? r1(a) : DASH}</b><span>${rt}</span></div>`).join('')}</div><p class="key center">Heart-rate swing per breath (bpm) at each rate</p>${para(`Best: ${x.best} breaths a minute (Lehrer & Gevirtz 2014). ${why('rf', 'How')}`)}`);
+    return sec('Resonance', `<div class="rfbars">${x.seg.map(([rt, a]) => `<div class="${rt === x.best ? 'best' : ''}">` +
+      `<i style="height:${a ? (a / mx * 100).toFixed(0) : 2}%"></i><b>${a != null ? r1(a) : DASH}</b><span>${rt}</span>` +
+      `</div>`).join('')}</div><p class="key center">Heart-rate swing per breath (bpm) at each rate</p>${para(`Best: ${x.best} breaths a minute (Lehrer & Gevirtz 2014). ${why('rf', 'How')}`)}`);
   }
-  if (r.kind === 'breathe' && x.rsa != null) return sec('With each breath', `${stats([[r1(x.rsa), 'bpm swing a breath'], [x.share != null ? `${Math.round(x.share)}%` : DASH, 'power at the breath'], [x.rate ?? DASH, 'breaths/min']])}${para(`The swing is respiratory sinus arrhythmia, what slow breathing trains. ${why('breathe', 'Evidence')}`)}`);
-  if (r.kind === 'hrr') return sec('Recovery', `${stats([[x.hrr ?? DASH, 'bpm drop in 60 s'], [x.hr0 ?? DASH, 'bpm at stop']])}${x.of && recGet(x.of) ? `<p><a class="link" href="#rec-${x.of}">The session it followed ›</a></p>` : ''}${para(`Read against the same person's own recoveries at a similar effort. ${why('hrr', 'Why')}`)}`);
+  if (r.kind === 'breathe' && x.rsa != null) return sec('With each breath', `${stats([[r1(x.rsa), 'bpm swing a breath'],
+      [x.share != null ? `${Math.round(x.share)}%` : DASH, 'power at the breath'],
+      [x.rate ?? DASH, 'breaths/min']])}${para(`The swing is respiratory sinus arrhythmia, what slow breathing trains. ${why('breathe', 'Evidence')}`)}`);
+  if (r.kind === 'hrr') return sec('Recovery', `${stats([[x.hrr ?? DASH, 'bpm drop in 60 s'], [x.hr0 ?? DASH, 'bpm at stop']])}${x.of && recGet(x.of) ? `<p>` +
+    `<a class="link" href="#rec-${x.of}">The session it followed ›</a>` +
+    `</p>` : ''}${para(`Read against the same person's own recoveries at a similar effort. ${why('hrr', 'Why')}`)}`);
   if (r.kind === 'live' && X && r.marks?.length > 1) {
     const rows = r.marks.map(([s, l], i) => {
       const e = i + 1 < r.marks.length ? r.marks[i + 1][0] : X.dur, [a, b] = idxAt(X, s, e), A = analyse(X, a, b, false);
@@ -330,7 +375,10 @@ function recKind(r, R) {
 }
 function recEdit(r) {
   const who = [['me', 'You'], ...people().map(p => [p.id, p.n])].map(([id, n]) => `<button class="${r.who === id ? 'on' : ''}" data-act="stumove" data-v="${id}">${esc(n)}</button>`).join('');
-  const marks = (r.marks || []).map(([s, l], i) => `<li><button class="rowbtn" data-act="bxwin" data-a="${Math.max(0, s - 10)}" data-b="${s + 50}"><span class="num sub">${clock(s)}</span><span class="grow">${esc(l)}</span></button><button class="mini" data-act="stumarkdel" data-i="${i}" aria-label="Remove mark">×</button></li>`).join('');
+  const marks = (r.marks || []).map(([s, l], i) => `<li>` +
+    `<button class="rowbtn" data-act="bxwin" data-a="${Math.max(0, s - 10)}" data-b="${s + 50}">` +
+    `<span class="num sub">${clock(s)}</span><span class="grow">${esc(l)}</span></button>` +
+    `<button class="mini" data-act="stumarkdel" data-i="${i}" aria-label="Remove mark">×</button></li>`).join('');
   return `<div class="opts"><span class="sub">Whose</span><div class="chips tight wrap">${who}</div></div>
     <div class="opts"><span class="sub">Position</span>${seg('stupos', [['lying', 'Lying'], ['sitting', 'Sitting'], ['standing', 'Stand'], ['moving', 'Moving']], r.pos || '', 'tight')}</div>
     <label class="line"><span class="sub">Name</span><input class="field tf" data-rf="title" maxlength="60" value="${esc(r.title || '')}" placeholder="${esc(REC_KINDS[r.kind][0])}"></label>
@@ -361,7 +409,9 @@ function vRec(id) {
     ${D ? `<section class="block explorer">${bxPanel()}</section>` : cardioOld ? sec('Heart rate', cardioOld) : ''}
     ${part(recKind, r, R)}
     <section class="block folds">
-      ${R.A ? `<details class="fold"><summary><span class="grow"><b>Every measure</b><span class="sub">Minute by minute, through time, the signal${r.dev ? ` from ${esc(r.dev)}` : ''}</span></span></summary>${seg('stupanel', panels, panel, 'tight panels')}<div class="panel">${part(() => pbody)}</div></details>` : ''}
+      ${R.A ? `<details class="fold"><summary><span class="grow"><b>Every measure</b>` +
+        `<span class="sub">Minute by minute, through time, the signal${r.dev ? ` from ${esc(r.dev)}` : ''}</span></span>` +
+        `</summary>${seg('stupanel', panels, panel, 'tight panels')}<div class="panel">${part(() => pbody)}</div></details>` : ''}
       <details class="fold" id="recedit"><summary><span class="grow"><b>Edit</b><span class="sub">Whose it is, position, name, notes, marks</span></span></summary>${recEdit(r)}</details>
       <details class="fold"><summary><span class="grow"><b>Export or delete</b><span class="sub">Report, strap file, CSV, Kubios</span></span></summary>${recFiles(r)}</details>
     </section>`;
@@ -442,19 +492,54 @@ function recReport(r) {
   const peers = recPeers(r).map(x => recRead(x).A).filter(Boolean), O = A && ['morning', 'spot'].includes(r.kind) ? ownRef(A.ln, peers.map(a => a.ln)) : null;
   const e = r.edits || {}, edits = [e.trim ? `analysed ${r1(e.trim[0])}–${r1(e.trim[1])} s only` : '', ...(e.ex || []).map(([a, b]) => `excluded ${r1(a)}–${r1(b)} s`), Object.keys(e.beat || {}).length ? `${Object.keys(e.beat).length} beats changed by hand` : ''].filter(Boolean);
   const esc2 = esc;
+  // Stretches over the beat-by-beat line: excluded by hand (ex) or lost in transit (gp), at least `min` wide.
+  const spans = (list, cls, min) => (list || []).map(([a, b]) =>
+    `<rect class="${cls}" x="${(a / R.dur * 800).toFixed(1)}" width="${(min ? Math.max(min, (b - a) / R.dur * 800) : (b - a) / R.dur * 800).toFixed(1)}" y="0" height="160"/>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc2(recTitle(r))} · ${esc2(dk(new Date(r.t0)))}</title>
-<style>body{font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#191814;background:#fff;max-width:820px;margin:0 auto;padding:24px 18px}h1{font-size:24px;margin:0 0 4px}h2{font-size:15px;margin:26px 0 8px;border-bottom:1px solid #e6e3dd;padding-bottom:4px}.sub{color:#6b675f}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:5px 6px;border-bottom:1px solid #efede8;text-align:left;vertical-align:top}td.n{white-space:nowrap;font-weight:600}td.m{color:#6b675f;font-size:12.5px}.kp{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0}.kp div b{display:block;font-size:24px}.kp div span{color:#6b675f;font-size:12px}svg{width:100%;height:auto;display:block}.hr{fill:none;stroke:#e0464d;stroke-width:1.2}.sp{fill:none;stroke:#191814;stroke-width:1.4}.pt{fill:#191814;opacity:.55}.b1{fill:#1d84d4;opacity:.12}.b2{fill:#15994f;opacity:.12}.ln{stroke:#d6d3cb}.ex{fill:#d9413a;opacity:.12}.gp{fill:#6a57dc;opacity:.15}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media print{body{padding:0}}</style></head><body>
+<style>body{font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#191814;background:#fff;max-width:820px;margin:0 auto;padding:24px 18px}` +
+  `h1{font-size:24px;margin:0 0 4px}` +
+  `h2{font-size:15px;margin:26px 0 8px;border-bottom:1px solid #e6e3dd;padding-bottom:4px}.sub{color:#6b675f}` +
+  `table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}` +
+  `td,th{padding:5px 6px;border-bottom:1px solid #efede8;text-align:left;vertical-align:top}` +
+  `td.n{white-space:nowrap;font-weight:600}td.m{color:#6b675f;font-size:12.5px}` +
+  `.kp{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0}.kp div b{display:block;font-size:24px}` +
+  `.kp div span{color:#6b675f;font-size:12px}svg{width:100%;height:auto;display:block}` +
+  `.hr{fill:none;stroke:#e0464d;stroke-width:1.2}.sp{fill:none;stroke:#191814;stroke-width:1.4}` +
+  `.pt{fill:#191814;opacity:.55}.b1{fill:#1d84d4;opacity:.12}.b2{fill:#15994f;opacity:.12}.ln{stroke:#d6d3cb}` +
+  `.ex{fill:#d9413a;opacity:.12}.gp{fill:#6a57dc;opacity:.15}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}` +
+  `@media print{body{padding:0}}</style>` +
+  `</head><body>
 <h1>${esc2(recTitle(r))}</h1><p class="sub">${esc2(personName(r.who, 'Owner of the app'))} · ${new Date(r.t0).toLocaleString()} · ${clock(R.dur)} recorded${r.pos ? ` · ${REC_POS[r.pos].toLowerCase()}` : ''} · ${esc2(r.dev || 'Strap')}</p>
 ${r.note ? `<p>${esc2(r.note)}</p>` : ''}
-${A ? `<div class="kp"><div><b>${r1(A.rmssd)}</b><span>RMSSD, ms</span></div><div><b>${r1(A.hr)}</b><span>mean bpm</span></div><div><b>${r1(A.sdnn)}</b><span>SDNN, ms</span></div><div><b>${A.q}%</b><span>beats as recorded</span></div><div><b>${clock(A.dur)}</b><span>analysed</span></div></div>` : ''}
+${A ? `<div class="kp"><div><b>${r1(A.rmssd)}</b><span>RMSSD, ms</span></div><div><b>${r1(A.hr)}</b><span>mean bpm</span></div>` +
+  `<div><b>${r1(A.sdnn)}</b><span>SDNN, ms</span></div><div><b>${A.q}%</b><span>beats as recorded</span></div><div>` +
+  `<b>${clock(A.dur)}</b><span>analysed</span></div></div>` : ''}
 ${O?.m != null ? `<p>Against ${O.n} earlier readings of the same kind and position: <b>${O.word}</b> the usual band of ${r1(Math.exp(O.lo))}–${r1(Math.exp(O.hi))} ms (mean ± half an SD of ln RMSSD, the smallest worthwhile change).</p>` : ''}
-${hr.length > 2 ? `<h2>Heart rate, beat by beat</h2><svg viewBox="0 0 800 160">${(e.ex || []).map(([a, b]) => `<rect class="ex" x="${(a / R.dur * 800).toFixed(1)}" width="${((b - a) / R.dur * 800).toFixed(1)}" y="0" height="160"/>`).join('')}${(X.gaps || []).map(([a, b]) => `<rect class="gp" x="${(a / R.dur * 800).toFixed(1)}" width="${Math.max(1, (b - a) / R.dur * 800).toFixed(1)}" y="0" height="160"/>`).join('')}${svgLine(hr, 800, 160, 'hr')}</svg><p class="sub">${Math.round(Math.min(...hr.map(p => p[1])))}–${Math.round(Math.max(...hr.map(p => p[1])))} bpm over ${clock(R.dur)}.${(e.ex || []).length ? ' Red: excluded.' : ''}${X.gaps.length ? ' Violet: beats lost in transit.' : ''}${(r.marks || []).length ? ` Marks: ${r.marks.map(([s, l]) => `${clock(s)} ${esc2(l)}`).join('; ')}.` : ''}</p>` : ''}
+${hr.length > 2 ? `<h2>Heart rate, beat by beat</h2>` +
+  `<svg viewBox="0 0 800 160">${spans(e.ex, 'ex', 0)}${spans(X.gaps, 'gp', 1)}${svgLine(hr, 800, 160, 'hr')}</svg>` +
+  `<p class="sub">${Math.round(Math.min(...hr.map(p => p[1])))}–${Math.round(Math.max(...hr.map(p => p[1])))} bpm over ${clock(R.dur)}.${(e.ex || []).length ? ' Red: excluded.' : ''}${X.gaps.length ? ' Violet: beats lost in transit.' : ''}${(r.marks || []).length
+      ? ` Marks: ${r.marks.map(([s, l]) => `${clock(s)} ${esc2(l)}`).join('; ')}.` : ''}</p>` : ''}
 ${A ? `<h2>Every measure</h2><table>${MEASURES.map(row).join('')}</table>` : ''}
-${poin.length > 10 || S ? `<div class="two">${poin.length > 10 ? `<div><h2>Poincaré</h2><svg viewBox="0 0 240 240"><line class="ln" x1="0" y1="240" x2="240" y2="0"/>${poin.map(([a, b]) => `<circle class="pt" cx="${P(a)}" cy="${(240 - P(b)).toFixed(1)}" r="1.4"/>`).join('')}</svg><p class="sub">Each interval against the next. SD1 ${r1(A.sd1)} ms, SD2 ${r1(A.sd2)} ms.</p></div>` : ''}
-${S ? `<div><h2>Spectrum</h2><svg viewBox="0 0 240 240"><rect class="b1" x="${(0.04 / 0.45 * 240).toFixed(1)}" width="${(0.11 / 0.45 * 240).toFixed(1)}" y="0" height="240"/><rect class="b2" x="${(0.15 / 0.45 * 240).toFixed(1)}" width="${(0.25 / 0.45 * 240).toFixed(1)}" y="0" height="240"/><path class="sp" d="${S.f.map((f, i) => `${i ? 'L' : 'M'}${(f / 0.45 * 240).toFixed(1)},${(236 - S.p[i] / smx * 228).toFixed(1)}`).join('')}"/></svg><p class="sub">Lomb–Scargle, ms²/Hz. Blue LF 0.04–0.15 Hz, green HF 0.15–0.4 Hz.</p></div>` : ''}</div>` : ''}
-${pm.length > 1 ? `<h2>Minute by minute</h2><table><tr><th>Minute</th><th>Clock</th><th>bpm</th><th>range</th><th>RMSSD</th><th>SDNN</th><th>pNN50</th><th>clean</th></tr>${pm.map(m => `<tr><td>${m.m + 1}</td><td>${hms(new Date(r.t0 + m.m * 60000))}</td><td>${m.hr != null ? r1(m.hr) : '–'}</td><td>${m.minHr != null ? `${Math.round(m.minHr)}–${Math.round(m.maxHr)}` : '–'}</td><td>${m.rmssd != null ? r1(m.rmssd) : '–'}</td><td>${m.sdnn != null ? r1(m.sdnn) : '–'}</td><td>${m.pnn50 != null ? Math.round(m.pnn50) : '–'}</td><td>${m.q != null ? m.q + '%' : '–'}</td></tr>`).join('')}</table>` : ''}
-<h2>The signal</h2><p>${X ? `${X.C.n} beats came from the strap; ${Math.round(X.C.bad * 1000) / 10}% needed correcting (${Object.entries(X.C.kinds).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ') || 'none'}). ${X.gaps.length ? `${X.gaps.length} gaps where beats were lost in transit; no difference is taken across one.` : 'No beats were lost in transit.'}` : 'Saved before beats were kept: heart rate every 5 seconds only.'} ${edits.length ? `Edits by the person who recorded it: ${edits.join('; ')}. The original beats are kept unchanged in the strap file.` : 'No edits.'}</p>
-<h2>How the numbers were made</h2><p class="sub">RR intervals as sent by the strap (1/1024 s). Artefacts corrected with adaptive thresholds (Lipponen &amp; Tarvainen 2019). Time-domain and Poincaré measures over unbroken runs of included beats; frequency measures by Lomb–Scargle periodogram on the beat times, without resampling (Laguna 1998); bands and minimum lengths per the Task Force of the ESC and NASPE (1996) and Shaffer &amp; Ginsberg (2017). DFA α1 over 4–16 beats and α2 over 16–64 (Peng 1995). Breathing rate from the dominant rhythm in the beats (Schäfer &amp; Kratky 2008). The smallest worthwhile change is half the SD of a person's own ln RMSSD (Plews 2012; Buchheit 2014). Population values: Nunan et al. 2010. Not a medical device and not a diagnosis.</p>
+${poin.length > 10 || S ? `<div class="two">${poin.length > 10 ? `<div><h2>Poincaré</h2><svg viewBox="0 0 240 240">` +
+  `<line class="ln" x1="0" y1="240" x2="240" y2="0"/>${poin.map(([a, b]) => `<circle class="pt" cx="${P(a)}" cy="${(240 - P(b)).toFixed(1)}" r="1.4"/>`).join('')}</svg>` +
+  `<p class="sub">Each interval against the next. SD1 ${r1(A.sd1)} ms, SD2 ${r1(A.sd2)} ms.</p></div>` : ''}
+${S ? `<div><h2>Spectrum</h2><svg viewBox="0 0 240 240">` +
+  `<rect class="b1" x="${(0.04 / 0.45 * 240).toFixed(1)}" width="${(0.11 / 0.45 * 240).toFixed(1)}" y="0" height="240"/>` +
+  `<rect class="b2" x="${(0.15 / 0.45 * 240).toFixed(1)}" width="${(0.25 / 0.45 * 240).toFixed(1)}" y="0" height="240"/>` +
+  `<path class="sp" d="${S.f.map((f, i) => `${i ? 'L' : 'M'}${(f / 0.45 * 240).toFixed(1)},${(236 - S.p[i] / smx * 228).toFixed(1)}`).join('')}"/>` +
+  `</svg><p class="sub">Lomb–Scargle, ms²/Hz. Blue LF 0.04–0.15 Hz, green HF 0.15–0.4 Hz.</p></div>` : ''}</div>` : ''}
+${pm.length > 1 ? `<h2>Minute by minute</h2><table><tr><th>Minute</th><th>Clock</th><th>bpm</th><th>range</th><th>RMSSD</th>` +
+  `<th>SDNN</th><th>pNN50</th><th>clean</th></tr>${pm.map(m => `<tr><td>${m.m + 1}</td><td>${hms(new Date(r.t0 + m.m * 60000))}</td>` +
+  `<td>${m.hr != null ? r1(m.hr) : '–'}</td><td>${m.minHr != null ? `${Math.round(m.minHr)}–${Math.round(m.maxHr)}` : '–'}</td>` +
+  `<td>${m.rmssd != null ? r1(m.rmssd) : '–'}</td><td>${m.sdnn != null ? r1(m.sdnn) : '–'}</td>` +
+  `<td>${m.pnn50 != null ? Math.round(m.pnn50) : '–'}</td><td>${m.q != null ? m.q + '%' : '–'}</td></tr>`).join('')}</table>` : ''}
+<h2>The signal</h2><p>${X ? `${X.C.n} beats came from the strap; ${Math.round(X.C.bad * 1000) / 10}% needed correcting (${Object.entries(X.C.kinds).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ')
+    || 'none'}). ${X.gaps.length ? `${X.gaps.length} gaps where beats were lost in transit; no difference is taken across one.`
+    : 'No beats were lost in transit.'}` : 'Saved before beats were kept: heart rate every 5 seconds only.'} ${edits.length
+    ? `Edits by the person who recorded it: ${edits.join('; ')}. The original beats are kept unchanged in the strap file.`
+    : 'No edits.'}</p>
+<h2>How the numbers were made</h2>` +
+  `<p class="sub">RR intervals as sent by the strap (1/1024 s). Artefacts corrected with adaptive thresholds (Lipponen &amp; Tarvainen 2019). Time-domain and Poincaré measures over unbroken runs of included beats; frequency measures by Lomb–Scargle periodogram on the beat times, without resampling (Laguna 1998); bands and minimum lengths per the Task Force of the ESC and NASPE (1996) and Shaffer &amp; Ginsberg (2017). DFA α1 over 4–16 beats and α2 over 16–64 (Peng 1995). Breathing rate from the dominant rhythm in the beats (Schäfer &amp; Kratky 2008). The smallest worthwhile change is half the SD of a person's own ln RMSSD (Plews 2012; Buchheit 2014). Population values: Nunan et al. 2010. Not a medical device and not a diagnosis.</p>
 <p class="sub">Made by Health on ${new Date().toLocaleString()}.</p></body></html>`;
 }
 function recExport(r, how) {
@@ -500,7 +585,9 @@ function livePill() {
   if (!shown) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('a'); el.id = 'livepill'; document.body.appendChild(el); }
   el.href = where;
-  el.innerHTML = `<i class="lpdot"></i><span>${esc({ morning: 'Morning check', workout: 'Cardio', hrr: 'Recovery' }[HR.mode] || LABS[HR.mode]?.n || 'Recording')}${WEAR.who !== 'me' ? ` · ${esc(personName(WEAR.who))}` : ''}</span><b class="num">${clock((Date.now() - HR.t0) / 1000)}</b><b class="num">${HR.bpm ?? DASH}<small> bpm</small></b>`;
+  el.innerHTML = `<i class="lpdot"></i>` +
+    `<span>${esc({ morning: 'Morning check', workout: 'Cardio', hrr: 'Recovery' }[HR.mode] || LABS[HR.mode]?.n || 'Recording')}${WEAR.who !== 'me' ? ` · ${esc(personName(WEAR.who))}` : ''}</span>` +
+    `<b class="num">${clock((Date.now() - HR.t0) / 1000)}</b><b class="num">${HR.bpm ?? DASH}<small> bpm</small></b>`;
 }
 function stuPaint() {
   livePill();

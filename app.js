@@ -92,6 +92,27 @@ let screenKey = '';
 // changes the data goes through save(), which clears it; so does a new day.
 let viewOnly = false, memoDay = todayKey();
 function renderView() { viewOnly = true; render(); }
+// The page a full-screen overlay opens, by its type; anything else is a tab.
+const PAGE_VIEWS = { lab: vLab, beats: vBeatsGone, strap: vStrap, rec: vRec, person: vPerson, watch: vWatch, scan: vScan };
+function pageView(base, adding, setting) {
+  if (adding) return vAdd(base.key);
+  const page = PAGE_VIEWS[base?.type];
+  return page ? page(base.key) : setting ? vSet(base.key) : VIEWS[tab]();
+}
+// The sheet over the page: an import waiting for a yes, then a pop-up, then an evidence sheet.
+const IMPORT_VIEWS = { halftone: vHalftone, opengym: vOpenGym, strap: vStrapImport };
+function sheetView() {
+  if (pending) return (IMPORT_VIEWS[pending.type] || vImport)(pending);
+  if (pop && POPS[pop.kind]) return part(POPS[pop.kind], pop);
+  return overlay?.type === 'why' ? vWhy(overlay.key) : '';
+}
+function banners() {
+  const note = loadNote ? `<p class="flag banner">${loadNote} <button class="link" data-act="dismissnote" data-dismiss>OK</button></p>` : '';
+  const failed = !saveFailed ? '' : VH
+    ? `Your changes could not be written to the app’s files (${esc(VAULT.err || 'unknown error')}). Free some space on the phone; the app keeps trying.`
+    : 'Storage is full or blocked: changes are not being kept. Export a backup from You › Backup and data.';
+  return note + (failed ? `<p class="flag banner">${failed}</p>` : '');
+}
 // A failure in one screen must never blank the app or touch stored data.
 function render() {
   if (!viewOnly || memoDay !== todayKey()) memo.clear();
@@ -102,9 +123,8 @@ function render() {
   const adding = base?.type === 'add' && MEALS.some(m => m[0] === base.key), setting = FULL.includes(base?.type);
   const key = base ? `${base.type}-${base.key}` : tab + (tab === 'food' ? day : '');
   try {
-    const banner = (loadNote ? `<p class="flag banner">${loadNote} <button class="link" data-act="dismissnote" data-dismiss>OK</button></p>` : '') + (saveFailed ? `<p class="flag banner">${VH ? `Your changes could not be written to the app’s files (${esc(VAULT.err || 'unknown error')}). Free some space on the phone; the app keeps trying.` : 'Storage is full or blocked: changes are not being kept. Export a backup from You › Backup and data.'}</p>` : '');
-    paint($('#view'), banner + (adding ? vAdd(base.key) : base?.type === 'lab' ? vLab(base.key) : base?.type === 'beats' ? vBeatsGone(base.key) : base?.type === 'strap' ? vStrap(base.key) : base?.type === 'rec' ? vRec(base.key) : base?.type === 'person' ? vPerson(base.key) : base?.type === 'watch' ? vWatch(base.key) : base?.type === 'scan' ? vScan(base.key) : setting ? vSet(base.key) : VIEWS[tab]()), key !== screenKey);
-    paint($('#sheet'), pending ? (pending.type === 'halftone' ? vHalftone(pending) : pending.type === 'opengym' ? vOpenGym(pending) : pending.type === 'strap' ? vStrapImport(pending) : vImport(pending)) : pop && POPS[pop.kind] ? part(POPS[pop.kind], pop) : overlay?.type === 'why' ? vWhy(overlay.key) : '', !$('#sheet .sheet'));
+    paint($('#view'), banners() + pageView(base, adding, setting), key !== screenKey);
+    paint($('#sheet'), sheetView(), !$('#sheet .sheet'));
     screenKey = key;
   } catch (err) {
     console.error(err);

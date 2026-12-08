@@ -8,7 +8,9 @@ function syncLine() {
   if (!NATIVE) return '';
   const st = SYNC.status;
   if (st && st.sdk !== 'ok') return `<p class="syncline flag" id="syncline">${st.sdk === 'update' ? 'Health Connect needs an update from the Play Store.' : 'Health Connect is not available on this phone.'}</p>`;
-  if (st && !st.granted?.length) return `<div class="callout" id="syncline"><b>Bring in your watch data</b><span class="sub">Steps, sleep, heart rate, workouts and weight arrive by themselves from Health Connect. Nothing leaves the phone.</span><button class="solid" data-act="hcask">Allow access</button></div>`;
+  if (st && !st.granted?.length) return `<div class="callout" id="syncline"><b>Bring in your watch data</b>` +
+    `<span class="sub">Steps, sleep, heart rate, workouts and weight arrive by themselves from Health Connect. Nothing leaves the phone.</span>` +
+    `<button class="solid" data-act="hcask">Allow access</button></div>`;
   // Two different times, said apart: when the watch app last passed data to Health Connect (how fresh the numbers
   // really are), and when this app last read it. "Synced 1 min ago" alone would look fresh while showing old data.
   const W = watchWrote(), lag = watchLagging(), F = S.meta.fresh;
@@ -19,7 +21,11 @@ function syncLine() {
   const sub = SYNC.busy || SYNC.err || !S.meta.sync ? '' : lag
     ? `Nothing new from ${esc(W.src || 'the watch')} for ${ago(W.w).replace(/ ago$/, '')}. ${esc(W.src || 'The watch app')} only passes data on when it syncs with the watch: open it, let it sync, and come back.`
     : `Health read it ${ago(F?.read || S.meta.sync)}${F?.err?.length ? ` · ${plural(F.err.length, 'kind')} could not be read` : ''}`;
-  return `<div class="syncline ${SYNC.err ? 'err' : lag ? 'lag' : ''}" id="syncline"><span class="grow"><span>${text}</span>${sub ? `<span class="sub small">${sub}</span>` : ''}</span>${watchAppHere() && (lag || !W) ? `<button class="mini" data-act="zepp">Open ${watchApp()}</button>` : ''}<button class="mini" data-act="sync" ${SYNC.busy ? 'disabled' : ''} aria-label="Read Health Connect now">${SYNC.busy ? '…' : '↻'}</button></div>`;
+  return `<div class="syncline ${SYNC.err ? 'err' : lag ? 'lag' : ''}" id="syncline"><span class="grow">` +
+    `<span>${text}</span>${sub ? `<span class="sub small">${sub}</span>` : ''}</span>${watchAppHere() && (lag || !W)
+        ? `<button class="mini" data-act="zepp">Open ${watchApp()}</button>`
+        : ''}<button class="mini" data-act="sync" ${SYNC.busy ? 'disabled' : ''} aria-label="Read Health Connect now">${SYNC.busy ? '…' : '↻'}</button>` +
+    `</div>`;
 }
 // A fresh install or a reinstall: offer the backup once. It goes for good when you dismiss it, choose a backup
 // folder, import, or once there is anything in the app at all, including watch data.
@@ -84,7 +90,9 @@ function nextAction() {
 }
 function nextCard() {
   const N = nextAction(), done = N.id === 'none', tag = N.at.startsWith('href') ? 'a' : 'button';
-  return `<section class="card nextcard ${done ? 'done' : ''}" style="--c:${N.c}" aria-label="Next"><span class="ti">${ic(N.icon)}</span><span class="grow"><span class="eyebrow">Next</span><b>${esc(N.t)}</b></span><${tag} class="${done ? 'ghost' : 'solid'} mini2" ${N.at}>${esc(N.b)}</${tag}></section>`;
+  return `<section class="card nextcard ${done ? 'done' : ''}" style="--c:${N.c}" aria-label="Next">` +
+    `<span class="ti">${ic(N.icon)}</span><span class="grow"><span class="eyebrow">Next</span><b>${esc(N.t)}</b></span>` +
+    `<${tag} class="${done ? 'ghost' : 'solid'} mini2" ${N.at}>${esc(N.b)}</${tag}></section>`;
 }
 // The three numbers the day turns on: how recovered you are, what is left to eat, and how you slept.
 function trio() {
@@ -138,10 +146,13 @@ function nowList() {
   }
   const y = shift(k, -1), ask = hr >= 5 && hr < 14 && (!S.tags[y] || TAGNOW === y) && (S.meta.h9 || Object.keys(S.hrv).length);
   if (!items.length && !ask) return '';
-  const row = ([icn, c, t, s, at]) => `<${at.startsWith('href') ? 'a' : 'button'} class="nw" ${at} style="--c:${c}"><span class="ti">${ic(icn)}</span><span class="grow"><b>${esc(t)}</b><span class="sub">${esc(s)}</span></span><span class="chev">›</span></${at.startsWith('href') ? 'a' : 'button'}>`;
+  const row = ([icn, c, t, s, at]) => `<${at.startsWith('href') ? 'a' : 'button'} class="nw" ${at} style="--c:${c}"><span class="ti">${ic(icn)}</span>` +
+    `<span class="grow"><b>${esc(t)}</b><span class="sub">${esc(s)}</span></span><span class="chev">›</span></${at.startsWith('href') ? 'a' : 'button'}>`;
   const tags = ask ? `<div class="nw tags" style="--c:var(--sleep)"><div class="tagtop"><span class="ti">${ic('sleep')}</span><b>${DAYTAG_ASK}</b></div>${dayTagChips(y, S.tags[y] || [], true)}</div>` : '';
   // Two or three things due sit side by side as tiles (one row of the screen, not three); one alone keeps its full line.
-  const shown = items.slice(0, 3), tile = ([icn, c, t, s, at, sh]) => `<${at.startsWith('href') ? 'a' : 'button'} class="nwt" ${at} style="--c:${c}" aria-label="${esc(t)}: ${esc(s)}"><span class="ti">${ic(icn)}</span><b>${esc(t)}</b><span class="sub">${esc(sh || s)}</span></${at.startsWith('href') ? 'a' : 'button'}>`;
+  const shown = items.slice(0, 3), tile = ([icn, c, t, s, at, sh]) => `<${at.startsWith('href') ? 'a' : 'button'} class="nwt" ${at} style="--c:${c}" aria-label="${esc(t)}: ${esc(s)}">` +
+    `<span class="ti">${ic(icn)}</span><b>${esc(t)}</b><span class="sub">${esc(sh || s)}</span>` +
+    `</${at.startsWith('href') ? 'a' : 'button'}>`;
   const list = shown.length >= 2 ? `<div class="nwtiles n${shown.length}">${shown.map(tile).join('')}</div>` : shown.map(row).join('');
   return `<section class="nowlist" aria-label="Due today">${list}${tags}</section>`;
 }
@@ -151,7 +162,10 @@ function fuelCard() {
   const k = todayKey(), T = targets(), t = totals(k), due = nextMeal();
   const rows = MEALS.map(([m, l]) => {
     const mt = totals(k, m);
-    return `<button class="mtile ${mt.n ? 'has' : ''} ${m === due && !mt.n ? 'due' : ''}" data-act="addto" data-m="${m}" aria-label="Add to ${l}"><span class="mi">${ic(MEAL_IC[m])}</span><span class="ml">${l}</span>${mt.n ? `<b class="num">${fmt(mt.k)}</b><span class="msub">${Math.round(mt.p)} g protein</span>` : `<b class="add">${ic('plus')}</b><span class="msub">${m === due ? 'due now' : 'empty'}</span>`}</button>`;
+    return `<button class="mtile ${mt.n ? 'has' : ''} ${m === due && !mt.n ? 'due' : ''}" data-act="addto" data-m="${m}" aria-label="Add to ${l}">` +
+      `<span class="mi">${ic(MEAL_IC[m])}</span><span class="ml">${l}</span>${mt.n ? `<b class="num">${fmt(mt.k)}</b>` +
+      `<span class="msub">${Math.round(mt.p)} g protein</span>` : `<b class="add">${ic('plus')}</b>` +
+      `<span class="msub">${m === due ? 'due now' : 'empty'}</span>`}</button>`;
   }).join('');
   return `<section class="card" id="fuel" aria-label="Meals: ${Math.round(t.p)} of ${T.protein} g protein"><div class="mtiles">${rows}</div></section>`;
 }
@@ -163,7 +177,11 @@ function insightCard() {
   const start = new Date().getDate() % H.length, i = (start + (deckI ?? 0)) % H.length, h = H[i];
   const c = { food: 'var(--fuel)', heart: 'var(--heart)', sleep: 'var(--sleep)', body: 'var(--body)', move: 'var(--move)', train: 'var(--move)' }[h.dom] || 'var(--accent)';
   const many = H.length > 1;
-  return `<a class="card tap insight ${many ? 'deck' : ''} ${deckI ? 'enter' : ''}" href="${h.href}" ${many ? 'data-fling="deck"' : ''} data-k="ins${i}"><span class="ico" style="--c:${c}">${ic('spark')}</span><span><span class="eyebrow">From your data${many ? ` · ${(i - start + H.length) % H.length + 1} of ${H.length}` : ''}</span><b>${esc(h.t)}</b></span><span class="chev">›</span>${many ? `<span class="deckdots">${H.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</span>` : ''}</a>`;
+  return `<a class="card tap insight ${many ? 'deck' : ''} ${deckI ? 'enter' : ''}" href="${h.href}" ${many ? 'data-fling="deck"' : ''} data-k="ins${i}">` +
+    `<span class="ico" style="--c:${c}">${ic('spark')}</span><span>` +
+    `<span class="eyebrow">From your data${many ? ` · ${(i - start + H.length) % H.length + 1} of ${H.length}` : ''}</span>` +
+    `<b>${esc(h.t)}</b></span><span class="chev">›</span>${many ? `<span class="deckdots">${H.map((_, j) => `<i class="${j === i ? 'on' : ''}">` +
+    `</i>`).join('')}</span>` : ''}</a>`;
 }
 // The body and movement side by side: the weight trend with its rate, and today's steps against the goal.
 function bodyMove() {
@@ -182,7 +200,9 @@ function bodyMove() {
       <div class="dualrow"><span class="kpi"><b class="num">${r1(w ?? M.W ?? T.wt)}<i>kg</i></b><span class="sub">${rate != null ? `${sign(rate, 2)} kg a week` : 'trend after a week'}${w != null ? `<br>trend ${r1(M.W ?? T.wt)} kg` : ''}</span></span>${spark}</div></button>
     <a class="card tap" href="#review-long">
       <span class="eyebrow">Move</span>
-      <div class="dualrow">${ring('t-steps', st / T.stepGoal, { c: 'var(--move)', size: 46, stroke: 8, cls: 'mvring', inner: `<b class="num">${Math.round(Math.min(999, st / T.stepGoal * 100))}</b>` })}<span class="kpi"><b class="num">${fmt(st)}</b><span class="sub">of ${fmt(T.stepGoal)} steps<br>${Math.round(A.who)}/150 active min this week</span></span></div></a></div>`;
+      <div class="dualrow">${ring('t-steps', st / T.stepGoal, { c: 'var(--move)', size: 46, stroke: 8, cls: 'mvring', inner: `<b class="num">${Math.round(Math.min(999, st / T.stepGoal * 100))}</b>` })}<span class="kpi">` +
+        `<b class="num">${fmt(st)}</b><span class="sub">of ${fmt(T.stepGoal)} steps<br>${Math.round(A.who)}/150 active min this week</span>` +
+        `</span></div></a></div>`;
 }
 // Last night: length, stages, heart rate asleep, and how regular the week's sleep has been.
 function nightCard() {
@@ -190,7 +210,9 @@ function nightCard() {
   if (sl == null && !sx) return '';
   const prev = range(28, shift(k, -1)), H = versus(sx?.hr, prev.map(d => S.sleepx[d]?.hr));
   return `<button class="card tap" data-act="dayx" data-k="${k}" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;border:0">${cardHead('Last night', 'sleep', 'var(--sleep)', '<span class="chev">›</span>')}
-    ${stats([[sl != null ? `${Math.floor(sl)}<i>h</i> ${Math.round((sl % 1) * 60)}<i>m</i>` : DASH, 'asleep'], [sx?.hr ? `${Math.round(sx.hr)}<i>bpm</i>` : DASH, `heart rate asleep${H.word && H.word !== 'usual' ? `, ${H.word}` : ''}`], [Q.v != null ? Math.round(Q.v) : DASH, Q.v != null ? 'regularity (SRI)' : 'regularity after 5 nights']])}
+    ${stats([[sl != null ? `${Math.floor(sl)}<i>h</i> ${Math.round((sl % 1) * 60)}<i>m</i>` : DASH, 'asleep'],
+        [sx?.hr ? `${Math.round(sx.hr)}<i>bpm</i>` : DASH, `heart rate asleep${H.word && H.word !== 'usual' ? `, ${H.word}` : ''}`],
+        [Q.v != null ? Math.round(Q.v) : DASH, Q.v != null ? 'regularity (SRI)' : 'regularity after 5 nights']])}
     ${sx ? miniStages(sx) : ''}</button>`;
 }
 // Training on Today is one card and two buttons: the next session in openGym (exercises, loads, today's guidance),
@@ -235,12 +257,27 @@ function vLog() {
   const strap = S.meta.h9 || Object.keys(S.hrv).length;
   return `${sheetTop(`Log · ${when}`, 'What happened?', 'log')}
     <div class="eyebrow qlabel">Food</div>
-    <div class="qgrid">${meals}${tile('bolt', 'var(--fuel)', 'Quick kcal', 'a meal out', `data-act="addto" data-m="${m}" data-k="${k}" data-c="quick"`)}${tile('copy', 'var(--fuel)', 'Plates', `${S.plates.length + THALI.length}`, `data-act="addto" data-m="${m}" data-k="${k}" data-c="thali"`)}${tile('search', 'var(--fuel)', 'Search', 'any food', `data-act="addto" data-m="${m}" data-k="${k}" data-c="find"`)}${tile('scan', 'var(--fuel)', 'Barcode', 'a pack', `data-act="scango" data-m="${m}" data-k="${k}"`)}</div>
+    <div class="qgrid">${meals}${tile('bolt', 'var(--fuel)', 'Quick kcal', 'a meal out',
+        `data-act="addto" data-m="${m}" data-k="${k}" data-c="quick"`)}${tile('copy', 'var(--fuel)', 'Plates',
+        `${S.plates.length + THALI.length}`, `data-act="addto" data-m="${m}" data-k="${k}" data-c="thali"`)}${tile('search',
+        'var(--fuel)', 'Search', 'any food', `data-act="addto" data-m="${m}" data-k="${k}" data-c="find"`)}${tile('scan', 'var(--fuel)',
+        'Barcode', 'a pack', `data-act="scango" data-m="${m}" data-k="${k}"`)}</div>
     <div class="eyebrow qlabel">Body</div>
-    <div class="qgrid">${tile('body', 'var(--body)', 'Weight', S.weights[todayKey()] != null ? `${kg(S.weights[todayKey()])} kg` : '', 'data-act="weigh" data-s="weights"')}${tile('tape', 'var(--body)', 'Waist', '', 'data-act="weigh" data-s="waist"')}${tile('move', 'var(--move)', 'Cardio', '', 'data-act="cardioadd"')}${tile('sleep', 'var(--sleep)', 'Your day', '', `data-act="dayx" data-k="${todayKey()}"`)}</div>
+    <div class="qgrid">${tile('body', 'var(--body)', 'Weight', S.weights[todayKey()] != null ? `${kg(S.weights[todayKey()])} kg`
+        : '', 'data-act="weigh" data-s="weights"')}${tile('tape', 'var(--body)', 'Waist', '',
+        'data-act="weigh" data-s="waist"')}${tile('move', 'var(--move)', 'Cardio', '', 'data-act="cardioadd"')}${tile('sleep',
+        'var(--sleep)', 'Your day', '', `data-act="dayx" data-k="${todayKey()}"`)}</div>
     <div class="eyebrow qlabel">What the day held</div>${tagRow()}
     <div class="eyebrow qlabel">Heart, with the strap</div>
-    <div class="qgrid">${tile('strap', 'var(--heart)', 'Strap', HR.conn === 'on' ? `${HR.bpm ?? DASH} bpm` : `${recList().length} sessions`, 'href="#strap-live" data-act="popnav"')}${tile('heart', 'var(--heart)', strap ? 'Morning check' : 'Morning', S.hrv[todayKey()] ? 'done' : '', 'href="#recovery-rec" data-act="popnav"')}${tile('breathe', 'var(--pro)', 'Breathe', '', 'href="#lab-breathe" data-act="popnav"')}${tile('pulse', 'var(--heart)', 'Spot check', '', 'href="#lab-spot" data-act="popnav"')}${tile('insight', 'var(--heart)', 'Live', '', 'href="#lab-live" data-act="popnav"')}${tile('wave', 'var(--good)', 'Resonance', 'finder', 'href="#lab-rf" data-act="popnav"')}${tile('stand', 'var(--sleep)', 'Stand-up', 'test', 'href="#lab-ortho" data-act="popnav"')}</div></aside>`;
+    <div class="qgrid">${tile('strap', 'var(--heart)', 'Strap', HR.conn === 'on' ? `${HR.bpm ?? DASH} bpm`
+        : `${recList().length} sessions`, 'href="#strap-live" data-act="popnav"')}${tile('heart', 'var(--heart)',
+        strap ? 'Morning check' : 'Morning', S.hrv[todayKey()] ? 'done' : '', 'href="#recovery-rec" data-act="popnav"')}${tile('breathe',
+        'var(--pro)', 'Breathe', '', 'href="#lab-breathe" data-act="popnav"')}${tile('pulse', 'var(--heart)', 'Spot check', '',
+        'href="#lab-spot" data-act="popnav"')}${tile('insight', 'var(--heart)', 'Live', '',
+        'href="#lab-live" data-act="popnav"')}${tile('wave', 'var(--good)', 'Resonance', 'finder',
+        'href="#lab-rf" data-act="popnav"')}${tile('stand', 'var(--sleep)', 'Stand-up', 'test',
+        'href="#lab-ortho" data-act="popnav"')}</div>` +
+      `</aside>`;
 }
 
 // ---------- the scale and the tape ----------
@@ -257,9 +294,15 @@ function vWeigh() {
   const d = v - base, last = Object.keys(S[s]).filter(x => x < k).sort().pop();
   return `${sheetTop(isW ? 'After the toilet, before food or water' : 'Midway between the lowest rib and the hip bone, after breathing out', isW ? 'Weigh in' : 'Waist', `weigh-${s}`)}
     ${seg('wgday', [[todayKey(), 'Today'], [shift(todayKey(), -1), 'Yesterday']], k, 'tight')}
-    <div class="amount"><button class="step" data-act="wg" data-d="-1" data-repeat="wg-" aria-label="Less">−</button><label class="qbox"><input id="wgin" class="qin num" type="number" inputmode="decimal" step="${step}" value="${r1(v)}" aria-label="${isW ? 'Weight in kg' : 'Waist in cm'}"><span>${isW ? 'kg' : 'cm'}</span></label><button class="step" data-act="wg" data-d="1" data-repeat="wg+" aria-label="More">+</button></div>
+    <div class="amount"><button class="step" data-act="wg" data-d="-1" data-repeat="wg-" aria-label="Less">−</button>` +
+      `<label class="qbox"><input id="wgin" class="qin num" type="number" inputmode="decimal" step="${step}" value="${r1(v)}" aria-label="${isW ? 'Weight in kg' : 'Waist in cm'}">` +
+      `<span>${isW ? 'kg' : 'cm'}</span></label>` +
+      `<button class="step" data-act="wg" data-d="1" data-repeat="wg+" aria-label="More">+</button></div>
     ${scrubber('wg', clamp(r1(v), lo, hi), { step, min: lo, max: hi, px: isW ? 12 : 16, major: isW ? 10 : 4, label: x => Math.round(x) })}
-    <p class="sub center num" id="wgnote">${isW ? `${Math.abs(d) < 0.05 ? 'On' : `${sign(d, 1)} kg from`} your trend of ${r1(base)} kg` : `${Math.abs(d) < 0.25 ? 'Same as' : `${sign(d, 1)} cm from`} the last, ${r1(base)} cm`}${last ? ` · last ${dateLabel(last, { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}</p>
+    <p class="sub center num" id="wgnote">${isW
+        ? `${Math.abs(d) < 0.05 ? 'On' : `${sign(d, 1)} kg from`} your trend of ${r1(base)} kg`
+        : `${Math.abs(d) < 0.25 ? 'Same as' : `${sign(d, 1)} cm from`} the last, ${r1(base)} cm`}${last ? ` · last ${dateLabel(last,
+        { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}</p>
     <div class="rowb">${S[s][k] != null ? '<button class="ghost" data-act="wgdel">Remove</button>' : ''}<span class="grow"></span><button class="solid" data-act="wgsave">Save ${isW ? 'weight' : 'waist'}</button></div></aside>`;
 }
 SCRUB.wg = v => { WG.v = v; const i = $('#wgin'); if (i && document.activeElement !== i) i.value = r1(v); wgNote(); };
@@ -299,7 +342,8 @@ function todayAct(a, el) {
     if (a === 'wgsave' && v == null) { buzz('warn'); toast('That value is out of range'); return true; }
     if (MANUAL.includes(s)) setManual(s, k, v); else if (v == null) delete S[s][k]; else S[s][k] = r1(v);
     save(); closePop();
-    const off = s === 'weights' && v != null ? weighCheck(k, v) : null, undo = { label: 'Undo', fn: () => { if (prev == null) { if (MANUAL.includes(s)) setManual(s, k, null); else delete S[s][k]; } else { S[s][k] = prev; if (MANUAL.includes(s) && !prevMan) delete S.manual[s][k]; } save(); render(); } };
+    const off = s === 'weights' && v != null ? weighCheck(k, v) : null, undo = { label: 'Undo',
+        fn: () => { if (prev == null) { if (MANUAL.includes(s)) setManual(s, k, null); else delete S[s][k]; } else { S[s][k] = prev; if (MANUAL.includes(s) && !prevMan) delete S.manual[s][k]; } save(); render(); } };
     if (off != null) { buzz('warn'); toast(`${sign(off, 1)} kg from your trend. A typo?`, 7000, undo); }
     else { buzz(v == null ? 'heavy' : 'ok'); toast(v == null ? 'Removed' : `${r1(v)} ${s === 'weights' ? 'kg' : 'cm'} saved`, 5000, undo); }
     return true;

@@ -81,10 +81,18 @@ function sessionList() {
   // openGym sessions Health Connect already has, whose sets have not arrived yet (openGym's backup comes later).
   const pending = range(7).filter(k => !S.lifts[k]).flatMap(k => sessions(k).filter(s => s.og).map(s => ({ k, s })));
   if (!ks.length && !pending.length) return para(S.meta.og || OGF.folder ? 'No lifting in the last three weeks.' : 'Sessions you log in openGym appear here with every set. Link openGym in You › Data sources.');
-  return `<ul class="list">${pending.map(({ k, s }) => `<li><span class="grow"><span class="nm">${esc(s.kind)} ${src('watch')}</span><span class="sub">${dateLabel(k, { weekday: 'short', day: 'numeric', month: 'short' })} · ${dur(s.dur / 60)}${s.avg ? ` · avg ${Math.round(s.avg)} bpm` : ''} · sets arrive with openGym’s next backup</span></span></li>`).join('')}
+  return `<ul class="list">${pending.map(({ k, s }) => `<li><span class="grow">` +
+    `<span class="nm">${esc(s.kind)} ${src('watch')}</span>` +
+    `<span class="sub">${dateLabel(k, { weekday: 'short', day: 'numeric', month: 'short' })} · ${dur(s.dur / 60)}${s.avg ? ` · avg ${Math.round(s.avg)} bpm` : ''} · sets arrive with openGym’s next backup</span>` +
+    `</span></li>`).join('')}
     ${ks.map((k, i) => { const St = dayStats(k), L = S.lifts[k];
-      return `${i === 4 ? `</ul><details class="inner hist"><summary>Earlier · ${ks.length - 4}</summary><ul class="list">` : ''}<li><button class="rowbtn" data-act="sessinfo" data-k="${k}"><span class="grow"><span class="nm">${esc(dayName(k))} ${L.src === 'og' ? '<span class="src s-og">openGym</span>' : ''}</span>
-        <span class="sub">${dateLabel(k, { weekday: 'short', day: 'numeric', month: 'short' })} · ${plural(St.sets, 'set')} · ${fmt(St.load)} kg${St.mins ? ` · ${dur(St.mins)}` : ''}${St.h?.avg ? ` · ${Math.round(St.h.avg)} bpm avg` : ''}${St.prs ? ` · <b class="up">${plural(St.prs, 'best')}</b>` : ''}</span></span><span class="chev">›</span></button></li>`; }).join('')}</ul>${ks.length > 4 ? '</details>' : ''}`;
+      return `${i === 4 ? `</ul><details class="inner hist"><summary>Earlier · ${ks.length - 4}</summary>` +
+        `<ul class="list">` : ''}<li><button class="rowbtn" data-act="sessinfo" data-k="${k}"><span class="grow">` +
+        `<span class="nm">${esc(dayName(k))} ${L.src === 'og' ? '<span class="src s-og">openGym</span>' : ''}</span>
+        <span class="sub">${dateLabel(k,
+            { weekday: 'short', day: 'numeric', month: 'short' })} · ${plural(St.sets, 'set')} · ${fmt(St.load)} kg${St.mins ? ` · ${dur(St.mins)}` : ''}${St.h?.avg ? ` · ${Math.round(St.h.avg)} bpm avg` : ''}${St.prs
+            ? ` · <b class="up">${plural(St.prs, 'best')}</b>` : ''}</span>` +
+          `</span><span class="chev">›</span></button></li>`; }).join('')}</ul>${ks.length > 4 ? '</details>' : ''}`;
 }
 function vSession(p) {
   const k = p.k, L = S.lifts[k];
@@ -116,13 +124,17 @@ function strengthBlock() {
   };
   return `${St ? para(`Across ${plural(St.n, 'lift')}, the best estimates of the last two sessions are <b>${sign(St.pct, 0)}%</b> against the first two in 12 weeks.${S.settings.pace !== 'maintain' ? ' Holding strength while the weight falls is the sign the loss is fat.' : ''}`) : ''}
     <ul class="list">${lifts.map(([id, a]) => { const ch = (mean(a.slice(-2).map(x => x.v)) / mean(a.slice(0, 2).map(x => x.v)) - 1) * 100;
-      return `<li><span class="grow"><span class="nm">${esc(exName(id))}</span><span class="sub">${plural(a.length, 'session')} · now ${Math.round(a[a.length - 1].v)} kg est. 1RM</span></span>${spark(a)}<b class="num side ${ch >= 0 ? 'up' : 'down'}">${sign(ch, 0)}<i>%</i></b></li>`; }).join('')}</ul>`;
+      return `<li><span class="grow"><span class="nm">${esc(exName(id))}</span>` +
+        `<span class="sub">${plural(a.length, 'session')} · now ${Math.round(a[a.length - 1].v)} kg est. 1RM</span>` +
+        `</span>${spark(a)}<b class="num side ${ch >= 0 ? 'up' : 'down'}">${sign(ch, 0)}<i>%</i></b></li>`; }).join('')}</ul>`;
 }
 
 // ---------- the muscle map ----------
 function muscleBlock() {
   const v = volume(), g = groupVolume(), sel = mapSel && MUS[mapSel] ? mapSel : null;
-  const info = sel ? `<p class="mapinfo"><b>${MUS[sel][0]}</b> ${r1(v[sel])} sets · ${v[sel] >= 10 ? 'enough to build' : v[sel] >= 4 ? 'enough to keep' : v[sel] > 0 ? 'below the 4 that keep muscle in a deficit' : 'not trained this week'}<span class="sub">${MUS[sel][1]}. ${exFor(sel)}</span></p>` : '<p class="sub mapinfo">Tap a muscle for its sets. 4 a week keeps muscle in a deficit; about 10 builds it.</p>';
+  const info = sel ? `<p class="mapinfo">` +
+    `<b>${MUS[sel][0]}</b> ${r1(v[sel])} sets · ${v[sel] >= 10 ? 'enough to build' : v[sel] >= 4 ? 'enough to keep' : v[sel] > 0 ? 'below the 4 that keep muscle in a deficit' : 'not trained this week'}<span class="sub">${MUS[sel][1]}. ${exFor(sel)}</span>` +
+    `</p>` : '<p class="sub mapinfo">Tap a muscle for its sets. 4 a week keeps muscle in a deficit; about 10 builds it.</p>';
   return `<div class="bodymap">${bodySvg('anterior', v, sel)}${bodySvg('posterior', v, sel)}</div>
     ${legend([['m l1', 'under 4'], ['m l3', '4–10'], ['m l4', '10+']])}${info}
     <div class="vol">${GROUPS.map(x => `<span>${x}</span>${meter(g[x], 10, g[x] >= 10 ? 'ok' : g[x] >= 4 ? '' : 'low')}<b class="num">${r1(g[x])}</b>`).join('')}</div>`;
@@ -136,8 +148,14 @@ function exFor(m) {
 function cardioList() {
   const list = range(14).flatMap(k => sessions(k).filter(s => !s.strength).map(s => ({ ...s, k }))).reverse();
   if (!list.length) return para('No cardio in the last 14 days. Workouts the watch records arrive here by themselves.');
-  return `<ul class="list">${list.map(s => `<li><button class="rowbtn" data-act="cardioinfo" data-k="${s.k}" data-t="${s.t || ''}" data-src="${s.src}"><span class="grow"><span class="nm">${esc(s.kind)} ${src(s.src === 'strap' ? 'strap' : s.src === 'manual' ? 'typed' : s.corrected ? 'adj' : 'watch')}</span>
-    <span class="sub">${dateLabel(s.k, { weekday: 'short', day: 'numeric', month: 'short' })}${s.t ? ` · ${hm(new Date(s.t).getHours() * 60 + new Date(s.t).getMinutes())}` : ''} · ${dur(s.dur / 60)}${s.avg ? ` · avg ${Math.round(s.avg)}, max ${Math.round(s.max)} bpm` : ''}${s.noHr ? ' · no heart rate, counted as moderate' : ''}</span></span>
+  return `<ul class="list">${list.map(s => `<li>` +
+    `<button class="rowbtn" data-act="cardioinfo" data-k="${s.k}" data-t="${s.t || ''}" data-src="${s.src}"><span class="grow">` +
+    `<span class="nm">${esc(s.kind)} ${src(s.src === 'strap' ? 'strap' : s.src === 'manual' ? 'typed' : s.corrected ? 'adj' : 'watch')}</span>
+    <span class="sub">${dateLabel(s.k, { weekday: 'short', day: 'numeric', month: 'short' })}${s.t
+        ? ` · ${hm(new Date(s.t).getHours() * 60 + new Date(s.t).getMinutes())}` : ''} · ${dur(s.dur / 60)}${s.avg
+        ? ` · avg ${Math.round(s.avg)}, max ${Math.round(s.max)} bpm`
+        : ''}${s.noHr ? ' · no heart rate, counted as moderate' : ''}</span>` +
+      `</span>
     <b class="num side">${Math.round((s.z[1] + 2 * (s.z[2] + s.z[3])) / 60)}<i>min</i></b></button></li>`).join('')}</ul>`;
 }
 // Every strap session that crossed α1 0.75, newest first, and the median of the last three.
@@ -151,8 +169,12 @@ function thresholdBlock() {
   if (!T.length) return para(`Not found yet. Wear the H9 for 15–20 minutes of cardio that starts easy and builds. ${why('dfa', 'How it works')}`);
   const m = Math.round(median(T.slice(0, 3).map(x => x.hr))), pct = Math.round((m - H.rest) / (H.max - H.rest) * 100);
   return `${stats([[m, 'bpm, aerobic threshold'], [`${pct}%`, 'of heart-rate reserve'], [T.length, plural(T.length, 'session').replace(/^\d+ /, '')]])}
-    ${para(`Below about ${m} bpm is easy aerobic work you can do a lot of; above it, effort and fatigue climb faster. The WHO zones still count your minutes (moderate from ${H.zones[0]}, vigorous from ${H.zones[1]}). ${T.length < 3 ? 'One estimate can be off by several beats; three that agree are worth trusting.' : ''} ${why('dfa', 'How it works')}`)}
-    ${T.length > 1 ? `<details class="inner hist"><summary>Every estimate · ${T.length}</summary><ul class="list">${T.map(x => `<li><span class="grow"><span class="nm">${dateLabel(x.k, { weekday: 'short', day: 'numeric', month: 'short' })}</span></span><b class="num side">${x.hr}<i>bpm</i></b></li>`).join('')}</ul></details>` : ''}`;
+    ${para(`Below about ${m} bpm is easy aerobic work you can do a lot of; above it, effort and fatigue climb faster. The WHO zones still count your minutes (moderate from ${H.zones[0]}, vigorous from ${H.zones[1]}). ${T.length < 3
+        ? 'One estimate can be off by several beats; three that agree are worth trusting.' : ''} ${why('dfa', 'How it works')}`)}
+    ${T.length > 1 ? `<details class="inner hist"><summary>Every estimate · ${T.length}</summary>` +
+      `<ul class="list">${T.map(x => `<li><span class="grow">` +
+      `<span class="nm">${dateLabel(x.k, { weekday: 'short', day: 'numeric', month: 'short' })}</span></span>` +
+      `<b class="num side">${x.hr}<i>bpm</i></b></li>`).join('')}</ul></details>` : ''}`;
 }
 
 // ---------- where it lives now ----------
@@ -213,7 +235,9 @@ function vCardioAdd() {
   return `<div class="scrim" data-act="popclose"></div><aside class="sheet" role="dialog" aria-label="Log cardio" data-key="cardioadd"><div class="grab"></div>
     <div class="eyebrow">${dateLabel(day, { weekday: 'long', day: 'numeric', month: 'short' })}</div><h1>Log cardio</h1>
     <div class="chips wrap">${KINDS.map(([k, l]) => `<button class="${c.kind === k ? 'on' : ''}" data-act="ckind" data-v="${k}">${l}</button>`).join('')}</div>
-    <div class="wstep big"><button class="step" data-act="cmin" data-d="-5" data-repeat="cmin-" aria-label="5 minutes less">−</button><span class="grow"><b class="num" id="cmin">${c.min}</b> min</span><button class="step" data-act="cmin" data-d="5" data-repeat="cmin+" aria-label="5 minutes more">+</button></div>
+    <div class="wstep big"><button class="step" data-act="cmin" data-d="-5" data-repeat="cmin-" aria-label="5 minutes less">−</button>` +
+      `<span class="grow"><b class="num" id="cmin">${c.min}</b> min</span>` +
+      `<button class="step" data-act="cmin" data-d="5" data-repeat="cmin+" aria-label="5 minutes more">+</button></div>
     ${seg('ceff', [['mod', 'Moderate · can talk'], ['vig', 'Vigorous · few words']], c.eff)}
     ${para('Without a strap or watch the app cannot see your heart rate, so effort decides how it counts: vigorous minutes count double toward the WHO 150.')}
     <button class="solid wide" data-act="csave">Save</button></aside>`;
@@ -226,7 +250,9 @@ function vCardioInfo(p) {
     ${stats([[dur(s.dur / 60), 'duration'], [s.avg ? `${Math.round(s.avg)} / ${Math.round(s.max)}` : DASH, 'avg / max bpm'], [Math.round((s.z[1] + 2 * (s.z[2] + s.z[3])) / 60), 'WHO minutes']])}
     ${c ? traceChart(c) : ''}${s.src !== 'manual' ? zoneBar(s.z) : ''}
     ${c?.hrr != null ? para(`Heart-rate recovery: <b>${c.hrr} bpm</b> in the first minute, from ${c.hr0}. ${why('hrr', 'Why')}`) : ''}
-    ${c?.vt1 ? para(`Aerobic threshold estimate from this session: <b>${c.vt1} bpm</b>. ${why('dfa', 'How')}`) : c?.a1?.length ? para(`α1 in ${c.a1.length} windows, from ${Math.min(...c.a1.map(x => x[1])).toFixed(2)} to ${Math.max(...c.a1.map(x => x[1])).toFixed(2)}: it did not cross 0.75 cleanly, so no threshold from this one.`) : ''}
+    ${c?.vt1 ? para(`Aerobic threshold estimate from this session: <b>${c.vt1} bpm</b>. ${why('dfa', 'How')}`) : c?.a1?.length
+        ? para(`α1 in ${c.a1.length} windows, from ${Math.min(...c.a1.map(x => x[1])).toFixed(2)} to ${Math.max(...c.a1.map(x => x[1])).toFixed(2)}: it did not cross 0.75 cleanly, so no threshold from this one.`)
+        : ''}
     ${s.src === 'watch' ? para(`Recorded by ${esc(s.app || 'the watch')}. Delete it there; the next sync removes it here too.`) : s.src === 'manual' ? para(`Typed in, ${s.eff === 'vig' ? 'vigorous' : 'moderate'}.`) : ''}
     ${del ? `<div class="rowb"><button class="danger" data-hold="cardiodel" data-k="${p.k}" data-i="${s.i}">Hold to delete</button></div>` : ''}</aside>`;
 }

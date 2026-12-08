@@ -35,7 +35,10 @@ function dayStrip() {
   const T = targets(), ws = weekStart(day), now = todayKey();
   return `<nav class="dstrip" id="dstrip" aria-label="Days of the week">${range(7, shift(ws, 6)).map(k => {
     const t = totals(k), f = clamp(t.k / T.kcal, 0, 1) * 100, fut = k > now;
-    return `<button class="ds ${k === day ? 'on' : ''} ${k === now ? 'today' : ''}" data-act="gday" data-k="${k}" ${fut ? 'disabled' : ''} aria-label="${dateLabel(k, { weekday: 'long', day: 'numeric', month: 'long' })}"><span class="dw">${weekday(k)}</span><span class="dr" style="--c:${dayColor(k, T)}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15" pathLength="100"/>${t.n ? `<circle class="fg" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${(ringLast['ds' + k] ?? f).toFixed(1)} 100" data-dash="${(ringLast['ds' + k] = f).toFixed(1)}"/>` : ''}</svg><span class="dn">${+k.slice(8)}</span></span>${S.food[k] && isComplete(k) ? '<i class="full"></i>' : ''}</button>`;
+    return `<button class="ds ${k === day ? 'on' : ''} ${k === now ? 'today' : ''}" data-act="gday" data-k="${k}" ${fut ? 'disabled' : ''} aria-label="${dateLabel(k, { weekday: 'long', day: 'numeric', month: 'long' })}">` +
+      `<span class="dw">${weekday(k)}</span><span class="dr" style="--c:${dayColor(k, T)}"><svg viewBox="0 0 36 36" aria-hidden="true">` +
+      `<circle class="bg" cx="18" cy="18" r="15" pathLength="100"/>${t.n ? `<circle class="fg" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${(ringLast['ds' + k] ?? f).toFixed(1)} 100" data-dash="${(ringLast['ds' + k] = f).toFixed(1)}"/>` : ''}</svg>` +
+      `<span class="dn">${+k.slice(8)}</span></span>${S.food[k] && isComplete(k) ? '<i class="full"></i>' : ''}</button>`;
   }).join('')}</nav>`;
 }
 // The day at a glance: what is left as a ring, eaten / target / burn beside it, the four macros, and one suggestion.
@@ -62,15 +65,23 @@ function usualFor(m, n = 3) {
 }
 function mealCard(T, m, label, y) {
   const mt = totals(day, m), main = m !== 'snack', list = S.food[day] || [];
-  const rows = list.map((e, i) => [e, i]).filter(([e]) => e.m === m).map(([e, i]) => `<li data-flash="${esc(m + e.id)}" data-swipe="fdelrow" data-i="${i}" data-press="fentry"><button class="rowbtn grow" data-act="fedit" data-i="${i}"><span class="nm">${esc(e.n)}</span><span class="sub">${esc(portion(e))} · ${r1(e.p * e.q)} g protein</span></button><span class="kc num">${fmt(e.k * e.q)}<i>kcal</i></span></li>`);
+  const rows = list.map((e, i) => [e, i]).filter(([e]) => e.m === m).map(([e, i]) => `<li data-flash="${esc(m + e.id)}" data-swipe="fdelrow" data-i="${i}" data-press="fentry">` +
+    `<button class="rowbtn grow" data-act="fedit" data-i="${i}"><span class="nm">${esc(e.n)}</span>` +
+    `<span class="sub">${esc(portion(e))} · ${r1(e.p * e.q)} g protein</span></button><span class="kc num">${fmt(e.k * e.q)}<i>kcal</i>` +
+    `</span></li>`);
   const pOk = main && mt.p >= T.perMeal * PM_OK;
-  const pm = main && mt.n ? `<span class="pm" title="Protein against ${T.perMeal} g for a main meal"><span class="${pOk ? 'ok' : ''}">${Math.round(mt.p)} / ${T.perMeal} g</span><span class="pmeter"><i style="width:${clamp(mt.p / T.perMeal * 100, 0, 100).toFixed(0)}%" class="${pOk ? 'ok' : ''}"></i></span></span>` : '';
+  const pm = main && mt.n ? `<span class="pm" title="Protein against ${T.perMeal} g for a main meal">` +
+    `<span class="${pOk ? 'ok' : ''}">${Math.round(mt.p)} / ${T.perMeal} g</span><span class="pmeter">` +
+    `<i style="width:${clamp(mt.p / T.perMeal * 100, 0, 100).toFixed(0)}%" class="${pOk ? 'ok' : ''}"></i></span></span>` : '';
   const yt = totals(y, m), chips = [];
   if (!mt.n && yt.n) chips.push(`<button class="chip" data-act="copy" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Yesterday’s · ${fmt(yt.k)}</button>`);
   // One line: yesterday's meal again and your most usual food for it (the + opens the rest).
   for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push(`<button class="chip" data-act="q" data-m="${m}" data-id="${esc(f.id)}" data-d="1">+ ${esc(f.n.replace(/ \(.*| \/.*/, ''))} <span class="muted">${fmt(f.k)}</span></button>`);
   return `<section class="meal card ${mt.n ? '' : 'empty'}" id="meal-${m}">
-    <div class="mh"><span class="ico" style="--c:var(--fuel)">${ic(MEAL_IC[m])}</span><h2>${label}${mt.n ? `<span class="sub num"><span data-from="${(mealCard.last ||= {})[day + m] ?? Math.round(mt.k)}" data-to="${(mealCard.last[day + m] = Math.round(mt.k))}" data-fmt="int">${fmt(mt.k)}</span> kcal</span>` : chips.length ? '' : '<span class="sub num">Nothing yet</span>'}</h2>${pm}<a class="plus" href="#add-${m}" aria-label="Add to ${label}">${ic('plus')}</a></div>
+    <div class="mh"><span class="ico" style="--c:var(--fuel)">${ic(MEAL_IC[m])}</span><h2>${label}${mt.n ? `<span class="sub num">` +
+      `<span data-from="${(mealCard.last ||= {})[day + m] ?? Math.round(mt.k)}" data-to="${(mealCard.last[day + m] = Math.round(mt.k))}" data-fmt="int">${fmt(mt.k)}</span> kcal</span>`
+          : chips.length ? '' : '<span class="sub num">Nothing yet</span>'}</h2>${pm}<a class="plus" href="#add-${m}" aria-label="Add to ${label}">${ic('plus')}</a>` +
+      `</div>
     ${rows.length ? `<ul class="mlist">${rows.join('')}</ul>` : ''}
     ${chips.length ? `<div class="mempty">${chips.join('')}</div>` : ''}
     ${rows.length >= 2 ? `<button class="link saveplate" data-act="psaveopen" data-m="${m}">Save as a plate</button>` : ''}</section>`;
@@ -78,7 +89,10 @@ function mealCard(T, m, label, y) {
 function fullLine() {
   if (!S.food[day]) return '';
   const done = isComplete(day);
-  return `<div class="fullline"><button class="chip ${done ? 'on' : ''}" data-act="full" aria-pressed="${done}">${done ? '✓ ' : ''}Complete day</button><span class="grow">${done ? 'Counts toward learning your burn.' : 'Looks incomplete, so it is left out of learning your burn.'} ${why('logging', 'why')}</span></div>`;
+  return `<div class="fullline">` +
+    `<button class="chip ${done ? 'on' : ''}" data-act="full" aria-pressed="${done}">${done ? '✓ ' : ''}Complete day</button>` +
+    `<span class="grow">${done ? 'Counts toward learning your burn.' : 'Looks incomplete, so it is left out of learning your burn.'} ${why('logging', 'why')}</span>` +
+    `</div>`;
 }
 // Where the day's protein and energy went, meal by meal.
 function nutritionCard(T, t) {
@@ -168,14 +182,21 @@ const ADDORDER = { meal: null, day: null, ids: [] };
 // "1 katori · about 150 g" when a unit's weight is known and not already written in it.
 function unitText(f) { return f.g && !/\d\s*(g|ml)\b/.test(f.u) ? `${f.u} · about ${Math.round(f.g)} ${/glass|cup|ml/.test(f.u) ? 'ml' : 'g'}` : f.u; }
 // Where a packaged or raw food's numbers come from, in a word; home dishes are recipe estimates and say nothing.
-function srcTag(f) { const L = { label: 'pack label', brand: 'maker', derived: 'maker', ifct: 'IFCT', usda: 'USDA', on: 'OpenNutrition', indb: 'INDB' }; return (L[f.src] ? ` · <i class="srct">${L[f.src]}</i>` : '') + (f.odd ? ` · <i class="srct odd" title="${esc(f.odd)}">label does not add up: check the pack</i>` : ''); }
+const SRC_TAG = { label: 'pack label', brand: 'maker', derived: 'maker', ifct: 'IFCT', usda: 'USDA', on: 'OpenNutrition', indb: 'INDB' };
+function srcTag(f) {
+  const odd = f.odd ? ` · <i class="srct odd" title="${esc(f.odd)}">label does not add up: check the pack</i>` : '';
+  return (SRC_TAG[f.src] ? ` · <i class="srct">${SRC_TAG[f.src]}</i>` : '') + odd;
+}
 // The day's carbs and fat, and how the energy splits, only as far as the logged foods know them.
 function macroLine(t) {
   if (!t.n || !t.kn) return '';
   const share = t.kn / t.k, kc = 4 * t.p + 4 * t.c + 9 * t.ft || 1;
   const pc = x => Math.round(x / kc * 100);
   return `<div class="macros"><div class="mbar" role="img" aria-label="Energy from protein, carbs and fat"><i class="mp" style="flex:${4 * t.p}"></i><i class="mc" style="flex:${4 * t.c}"></i><i class="mf" style="flex:${9 * t.ft}"></i></div>
-    <p class="sub num"><i class="k mp"></i>Protein ${pc(4 * t.p)}% <i class="k mc"></i>Carbs ${Math.round(t.c)} g · ${pc(4 * t.c)}% <i class="k mf"></i>Fat ${Math.round(t.ft)} g · ${pc(9 * t.ft)}%${share < 0.97 ? ` <span class="small">· split known for ${Math.round(share * 100)}% of the day's kcal</span>` : ''}</p></div>`;
+    <p class="sub num"><i class="k mp"></i>Protein ${pc(4 * t.p)}% <i class="k mc">` +
+      `</i>Carbs ${Math.round(t.c)} g · ${pc(4 * t.c)}% <i class="k mf">` +
+      `</i>Fat ${Math.round(t.ft)} g · ${pc(9 * t.ft)}%${share < 0.97 ? ` <span class="small">· split known for ${Math.round(share * 100)}% of the day's kcal</span>` : ''}</p>` +
+      `</div>`;
 }
 // ---------- finding a food ----------
 // Every word you type must be found, in the name or under one of its other names (roti finds chapati and bhakri,
@@ -241,7 +262,9 @@ function addRows(meal) {
   const q = query.trim(), list = S.food[day] || [];
   const row = (f, mine) => {
     const e = list.find(x => x.m === meal && x.id === f.id);
-    return `<li class="${e ? 'on' : ''}" data-flash="${esc(meal + f.id)}" data-press="food" data-id="${esc(f.id)}" data-m="${meal}"><div class="grow" data-act="q" data-m="${meal}" data-id="${esc(f.id)}" data-d="1"><span class="nm">${esc(f.n)}</span><span class="sub">${esc(unitText(f))} · ${r1(f.p)} g protein${srcTag(f)}</span>${f.per100 ? packGrade(f) : ''}</div>
+    return `<li class="${e ? 'on' : ''}" data-flash="${esc(meal + f.id)}" data-press="food" data-id="${esc(f.id)}" data-m="${meal}">` +
+      `<div class="grow" data-act="q" data-m="${meal}" data-id="${esc(f.id)}" data-d="1"><span class="nm">${esc(f.n)}</span>` +
+      `<span class="sub">${esc(unitText(f))} · ${r1(f.p)} g protein${srcTag(f)}</span>${f.per100 ? packGrade(f) : ''}</div>
       <div class="fk" data-act="q" data-m="${meal}" data-id="${esc(f.id)}" data-d="1"><b>${fmt(f.k)}</b><i>kcal</i></div>
       ${e ? `<button class="step" data-act="q" data-m="${meal}" data-id="${esc(f.id)}" data-d="-0.5" aria-label="Less">−</button><b class="qty num">${qtxt(e.q)}</b><button class="step" data-act="q" data-m="${meal}" data-id="${esc(f.id)}" data-d="0.5" aria-label="More">+</button>`
         : `${mine ? `<button class="x" data-act="cedit" data-id="${esc(f.id)}" aria-label="Change ${esc(f.n)}">✎</button>` : ''}<span class="add" data-act="q" data-m="${meal}" data-id="${esc(f.id)}" data-d="1" aria-hidden="true">+</span>`}</li>`;
@@ -255,16 +278,25 @@ function addRows(meal) {
     + (whole.length ? `<li class="subhead"><span class="eyebrow">More foods · <a href="https://www.opennutrition.app" target="_blank" rel="noopener">OpenNutrition</a></span></li>${whole.map(f => row(f)).join('')}` : '')
     + (packs.length ? `<li class="subhead"><span class="eyebrow">Packs · <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a></span></li>${packs.map(f => row(f)).join('')}` : '');
   if (q) return searchFoods(q).map(f => row(f, S.custom.includes(f))).join('')
-    || `<li class="empty"><div class="grow"><span class="nm">Nothing called “${esc(q)}”</span><span class="sub">Add it with its numbers, once, and it is yours from then on.</span><div class="rowb"><button class="ghost" data-act="cat" data-c="quick">Quick add</button><button class="ghost" data-act="cat" data-c="mine">Make it a food</button></div></div></li>`;
+    || `<li class="empty"><div class="grow"><span class="nm">Nothing called “${esc(q)}”</span>` +
+      `<span class="sub">Add it with its numbers, once, and it is yours from then on.</span><div class="rowb">` +
+      `<button class="ghost" data-act="cat" data-c="quick">Quick add</button>` +
+      `<button class="ghost" data-act="cat" data-c="mine">Make it a food</button></div></div></li>`;
   if (cat === 'recent') return recentFoods().map(f => row(f)).join('') || '<li class="empty sub">Foods you log show up here, with the amounts you chose.</li>';
   if (cat === 'thali') {
     const own = S.plates.map((pl, i) => {
       const s = pl.items.reduce((a, e) => { a.k += e.k * e.q; a.p += e.p * e.q; return a; }, { k: 0, p: 0 });
-      return `<li class="plate" data-act="plate" data-m="${meal}" data-i="${i}"><div class="grow"><span class="nm">${esc(pl.n)} <i class="tag">yours</i></span><span class="sub">${pl.items.map(e => `${qtxt(e.q)} ${esc(e.n.toLowerCase())}`).join(', ')}</span><span class="sub num">${fmt(s.k)} kcal · ${Math.round(s.p)} g protein</span></div><button class="x" data-act="delplate" data-i="${i}" aria-label="Delete ${esc(pl.n)}">×</button><span class="add">+</span></li>`;
+      return `<li class="plate" data-act="plate" data-m="${meal}" data-i="${i}"><div class="grow">` +
+        `<span class="nm">${esc(pl.n)} <i class="tag">yours</i></span>` +
+        `<span class="sub">${pl.items.map(e => `${qtxt(e.q)} ${esc(e.n.toLowerCase())}`).join(', ')}</span>` +
+        `<span class="sub num">${fmt(s.k)} kcal · ${Math.round(s.p)} g protein</span></div>` +
+        `<button class="x" data-act="delplate" data-i="${i}" aria-label="Delete ${esc(pl.n)}">×</button><span class="add">+</span></li>`;
     }).join('');
     return (own || '<li class="empty sub">Save any meal on Today as a plate (the link under it) and it lands here, ready for one tap.</li>') + THALI.map(([name, parts], i) => {
       const s = parts.reduce((a, [id, n]) => { const f = food(id); a.k += f.k * n; a.p += f.p * n; return a; }, { k: 0, p: 0 });
-      return `<li data-act="thali" data-m="${meal}" data-i="${i}"><div class="grow"><span class="nm">${name}</span><span class="sub">${parts.map(([id, n]) => `${qtxt(n)} ${food(id).n.toLowerCase()}`).join(', ')}</span><span class="sub num">${fmt(s.k)} kcal · ${Math.round(s.p)} g protein</span></div><span class="add">+</span></li>`;
+      return `<li data-act="thali" data-m="${meal}" data-i="${i}"><div class="grow"><span class="nm">${name}</span>` +
+        `<span class="sub">${parts.map(([id, n]) => `${qtxt(n)} ${food(id).n.toLowerCase()}`).join(', ')}</span>` +
+        `<span class="sub num">${fmt(s.k)} kcal · ${Math.round(s.p)} g protein</span></div><span class="add">+</span></li>`;
     }).join('');
   }
   if (cat === 'quick') return `<li class="form"><div class="grow"><span class="nm">Quick add</span><span class="sub">A meal out, a label you can read, anything not in the list: the numbers alone. Carbs and fat are optional; give both and they count in the day's split.</span>
@@ -272,7 +304,9 @@ function addRows(meal) {
       <input id="k_c" type="number" inputmode="decimal" placeholder="Carbs g"><input id="k_ft" type="number" inputmode="decimal" placeholder="Fat g"></div>
       <button class="solid" data-act="quick" data-m="${meal}">Add</button></div></li>` + list.filter(e => e.m === meal && e.cat === 'quick').map(e => row(e)).join('');
   if (cat === 'mine') return S.custom.map(f => row(f, true)).join('') + `<li class="form"><div class="grow"><span class="nm">Add your own</span>
-      ${CUSTOM.bc ? `<span class="sub"><b>Barcode ${esc(CUSTOM.bc)}</b>: the scanner will know this pack once it is saved.</span>` : ''}<span class="sub">Copy the pack's panel exactly as printed. Most Indian labels give values per 100 g: choose that and enter the serving size in grams, and the serving is worked out for you.</span>
+      ${CUSTOM.bc ? `<span class="sub">` +
+        `<b>Barcode ${esc(CUSTOM.bc)}</b>: the scanner will know this pack once it is saved.</span>`
+            : ''}<span class="sub">Copy the pack's panel exactly as printed. Most Indian labels give values per 100 g: choose that and enter the serving size in grams, and the serving is worked out for you.</span>
       ${seg('cbasis', [['serving', 'Per serving'], ['100', 'Per 100 g / ml']], CUSTOM.basis, 'tight')}
       <div class="fgrid"><input id="c_n" placeholder="Name" class="span2"><input id="c_u" placeholder="Serving, e.g. 1 bar"><input id="c_g" type="number" inputmode="decimal" placeholder="Serving g / ml">
       <input id="c_k" type="number" inputmode="decimal" placeholder="kcal"><input id="c_p" type="number" inputmode="decimal" placeholder="Protein g">
@@ -297,13 +331,18 @@ function addRows(meal) {
 function addFoot(meal) {
   const t = totals(day, meal), T = targets(), all = totals(day), left = T.kcal - all.k;
   const bar = t.n && t.kn ? `<div class="mbar"><i class="mp" style="flex:${4 * t.p}"></i><i class="mc" style="flex:${4 * t.c}"></i><i class="mf" style="flex:${9 * t.ft}"></i></div>` : '<div class="mbar"></div>';
-  return `<div><b class="num">${t.n ? `${mealName(meal)} · ${fmt(t.k)} kcal · ${Math.round(t.p)} g protein` : `Nothing in ${mealName(meal).toLowerCase()} yet`}</b>${bar}<span class="sub num"><span class="${left < 0 ? 'down' : ''}">${fmt(Math.abs(left))} kcal ${left < 0 ? 'over' : 'left'} today</span> · protein ${Math.round(all.p)}/${T.protein} g</span></div><button class="solid" data-act="close">Done</button>`;
+  return `<div><b class="num">${t.n ? `${mealName(meal)} · ${fmt(t.k)} kcal · ${Math.round(t.p)} g protein` : `Nothing in ${mealName(meal).toLowerCase()} yet`}</b>${bar}<span class="sub num">` +
+    `<span class="${left < 0 ? 'down' : ''}">${fmt(Math.abs(left))} kcal ${left < 0 ? 'over' : 'left'} today</span> · protein ${Math.round(all.p)}/${T.protein} g</span>` +
+    `</div><button class="solid" data-act="close">Done</button>`;
 }
 function vAdd(meal) {
   const counts = { recent: recentFoods().length, thali: S.plates.length + THALI.length, mine: S.custom.length };
   const when = day === todayKey() ? 'today' : dateLabel(day, { weekday: 'short', day: 'numeric', month: 'short' });
   return `${masthead(`Add to ${mealName(meal).toLowerCase()}`, `Food · ${when}`, { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>` })}
-    <div class="addhead">${seg('addmeal', MEALS, meal, 'tight')}<div class="searchbar">${ic('search', 'class="mag"')}<input id="q" type="search" placeholder="Search: roti, dal, anda…" value="${esc(query)}" autocomplete="off" enterkeyhint="search" aria-label="Search foods"><button class="clr" data-act="qclear" aria-label="Clear the search" ${query ? '' : 'hidden'}>×</button><button class="scanbtn" data-act="scango" data-m="${meal}" data-k="${day}" aria-label="Look up a barcode">${ic('scan')}</button></div>
+    <div class="addhead">${seg('addmeal', MEALS, meal, 'tight')}<div class="searchbar">${ic('search', 'class="mag"')}<input id="q" type="search" placeholder="Search: roti, dal, anda…" value="${esc(query)}" autocomplete="off" enterkeyhint="search" aria-label="Search foods">` +
+      `<button class="clr" data-act="qclear" aria-label="Clear the search" ${query ? '' : 'hidden'}>×</button>` +
+      `<button class="scanbtn" data-act="scango" data-m="${meal}" data-k="${day}" aria-label="Look up a barcode">${ic('scan')}</button>` +
+      `</div>
     <div class="chips" id="chips">${CATS.map(([c, l]) => `<button class="${c === cat && !query ? 'on' : ''}" data-act="cat" data-c="${c}">${l}${counts[c] ? `<i class="cnt">${counts[c]}</i>` : ''}</button>`).join('')}</div>
     </div><p class="hint">Tap to add one · hold, or swipe right, for any amount</p>
     <ul class="foods" id="rows">${addRows(meal)}</ul>
@@ -358,7 +397,10 @@ function vPortion(p) {
   return `${sheetTop(`${esc(unitText(f))} · ${fmt(f.k)} kcal each`, esc(f.n), `portion-${p.id}`)}
     ${amountBlock('pq', PORT.q, f.u)}
     ${seg('pqset', [0.25, 0.5, 1, 1.5, 2, 3].map(q => [q, qtxt(q)]), PORT.q, 'tight')}
-    ${f.g ? `<label class="weigh"><span>Or by weight</span><span class="f"><input type="number" id="pg" inputmode="decimal" step="1" min="1" value="${Math.round(PORT.q * f.g)}"><i>${u}</i></span><span class="sub small">${/^\d/.test(f.u) ? '' : 'one '}${esc(f.u)} is ${/\(\d/.test(f.u) ? '' : 'about '}${Math.round(f.g)} ${u}</span></label>` : ''}
+    ${f.g ? `<label class="weigh"><span>Or by weight</span><span class="f">` +
+      `<input type="number" id="pg" inputmode="decimal" step="1" min="1" value="${Math.round(PORT.q * f.g)}"><i>${u}</i></span>` +
+      `<span class="sub small">${/^\d/.test(f.u) ? '' : 'one '}${esc(f.u)} is ${/\(\d/.test(f.u) ? '' : 'about '}${Math.round(f.g)} ${u}</span>` +
+      `</label>` : ''}
     <div id="psum">${foodSum({ ...f, q: PORT.q })}</div>
     <h3>Meal</h3>${seg('pmeal', MEALS, PORT.m)}
     <div class="rowb"><button class="solid wide" data-act="padd">Add to ${mealName(PORT.m).toLowerCase()}</button></div></aside>`;
@@ -366,7 +408,10 @@ function vPortion(p) {
 // The amount: steppers either side of a number you can type into, and a ruler under it you drag (each quarter
 // ticks under the finger; a flick keeps it rolling).
 function amountBlock(k, q, unit) {
-  return `<div class="amount"><button class="step" data-act="${k}" data-d="-1" data-repeat="${k}-" aria-label="Less">−</button><label class="qbox"><input id="${k}in" class="qin num" type="number" inputmode="decimal" step="any" min="0.05" max="50" value="${q}" aria-label="How many"><span>× ${esc(unit)}</span></label><button class="step" data-act="${k}" data-d="1" data-repeat="${k}+" aria-label="More">+</button></div>
+  return `<div class="amount"><button class="step" data-act="${k}" data-d="-1" data-repeat="${k}-" aria-label="Less">−</button>` +
+    `<label class="qbox"><input id="${k}in" class="qin num" type="number" inputmode="decimal" step="any" min="0.05" max="50" value="${q}" aria-label="How many">` +
+    `<span>× ${esc(unit)}</span></label>` +
+    `<button class="step" data-act="${k}" data-d="1" data-repeat="${k}+" aria-label="More">+</button></div>
     ${scrubber(k, q, { step: 0.25, min: 0.25, max: 12, px: 22, major: 4, label: v => qtxt(v) })}`;
 }
 // A ruler you drag sideways: one tick per step, a label at every major tick, the needle in the middle is the value.
@@ -378,7 +423,8 @@ function scrubber(kind, v, { step, min, max, px = 16, major = 5, label = x => x 
     ticks += `<i class="${big ? 'w' : on(step * major / 2) ? 'h' : ''}" style="left:${x}px"></i>${big ? `<span style="left:${x}px">${label(+t.toFixed(4))}</span>` : ''}`;
   }
   const off = -((clamp(v, min, max) - min) / step) * px;
-  return `<div class="scrub" data-scrub="${kind}" data-v="${v}" data-step="${step}" data-min="${min}" data-max="${max}" data-px="${px}" role="slider" aria-valuenow="${v}" aria-valuemin="${min}" aria-valuemax="${max}" tabindex="0"><div class="tape" style="transform:translateX(${off.toFixed(1)}px)">${ticks}</div><span class="needle"></span></div>`;
+  return `<div class="scrub" data-scrub="${kind}" data-v="${v}" data-step="${step}" data-min="${min}" data-max="${max}" data-px="${px}" role="slider" aria-valuenow="${v}" aria-valuemin="${min}" aria-valuemax="${max}" tabindex="0">` +
+    `<div class="tape" style="transform:translateX(${off.toFixed(1)}px)">${ticks}</div><span class="needle"></span></div>`;
 }
 
 // ---------- editing an entry ----------
@@ -387,13 +433,20 @@ function scrubber(kind, v, { step, min, max, px = 16, major = 5, label = x => x 
 function vFoodEdit(i) {
   const e = (S.food[day] || [])[i];
   if (!e) return '';
-  const src = { label: 'From the pack’s nutrition panel', brand: 'Energy and protein as the maker states them; carbs and fat are not published', derived: 'The maker’s energy, protein and fat; carbs are the energy left over', ifct: 'Indian Food Composition Tables 2017 (ICMR-NIN)', usda: 'USDA FoodData Central', recipe: 'Estimate from typical home recipes: oil and portion move it by about a fifth', mine: 'Your own numbers' }[e.src];
+  const src = { label: 'From the pack’s nutrition panel',
+      brand: 'Energy and protein as the maker states them; carbs and fat are not published',
+      derived: 'The maker’s energy, protein and fat; carbs are the energy left over',
+      ifct: 'Indian Food Composition Tables 2017 (ICMR-NIN)', usda: 'USDA FoodData Central',
+      recipe: 'Estimate from typical home recipes: oil and portion move it by about a fifth', mine: 'Your own numbers' }[e.src];
   const ref = FOODIDX.get(e.id)?.ref, unit = mlOf(e), mine = S.custom.some(x => x.id === e.id);
   const fld = (id, label, v, attrs = 'type="number" inputmode="decimal" step="any"') => `<label>${label}<input id="${id}" ${attrs} value="${v == null ? '' : esc(String(v))}"></label>`;
   return `${sheetTop(`${esc(e.u)} · ${fmt(e.k)} kcal each · ${mealName(e.m).toLowerCase()}`, esc(e.n), `fedit-${i}`)}
     ${amountBlock('fq', e.q, e.u)}
     ${seg('fqset', [0.25, 0.5, 1, 1.5, 2, 3].map(q => [q, qtxt(q)]), e.q, 'tight')}
-    ${e.g ? `<label class="weigh"><span>Weighed it?</span><span class="f"><input type="number" id="fg" data-act="fg" inputmode="decimal" step="1" min="1" value="${Math.round(e.q * e.g)}"><i>${unit}</i></span><span class="sub small">${/^\d/.test(e.u) ? '' : 'one '}${esc(e.u)} is ${/\(\d/.test(e.u) ? '' : 'about '}${Math.round(e.g)} ${unit}</span></label>` : ''}
+    ${e.g ? `<label class="weigh"><span>Weighed it?</span><span class="f">` +
+      `<input type="number" id="fg" data-act="fg" inputmode="decimal" step="1" min="1" value="${Math.round(e.q * e.g)}"><i>${unit}</i>` +
+      `</span><span class="sub small">${/^\d/.test(e.u) ? '' : 'one '}${esc(e.u)} is ${/\(\d/.test(e.u) ? '' : 'about '}${Math.round(e.g)} ${unit}</span>` +
+      `</label>` : ''}
     <div id="fsum">${foodSum(e)}</div>
     ${src ? `<p class="sub small">${src}${ref ? ` · ${esc(ref)}` : ''}.</p>` : ''}
     <h3>Meal</h3>${seg('fmeal', MEALS, e.m)}
