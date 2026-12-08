@@ -1,22 +1,6 @@
 'use strict';
 // Insights: what your data says, one part at a time (energy, body, the long game, the links that are real for you).
 
-const grade = (v, hit, part) => v >= hit ? 2 : v >= part ? 1 : 0;
-// Each cell: value shown and 0 (off) / 1 (partial) / 2 (on target); null = no data.
-function dayCells(k, T) {
-  const t = totals(k), V = S.hrv[k] ? hrvState(k) : null, st = S.steps[k], sl = S.sleep[k], full = S.food[k] && isComplete(k);
-  const ss = sessions(k), act = ss.reduce((a, s) => a + (s.z[1] + 2 * (s.z[2] + s.z[3])) / 60, 0);
-  return {
-    kcal: t.n ? { v: (t.k / 1000).toFixed(1), s: !full ? 1 : t.k > T.kcal * (1 + OK.kcal) ? 0 : t.k >= T.kcal * (1 - OK.kcal) ? 2 : 1, x: full ? t.k : null, part: !full } : null,
-    protein: t.n ? { v: Math.round(t.p), s: grade(t.p, T.protein * OK.share, T.protein * 0.7), x: t.p } : null,
-    fibre: t.n ? { v: Math.round(t.fb), s: grade(t.fb, T.fibre * OK.share, T.fibre * 0.6), x: t.fb } : null,
-    steps: st ? { v: (st / 1000).toFixed(1), s: grade(st, T.stepGoal, T.stepGoal * OK.steps), x: st } : null,
-    sleep: sl ? { v: r1(sl), s: grade(sl, OK.sleep, OK.sleepLow), x: sl } : null,
-    train: S.lifts[k] ? { v: S.lifts[k].day, s: 2 } : ss.length ? { v: Math.round(act) || '♥', s: 2 } : null,
-    hrv: V && V.lo ? { v: Math.round(V.now.rmssd), s: V.day === 'low' ? 0 : 2, x: V.now.rmssd } : V ? { v: Math.round(S.hrv[k].rmssd), s: 1, x: S.hrv[k].rmssd } : null,
-  };
-}
-// The week as text, for sharing with a coach or a doctor.
 // ---------- Insights ----------
 // What the data says, one part at a time: your energy (the burn your body has shown, and how you eat), the body, the
 // long game, and the links that are real in your own data. The headlines live on Today; nothing here repeats them.

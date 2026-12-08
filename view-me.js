@@ -130,10 +130,6 @@ function vSetFeel() {
 // Android installs it over this one, keeping everything.
 const RELEASES = 'https://github.com/yoyo196204-hub/Health/releases';
 function buildAge() { return RELEASE?.at ? gapDays(RELEASE.at, todayKey()) : null; }
-function updateLine() {
-  const v = NATIVE ? APP.version : RELEASE?.name, age = buildAge();
-  return `${v ? `Version ${esc(v)}` : 'This version'}${RELEASE?.at ? ` · built ${dateLabel(RELEASE.at)}` : ''}${age != null && age >= 21 ? ' · likely a newer one' : ''}`;
-}
 function vSetUpdate() {
   const R = RELEASE, age = buildAge();
   const notes = R?.notes?.length ? `<ul class="list notes">${R.notes.map(n => { const [h, ...t] = n.split(': '); return `<li><span class="nm">${esc(t.length ? h : n)}</span>${t.length ? `<span class="sub">${esc(t.join(': '))}</span>` : ''}</li>`; }).join('')}</ul>` : para('This copy was not built by GitHub, so it has no list of changes.');

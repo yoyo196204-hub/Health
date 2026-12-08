@@ -137,7 +137,7 @@ test('DFA α1: about 0.5 for uncorrelated beats, about 1.5 for a random walk', c
 });
 test('RR artefacts are corrected and counted; the threshold needs a real crossing', c => {
   c.rr = noise(200, g => 700 + 20 * g()); c.rr[40] = 1400; c.rr[90] = 350;
-  const C = run(c, 'cleanRR(rr)');
+  const C = run(c, 'rrClean(rr)');
   assert.ok(Math.abs(C.bad - 0.01) < 0.006, `bad ${C.bad}`); assert.ok(Math.abs(C.rr[40] - 700) < 60);
   c.win = noise(11, (g, i) => [i * 30, 1.25 - 0.01 * (110 + 5 * i - 100) + 0.02 * g(), 110 + 5 * i]);
   assert.ok(Math.abs(run(c, 'hrvThreshold(win).hr') - 150) <= 3);
@@ -1186,6 +1186,16 @@ test('every file carries the current version stamp, the same one everywhere', ()
   assert.strictEqual(c.sw, stamp(), 'sw.js stamp is out of date: run node test/stamp.js');
   assert.strictEqual([...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/\.(?:js|css|webmanifest)\?v=/g)].length, c.count);
 });
+test('no dead code: every top-level function in the app is used somewhere else', () => {
+  const { unused, PINNED } = require('./dead.js');
+  assert.deepStrictEqual(unused(), [], 'delete these, or call them');
+  const me = fs.readFileSync(__filename, 'utf8'), app = fs.readFileSync(path.join(root, 'hrv.js'), 'utf8');
+  for (const n of Object.keys(PINNED)) assert.ok(app.includes(`function ${n}(`) && me.includes(`${n}(`), `${n} is kept for its test`);
+  // A function defined and never called is caught.
+  const p = path.join(root, 'lab.js'), t = fs.readFileSync(p);
+  try { fs.appendFileSync(p, '\nfunction neverCalledAnywhere() { return 1; }\n'); assert.deepStrictEqual(unused(), ['lab.js: neverCalledAnywhere']); }
+  finally { fs.writeFileSync(p, t); }
+});
 test('every script reports that it loaded, as its last statement', () => {
   for (const f of scripts) {
     const t = fs.readFileSync(path.join(root, f), 'utf8').trimEnd();
@@ -1874,7 +1884,6 @@ test('one rule for "on target": a day at 85% of the calorie target is under ever
   for (const [f, good] of [[0.85, false], [0.95, true], [1.12, false]]) {
     run(c, `S.food['${k}'] = [{ id: 'x', n: 'x', u: '1', k: ${Math.round(T.kcal * f)}, p: 10, fb: 0, cat: 'quick', q: 1, m: 'lunch' }]; S.full['${k}'] = true; save();`);
     assert.strictEqual(run(c, `dayColor('${k}')`) === 'var(--good)', good, `Food strip at ${f}`);
-    assert.strictEqual(run(c, `dayCells('${k}', targets()).kcal.s`) === 2, good, `Week table at ${f}`);
   }
 });
 test('day tags: answered days count, unanswered days are left out, and alcohol the evening before shows in morning HRV', () => {

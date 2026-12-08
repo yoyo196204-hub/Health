@@ -268,12 +268,6 @@ function recSyncS(r) {
     if (x && (x.kind === 'spot' || x.kind === 'live')) Object.assign(x, base, { rr: keep });
   }
 }
-// Where a recording's summary lives in the app, if it is yours.
-function recRefEntry(ref) {
-  if (!ref) return null;
-  if (ref.s === 'hrv') return S.hrv[ref.k] || null;
-  return (S[ref.s]?.[ref.k] || []).find(y => y.t === ref.t) || null;
-}
 function recRefRemove(ref) {
   if (!ref) return null;
   if (ref.s === 'hrv') { const was = S.hrv[ref.k]; delete S.hrv[ref.k]; return was ? () => { S.hrv[ref.k] = was; } : null; }

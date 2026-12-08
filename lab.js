@@ -37,7 +37,6 @@ function breathPhases(pat, rate) {
   const P = 60 / rate;
   return [['in', r1(P * 0.4)], ['out', r1(P * 0.6)]];
 }
-function labRate() { return S.settings.brRate; }
 // Where in the breath we are at time t: phase index, its name, progress through it 0–1, and the orb's size 0–1.
 function breathAt(t) {
   const ph = LAB.phases, cyc = LAB.cycle;
