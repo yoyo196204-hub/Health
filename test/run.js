@@ -1186,6 +1186,13 @@ test('every file carries the current version stamp, the same one everywhere', ()
   assert.strictEqual(c.sw, stamp(), 'sw.js stamp is out of date: run node test/stamp.js');
   assert.strictEqual([...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/\.(?:js|css|webmanifest)\?v=/g)].length, c.count);
 });
+test('the offline copy list in sw.js is the one index.html loads, plus the files loaded later, and nothing else', () => {
+  const { current, shell } = require('./stamp.js'), c = current();
+  assert.strictEqual(c.files, c.want, 'sw.js file list is out of date: run node test/stamp.js');
+  for (const f of shell().slice(1)) assert.ok(fs.existsSync(path.join(root, f)), `${f} is listed but missing`);
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.deepStrictEqual(shell().slice(2).filter(f => !html.includes(`"${f}?v=`)), ['products.js', 'whole.js', 'indb.js'], 'the lazy food lists');
+});
 test('no dead code: every top-level function in the app is used somewhere else', () => {
   const { unused, PINNED } = require('./dead.js');
   assert.deepStrictEqual(unused(), [], 'delete these, or call them');
