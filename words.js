@@ -27,7 +27,7 @@ function checksLine(s, short = false) {
 
 // A statistic over days that barely differ says nothing (a ±0 spread, an interval of 0 to 0): it is shown as this.
 const TOO_FEW = 'too few different days to tell';
-// A figure whose inputs do not add up (sane.js): shown instead of it, with the confidence bar empty.
+// A figure whose inputs look wrong (sane.js): shown instead of it, with the confidence bar empty.
 const NO_CLEAN = 'Not enough clean data yet';
 
 // Synonyms that must not come back. Matched case-insensitively against every app file by the test.

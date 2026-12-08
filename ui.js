@@ -186,6 +186,8 @@ function sure(frac, label) {
 // The burn's bar: its 95% interval against ±25% of the burn. While the model is still learning, the formula's own
 // error (about ±15%, wider for one person) stands in.
 function burnSure(M, formula) {
+  // Inputs that look wrong (sane.js): an empty bar, no figure.
+  if (M.unclean) return `<span class="sure" role="img" aria-label="${NO_CLEAN}" title="${NO_CLEAN}"></span>`;
   if (M.E == null || M.conf === 'calibrating') return sure(0.9, `Estimated by formula while your own burn is learned: about ±15%`);
   const h = 1.96 * M.sd;
   return sure(h / M.E / 0.25, `±${fmt(h)} kcal a day (95% interval)`);

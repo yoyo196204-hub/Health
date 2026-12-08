@@ -72,7 +72,8 @@ function hold(st) {
   return n;
 }
 // A day's food counts toward the burn and the averages only under the day cap, unless you said it is right.
-function dayKcalOk(k) { return totals(k).k <= FOOD_SANE.day || !!S.ok?.food?.[k]; }
+// S.ok.food: 1 = held entries put back, 2 = the day's total said to be right as well.
+function dayKcalOk(k) { return totals(k).k <= FOOD_SANE.day || S.ok?.food?.[k] === 2; }
 
 // Everything held, newest first, for Data checks: [{ s, k, v (the value as stored), t (in words) }].
 const HELD_WORD = { weights: 'Weigh-in', waist: 'Waist', steps: 'Steps', sleep: 'Sleep', rhr: 'Resting HR', hrv: 'Morning check', food: 'Food' };
@@ -87,10 +88,10 @@ function heldList() {
 }
 // "It's right, use it": back into its series, and never held again at this value.
 function heldUse(s, k) {
-  if (s === 'day') { S.ok.food[k] = 1; return; }
+  if (s === 'day') { S.ok.food[k] = 2; return; }
   const v = S.held[s]?.[k];
   if (v === undefined) return;
-  if (s === 'food') { S.food[k] = (S.food[k] || []).concat(v); S.ok.food[k] = 1; }
+  if (s === 'food') { S.food[k] = (S.food[k] || []).concat(v); S.ok.food[k] ||= 1; }
   else if (s === 'hrv') { S.hrv[k] = v; S.ok.hrv[k] = v.rmssd; }
   else { S[s][k] = v; S.ok[s][k] = v; }
   delete S.held[s][k];

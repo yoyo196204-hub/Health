@@ -359,7 +359,7 @@ function cleanHeld(v) {
 }
 function cleanOk(v) {
   const r = {};
-  for (const s of HELD) r[s] = dated(obj(v) && v[s], s === 'food' ? x => x === 1 ? 1 : null : reading);
+  for (const s of HELD) r[s] = dated(obj(v) && v[s], s === 'food' ? x => x === 1 || x === 2 ? x : null : reading);
   return r;
 }
 

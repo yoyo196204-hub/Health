@@ -7,6 +7,7 @@
 // The burn the model has learned, its interval over time, and what it means this week.
 function burnCard() {
   const T = targets(), M = T.model, E = energy();
+  if (M.unclean) return sec('Your energy', `<div class="burnkpi"><span class="kpi"><b class="num">${DASH}</b><span class="sub">${NO_CLEAN}</span>${burnSure(M)}</span></div>${para('Some weigh-ins or logged days look wrong: see <a href="#set-checks">Data checks</a>.')}`, { why: ['burn', 'How'] });
   if (M.E == null) return sec('Your energy', para('Weigh in on a few mornings and log some complete days: your burn is learned from both.'), { why: ['burn', 'How'] });
   const hist = M.hist.slice(-90), days = hist.map(h => h.k), line = {}, ci = {}, bars = {};
   for (const h of hist) { line[h.k] = h.E; ci[h.k] = [h.E - 1.96 * h.sdE, h.E + 1.96 * h.sdE]; const t = S.food[h.k] && isComplete(h.k) ? totals(h.k).k : null; if (t != null) bars[h.k] = { v: t, cls: 'dim' }; }
@@ -194,7 +195,7 @@ function briefWeek() {
   const row = (href, r, label) => r.now == null ? tile(href, label, DASH, `<span class="wkchg same">${r.n} of ${r.need} days</span>`, true) : tile(href, label, weekVal(r, r.now), weekChange(r) || '<span class="wkchg same">first week</span>');
   const wt = W.now == null ? tile('#review-body', 'Weight', DASH, `<span class="wkchg same">${W.n} of 3 weigh-ins</span>`, true)
     : tile('#review-body', 'Weight', `${r1(W.now)} <i>kg</i>`, W.change == null ? '<span class="wkchg same">first week</span>' : `<span class="wkchg ${W.change <= 0.05 ? 'good' : W.change > 0.3 ? 'bad' : ''}">${sign(W.change, 1)} kg</span>`);
-  const burn = M.E == null ? tile('#review-energy', 'You burn', DASH, '<span class="wkchg same">learning</span>', true)
+  const burn = M.E == null ? tile('#review-energy', 'You burn', DASH, `<span class="wkchg same">${M.unclean ? 'unclear' : 'learning'}</span>${burnSure(M)}`, true)
     : tile('#review-energy', 'You burn', `${fmt(M.E)}`, burnSure(M));
   const lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
   return `<div class="bwk"><div class="bwh"><span class="eyebrow">${lbl(shift(end, -6))} – ${lbl(end)} · vs week before</span><a class="link" href="#review-week">Any week ›</a></div>

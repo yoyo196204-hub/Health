@@ -260,9 +260,9 @@ function storageChecks(out) {
 function vChecks() {
   const C = runChecks(), Sm = checkSummary(), groups = [...new Set(C.map(c => c.group))];
   const order = { bad: 0, look: 1, ok: 2, na: 3 };
-  const item = x => `<li>${x.k ? `<span class="num ckd">${dateLabel(x.k)}</span>` : ''}<span class="grow">${x.t}</span>${x.held
-      ? `<button class="mini" data-act="helduse" data-s="${x.held}" data-k="${x.k}">It’s right</button>${x.held === 'day' ? ''
-      : `<button class="mini" data-act="helddrop" data-s="${x.held}" data-k="${x.k}">Delete</button>`}` : x.fix
+  const item = x => `<li${x.held ? ' class="held"' : ''}>${x.k ? `<span class="num ckd">${dateLabel(x.k)}</span>` : ''}<span class="grow">${x.t}</span>${x.held
+      ? `<span class="ckans"><button class="mini" data-act="helduse" data-s="${x.held}" data-k="${x.k}">It’s right</button>${x.held === 'day' ? ''
+      : `<button class="mini" data-act="helddrop" data-s="${x.held}" data-k="${x.k}">Delete</button>`}</span>` : x.fix
       ? `<button class="mini" data-act="${x.fix}" data-k="${x.k}" data-v="${x.v}">Remove</button>` : x.href
       ? `<a class="mini" href="${x.href}">Open</a>` : x.act ? `<button class="mini" data-act="${x.act}" data-k="${x.k}">Open</button>`
       : x.s ? `<button class="mini" data-act="checkrec" data-s="${x.s}" data-k="${x.k}">Open</button>` : ''}</li>`;

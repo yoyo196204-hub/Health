@@ -103,7 +103,7 @@ function energyModel(end = todayKey()) {
       out.days++;
     }
     const last = out.hist[out.hist.length - 1], sd = last.sdE;
-    // A burn no body runs at, or a modelled weight outside every weigh-in it came from, means the data does not add up
+    // A burn no body runs at, or a modelled weight outside every weigh-in it came from, means the data looks wrong
     // (sane.js should have held the cause). Nothing is shown from it: "Not enough clean data yet", no bar, no headline.
     const ws = recent.map(k => S.weights[k]), wLo = Math.min(...ws), wHi = Math.max(...ws);
     if (!(last.E >= F.bmr * BURN_SANE.bmr && last.E <= BURN_SANE.hi) || !(last.W >= wLo - 2 && last.W <= wHi + 2)) return Object.assign(out, { E: null, conf: 'none', unclean: true });
@@ -124,7 +124,7 @@ function energyModel(end = todayKey()) {
 }
 // One sentence on how sure the burn is, for the screens.
 function burnWords(M) {
-  if (M?.unclean) return `${NO_CLEAN}: some values are held back in Data checks.`;
+  if (M?.unclean) return `${NO_CLEAN}: some weigh-ins or logged days look wrong (see Data checks).`;
   if (!M || M.E == null) return 'Weigh in and log full days: the burn is learned from both.';
   if (M.conf === 'calibrating') return `Learning: ${plural(M.nW, 'weigh-in')} and ${plural(M.nI, 'complete day')} so far. Until about 2 weeks of both, it leans on the formula.`;
   return `Within ±${fmt(1.96 * M.sd)} kcal (95%), from ${plural(M.nW, 'weigh-in')} and ${plural(M.nI, 'complete day')} of food.`;

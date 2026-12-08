@@ -53,6 +53,11 @@ jobs:
           npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core
           CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/browser.js
 
+      # Impossible data (a 248 kg weigh-in, 98,765 steps, a 47,000 kcal plate) is held back, never believed, and a fresh
+      # install claims nothing from data it does not have.
+      - name: Impossible data
+        run: CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/robust.js
+
       # The word budget: every card's visible words against test/copy-baseline.json. A card that grows past it fails.
       - name: Copy budget
         run: CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/copy.js
