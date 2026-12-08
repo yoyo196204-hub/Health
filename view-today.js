@@ -69,9 +69,9 @@ function needsSyncLine() {
 }
 // The three numbers the day turns on: how recovered you are, what is left to eat, and how you slept.
 function trio() {
-  const D = trioData(), [zw, zc] = ZONE[D.rec.level], { score } = D.rec, { eaten, target, left } = D.fuel, sl = D.sleep.h;
+  const D = trioData(), [zw, zc] = ZONE[D.rec.level], { score, only } = D.rec, { eaten, target, left } = D.fuel, sl = D.sleep.h;
   const rec = ring('t-rec', score != null ? score / 100 : 0, { c: zc, size: 92, stroke: 8, glow: score != null,
-    inner: score != null ? `<b class="num">${score}</b><span>%</span>` : `<b>${DASH}</b><span>${D.rec.level === 'unknown' ? 'learning' : ''}</span>` });
+    inner: score != null ? `<b class="num">${score}</b>${pips(D.rec.signals)}` : only ? `<b class="num">${only.n}</b><span>${only.u} ${only.id === 'whrv' ? 'HRV' : only.label}</span>${pips(D.rec.signals)}` : `<b>${DASH}</b><span>${D.rec.level === 'unknown' ? 'learning' : ''}</span>` });
   const fuel = ring('t-fuel', eaten / target, { c: left < 0 ? 'var(--bad)' : 'var(--fuel)', size: 92, stroke: 8, glow: true, over: eaten > target,
     inner: `<b class="num">${fmt(Math.abs(left))}</b><span>${left < 0 ? 'over' : 'left'}</span>` });
   const slp = ring('t-sleep', sl != null ? sl / D.sleep.need : 0, { c: 'var(--sleep)', size: 92, stroke: 8, glow: sl != null,
@@ -85,14 +85,14 @@ function trio() {
 function illReasons(I) {
   const [a, b] = I.nights, src = x => x === 'strap' ? 'strap' : 'watch';
   return [`Resting heart rate ${Math.round(a.rhr.v)} and ${Math.round(b.rhr.v)} bpm; your usual is ${Math.round(a.rhr.m)} (${src(b.rhr.src)})`,
-    `HRV ${Math.round(a.hrv.v)} and ${Math.round(b.hrv.v)} ms; your normal range is ${Math.round(b.hrv.lo)}–${Math.round(b.hrv.hi)} (${b.hrv.src === 'strap' ? 'strap, morning' : 'watch, overnight'})`]
+    `HRV ${Math.round(a.hrv.v)} and ${Math.round(b.hrv.v)} ms; ${RANGE} is ${Math.round(b.hrv.lo)}–${Math.round(b.hrv.hi)} (${b.hrv.src === 'strap' ? 'strap, morning' : 'watch, overnight'})`]
     .concat(I.skinUp ? [`Skin temperature in sleep ${sign(a.skin.dev, 1)} and ${sign(b.skin.dev, 1)} °C from your usual (watch)`] : []);
 }
 function illCard() {
   const I = illness();
   if (!I.on) return '';
   return `<div class="callout ill"><b>Take it easy today</b>
-    <span class="sub">Two nights in a row, your resting heart rate has been clearly above your usual and your HRV below your normal range. This pattern often comes a day or so before a cold or other infection. It is not a diagnosis: rest, drink, and see how you feel.</span>
+    <span class="sub">Two nights in a row, your resting heart rate has been clearly above your usual and your HRV below your usual range. This pattern often comes a day or so before a cold or other infection. It is not a diagnosis: rest, drink, and see how you feel.</span>
     <ul class="illwhy">${illReasons(I).map(t => `<li>${esc(t)}</li>`).join('')}</ul>${why('ill', 'How this is read')}</div>`;
 }
 // Low blood oxygen in sleep (spo2Nights() in model.js): only on repeated low nights, with enough nights to say so.

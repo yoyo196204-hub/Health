@@ -150,7 +150,9 @@ function markers(end = todayKey()) {
       s: `Weekend nights centre ${hm(J.msf)}, weekdays ${hm(J.msw)}. ${J.v >= 1 ? 'Each hour of this went with a higher BMI beyond sleep length. Keep weekend wake-up within an hour of weekdays.' : 'Within an hour: your body clock is not being shifted each weekend.'}` });
     const SM = strengthMin(end);
     out.push({ id: 'str', ic: 'train', c: 'var(--move)', t: 'Strength training', v: Math.round(SM.perWk), u: `min a week${SM.est ? ', est.' : ''}`, ev: 'msa',
-      st: SM.perWk >= 30 && SM.perWk <= 140 ? 2 : SM.perWk > 0 ? 1 : 0, scale: [[0, 'var(--bad)'], [10, 'var(--mid)'], [30, 'var(--good)'], [60, 'var(--good)'], [140, 'var(--mid)'], [180]], at: SM.perWk,
+      // No grade down for more: the cohort curve flattens past 60–140 minutes, it does not turn harmful, and the app's own
+      // plan can reach that. Grading it down told people to cut what the plan prescribes.
+      st: SM.perWk >= 30 ? 2 : SM.perWk > 0 ? 1 : 0, scale: [[0, 'var(--bad)'], [10, 'var(--mid)'], [30, 'var(--good)'], [180]], at: SM.perWk,
       s: SM.perWk < 30 ? `Most of the benefit came by 30–60 minutes a week (10–20% lower mortality); ${fmt(30 - SM.perWk)} more minutes reach it.` : SM.perWk <= 60 ? 'In the 30–60 minutes a week where cohorts saw the most benefit.' : 'Above 60 a week the extra mortality benefit fades; the gain is in strength and muscle.' });
     const W = range(28, end).length ? [0, 1, 2, 3].map(i => activityWeek(shift(end, -7 * i)).who) : [], who = W.length ? mean(W) : 0;
     out.push({ id: 'aer', ic: 'bolt', c: 'var(--move)', t: 'Active minutes', v: Math.round(who), u: 'a week, 4-week avg', ev: 'zones',

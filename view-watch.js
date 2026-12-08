@@ -165,9 +165,10 @@ function vWatchMetric(m, back) {
   const c = WV_CATS.find(x => x[0] === m[3])[3], days = wvDays(WV.range), vals = wvVals(days, m[4]);
   const head = masthead(m[1], WV_CATS.find(x => x[0] === m[3])[1], { before: back, after: m[7] ? why(m[7], 'Why') : '' });
   if (!vals.length) return `${head}${seg('wvrange', WV_RANGES, WV.range, 'wvseg')}<section class="card">${para(`No ${m[1].toLowerCase()} in this period. Try a longer one.`)}</section>`;
-  const bins = wvBins(days, m[4], WV.range), prevVals = wvVals(wvPrev(days), m[4]), C = wvCompare(vals, prevVals), Tr = WV.range === 'week' ? null : wvTrend(days, m[4]);
+  const bins = wvBins(days, m[4], WV.range), prevVals = wvVals(wvPrev(days), m[4]), C = wvCompare(vals, prevVals), Tr = WV.range === 'week' || !varied(vals, 2) ? null : wvTrend(days, m[4]);
   const u = m[2] ? ` ${m[2]}` : '', per = { week: 'week', month: '30 days', year: 'year', all: 'stretch' }[WV.range];
   const cmp = !C ? para(prevVals.length ? 'Too few readings in the period before to compare.' : 'Nothing in the period before to compare with.')
+    : !varied(vals, 2) || !varied(prevVals, 2) ? para(`Against the ${per} before: ${TOO_FEW}.`)
     : para(`<b>${wvSign(m, C.d)}${u}</b> against the ${per} before (95% interval ${wvSign(m, C.lo)} to ${wvSign(m, C.hi)}). ${C.clear ? `That is ${wvSize(C.es ?? 0)} change for you${C.es != null ? `, ${r1(Math.abs(C.es))} of your usual day-to-day spread` : ''}.` : 'Within the noise: the interval includes no change.'}`);
   const tr = !Tr ? '' : para(Tr.clear ? `<b>${Tr.m > 0 ? 'Rising' : 'Falling'}</b> ${wvSign(m, Math.abs(Tr.m), 1).slice(1)}${u} a week through this ${per} (95% interval ${wvSign(m, Tr.lo, 1)} to ${wvSign(m, Tr.hi, 1)}).` : `<b>No clear direction</b> through this ${per}: the weekly slope's 95% interval (${wvSign(m, Tr.lo, 1)} to ${wvSign(m, Tr.hi, 1)}) includes none.`);
   // By weekday, once every day of the week has two readings.
@@ -202,7 +203,7 @@ function vWatchMetric(m, back) {
   const s = sd(vals);
   return `${head}${seg('wvrange', WV_RANGES, WV.range, 'wvseg')}
     <section class="card wvhero" style="--c:${c}"><div class="wvread" aria-live="polite"><b class="num">${wvFmt(m, mean(vals))}<i>${u}</i></b><span class="sub">mean of ${plural(vals.length, 'day')} · drag across the chart to read any ${WV.range === 'year' ? 'week' : WV.range === 'all' ? 'month' : 'day'}</span></div>
-    ${wvChart(m, bins, c)}${stats([[wvFmt(m, median(vals)), 'median'], [`${wvFmt(m, Math.min(...vals))}–${wvFmt(m, Math.max(...vals))}`, 'lowest–highest'], [s != null ? `±${wvFmt(m, s)}` : DASH, 'day to day']], 'three')}</section>
+    ${wvChart(m, bins, c)}${stats([[wvFmt(m, median(vals)), 'median'], [`${wvFmt(m, Math.min(...vals))}–${wvFmt(m, Math.max(...vals))}`, 'lowest–highest'], [s != null && varied(vals, 2) ? `±${wvFmt(m, s)}` : DASH, s != null && !varied(vals, 2) ? TOO_FEW : 'day to day']], 'three')}</section>
     <section class="card"><h2>What changed</h2>${cmp}${tr}${wk}</section>
     <section class="card flat wvev">${para(`${m[8]} ${m[7] ? why(m[7], 'The evidence') : ''}`)}</section>`;
 }

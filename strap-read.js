@@ -37,11 +37,11 @@ function recTakeaway(r, R) {
     // The reading before, against the same band: two low ones in a row say more than one.
     const prevLow = peers[0] && peers[0].ln < O.lo;
     let t;
-    if (O.word === 'within') t = out(hrUp ? 'ok' : 'good', 'Normal for you', [
+    if (O.word === 'within') t = out(hrUp ? 'ok' : 'good', `In ${RANGE}`, [
       `HRV ${ms} is inside ${your} usual band of ${band}${hrUp ? `, though heart rate is a little higher than usual (${bpm})` : ` and heart rate is ${hrDown ? 'lower than' : 'about'} usual (${bpm})`}.`,
       hrUp ? 'Heart rate up on its own is a weak signal: caffeine, a warm room or getting up quickly can do it.' : 'Day-to-day wobble inside this band is noise, not a change.'],
-      'Train as planned.');
-    else if (O.word === 'above') t = out(hrUp ? 'ok' : 'good', hrUp ? 'Higher than usual' : 'Well recovered', [
+      `${VERDICT_DO.go[0]}.`);
+    else if (O.word === 'above') t = out(hrUp ? 'ok' : 'good', hrUp ? 'Higher than usual' : VERDICT_WORD.go, [
       `HRV ${ms} is above ${your} usual band of ${band}, with heart rate ${hrUp ? `higher than usual (${bpm})` : hrDown ? `lower than usual (${bpm})` : `about usual (${bpm})`}.`,
       hrUp ? 'High HRV with a raised heart rate is an unusual mix; it can follow a very hard block or poor sleep, so go by how you feel.' : 'Your body is showing it has recovered from recent load.'],
       hrUp ? 'Train as planned, and ease off if you feel flat.' : 'A good day for a hard session if one is planned.');

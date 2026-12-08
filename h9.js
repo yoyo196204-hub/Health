@@ -606,8 +606,8 @@ function resultCard(res) {
   if (res.type === 'morning') {
     const V = hrvState(res.k), x = S.hrv[res.k], R = readiness(res.k), m = res.m;
     const pos = V.lo ? clamp((Math.log(x.rmssd) - Math.log(V.lo * 0.8)) / (Math.log(V.hi * 1.25) - Math.log(V.lo * 0.8)) * 100, 2, 98) : null;
-    const band = V.lo ? `<div class="rangebar" role="img" aria-label="Today against your normal range"><i class="band" style="left:${((Math.log(V.lo) - Math.log(V.lo * 0.8)) / (Math.log(V.hi * 1.25) - Math.log(V.lo * 0.8)) * 100).toFixed(1)}%;right:${(100 - (Math.log(V.hi) - Math.log(V.lo * 0.8)) / (Math.log(V.hi * 1.25) - Math.log(V.lo * 0.8)) * 100).toFixed(1)}%"></i><i class="mark" style="left:${pos.toFixed(1)}%"></i></div>
-      <p class="sub center">Your normal range ${Math.round(V.lo)}–${Math.round(V.hi)} ms${V.provisional ? ', provisional' : ''}. Today is ${V.day === 'low' ? 'below it' : V.day === 'high' ? 'above it' : 'inside it'}; it is the 7-day average that decides.</p>` : para(`${plural(V.n, 'reading')} so far; your normal range appears after ${V.need ?? 0} more.`, 'sub center');
+    const band = V.lo ? `<div class="rangebar" role="img" aria-label="Today against ${RANGE}"><i class="band" style="left:${((Math.log(V.lo) - Math.log(V.lo * 0.8)) / (Math.log(V.hi * 1.25) - Math.log(V.lo * 0.8)) * 100).toFixed(1)}%;right:${(100 - (Math.log(V.hi) - Math.log(V.lo * 0.8)) / (Math.log(V.hi * 1.25) - Math.log(V.lo * 0.8)) * 100).toFixed(1)}%"></i><i class="mark" style="left:${pos.toFixed(1)}%"></i></div>
+      <p class="sub center">${upper1(RANGE)} ${Math.round(V.lo)}–${Math.round(V.hi)} ms${V.provisional ? ', provisional' : ''}. Today is ${V.day === 'low' ? 'below it' : V.day === 'high' ? 'above it' : 'inside it'}; it is the 7-day average that decides.</p>` : para(`${plural(V.n, 'reading')} so far; ${RANGE} appears after ${V.need ?? 0} more.`, 'sub center');
     const next = S.weights[res.k] == null ? '<a class="ghost link nextstep" href="#today">Next: weigh in ›</a>' : '';
     return `<div class="result ok">${stampSvg}
       <b>Morning check saved${res.replaced ? ', replacing this morning’s earlier one' : ''}</b>
@@ -691,7 +691,7 @@ function vHrvInfo(p) {
   if (!x) return '';
   const m = x.rr?.length >= 30 ? hrvMetrics(x.rr) : null, V = hrvState(p.k);
   return `${sheetTop(`Morning check · ${dateLabel(p.k, { weekday: 'long', day: 'numeric', month: 'long' })}${x.t ? ` · ${hm(new Date(x.t).getHours() * 60 + new Date(x.t).getMinutes())}` : ''}`, `${r1(x.rmssd)} ms`, `hrv-${p.k}`)}
-    ${stats([[Math.round(x.hr), 'bpm'], [x.q != null ? `${x.q}%` : DASH, 'clean beats'], [V.lo ? `${Math.round(V.lo)}–${Math.round(V.hi)}` : DASH, 'your range, ms']])}
+    ${stats([[Math.round(x.hr), 'bpm'], [x.q != null ? `${x.q}%` : DASH, 'clean beats'], [V.lo ? `${Math.round(V.lo)}–${Math.round(V.hi)}` : DASH, 'usual range, ms']])}
     ${beatsViz(x.rr, `#beats-h${p.k.replace(/-/g, '')}`)}${metricsTable(m || { sdnn: x.sd, pnn50: x.pnn, sd1: x.sd1, sd2: x.sd2, hf: x.hf, lf: x.lf, br: x.br })}
     ${x.pos ? para(`Recorded ${x.pos}${x.dur ? `, ${dur(x.dur / 60)}` : ''}.`) : ''}
     <div class="rowb">${x.rr ? `<a class="solid link" href="#beats-h${p.k.replace(/-/g, '')}">Explore beat by beat</a><button class="ghost" data-act="rrexp" data-k="${p.k}">Save as a file</button>` : ''}<span class="grow"></span><button class="danger" data-hold="hrvdel" data-k="${p.k}">Hold to delete</button></div></aside>`;

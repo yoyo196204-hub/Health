@@ -288,7 +288,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await go('review'); await go('today');
     const t = await page.evaluate(() => document.querySelector('.callout.ill')?.textContent.replace(/\s+/g, ' '));
     assert.ok(t && /Take it easy today/.test(t) && /not a diagnosis/.test(t), t + JSON.stringify(await page.evaluate(() => [illness(), rhrMode()])));
-    assert.ok(/Resting heart rate 62 and 63 bpm; your usual is 55 \(watch\)/.test(t) && /HRV 37 and 36 ms; your normal range is \d+–\d+ \(watch, overnight\)/.test(t), t);
+    assert.ok(/Resting heart rate 62 and 63 bpm; your usual is 55 \(watch\)/.test(t) && /HRV 37 and 36 ms; your usual range is \d+–\d+ \(watch, overnight\)/.test(t), t);
     await page.evaluate(() => scrollTo(0, 0)); await shot('illness');
     await go('recovery-rec');
     const il = await page.evaluate(() => document.querySelector('.illline')?.textContent);
@@ -837,7 +837,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(/95% interval/.test(txt), 'the change carries its interval');
     await shot('watch-hrv'); await go('today');
   });
-  await test('strap: trends read HRV against your own normal, and calibration says when the watch was last checked', async () => {
+  await test('strap: trends read HRV against your usual, and calibration says when the watch was last checked', async () => {
     await go('strap-trends'); await page.waitForTimeout(400);
     assert.ok(/Morning HRV/.test(await page.$eval('#view', x => x.textContent)));
     await shot('strap-trends');

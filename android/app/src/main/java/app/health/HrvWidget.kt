@@ -19,8 +19,8 @@ import org.json.JSONObject
 import kotlin.math.ln
 
 /**
- * The HRV widget: the last four weeks of morning checks against your normal range, the way the trials read it.
- * The shaded band is your range (baseline mean ± ½ SD of ln RMSSD), the dots are the mornings, and the line is the
+ * The HRV widget: the last four weeks of morning checks against your usual range, the way the trials read it.
+ * The shaded band is your usual range (baseline mean ± ½ SD of ln RMSSD), the dots are the mornings, and the line is the
  * 7-day average, which is what gets compared with the band. The page works everything out and hands it over; the
  * widget only draws. A tap opens the strap's Trends.
  */

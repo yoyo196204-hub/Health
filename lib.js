@@ -160,5 +160,9 @@ function hrvThreshold(win) {
   const hr = (0.75 - fit.b) / fit.m;
   return hr >= Math.min(...hrs) - 5 && hr <= Math.max(...hrs) + 5 ? { hr: Math.round(hr), r, n: w.length } : null;
 }
+// Whether values differ enough for a spread or an interval to mean anything: at least `min` different values, to the
+// nearest `step` (0: exactly). Days that all repeat one figure give ±0 and an interval of 0 to 0, which would read as
+// a finding; the screens say there are too few different days instead (TOO_FEW in words.js).
+function varied(vals, min = 3, step = 0) { return new Set(vals.map(v => step ? Math.round(v / step) : v)).size >= min; }
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('lib.js');

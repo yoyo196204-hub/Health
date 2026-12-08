@@ -42,7 +42,7 @@ function weekRows(end) {
     // Training: sessions done against the plan's days.
     const lifts = cur.filter(k => S.lifts[k]).length, liftsB = prev.filter(k => S.lifts[k]).length, A = activityWeek(end), Ab = activityWeek(shift(end, -7));
     const L = { key: 'train', label: 'Training', lifts, liftsB, per: prog()?.per || null, who: A.who, whoB: Ab.who, why: 'zones' };
-    // The HRV row reads the strap's way: the week's mean ln RMSSD against your normal range.
+    // The HRV row reads the strap's way: the week's mean ln RMSSD against your usual range.
     const V = hrvState(end);
     return { end, rows, W, L, V, foodDays: cur.filter(full).length };
   });
@@ -85,7 +85,7 @@ function wkCard(end = weekEnd()) {
   const W = R.W, V = R.V;
   const wline = W.now == null ? `<span class="sub">${W.n} weigh-ins; needs 3</span>` : `${r1(W.now)} <i>kg</i>`;
   const wchg = W.change == null ? '' : `<span class="wkchg ${Math.abs(W.pct) <= 1 && W.change <= 0.05 ? 'good' : W.change > 0.3 ? 'bad' : ''}">${sign(W.change, 1)} kg · ${sign(W.pct, 1)}%</span>`;
-  const hrvNote = V.state ? `HRV week ${V.state === 'normal' ? 'inside' : V.state === 'low' ? 'below' : 'above'} your range (${Math.round(V.lo)}–${Math.round(V.hi)} ms).` : '';
+  const hrvNote = V.state ? `HRV week ${V.state === 'normal' ? 'inside' : V.state === 'low' ? 'below' : 'above'} ${RANGE} (${Math.round(V.lo)}–${Math.round(V.hi)} ms).` : '';
   const head = `<div class="eyebrow">Week ${lbl(start)} – ${lbl(end)}</div><h2>The week in numbers</h2>`;
   const table = `<div class="wk">
     ${W.now == null ? tile(lb(W), DASH, `<span class="wkchg same">${W.n} weigh-ins; needs 3</span>`, true) : tile(lb(W), wline, wchg)}

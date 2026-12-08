@@ -1,12 +1,7 @@
 'use strict';
 // Recovery: one verdict for today, the morning check, and the trends behind it.
 
-const VERDICT = {
-  go: ['Train as planned', 'Nothing in your recovery data argues against it.'],
-  care: ['Train, but listen to your body', 'One signal is off. Keep the plan, skip anything extra.'],
-  easy: ['Keep today easy', 'Walk, mobility or a light session. Rule out illness if it lasts.'],
-  unknown: ['Not enough data yet', 'A week of morning checks with the H9, or a few synced nights, and this fills in.'],
-};
+const VERDICT = VERDICT_DO;
 // What today's verdict rests on, and what would sharpen it: the strap leads, the watch fills the days it misses.
 function basis(R, short) {
   const s = R.src, strap = s.strap ? "this morning's strap check" : s.week ? "the strap's 7-day average" : '', watch = s.night ? 'last night from the watch' : '';
@@ -15,7 +10,7 @@ function basis(R, short) {
   const am = new Date().getHours() < 11;
   return `Based on ${[strap, watch].filter(Boolean).join(' and ')}.${s.strap ? '' : s.night ? ` No morning check today, so the watch stands in: it can advise care, and a strap reading is what settles it.${am ? ' There is still time for one.' : ''}` : ''}${s.night ? '' : ` No night from the watch yet: open ${watchApp()} so it syncs.`}`;
 }
-// Recovery as one number, in its zone, with every part it is made of: each part against your own normal, the dot
+// Recovery as one number, in its zone, with every part it is made of: each part against your usual, the dot
 // left of centre when it counts against today. Tap a part for its section.
 function recoveryHero() {
   const RS = recoveryScore(), R = RS.R, [head, sub] = VERDICT[R.level], [zw, zc] = ZONE[R.level];
@@ -28,13 +23,16 @@ function recoveryHero() {
     [['hrv', 'whrv'], 'HRV', 'rc-hrv', 'no reading today'], [['rhr'], 'Resting HR', 'rc-rhr', 'none today yet'],
     [['sleep'], 'Sleep', 'rc-sleep', 'no night synced'], [['br'], 'Breathing', 'rc-night', 'not from the watch'],
   ].filter(([ids]) => !RS.parts.some(p => ids.includes(p.id))).map(([, l, to, why]) => `<button class="part rowbtn none" data-act="jump" data-to="${to}"><span class="pl">${l}<i>${why}</i></span><span class="zmeter"></span><b>${DASH}</b></button>`).join('');
-  const missing = [];
+  const O = RS.only, on = (RS.signals || []).filter(x => x.on).length;
+  const inner = RS.score != null ? `<b class="num">${RS.score}</b><span>recovery</span>${pips(RS.signals)}`
+    : O ? `<b class="num">${O.n}<small>${O.u === 'hours' ? '' : ' ' + O.u}</small></b><span>${O.id === 'whrv' ? 'HRV' : O.label}</span>${pips(RS.signals)}` : `<b>${DASH}</b><span>learning</span>`;
+  const rests = RS.score != null ? `From ${on} of 4 signals.` : O ? `${O.label} ${O.val}, ${O.word}. One signal today: the number needs ${REC_MIN} of the 4.` : '';
   return `<section class="card rhero lv-${R.level}" style="--c:${zc}">
-    <div class="rh-top">${ring('rec', RS.score != null ? RS.score / 100 : 0, { c: zc, size: 112, stroke: 9, glow: RS.score != null, inner: RS.score != null ? `<b class="num">${RS.score}<small>%</small></b><span>recovery</span>` : `<b>${DASH}</b><span>learning</span>` })}
-      <div><span class="zone">${RS.score != null ? zw : R.level === 'unknown' ? 'Calibrating' : zw}</span><h2>${head}</h2><p class="sub">${sub}</p></div></div>
+    <div class="rh-top">${ring('rec', RS.score != null ? RS.score / 100 : 0, { c: zc, size: 112, stroke: 9, glow: RS.score != null, inner })}
+      <div><span class="zone">${zw}</span><h2>${head}</h2><p class="sub">${sub}</p></div></div>
     ${parts ? `<div class="parts">${parts}</div>` : ''}
     ${R.why.length ? `<ul class="reasons">${R.why.map(([, t, ev]) => `<li><a href="#why-${ev}">${t}</a></li>`).join('')}</ul>` : ''}
-    <p class="sub small amline">${amCardDue() ? '' : `${S.hrv[todayKey()] ? `Morning check done · ${r1(S.hrv[todayKey()].rmssd)} ms.` : 'No morning check today.'} <a href="#strap-live">Strap ›</a> `}${basis(R) || ''}${missing.length && R.level !== 'unknown' ? ` Not in today's number: ${missing.join(', ')}.` : ''} ${why('score', 'How the number is made')}</p></section>`;
+    <p class="sub small amline">${amCardDue() ? '' : `${S.hrv[todayKey()] ? `Morning check done · ${r1(S.hrv[todayKey()].rmssd)} ms.` : 'No morning check today.'} <a href="#strap-live">Strap ›</a> `}${rests ? rests + ' ' : ''}${basis(R) || ''} ${why('score', 'How the number is made')}</p></section>`;
 }
 function hrvSection(bare) {
   const V = hrvState(), days = range(30), dots = {}, line = {};
@@ -43,12 +41,12 @@ function hrvSection(bare) {
     const W = hrvState(k); if (W.roll && W.week >= 3) line[k] = W.roll;
   }
   const c = chart({ days, dots, line, band: V.lo ? [V.lo, V.hi] : null, fy: v => Math.round(v), h: 120 });
-  const status = !V.lo ? `${plural(V.n, 'reading')} so far. ${V.need} more and your normal range appears.`
-    : !V.state ? `Your normal range is ${Math.round(V.lo)}–${Math.round(V.hi)} ms${V.provisional ? ' (provisional until 2 weeks of readings)' : ''}. Three readings this week give a 7-day average to compare with it.`
-    : `7-day average ${r1(V.roll)} ms is ${V.state === 'low' ? 'below' : V.state === 'high' ? 'above' : 'inside'} your range of ${Math.round(V.lo)}–${Math.round(V.hi)} ms${V.provisional ? ' (provisional)' : ''}.${V.state === 'high' ? ' Usually good; persistently high after hard training can mean saturation.' : ''}`;
+  const status = !V.lo ? `${plural(V.n, 'reading')} so far. ${V.need} more and ${RANGE} appears.`
+    : !V.state ? `${upper1(RANGE)} is ${Math.round(V.lo)}–${Math.round(V.hi)} ms${V.provisional ? ' (provisional until 2 weeks of readings)' : ''}. Three readings this week give a 7-day average to compare with it.`
+    : `7-day average ${r1(V.roll)} ms is ${V.state === 'low' ? 'below' : V.state === 'high' ? 'above' : 'inside'} ${RANGE} of ${Math.round(V.lo)}–${Math.round(V.hi)} ms${V.provisional ? ' (provisional)' : ''}.${V.state === 'high' ? ' Usually good; persistently high after hard training can mean saturation.' : ''}`;
   const pat = V.state && V.hrDelta != null ? ` Morning heart rate over the same days: ${sign(V.hrDelta, 1)} bpm against the baseline weeks${V.state === 'low' ? (V.hrDelta >= 3 ? ', the pattern that usually means fatigue, illness, short sleep or alcohol.' : ', so the fall in HRV is the weaker kind of signal.') : '.'}` : '';
-  const body = `${stats([[V.now ? r1(V.now.rmssd) : DASH, 'today, ms'], [V.roll ? r1(V.roll) : DASH, '7-day average'], [V.lo ? `${Math.round(V.lo)}–${Math.round(V.hi)}` : DASH, 'normal range']])}
-    ${c}${c ? legend([['dot', 'daily'], ['line', '7-day average'], ['band', 'your normal range']]) : ''}
+  const body = `${stats([[V.now ? r1(V.now.rmssd) : DASH, 'today, ms'], [V.roll ? r1(V.roll) : DASH, '7-day average'], [V.lo ? `${Math.round(V.lo)}–${Math.round(V.hi)}` : DASH, 'usual range']])}
+    ${c}${c ? legend([['dot', 'daily'], ['line', '7-day average'], ['band', RANGE]]) : ''}
     ${V.state === 'normal' && !V.provisional ? '' : para(status + (V.state === 'low' ? pat : ''), V.state === 'low' ? 'flag' : 'sub')}
     ${historyList('Every morning check', Object.keys(S.hrv).sort().reverse().slice(0, 60).map(k => [k, `${r1(S.hrv[k].rmssd)} ms · ${Math.round(S.hrv[k].hr)} bpm${S.hrv[k].q ? ` · ${S.hrv[k].q}% clean` : ''}`]), 'hrv')}`;
   return bare ? body : sec('Morning HRV', body, { why: ['hrv', 'How it is read'], id: 'rc-hrv' });
@@ -135,7 +133,7 @@ function devicesSection() {
 function illLine() {
   const I = illness();
   const t = I.on ? `<b>Seen two nights in a row.</b> ${illReasons(I).map(esc).join('. ')}.`
-    : I.ready ? 'Not seen: resting heart rate and HRV were not both off your normal on the last two nights.'
+    : I.ready ? 'Not seen: resting heart rate and HRV were not both off your usual on the last two nights.'
     : `Not read yet: ${esc(I.missing.join('; '))}.`;
   return `<p class="sub illline">Early sign of illness: ${t} ${why('ill', 'How')}</p>`;
 }

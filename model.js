@@ -114,17 +114,21 @@ function liveTargets() {
     const full = range(21).filter(k => S.food[k] && isComplete(k));
     const intake = full.length ? mean(full.map(k => totals(k).k)) : null, sl = slope(), M = energyModel();
     const measured = M.E != null && M.conf !== 'calibrating' ? M.E : null;
-    // Lean on your data as its interval narrows: none at ±300 kcal (the formula's own error), fully at ±150; and never
-    // further than 25% from the formula, whatever the data says.
+    // Lean on your data as its interval narrows: none at sd 300 kcal (the formula's own error), fully at sd 150. While
+    // it is still narrowing, the data may pull the burn at most 25% from the formula: early weeks are noisy. Once the
+    // model is that sure (sd ≤ 150) your own burn is used as measured; a figure below the formula is not wrong for
+    // being low, and holding it would show one burn on Food and use another for the target.
     const trust = measured == null ? 0 : clamp((300 - M.sd) / 150, 0, 1);
-    const tdee = formula + trust * (clamp(measured ?? formula, formula * 0.75, formula * 1.25) - formula);
+    const pulled = measured == null ? formula : trust >= 1 ? measured : clamp(measured, formula * 0.75, formula * 1.25);
+    const held = measured != null && pulled !== measured;
+    const tdee = formula + trust * (pulled - formula);
     const pace = PACE[set.pace][1], rho = rhoOf(wt, bodyFat().pct).rho;
     const deficit = Math.min(pace / 100 * wt * rho / 7, 0.25 * tdee);
     const live = Math.max(p.sex === 'm' ? 1600 : 1400, Math.round((tdee - deficit) / 50) * 50);
     const ref = 25 * (p.h / 100) ** 2, adj = wt > ref ? ref + 0.25 * (wt - ref) : wt, pf = set.protein === 'high' ? 2.0 : 1.6;
     const base = Math.round((steps + 1000) / 500) * 500;
     return {
-      wt, bmr, formula, tdee, perWk, measured, trust, complete: full.length, intake, deficit, live, adj, slope: sl, steps, pf, rho, model: M,
+      wt, bmr, formula, tdee, perWk, measured, trust, held, complete: full.length, intake, deficit, live, adj, slope: sl, steps, pf, rho, model: M,
       liveProtein: Math.round(pf * adj / 5) * 5, perMeal: Math.round(0.4 * adj / 5) * 5,
       stepGoal: steps >= 8000 ? clamp(Math.round(steps / 500) * 500, 8000, 10000) : clamp(base, 3000, 8000),
       bmi: wt / (p.h / 100) ** 2,
@@ -149,6 +153,16 @@ function targets() {
     const kcal = locked ? t.k : L.live, protein = locked ? t.p : L.liveProtein;
     return Object.assign({}, L, { kcal, protein, locked, next: shift(weekStart(), 7), fibre: Math.max(30, Math.round(15 * kcal / 1000)) });
   });
+}
+
+// The burn the target is built on, named for what it is. Food and Insights show the measured burn; this says whether
+// the target uses that same figure, the formula, a blend of the two, or the measured figure held near the formula.
+function burnUsed(T = targets()) {
+  const v = T.tdee, m = T.measured;
+  if (m == null || !T.trust) return { v, label: 'Burn, formula', note: m != null ? `Measured burn ${fmt(m)} is not sure enough yet to use` : '' };
+  if (T.held) return { v, label: 'Burn used', note: `Your measured ${fmt(m)} is held within 25% of the formula (${fmt(T.formula)}) until the model is surer` };
+  if (T.trust >= 1) return { v, label: 'Burn, yours', note: '' };
+  return { v, label: 'Burn, blended', note: `${Math.round(T.trust * 100)}% your measured ${fmt(m)}, the rest the formula ${fmt(T.formula)}` };
 }
 
 // ---------- heart: personal zones and calibration ----------
@@ -214,7 +228,7 @@ function hrProfile() {
 function zoneOf(bpm, H = hrProfile()) { return bpm < H.zones[0] ? 0 : bpm < H.zones[1] ? 1 : bpm < H.zones[2] ? 2 : 3; }
 
 // ---------- HRV, the way the trials used it ----------
-// Normal range = baseline mean ± 0.5 SD of ln RMSSD; the 7-day rolling mean is what gets compared.
+// Your usual range = baseline mean ± 0.5 SD of ln RMSSD; the 7-day rolling mean is what gets compared.
 function hrvState(k = todayKey()) {
   return cached('V' + k, () => {
     const ln = d => Math.log(S.hrv[d].rmssd);
@@ -265,8 +279,8 @@ function rhrTrend(k = todayKey()) {
 function readiness(k = todayKey()) {
   return cached('R' + k, () => {
     const V = hrvState(k), R = rhrTrend(k), sl = sleepOn(k), why = [];
-    if (V.state === 'low') why.push([3, `HRV 7-day average ${Math.round(V.roll)} ms, below your range of ${Math.round(V.lo)}–${Math.round(V.hi)}${V.hrDelta == null ? '' : V.hrDelta >= 3 ? `, with morning heart rate ${sign(V.hrDelta)} bpm: the usual pattern of fatigue, illness, short sleep or alcohol` : `; morning heart rate is not raised (${sign(V.hrDelta)} bpm), so this is the weaker pattern`}`, 'hrv']);
-    else if (V.day === 'low') why.push([1, `This morning's HRV ${r1(V.now.rmssd)} ms is below your range; the weekly average is still normal`, 'hrv']);
+    if (V.state === 'low') why.push([3, `HRV 7-day average ${Math.round(V.roll)} ms, below ${RANGE} of ${Math.round(V.lo)}–${Math.round(V.hi)}${V.hrDelta == null ? '' : V.hrDelta >= 3 ? `, with morning heart rate ${sign(V.hrDelta)} bpm: the usual pattern of fatigue, illness, short sleep or alcohol` : `; morning heart rate is not raised (${sign(V.hrDelta)} bpm), so this is the weaker pattern`}`, 'hrv']);
+    else if (V.day === 'low') why.push([1, `This morning's HRV ${r1(V.now.rmssd)} ms is below ${RANGE}; the weekly average is still inside it`, 'hrv']);
     if (R.delta != null && R.delta >= 5) why.push([2, `Resting heart rate ${sign(R.delta)} bpm above the previous three weeks`, 'rhr']);
     else if (R.delta != null && R.delta >= 3) why.push([1, `Resting heart rate ${sign(R.delta)} bpm above the previous three weeks`, 'rhr']);
     if (sl != null && sl < 6) why.push([1, `${r1(sl)} h of sleep last night`, 'sleep']);
@@ -311,7 +325,7 @@ function skinDev(d, ref = shift(d, -1)) {
 }
 
 // ---------- early illness ----------
-// Resting heart rate clearly above your own usual AND HRV below your own normal range, both on each of the last two
+// Resting heart rate clearly above your own usual AND HRV below your usual range, both on each of the last two
 // nights, is the pattern wearables have seen a day or more before symptoms of infection (Mishra 2020: resting heart
 // rate; Radin 2020: resting heart rate across a population; Hirten 2021: HRV). It is only a reason to take it easy,
 // never a diagnosis, and it is only read when both signals have a baseline of their own: 14 values from the four
