@@ -42,6 +42,11 @@ jobs:
       - name: Engine tests
         run: node test/run.js
 
+      # Every verdict and piece of advice for 300 generated days (ill week, short nights, travel, binge weekend, …):
+      # any two that disagree on the same day fail the build.
+      - name: Contradictions
+        run: node test/contradict.js
+
       # The screens in a real browser: a page that cannot be scrolled or a bar in the wrong place fails the build.
       - name: Screen tests
         run: |

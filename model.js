@@ -280,7 +280,13 @@ function readiness(k = todayKey()) {
   return cached('R' + k, () => {
     const V = hrvState(k), R = rhrTrend(k), sl = sleepOn(k), why = [];
     if (V.state === 'low') why.push([3, `HRV 7-day average ${Math.round(V.roll)} ms, below ${RANGE} of ${Math.round(V.lo)}–${Math.round(V.hi)}${V.hrDelta == null ? '' : V.hrDelta >= 3 ? `, with morning heart rate ${sign(V.hrDelta)} bpm: the usual pattern of fatigue, illness, short sleep or alcohol` : `; morning heart rate is not raised (${sign(V.hrDelta)} bpm), so this is the weaker pattern`}`, 'hrv']);
-    else if (V.day === 'low') why.push([1, `This morning's HRV ${r1(V.now.rmssd)} ms is below ${RANGE}; the weekly average is still inside it`, 'hrv']);
+    else if (V.day === 'low') {
+      // Low with heart rate up on the same check is the strap's clearest single-morning sign of strain (strap-read.js),
+      // so the day says so too; low alone is only a nudge.
+      const H = ownRef(V.now.hr, Object.keys(S.hrv).filter(d => d < k).sort().slice(-30).map(d => S.hrv[d].hr));
+      if (H.word === 'above') why.push([3, `This morning's HRV ${r1(V.now.rmssd)} ms is below ${RANGE} with heart rate up (${Math.round(V.now.hr)} bpm): the clearest single-morning sign of strain`, 'hrv']);
+      else why.push([1, `This morning's HRV ${r1(V.now.rmssd)} ms is below ${RANGE}; the weekly average is still inside it`, 'hrv']);
+    }
     if (R.delta != null && R.delta >= 5) why.push([2, `Resting heart rate ${sign(R.delta)} bpm above the previous three weeks`, 'rhr']);
     else if (R.delta != null && R.delta >= 3) why.push([1, `Resting heart rate ${sign(R.delta)} bpm above the previous three weeks`, 'rhr']);
     if (sl != null && sl < 6) why.push([1, `${r1(sl)} h of sleep last night`, 'sleep']);

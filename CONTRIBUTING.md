@@ -34,4 +34,6 @@ Shared wording lives in `words.js`.
 node test/run.js        # engine
 node test/browser.js    # screens, in a real browser (Playwright)
 node test/copy.js       # word budget; UPDATE=1 rewrites test/copy-baseline.json, only ever to tighten it
+node test/contradict.js # no two verdicts or pieces of advice disagree, over 300 generated days
+node test/css.js        # no stray line that makes a browser drop a block of styles.css
 ```

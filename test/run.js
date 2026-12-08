@@ -11,7 +11,7 @@ function sandbox() {
   const ctx = {
     console, Date, Math, JSON, Number, String, Object, Array, Set, Map, Blob, Intl, setTimeout, clearTimeout,
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
-    toast: () => {}, document: { querySelector: () => null, querySelectorAll: () => [] },
+    toast: () => {}, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} },
   };
   ctx.self = ctx;
   vm.createContext(ctx);
@@ -1086,7 +1086,7 @@ test('recovery shows each part of its number, each against your usual and linked
 });
 test('the brief: at most three lines a list, each tied to evidence, and every stream that was read counted', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
-  for (const f of ['ui.js', 'view-review.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  for (const f of ['ui.js', 'view-watch.js', 'view-review.js', 'week.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
   const B = run(c, 'memo.clear(), briefData()');
   for (const l of ['more', 'cut', 'keep']) {
     assert.ok(B[l].length <= 3, l);
@@ -1115,8 +1115,12 @@ test('the latest strap reading: against your own usual and the reading before, i
   const html = run(c, 'latestCard()');
   assert.match(html, /Under strain/); assert.match(html, /Keep today easy/); assert.match(html, /vs last/);
   // An ordinary morning is called normal, with nothing to change.
-  run(c, `S.hrv['${k}'] = { rmssd: Math.exp(${JSON.stringify(L.ref.m)}), hr: 60, q: 98, t: Date.now() };`);
+  run(c, `S.hrv['${k}'] = { rmssd: Math.exp(${JSON.stringify(L.ref.m)}), hr: 60, q: 98, t: Date.now() }; memo.clear();`);
   assert.match(run(c, 'latestCard()'), /In your usual range[\s\S]*Train as planned/);
+  // What to do is the day's verdict, whatever the reading alone would say: short nights make it "listen to your body".
+  run(c, `for (let i = 0; i < 3; i++) S.sleep[shift('${k}', -i)] = 5.2; memo.clear();`);
+  assert.strictEqual(run(c, 'readiness().level'), 'care');
+  assert.match(run(c, 'latestCard()'), /In your usual range[\s\S]*Train, but listen to your body/);
 });
 test('a strap recording says what it means: normal, under strain, or still learning, with one thing to do', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); RSTORE.map.clear(); RSTORE.sum.clear();');
@@ -1201,6 +1205,14 @@ test('styles.css: no stray declaration or brace that would make a browser drop t
   assert.ok(cssProblems('@media (max-width: 430px) { gap: 2px; .b { gap: 1px; } }').length);
   assert.ok(cssProblems('.a { color: red; ').length);
   assert.deepStrictEqual(cssProblems('@import url(x.css);\n.a:has(> .b) { content: "}"; } @media (x) { .c { d: e } }'), []);
+});
+test('no two things the app says on one day disagree, over 300 generated days', () => {
+  const { days, readDay, clashes } = require('./contradict.js'), all = days(), bad = [];
+  assert.ok(all.length >= 200, `${all.length} days`);
+  for (const d of all) for (const x of clashes(readDay(d))) bad.push(`${d.name} day ${d.j}: ${x}`);
+  assert.deepStrictEqual(bad.slice(0, 5), []);
+  // It does catch one: a strap read that says train as planned beside a day that says keep it easy.
+  assert.strictEqual(clashes([{ src: 'a', subj: 'train', stance: 'go', text: 'Train as planned' }, { src: 'b', subj: 'train', stance: 'easy', text: 'Keep today easy' }]).length, 1);
 });
 test('no dead code: every top-level function in the app is used somewhere else', () => {
   const { unused, PINNED } = require('./dead.js');

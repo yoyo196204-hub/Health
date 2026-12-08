@@ -109,6 +109,8 @@ function patternsCard() {
 // and its grade is shown (1 trials or meta-analyses, 2 cohorts or validated methods, 3 smaller or n-of-1). At most
 // three lines a list, the largest gap first. A source with nothing in the four weeks is named under it.
 const BRIEF_MAX = 3;
+// The week focus's subject, as the brief's evidence key.
+const FOCUS_EV = { protein: 'protein', spread: 'protein', sleep: 'sleepdur', kcal: 'kcal', steps: 'steps' };
 function briefData(end = todayKey()) {
   return cached('BR' + end, () => {
     const more = [], cut = [], keep = [], T = targets(), P = intakePatterns(end), M = self.markers ? markers(end) : [];
@@ -141,6 +143,10 @@ function briefData(end = todayKey()) {
       if (f.id === 'ill' || f.id === 'hard' || f.id === 'load') continue;
       (f.eff < 0 ? add(cut, 0.1 + Math.abs(f.eff) / 100, f.x.replace(/ the day before$/, ''), v, 'hrvdrivers') : add(keep, 0, f.x.replace(/ the day before$/, ''), v, 'hrvdrivers'));
     }
+    // The week's one focus (week.js) is about the last week, these lists about four. A subject the last week slipped on
+    // is not one to "keep", even when four weeks still average well: it would sit beside "Next week: steps to …".
+    const we = end === todayKey() ? weekEnd() : weekEnd(new Date(end + 'T12:00')), fev = FOCUS_EV[weekFocus(weekRows(we)).why];
+    if (fev) for (let i = keep.length - 1; i >= 0; i--) if (keep[i].ev === fev) keep.splice(i, 1);
     const top = a => a.sort((x, y) => y.w - x.w).slice(0, BRIEF_MAX);
     // What was read in the last four weeks: each stream, its days, and an empty one named.
     const n = o => days.filter(k => o[k] != null && (!Array.isArray(o[k]) || o[k].length)).length;

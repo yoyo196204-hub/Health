@@ -41,7 +41,7 @@ function recTakeaway(r, R) {
       `HRV ${ms} is inside ${your} usual band of ${band}${hrUp ? `, though heart rate is a little higher than usual (${bpm})` : ` and heart rate is ${hrDown ? 'lower than' : 'about'} usual (${bpm})`}.`,
       hrUp ? 'Heart rate up on its own is a weak signal: caffeine, a warm room or getting up quickly can do it.' : 'Day-to-day wobble inside this band is noise, not a change.'],
       `${VERDICT_DO.go[0]}.`);
-    else if (O.word === 'above') t = out(hrUp ? 'ok' : 'good', hrUp ? 'Higher than usual' : VERDICT_WORD.go, [
+    else if (O.word === 'above') t = out(hrUp ? 'ok' : 'good', hrUp ? 'Higher than usual' : `Above ${RANGE}`, [
       `HRV ${ms} is above ${your} usual band of ${band}, with heart rate ${hrUp ? `higher than usual (${bpm})` : hrDown ? `lower than usual (${bpm})` : `about usual (${bpm})`}.`,
       hrUp ? 'High HRV with a raised heart rate is an unusual mix; it can follow a very hard block or poor sleep, so go by how you feel.' : 'Your body is showing it has recovered from recent load.'],
       hrUp ? 'Train as planned, and ease off if you feel flat.' : 'A good day for a hard session if one is planned.');
@@ -55,7 +55,7 @@ function recTakeaway(r, R) {
       prevLow ? 'Make today easier than planned and protect tonight\'s sleep.' : 'Train as planned but add nothing extra, and check again tomorrow.');
     t.why.push(loose, breath, spot);
     t.why = t.why.filter(Boolean);
-    return t;
+    return dayCall(t, r);
   }
 
   if (r.kind === 'cardio') {
@@ -115,6 +115,17 @@ function recTakeaway(r, R) {
     `${clock(A.dur)} at an average ${Math.round(A.hr)} bpm, HRV ${r1(A.rmssd)} ms. Readings like this depend on what you were doing, so they are not set against your usual.`, loose],
     r.marks?.length > 1 ? 'Compare the stretches you marked below.' : 'Add marks next time to compare what you were doing.');
   return null;
+}
+// Your morning check is one of the things the day's verdict reads (readiness() in model.js), with resting heart rate
+// and sleep. So what it tells you to do is the verdict's own words, never a second call that could disagree with
+// Today; when the verdict differs from the reading alone, the reason is said.
+function dayCall(t, r) {
+  const k = r.who === 'me' && r.ref?.s === 'hrv' ? r.ref.k : null, R = k ? readiness(k) : null;
+  if (!R || R.level === 'unknown') return t;
+  const act = `${VERDICT_DO[R.level][0]}.`;
+  if (act !== t.act && R.why[0]) t.why.push(`The day's verdict also reads resting heart rate and sleep: ${R.why[0][1].charAt(0).toLowerCase() + R.why[0][1].slice(1)}.`);
+  t.act = act;
+  return t;
 }
 // A usual band in ms, as whole numbers unless that would make it look like one number (59–59).
 function bandTxt(O) {
