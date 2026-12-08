@@ -84,7 +84,11 @@ function chart({ days, dots = {}, line = {}, bars = {}, band = null, goal = null
   const W = 340, H = h, L = 34, R = 6, T = 8, B = 20, n = days.length, idx = Object.fromEntries(days.map((k, i) => [k, i]));
   const X = i => L + (n > 1 ? i / (n - 1) : 0.5) * (W - L - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
   const bw = Math.max(2, (W - L - R) / n * 0.62), ticks = niceTicks(y0, y1);
-  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" ${c ? `style="--c:${c}"` : ''}>`;
+  // A name for screen readers and voice control: the span, and where the main series starts, ends, and its range.
+  const main = [line, dots, bars].find(o => Object.values(o).map(val).some(Number.isFinite)) || {};
+  const pts = days.map(k => val(main[k])).filter(Number.isFinite);
+  const name = `Chart, ${dateLabel(days[0])} to ${dateLabel(days[n - 1])}: ${fy(pts[0])} to ${fy(pts[pts.length - 1])}, lowest ${fy(Math.min(...pts))}, highest ${fy(Math.max(...pts))}`;
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)}" ${c ? `style="--c:${c}"` : ''}>`;
   s += ticks.map(v => `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="0" y="${(Y(v) + 3.5).toFixed(1)}">${fy(v)}</text>`).join('');
   if (band) s += `<rect class="band" x="${L}" width="${W - L - R}" y="${Y(band[1]).toFixed(1)}" height="${Math.max(1, Y(band[0]) - Y(band[1])).toFixed(1)}"/>`;
   if (ci) {

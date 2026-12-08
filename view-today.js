@@ -66,7 +66,7 @@ function syncPill() {
   const st = SYNC.status, W = watchWrote(), lag = watchLagging();
   const cls = SYNC.busy ? 'busy' : SYNC.err || (st && st.sdk !== 'ok') ? 'err' : lag ? 'lag' : '';
   const txt = SYNC.busy ? 'Syncing' : !S.meta.sync ? 'Not synced' : W ? ago(W.w).replace(/ ago$/, '') : ago(S.meta.sync).replace(/ ago$/, '');
-  return `<button class="syncdot ${cls}" data-act="sync" aria-label="Read Health Connect now"><i></i>${esc(txt)}</button>`;
+  return `<button class="syncdot ${cls}" data-act="sync" aria-label="${esc(txt)}: read Health Connect now"><i></i>${esc(txt)}</button>`;
 }
 function needsSyncLine() {
   if (!NATIVE) return false;
@@ -76,10 +76,12 @@ function needsSyncLine() {
 // ---------- Next ----------
 // The one thing most worth doing now, from a fixed order: the morning check (it only counts on waking), the meal that is
 // due, protein behind for the hour, a session that is due, the weigh-in. One line and one button; nothing due says so.
+// The keyboard's Done in the weigh-in field saves, as the Save button does.
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'wgin') { e.preventDefault(); todayAct('wgin', e.target); todayAct('wgsave'); } });
 function nextAction() {
   const k = todayKey(), h = new Date().getHours(), T = targets(), m = nextMeal(), strap = strapInUse();
   if (strap && !S.hrv[k] && h >= 4 && h < 12) return { id: 'hrv', c: 'var(--heart)', icon: 'heart', t: 'Morning check not done', b: 'Start morning check', at: 'data-act="amstart"' };
-  if (h >= 6 && !totals(k, m).n) return { id: 'meal', c: 'var(--fuel)', icon: MEAL_IC[m], t: `${mealName(m)} not logged`, b: `Log ${mealName(m).toLowerCase()}`, at: `data-act="addto" data-m="${m}"` };
+  if (h >= 6 && !totals(k, m).n) return { id: 'meal', m, c: 'var(--fuel)', icon: MEAL_IC[m], t: `${mealName(m)} not logged`, b: `Log ${mealName(m).toLowerCase()}`, at: `data-act="addto" data-m="${m}"` };
   const p = Math.round(totals(k).p), want = Math.round(T.protein * clamp((h - 7) / 14, 0, 1));
   if (h >= 11 && p < want - 20) return { id: 'protein', c: 'var(--fuel)', icon: 'bolt', t: `Protein ${p} of ${T.protein} g, behind for the hour`, b: 'Add protein', at: `data-act="addto" data-m="${m}"` };
   const did = nextDay(shift(k, 1)), plan = sessionPlan(shift(k, 1), did), last = Object.keys(S.lifts).filter(x => x < k).sort().pop();
@@ -90,9 +92,11 @@ function nextAction() {
 }
 function nextCard() {
   const N = nextAction(), done = N.id === 'none', tag = N.at.startsWith('href') ? 'a' : 'button';
-  return `<section class="card nextcard ${done ? 'done' : ''}" style="--c:${N.c}" aria-label="Next">` +
+  // The meal that is due: yesterday's again, or your usual, in one tap from here (the diary day must be today).
+  const k = todayKey(), chips = N.id === 'meal' && day === k ? mealChips(N.m, shift(k, -1)) : [];
+  return `<section class="card nextcard ${done ? 'done' : ''} ${chips.length ? 'haschips' : ''}" style="--c:${N.c}" aria-label="Next">` +
     `<span class="ti">${ic(N.icon)}</span><span class="grow"><span class="eyebrow">Next</span><b>${esc(N.t)}</b></span>` +
-    `<${tag} class="${done ? 'ghost' : 'solid'} mini2" ${N.at}>${esc(N.b)}</${tag}></section>`;
+    `<${tag} class="${done ? 'ghost' : 'solid'} mini2" ${N.at}>${esc(N.b)}</${tag}>${chips.length ? `<div class="mempty">${chips.join('')}</div>` : ''}</section>`;
 }
 // The three numbers the day turns on: how recovered you are, what is left to eat, and how you slept.
 function trio() {
@@ -162,7 +166,7 @@ function fuelCard() {
   const k = todayKey(), T = targets(), t = totals(k), due = nextMeal();
   const rows = MEALS.map(([m, l]) => {
     const mt = totals(k, m);
-    return `<button class="mtile ${mt.n ? 'has' : ''} ${m === due && !mt.n ? 'due' : ''}" data-act="addto" data-m="${m}" aria-label="Add to ${l}">` +
+    return `<button class="mtile ${mt.n ? 'has' : ''} ${m === due && !mt.n ? 'due' : ''}" data-act="addto" data-m="${m}" aria-label="${l}: ${mt.n ? `${fmt(mt.k)} kcal, add more` : 'add'}">` +
       `<span class="mi">${ic(MEAL_IC[m])}</span><span class="ml">${l}</span>${mt.n ? `<b class="num">${fmt(mt.k)}</b>` +
       `<span class="msub">${Math.round(mt.p)} g protein</span>` : `<b class="add">${ic('plus')}</b>` +
       `<span class="msub">${m === due ? 'due now' : 'empty'}</span>`}</button>`;
@@ -257,11 +261,21 @@ function tagRow() {
     ${dayTagChips(k, on)}
     <p class="sub small">${on.length ? 'Answered: what is not lit counts as not that day.' : 'Not answered yet: this day is left out of what moves your HRV.'}</p></div>`;
 }
+// The Log sheet folds the strap's tools into one tile when no strap has been used lately; a tap opens them.
+const LOGX = { strap: false };
 function vLog() {
   const k = overlay ? day : tab === 'food' ? day : todayKey(), m = nextMeal(), when = k === todayKey() ? 'today' : dateLabel(k, { weekday: 'long', day: 'numeric', month: 'short' });
   const tile = (icn, c, l, s, at, next) => `<${at.startsWith('href') ? 'a' : 'button'} class="qa ${next ? 'next' : ''}" ${at} style="--c:${c}"><span class="qi">${ic(icn)}</span><span class="ql">${l}</span>${s ? `<span class="qs">${s}</span>` : ''}</${at.startsWith('href') ? 'a' : 'button'}>`;
   const meals = MEALS.map(([mm, l]) => { const t = totals(k, mm); return tile(MEAL_IC[mm], 'var(--fuel)', l, t.n ? `${fmt(t.k)} kcal` : '', `data-act="addto" data-m="${mm}" data-k="${k}"`, mm === m && k === todayKey()); }).join('');
-  const strap = strapInUse();
+  const strap = strapInUse(), open = strap || LOGX.strap;
+  const strapTiles = `${tile('strap', 'var(--heart)', 'Strap', HR.conn === 'on' ? `${HR.bpm ?? DASH} bpm`
+        : `${recList().length} sessions`, 'href="#strap-live" data-act="popnav"')}${tile('heart', 'var(--heart)',
+        strap ? 'Morning check' : 'Morning', S.hrv[todayKey()] ? 'done' : '', 'href="#recovery-rec" data-act="popnav"')}${tile('breathe',
+        'var(--pro)', 'Breathe', '', 'href="#lab-breathe" data-act="popnav"')}${tile('pulse', 'var(--heart)', 'Spot check', '',
+        'href="#lab-spot" data-act="popnav"')}${tile('insight', 'var(--heart)', 'Live', '',
+        'href="#lab-live" data-act="popnav"')}${tile('wave', 'var(--good)', 'Resonance', 'finder',
+        'href="#lab-rf" data-act="popnav"')}${tile('stand', 'var(--sleep)', 'Stand-up', 'test',
+        'href="#lab-ortho" data-act="popnav"')}`;
   return `${sheetTop(`Log · ${when}`, 'What happened?', 'log')}
     <div class="eyebrow qlabel">Food</div>
     <div class="qgrid">${meals}${tile('bolt', 'var(--fuel)', 'Quick kcal', 'a meal out',
@@ -275,15 +289,9 @@ function vLog() {
         'data-act="weigh" data-s="waist"')}${tile('move', 'var(--move)', 'Cardio', '', 'data-act="cardioadd"')}${tile('sleep',
         'var(--sleep)', 'Your day', '', `data-act="dayx" data-k="${todayKey()}"`)}</div>
     <div class="eyebrow qlabel">What the day held</div>${tagRow()}
-    <div class="eyebrow qlabel">Heart, with the strap</div>
-    <div class="qgrid">${tile('strap', 'var(--heart)', 'Strap', HR.conn === 'on' ? `${HR.bpm ?? DASH} bpm`
-        : `${recList().length} sessions`, 'href="#strap-live" data-act="popnav"')}${tile('heart', 'var(--heart)',
-        strap ? 'Morning check' : 'Morning', S.hrv[todayKey()] ? 'done' : '', 'href="#recovery-rec" data-act="popnav"')}${tile('breathe',
-        'var(--pro)', 'Breathe', '', 'href="#lab-breathe" data-act="popnav"')}${tile('pulse', 'var(--heart)', 'Spot check', '',
-        'href="#lab-spot" data-act="popnav"')}${tile('insight', 'var(--heart)', 'Live', '',
-        'href="#lab-live" data-act="popnav"')}${tile('wave', 'var(--good)', 'Resonance', 'finder',
-        'href="#lab-rf" data-act="popnav"')}${tile('stand', 'var(--sleep)', 'Stand-up', 'test',
-        'href="#lab-ortho" data-act="popnav"')}</div>` +
+    <div class="eyebrow qlabel">${open ? 'Heart, with the strap' : 'Heart'}</div>
+    <div class="qgrid">${open ? strapTiles : `${tile('heart', 'var(--heart)', 'Recovery', '', 'href="#recovery-rec" data-act="popnav"')}${tile('breathe',
+        'var(--pro)', 'Breathe', '', 'href="#lab-breathe" data-act="popnav"')}${tile('strap', 'var(--heart)', 'Strap tools', '5 more', 'data-act="logstrap"')}`}</div>` +
       `</aside>`;
 }
 
@@ -299,14 +307,16 @@ function vWeigh() {
   const s = WG.s, isW = s === 'weights', k = WG.k || todayKey(), base = wgBase(s), v = WG.v ?? S[s][k] ?? base, step = isW ? 0.1 : 0.5;
   const lo = Math.floor(base - (isW ? 8 : 12)), hi = Math.ceil(base + (isW ? 8 : 12));
   const d = v - base, last = Object.keys(S[s]).filter(x => x < k).sort().pop();
+  // The very first reading: an empty field, not a made-up starting number to save by mistake.
+  const first = !Object.keys(S[s]).length && WG.v == null;
   return `${sheetTop(isW ? 'After the toilet, before food or water' : 'Midway between the lowest rib and the hip bone, after breathing out', isW ? 'Weigh in' : 'Waist', `weigh-${s}`)}
     ${seg('wgday', [[todayKey(), 'Today'], [shift(todayKey(), -1), 'Yesterday']], k, 'tight')}
     <div class="amount"><button class="step" data-act="wg" data-d="-1" data-repeat="wg-" aria-label="Less">−</button>` +
-      `<label class="qbox"><input id="wgin" class="qin num" type="number" inputmode="decimal" step="${step}" value="${r1(v)}" aria-label="${isW ? 'Weight in kg' : 'Waist in cm'}">` +
+      `<label class="qbox"><input id="wgin" class="qin num" type="number" inputmode="decimal" step="${step}" value="${first ? '' : r1(v)}" placeholder="${r1(base)}" enterkeyhint="done" aria-label="${isW ? 'Weight in kg' : 'Waist in cm'}">` +
       `<span>${isW ? 'kg' : 'cm'}</span></label>` +
       `<button class="step" data-act="wg" data-d="1" data-repeat="wg+" aria-label="More">+</button></div>
     ${scrubber('wg', clamp(r1(v), lo, hi), { step, min: lo, max: hi, px: isW ? 12 : 16, major: isW ? 10 : 4, label: x => Math.round(x) })}
-    <p class="sub center num" id="wgnote">${isW
+    <p class="sub center num" id="wgnote">${first ? `Your first ${isW ? 'weigh-in' : 'waist'}: type it, or use the ruler` : isW
         ? `${Math.abs(d) < 0.05 ? 'On' : `${sign(d, 1)} kg from`} your trend of ${r1(base)} kg`
         : `${Math.abs(d) < 0.25 ? 'Same as' : `${sign(d, 1)} cm from`} the last, ${r1(base)} cm`}${last ? ` · last ${dateLabel(last,
         { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}</p>
@@ -315,9 +325,11 @@ function vWeigh() {
 SCRUB.wg = v => { WG.v = v; const i = $('#wgin'); if (i && document.activeElement !== i) i.value = r1(v); wgNote(); };
 function wgNote() {
   const el = $('#wgnote'), base = wgBase(WG.s), d = WG.v - base;
-  if (el) el.firstChild.textContent = WG.s === 'weights' ? `${Math.abs(d) < 0.05 ? 'On' : `${sign(d, 1)} kg from`} your trend of ${r1(base)} kg` : `${Math.abs(d) < 0.25 ? 'Same as' : `${sign(d, 1)} cm from`} the last, ${r1(base)} cm`;
+  if (el && !Object.keys(S[WG.s]).length) el.firstChild.textContent = `Your first ${WG.s === 'weights' ? 'weigh-in' : 'waist'}: ${r1(WG.v)} ${WG.s === 'weights' ? 'kg' : 'cm'}`;
+  else if (el) el.firstChild.textContent = WG.s === 'weights' ? `${Math.abs(d) < 0.05 ? 'On' : `${sign(d, 1)} kg from`} your trend of ${r1(base)} kg` : `${Math.abs(d) < 0.25 ? 'Same as' : `${sign(d, 1)} cm from`} the last, ${r1(base)} cm`;
 }
 function todayAct(a, el) {
+  if (a === 'logstrap') { LOGX.strap = true; buzz('tick'); renderView(); return true; }
   if (a === 'tagday') { TAGK = el.dataset.v; buzz('tick'); renderView(); return true; }
   if (a === 'daytag') {
     const k = el.dataset.k, v = el.dataset.v, was = S.tags[k] || [];
@@ -346,7 +358,7 @@ function todayAct(a, el) {
   if (a === 'wgsave' || a === 'wgdel') {
     const s = WG.s, k = WG.k || todayKey(), prev = S[s][k], prevMan = S.manual[s]?.[k];
     const v = a === 'wgdel' ? null : num(WG.v ?? $('#wgin')?.value ?? prev ?? wgBase(s), ...LIMITS[s]);
-    if (a === 'wgsave' && v == null) { buzz('warn'); toast('That value is out of range'); return true; }
+    if (a === 'wgsave' && v == null) { buzz('warn'); toast($('#wgin')?.value === '' ? 'Type a number first' : 'That value is out of range'); return true; }
     if (MANUAL.includes(s)) setManual(s, k, v); else if (v == null) delete S[s][k]; else S[s][k] = r1(v);
     save(); closePop();
     const off = s === 'weights' && v != null ? weighCheck(k, v) : null, undo = { label: 'Undo',
