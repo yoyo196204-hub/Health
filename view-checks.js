@@ -76,7 +76,7 @@ function runChecks() {
         else if (Math.abs(h * 60 - asleep - (x.nap || 0)) > 10) mism.push({ k, t: `${dur(h * 60)} stored against ${dur(asleep + (x.nap || 0))} in its stages`, s: 'sleep' });
       }
       out.push(chk('s-stage', 'Sleep', 'Stages add up to the night', !nights.length ? 'na' : mism.length || bed.length ? 'bad' : 'ok',
-        !nights.length ? 'No nights with stages yet.' : mism.length || bed.length ? `${plural(mism.length + bed.length, 'night')} where the parts do not add up.` : `${plural(nights.length, 'night')}: deep + light + REM equals the total, and fits inside time in bed.`,
+        !nights.length ? 'No nights with stages yet.' : mism.length || bed.length ? `${plural(mism.length + bed.length, 'night')} where the parts don’t sum to the total.` : `${plural(nights.length, 'night')}: deep + light + REM equals the total, and fits inside time in bed.`,
         mism.concat(bed), 'Deep, light and REM must add up to the night’s total and cannot be longer than the time in bed.'));
       out.push(chk('s-typed', 'Sleep', 'Typed sleep and the watch agree', !typed.length ? 'ok' : 'look',
         typed.length ? `${plural(typed.length, 'night')} where what you typed differs from the watch by over an hour. What you typed is used.` : 'No night where your entry and the watch differ by over an hour.', typed));
@@ -191,9 +191,9 @@ function runChecks() {
     return out;
   });
 }
-// One line for Me, and a banner on Insights only when something does not add up or is worth a look.
-function checkLine() { const s = checkSummary(); return s.bad + s.look ? `${s.bad ? `${s.bad} do not add up · ` : ''}${s.look} worth a look · ${s.ok} passed` : `All ${s.ok} passed${s.na ? ` · ${s.na} need more data` : ''}`; }
-// At the top of Insights only when something does not add up; "worth a look" waits at the bottom (checkRow).
+// One line for You and Insights (checksLine in words.js), and a banner on Insights only when a check is off.
+function checkLine() { return checksLine(checkSummary()); }
+// At the top of Insights only when a check is off; "worth a look" waits at the bottom (checkRow).
 function checkBanner() {
   const s = checkSummary();
   if (!s.bad) return '';
@@ -210,7 +210,7 @@ function checkSummary() {
 }
 
 // ---------- the page ----------
-const CHECKW = { ok: 'Passed', look: 'Worth a look', bad: 'Does not add up', na: 'Not enough data' };
+const CHECKW = CHECK_WORD;
 // The copies of your data agree, and a copy exists outside the app.
 function storageChecks(out) {
   if (typeof VH !== 'undefined' && VH) {
@@ -231,7 +231,7 @@ function vChecks() {
   const order = { bad: 0, look: 1, ok: 2, na: 3 };
   const item = x => `<li>${x.k ? `<span class="num ckd">${dateLabel(x.k)}</span>` : ''}<span class="grow">${x.t}</span>${x.fix ? `<button class="mini" data-act="${x.fix}" data-k="${x.k}" data-v="${x.v}">Remove</button>` : x.href ? `<a class="mini" href="${x.href}">Open</a>` : x.act ? `<button class="mini" data-act="${x.act}" data-k="${x.k}">Open</button>` : x.s ? `<button class="mini" data-act="checkrec" data-s="${x.s}" data-k="${x.k}">Open</button>` : ''}</li>`;
   return `${para(`${Sm.all} checks over the last ${CHECK_DAYS} days, by fixed rules. Each says what it compared and with what numbers; anything that fails lists the records, one tap from where to fix them.`)}
-    ${stats([[Sm.bad, 'do not add up'], [Sm.look, 'worth a look'], [Sm.ok, 'passed'], [Sm.na, 'need more data']], 'ckstats')}
+    ${stats([[Sm.bad, 'off'], [Sm.look, 'worth a look'], [Sm.ok, 'passed'], [Sm.na, 'need more data']], 'ckstats')}
     ${groups.map(g => sec(g, `<ul class="checks">${C.filter(c => c.group === g).sort((a, b) => order[a.status] - order[b.status]).map(c => `<li class="ck ${c.status}">
       <details ${c.status === 'bad' ? 'open' : ''}><summary><i class="ckdot" aria-hidden="true"></i><span class="grow"><b>${c.title}</b><span class="sub">${c.result}</span></span><span class="ckw">${CHECKW[c.status]}</span></summary>
       ${c.items.length ? `<ul class="ckitems">${c.items.map(item).join('')}${c.more ? `<li class="sub">and ${c.more} more</li>` : ''}</ul>` : ''}

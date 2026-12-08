@@ -185,7 +185,7 @@ const EXD = {
   "leg-raise": { n: "Lying leg raise", eq: "Bodyweight · bench", demand: 1, sh: "safe", media: 1, bw: 1,
     hits: {abs: 1, obliques: 0.5},
     setup: ["Flat on a bench or the floor, hands under the hips.","Press the lower back down before the first rep."],
-    exec: ["Lift the legs until the hips just start to curl off.","Lower until the back is about to arch, then stop — that is your range, not the floor."],
+    exec: ["Lift the legs until the hips just start to curl off.","Lower until the back is about to arch, then stop — that is where you stop, not the floor."],
     error: "Letting the lower back arch at the bottom, which turns it into a hip-flexor exercise with a lumbar cost.",
     why: "Direct ab work needing nothing at all. The cable crunch loads better, but this is never queued for." },
   "side-plank": { n: "Side plank", eq: "Bodyweight", demand: 1, sh: "safe", media: 1, bw: 1, unit: "s",

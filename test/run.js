@@ -15,7 +15,7 @@ function sandbox() {
   };
   ctx.self = ctx;
   vm.createContext(ctx);
-  for (const f of ['lib.js', 'errlog.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
+  for (const f of ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   // What native.js would define outside the app, then the openGym link, which uses it.
   ctx.window = ctx; ctx.location = { origin: 'https://x', pathname: '/' };
@@ -68,7 +68,8 @@ test('Theil–Sen ignores one wild weigh-in that least squares does not', c => {
   assert.ok(ls > -0.02, `least squares should be thrown off (${ls})`);
 });
 test('targets hold for the week, move at most 150 kcal, and recalc at once on a goal change', c => {
-  c.raw = seedV3(); run(c, 'S = sanitize(raw); settleTargets()');
+  // On the formula (the burn model still learning): a sure model uses your measured burn, which steps don't move.
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); const em0 = energyModel; energyModel = (...a) => Object.assign({}, em0(...a), { conf: "calibrating" }); memo.clear(); settleTargets()');
   const k0 = run(c, 'S.meta.tgt.k');
   run(c, "for (const k of range(7)) S.steps[k] = 16000; save();");
   assert.strictEqual(run(c, 'targets().kcal'), k0, 'same week: held');
@@ -1068,7 +1069,7 @@ test('data checks find planted mistakes, and pass clean data', c => {
   assert.strictEqual(C['a-stride'].status, 'look'); assert.strictEqual(C['a-kcal'].status, 'bad');
   for (const x of Object.values(C)) assert.ok(['ok', 'look', 'bad', 'na'].includes(x.status) && x.result, x.id);
 });
-test('recovery shows each part of its number, each against your own normal and linked to its section', c => {
+test('recovery shows each part of its number, each against your usual and linked to its section', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
   for (const f of ['ui.js', 'view-today.js', 'view-recovery.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
   const k = run(c, 'todayKey()');
@@ -1081,7 +1082,7 @@ test('recovery shows each part of its number, each against your own normal and l
   // Short sleep counts against the day: its dot sits left of centre.
   const sl = R.parts.find(p => p.id === 'sleep');
   assert.ok(sl.z < 0, `sleep z ${sl.z}`);
-  if (R.score != null) assert.match(html, new RegExp(`>${R.score}<small>%`));
+  if (R.score != null) { assert.match(html, new RegExp(`>${R.score}</b><span>recovery`)); assert.doesNotMatch(html, /<small>%/); }
 });
 test('the brief: at most three lines a list, each tied to evidence, and every stream that was read counted', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
@@ -1115,7 +1116,7 @@ test('the latest strap reading: against your own usual and the reading before, i
   assert.match(html, /Under strain/); assert.match(html, /Keep today easy/); assert.match(html, /vs last/);
   // An ordinary morning is called normal, with nothing to change.
   run(c, `S.hrv['${k}'] = { rmssd: Math.exp(${JSON.stringify(L.ref.m)}), hr: 60, q: 98, t: Date.now() };`);
-  assert.match(run(c, 'latestCard()'), /Normal for you[\s\S]*Train as planned/);
+  assert.match(run(c, 'latestCard()'), /In your usual range[\s\S]*Train as planned/);
 });
 test('a strap recording says what it means: normal, under strain, or still learning, with one thing to do', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); RSTORE.map.clear(); RSTORE.sum.clear();');
@@ -1128,7 +1129,7 @@ test('a strap recording says what it means: normal, under strain, or still learn
   assert.match(T.head, /Learning your usual/); assert.match(T.act, /each morning/);
   run(c, `for (let i = 12; i >= 4; i--) { const r = strapSynth('morning', now - i * day, 7 + i * 13); r.pos = 'lying'; recPut(r, true); } RSTORE.sum.clear();`);
   T = run(c, 'recTakeaway(recGet(m.id), recRead(recGet(m.id)))');
-  assert.strictEqual(T.head, 'Normal for you'); assert.strictEqual(T.act, 'Train as planned.');
+  assert.strictEqual(T.head, 'In your usual range'); assert.strictEqual(T.act, 'Train as planned.');
   // Lower variability at a higher heart rate: the strain pattern, and the advice to keep the day easy.
   run(c, `var low = strapSynth('morning', now - 1800e3, 98); low.pos = 'lying'; low.ru = low.ru.map(u => Math.round(900 + (u - 1055) * 0.5)); recPut(low, true);`);
   T = run(c, 'recTakeaway(recGet(low.id), recRead(recGet(low.id)))');
@@ -1560,7 +1561,7 @@ test('widget: the same three numbers as Today, as plain values, with kcal left o
   assert.deepStrictEqual([W.sleep.v, W.sleep.u, W.sleep.l], ['7:15', 'hours', 'A little short']);
   assert.ok(Math.abs(W.sleep.f - 7.25 / 8) < 1e-9);
   assert.strictEqual(W.rec.z, D.rec.level);
-  assert.strictEqual(W.rec.v, D.rec.score != null ? String(D.rec.score) : '–');
+  assert.strictEqual(W.rec.v, D.rec.score != null ? String(D.rec.score) : D.rec.only ? String(D.rec.only.n) : '–');
   // Over the target, and no night yet.
   run(c, `S.food['${k}'][0].k = ${T.kcal + 250}; delete S.sleep['${k}']; memo.clear()`);
   const O = run(c, 'widgetData()');
@@ -1915,6 +1916,80 @@ test('reads made in the background are merged on open, oldest first, as a sync',
   assert.strictEqual(run(c, `S.steps['${k}']`), 6500, 'the newer read wins');
   assert.ok(run(c, 'S.meta.sync') > Date.now() - 3700e3);
   assert.strictEqual(run(c, 'hcBgIn()'), 0, 'taken once');
+});
+
+// ---- one figure, one word (audit wave 1) ----
+test('no banned synonym for a shared word appears in the app (words.js holds the one wording)', c => {
+  const banned = run(c, 'BANNED'), hits = [];
+  for (const f of fs.readdirSync(root).filter(f => f.endsWith('.js') && f !== 'words.js')) {
+    fs.readFileSync(path.join(root, f), 'utf8').split('\n').forEach((line, i) => {
+      for (const w of banned) if (line.toLowerCase().includes(w)) hits.push(`${f}:${i + 1} "${w}"`);
+    });
+  }
+  assert.deepStrictEqual(hits, []);
+});
+test('the burn the target uses is the burn Food shows once the model is sure, and its label says which it is', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); memo.clear()');
+  const T = run(c, 'targets()'), B = run(c, 'burnUsed()');
+  assert.ok(T.model.sd <= 150 && T.measured != null, `sd ${T.model.sd}`);
+  assert.strictEqual(T.trust, 1);
+  assert.strictEqual(Math.round(T.tdee), Math.round(T.model.E), 'target burn = measured burn');
+  assert.strictEqual(B.label, 'Burn, yours');
+  assert.doesNotMatch(B.label, /%/);
+  // While the model is still unsure, a measured burn far below the formula is held within 25% of it, and says so.
+  run(c, 'memo.clear(); const em = energyModel; energyModel = (...a) => Object.assign({}, em(...a), { sd: 200, conf: "good", E: 1500 }); memo.clear()');
+  const T2 = run(c, 'targets()'), B2 = run(c, 'burnUsed()');
+  assert.ok(T2.held, 'held');
+  assert.ok(T2.tdee >= T2.formula * 0.75 - 1 && T2.tdee < T2.formula, `${T2.tdee} vs ${T2.formula}`);
+  assert.strictEqual(B2.label, 'Burn used');
+  assert.match(B2.note, /1,500 is held within 25% of the formula/);
+});
+test('recovery gives no number from one signal: it shows that signal, and which of the four it rests on', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
+  for (const f of ['ui.js', 'view-today.js', 'view-recovery.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  let R = run(c, 'memo.clear(), recoveryScore()');
+  assert.strictEqual(R.parts.length, 1, 'the seed has HRV alone today');
+  assert.strictEqual(R.score, null);
+  assert.strictEqual(R.only.id, 'hrv');
+  assert.deepStrictEqual(R.signals.map(x => x.on), [true, false, false, false]);
+  let hero = run(c, 'recoveryHero()'), trio = run(c, 'trio()');
+  assert.match(hero, /HRV \d+ ms, (in|a little off|well off) your usual/);
+  assert.match(hero, /aria-label="1 of 4 signals: HRV"/);
+  assert.match(trio, /aria-label="1 of 4 signals: HRV"/);
+  assert.doesNotMatch(hero + trio, /<small>%|<span>%<\/span>/);
+  assert.strictEqual(run(c, 'widgetData().rec.v'), String(R.only.n));
+  // With sleep as well there are two signals: a number, no "%", and two filled pips.
+  const k = run(c, 'todayKey()');
+  run(c, `S.sleep['${k}'] = 7.5; S.sleepx['${k}'] = { d: 80, l: 250, r: 100, w: 20, on: -30 }; memo.clear()`);
+  R = run(c, 'recoveryScore()');
+  assert.ok(R.score != null && R.parts.length >= 2);
+  hero = run(c, 'recoveryHero()');
+  assert.match(hero, new RegExp(`>${R.score}</b><span>recovery`));
+  assert.match(hero, new RegExp(`aria-label="${R.parts.length} of 4 signals`));
+  assert.match(run(c, 'widgetData().rec.u'), /of 4 signals/);
+});
+test('the verdict has one word on every screen, and data checks one count wording', c => {
+  assert.strictEqual(run(c, 'ZONE.go[0]'), run(c, 'VERDICT_WORD.go'));
+  assert.strictEqual(run(c, 'checksLine({ bad: 1, look: 4, ok: 20, na: 0 })'), '1 off · 4 worth a look · 20 passed');
+  const me = fs.readFileSync(path.join(root, 'view-me.js'), 'utf8'), ck = fs.readFileSync(path.join(root, 'view-checks.js'), 'utf8');
+  assert.match(me, /'Data checks', checksLine\(checkSummary\(\), true\)/);
+  assert.strictEqual(run(c, 'checksLine({ bad: 1, look: 4, ok: 20, na: 0 }, true)'), '1 off · 4 worth a look');
+  assert.match(ck, /function checkLine\(\) \{ return checksLine\(checkSummary\(\)\); \}/);
+});
+test('a spread or interval over days that do not differ is not shown as a finding', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
+  for (const f of ['ui.js', 'view-review.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  const P = run(c, 'memo.clear(), intakePatterns()');
+  assert.ok(P.full >= 3 && P.flat && P.sd == null, 'the seed logs the same total every day');
+  assert.ok(P.weekend.flat);
+  const html = run(c, 'patternsCard()');
+  assert.doesNotMatch(html, /±0|0 to 0/);
+  assert.match(html, /too few different days to tell/);
+  assert.strictEqual(run(c, 'varied([5, 5, 5])'), false); assert.strictEqual(run(c, 'varied([1350, 1352, 1361], 3, 10)'), false); assert.strictEqual(run(c, 'varied([1, 2, 3])'), true);
+  // Days that do differ still get their spread.
+  run(c, `Object.keys(S.food).sort().forEach((k, i) => { S.food[k][0].q = (S.food[k][0].q || 1) * (1 + (i % 5) * 0.2); }); memo.clear()`);
+  const P2 = run(c, 'intakePatterns()');
+  assert.ok(!P2.flat && P2.sd > 0, `sd ${P2.sd}`);
 });
 
 (async () => {

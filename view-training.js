@@ -6,11 +6,12 @@
 let mapSel = null;          // the muscle tapped on the map
 
 // ---------- next in openGym ----------
-// The guidance openGym cannot know: recovery decides how hard today's session should be.
+// The guidance openGym cannot know: recovery decides how hard today's session should be. The heading is the verdict's
+// own (VERDICT_DO in words.js), so Today, Heart and the session say the same thing.
 const EASE = {
-  go: ['Train as planned', 'Recovery is normal. openGym’s loads are Health’s progression; go by them.'],
-  care: ['Train as planned, nothing extra', 'One recovery signal is off. Do the session as written and skip added sets.'],
-  easy: ['Keep it easy if you train', 'In openGym: leave out the last set of each exercise and keep last time’s weights, or walk instead. In the HRV-guided trials, easy days on a low week were what made the difference.'],
+  go: [VERDICT_DO.go[0], 'Recovery is normal. openGym’s loads are Health’s progression; go by them.'],
+  care: [VERDICT_DO.care[0], 'One recovery signal is off. Do the session as written and skip added sets.'],
+  easy: [VERDICT_DO.easy[0], 'In openGym: leave out the last set of each exercise and keep last time’s weights, or walk instead. In the HRV-guided trials, easy days on a low week were what made the difference.'],
   unknown: ['Train as planned', 'Recovery has too little data to adjust anything yet.'],
 };
 function vNext() {

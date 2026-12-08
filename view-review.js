@@ -103,9 +103,9 @@ function patternsCard() {
   const bars = `<div class="wdbars">${P.byWd.map((v, i) => `<div class="${i >= 5 ? 'we' : ''}"><i style="height:${v != null ? Math.max(3, v / top * 70).toFixed(1) : 0}px;animation-delay:${i * 40}ms"></i><b>${v != null ? (v / 1000).toFixed(1) + 'k' : ''}</b><span>${wl[i]}</span></div>`).join('')}</div>`;
   const W = P.weekend;
   return `<section class="card" id="in-patterns">${cardHead('How you eat', 'food', 'var(--fuel)', why('logging', 'why logging matters'))}
-    ${stats([[`${P.logged}<i>/ ${P.days}</i>`, 'days logged, 4 weeks'], [`${P.on}<i>/ ${P.full}</i>`, 'complete days within 10%'], [P.sd != null ? `±${fmt(P.sd)}` : DASH, 'kcal day to day']])}
+    ${stats([[`${P.logged}<i>/ ${P.days}</i>`, 'days logged, 4 weeks'], [`${P.on}<i>/ ${P.full}</i>`, 'complete days within 10%'], [P.sd != null ? `±${fmt(P.sd)}` : DASH, P.flat ? TOO_FEW : 'kcal day to day']])}
     <h3>By day of the week, 8 weeks</h3>${bars}
-    ${W ? para(W.lo > 100 ? `Weekends run <b>${fmt(W.d)}</b> kcal higher than weekdays (95% interval ${fmt(W.lo)} to ${fmt(W.hi)}): about ${fmt(W.d * 2 / 7)} kcal a day of the week's deficit.` : W.hi < -100 ? `Weekends run ${fmt(-W.d)} kcal lower than weekdays.` : `Weekends and weekdays are alike (difference ${sign(W.d, 0)} kcal, interval ${fmt(W.lo)} to ${fmt(W.hi)}).`) : ''}</section>`;
+    ${W?.flat ? para(`Weekends against weekdays: ${TOO_FEW}.`, 'sub') : W ? para(W.lo > 100 ? `Weekends run <b>${fmt(W.d)}</b> kcal higher than weekdays (95% interval ${fmt(W.lo)} to ${fmt(W.hi)}): about ${fmt(W.d * 2 / 7)} kcal a day of the week's deficit.` : W.hi < -100 ? `Weekends run ${fmt(-W.d)} kcal lower than weekdays.` : `Weekends and weekdays are alike (difference ${sign(W.d, 0)} kcal, interval ${fmt(W.lo)} to ${fmt(W.hi)}).`) : ''}</section>`;
 }
 // ---------- the brief ----------
 // Everything the app reads, on one screen, in three lists: what to do more of, what to cut down, what to keep. Each
@@ -121,7 +121,7 @@ function briefData(end = todayKey()) {
     const by = id => M.find(m => m.id === id);
     // Behaviours the cohorts reward: more of them, while under the band where the benefit levels off.
     const st = by('steps'); if (st?.st != null) (st.st < 2 ? add(more, st.st === 0 ? 0.40 : 0.2, 'Steps', `${st.v} a day · aim ${fmt(ageYears() >= 60 ? 6000 : 8000)}`, 'steps') : add(keep, 0, 'Steps', `${st.v} a day`, 'steps'));
-    const sm = by('str'); if (sm) (sm.st === 2 ? add(keep, 0, 'Strength training', `${sm.v} min a week`, 'msa') : sm.at > 140 ? add(cut, 0.05, 'Strength volume', `${sm.v} min a week · cohort benefit fades past 140`, 'msa') : add(more, sm.st === 0 ? 0.15 : 0.08, 'Strength training', `${sm.v} min a week · aim 30–60`, 'msa'));
+    const sm = by('str'); if (sm) (sm.st === 2 ? add(keep, 0, 'Strength training', `${sm.v} min a week`, 'msa') : add(more, sm.st === 0 ? 0.15 : 0.08, 'Strength training', `${sm.v} min a week · aim 30–60`, 'msa'));
     const ae = by('aer'); if (ae) (ae.st === 2 ? add(keep, 0, 'Active minutes', `${ae.v} a week`, 'zones') : add(more, ae.st === 0 ? 0.14 : 0.07, 'Active minutes', `${ae.v} a week · WHO 150`, 'zones'));
     const sl = by('sleep'); if (sl?.st != null) (sl.st === 2 ? add(keep, 0, 'Sleep', `${sl.v} h a night`, 'sleepdur') : sl.at > 9 ? add(cut, 0.05, 'Time asleep', `${sl.v} h · over 9`, 'sleepdur') : add(more, sl.st === 0 ? 0.12 : 0.06, 'Sleep', `${sl.v} h · aim 7–9`, 'sleepdur'));
     const sr = by('sri'); if (sr?.st != null) (sr.st === 2 ? add(keep, 0, 'Sleep regularity', `SRI ${sr.v}`, 'regular') : add(more, sr.st === 0 ? 0.10 : 0.04, 'Regular sleep times', `SRI ${sr.v} · median 81`, 'regular'));
@@ -136,7 +136,7 @@ function briefData(end = todayKey()) {
       if (d > T.kcal * OK.kcal) add(cut, 0.2 + d / T.kcal, 'Calories', `${fmt(P.avg)} a day · target ${fmt(T.kcal)} (+${fmt(d)})`, 'kcal');
       else if (d >= -T.kcal * OK.kcal) add(keep, 0, 'Calories on target', `${fmt(P.avg)} a day`, 'kcal');
     }
-    if (P.weekend && P.weekend.lo > 100) add(cut, 0.1, 'Weekend eating', `+${fmt(P.weekend.d)} kcal a day (95% ${fmt(P.weekend.lo)} to ${fmt(P.weekend.hi)})`, 'logging');
+    if (P.weekend && !P.weekend.flat && P.weekend.lo > 100) add(cut, 0.1, 'Weekend eating', `+${fmt(P.weekend.d)} kcal a day (95% ${fmt(P.weekend.lo)} to ${fmt(P.weekend.hi)})`, 'logging');
     // Outcomes the cohorts read: shown where they are off, as the thing the behaviours above move.
     const wh = by('whtr'); if (wh?.st != null && wh.st < 2) add(cut, 0.12, 'Waist', `${wh.v} of height · under 0.5`, 'waist');
     // What your own HRV says, only factors that survived the false-discovery correction.

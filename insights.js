@@ -249,9 +249,12 @@ function sri(n = 14, end = todayKey()) {
 // ---------- recovery as one number ----------
 // The verdict (readiness() in model.js) decides the zone, by the rules the trials used: green 67–99 "train as planned",
 // yellow 34–66 "train, but listen", red 1–33 "keep it easy". Where in the zone the day sits comes from how far each
-// signal is from your own normal, in standard deviations, weighted by how much evidence stands behind it: HRV most
+// signal is from your usual, in standard deviations, weighted by how much evidence stands behind it: HRV most
 // (HRV-guided training trials), then sleep, resting heart rate, and breathing in sleep. It is a summary for the eye,
-// not a new measurement; every part of it is shown beside it.
+// not a measurement, so it carries no "%" and is never made from fewer than two of the four signals: with one, that
+// signal is shown instead (`only`). `signals` says which of the four it rests on, for the pip row (pips() in ui.js).
+const REC_SIGNALS = [[['hrv', 'whrv'], 'HRV'], [['rhr'], 'Resting HR'], [['sleep'], 'Sleep'], [['br'], 'Breathing']];
+const REC_MIN = 2;
 function zOf(v, base) { const m = mean(base), s = sd(base); return v == null || base.length < 7 || !s ? null : (v - m) / s; }
 function recoveryScore(k = todayKey()) {
   return cached('RS' + k, () => {
@@ -259,30 +262,38 @@ function recoveryScore(k = todayKey()) {
     const hrvBase = Object.keys(S.hrv).filter(d => d < shift(k, -6) && gapDays(d, k) < 60).map(d => Math.log(S.hrv[d].rmssd));
     const hrvNow = S.hrv[k] ? Math.log(S.hrv[k].rmssd) : R.V.roll ? Math.log(R.V.roll) : null;
     const zh = zOf(hrvNow, hrvBase);
-    if (zh != null) parts.push({ id: 'hrv', label: 'HRV', w: 0.45, z: zh, val: `${Math.round(Math.exp(hrvNow))} ms`, note: S.hrv[k] ? 'this morning' : '7-day average' });
+    if (zh != null) parts.push({ id: 'hrv', label: 'HRV', w: 0.45, z: zh, val: `${Math.round(Math.exp(hrvNow))} ms`, n: Math.round(Math.exp(hrvNow)), u: 'ms', note: S.hrv[k] ? 'this morning' : '7-day average' });
     else {
       const W = nightly('hv', k, true);
-      if (W.now != null && W.z != null) parts.push({ id: 'whrv', label: 'Overnight HRV', w: 0.2, z: W.z, val: `${Math.round(W.now)} ms`, note: 'watch, last night' });
+      if (W.now != null && W.z != null) parts.push({ id: 'whrv', label: 'Overnight HRV', w: 0.2, z: W.z, val: `${Math.round(W.now)} ms`, n: Math.round(W.now), u: 'ms', note: 'watch, last night' });
     }
     const rh = restingHR(k), rhBase = range(28, shift(k, -7)).map(d => restingHR(d)?.v).filter(v => v != null);
     const zr = rh ? zOf(rh.v, rhBase) : null;
-    if (zr != null) parts.push({ id: 'rhr', label: 'Resting HR', w: 0.2, z: -zr, val: `${Math.round(rh.v)} bpm`, note: rh.src === 'strap' ? 'strap' : 'watch' });
+    if (zr != null) parts.push({ id: 'rhr', label: 'Resting HR', w: 0.2, z: -zr, val: `${Math.round(rh.v)} bpm`, n: Math.round(rh.v), u: 'bpm', note: rh.src === 'strap' ? 'strap' : 'watch' });
     const sl = sleepOn(k);
     if (sl != null) {
       const usual = mean(range(28, shift(k, -1)).map(sleepOn).filter(v => v != null)) ?? 7.5, need = clamp(usual, 7, 9);
-      parts.push({ id: 'sleep', label: 'Sleep', w: 0.25, z: clamp((sl - need) / 0.9, -3, 1), val: `${Math.floor(sl)}h ${Math.round((sl % 1) * 60)}m`, note: `need about ${r1(need)} h` });
+      parts.push({ id: 'sleep', label: 'Sleep', w: 0.25, z: clamp((sl - need) / 0.9, -3, 1), val: `${Math.floor(sl)}h ${Math.round((sl % 1) * 60)}m`, n: `${Math.floor(sl)}:${String(Math.round((sl % 1) * 60)).padStart(2, '0')}`, u: 'hours', note: `need about ${r1(need)} h` });
     }
     const B = R.BR;
-    if (B.now != null && B.base != null && B.sd) parts.push({ id: 'br', label: 'Breathing', w: 0.1, z: Math.min(0.5, -(B.now - B.base) / Math.max(0.4, B.sd)), val: `${r1(B.now)} /min`, note: 'asleep' });
-    if (R.level === 'unknown' || !parts.length) return { level: R.level, parts, score: null, R };
+    if (B.now != null && B.base != null && B.sd) parts.push({ id: 'br', label: 'Breathing', w: 0.1, z: Math.min(0.5, -(B.now - B.base) / Math.max(0.4, B.sd)), val: `${r1(B.now)} /min`, n: r1(B.now), u: '/min', note: 'asleep' });
+    const signals = REC_SIGNALS.map(([ids, label]) => ({ label, on: parts.some(p => ids.includes(p.id)) }));
+    const base = { level: R.level, parts, signals, R, score: null };
+    if (R.level === 'unknown' || !parts.length) return base;
     const W = parts.reduce((a, p) => a + p.w, 0), Z = parts.reduce((a, p) => a + p.w * clamp(p.z, -3, 3), 0) / W;
+    for (const p of parts) p.share = p.w / W;
+    if (parts.length < REC_MIN) return Object.assign(base, { only: Object.assign(parts[0], { word: signalWord(parts[0]) }) });
     const [lo, hi] = { easy: [5, 33], care: [34, 66], go: [67, 99] }[R.level];
     const score = Math.round(lo + phi(Z * 1.1) * (hi - lo));
-    for (const p of parts) p.share = p.w / W;
-    return { level: R.level, score, Z, parts, R };
+    return Object.assign(base, { score, Z });
   });
 }
-const ZONE = { go: ['Recovered', 'var(--good)'], care: ['Moderate', 'var(--mid)'], easy: ['Low', 'var(--bad)'], unknown: ['Calibrating', 'var(--soft)'] };
+// One signal against its usual, in words, for when it stands alone in place of the number.
+function signalWord(p) {
+  if (p.id === 'sleep') return p.z <= -1 ? 'short' : p.z <= -0.5 ? 'a little short' : 'enough';
+  return p.z <= -1 ? `well off ${USUAL_WORD}` : p.z <= -0.5 ? `a little off ${USUAL_WORD}` : `in ${RANGE}`;
+}
+const ZONE = { go: [VERDICT_WORD.go, 'var(--good)'], care: [VERDICT_WORD.care, 'var(--mid)'], easy: [VERDICT_WORD.easy, 'var(--bad)'], unknown: [VERDICT_WORD.unknown, 'var(--soft)'] };
 
 // Today's three numbers, worked out once for the Today card and for the home-screen widget: how recovered you are,
 // what is left to eat, and how you slept against your own usual (7–9 h).
@@ -290,7 +301,7 @@ function trioData(k = todayKey()) {
   const RS = recoveryScore(k), T = targets(), t = totals(k), left = T.kcal - t.k, sl = S.sleep[k];
   const usual = mean(range(28, shift(k, -1)).map(d => S.sleep[d]).filter(v => v != null)), need = clamp(usual ?? 7.5, 7, 9);
   return {
-    rec: { score: RS.score, level: RS.level, word: ZONE[RS.level][0] },
+    rec: { score: RS.score, level: RS.level, word: ZONE[RS.level][0], only: RS.only || null, signals: RS.signals || [] },
     fuel: { eaten: t.k, target: T.kcal, left },
     sleep: { h: sl ?? null, need, word: sl == null ? 'Not synced' : sl >= need - 0.25 ? 'Enough' : sl >= need - 1 ? 'A little short' : 'Short' },
   };
@@ -300,7 +311,9 @@ function widgetData(k = todayKey()) {
   const D = trioData(k), hm = h => `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
   return {
     day: k, at: Date.now(),
-    rec: { f: D.rec.score != null ? D.rec.score / 100 : 0, v: D.rec.score != null ? String(D.rec.score) : '–', u: D.rec.score != null ? '%' : 'learning', l: D.rec.word, z: D.rec.level },
+    rec: D.rec.score != null ? { f: D.rec.score / 100, v: String(D.rec.score), u: `${D.rec.signals.filter(s => s.on).length} of 4 signals`, l: D.rec.word, z: D.rec.level }
+      : D.rec.only ? { f: 0, v: String(D.rec.only.n), u: `${D.rec.only.u} ${D.rec.only.label}`, l: D.rec.word, z: D.rec.level }
+      : { f: 0, v: '–', u: 'learning', l: D.rec.word, z: D.rec.level },
     fuel: { f: D.fuel.target ? D.fuel.eaten / D.fuel.target : 0, v: fmt(Math.abs(D.fuel.left)), u: D.fuel.left < 0 ? 'over' : 'left', over: D.fuel.left < 0 },
     sleep: { f: D.sleep.h != null ? D.sleep.h / D.sleep.need : 0, v: D.sleep.h != null ? hm(D.sleep.h) : '–', u: D.sleep.h != null ? 'hours' : 'no night', l: D.sleep.word, need: D.sleep.need },
     line: D.fuel.left < 0 ? `${fmt(-D.fuel.left)} kcal over · ${fmt(D.fuel.eaten)} of ${fmt(D.fuel.target)}` : `${fmt(D.fuel.left)} kcal left · ${fmt(D.fuel.eaten)} of ${fmt(D.fuel.target)}`,
@@ -308,14 +321,17 @@ function widgetData(k = todayKey()) {
 }
 
 // ---------- how you eat ----------
+// Logged days that repeat the same total (a copied day, a fixed plan) have no spread: varied() in lib.js keeps the
+// statistics from running on them, and the screen says so (TOO_FEW in words.js).
 function intakePatterns(end = todayKey()) {
   return cached('IP' + end, () => {
     const T = targets(), days = range(28, end), logged = days.filter(k => S.food[k]), full = days.filter(k => S.food[k] && isComplete(k));
     const kc = full.map(k => totals(k).k), on = full.filter(k => Math.abs(totals(k).k - T.kcal) <= T.kcal * OK.kcal).length;
-    const out = { days: days.length, logged: logged.length, full: full.length, avg: kc.length ? mean(kc) : null, sd: kc.length >= 3 ? sd(kc) : null, on };
+    const out = { days: days.length, logged: logged.length, full: full.length, avg: kc.length ? mean(kc) : null, sd: kc.length >= 3 && varied(kc, 3, 10) ? sd(kc) : null, flat: kc.length >= 3 && !varied(kc, 3, 10), on };
     // Weekend against weekdays, over eight weeks of complete days, with a Welch interval.
     const w8 = range(56, end).filter(k => S.food[k] && isComplete(k)), we = w8.filter(k => [0, 6].includes(new Date(k + 'T12:00').getDay())).map(k => totals(k).k), wd = w8.filter(k => ![0, 6].includes(new Date(k + 'T12:00').getDay())).map(k => totals(k).k);
-    if (we.length >= 3 && wd.length >= 6) {
+    if (we.length >= 3 && wd.length >= 6 && !(varied(we, 2, 10) && varied(wd, 2, 10))) out.weekend = { flat: true, n: we.length + wd.length };
+    else if (we.length >= 3 && wd.length >= 6) {
       const d = mean(we) - mean(wd), se = Math.sqrt(sd(we) ** 2 / we.length + sd(wd) ** 2 / wd.length);
       out.weekend = { d, lo: d - 1.96 * se, hi: d + 1.96 * se, n: we.length + wd.length };
     }
@@ -369,7 +385,7 @@ function headline() {
   return cached('headline', () => {
     const out = [], M = energyModel(), P = intakePatterns(), T = targets(), L = allLinks().filter(l => l.status === 'clear');
     if (M.E != null && M.conf !== 'calibrating' && Math.abs(M.gap) >= 8) out.push({ dom: 'food', t: `You burn about ${fmt(M.E)} kcal a day`, s: `${sign(M.gap)}% from the textbook ${fmt(M.formula)}, learned from your scale and your log. ${burnWords(M)}`, href: '#review-energy' });
-    if (P.weekend && P.weekend.lo > 100) out.push({ dom: 'food', t: `Weekends run ${fmt(P.weekend.d)} kcal higher`, s: `Over ${P.weekend.n} complete days (95% interval ${fmt(P.weekend.lo)} to ${fmt(P.weekend.hi)}). Two such days a week take back about ${fmt(P.weekend.d * 2 / 7)} kcal a day of the deficit.`, href: '#review-energy' });
+    if (P.weekend && !P.weekend.flat && P.weekend.lo > 100) out.push({ dom: 'food', t: `Weekends run ${fmt(P.weekend.d)} kcal higher`, s: `Over ${P.weekend.n} complete days (95% interval ${fmt(P.weekend.lo)} to ${fmt(P.weekend.hi)}). Two such days a week take back about ${fmt(P.weekend.d * 2 / 7)} kcal a day of the deficit.`, href: '#review-energy' });
     for (const l of L.slice(0, 2)) out.push({ dom: l.dom[1] === 'heart' ? 'heart' : l.dom[1], t: `${l.x} → ${l.y}`, s: `${effText(l, false)} per ${l.xu}, across ${l.n} days. ${l.agrees ? 'Matches the research.' : 'Opposite to what the research expects; worth a closer look.'}`, href: '#review-links' });
     const Q = sri();
     if (Q.v != null && Q.v < 74) out.push({ dom: 'sleep', t: `Sleep regularity ${Math.round(Q.v)}`, s: `Below the typical 74–86. Regularity predicted survival more strongly than sleep length in 61,000 adults.`, href: '#recovery-sleep' });

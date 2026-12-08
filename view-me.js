@@ -15,11 +15,10 @@ function mtile(href, label, sub, icon, warn) {
 }
 function meNumbers(T, H, cls) {
   const t = (ev, label, v, c = '') => `<a class="mnum ${c}" href="#why-${ev}"><span>${label}</span><b class="num">${v}</b></a>`;
-  const gap = T.measured != null && Math.abs(T.measured - T.tdee) >= 25;
-  const note = gap ? `Measured burn ${fmt(T.measured)}, ${fmt(Math.abs(T.measured - T.formula))} ${T.measured < T.formula ? 'below' : 'above'} the formula; the target moves at most 25% from it` : '';
+  const B = burnUsed(T), note = B.note;
   return `<section class="card mnums"><div class="mnumg">
     ${t('kcal', 'Calories', `${fmt(T.kcal)}<i>kcal</i>`, 'hi')}${t('protein', 'Protein', `${T.protein}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
-    ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fmt(T.stepGoal))}${t('burn', T.trust ? `Burn, ${Math.round(T.trust * 100)}% you` : 'Burn, formula', `${fmt(T.tdee)}<i>kcal</i>`)}
+    ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fmt(T.stepGoal))}${t('burn', B.label, `${fmt(B.v)}<i>kcal</i>`)}
     ${t('zones', 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight')}${t('waist', 'BMI, Indian', `${r1(T.bmi)}<i>${cls}</i>`)}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
   </div>${note ? `<p class="sub small">${note}. ${why('burn', 'Why')}</p>` : ''}</section>`;
 }
@@ -39,7 +38,7 @@ function vMe() {
       ${mtile('#set-sources', 'Sources', NATIVE ? (SYNC.status?.granted?.length ? `Synced ${S.meta.sync ? ago(S.meta.sync) : 'not yet'}` : 'Not connected') : 'Files, H9', ICON.link, NATIVE && !SYNC.status?.granted?.length)}
       ${mtile('#watch', 'Watch history', 'By week, month', `<svg viewBox="0 0 24 24">${IC.watch}</svg>`)}
       ${mtile('#set-records', 'All data', 'See or change', ICON.list)}
-      ${mtile('#set-checks', 'Data checks', (c => c.bad + c.look ? `${c.bad ? `${c.bad} off · ` : ''}${c.look} to look at` : `All ${c.ok} passed`)(checkSummary()), ICON.check, checkSummary().bad > 0)}
+      ${mtile('#set-checks', 'Data checks', checksLine(checkSummary(), true), ICON.check, checkSummary().bad > 0)}
       ${mtile('#set-data', 'Backup', bk, ICON.box, stale || (!NATIVE && !S.meta.exported))}
       ${mtile('#set-remind', 'Reminders', !NATIVE ? 'Android app' : remindOn() ? 'On' : 'Off', ICON.bell)}
       ${mtile('#set-feel', 'Feel', `Haptics ${S.settings.haptics}`, ICON.hand)}

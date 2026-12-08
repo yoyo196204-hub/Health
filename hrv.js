@@ -207,7 +207,7 @@ function rhythmShare(rr, fBreath) {
 
 // ---------- reading a number against your own history ----------
 // z against your own values, where today sits among them, and a plain word for it. Under 7 values there is no
-// usual yet. |z| < 1 is your normal day-to-day spread; beyond 2 is unusual for you.
+// usual yet. |z| < 1 is your usual day-to-day spread; beyond 2 is unusual for you.
 function versus(v, hist) {
   const h = (hist || []).filter(Number.isFinite);
   if (v == null || h.length < 7) return { n: h.length, word: null };

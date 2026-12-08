@@ -45,8 +45,8 @@ function latestCard(who = 'me', line = false) {
   const { r, A, ref, hrRef, prev } = L, d = new Date(L.when);
   // Lower HRV with a higher heart rate is the pattern that usually means strain; one alone is the weaker signal.
   const word = ref.word == null ? ['Learning your usual', '', `${L.n} earlier of this kind; a band appears from 5`]
-    : ref.word === 'within' ? ['Normal for you', 'good', 'Train as planned']
-    : ref.word === 'above' ? (hrRef.word === 'above' ? ['Higher than usual', 'good', 'Train as planned, and ease off if you feel flat'] : ['Well recovered', 'good', 'A good day for a hard session if one is planned'])
+    : ref.word === 'within' ? [`In ${RANGE}`, 'good', VERDICT_DO.go[0]]
+    : ref.word === 'above' ? (hrRef.word === 'above' ? ['Higher than usual', 'good', 'Train as planned, and ease off if you feel flat'] : [VERDICT_WORD.go, 'good', 'A good day for a hard session if one is planned'])
     : hrRef.word === 'above' ? ['Under strain', 'bad', 'Keep today easy: rest, a walk or easy cardio'] : ['A little low', 'warn', 'Train as planned but add nothing extra; check again tomorrow'];
   // A recording says it in the same words as its own page.
   if (r) { const T = recTakeaway(r, recRead(r)); if (T) { word[0] = T.head; word[2] = T.act.replace(/\.$/, ''); word[1] = T.tone === 'bad' ? 'bad' : T.tone === 'warn' ? 'warn' : T.tone === 'none' ? '' : 'good'; } }
@@ -62,7 +62,7 @@ function latestCard(who = 'me', line = false) {
 function stuTrends() {
   const now = todayKey(), d60 = range(60), ln = hrvSeries(range(120)), got = d60.filter(k => ln[k] != null);
   let hrvBody, trendTake = '';
-  if (got.length < 7) hrvBody = para(`${plural(got.length, 'morning check')} in the last 60 days. The trend needs 7; the normal range 14. Take one most mornings on waking, lying still.`);
+  if (got.length < 7) hrvBody = para(`${plural(got.length, 'morning check')} in the last 60 days. The trend needs 7; your usual range 14. Take one most mornings on waking, lying still.`);
   else {
     const vals = got.map(k => ln[k]), m = mean(vals), s = sd(vals) || 0, lo = Math.exp(m - 0.5 * s), hi = Math.exp(m + 0.5 * s);
     const roll = {}, cvs = {};
@@ -76,18 +76,18 @@ function stuTrends() {
     const cvNow = cvs[now] ?? cvs[shift(now, -1)], cvUsual = median(Object.values(cvs));
     const where = wk == null ? null : wk < lo ? 'below' : wk > hi ? 'above' : 'inside';
     const verdict = wk == null ? `Only ${plural(last7.length, 'morning')} this week: a weekly mean needs 3 or more.`
-      : `This week's mean <b>${Math.round(wk)} ms</b> is <b>${where}</b> your normal of ${Math.round(lo)}–${Math.round(hi)} ms.`
+      : `This week's mean <b>${Math.round(wk)} ms</b> is <b>${where}</b> ${RANGE} of ${Math.round(lo)}–${Math.round(hi)} ms.`
         + (cvNow != null && cvUsual != null ? ` Its day-to-day variation is ${r1(cvNow)}% (usually ${r1(cvUsual)}%)${cvNow > cvUsual * 1.5 ? ': <b>unsettled</b>, often the first sign of strain, poor sleep or illness' : ''}.` : '');
     if (wk != null) {
       const unsettled = cvNow != null && cvUsual != null && cvNow > cvUsual * 1.5;
       const T = unsettled ? ['warn', 'Unsettled', `Your mornings have swung more than usual this week (${r1(cvNow)}% against ${r1(cvUsual)}%). Swings like this often come a few days before HRV drops: from hard training, short sleep, travel, stress or a cold on the way.`, 'Hold training steady, don\'t add load, and protect sleep until the swings settle.']
-        : where === 'inside' ? ['good', 'Steady', `This week's mornings average ${Math.round(wk)} ms, inside your normal of ${Math.round(lo)}–${Math.round(hi)} ms, and day to day they are as settled as usual.`, 'You are absorbing your training. Keep the plan.']
-        : where === 'above' ? ['good', 'Trending up', `This week's mornings average ${Math.round(wk)} ms, above your normal of ${Math.round(lo)}–${Math.round(hi)} ms. Recovery is outpacing load.`, 'A good week to push: add a session or some intensity if you want to.']
-        : ['bad', 'Trending down', `This week's mornings average ${Math.round(wk)} ms, below your normal of ${Math.round(lo)}–${Math.round(hi)} ms. Recovery is falling behind what you ask of your body.`, 'Make the next few days easier and sleep more; it usually comes back within a week.'];
+        : where === 'inside' ? ['good', 'Steady', `This week's mornings average ${Math.round(wk)} ms, inside ${RANGE} of ${Math.round(lo)}–${Math.round(hi)} ms, and day to day they are as settled as usual.`, 'You are absorbing your training. Keep the plan.']
+        : where === 'above' ? ['good', 'Trending up', `This week's mornings average ${Math.round(wk)} ms, above ${RANGE} of ${Math.round(lo)}–${Math.round(hi)} ms. Recovery is outpacing load.`, 'A good week to push: add a session or some intensity if you want to.']
+        : ['bad', 'Trending down', `This week's mornings average ${Math.round(wk)} ms, below ${RANGE} of ${Math.round(lo)}–${Math.round(hi)} ms. Recovery is falling behind what you ask of your body.`, 'Make the next few days easier and sleep more; it usually comes back within a week.'];
       trendTake = `<section class="card take tk-${T[0]}"><span class="eyebrow">Your last 7 mornings</span><h2>${T[1]}</h2><p>${T[2]}</p><p class="tkact"><b>What to do</b>${T[3]}</p></section>`;
     } else trendTake = `<section class="card take tk-none"><span class="eyebrow">Your last 7 mornings</span><h2>Not enough mornings this week</h2><p>Only ${plural(last7.length, 'morning check')} in the last 7 days. A week's trend needs 3 or more.</p><p class="tkact"><b>What to do</b>Take a morning check on waking, lying still, most days.</p></section>`;
     hrvBody = `${chart({ days: d60, dots, line: roll, band: [lo, hi], fy: v => Math.round(v), c: 'var(--heart)', now: true })}
-      ${legend([['dot', 'each morning'], ['line', '7-day mean'], ['band', 'your normal (±½ SD)']])}${wk == null ? para(verdict) : ''}
+      ${legend([['dot', 'each morning'], ['line', '7-day mean'], ['band', 'your usual (±½ SD)']])}${wk == null ? para(verdict) : ''}
       ${stats([[`${last7.length}/7`, 'mornings this week'], [`${got.length}`, 'in 60 days'], [cvNow != null ? `${r1(cvNow)}%` : DASH, 'variation, 7 days']], 'three')}`;
   }
   // Cardio: threshold and recovery, each with a direction once there are enough sessions.
@@ -296,7 +296,7 @@ function calrSection() {
   // Both ways of pairing in one card: what each gives, the two buttons, and how to do each behind one tap.
   return sec('Record a pair', `${para(`<b>Resting pair</b>: five minutes still, both on, one a day; ${plural(n, 'pair')} so far${n < 5 ? ' of the 5 rest needs' : ''}. <b>Paired session</b>: ${ride.map(([t]) => t).join(' · ')} of cardio with both, a pair for every stretch of effort.`, 'sub')}
     <details class="inner"><summary>How, step by step</summary><h3>A resting pair</h3>${ol(rest)}<h3>A paired session</h3>${ol(ride)}
-      ${para('Start a workout on the watch and Cardio here at the same moment. Three sessions spread the line across your range.', 'sub small')}</details>
+      ${para('Start a workout on the watch and Cardio here at the same moment. Three sessions spread the line across the range of efforts.', 'sub small')}</details>
     ${msg ? `<p class="flag msg" role="status">${esc(msg).replace(/^Connect the strap first/, '<b>Connect the strap first</b>')}</p>` : ''}
     ${CALR.msg === 'nobt-cardio' ? `<p class="flag msg">${NOBT}</p>` : ''}
     <div class="rowb duo2"><button class="solid" data-act="stucalr">Resting pair</button><button class="solid" data-act="stucal">Paired session</button></div>

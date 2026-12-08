@@ -62,7 +62,7 @@ function src(kind) { const L = { watch: 'watch', strap: 'H9', est: 'estimate', a
 function pill(lv) { return `<span class="pill lv${lv}">${LEVEL[lv]}</span>`; }
 const DASH = '–';
 
-// One chart for everything: dots, a line, bars, a shaded normal range and a goal line over a run of days.
+// One chart for everything: dots, a line, bars, a shaded usual range and a goal line over a run of days.
 // Values are { day: number } or { day: { v, hollow } }.
 function chart({ days, dots = {}, line = {}, bars = {}, band = null, goal = null, fy = r1, h = 150, zero = false, ci = null, c = null, now = false }) {
   const val = x => typeof x === 'object' && x ? x.v : x;
@@ -159,6 +159,13 @@ function ring(key, frac, { c = 'var(--accent)', size = 100, stroke = 9, inner = 
     ${f > 0 ? `<circle class="fg ${glow ? 'glow' : ''}" cx="50" cy="50" r="${r}" stroke-width="${stroke}" pathLength="100" stroke-dasharray="${from.toFixed(2)} 100" data-dash="${f.toFixed(2)}"/>` : ''}
     ${o > 0 ? `<circle class="fg fg2" cx="50" cy="50" r="${r}" stroke-width="${stroke}" pathLength="100" stroke-dasharray="0 100" data-dash="${o.toFixed(2)}"/>` : ''}
   </svg><div>${inner}</div></div>`;
+}
+// Which of the recovery number's four signals it rests on today (recoveryScore().signals): a filled pip for each one
+// present, an empty one for each missing, so "from four signals" and "from two" don't look the same.
+function pips(signals, cls = '') {
+  if (!signals?.length) return '';
+  const on = signals.filter(s => s.on);
+  return `<span class="pips ${cls}" role="img" aria-label="${on.length} of ${signals.length} signals${on.length ? `: ${on.map(s => s.label).join(', ')}` : ''}">${signals.map(s => `<i class="${s.on ? 'on' : ''}" title="${esc(s.label)}${s.on ? '' : ': none today'}"></i>`).join('')}</span>`;
 }
 // A thin meter in a colour, with an optional tick (a target inside a longer scale).
 // key: a meter with a name eases from the width it had the last time it was drawn (settle() moves it on).
