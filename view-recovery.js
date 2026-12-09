@@ -91,8 +91,11 @@ function sleepSection() {
       `<span class="nm">${dateLabel(k, { weekday: 'short', day: 'numeric', month: 'short' })} · ${S.sleep[k] != null ? `${r1(S.sleep[k])} h` : DASH}${V.word && V.word !== 'usual' ? ` <span class="vw ${V.z < 0 ? 'bad' : 'good'}">${V.word}</span>` : ''}</span>
       ${x ? miniStages(x) : ''}<span class="sub">${[x?.on != null ? `${hm(x.on)}–${hm(x.off ?? x.on + (x.bed || x.d + x.l + x.r + x.w))}` : '', x?.hr ? `sleeping ${Math.round(x.hr)} bpm` : ''].filter(Boolean).join(' · ')}</span></span><span class="chev">›</span></button></li>`;
   }).join('');
+  const list = nights ? `<ul class="list nights">${nights}</ul>` : '';
+  // On a tablet the nights are a card of their own, so they sit in the next column beside the chart.
+  if (WIDE.matches && list) return sec('Sleep, 14 nights', `${c}${para(line)}`, { why: ['regular', 'Timing'], id: 'rc-sleep' }) + sec('Night by night', list, { id: 'rc-nights' });
   return sec('Sleep, 14 nights', `${c}${para(line)}
-    ${nights ? `<h3>Night by night</h3><ul class="list nights">${nights}</ul>` : ''}`, { why: ['regular', 'Timing'], id: 'rc-sleep' });
+    ${list ? `<h3>Night by night</h3>${list}` : ''}`, { why: ['regular', 'Timing'], id: 'rc-sleep' });
 }
 // What the Bip measures while you sleep, each against its own normal: overnight HRV, breathing rate, blood oxygen in
 // sleep (read only for repeated low nights), and for interest the VO2max estimate.
