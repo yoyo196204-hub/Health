@@ -1080,8 +1080,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       await page.click('#meal-lunch .plus');
       assert.strictEqual(await page.evaluate(() => PANE.m), 'lunch');
       // Search filters the pane's list as you type.
-      await page.fill('#addpane #q', 'dal'); await page.waitForTimeout(200);
-      assert.ok(await page.evaluate(() => [...document.querySelectorAll('#addpane #rows .nm')].some(n => /dal/i.test(n.textContent))));
+      await page.fill('#addpane #q', 'dal'); await page.waitForFunction(() => !!OFF, null, { timeout: 5000 });
+      assert.ok(await page.evaluate(() => [...document.querySelectorAll('#addpane #rows .nm')].some(n => /dal/i.test(n.textContent))), 'search finds foods, the pack list read on focus');
       await page.fill('#addpane #q', '');
       // Upright (1,000 px) the two panes stay.
       await page.setViewportSize({ width: 1000, height: 1413 }); await go('today'); await go('food');

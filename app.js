@@ -210,7 +210,8 @@ function route() {
     if (!paneMeal() || PANE.m !== next.key) { query = ''; cat = addNext && addNext !== 'find' ? addNext : 'usual'; ADDORDER.meal = null; }
     PANE.m = next.key; next = null; nextTab = 'food';
   }
-  if (!next && nextTab === 'food' && WIDE.matches) { offLoad().catch(e => logError(e, 'app:food lists')); wholeLoad().catch(e => logError(e, 'app:food lists')); }
+  // The pane's whole foods load in an idle moment once the tab is drawn; the large pack list waits for the search (wide.js).
+  if (!next && nextTab === 'food' && WIDE.matches) (self.requestIdleCallback || setTimeout)(() => wholeLoad().catch(e => logError(e, 'app:food lists')), { timeout: 1500 });
   if (next?.type === 'add') { offLoad().catch(e => logError(e, 'app:food lists')); wholeLoad().catch(e => logError(e, 'app:food lists')); }
   if (next?.type === 'add' && was?.type !== 'add') { query = ''; cat = addNext && addNext !== 'find' ? addNext : 'usual'; ADDORDER.meal = null; }
   const page = o => o && (o.type === 'add' || FULL.includes(o.type));

@@ -92,6 +92,11 @@ SIDEQ.addEventListener?.('change', () => renderSoft());
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
 })();
 
+// The pack list (1.4 MB) is read when the pane's search or its packs are first wanted, as the add page does on a phone.
+const packsWanted = e => { if (e.target.closest?.('#addpane #q, #addpane [data-c="kirana"]')) offLoad().catch(err => logError(err, 'wide:packs')); };
+document.addEventListener('focusin', packsWanted);
+document.addEventListener('pointerdown', packsWanted, true);
+
 // ---------- keyboard ----------
 function keyAct(e) {
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.repeat) return;
