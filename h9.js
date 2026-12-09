@@ -495,11 +495,14 @@ function hrMorningDone() {
     buzz('done');
     if (me && typeof widgetPush === 'function') setTimeout(widgetPush, 0);   // the HRV widget shows the new morning at once
     HR.result = { type: 'morning', ok: true, k, m, replaced: me && !!before, rid: rec?.id, who: WEAR.who };
+    // With the screen off, the verdict comes as one notification (native.js).
+    if (me) checkNotify(true, k);
   } else {
     const kept = recKeepFailed('morning');
     hrEnd();
     buzz('warn');
     HR.result = { type: 'morning', ok: false, why: (m ? (m.q < 80 ? `Only ${m.q}% of beats were clean, so no result was saved. Lie still, wet the electrodes and try again.` : `Only ${Math.round(m.dur)} seconds of beats arrived. Keep the phone near and try again.`) : 'The signal was too noisy. Wet the strap electrodes, lie still and try again.') + kept };
+    if (me) checkNotify(false, k, HR.result.why);
   }
   render();
 }

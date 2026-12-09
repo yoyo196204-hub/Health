@@ -339,6 +339,8 @@ function sanitize(raw) {
       rf: obj(meta.rf) && num(meta.rf.rate, 3, 10) != null && DATE.test(meta.rf.at) ? { rate: +meta.rf.rate, at: meta.rf.at } : null,
       ogplan: obj(meta.ogplan) && DATE.test(meta.ogplan.at) ? { sig: str(meta.ogplan.sig, 16), at: meta.ogplan.at } : null,
       // Each day's weight as last written to Health Connect: what to add, change or take back next time.
+      // Answers from a notification already taken in (native.js): id → when, the newest 60.
+      acts: obj(meta.acts) ? Object.fromEntries(Object.entries(meta.acts).filter(([k, v]) => /^[\w-]{1,40}$/.test(k) && num(v, 1e12, 1e13) != null).sort((a, b) => b[1] - a[1]).slice(0, 60)) : {},
       hcw: obj(meta.hcw) ? Object.fromEntries(Object.entries(meta.hcw).filter(([k, v]) => DATE.test(k) && num(v, 20, 400) != null).map(([k, v]) => [k, +v])) : {},
     },
     held: cleanHeld(raw.held), ok: cleanOk(raw.ok),
@@ -536,24 +538,51 @@ function setManual(stream, k, v) {
 }
 
 // ---------- snapshots: every destructive action can be undone ----------
-// In the app the copy is a file in the vault (no size limit); in a browser it is in localStorage.
+// Before a sync, an import, a restore or a clean-up, the whole state is kept as a copy. Several are kept, newest first,
+// so undoing one change never wipes the copy kept before an earlier one, and each Undo goes back to its own copy even
+// if another was taken since. In the app each copy is a file in the vault (Vault.kt keeps 8, at most 4 of them from
+// syncs); in a browser they share localStorage with the data, so 3 at most and about 2.5 MB together.
+const SNAP_N = 3, SNAP_CHARS = 2.5e6;
 let snapCache;
-function snapPut(o) {
-  const t = JSON.stringify(o);
-  snapCache = undefined;
-  if (VH) { try { return VH.snapWrite(t) === true; } catch (e) { return false; } }
-  try { localStorage.setItem(SNAP, t); return true; } catch (e) { return false; }
-}
-function snapGet() {
-  if (snapCache !== undefined) return snapCache;
-  try { snapCache = JSON.parse((VH ? VH.snapRead() : localStorage.getItem(SNAP)) || 'null'); } catch (e) { snapCache = null; }
-  return snapCache;
-}
-function snapshot(why) { return snapPut({ at: Date.now(), why: str(why, 80), data: S }); }
-function snapInfo() { const s = snapGet(); return s && num(s.at, 1e12, 1e13) ? { at: s.at, why: str(s.why, 80) } : null; }
-function restoreSnapshot() {
+function snapLocal() {
   try {
-    const s = snapGet();
+    const v = JSON.parse(localStorage.getItem(SNAP) || 'null');
+    // One copy, as earlier versions kept it, becomes a list of one.
+    return Array.isArray(v) ? v.filter(obj) : obj(v) && obj(v.data) ? [Object.assign({ id: 's' + v.at }, v)] : [];
+  } catch (e) { return []; }
+}
+// The copies, newest first: [{ id, at, why }].
+function snapList() {
+  if (snapCache) return snapCache;
+  let L = [];
+  if (VH && typeof VH.snapList === 'function') { try { L = JSON.parse(VH.snapList()).map(x => ({ id: str(x.name, 40), at: x.at, why: x.why })); } catch (e) { L = []; } }
+  else L = snapLocal().map(x => ({ id: str(x.id, 40), at: x.at, why: x.why }));
+  return (snapCache = L.filter(x => x.id && num(x.at, 1e12, 1e13)).map(x => ({ id: x.id, at: +x.at, why: str(x.why, 80) })).sort((a, b) => b.at - a.at));
+}
+// Keeps a copy; its id, for that change's Undo, or null if it could not be kept. text: the data already as JSON.
+function snapPut(o, sync = false, text = null) {
+  snapCache = undefined;
+  if (VH) {
+    const t = text ? `{"at":${o.at},"why":${JSON.stringify(o.why)},"data":${text}}` : JSON.stringify(o);
+    try { return VH.snapAdd(t, !!sync) || null; } catch (e) { return null; }
+  }
+  const id = `s${o.at}${Math.random().toString(36).slice(2, 6)}`;
+  let L = [Object.assign({ id }, o, text ? { data: JSON.parse(text) } : {}), ...snapLocal()].slice(0, SNAP_N);
+  while (L.length > 1 && JSON.stringify(L).length > SNAP_CHARS) L.pop();
+  for (;;) {
+    try { localStorage.setItem(SNAP, JSON.stringify(L)); return id; } catch (e) { if (L.length <= 1) return null; L.pop(); }
+  }
+}
+function snapData(id) {
+  if (!id) return null;
+  if (VH) { try { return JSON.parse(VH.snapGet(id) || 'null'); } catch (e) { return null; } }
+  return snapLocal().find(x => x.id === id) || null;
+}
+function snapshot(why, sync = false) { return snapPut({ at: Date.now(), why: str(why, 80), data: S }, sync); }
+// Back to one copy (the newest if none is named). What was there is kept as a new copy, so this can be undone too.
+function restoreSnapshot(id) {
+  try {
+    const s = snapData(id || snapList()[0]?.id);
     if (!s || !obj(s.data)) return false;
     const before = S, seq = S.meta.seq || 0;
     S = sanitize(s.data); S.meta.seq = seq; save();

@@ -938,10 +938,12 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     vs.meta = Object.assign(vs.meta || {}, { seq: 50 }); vs.profile.h = 181; ls.meta = Object.assign(ls.meta || {}, { seq: 10 }); ls.profile.h = 170;
     await p2.addInitScript(([v, l]) => {
       localStorage.setItem('health.v1', l);
-      const st = { state: v, recs: {}, bin: {}, snap: null };
+      const st = { state: v, recs: {}, bin: {}, snaps: {} };
       window.HealthNative = { info: () => '{"version":"t"}', vaultRead: () => st.state, vaultWrite: (j, q) => { st.state = j; setTimeout(() => window.__fromNative('vault', { ok: true, seq: q, bytes: j.length, at: Date.now() }), 5); },
         vaultFlush: () => {}, vaultPoints: () => JSON.stringify([{ kind: 'day', name: '2026-01-01.json', at: Date.now() - 864e5, bytes: 10 }]), vaultPoint: () => v,
-        vaultStats: () => JSON.stringify({ state: st.state.length, saved: Date.now() }), snapWrite: j => { st.snap = j; return true; }, snapRead: () => st.snap,
+        vaultStats: () => JSON.stringify({ state: st.state.length, saved: Date.now() }),
+        snapAdd: j => { const n = `${Date.now() + Object.keys(st.snaps).length}.json`; st.snaps[n] = j; return n; }, snapGet: n => st.snaps[n] ?? null,
+        snapList: () => JSON.stringify(Object.keys(st.snaps).sort().reverse().map(name => ({ name, at: +name.slice(0, 13), why: JSON.parse(st.snaps[name]).why }))),
         recPut: (id, j) => { st.recs[id] = j; }, recDel: id => { delete st.recs[id]; }, recAll: () => '[' + Object.values(st.recs).join(',') + ']', recBin: () => '[]',
         backupStatus: () => '{"folder":null}', haptic: () => true, hcStatus: () => {}, remindAllowed: () => false, remind: () => {}, ogStatus: () => '{}', widget: () => {}, crashTake: () => null, ringer: () => 'silent', batteryFree: () => true };
       window.__vault = st;
@@ -957,6 +959,51 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.strictEqual(await p2.evaluate(() => S.profile.h), 175);
     assert.deepStrictEqual(errs, []);
     await p2.close();
+  });
+  await test('the app with a sync folder: a weight typed into the reminder lands once, the chip says who synced, and restore points list and undo', async () => {
+    // Its own browser context: the sync failure it plays must not reach the main page's error log.
+    const c2 = await browser.newContext({ ...pw.devices['Pixel 7'] }), p2 = await c2.newPage(), errs = [];
+    p2.on('pageerror', e => errs.push(e.message));
+    await p2.addInitScript(state => {
+      const day = new Date(), k = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+      const st = { state, snaps: {}, q: [{ id: 'w1', kind: 'weight', k, kg: 83.7, t: Date.now() - 6e5 }], acked: [], notes: [], k };
+      const later = (ev, d, ms = 30) => setTimeout(() => window.__fromNative(ev, d), ms);
+      window.HealthNative = { info: () => '{"version":"t"}', vaultRead: () => st.state, vaultWrite: (j, q) => { st.state = j; later('vault', { ok: true, seq: q, bytes: j.length, at: Date.now() }, 5); },
+        vaultFlush: () => {}, vaultPoints: () => '[]', vaultPoint: () => null, vaultStats: () => JSON.stringify({ state: st.state.length, saved: Date.now() }),
+        snapAdd: j => { const n = `${Date.now() + Object.keys(st.snaps).length}.json`; st.snaps[n] = j; return n; }, snapGet: n => st.snaps[n] ?? null,
+        snapList: () => JSON.stringify(Object.keys(st.snaps).sort().reverse().map(name => ({ name, at: +name.slice(0, 13), why: JSON.parse(st.snaps[name]).why }))),
+        recPut: () => {}, recDel: () => {}, recAll: () => '[]', recBin: () => '[]', backupStatus: () => '{"folder":"Documents"}', backupWrite: () => {}, haptic: () => true, hcStatus: () => {},
+        remindAllowed: () => true, remind: () => {}, notifyNow: (...a) => st.notes.push(a), ogStatus: () => '{}', widget: () => {}, crashTake: () => null, ringer: () => 'silent', batteryFree: () => true,
+        actPeek: () => JSON.stringify(st.q), actAck: ids => { const d = JSON.parse(ids); st.acked.push(...d); st.q = st.q.filter(a => !d.includes(a.id)); },
+        devStatus: () => JSON.stringify({ folder: 'Sync', me: 'Pad 3 wxyz', peers: [{ who: 'Nord CE 5 abcd', at: Date.now() - 6e4, fg: Date.now() - 6e4 }], bg: 0, bgErr: '' }),
+        devWrite: () => {}, devTake: () => null,
+        devScan: () => later('devsync', { scanned: 0, files: [{ name: 'Health sync - Nord CE 5 abcd.json', at: Date.now() - 12e4 }], peers: [{ who: 'Nord CE 5 abcd', at: Date.now() - 6e4, fg: 0 }] }, 300) };
+      window.__ph = st;
+    }, JSON.stringify(seedV3()));
+    await p2.goto(page.url().replace(/#.*$/, '') + '#today'); await p2.waitForSelector('#view header');
+    // The answer waits for the first look in the folder, then lands, once.
+    await p2.waitForFunction(() => window.__ph.acked.includes('w1'), null, { timeout: 5000 });
+    const r = await p2.evaluate(() => ({ w: S.weights[window.__ph.k], manual: S.manual.weights[window.__ph.k], q: window.__ph.q.length }));
+    assert.deepStrictEqual(r, { w: 83.7, manual: 1, q: 0 });
+    await p2.evaluate(() => { location.hash = 'food'; location.hash = 'today'; }); await p2.waitForTimeout(400);
+    const chip = await p2.evaluate(() => { const a = document.querySelector('#view .devchip'); return a && { text: a.textContent.trim(), red: a.classList.contains('err'), href: a.getAttribute('href') }; });
+    assert.deepStrictEqual(chip, { text: 'Synced just now with Nord CE 5', red: false, href: '#set-sources' });
+    // A folder that cannot be read turns it red.
+    await p2.evaluate(() => { window.__fromNative('devsync', { err: 'Could not read the sync folder: gone' }); });
+    await p2.waitForTimeout(300);
+    assert.ok(await p2.evaluate(() => document.querySelector('#view .devchip.err')?.textContent.includes('Sync failing')));
+    // Restore points: two changes, both listed; going back to the older keeps the newer one listed.
+    await p2.evaluate(() => { S.profile.h = 177; window.__a = snapshot('Before importing a backup'); S.profile.h = 166; snapshot('Before bringing in openGym'); S.profile.h = 155; save(); });
+    await p2.evaluate(() => { location.hash = 'set-data'; }); await p2.waitForTimeout(500);
+    const list = await p2.evaluate(() => [...document.querySelectorAll('#ds-restore li .nm')].map(x => x.textContent));
+    assert.deepStrictEqual(list.slice(0, 2), ['Before bringing in openGym', 'Before importing a backup']);
+    await p2.evaluate(() => ACT_HOLD.snaprestore(document.querySelector(`#ds-restore [data-v="${window.__a}"]`)));
+    await p2.waitForTimeout(300);
+    assert.strictEqual(await p2.evaluate(() => S.profile.h), 177);
+    const after = await p2.evaluate(() => [...document.querySelectorAll('#ds-restore li .nm')].map(x => x.textContent));
+    assert.deepStrictEqual(after.slice(0, 3), ['Before undo', 'Before bringing in openGym', 'Before importing a backup']);
+    assert.deepStrictEqual(errs, []);
+    await c2.close();
   });
   // A card or section with nothing in it but its heading (B1) is a bug on any screen.
   const emptyCards = () => page.evaluate(() => [...document.querySelectorAll('#view .card, #view .block')].filter(el => {

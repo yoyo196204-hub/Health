@@ -112,6 +112,9 @@ svg { overflow: visible; }
 .syncdot.lag i { background: var(--mid); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mid) 22%, transparent); }
 .syncdot.err i { background: var(--bad); }
 .syncdot.busy i { animation: blink 1s infinite; }
+/* Today: the other device's sync, one line under the heading (sync.js devChip). */
+.devchip { margin: 0 0 12px; text-decoration: none; max-width: 100%; }
+.devchip.err { color: var(--bad); }
 @keyframes blink { 50% { opacity: .25; } }
 
 /* ---------- buttons ---------- */
