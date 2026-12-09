@@ -17,6 +17,7 @@ class Bridge(private val a: MainActivity) {
         .put("ble", a.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE))
         .put("code", BuildConfig.VERSION_CODE).put("rotor", a.feel.rotor)
         .put("model", android.os.Build.MODEL).put("maker", android.os.Build.MANUFACTURER).put("sdk", android.os.Build.VERSION.SDK_INT)
+        .put("fontScale", a.resources.configuration.fontScale.toDouble())
         .put("installed", try { a.packageManager.getPackageInfo(a.packageName, 0).lastUpdateTime } catch (e: Exception) { 0L })
         .toString()
 
@@ -30,6 +31,13 @@ class Bridge(private val a: MainActivity) {
     // The home-screen widget: today's figures, from the page
     @JavascriptInterface fun widget(json: String) { TodayWidget.push(a, json) }
     @JavascriptInterface fun widgetHrv(json: String) { HrvWidget.push(a, json) }
+
+    // Updates from a folder (Updater.kt): look, pick the folder, allow installing, install
+    @JavascriptInterface fun updScan() = a.updater.scan(true)
+    @JavascriptInterface fun updPick() = a.main.post { a.updater.pick() }
+    @JavascriptInterface fun updForget() = a.updater.forget()
+    @JavascriptInterface fun updAllow() = a.updater.allow()
+    @JavascriptInterface fun updInstall() = a.updater.install()
 
     // Health Connect
     @JavascriptInterface fun hcStatus() = a.main.post { a.health.status() }
@@ -56,6 +64,9 @@ class Bridge(private val a: MainActivity) {
         try { a.startActivity(Intent.createChooser(send, title)) } catch (e: Exception) { /* nothing to share with */ }
     }
     // Two devices in step through one folder that a folder-sync app keeps the same on both (DeviceSync.kt)
+    // The usage log as a file, never sent anywhere: the sync folder, else the app's own storage (SyncFolder.writeUsage)
+    @JavascriptInterface fun usageWrite(text: String) { if (text.length < 2_000_000) SyncFolder.usageWrite(a, text) { a.emit("usagefile", it.toString()) } }
+
     @JavascriptInterface fun devStatus(): String = a.devsync.status()
     @JavascriptInterface fun devPick() = a.main.post { a.devsync.pick() }
     @JavascriptInterface fun devUnlink() { a.devsync.unlink() }

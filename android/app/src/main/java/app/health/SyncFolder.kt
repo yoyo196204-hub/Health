@@ -79,12 +79,34 @@ object SyncFolder {
     }
 
     /** Writes one of this device's own files, making it the first time. */
-    fun write(c: Context, t: Uri, name: String, text: String, kids: List<Child>? = null) {
+    fun write(c: Context, t: Uri, name: String, text: String, kids: List<Child>? = null, mime: String = "application/json") {
         val doc = (kids ?: children(c, t)).firstOrNull { it.name == name }?.uri
-            ?: DocumentsContract.createDocument(c.contentResolver, DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t)), "application/json", name)
+            ?: DocumentsContract.createDocument(c.contentResolver, DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t)), mime, name)
             ?: throw IllegalStateException("the folder refused a new file")
         val out = c.contentResolver.openOutputStream(doc, "wt") ?: throw IllegalStateException("the file cannot be written")
         out.use { it.write(text.toByteArray()) }
+    }
+
+    // ---------- the usage log ----------
+    const val USAGE = "Health usage - "
+    /**
+     * The usage log the page builds (trace.js), as Markdown: into the sync folder as "Health usage - <device>.md", so a
+     * folder-sync app can carry it to Google Drive or a computer, or, with no folder, into the app's private storage.
+     * Written as octet-stream so no folder adds ".txt" to the name. Background threads only.
+     */
+    fun writeUsage(c: Context, text: String): JSONObject {
+        val local = File(c.filesDir, "usage.md")
+        local.writeText(text)
+        val t = tree(c) ?: return JSONObject().put("where", "local").put("at", System.currentTimeMillis())
+        return try {
+            write(c, t, "$USAGE${me(c)}.md", text, mime = "application/octet-stream")
+            JSONObject().put("where", "folder").put("file", "$USAGE${me(c)}.md").put("at", System.currentTimeMillis())
+        } catch (e: Exception) {
+            JSONObject().put("where", "local").put("err", e.message ?: "the sync folder could not be written").put("at", System.currentTimeMillis())
+        }
+    }
+    fun usageWrite(c: Context, text: String, done: (JSONObject) -> Unit) = io.execute {
+        done(try { writeUsage(c.applicationContext, text) } catch (e: Exception) { JSONObject().put("where", "none").put("err", e.message ?: "not written") })
     }
 
     // ---------- the status file ----------
