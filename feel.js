@@ -123,6 +123,8 @@ function motionOK() {
 // whole screen before it can draw the new one, which a phone feels as lag). It fades in over a sixth of a second;
 // a page pushed on top slides in a little from the side it came from. dir is 'fwd', 'back', 'push' or 'pop'.
 function transition(dir, fn) {
+  // A tap on a ring or card that opens this screen morphs into it instead (depth.js).
+  if (typeof morphRun === 'function' && morphRun(fn)) return;
   fn();
   if (motionOK() && !document.hidden) fresh(dir);
 }
@@ -156,13 +158,14 @@ document.addEventListener('click', e => {
 // phone's back gesture closes it like any other screen.
 let pop = null, popKey = '';
 // A sheet opened while one is up (the next night, beside the list on a tablet) takes its place in history.
-function openPop(p) { if (pop && history.state?.pop) history.replaceState({ pop: 1 }, ''); else history.pushState({ pop: 1 }, ''); pop = p; buzz('tick'); renderView(); }
+function openPop(p) { if (pop && history.state?.pop) history.replaceState({ pop: 1 }, ''); else history.pushState({ pop: 1 }, ''); pop = p; buzz('tick'); if (!(typeof morphRun === 'function' && morphRun(renderView))) renderView(); }
 function closePop() { if (!pop) return; if (history.state?.pop) history.back(); else { pop = null; render(); } }
 addEventListener('popstate', () => { if (pop) { pop = null; render(); } });
 // The sheet slides in only when it first appears, not on every re-render while it is open.
 function sheetEntered() {
   const sh = $('#sheet .sheet'), key = sh ? (sh.dataset.key || sh.getAttribute('aria-label')) : '';
-  if (sh && key !== popKey && motionOK()) sh.classList.add('enter');
+  // A sheet a card morphs into (depth.js) grows from the card instead of rising.
+  if (sh && key !== popKey && motionOK() && !(typeof morphing === 'function' && morphing())) sh.classList.add('enter');
   popKey = key;
 }
 // Dragging a sheet down to dismiss it lives in motion.js, with the rest of the physics.
@@ -383,40 +386,48 @@ function scrubTo(kind, v) {
 })();
 
 // ---------- pull to refresh ----------
-// From the top of any tab, pull down: past the line it ticks, and letting go fetches everything at once.
+// From the top of any tab, pull down: the page stretches after the finger on a rubber band, a ring fills as it nears
+// the line and ticks when it crosses it, and letting go there fetches everything at once while the page holds open
+// a little. What came in shows in the indicator itself (depth.js ptrDone). Only transforms move.
 const PTR_AT = 64;
 (() => {
-  let y0 = null, x0 = 0, armed = false, active = false;
+  let y0 = null, x0 = 0, armed = false, active = false, pull = 0;
   const el = () => $('#ptr');
   const blocked = t => document.body.classList.contains('sheet-open') || document.body.classList.contains('adding') || document.body.classList.contains('setting')
     || t.closest('input, textarea, select, [data-fling], .callout, .banner, #toast, .chips, .jumps, .seg, .sheet, .wave, .trace, .cards, .todo, [data-swipe], .orb, .bx, .scrub, #fab, #quick');
   document.addEventListener('touchstart', e => {
     y0 = null;
     if (scrollY > 2 || e.touches.length > 1 || blocked(e.target) || REFRESH.on) return;
-    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; armed = false; active = false;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; armed = false; active = false; pull = 0;
   }, { passive: true });
   document.addEventListener('touchmove', e => {
     if (y0 == null) return;
-    const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0), p = el();
+    const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0), p = el(), v = $('#view');
     if (!active) {
-      if (dy > 10 && dy > dx * 1.6 && scrollY <= 2) { active = true; p.classList.add('pull'); }
+      if (dy > 10 && dy > dx * 1.6 && scrollY <= 2) { active = true; p.classList.add('pull'); if (v) v.style.transition = 'none'; }
       else if (dy < -4 || dx > 14) { y0 = null; return; }
       else return;
     }
-    const pull = Math.min(120, Math.max(0, dy - 10) * 0.55);
-    p.style.transform = `translate(-50%, ${pull.toFixed(1)}px)`;
-    p.style.opacity = Math.min(1, pull / 36).toFixed(2);
-    p.style.setProperty('--turn', `${(pull / PTR_AT * 300).toFixed(0)}deg`);
+    // The further it goes the harder it pulls back, so it never just stops.
+    pull = rubber(Math.max(0, dy - 10), 200, 0.9);
+    const k = Math.min(1, pull / PTR_AT);
+    if (motionOK() && v) v.style.transform = pull > 0.5 ? `translate3d(0, ${(pull * 0.85).toFixed(1)}px, 0)` : '';
+    p.style.transform = `translate(-50%, ${pull.toFixed(1)}px) scale(${(0.6 + 0.4 * k).toFixed(3)})`;
+    p.style.opacity = Math.min(1, pull / 30).toFixed(2);
+    p.style.setProperty('--p', k.toFixed(3));
+    p.style.setProperty('--turn', `${(pull / PTR_AT * 220).toFixed(0)}deg`);
     const now = pull >= PTR_AT;
     if (now !== armed) { armed = now; p.classList.toggle('armed', armed); buzz('tick'); }
   }, { passive: true });
   const end = () => {
     if (y0 == null) return;
     y0 = null;
-    const p = el();
+    const p = el(), v = $('#view');
     if (!active) return;
     active = false; p.classList.remove('pull', 'armed');
-    if (armed) refreshAll(); else ptrSpin(false);
+    if (v) v.style.transition = '';
+    if (armed) { if (motionOK() && v) v.style.transform = `translate3d(0, ${PTR_AT - 8}px, 0)`; refreshAll(); }
+    else { if (v) v.style.transform = ''; ptrSpin(false); }
     armed = false;
   };
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
@@ -427,6 +438,9 @@ function ptrSpin(on) {
   p.classList.toggle('spin', on);
   p.style.transform = on ? `translate(-50%, ${PTR_AT - 8}px)` : '';
   p.style.opacity = on ? '1' : '';
+  if (on) p.style.setProperty('--p', '1');
+  // Done: the page springs back up from where the pull held it.
+  if (!on && !p.classList.contains('said')) { const v = $('#view'); if (v && v.style.transform.startsWith('translate3d(0,')) v.style.transform = ''; }
 }
 
 // ---------- press and hold ----------
