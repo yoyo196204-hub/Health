@@ -395,7 +395,7 @@ function milestones() {
   if (!w) return;
   if (FS.held && Date.now() - FS.held < 300) { FS.held = 0; bump.was = w; return void setTimeout(milestones, 4600); }
   const T = targets(), b = w.t, a = totals(w.day);
-  if (b.p < T.protein && a.p >= T.protein) { buzz('done'); toast(`Protein target reached: ${Math.round(a.p)} of ${T.protein} g`, 3200); }
+  if (b.p < T.protein && a.p >= T.protein) { buzz('done'); toast(`Protein target reached: ${Math.round(a.p)} of ${T.protein} g`, 3200); celebrate('protein'); }
   else if (b.k <= T.kcal && a.k > T.kcal) { buzz('warn'); toast(`${fmt(a.k - T.kcal)} kcal past the target. The weekly average is what counts.`, 4200); }
   else if (b.k <= T.kcal * FS.dayX && a.k > T.kcal * FS.dayX) { buzz('warn'); toast(`${fmt(a.k)} kcal on ${w.day === todayKey() ? 'today' : dateLabel(w.day, { weekday: 'long' })}: more than twice the target. Worth a look for an entry logged twice.`, 6000); }
 }

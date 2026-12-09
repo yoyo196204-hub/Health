@@ -38,3 +38,6 @@
 
 .still .nextcard.settled, .still .nextcard.settled .ti, .still .mtile.focusnow, .still #chg { animation: none; transition: none; }
 @media (prefers-reduced-motion: reduce) { .nextcard.settled, .nextcard.settled .ti, .mtile.focusnow { animation: none; } }
+
+/* The gesture hint is a full-width note on a wide screen, like the banners: it is not one of the columns the cards flow into. */
+body.dash #view > .callout.hint { column-span: all; }

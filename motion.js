@@ -58,6 +58,8 @@ function springEasing(zeta, steps = 48) {
     r.setProperty('--spring', springEasing(0.68));
     r.setProperty('--snap', springEasing(0.5));
     r.setProperty('--glide', springEasing(0.92));
+    // A ring filling: a looser spring, so it sloshes past its mark and settles like liquid (depth.css).
+    r.setProperty('--liquid', springEasing(0.42));
   } catch (e) { /* the cubic-bezier fallbacks in styles.css stay */ }
 })();
 
