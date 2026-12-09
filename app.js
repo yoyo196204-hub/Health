@@ -151,7 +151,7 @@ function render() {
   $('#tabs').style.setProperty('--on', TABS.includes(tab) ? 1 : 0);
   $('#tabs').style.setProperty('--tc', { today: 'var(--accent)', food: 'var(--fuel)', recovery: 'var(--heart)', review: 'var(--sleep)' }[tab] || 'var(--accent)');
   document.documentElement.classList.toggle('still', !motionOK());
-  wideAfter(); sheetEntered(); sheetLift(); settle(); liveKick(); labKick(); bxKick(); stuKick();
+  wideAfter(); sheetEntered(); sheetLift(); settle(); depthAfter(); liveKick(); labKick(); bxKick(); stuKick();
   warm();
 }
 // The other tabs, worked out ahead in the phone's idle moments after a screen is drawn: their figures land in the
