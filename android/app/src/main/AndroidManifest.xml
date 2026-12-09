@@ -37,6 +37,9 @@
     <!-- Reminders: notifications, and setting them again after the phone restarts. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Installing a newer health.apk found in a folder you chose (Updater.kt). Nothing is downloaded: there is no
+         internet permission. Only an APK of this app, newer, and signed with its permanent key is ever offered. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Bluetooth for the Polar H9. Location is only needed for scanning on Android 11 and older. -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
@@ -97,6 +100,9 @@
 
         <!-- A reminder answered from the notification (a typed weight, the same breakfast): queued for the page (Acts.kt). -->
         <receiver android:name=".ActReceiver" android:exported="false" />
+
+        <!-- Android's answer to an update install: confirm, installed, or why not (Updater.kt). -->
+        <receiver android:name=".InstallResult" android:exported="false" />
 
         <!-- The home-screen widget: today's three rings and the kcal left. -->
         <receiver android:name=".TodayWidget" android:exported="false" android:label="@string/widget_name">
