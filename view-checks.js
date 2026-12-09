@@ -308,9 +308,9 @@ function checkAct(a, el) {
   if (a === 'helduse' || a === 'helddrop') {
     const s = el.dataset.s, k = el.dataset.k;
     if (!DATE.test(k) || !(HELD.includes(s) || s === 'day')) return true;
-    snapshot(a === 'helduse' ? 'Before using a held value' : 'Before deleting a held value');
+    const sid = snapshot(a === 'helduse' ? 'Before using a held value' : 'Before deleting a held value');
     (a === 'helduse' ? heldUse : heldDrop)(s, k); save(); buzz('ok'); render();
-    toast(a === 'helduse' ? 'Used from now on' : 'Deleted', 6000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); } });
+    toast(a === 'helduse' ? 'Used from now on' : 'Deleted', 6000, { label: 'Undo', fn: () => { restoreSnapshot(sid); render(); } });
     return true;
   }
   if (a === 'errclear') { errClear(); render(); return true; }

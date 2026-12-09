@@ -198,7 +198,7 @@ function hcBgIn() {
   if (n) save();
   return n;
 }
-NEV.resume = () => { batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); autoBackup(); ogAuto(); devScan(); renderSoft(); };
+NEV.resume = () => { batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); autoBackup(); ogAuto(); devInfo(); devScan(); actIn(); renderSoft(); };
 NEV.pause = () => { remindPlan(); flushMirror(); widgetPush(); devWrite(); };
 // The home-screen widget (TodayWidget.kt) shows today's three rings and the kcal left. The page hands it plain
 // values when the app goes to the background and after each sync; the widget does no sums of its own.
@@ -372,25 +372,112 @@ function remindItems() {
     const today = k === todayKey();
     if (s.remAm !== 'off') {
       const hrv = strap && !(today && S.hrv[k]), wt = !(today && S.weights[k] != null);
+      // The weight can be typed into the notification itself (Remind.kt).
       if (hrv || wt) out.push({ id: 'am' + k, at: at(k, s.remAm), title: hrv ? 'Morning check' : 'Weigh in',
-        text: hrv ? `Before getting up: wet the H9, two minutes lying still.${wt ? ' Then weigh in.' : ''}` : 'After the toilet, before food or water.', hash: hrv ? 'recovery' : 'today' });
+        text: hrv ? `Before getting up: wet the H9, two minutes lying still.${wt ? ' Then weigh in.' : ''}` : 'After the toilet, before food or water.', hash: hrv ? 'recovery' : 'today',
+        ...(wt ? { act: 'weight', k } : {}) });
     }
     if (s.remWk !== 'off' && new Date(k + 'T12:00').getDay() === +s.remWk) {
       const last = Object.keys(S.waist).sort().pop();
       if (!last || gapDays(last, k) >= 6) out.push({ id: 'wk' + k, at: at(k, s.remAm !== 'off' ? s.remAm : '08:00') + 15 * 6e4, title: 'Waist, once a week', text: 'Midway between the lowest rib and the hip bone, after breathing out.', hash: 'today' });
     }
     if (s.remPm !== 'off' && !(today && mainMeals(k) >= 3)) {
-      const t = today ? totals(k) : null;
-      out.push({ id: 'pm' + k, at: at(k, s.remPm), title: 'Food log', text: t && t.n ? `${fmt(t.k)} kcal and ${Math.round(t.p)} g protein logged today. Anything missing?` : 'Log today’s meals while you remember them: whole days are what the burn estimate learns from.', hash: 'today' });
+      const t = today ? totals(k) : null, again = breakfastAgain(k);
+      out.push({ id: 'pm' + k, at: at(k, s.remPm), title: 'Food log', text: t && t.n ? `${fmt(t.k)} kcal and ${Math.round(t.p)} g protein logged today. Anything missing?` : 'Log today’s meals while you remember them: whole days are what the burn estimate learns from.', hash: 'today',
+        ...again });
     }
   }
   return out.filter(x => x.at > now + 6e4).slice(0, 24);
 }
-function remindPlan() { if (NATIVE && typeof NATIVE.remind === 'function') nat('remind', JSON.stringify(remindItems())); }
+// "Same breakfast as yesterday" on the food-log reminder of day k: offered when k has no breakfast yet and the day
+// before has one that is already known (today's reminder, or tomorrow's once today's breakfast is in).
+function breakfastAgain(k) {
+  const y = shift(k, -1), was = (S.food[y] || []).filter(e => e.m === 'breakfast');
+  if (!was.length || (S.food[k] || []).some(e => e.m === 'breakfast')) return {};
+  return { act: 'meal', k, from: y, label: str(was.map(e => e.n.replace(/ \(.*| \/.*/, '')).join(', '), 60) };
+}
+// Today's reminders no longer needed: told to the other device through the sync folder, which clears them there.
+// The same tests as remindItems(), the other way round.
+function remindDone(k = todayKey()) {
+  const out = [], wk = Object.keys(S.waist).sort().pop();
+  if (S.weights[k] != null && !(strapInUse() && !S.hrv[k])) out.push('am' + k);
+  if (wk && gapDays(wk, k) < 6) out.push('wk' + k);
+  if (mainMeals(k) >= 3) out.push('pm' + k);
+  return out;
+}
+function remindPlan() { if (NATIVE && typeof NATIVE.remind === 'function') nat('remind', JSON.stringify({ items: remindItems(), done: remindDone() })); }
 function remindOn() { return ['remAm', 'remWk', 'remPm'].some(k => S.settings[k] !== 'off'); }
 const REMIND = { allowed: null };
 function remindStatus() { if (NATIVE && typeof NATIVE.remindAllowed === 'function') REMIND.allowed = nat('remindAllowed') === true; }
 NEV.remind = r => { REMIND.allowed = !!r?.allowed; if (!REMIND.allowed) toast('Notifications are off for Health in the phone’s settings', 5000); remindPlan(); renderSoft(); };
+
+// ---------- answers given from a notification ----------
+// A weight typed into the weigh-in reminder, or the same breakfast as yesterday from the food-log reminder, while the
+// app was closed: each waits in the app's queue (Acts.kt) and is taken in here once. The ids applied are kept in the
+// data (meta.acts) and saved to the disk before the queue is told to drop them, so an answer is never lost (a crash
+// leaves it queued) and never applied twice (a queued one already applied is skipped). With a sync folder, answers
+// wait for the first look in the folder, so a weight typed on the other device since is seen before this one is.
+function actApply(a, today = todayKey()) {
+  const k = DATE.test(a.k) && a.k <= today ? a.k : null;
+  if (!k) return null;
+  if (a.kind === 'weight') {
+    const w = num(a.kg, 30, 300);
+    if (w == null) return null;
+    // A weigh-in you typed for that day already (here, or on the other device) stays: say so instead.
+    if (S.manual.weights[k] && S.weights[k] != null) return `Kept ${kg(S.weights[k])} kg already logged`;
+    setManual('weights', k, r1(w));
+    return `${kg(r1(w))} kg for ${k === today ? 'today' : dateLabel(k)}`;
+  }
+  if (a.kind === 'meal') {
+    const was = DATE.test(a.from) ? (S.food[a.from] || []).filter(e => e.m === 'breakfast') : [];
+    if ((S.food[k] || []).some(e => e.m === 'breakfast')) return 'Breakfast was already logged';
+    if (!was.length) return 'Yesterday’s breakfast is gone, so nothing was added';
+    const t0 = num(a.t, 1e12, 1e13) || Date.now();
+    // Each copy's time comes from the answer, so the same answer can never add a second copy anywhere.
+    (S.food[k] ||= []).push(...was.map((e, i) => cleanFood({ ...e, t: t0 + i }, true)).filter(Boolean));
+    return `Breakfast: ${plural(was.length, 'food')} as yesterday`;
+  }
+  return null;
+}
+// wait: held until the first look in the sync folder. took: the answers applied last time, so undoing the sync
+// they came in with puts them back.
+const ACTS = { wait: false, took: [] };
+function actTake(list) {
+  const seen = S.meta.acts, lines = [];
+  for (const a of list) {
+    const id = obj(a) && str(a.id, 40);
+    if (!id || seen[id]) continue;
+    seen[id] = Date.now();
+    const line = actApply(a);
+    if (line) { lines.push(line); ACTS.took.push(a); }
+  }
+  return lines;
+}
+function actIn() {
+  if (!NATIVE || typeof NATIVE.actPeek !== 'function') return 0;
+  if (typeof DEV !== 'undefined' && DEV.folder && DEV.busy) { ACTS.wait = true; return 0; }
+  ACTS.wait = false;
+  const list = parse(nat('actPeek'));
+  if (!Array.isArray(list) || !list.length) return 0;
+  ACTS.took = [];
+  const ids = list.slice(0, 40).map(a => obj(a) && str(a.id, 40)).filter(Boolean), lines = actTake(list.slice(0, 40));
+  save(); flushMirror();
+  nat('actAck', JSON.stringify(ids));
+  if (lines.length) { remindPlan(); toast(`From the reminder: ${lines.join(' · ')}`, 5000); }
+  return lines.length;
+}
+NEV.acts = () => { if (actIn()) renderSoft(); };
+
+// ---------- the morning check's result, when the screen is off ----------
+// A check run with the screen off ends with one notification: the day's verdict in the words Today uses (words.js),
+// or why nothing was saved. With the app on screen the result card says it already.
+function checkNotify(ok, k, why = '') {
+  if (!NATIVE || typeof NATIVE.notifyNow !== 'function' || !document.hidden) return false;
+  if (!ok) { nat('notifyNow', 'check' + k, 'Morning check not saved', str(why, 200), 'recovery'); return true; }
+  const R = readiness(k), x = S.hrv[k], [act, more] = VERDICT_DO[R.level];
+  nat('notifyNow', 'check' + k, `${VERDICT_WORD[R.level]}: ${act.charAt(0).toLowerCase()}${act.slice(1)}`, `${x ? `HRV ${r1(x.rmssd)} ms. ` : ''}${more}`, 'recovery');
+  return true;
+}
 NEV.shortcut = r => { if (['food', 'weigh', 'check'].includes(r?.to)) shortcut(r.to); };
 NEV.goto = r => { if (r?.hash && /^[a-z-]+$/.test(r.hash)) location.hash = r.hash; };
 

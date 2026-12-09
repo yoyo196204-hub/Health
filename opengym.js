@@ -435,11 +435,11 @@ function ogAct(a, el) {
     case 'ogopen': nat('openOpenGym'); return true;
     case 'ogplan': buzz('ok'); ogSendPlan(el.dataset.v === 'folder'); return true;
     case 'ogok': {
-      snapshot('Before bringing in openGym');
+      const sid = snapshot('Before bringing in openGym');
       const got = ogMerge(pending.C);
       S.meta.og = Object.assign({}, S.meta.og, { at: Date.now(), file: pending.from }, pending.seen ? { seen: pending.seen } : {});
       pending = null; save(); buzz('done'); render();
-      toast(`From openGym: ${ogGotLine(got) || 'nothing new'}`, 6000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); toast('openGym import undone'); } });
+      toast(`From openGym: ${ogGotLine(got) || 'nothing new'}`, 6000, { label: 'Undo', fn: () => { restoreSnapshot(sid); render(); toast('openGym import undone'); } });
       return true;
     }
   }

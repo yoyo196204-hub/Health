@@ -241,7 +241,7 @@ function watchAct(a) {
     // One sync takes at most 400 days, so years of history go in as several, oldest first.
     const keys = Object.keys(days).sort(), got = { days: 0 };
     const db = watchPreview.find(f => f.lines);
-    snapshot(db ? `Before importing ${db.why}` : 'Before importing Zepp history');
+    const sid = snapshot(db ? `Before importing ${db.why}` : 'Before importing Zepp history');
     for (let i = 0; i < keys.length; i += 400) got.days += mergeSync({ days: Object.fromEntries(keys.slice(i, i + 400).map(k => [k, days[k]])) }).days;
     if (keys.length && (!S.meta.watch || keys[keys.length - 1] > S.meta.watch)) S.meta.watch = keys[keys.length - 1];
     let wk = 0;
@@ -251,7 +251,7 @@ function watchAct(a) {
       for (const [k, list] of Object.entries(by)) if (!S.ex[k] && k <= todayKey()) { S.ex[k] = list.slice(0, 20); wk += list.length; }
     }
     watchPreview = null; save(); buzz('done');
-    toast(`Imported ${plural(got.days, 'day')}${wk ? ` and ${plural(wk, 'workout')}` : ''}`, 7000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); toast('Import undone'); } });
+    toast(`Imported ${plural(got.days, 'day')}${wk ? ` and ${plural(wk, 'workout')}` : ''}`, 7000, { label: 'Undo', fn: () => { restoreSnapshot(sid); render(); toast('Import undone'); } });
     return render();
   }
 }
