@@ -22,21 +22,23 @@ function burnCard() {
   const c = days.length >= 7 ? chart({ days, line, ci, bars, goal: T.kcal, c: 'var(--fuel)', fy: v => fmt(v), h: 130, now: true }) : '';
   const wk = M.week, fatWk = wk ? wk.bal * 7 / M.rho : null;
   return `<section class="card" id="in-burn">${cardHead('Your energy', 'bolt', 'var(--fuel)', why('burn', 'how'))}
-    <div class="burnkpi"><span class="kpi"><b class="num">${fmt(M.E)}<i>kcal a day</i></b><span class="sub">you burn</span>${burnSure(M)}</span></div>
+    <div class="burnkpi"><span class="kpi"><b class="num">${fact('burn')}<i>kcal a day</i></b><span class="sub">you burn</span>${burnSure(M)}</span></div>
     ${c}${c ? legend([['line c-fuel', 'your burn, learned'], ['band c-fuel', '95% interval'], ['bar c-fuel', 'complete days eaten'], ['goal', 'target']]) : ''}
     ${stats([[fmt(M.formula), 'textbook burn'], [`${sign(M.gap)}<i>%</i>`, 'yours vs textbook'], [fmt(M.rho), 'kcal in 1 kg of change']])}
     ${wk ? para(`Last 7 days: a ${wk.bal < 0 ? 'deficit' : 'surplus'} of <b>${fmt(Math.abs(wk.bal))}</b> kcal a day, about ${r1(Math.abs(fatWk))} kg a week.`) : ''}
     <details class="inner"><summary>The ledger, 21 days</summary>${table([
       trow(`Eaten, ${plural(E.n, 'complete day')}`, E.intake == null ? DASH : `${fmt(E.intake)} kcal`),
       trow(`Weight trend${M.rate == null ? '' : `, ${sign(M.rate, 2)} kg a week`}`, M.rate == null ? DASH : `${sign(M.rate / 7 * M.rho, 0)} kcal`),
-      trow('Burn, learned', `${fmt(M.E)} kcal`),
+      trow('You burn', `${fact('burn')} kcal`),
       trow('Burn by formula', `${fmt(T.formula)} kcal`),
-      trow(`Target, ${Math.round(T.trust * 100)}% from your data`, `${fmt(T.kcal)} kcal`, 'strong')])}</details></section>`;
+      trow(`Target, ${Math.round(T.trust * 100)}% from your data`, `${fact('kcal')} kcal`, 'strong')])}</details></section>`;
 }
 // The body: the scale's readings and the filter's trend through them, what has changed, and where the trend leads.
 function bodyCard() {
   const T = targets(), M = T.model, p = S.profile, St = strength(), P = projection();
-  const waist = P.waistNow, cut = P.cut, dW = (M.W ?? T.wt) - p.w0, dWaist = waist - p.waist0, hasWaist = Object.keys(S.waist).length > 0;
+  // After a gap of a month or more, "since the start" is since the first weigh-in of this stretch, and the gap is named.
+  const G = weightGaps().slice(-1)[0], w0 = G ? S.weights[G.to] : p.w0;
+  const waist = P.waistNow, cut = P.cut, dW = (M.W ?? T.wt) - w0, dWaist = waist - (G ? S.waist[Object.keys(S.waist).sort().find(k => k >= G.to)] ?? p.waist0 : p.waist0), hasWaist = Object.keys(S.waist).length > 0;
   const read = dW > -0.5 ? 'Too early to read' : !St || !hasWaist ? 'Needs a waist measurement and two sessions per lift to read'
     : St.pct >= -2 && dWaist < 0 ? 'Consistent with fat loss, muscle held' : St.pct < -5 ? 'Weight is falling with strength: muscle at risk' : 'Mixed signals; give it two more weeks';
   const hist = M.hist || [], days = hist.slice(-120).map(h => h.k);
@@ -44,10 +46,11 @@ function bodyCard() {
   const bf = bodyFat();
   return `<section class="card" id="in-body">${cardHead('Body', 'body', 'var(--body)', why('comp', 'how to read it'))}
     ${wchart ? wchart + legend([['dot', 'weigh-ins'], ['line c-body', 'trend, scale noise filtered out']]) : para('Weigh in on two mornings and the trend line starts here.')}
-    ${stats([[`${r1(M.W ?? T.wt)}<i>kg</i>`, M.rate != null ? `trend, ${sign(M.rate, 2)} kg a week` : 'trend'],
+    ${G ? para(`No weigh-ins ${dateLabel(G.from)} to ${dateLabel(G.to)}. The trend starts again from ${dateLabel(G.to)}.`, 'sub small') : ''}
+    ${stats([[`${fact('weight')}<i>kg</i>`, M.rate != null ? `trend, ${sign(M.rate, 2)} kg a week` : 'trend'],
         [`${r1(bf.pct)}<i>%</i>`, bf.src === 'rfm' ? 'body fat, from waist' : 'body fat, from BMI'],
         [St ? `${sign(St.pct, 0)}<i>%</i>` : DASH, St ? `strength, ${plural(St.n, 'lift')}` : 'strength']])}
-    ${para(`${read}. Since the start: ${sign(dW, 1)} kg, ${sign(dWaist, 1)} cm waist. ${why('waist', `Waist ÷ height ${(waist / p.h).toFixed(2)}${waist > cut ? `, ${r1(waist - cut)} cm above ${cut}` : ''}`)}`, read.includes('risk') ? 'flag' : 'sub')}
+    ${para(`${read}. ${G ? `Since ${dateLabel(G.to)}` : 'Since the start'}: ${sign(dW, 1)} kg, ${sign(dWaist, 1)} cm waist. ${why('waist', `Waist ÷ height ${(waist / p.h).toFixed(2)}${waist > cut ? `, ${r1(waist - cut)} cm above ${cut}` : ''}`)}`, read.includes('risk') ? 'flag' : 'sub')}
     ${P.items.length ? `<table class="ahead">${P.items.map(i => trow(`${i.label} <i>${r1(i.togo)} kg to go</i>`, i.date
         ? `≈ ${dateLabel(i.date, { month: 'short', year: 'numeric' })}<i class="ci">${i.early && (i.late || i.open) ? monthSpan(i.early, i.late) : ''}</i>` : DASH)).join('')}</table>
       ${para(`${P.rate != null && P.rate < -0.05 ? `At ${r1(-P.rate)} kg a week.` : 'Dates appear once the trend is falling.'} ${why('project', 'How projected')}`, 'sub small')}` : ''}
@@ -201,8 +204,8 @@ function briefWeek() {
   const row = (href, r, label) => r.now == null ? tile(href, label, DASH, `<span class="wkchg same">${r.n} of ${r.need} days</span>`, true) : tile(href, label, weekVal(r, r.now), weekChange(r) || '<span class="wkchg same">first week</span>');
   const wt = W.now == null ? tile('#review-body', 'Weight', DASH, `<span class="wkchg same">${W.n} of 3 weigh-ins</span>`, true)
     : tile('#review-body', 'Weight', `${r1(W.now)} <i>kg</i>`, W.change == null ? '<span class="wkchg same">first week</span>' : `<span class="wkchg ${W.change <= 0.05 ? 'good' : W.change > 0.3 ? 'bad' : ''}">${sign(W.change, 1)} kg</span>`);
-  const burn = M.E == null ? tile('#review-energy', 'You burn', DASH, `<span class="wkchg same">${M.unclean ? 'unclear' : 'learning'}</span>${burnSure(M)}`, true)
-    : tile('#review-energy', 'You burn', `${fmt(M.E)}`, burnSure(M));
+  const F = factOf('burn'), burn = F.confidence === 'formula' || F.value == null ? tile('#review-energy', 'You burn', fact('burn'), `<span class="wkchg same">${M.unclean ? 'unclear' : 'learning'}</span>${burnSure(M)}`, true)
+    : tile('#review-energy', 'You burn', fact('burn'), burnSure(M));
   const lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
   return `<div class="bwk"><div class="bwh"><span class="eyebrow">${lbl(shift(end, -6))} – ${lbl(end)} · vs week before</span><a class="link" href="#review-week">Any week ›</a></div>
     <div class="wk">${wt}${burn}${row('#review-energy', g('kcal'), 'Calories')}${row('#review-energy', g('protein'), 'Protein')}${row('#review-week', g('steps'), 'Steps')}${row('#review-week', g('sleep'), 'Sleep')}</div></div>`;

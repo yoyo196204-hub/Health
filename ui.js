@@ -67,7 +67,6 @@ function meter(v, of, cls = '') { return `<div class="bar ${cls}"><i style="widt
 // Where a number came from. Typed entries carry no label: they are the default.
 function src(kind) { const L = { watch: 'watch', strap: 'H9', est: 'estimate', adj: 'watch, corrected', typed: 'typed', ok: 'done' }; return L[kind] ? `<span class="src s-${kind}">${L[kind]}</span>` : ''; }
 function pill(lv) { return `<span class="pill lv${lv}">${LEVEL[lv]}</span>`; }
-const DASH = '–';
 
 // One chart for everything: dots, a line, bars, a shaded usual range and a goal line over a run of days.
 // Values are { day: number } or { day: { v, hollow } }.

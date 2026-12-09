@@ -4,6 +4,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const { seedV3 } = require('./seed.js');
+const { trustState } = require('./trust-fixture.js');
 const root = path.join(__dirname, '..');
 let pw; try { pw = require('playwright'); } catch (e) { try { pw = require('playwright-core'); } catch (e2) { console.log('Playwright is not installed: screen tests skipped.'); process.exit(process.env.CI ? 1 : 0); } }
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webmanifest: 'application/manifest+json' };
@@ -1512,6 +1513,39 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     for (const h of ['## Today', '## Last 7 days', '## Last 30 days', 'sends nothing anywhere']) assert.ok(t.includes(h), h);
     await go('set-usage'); await page.waitForTimeout(800);
     assert.ok(await page.evaluate(() => !!document.querySelector('[data-act="trexport"]')), 'an Export file button');
+  });
+  // One source of truth (facts.js): every figure marked data-fact prints the same text on every screen it appears on.
+  const SCREENS = ['today', 'food', 'recovery-rec', 'recovery-sleep', 'recovery-cardio', 'review-brief', 'review-energy', 'review-week', 'review-body', 'review-long', 'me',
+    'set-goal', 'set-train', 'set-profile', 'set-sources', 'set-data', 'set-checks', 'watch'];
+  const factsAgree = async (pg, gotoFn) => {
+    const seen = {};
+    for (const h of SCREENS) {
+      await gotoFn(h);
+      for (const [k, v] of await pg.evaluate(() => [...document.querySelectorAll('[data-fact]')].map(e => [e.dataset.fact, e.textContent.trim()]))) (seen[k] ||= {})[v] = (seen[k]?.[v] || []).concat(h);
+    }
+    const two = Object.entries(seen).filter(([, vs]) => Object.keys(vs).length > 1).map(([k, vs]) => `${k}: ${Object.entries(vs).map(([v, hs]) => `"${v}" on ${[...new Set(hs)].join(', ')}`).join(' vs ')}`);
+    assert.deepStrictEqual(two, []);
+    return seen;
+  };
+  await test('every figure prints identically wherever it appears (facts.js)', async () => {
+    const seen = await factsAgree(page, go);
+    for (const k of ['burn', 'kcal', 'protein', 'checks', 'weight']) assert.ok(seen[k], `${k} is shown from its fact somewhere`);
+  });
+  await test('on the patterns of a real backup: figures agree, openGym is hidden, and recovery names the unused strap', async () => {
+    const c2 = await browser.newContext({ ...pw.devices['Pixel 7'] }), p2 = await c2.newPage();
+    p2.on('pageerror', e => errors.push(e.message));
+    await p2.addInitScript(s => { if (!localStorage.getItem('health.v1')) localStorage.setItem('health.v1', s); }, JSON.stringify(trustState()));
+    await p2.goto(url); await p2.waitForSelector('#view header');
+    const go2 = async h => { await p2.evaluate(x => { location.hash = x; }, h); await p2.waitForTimeout(400); };
+    await factsAgree(p2, go2);
+    await go2('today');
+    assert.ok(!(await p2.evaluate(() => !!document.querySelector('.trcard'))), 'no Next in openGym card');
+    await go2('set-train');
+    assert.match(await p2.evaluate(() => document.getElementById('view').textContent), /Use openGym/);
+    await go2('recovery-rec');
+    assert.match(await p2.evaluate(() => document.querySelector('.rhero')?.textContent || ''), /no strap morning check since/i);
+    await go2('set-sources');
+    await c2.close();
   });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {
     assert.deepStrictEqual(errors, []);

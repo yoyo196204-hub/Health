@@ -338,7 +338,20 @@ function ogSendPlan(toFolder) {
   else saveText(OG_PLAN_NAME, text);
   render();
 }
-function ogPlanStale() { return !!S.meta.ogplan && S.meta.ogplan.sig !== cached('ogsig', () => ogPlanSig()); }
+// Whether openGym is in use. 'auto' (the default) is on once any sets have arrived (lifting reaches Health only from
+// openGym, or an import of an earlier log) or openGym has been read, so someone who never used it sees none of it: no
+// Next in openGym card, plan file, session reminders, shoulder check or lifting checks. Watch workouts, strap cardio
+// and everything else stay. You › Training and You › Data sources have the switch.
+function ogOn() {
+  const v = S.settings.og;
+  if (v === 'on' || v === 'off') return v === 'on';
+  return cached('ogOn', () => Object.keys(S.lifts).length > 0 || !!S.meta.og || Object.values(S.ex).some(a => a.some(e => e.og)));
+}
+// One switch, said the same way in both places it is offered.
+function ogSwitch(label = true) {
+  return `<div class="opts" aria-label="Use openGym">${label ? '<span class="sub">Use openGym</span>' : ''}${seg('ogset', [['on', 'On'], ['off', 'Off']], ogOn() ? 'on' : 'off', 'tight')}</div>`;
+}
+function ogPlanStale() { if (!ogOn()) return false; return !!S.meta.ogplan && S.meta.ogplan.sig !== cached('ogsig', () => ogPlanSig()); }
 
 // ---------- the openGym folder, inside the Android app ----------
 // Pick openGym's backup folder once. Each time Health opens it looks there for a newer backup and brings it in.
@@ -349,7 +362,7 @@ function ogInfo() {
   OGF.folder = st.folder || null; OGF.app = !!st.app;
 }
 function ogAuto(force = false) {
-  if (!NATIVE || !OGF.folder || OGF.busy) return;
+  if (!NATIVE || !OGF.folder || OGF.busy || (!force && !ogOn())) return;
   OGF.busy = true;
   nat('ogCheck', force ? '' : S.meta.og?.seen || '');
 }
@@ -429,6 +442,8 @@ function ogPlanBlock() {
 function ogAct(a, el) {
   switch (a) {
     case 'ogpick': $('#ogimp').click(); return true;
+    // The programme and the training days follow: with openGym on, the programme's days are your training days.
+    case 'ogset': S.settings.og = el.dataset.v; if (ogOn()) S.profile.days = trainDays(); save(); buzz('tick'); render(); return true;
     case 'oglink': nat('ogPick'); return true;
     case 'ogunlink': nat('ogUnlink'); OGF.folder = null; OGF.msg = ''; buzz('tick'); render(); return true;
     case 'ogread': buzz('tick'); ogAuto(true); renderSoft(); return true;

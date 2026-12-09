@@ -108,7 +108,13 @@ function runChecks() {
           : `${plural(L.n, 'shared workout')} over ${Math.round(L.span)} bpm; a line needs 6 over at least 30 bpm. Until then the fixed shift is used${C.exOn ? '' : ' (from 3)'}.`, [],
         'A wrist reads blood flow with light, and its error grows with effort and arm movement (Bent 2020), so one offset can fit easy sessions and miss hard ones. With enough workouts across easy to hard, a line from watch to strap (least squares) takes that into account; its residual error is what is left. Heart › Cardio has a three-session protocol that covers the range.'));
       const vals = Object.keys(S.rhr).filter(inWin).sort(), odd = [];
-      vals.forEach((k, i) => { const h = vals.slice(Math.max(0, i - 28), i).map(j => S.rhr[j]); if (h.length >= 10) { const m = median(h), s = sd(h) || 1; if (Math.abs(S.rhr[k] - m) > Math.max(3 * s, 8)) odd.push({ k, t: `${S.rhr[k]} bpm against a usual ${Math.round(m)}`, s: 'rhr' }); } });
+      // A value above what a resting rate can be is never part of "the 4 weeks before", and is named even when you
+      // confirmed it: it stays on screen, but out of your usual (rhrBase, sane.js).
+      vals.forEach((k, i) => {
+        if (rhrBase(k) == null) { odd.push({ k, t: `${S.rhr[k]} bpm: kept on screen, left out of ${USUAL_WORD}`, s: 'rhr' }); return; }
+        const h = vals.slice(Math.max(0, i - 28), i).map(rhrBase).filter(v => v != null);
+        if (h.length >= 10) { const m = median(h), s = sd(h) || 1; if (Math.abs(S.rhr[k] - m) > Math.max(3 * s, 8)) odd.push({ k, t: `${S.rhr[k]} bpm against a usual ${Math.round(m)}`, s: 'rhr' }); }
+      });
       out.push(chk('h-jump', 'Heart', 'Resting heart rate without sudden jumps', vals.length < 11 ? 'na' : odd.length ? 'look' : 'ok',
         vals.length < 11 ? 'Needs 11 days.' : odd.length ? `${plural(odd.length, 'day')} more than 3 SD (and 8 bpm) from the 4 weeks before.` : `${plural(vals.length, 'day')}, none far from the weeks before.`, odd,
         'Illness, alcohol or a hard day move resting heart rate a few beats; a jump far beyond your own spread is more often a loose watch or a missing night of readings.'));
@@ -161,6 +167,15 @@ function runChecks() {
       out.push(chk('a-merge', 'Movement', 'The watch’s steps against Health Connect’s merge', merged.length ? 'look' : 'ok',
         merged.length ? `${plural(merged.length, 'day')} where the watch's own count and Health Connect's merged total differ by over 10%. The watch's own count is used, so it matches the watch app.` : 'The watch’s own count and Health Connect’s merge agree, or only the watch counts steps.', merged,
         'Health Connect merges every app that counts steps by its priority list; on recent Android the phone counts too. That merged figure is why another app can show a different total.'));
+      // Steps far below the walks the watch recorded that day (stepsLow, model.js): the step source undercounted. Such a
+      // day counts toward nothing until it is fixed; where another source counted it properly, that one is used.
+      const low = days.filter(k => S.steps[k] != null && !S.manual.steps[k] && stepsLow(k) != null)
+        .map(k => ({ k, t: `${fmt(S.steps[k])} steps, against at least ${fmt(stepsLow(k))} from the watch's own walks`, s: 'steps' }));
+      const walked = days.filter(k => stepsExpected(k) >= 1000).length;
+      // Shown only once the watch has recorded walks to compare with: a check that cannot run is words for nothing.
+      if (walked) out.push(chk('a-low', 'Movement', 'Steps match the walks the watch recorded', !walked ? 'na' : low.length ? 'look' : 'ok',
+        !walked ? 'No recorded walks yet.' : low.length ? `${plural(low.length, 'day')} under half the steps the watch's own walks imply. Left out of step averages.` : `${plural(walked, 'day')} with walks, each with steps to match.`, low,
+        'A walk the watch recorded implies at least 50 steps a minute. A day under half of that means the step source missed them: choose another in You › Data sources.'));
       // Wear time: a day counts at 10 h on the wrist, a week at 4 such days (Troiano 2008).
       const known = days.filter(k => k < todayKey() && wear(k)), short = known.filter(k => !validDay(k)), unknown = days.filter(k => k < todayKey() && S.steps[k] != null && !wear(k));
       const nk = days.filter(k => S.sleepx[k] && nightWorn(k) != null), off = nk.filter(k => nightWorn(k) === false);
@@ -183,7 +198,7 @@ function runChecks() {
           : 'No overlapping workouts.', over));
     }
     // ---------- lifting ----------
-    {
+    if (ogOn()) {
       const ks = Object.keys(S.lifts).sort(), seen = {}, odd = [];
       for (const k of ks) for (const [id, sets] of Object.entries(S.lifts[k].ex)) {
         const top = Math.max(0, ...sets.map(s => s[0] || 0)), prev = seen[id] || [];
@@ -199,7 +214,7 @@ function runChecks() {
     if (NATIVE || S.meta.fresh) {
       const W = watchWrote(), F = S.meta.fresh;
       out.push(chk('sync', 'Sources', 'Watch data is current', !F ? 'na' : watchLagging() ? 'look' : F.err?.length ? 'look' : 'ok',
-        !F ? 'Not read from Health Connect yet.' : `${W ? `${esc(W.src)} last passed data to Health Connect ${ago(W.w)}` : 'Nothing from a watch app yet'}; Health read it ${ago(F.read)}.${F.apps?.length ? ` Apps writing: ${F.apps.map(esc).join(', ')}.` : ''}`,
+        !F ? 'Not read from Health Connect yet.' : `${W ? `${esc(appLabel(W.src))} last passed data to Health Connect ${ago(W.w)}` : 'Nothing from a watch app yet'}; Health read it ${ago(F.read)}.${F.apps?.length ? ` Apps writing: ${dataApps().map(esc).join(', ')}.` : ''}`,
         (F?.err || []).map(e => ({ t: esc(e) })), `${watchApp()} passes the watch’s data to Health Connect only when it syncs with the watch. Health reads Health Connect when it opens, every five minutes while open, and when you pull down.`));
       const B = S.meta.back, hist = SYNC.status?.history;
       if (F) out.push(chk('back', 'Sources', 'History read from Health Connect', B?.done ? 'ok' : 'na',
@@ -212,7 +227,7 @@ function runChecks() {
   });
 }
 // One line for You and Insights (checksLine in words.js), and a banner on Insights only when a check is off.
-function checkLine() { return checksLine(checkSummary()); }
+function checkLine() { return fact('checks'); }
 // At the top of Insights only when a check is off; "worth a look" waits at the bottom (checkRow).
 function checkBanner() {
   const s = checkSummary();

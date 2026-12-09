@@ -22,12 +22,14 @@ function recoveryHero() {
     [['sleep'], 'Sleep', 'rc-sleep', `sync ${watchApp()}`], [['br'], 'Breathing', 'rc-night', watchSends('breathing', 'br') ? `sync ${watchApp()}` : `${watchApp()} sends none`],
   ].filter(([ids]) => !RS.parts.some(p => ids.includes(p.id))).map(([, l, to, why]) => `<button class="part rowbtn none" data-act="jump" data-to="${to}"><span class="pl">${l}<i>${why}</i></span><span class="zmeter"></span><b>${DASH}</b></button>`).join('');
   const O = RS.only, on = (RS.signals || []).filter(x => x.on).length;
-  const inner = RS.score != null ? `<b class="num">${RS.score}</b><span>recovery</span>${pips(RS.signals)}`
+  const inner = RS.score != null ? `<b class="num">${fact('recovery')}</b><span>recovery</span>${pips(RS.signals)}`
     : O ? `<b class="num">${O.n}<small>${O.u === 'hours' ? '' : ' ' + O.u}</small></b><span>${O.id === 'whrv' ? 'HRV' : O.label}</span>${pips(RS.signals)}` : `<b>${DASH}</b><span>learning</span>`;
-  const rests = RS.score != null ? `From ${on} of 4 signals.` : O ? `${O.label} ${O.val}, ${O.word}. A score needs ${REC_MIN} of 4 signals.` : '';
+  // What it rests on, and plainly when the strap you own has not been used: recovery then runs on the watch alone.
+  const note = factOf('recovery').note;
+  const rests = (RS.score != null ? `From ${on} of 4 signals.` : O ? `${O.label} ${O.val}, ${O.word}. A score needs ${REC_MIN} of 4 signals.` : '') + (note ? ` ${note}` : '');
   return `<section class="card rhero lv-${R.level}" style="--c:${zc}">
     <div class="rh-top">${ring('rec', RS.score != null ? RS.score / 100 : 0, { c: zc, size: 112, stroke: 9, glow: RS.score != null, inner })}
-      <div><span class="zone">${zw}</span><h2>${head}</h2><p class="sub">${sub}</p></div></div>
+      <div><span class="zone">${fact('verdict')}</span><h2>${head}</h2><p class="sub">${sub}</p></div></div>
     ${parts ? `<div class="parts">${parts}</div>` : ''}
     ${R.why.length ? `<ul class="reasons">${R.why.map(([, t, ev]) => `<li><a href="#why-${ev}">${t}</a></li>`).join('')}</ul>` : ''}
     <p class="sub small amline">${rests ? rests + ' ' : ''}${S.hrv[todayKey()] ? `Morning check done · ${r1(S.hrv[todayKey()].rmssd)} ms. ` : ''}${why('score', 'How the number is made')}</p>
@@ -46,15 +48,15 @@ function hrvSection(bare) {
   }
   const c = chart({ days, dots, line, band: V.lo ? [V.lo, V.hi] : null, fy: v => Math.round(v), h: 120 });
   const status = !V.lo ? `${plural(V.n, 'reading')} so far. ${V.need} more and ${RANGE} appears.`
-    : !V.state ? `${upper1(RANGE)} is ${Math.round(V.lo)}–${Math.round(V.hi)} ms${V.provisional ? ' (provisional until 2 weeks of readings)' : ''}. Three readings this week give a 7-day average to compare with it.`
+    : !V.state ? `${upper1(RANGE)} is ${fact('hrvRange')} ms${V.provisional ? ' (provisional until 2 weeks of readings)' : ''}. Three readings this week give a 7-day average to compare with it.`
     : `7-day average ${r1(V.roll)} ms is ${V.state === 'low' ? 'below'
-        : V.state === 'high' ? 'above' : 'inside'} ${RANGE} of ${Math.round(V.lo)}–${Math.round(V.hi)} ms${V.provisional ? ' (provisional)' : ''}.${V.state === 'high'
+        : V.state === 'high' ? 'above' : 'inside'} ${RANGE} of ${fact('hrvRange')} ms${V.provisional ? ' (provisional)' : ''}.${V.state === 'high'
         ? ' Usually good; persistently high after hard training can mean saturation.' : ''}`;
   const pat = V.state && V.hrDelta != null
       ? ` Morning heart rate over the same days: ${sign(V.hrDelta, 1)} bpm against the baseline weeks${V.state === 'low'
       ? (V.hrDelta >= 3 ? ', the pattern that usually means fatigue, illness, short sleep or alcohol.'
       : ', so the fall in HRV is the weaker kind of signal.') : '.'}` : '';
-  const body = `${stats([[V.now ? r1(V.now.rmssd) : DASH, 'today, ms'], [V.roll ? r1(V.roll) : DASH, '7-day average'], [V.lo ? `${Math.round(V.lo)}–${Math.round(V.hi)}${sure(hrvRangeSure(V), `${upper1(RANGE)} ${r1(V.lo)} to ${r1(V.hi)} ms, from ${plural(V.n, 'morning check')}${V.provisional ? ', provisional' : ''}`)}` : DASH, 'usual range']])}
+  const body = `${stats([[V.now ? r1(V.now.rmssd) : DASH, 'today, ms'], [V.roll ? r1(V.roll) : DASH, '7-day average'], [V.lo ? `${fact('hrvRange')}${sure(hrvRangeSure(V), `${upper1(RANGE)} ${r1(V.lo)} to ${r1(V.hi)} ms, from ${plural(V.n, 'morning check')}${V.provisional ? ', provisional' : ''}`)}` : DASH, 'usual range']])}
     ${c}${c ? legend([['dot', 'daily'], ['line', '7-day average'], ['band', RANGE]]) : ''}
     ${V.state === 'normal' && !V.provisional ? '' : para(status + (V.state === 'low' ? pat : ''), V.state === 'low' ? 'flag' : 'sub')}
     ${historyList('Every morning check', Object.keys(S.hrv).sort().reverse().slice(0, 60).map(k => [k, `${r1(S.hrv[k].rmssd)} ms · ${Math.round(S.hrv[k].hr)} bpm${S.hrv[k].q ? ` · ${S.hrv[k].q}% clean` : ''}`]), 'hrv')}`;
@@ -62,7 +64,7 @@ function hrvSection(bare) {
 }
 function rhrSection(bare) {
   const days = range(30), dots = {}, R = rhrTrend(), C = calibration();
-  for (const k of days) { const r = restingHR(k); if (r) dots[k] = { v: r.v, hollow: r.src === 'watch' }; }
+  for (const k of days) { const r = restingHR(k, true); if (r) dots[k] = { v: r.v, hollow: r.src === 'watch' || r.odd }; }
   const sleepHr = {}; for (const k of days) if (S.sleepx[k]?.hr) sleepHr[k] = S.sleepx[k].hr;
   const c = chart({ days, dots, line: sleepHr, fy: v => Math.round(v), h: 120 });
   const mode = rhrMode(), note = mode === 'both' ? `Strap mornings are used as they are; watch days are shifted by ${sign(-C.rest.bias, 1)} bpm to match the strap.`

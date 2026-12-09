@@ -72,7 +72,7 @@ async function gbRead(db, onStep = () => {}) {
   for (const [k, by] of Object.entries(per)) {
     const [id, [, st, bins, brisk]] = Object.entries(by).reduce((a, b) => (b[1][0] > a[1][0] ? b : a));
     mainDev[k] = +id;
-    const o = day(k); if (o && st >= 1) o.st = st;
+    const o = day(k); if (o && st >= 1) { o.st = st; o.sb = { Gadgetbridge: st }; }
     // Minutes at 100 steps a minute or more: moderate-intensity walking (Tudor-Locke 2018).
     if (o && brisk) o.bm = brisk;
     // Minutes worn: that watch's 5-minute bins with a step or a heart rate, less any hour or more with neither.

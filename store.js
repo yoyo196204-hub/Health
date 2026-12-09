@@ -24,6 +24,8 @@ const SETTINGS = {
   haptics: [['full', 'subtle', 'off'], 'full'], sound: [['key', 'all', 'off'], 'key'], sndRing: [['follow', 'always'], 'follow'], sndVol: [['soft', 'normal', 'loud'], 'normal'], motion: [['system', 'full', 'reduced'], 'system'], theme: [['system', 'light', 'dark'], 'system'],
   // Gestures and opening where you need it (flow.js).
   shake: [['on', 'off'], 'on'], amOpen: [['on', 'off'], 'on'], mealOpen: [['on', 'off'], 'on'],
+  // openGym: 'auto' is on once any openGym sets or workouts have arrived, off before (ogOn, opengym.js).
+  og: [['auto', 'on', 'off'], 'auto'],
 };
 let loadNote = '', saveFailed = false, loadedMain = false, recovered = '';
 // When this device last wrote the data, for Storage health (safe.js).
@@ -245,6 +247,8 @@ function cleanSettings(v) {
   v = obj(v) || {};
   const r = {};
   for (const [k, [allowed, def]] of Object.entries(SETTINGS)) r[k] = allowed.includes(v[k]) ? v[k] : def;
+  // Where steps come from: 'auto' (the watch you wear, unless it plainly undercounts), or one source by name.
+  r.stepSrc = str(v.stepSrc, 40).trim() || 'auto';
   return r;
 }
 const GONE = ['steps', 'sleep', 'rhr', 'weights', 'wx', 'sleepx', 'hrd', 'ex'];
@@ -314,6 +318,8 @@ function sanitize(raw) {
     ex: dated(raw.ex, a => { const x = list(a, 20, cleanEx); return x.length ? x : null; }),
     food: dated(raw.food, a => { const x = list(a, 80, e => cleanFood(e, true)); return x.length ? x : null; }),
     full: dated(raw.full, v => v === false || v === true ? v : null),
+    // Main meals you said you skipped that day: skipped is not the same as not logged (which is missing, never zero).
+    skip: dated(raw.skip, v => { const x = Array.isArray(v) ? [...new Set(v.filter(m => MAIN_MEALS.includes(m)))] : []; return x.length ? x : null; }),
     lifts: dated(raw.lifts, cleanLift), prehab: dated(raw.prehab, v => v === true ? true : null),
     swaps: dated(raw.swaps, v => { const r = {}; if (obj(v)) for (const a of Object.keys(v).slice(0, 12)) if (EXD[a] && EXD[v[a]]) r[a] = v[a]; return Object.keys(r).length ? r : null; }, 30),
     cleared: ids(raw.cleared),
@@ -326,6 +332,8 @@ function sanitize(raw) {
     gone: gone(raw.gone),
     cardio: dated(raw.cardio, a => { const x = list(a, 10, cleanCardio); return x.length ? x : null; }),
     pairs, calr, wmin,
+    // Each source's own step count for the day ({ app: steps }), so a source can be chosen per metric (stepPick, model.js).
+    stb: dated(raw.stb, v => { if (!obj(v)) return null; const r = {}; for (const a of Object.keys(v).slice(0, 8)) { const n = num(v[a], 1, 1e6), nm = str(a, 40).trim(); if (n != null && nm) r[nm] = Math.round(n); } return Object.keys(r).length ? r : null; }),
     custom: list(raw.custom, 300, e => cleanFood(e, false)), freq,
     // Your own plates: a meal saved under a name, logged again in one tap. Each item keeps its own numbers.
     plates: list(raw.plates, 40, cleanPlate),
@@ -613,9 +621,9 @@ function restoreSnapshot(id) {
 
 // ---------- what is stored, and cutting old data ----------
 const STREAMS = {
-  food: ['Food log', ['food', 'full']],
+  food: ['Food log', ['food', 'full', 'skip']],
   body: ['Weigh-ins and waist', ['weights', 'waist']],
-  activity: ['Watch and recovery', ['steps', 'sleep', 'sleepx', 'rhr', 'wx', 'ex', 'hrv', 'hrd', 'lab']],
+  activity: ['Watch and recovery', ['steps', 'stb', 'sleep', 'sleepx', 'rhr', 'wx', 'ex', 'hrv', 'hrd', 'lab']],
   training: ['Training', ['lifts', 'cardio', 'prehab', 'swaps']],
 };
 function usage() {

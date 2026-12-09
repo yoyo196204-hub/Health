@@ -43,7 +43,7 @@ function shoulderDue() {
   return null;
 }
 function shoulderCard() {
-  const D = shoulderDue();
+  const D = ogOn() ? shoulderDue() : null;
   if (!D) return '';
   const L = S.lifts[D.k];
   return `<section class="card sxcard"><div class="eyebrow">${dateLabel(D.k, { weekday: 'long', day: 'numeric', month: 'short' })}${L.src === 'og' ? ' · from openGym' : ''}</div>

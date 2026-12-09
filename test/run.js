@@ -4,6 +4,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const { seedV3 } = require('./seed.js');
 const { strapSynth } = require('./strap-synth.js');
+const { trustState, OPAQUE } = require('./trust-fixture.js');
 const root = path.join(__dirname, '..');
 
 function sandbox() {
@@ -15,7 +16,7 @@ function sandbox() {
   };
   ctx.self = ctx;
   vm.createContext(ctx);
-  for (const f of ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
+  for (const f of ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'facts.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   // What native.js would define outside the app, then the openGym link, which uses it.
   ctx.window = ctx; ctx.location = { origin: 'https://x', pathname: '/' };
@@ -1101,7 +1102,7 @@ test('recovery shows each part of its number, each against your usual and linked
   // Short sleep counts against the day: its dot sits left of centre.
   const sl = R.parts.find(p => p.id === 'sleep');
   assert.ok(sl.z < 0, `sleep z ${sl.z}`);
-  if (R.score != null) { assert.match(html, new RegExp(`>${R.score}</b><span>recovery`)); assert.doesNotMatch(html, /<small>%/); }
+  if (R.score != null) { assert.match(html, new RegExp(`>${R.score}(</span>)?</b><span>recovery`)); assert.doesNotMatch(html, /<small>%/); }
 });
 test('the brief: at most three lines a list, each tied to evidence, and every stream that was read counted', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
@@ -2092,7 +2093,7 @@ test('recovery gives no number from one signal: it shows that signal, and which 
   R = run(c, 'recoveryScore()');
   assert.ok(R.score != null && R.parts.length >= 2);
   hero = run(c, 'recoveryHero()');
-  assert.match(hero, new RegExp(`>${R.score}</b><span>recovery`));
+  assert.match(hero, new RegExp(`>${R.score}(</span>)?</b><span>recovery`));
   assert.match(hero, new RegExp(`aria-label="${R.parts.length} of 4 signals`));
   assert.match(run(c, 'widgetData().rec.u'), /of 4 signals/);
 });
@@ -2100,9 +2101,11 @@ test('the verdict has one word on every screen, and data checks one count wordin
   assert.strictEqual(run(c, 'ZONE.go[0]'), run(c, 'VERDICT_WORD.go'));
   assert.strictEqual(run(c, 'checksLine({ bad: 1, look: 4, ok: 20, na: 0 })'), '1 off · 4 worth a look · 20 passed');
   const me = fs.readFileSync(path.join(root, 'view-me.js'), 'utf8'), ck = fs.readFileSync(path.join(root, 'view-checks.js'), 'utf8');
-  assert.match(me, /'Data checks', checksLine\(checkSummary\(\), true\)/);
+  // Both read the one fact (facts.js), so the count can only print one way.
+  assert.match(me, /'Data checks', fact\('checks'\)/);
   assert.strictEqual(run(c, 'checksLine({ bad: 1, look: 4, ok: 20, na: 0 }, true)'), '1 off · 4 worth a look');
-  assert.match(ck, /function checkLine\(\) \{ return checksLine\(checkSummary\(\)\); \}/);
+  assert.match(ck, /function checkLine\(\) \{ return fact\('checks'\); \}/);
+  assert.match(run(c, 'FACT_TEXT.checks({ word: checksLine({ bad: 1, look: 0, ok: 3, na: 0 }, true) })'), /^1 off$/);
 });
 test('a spread or interval over days that do not differ is not shown as a finding', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
@@ -2564,6 +2567,108 @@ test('sync: a file caught while it is still being written is not taken in, and i
   // This device's own file carries the same guards.
   const P = JSON.parse(run(c, 'DEV.me = "Phone abcd"; devPayload()'));
   assert.deepStrictEqual([P.v, typeof P.seq, typeof P.inst, run(c, `bkSum(${JSON.stringify(JSON.stringify(P.state))})`) === P.sum], [2, 'number', 'string', true]);
+});
+
+// ---------- trust in the numbers: the patterns of one real backup, rebuilt from synthetic data (trust-fixture.js) ----------
+const trust = c => { c.raw = trustState(); run(c, 'S = sanitize(raw); memo.clear()'); return c; };
+test('the watch is the app that supplies sleep and heart rate, with friendly names and unknown ids as "another app"', c => {
+  trust(c);
+  assert.strictEqual(run(c, 'wornWatch()'), 'Gadgetbridge');
+  assert.strictEqual(run(c, 'watchApp()'), 'Gadgetbridge');
+  assert.strictEqual(run(c, `appLabel('FitbitMobile')`), 'Fitbit');
+  assert.strictEqual(run(c, `appLabel(${JSON.stringify(OPAQUE)})`), 'another app');
+  assert.deepStrictEqual(run(c, 'dataApps()'), ['Gadgetbridge', 'Fitbit', 'another app']);
+});
+test('steps far below the walks the watch recorded are caught, left out, and the better source wins', c => {
+  trust(c);
+  const k = d => run(c, `shift(todayKey(), -${d})`);
+  // 114 to 599 steps on days with a 40-minute walk: under half of the 2,000 the walk implies.
+  for (const d of [0, 1, 2]) assert.ok(run(c, `stepsLow('${k(d)}')`) != null, `day -${d} flagged`);
+  for (const d of [3, 4]) assert.strictEqual(run(c, `stepsLow('${k(d)}')`), null, 'over half of what a 40-minute walk implies');
+  for (const d of [1, 2]) assert.strictEqual(run(c, `stepsOn('${k(d)}')`), null, 'left out of averages');
+  // Gadgetbridge's per-minute steps for the same days arrive: Auto takes them, and a chosen source is used as chosen.
+  run(c, `mergeSync({ days: { '${k(2)}': { st: 599, sb: { ${JSON.stringify(OPAQUE)}: 599, Gadgetbridge: 6100 } } } }); memo.clear()`);
+  assert.strictEqual(run(c, `S.steps['${k(2)}']`), 6100);
+  run(c, `S.settings.stepSrc = ${JSON.stringify(OPAQUE)}; stepsRepick(); memo.clear()`);
+  assert.strictEqual(run(c, `S.steps['${k(2)}']`), 599);
+  run(c, `S.settings.stepSrc = 'auto'; stepsRepick(); memo.clear()`);
+  assert.strictEqual(run(c, `S.steps['${k(2)}']`), 6100, 'never a sum of the two');
+  // Data checks list the remaining days.
+  vm.runInContext('var SETPAGES = {};', c);
+  vm.runInContext(fs.readFileSync(path.join(root, 'view-checks.js'), 'utf8'), c, { filename: 'view-checks.js' });
+  const C = run(c, "memo.clear(), runChecks().find(x => x.id === 'a-low')");
+  assert.strictEqual(C.status, 'look');
+  assert.ok(C.items.length >= 2 && C.items.every(i => i.k !== k(2)), 'the day fixed by the better source is not listed');
+});
+test('a confirmed resting heart rate above 100 stays on screen but never enters a baseline', c => {
+  trust(c);
+  const k = run(c, 'shift(todayKey(), -10)');
+  assert.strictEqual(run(c, `S.rhr['${k}']`), 119, 'kept as confirmed');
+  assert.strictEqual(run(c, `restingHR('${k}')`), null);
+  assert.strictEqual(run(c, `restingHR('${k}', true).odd`), true);
+  assert.ok(run(c, 'hrProfile().rest') < 70, 'resting rate from plausible days only');
+  const base = run(c, `range(28).map(d => restingHR(d)?.v).filter(v => v != null)`);
+  assert.ok(base.every(v => v <= 100));
+});
+test('weigh-ins more than 30 days apart are two stretches: no trend, slope or burn is drawn across the gap', c => {
+  trust(c);
+  const start = run(c, 'shift(todayKey(), -24)');
+  assert.strictEqual(run(c, 'segStart()'), start);
+  assert.strictEqual(run(c, 'weightGaps().length'), 1);
+  assert.strictEqual(run(c, `weighCheck('${start}', 95.15)`), null, 'the first weigh-in after a gap is not a typo');
+  assert.strictEqual(run(c, `series().find(x => x.k === '${start}').t`), 95.15, 'the trend starts again');
+  assert.strictEqual(run(c, 'energyModel().hist[0].k'), start);
+  const fW = run(c, 'factOf("weight")');
+  assert.ok(fW.value > 93.8 && fW.value < 95.2, `trend ${fW.value}`);
+  assert.strictEqual(fW.since, start);
+});
+test('a partial day is left out of the burn, skipped differs from not logged, and the burn learns from the pattern', c => {
+  trust(c);
+  assert.strictEqual(run(c, 'isComplete(todayKey())'), false, 'today has only lunch');
+  // Breakfast is logged on 4 of 24 days: a past day with lunch and dinner is complete without it.
+  assert.deepStrictEqual(run(c, 'usualMeals(todayKey())'), ['lunch', 'dinner']);
+  assert.strictEqual(run(c, 'isComplete(shift(todayKey(), -1))'), true);
+  // Skipping breakfast and dinner today still leaves today partial until dinner is logged or skipped.
+  run(c, "S.skip[todayKey()] = ['breakfast']; memo.clear()");
+  assert.deepStrictEqual(run(c, 'mealsMissing(todayKey())'), ['dinner']);
+  assert.strictEqual(run(c, 'isComplete(todayKey())'), false);
+  // Someone who logs breakfast every day: a day without it is missing a meal, not a light day.
+  run(c, "for (const k of range(20, shift(todayKey(), -2))) S.food[k].push({ id: 'b', n: 'b', u: '1', k: 300, p: 10, fb: 1, c: 30, ft: 10, q: 1, m: 'breakfast' }); memo.clear()");
+  assert.strictEqual(run(c, 'isComplete(shift(todayKey(), -1))'), false);
+  // The burn: about 1,900 kcal eaten while losing about 0.85 kg in 24 days is a burn near 2,150, not the formula, and
+  // nothing from the weigh-ins of a year ago.
+  trust(c);
+  const B = run(c, 'factOf("burn")'), M = run(c, '({ E: energyModel().E, conf: energyModel().conf, nI: energyModel().nI })');
+  assert.ok(M.nI >= 22 && M.nI <= 24, `complete days ${M.nI}`);
+  assert.notStrictEqual(B.confidence, 'formula');
+  assert.ok(B.value > 1950 && B.value < 2450, `burn ${B.value}`);
+  assert.ok(B.lo < B.value && B.hi > B.value);
+});
+test('openGym is off by default without openGym sets, hides what depends on it, and the training days agree', c => {
+  trust(c);
+  assert.strictEqual(run(c, 'ogOn()'), false);
+  assert.strictEqual(run(c, 'ogPlanStale()'), false);
+  assert.strictEqual(run(c, 'trainDays()'), 2, 'with openGym off, the days on Profile');
+  run(c, "var el = { dataset: { v: 'on' } }; S.settings.og = 'on'; S.profile.days = trainDays(); memo.clear()");
+  assert.strictEqual(run(c, 'trainDays()'), 3, 'with openGym on, the programme’s');
+  assert.strictEqual(run(c, 'S.profile.days'), 3, 'and Profile follows');
+  // Turning it on by hand is kept; 'auto' turns on once sets arrive.
+  run(c, "S.settings.og = 'auto'; S.lifts[shift(todayKey(), -1)] = { prog: 'ppl3', day: 'P', ex: {}, src: 'og' }; memo.clear()");
+  assert.strictEqual(run(c, 'ogOn()'), true);
+});
+test('facts: one shape for every figure, and recovery says plainly when the strap has not been used', c => {
+  trust(c);
+  for (const key of ['burn', 'burnUsed', 'kcal', 'protein', 'recovery', 'verdict', 'hrvRange', 'sleep', 'weight']) {
+    const F = run(c, `factOf('${key}')`);
+    for (const f of ['value', 'lo', 'hi', 'n', 'sources', 'confidence', 'word']) assert.ok(f in F, `${key}.${f}`);
+    assert.strictEqual(typeof run(c, `factText('${key}')`), 'string');
+  }
+  const R = run(c, 'factOf("recovery")');
+  assert.strictEqual(R.strap.stale, true);
+  assert.match(R.note, /no strap morning check since/i);
+  // A burn held near the formula is never labelled as yours (A1).
+  const U = run(c, 'factOf("burnUsed")');
+  if (U.confidence !== 'good') assert.notStrictEqual(U.word, 'Burn, yours');
 });
 
 (async () => {

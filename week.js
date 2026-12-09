@@ -41,7 +41,7 @@ function weekRows(end) {
     if (W.now != null && t0 != null) { W.change = t1 - t0; W.pct = W.change / kgw * 100; }
     // Training: sessions done against the plan's days.
     const lifts = cur.filter(k => S.lifts[k]).length, liftsB = prev.filter(k => S.lifts[k]).length, A = activityWeek(end), Ab = activityWeek(shift(end, -7));
-    const L = { key: 'train', label: 'Training', lifts, liftsB, per: prog()?.per || null, who: A.who, whoB: Ab.who, why: 'zones' };
+    const L = { key: 'train', label: 'Training', lifts, liftsB, per: ogOn() ? prog()?.per || null : null, who: A.who, whoB: Ab.who, why: 'zones' };
     // The HRV row reads the strap's way: the week's mean ln RMSSD against your usual range.
     const V = hrvState(end);
     return { end, rows, W, L, V, foodDays: cur.filter(full).length };
@@ -137,7 +137,7 @@ function weekText(end) {
   for (const r of R.rows) lines.push(`${r.label}: ${r.now == null ? `not enough days (${r.n})` : `${(r.ln ? Math.exp(r.now) : r.now).toFixed(r.d || 0)} ${r.unit}`.trim()}`);
   lines.push(`Lifting ${R.L.lifts}${R.L.per ? ` of ${R.L.per}` : ''} · active minutes ${Math.round(R.L.who)}`);
   const M = targets().model;
-  if (M.E != null) lines.push(`Burn learned from intake and weight: ${fmt(M.E)} ± ${fmt(1.96 * M.sd)} kcal a day (95%)`);
+  if (factOf('burn').confidence !== 'formula' && M.E != null) lines.push(`Burn learned from intake and weight: ${factText('burn')} ± ${fmt(1.96 * M.sd)} kcal a day (95%)`);
   lines.push(`Next week: ${F.t}`);
   return lines.join('\n');
 }

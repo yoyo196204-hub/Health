@@ -88,7 +88,7 @@ function autoSync(force) {
 }
 // The watch's own app: the one that last passed data to Health Connect, else whichever is on this phone.
 function watchApp() {
-  const w = S.meta.fresh?.watch;
+  const w = wornWatch();
   if (w === 'Gadgetbridge' || w === 'Zepp') return w;
   return APP?.gb && !APP?.zepp ? 'Gadgetbridge' : 'Zepp';
 }
@@ -229,7 +229,8 @@ function watchWrote() {
   const F = S.meta.fresh;
   if (!F) return null;
   let best = null;
-  for (const [k, x] of Object.entries(F.k)) if (x.w && (!F.watch || x.src === F.watch) && (!best || x.w > best.w)) best = { k, ...x };
+  const W = wornWatch();
+  for (const [k, x] of Object.entries(F.k)) if (x.w && (!W || appLabel(x.src) === W) && (!best || x.w > best.w)) best = { k, ...x };
   return best;
 }
 // Plain words for the freshness of each stream: "steps up to 14:05", "last night", "heart rate up to 13:58".
@@ -261,7 +262,10 @@ function mergeSync(P, back = false) {
     const d = obj(days[k]);
     if (!DATE.test(k) || k > today || !d) continue;
     let any = false;
-    const st = reading(d.st);
+    // Each source's own count, kept, and the day's count picked from them (stepPick, model.js).
+    const sb = obj(d.sb) ? Object.fromEntries(Object.entries(d.sb).slice(0, 8).map(([a, v]) => [str(a, 40).trim(), reading(v)]).filter(([a, v]) => a && v != null && v >= 1).map(([a, v]) => [a, Math.round(v)])) : null;
+    if (sb && Object.keys(sb).length && !no('steps', k)) S.stb[k] = Object.assign({}, S.stb[k], sb);
+    const st0 = reading(d.st), st = st0 == null ? null : stepPick(k, S.stb[k], Math.round(st0));
     if (st != null) { any = true; got.steps++; if (!S.manual.steps[k] && !no('steps', k)) S.steps[k] = Math.round(st); }
     const sx = cleanSleepx(d.sl), tot = sx ? sx.d + sx.l + sx.r + (sx.nap || 0) : 0;
     if (sx && tot >= 30 && tot <= 1440) { any = true; got.sleep++; if (!no('sleepx', k)) S.sleepx[k] = sx; if (!S.manual.sleep[k] && !no('sleep', k)) S.sleep[k] = Math.round(tot / 6) / 10; }

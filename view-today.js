@@ -85,7 +85,7 @@ function nextAction() {
   const p = Math.round(totals(k).p), want = Math.round(T.protein * clamp((h - 7) / 14, 0, 1));
   if (h >= 11 && p < want - 20) return { id: 'protein', c: 'var(--fuel)', icon: 'bolt', t: `Protein ${p} of ${T.protein} g, behind for the hour`, b: 'Add protein', at: `data-act="addto" data-m="${m}"` };
   const did = nextDay(shift(k, 1)), plan = sessionPlan(shift(k, 1), did), last = Object.keys(S.lifts).filter(x => x < k).sort().pop();
-  if (plan.lifts.length && !S.lifts[k] && h >= 6 && h < 21 && (!last || gapDays(last, k) >= 2) && readiness().level !== 'easy')
+  if (ogOn() && plan.lifts.length && !S.lifts[k] && h >= 6 && h < 21 && (!last || gapDays(last, k) >= 2) && readiness().level !== 'easy')
     return { id: 'session', c: 'var(--move)', icon: 'train', t: `${plan.name} is due`, b: 'Start session', at: 'data-act="nextgo"' };
   if (S.weights[k] == null && h >= 5 && h < 12) return { id: 'weight', c: 'var(--body)', icon: 'body', t: 'No weigh-in yet today', b: 'Weigh in', at: 'data-act="weigh" data-s="weights"' };
   return { id: 'none', c: 'var(--good)', icon: 'check', t: 'All done for now', b: 'Your week', at: 'href="#review-brief"' };
@@ -96,14 +96,14 @@ function nextCard() { return dueCard('today', 'Next'); }
 function trio() {
   const D = trioData(), [zw, zc] = ZONE[D.rec.level], { score, only } = D.rec, { eaten, target, left } = D.fuel, sl = D.sleep.h;
   const rec = ring('t-rec', score != null ? score / 100 : 0, { c: zc, size: 92, stroke: 8, glow: score != null,
-    inner: score != null ? `<b class="num">${score}</b>${pips(D.rec.signals)}` : only ? `<b class="num">${only.n}</b><span>${only.u} ${only.id === 'whrv' ? 'HRV' : only.label}</span>${pips(D.rec.signals)}` : `<b>${DASH}</b><span>${D.rec.level === 'unknown' ? 'learning' : ''}</span>` });
+    inner: score != null ? `<b class="num">${fact('recovery')}</b>${pips(D.rec.signals)}` : only ? `<b class="num">${only.n}</b><span>${only.u} ${only.id === 'whrv' ? 'HRV' : only.label}</span>${pips(D.rec.signals)}` : `<b>${DASH}</b><span>${D.rec.level === 'unknown' ? 'learning' : ''}</span>` });
   const fuel = ring('t-fuel', eaten / target, { c: left < 0 ? 'var(--bad)' : 'var(--fuel)', size: 92, stroke: 8, glow: true, over: eaten > target,
     inner: `<b class="num">${fmt(Math.abs(left))}</b><span>${left < 0 ? 'over' : 'left'}</span>` });
   const slp = ring('t-sleep', sl != null ? sl / D.sleep.need : 0, { c: 'var(--sleep)', size: 92, stroke: 8, glow: sl != null,
-    inner: sl != null ? `<b class="num">${Math.floor(sl)}:${String(Math.round((sl % 1) * 60)).padStart(2, '0')}</b><span>hours</span>` : `<b>${DASH}</b><span>no night</span>` });
+    inner: sl != null ? `<b class="num">${fact('sleep')}</b><span>hours</span>` : `<b>${DASH}</b><span>no night</span>` });
   return `<section class="card trio" style="--tint:${zc}">
-    <a class="tri" href="#recovery-rec" style="--c:${zc}" data-up="rec" data-why="score" aria-keyshortcuts="ArrowUp">${rec}<span class="tl">Recovery</span><span class="ts">${zw}</span></a>
-    <a class="tri" href="#food" data-act="gotoday" style="--c:var(--fuel)" data-up="fuel" data-why="kcal" aria-keyshortcuts="ArrowUp">${fuel}<span class="tl">kcal</span><span class="ts" style="color:var(--soft)">${fmt(eaten)} of ${fmt(target)}</span></a>
+    <a class="tri" href="#recovery-rec" style="--c:${zc}" data-up="rec" data-why="score" aria-keyshortcuts="ArrowUp">${rec}<span class="tl">Recovery</span><span class="ts">${fact('verdict')}</span></a>
+    <a class="tri" href="#food" data-act="gotoday" style="--c:var(--fuel)" data-up="fuel" data-why="kcal" aria-keyshortcuts="ArrowUp">${fuel}<span class="tl">kcal</span><span class="ts" style="color:var(--soft)">${fmt(eaten)} of ${fact('kcal')}</span></a>
     <a class="tri" href="#recovery-sleep" style="--c:var(--sleep)" data-up="sleep" data-why="sleep" aria-keyshortcuts="ArrowUp">${slp}<span class="tl">Sleep</span><span class="ts">${D.sleep.word}</span></a>${upBtn('rec')}${upBtn('fuel')}${upBtn('sleep')}</section>`;
 }
 // Early illness (illness() in model.js): shown only when both signals are clearly off for two nights in a row.
@@ -223,6 +223,7 @@ function nightCard() {
 // Training on Today is one card and two buttons: the next session in openGym (exercises, loads, today's guidance),
 // and what you have lifted. When the plan in openGym is out of date, the card says so in one line.
 function trainCard() {
+  if (!ogOn()) return '';
   const k = todayKey(), did = nextDay(shift(k, 1)), plan = sessionPlan(shift(k, 1), did), R = readiness();
   if (!plan.lifts.length) return '';
   const never = !S.meta.ogplan, stale = never || ogPlanStale();

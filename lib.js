@@ -4,6 +4,8 @@
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const DAY = 864e5;
+// The mark for a figure that has no value yet.
+const DASH = '–';
 
 // ---------- dates (keys are local YYYY-MM-DD) ----------
 function dk(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }

@@ -17,8 +17,8 @@ function meNumbers(T, H) {
   const t = (ev, label, v, c = '') => `<a class="mnum ${c}" href="#why-${ev}"><span>${label}</span><b class="num">${v}</b></a>`;
   const B = burnUsed(T), note = B.note;
   return `<section class="card mnums"><div class="mnumg">
-    ${t('kcal', 'Calories', `${fmt(T.kcal)}<i>kcal</i>`, 'hi')}${t('protein', 'Protein', `${T.protein}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
-    ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fmt(T.stepGoal))}${t('burn', B.label, `${fmt(B.v)}<i>kcal</i>`)}
+    ${t('kcal', 'Calories', `${fact('kcal')}<i>kcal</i>`, 'hi')}${t('protein', 'Protein', `${fact('protein')}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
+    ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fmt(T.stepGoal))}${t('burn', B.label, `${fact('burnUsed')}<i>kcal</i>`)}
     ${t('zones', 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight wide')}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
   </div>${note ? `<p class="sub small">${note}. ${why('burn', 'Why')}</p>` : ''}</section>`;
 }
@@ -32,12 +32,12 @@ function vMe() {
     ${meNumbers(T, H)}
     <nav class="mgrid" aria-label="Your plan and your data">
       ${mtile('#set-goal', 'Goal', `${PACE[S.settings.pace][0]}${PACE[S.settings.pace][1] ? ` · ${PACE[S.settings.pace][1]}%/wk` : ''}`, ICON.goal)}
-      ${mtile('#set-train', 'Training', ogPlanStale() ? 'Send to openGym' : `${esc(P.short)} · ${p.equip === 'home' ? 'home' : 'gym'}`, ICON.lift, ogPlanStale())}
+      ${mtile('#set-train', 'Training', ogPlanStale() ? 'Send to openGym' : ogOn() ? `${esc(P.short)} · ${p.equip === 'home' ? 'home' : 'gym'}` : 'openGym off', ICON.lift, ogPlanStale())}
       ${mtile('#set-profile', 'Profile', `From ${p.w0} kg`, ICON.person)}
       ${mtile('#set-sources', 'Sources', NATIVE ? (SYNC.status?.granted?.length ? `Synced ${S.meta.sync ? ago(S.meta.sync) : 'not yet'}` : 'Not connected') : 'Files, H9', ICON.link, NATIVE && !SYNC.status?.granted?.length)}
       ${mtile('#watch', 'Watch history', 'By week, month', `<svg viewBox="0 0 24 24">${IC.watch}</svg>`)}
       ${mtile('#set-records', 'All data', 'See or change', ICON.list)}
-      ${mtile('#set-checks', 'Data checks', checksLine(checkSummary(), true), ICON.check, checkSummary().bad > 0)}
+      ${mtile('#set-checks', 'Data checks', fact('checks'), ICON.check, checkSummary().bad > 0)}
       ${mtile('#set-data', 'Backup', bk, ICON.box, stale || (!NATIVE && !S.meta.exported))}
       ${mtile('#set-remind', 'Reminders', !NATIVE ? 'Android app' : remindOn() ? 'On' : 'Off', ICON.bell)}
       ${mtile('#set-feel', 'Feel', `Haptics ${S.settings.haptics}`, ICON.hand)}
@@ -62,7 +62,7 @@ function vSetGoal() {
     ${sec('Protein', `${seg('protein', [['std', 'Standard · 1.6 g/kg'], ['high', 'Higher · 2.0 g/kg']], S.settings.protein)}
       ${para(S.settings.protein === 'high' ? 'Worth it when the deficit is large or hunger is the struggle.' : 'Where the benefit for muscle levels off. Plenty for most.')}`, { why: ['protein', 'The evidence'] })}
     ${sec('This week', table([
-      trow('Calories', `${fmt(T.kcal)} kcal`, 'strong'), trow('Protein', `${T.protein} g`, 'strong'),
+      trow('Calories', `${fact('kcal')} kcal`, 'strong'), trow('Protein', `${fact('protein')} g`, 'strong'),
       trow('Live estimate today', `${fmt(L.live)} kcal · ${L.liveProtein} g`, 'muted'),
       trow('Next update', dateLabel(T.next, { weekday: 'long', day: 'numeric', month: 'short' }))]) +
       para(`The target holds for the week so it does not move with each day’s steps. ${why('lock', 'Why')}`) +
@@ -72,7 +72,9 @@ function vSetGoal() {
 // ---------- training ----------
 function vSetTrain() {
   const s = S.settings, p = S.profile;
-  return `${sec('Train in openGym', part(ogPlanBlock), { why: ['block', 'How the block is set up'] })}
+  // With openGym off, everything here is about openGym's plan: only the switch remains.
+  if (!ogOn()) return sec('openGym', ogSwitch() + para('Off: watch workouts and strap cardio still count.'));
+  return `${sec('Train in openGym', ogSwitch() + part(ogPlanBlock), { why: ['block', 'How the block is set up'] })}
     ${sec('Programme', `<ul class="list picks">${Object.entries(PROGRAMS).map(([k, P]) => `<li>` +
       `<button class="rowbtn ${s.prog === k ? 'on' : ''}" data-act="prog" data-v="${k}"><span class="radio"></span><span class="grow">` +
       `<span class="nm">${esc(P.n)}</span><span class="sub">${esc(P.blurb)}</span></span></button></li>`).join('')}</ul>
@@ -95,7 +97,7 @@ function vSetProfile() {
       <label>Sex<select id="p_sex"><option value="m" ${p.sex === 'm' ? 'selected' : ''}>Male</option><option value="f" ${p.sex === 'f' ? 'selected' : ''}>Female</option></select></label>
       ${field('Date of birth', 'p_dob', p.dob, 'type="date"')}
       ${field('Height, cm', 'p_h', p.h)}
-      <label>Training days a week<select id="p_days">${[2, 3, 4, 5, 6].map(n => `<option ${p.days == n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      ${ogOn() ? `<label title="Set by your programme">Training days a week<b class="num">${trainDays()}</b></label>` : `<label>Training days a week<select id="p_days">${[2, 3, 4, 5, 6].map(n => `<option ${p.days == n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}
       ${field('Start weight, kg', 'p_w0', p.w0)}
       ${field('Start waist, cm', 'p_waist0', p.waist0)}</div>
     ${para('Start weight and waist begin the progress lines.', 'sub small')}
@@ -181,6 +183,15 @@ function hcwLine(st) {
   const n = Object.keys(S.meta.hcw || {}).length, err = HCW.last && HCW.last.ok === false && HCW.last.perm !== false ? ` The last write failed (${esc(HCW.last.error || 'unknown')}); it is tried again after the next save.` : '';
   return `${plural(n, 'weigh-in')} written, so other apps and phones reading Health Connect see them. Waist has no Health Connect type: it stays here and in the backup.${err}`;
 }
+// Which app each figure comes from: the watch you wear (the one supplying sleep and heart rate), the other apps in
+// friendly names, and where steps come from, with a choice when more than one app counts them.
+function sourcesPick() {
+  const W = wornWatch(), others = dataApps().filter(a => a !== W), src = stepSources();
+  const line = W ? `Your watch: <b>${esc(W)}</b>, from your sleep and heart rate.${others.length ? ` Also writing: ${others.map(esc).join(', ')}.` : ''}` : '';
+  const pick = src.length > 1 ? `<div class="opts"><span class="sub">Steps from</span>${seg('stepsrc', [['auto', 'Auto'], ...src.map(a => [a, esc(appLabel(a))])], S.settings.stepSrc, 'tight scroll')}</div>`
+    + para(S.settings.stepSrc === 'auto' ? `Auto: ${W ? esc(W) : 'your watch'}, unless it plainly misses walks it recorded. Never added together.` : 'Only this app’s count is used.', 'sub small') : '';
+  return line || pick ? `${line ? para(line) : ''}${pick}` : '';
+}
 function sourcesSection() {
   const n = o => Object.keys(o).filter(k => gapDays(k, todayKey()) < 30).length;
   const got = `Last 30 days in the app: steps ${n(S.steps)} · sleep ${n(S.sleep)} · resting heart rate ${n(S.rhr)} · watch workouts ${n(S.ex)} · weigh-ins ${n(S.weights)}`;
@@ -202,11 +213,12 @@ function sourcesSection() {
         <div class="rowb">${granted ? `<button class="solid" data-act="sync" ${SYNC.busy ? 'disabled' : ''}>${SYNC.busy ? 'Syncing…' : 'Sync now'}</button>` +
           `<button class="ghost" data-act="fullsync">Re-read 90 days</button>` : ''}<button class="${granted ? 'ghost' : 'solid'}" data-act="hcask">${granted ? 'Permissions' : 'Allow access'}</button>` +
           `</div>
+        ${sourcesPick()}
         ${watchSetup()}`;
   } else {
     hc = `${para('In the Android app, watch data arrives by itself. Here, import a file below.')}
       <div class="rowb"><a class="solid link" href="${APK}" download>Get the Android app</a><button class="ghost" data-act="move">Move my data to the app</button></div>
-      ${para('Install the app, then tap Move. Nothing is deleted here.', 'sub small')}`;
+      ${para('Install the app, then tap Move. Nothing is deleted here.', 'sub small')}${sourcesPick()}`;
   }
   const strap = S.meta.h9 && NATIVE ? `${para(`${esc(S.meta.h9.name)} is remembered and reconnects with one tap${HR.battery != null ? `; battery ${HR.battery}%` : ''}.`)}<button class="ghost" data-act="hrforget">Forget this strap</button>`
     : `${para('Not connected yet.')}<div class="rowb"><a class="ghost link" href="#strap-live">Connect the strap</a></div>`;
@@ -224,7 +236,7 @@ function sourcesSection() {
       ${para('<b>Health Connect backup.</b> Health Connect’s own settings › Export: the “Health Connect.zip” holds every app’s data, as far back as Health Connect has it.')}
       ${para(`${NATIVE ? 'The daily sync reads at most 120 days; these fill in everything before, for longer baselines and more days for the links in your data. ' : ''}Everything is read on this phone, and days you typed yourself are kept.`)}
       </details><button class="ghost" data-act="wpick">Choose a file</button>`;
-  return `<h3>Health Connect ${NATIVE ? '' : '<span class="src">in the app</span>'}</h3>${hc}${NATIVE ? `<h3>Your other device</h3>${part(devBlock)}` : ''}<h3>openGym</h3>${part(ogSourcesBlock)}<h3>Polar H9</h3>${strap}<h3>History files</h3>${files}
+  return `<h3>Health Connect ${NATIVE ? '' : '<span class="src">in the app</span>'}</h3>${hc}${NATIVE ? `<h3>Your other device</h3>${part(devBlock)}` : ''}<h3>openGym</h3>${ogSwitch(false)}${ogOn() ? part(ogSourcesBlock) : ''}<h3>Polar H9</h3>${strap}<h3>History files</h3>${files}
     <input type="file" id="wfile" multiple hidden>`;
 }
 

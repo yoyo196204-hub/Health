@@ -122,7 +122,7 @@ function stuTrends() {
 function calPairs() {
   return cached('calPairs', () => {
     const now = todayKey();
-    const rest = Object.keys(S.hrv).filter(k => S.rhr[k] != null && gapDays(k, now) <= 180).sort().map(k => ({ k, w: S.rhr[k], s: S.hrv[k].hr }));
+    const rest = Object.keys(S.hrv).filter(k => rhrBase(k) != null && gapDays(k, now) <= 180).sort().map(k => ({ k, w: S.rhr[k], s: S.hrv[k].hr }));
     const ex = [];
     for (const k of Object.keys(S.cardio).sort()) for (const c of S.cardio[k]) { const p = c.t && S.pairs[c.t]; if (p && p.n >= 20) ex.push({ k, w: p.a, s: c.avg }); }
     // Resting pairs taken on purpose: the strap and the watch over the same 3 still minutes. The watch's own minutes
