@@ -349,7 +349,7 @@ function refreshLine(a, b) {
 const REFRESH_WAIT = 5000;
 function refreshAll() {
   if (REFRESH.on) return;
-  Object.assign(REFRESH, { on: true, t: Date.now(), before: dataCounts() });
+  Object.assign(REFRESH, { on: true, t: Date.now(), before: dataCounts(), snap: chgSnap() });
   rollDay();
   ptrSpin(true);
   if (NATIVE) {
@@ -364,7 +364,9 @@ function refreshAll() {
     REFRESH.on = false; render();
     const line = busy ? 'Still syncing. New data shows up as it arrives.' : refreshLine(REFRESH.before, dataCounts());
     buzz(SYNC.err ? 'warn' : 'ok');
-    // What came in shows in the pull indicator itself; anything longer (an error, still syncing) as a toast.
+    // Something came in: a strip of it, each a tap from where it is shown (flow.js). Otherwise one line says so.
+    if (!busy && !SYNC.err && chgShow(REFRESH.snap)) return;
+    // The pull indicator says it in place when it is short; anything longer (an error, still syncing) is a toast.
     const short = busy || SYNC.err || typeof ptrDone !== 'function' ? '' : refreshShort(REFRESH.before, dataCounts());
     if (!(short && ptrDone(short, true))) { ptrSpin(false); toast(line, 3200); }
   };
