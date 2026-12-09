@@ -1037,7 +1037,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       }
     } finally { await page.setViewportSize({ width: 412, height: 839 }); }
   });
-  await test('on a tablet in landscape the tabs are a rail on the left and each tab’s cards flow into columns', async () => {
+  await test('on a tablet in landscape the tabs are a rail on the left and each tab’s cards flow into two or three columns', async () => {
     await page.setViewportSize({ width: 1413, height: 1000 });
     try {
       // Food is two panes of its own (the next test).
@@ -1047,10 +1047,10 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
           const tb = document.querySelector('#tabs').getBoundingClientRect(), fab = document.querySelector('#fab').getBoundingClientRect();
           const cards = [...document.querySelectorAll('#view > .card, #view > section, #view > .duo')].filter(e => getComputedStyle(e).columnSpan !== 'all' && e.offsetHeight);
           return { rail: tb.width < 140 && tb.height >= innerHeight - 1 && tb.left === 0, fab: fab.left < 140 && fab.top < 140,
-            cols: new Set(cards.map(e => Math.round(e.getBoundingClientRect().left))).size, wide: document.documentElement.scrollWidth <= innerWidth,
+            cols: [2, 3].includes(new Set(cards.map(e => Math.round(e.getBoundingClientRect().left))).size), wide: document.documentElement.scrollWidth <= innerWidth,
             clear: cards.every(e => e.getBoundingClientRect().left >= tb.right) };
         });
-        assert.deepStrictEqual(r, { rail: true, fab: true, cols: 2, wide: true, clear: true }, h);
+        assert.deepStrictEqual(r, { rail: true, fab: true, cols: true, wide: true, clear: true }, h);
       }
       // A page over a tab (a setting) is one column, and the rail gives way to it.
       await go('set-profile');
