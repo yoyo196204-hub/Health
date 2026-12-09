@@ -72,7 +72,7 @@ function mealChips(m, y, mt = totals(day, m), max = 3) {
 }
 function mealCard(T, m, label, y) {
   const mt = totals(day, m), main = m !== 'snack', list = S.food[day] || [];
-  const rows = list.map((e, i) => [e, i]).filter(([e]) => e.m === m).map(([e, i]) => `<li data-flash="${esc(m + e.id)}" data-swipe="fdelrow" data-i="${i}" data-press="fentry">` +
+  const rows = list.map((e, i) => [e, i]).filter(([e]) => e.m === m).map(([e, i]) => `<li data-flash="${esc(m + e.id)}" data-swipe="fdelrow" data-again="fagain" data-l="${day < todayKey() ? 'Add today' : 'Again'}" data-i="${i}" data-press="fentry">` +
     `<button class="rowbtn grow" data-act="fedit" data-i="${i}"><span class="nm">${esc(e.n)}</span>` +
     `<span class="sub">${esc(portion(e))} · ${r1(e.p * e.q)} g protein</span></button><span class="kc num">${fmt(e.k * e.q)}<i>kcal</i>` +
     `</span></li>`);
@@ -525,6 +525,19 @@ SWIPE.fdelrow = el => {
   list.splice(i, 1); if (!list.length) delete S.food[k];
   save(); render();
   undoable(`${e.n} removed`, () => { (S.food[k] ||= []).splice(i, 0, e); });
+};
+// Swiped right: the same again. On today the same amount goes into the same meal once more (a second cup of tea); on
+// a day gone it is logged for today at the same meal, which is how a breakfast eaten every day is logged.
+SWIPE.fagain = el => {
+  const e = (S.food[day] || [])[+el.dataset.i];
+  if (!e) return render();
+  const was = day, k = day < todayKey() ? todayKey() : day;
+  day = k;
+  const sn = snapDay(k);
+  bump(e.m, e, e.q);
+  day = was;
+  buzz('ok'); render();
+  addedToast(`${e.n} again · ${k === was ? whereTo(e.m, k) : `${mealName(e.m).toLowerCase()}, today`}`, sn, e.k * e.q, e.q);
 };
 function foodAct(a, el) {
   if (a === 'gday') { const k = el.dataset.k; if (!k || k > todayKey()) return true; if (tab !== 'food') { day = k; location.hash = 'food'; return true; } if (k === day) return true; transition(k < day ? 'back' : 'fwd', () => { day = k; buzz('tick'); render(); }); return true; }

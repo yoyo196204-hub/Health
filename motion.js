@@ -91,14 +91,14 @@ function sheetLift() {
   let g = null;
   const NOT = 'input, textarea, select, [data-scrub], .chips, .seg.scroll, .wave, .trace, .bx, .orb, .scrub, canvas';
   const close = (sh, v) => {
-    const h = sh.offsetHeight, from = g?.off || 0;
+    const h = g?.h || sh.offsetHeight, from = g?.off || 0;
     buzz('tick');
     springRun({ from, to: h + 40, v: Math.max(v, 600), k: 300, c: 34, eps: 2,
       onUpdate: x => { sh.style.transform = `translate3d(0, ${x.toFixed(1)}px, 0)`; liftTo(1 - x / h, true); },
       onDone: () => { document.body.classList.remove('lifting'); liftTo(0, false); pop ? closePop() : overlay?.type === 'why' ? goBack() : closeSheet(); } });
   };
-  const back = (sh, v) => springRun({ from: g?.off || 0, to: 0, v, k: 520, c: 30,
-    onUpdate: x => { sh.style.transform = x ? `translate3d(0, ${x.toFixed(1)}px, 0)` : ''; liftTo(1 - Math.max(0, x) / sh.offsetHeight, true); },
+  const back = (sh, v, h = g?.h || sh.offsetHeight) => springRun({ from: g?.off || 0, to: 0, v, k: 520, c: 30,
+    onUpdate: x => { sh.style.transform = x ? `translate3d(0, ${x.toFixed(1)}px, 0)` : ''; liftTo(1 - Math.max(0, x) / h, true); },
     onDone: () => { sh.style.transform = ''; document.body.classList.remove('lifting'); liftTo(1, false); } });
   document.addEventListener('touchstart', e => {
     g = null;
@@ -175,8 +175,9 @@ const FLING = {};      // what a fling on [data-fling] does, filled in by each s
   let g = null;
   const SEL = '[data-fling], .callout:has(> .x), .banner:has([data-dismiss]), #toast.show';
   const NOT = 'input, textarea, select, [data-scrub], .chips, .seg, .wave, .trace, .bx';
-  const place = (el, x, y = 0) => {
-    const w = el.offsetWidth || 300, rot = x / w * 7, o = 1 - Math.min(0.6, Math.abs(x) / w * 0.6 + Math.max(0, y) / 300);
+  // w: the card's width, read once when the finger lands, so moving it never asks the browser to lay out the page.
+  const place = (el, x, y = 0, w = el._w || 300) => {
+    const rot = x / w * 7, o = 1 - Math.min(0.6, Math.abs(x) / w * 0.6 + Math.max(0, y) / 300);
     el.style.transform = el.id === 'toast' ? `translate(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px)` : `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
     el.style.opacity = o.toFixed(3);
   };
@@ -206,7 +207,8 @@ const FLING = {};      // what a fling on [data-fling] does, filled in by each s
     if (!el || e.target.closest(NOT)) return;
     const t = e.touches[0];
     el._anim?.stop();
-    g = { el, x0: t.clientX, y0: t.clientY, tr: tracker(), x: 0, y: 0, toast: el.id === 'toast' };
+    el._w = el.offsetWidth || 300;
+    g = { el, x0: t.clientX, y0: t.clientY, tr: tracker(), x: 0, y: 0, toast: el.id === 'toast', w: el._w };
     g.tr.add(t.clientX, t.clientY);
     if (g.toast) clearTimeout(toast.t);
   }, { passive: true });
@@ -223,14 +225,14 @@ const FLING = {};      // what a fling on [data-fling] does, filled in by each s
     e.preventDefault();
     g.x = g.axis === 'x' ? dx : 0; g.y = g.axis === 'y' ? Math.max(-rubber(-Math.min(0, dy), 60), dy) : 0;
     place(g.el, g.x, g.y);
-    const armed = Math.abs(g.x) > g.el.offsetWidth * 0.4 || g.y > 50;
+    const armed = Math.abs(g.x) > g.w * 0.4 || g.y > 50;
     if (armed !== !!g.armed) { g.armed = armed; buzz('tick'); }
   }, { passive: false });
   const end = () => {
     if (!g) return;
     const s = g; g = null;
     if (!s.axis) { if (s.toast) toast.t = setTimeout(() => s.el.classList.remove('show'), 1800); return; }
-    const [vx, vy] = s.tr.v(), w = s.el.offsetWidth, el = s.el;
+    const [vx, vy] = s.tr.v(), w = s.w, el = s.el;
     const goX = s.axis === 'x' && (Math.abs(s.x + project(vx)) > w * 0.5 || Math.abs(vx) > 900), goY = s.axis === 'y' && (s.y + project(vy) > 70 || vy > 700);
     el.classList.remove('flinging');
     if (goX || goY) {
@@ -288,5 +290,14 @@ FLING.deck.stay = true;
   self.foldNow = upd;
   upd();
 })();
+// The tab you are on, tapped again: back to the top, without reaching for it. At the top already, on Food showing
+// another day: back to today.
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('#tabs a');
+  if (!a || overlay || pop || a.hash !== '#' + tab) return;
+  e.preventDefault();
+  if (scrollY > 4) { buzz('tick'); scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' }); }
+  else if (tab === 'food' && day !== todayKey()) ACT.today();
+});
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('motion.js');

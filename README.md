@@ -19,10 +19,14 @@ cardio and the strap lab.
   weigh-in), then recovery, calories left and sleep as three rings, what is due, the meals, training, last night, and
   weight and steps.
 - **Food**: the day's diary, the week as rings, and each meal one tap from adding (search, plates, barcode, quick kcal).
+  Swipe a logged food right to log it again (from a past day, for today) or left to remove it, each with Undo.
 - **Heart**: recovery and its four signals, sleep, and cardio with the strap.
 - **Insights**: the last four weeks as Do more / Cut down / Keep, the burn learned from your data, the body trend, the
   long game against the cohort studies, and the links that hold in your own data.
 - **You**: targets, goal, training, data sources, data checks, backup, reminders and the evidence library.
+
+Hold + (on any tab) for the three foods you log most at the meal due: slide onto one and let go, or tap one. Tap the
+tab you are on to go back to its top, and on Food, back to today.
 
 On a tablet or any window 900 px or wider (the OnePlus Pad 3 in either orientation), the tabs and the log button move
 into a rail down the left edge and each tab's cards flow into columns: two on the Pad, three on a large monitor. Food
@@ -120,7 +124,7 @@ node test/run.js        # engine tests, no browser needed
 node test/browser.js    # the screens in a real browser (needs Playwright)
 node test/copy.js       # the word budget: at most 6 words a heading and 25 a card body
 node test/shots.js DIR [screen …]   # screenshots at 412 × 915 (W=360 for a narrower phone, TIME=07:30 for a time of day)
-node test/profile.js    # times every screen on a year of data with the CPU slowed 4×
+node test/profile.js    # every screen and gesture on a year of data, CPU slowed 4×, at phone and tablet size
 ```
 
 After changing any web file, run `node test/stamp.js`: it stamps every file in `index.html` and `sw.js` with a version,

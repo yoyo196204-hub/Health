@@ -295,6 +295,106 @@ function vLog() {
       `</aside>`;
 }
 
+// ---------- the log button, held ----------
+// Hold + and the three foods you log most at the meal due now rise out of it, where the thumb already is. Slide onto
+// one and let go, or let go and tap one: it is logged at the amount you last chose, with Undo. A plain tap still
+// opens Log. The day is the one Log would use (the day on Food, otherwise today).
+const QUICK = { on: false, drag: false, k: null, m: null, ids: [], hot: null, x0: 0, y0: 0 };
+function quickPicks(m) {
+  // Your own count at this meal, discounted when you have not logged it in three weeks; then your other meals; then
+  // the usual foods, so a new phone still offers three.
+  const fr = S.freq[m] || {}, all = {}, recent = new Map(recentFoods().map(e => [e.id, e]));
+  for (const mm in S.freq) for (const id in S.freq[mm]) all[id] = (all[id] || 0) + S.freq[mm][id];
+  const score = id => (fr[id] || 0) * (recent.has(id) ? 1 : 0.3) + (all[id] || 0) * 0.05;
+  const ids = [...new Set([...Object.keys(all).sort((a, b) => score(b) - score(a)), ...USUAL[m]])];
+  const out = [];
+  for (const id of ids) {
+    const f = recent.get(id) || food(id);
+    if (f && f.cat !== 'quick') out.push({ f, q: recent.get(id)?.q || 1 });
+    if (out.length === 3) break;
+  }
+  return out;
+}
+function quickOpen() {
+  if (pop) return ACT.log();
+  const fab = $('#fab');
+  if (!fab || QUICK.on) return;
+  QUICK.k = overlay ? day : tab === 'food' ? day : todayKey(); QUICK.m = nextMeal();
+  const picks = quickPicks(QUICK.m);
+  QUICK.ids = picks.map(x => [x.f, x.q]);
+  let el = $('#quick');
+  if (!el) { el = document.createElement('div'); el.id = 'quick'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="qk-list" role="menu" aria-label="Log in one tap"><p class="qk-h">${esc(mealName(QUICK.m))}${QUICK.k === todayKey() ? '' : ` · ${dateLabel(QUICK.k, { weekday: 'long' })}`}</p>` +
+    picks.map((x, i) => `<button type="button" role="menuitem" data-qk="${i}" style="--n:${i}"><b>${esc(x.f.n.replace(/ \(.*| \/.*/, ''))}</b>` +
+      `<span>${esc(portion({ ...x.f, q: x.q }))} · ${fmt(x.f.k * x.q)} kcal</span></button>`).join('') + '</div>';
+  // Out of the button: above it on a phone (the bar is at the bottom), beside it in a tablet's rail.
+  const r = fab.getBoundingClientRect(), L = el.firstElementChild, rail = r.top < innerHeight / 2;
+  L.classList.toggle('down', rail);
+  L.style.left = rail ? `${Math.round(r.right + 12)}px` : `${Math.round(clamp(r.left + r.width / 2 - 140, 12, innerWidth - 292))}px`;
+  L.style.top = rail ? `${Math.round(r.top)}px` : '';
+  L.style.bottom = rail ? '' : `${Math.round(innerHeight - r.top + 12)}px`;
+  QUICK.on = true; QUICK.hot = null;
+  document.body.classList.add('quick');
+  void el.offsetWidth; el.classList.add('on');
+  history.pushState({ quick: 1 }, '');
+}
+function quickClose(back = true) {
+  if (!QUICK.on) return;
+  QUICK.on = false; QUICK.hot = null;
+  document.body.classList.remove('quick');
+  const el = $('#quick');
+  el?.classList.remove('on');
+  setTimeout(() => { if (!QUICK.on && el) el.innerHTML = ''; }, 260);
+  if (back && history.state?.quick) history.back();
+}
+function quickLog(i) {
+  const pick = QUICK.ids[+i];
+  if (!pick) return quickClose();
+  const [f, q] = pick, k = QUICK.k, m = QUICK.m;
+  // Felt at once; saved and drawn once the list has faded, so the save never costs a frame of the fade.
+  buzz('ok'); quickClose();
+  setTimeout(() => quickCommit(f, q, k, m), motionOK() ? 200 : 0);
+}
+function quickCommit(f, q, k, m) {
+  const was = day;
+  day = k;
+  const sn = snapDay(k);
+  bump(m, f, q);
+  day = was;
+  render();
+  addedToast(`${f.n.replace(/ \(.*| \/.*/, '')} · ${whereTo(m, k)}`, sn, f.k * q, q);
+}
+PRESS.fab = () => { quickOpen(); QUICK.drag = QUICK.on; };
+PRESS.fab.buzz = 'tick';
+(() => {
+  const hotAt = (x, y) => document.elementFromPoint(x, y)?.closest?.('#quick [data-qk]') || null;
+  const setHot = b => {
+    if (b === QUICK.hot) return;
+    QUICK.hot?.classList.remove('hot'); QUICK.hot = b; b?.classList.add('hot');
+    if (b) buzz('detent');
+  };
+  // The finger that held + can slide straight onto a food: the one under it lights, and letting go there logs it.
+  document.addEventListener('pointerdown', e => { QUICK.x0 = e.clientX; QUICK.y0 = e.clientY; }, { capture: true, passive: true });
+  document.addEventListener('pointermove', e => { if (QUICK.on && QUICK.drag) setHot(hotAt(e.clientX, e.clientY)); }, { passive: true });
+  document.addEventListener('pointercancel', () => { QUICK.drag = false; setHot(null); }, true);
+  document.addEventListener('pointerup', e => {
+    if (!QUICK.on || !QUICK.drag) return;
+    QUICK.drag = false;
+    const b = hotAt(e.clientX, e.clientY);
+    if (b) return quickLog(b.dataset.qk);
+    // Let go on the button: the menu stays for a tap. Slid off to nothing: it closes.
+    if (Math.hypot(e.clientX - QUICK.x0, e.clientY - QUICK.y0) > 24) quickClose();
+  }, true);
+  document.addEventListener('click', e => {
+    // The click that ends the hold itself was already swallowed (feel.js, long press).
+    if (!QUICK.on || e.defaultPrevented) return;
+    const b = e.target.closest('#quick [data-qk]');
+    e.preventDefault(); e.stopPropagation();
+    if (b) quickLog(b.dataset.qk); else { buzz('tick'); quickClose(); }
+  }, true);
+  for (const [t, f] of [['popstate', () => quickClose(false)], ['hashchange', () => quickClose(false)], ['keydown', e => { if (e.key === 'Escape') quickClose(); }]]) globalThis.addEventListener?.(t, f);
+})();
+
 // ---------- the scale and the tape ----------
 // A number that is easy to set with a thumb: steppers, a ruler, and the field itself. It starts at your trend, says
 // how far from it you are, and asks before keeping a reading far off it.

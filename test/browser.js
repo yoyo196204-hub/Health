@@ -1225,6 +1225,121 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.match(await page.textContent('#view'), /BMI \d+(\.\d)? \(Asian cut-offs\)/);
     await go('today');
   });
+  // Rows: left takes away, right adds. A food logged on Food goes again with a swipe right, and away with a swipe left.
+  const rowAt = async (sel) => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { y: Math.round(r.top + r.height / 2), l: r.left, w: r.width }; }, sel);
+  await test('Food: swipe a logged food right for the same again, left to remove it, each with Undo, and the tab stays', async () => {
+    await page.evaluate(() => { localStorage.setItem('health.peek', '1'); S.food[todayKey()] = [{ id: 'chapati', n: 'Chapati / poli', u: '1 medium', k: 100, p: 3, fb: 1, cat: 'home', m: 'lunch', q: 2 }]; save(); day = todayKey(); });
+    await go('food'); await page.evaluate(() => { day = todayKey(); render(); });
+    await page.evaluate(() => document.querySelector('#meal-lunch li[data-again]').scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(200);
+    let r = await rowAt('#meal-lunch li[data-again]');
+    await drag(r.l + 40, r.y, r.l + r.w * 0.75, r.y + 4);
+    let st = await page.evaluate(() => ({ tab, day, q: S.food[todayKey()].map(e => `${e.id} ${e.m} ${e.q}`), toast: document.getElementById('toast').textContent }));
+    assert.deepStrictEqual([st.tab, st.day, st.q], ['food', await page.evaluate(() => todayKey()), ['chapati lunch 4']], JSON.stringify(st));
+    assert.match(st.toast, /again · lunch.*Undo/);
+    await page.tap('#toast button'); await page.waitForTimeout(300);
+    assert.deepStrictEqual(await page.evaluate(() => S.food[todayKey()].map(e => e.q)), [2], 'Undo puts the amount back');
+    r = await rowAt('#meal-lunch li[data-again]');
+    await drag(r.l + r.w - 50, r.y, r.l + 20, r.y + 4);
+    assert.strictEqual(await page.evaluate(() => S.food[todayKey()]), undefined, 'a swipe left removes it');
+    await page.tap('#toast button'); await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => S.food[todayKey()].length), 1, 'and Undo brings it back');
+  });
+  await test('Food: on a day gone, a swipe right logs that food for today, at the same meal', async () => {
+    await page.evaluate(() => { const y = shift(todayKey(), -1); S.food[y] = [{ id: 'pohe', n: 'Pohe', u: '1 plate', k: 270, p: 6, fb: 2, cat: 'home', m: 'breakfast', q: 1 }]; delete S.food[todayKey()]; save(); day = y; render(); });
+    await page.evaluate(() => document.querySelector('#meal-breakfast li[data-again]').scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(200);
+    assert.strictEqual(await page.getAttribute('#meal-breakfast li[data-again]', 'data-l'), 'Add today', 'the row says where it will go');
+    const r = await rowAt('#meal-breakfast li[data-again]');
+    await drag(r.l + 40, r.y, r.l + r.w * 0.75, r.y);
+    const st = await page.evaluate(() => ({ today: (S.food[todayKey()] || []).map(e => `${e.id} ${e.m} ${e.q}`), y: S.food[shift(todayKey(), -1)].length, day, toast: document.getElementById('toast').textContent }));
+    assert.deepStrictEqual([st.today, st.y, st.day], [['pohe breakfast 1'], 1, await page.evaluate(() => shift(todayKey(), -1))]);
+    assert.match(st.toast, /Pohe again · breakfast, today/);
+    await page.evaluate(() => { day = todayKey(); render(); });
+  });
+  await test('Food: a short swipe on a row springs back and does nothing', async () => {
+    await page.evaluate(() => { S.food[todayKey()] = [{ id: 'dahi', n: 'Dahi', u: '1 katori', k: 90, p: 5, fb: 0, cat: 'home', m: 'dinner', q: 1 }]; save(); render(); });
+    await page.evaluate(() => document.querySelector('#meal-dinner li[data-again]').scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(200);
+    const r = await rowAt('#meal-dinner li[data-again]');
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: r.l + 60, y: r.y }] });
+    for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: r.l + 60 + i * 5, y: r.y }] }); await page.waitForTimeout(30); }
+    await page.waitForTimeout(150);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(450);
+    const st = await page.evaluate(() => ({ q: S.food[todayKey()].map(e => e.q), tr: document.querySelector('#meal-dinner li[data-again]').style.transform, tab }));
+    assert.deepStrictEqual(st, { q: [1], tr: '', tab: 'food' });
+  });
+  await test('Food: a touch the phone takes back mid-swipe springs the row home and removes nothing', async () => {
+    const r = await rowAt('#meal-dinner li[data-again]');
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: r.l + r.w - 50, y: r.y }] });
+    for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: r.l + r.w - 50 - i * 25, y: r.y }] }); await page.waitForTimeout(16); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await page.waitForTimeout(500);
+    assert.deepStrictEqual(await page.evaluate(() => [S.food[todayKey()].length, document.querySelector('#meal-dinner li[data-again]').style.transform]), [1, '']);
+  });
+  await test('Food: the first row that goes both ways shows once what is behind it, and never again', async () => {
+    const peek = () => page.evaluate(async () => {
+      swipePeek.done = false; render(); await new Promise(r => setTimeout(r, 50));
+      return document.querySelector('#view li[data-again]').getAnimations().length;
+    });
+    await page.evaluate(() => { localStorage.removeItem('health.peek'); document.querySelector('#meal-dinner li[data-again]').scrollIntoView({ block: 'center' }); });
+    assert.strictEqual(await peek(), 1, 'it nudges');
+    assert.strictEqual(await page.evaluate(() => localStorage.getItem('health.peek')), '1');
+    await page.evaluate(() => document.querySelector('#view li[data-again]').getAnimations().forEach(a => a.cancel()));
+    assert.strictEqual(await peek(), 0, 'once only');
+  });
+  // The log button, held: the three foods you log most rise out of it.
+  const fabAt = () => page.evaluate(() => { const r = document.getElementById('fab').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const qkItems = () => page.evaluate(() => [...document.querySelectorAll('#quick [data-qk]')].map(b => { const r = b.getBoundingClientRect(); return { n: b.querySelector('b').textContent, x: r.left + r.width / 2, y: r.top + r.height / 2 }; }));
+  await test('hold +: your three usual foods for the meal due, slide onto one and let go to log it', async () => {
+    await page.evaluate(() => { delete S.food[todayKey()]; S.freq.breakfast = { pohe: 40, chai: 30, banana: 20, idli: 1 }; S.freq.lunch = { pohe: 40, chai: 30, banana: 20 }; S.freq.snack = { pohe: 40, chai: 30, banana: 20 }; S.freq.dinner = { pohe: 40, chai: 30, banana: 20 }; save(); });
+    await go('today');
+    const f = await fabAt();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: f.x, y: f.y }] });
+    await page.waitForTimeout(800);
+    const items = await qkItems();
+    assert.strictEqual(items.length, 3, 'three foods');
+    assert.ok(items.every(i => i.y < f.y - 20), 'above the button, in reach of the thumb');
+    assert.strictEqual(await page.evaluate(() => QUICK.ids.map(([x]) => x.id).join()), 'pohe,chai,banana', 'the ones you log most, most first');
+    const it = items[1];
+    for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: f.x + (it.x - f.x) * i / 8, y: f.y + (it.y - f.y) * i / 8 }] }); await page.waitForTimeout(20); }
+    assert.strictEqual(await page.evaluate(() => document.querySelector('#quick .hot')?.dataset.qk), '1', 'the food under the finger lights');
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(500);
+    const st = await page.evaluate(() => ({ on: QUICK.on, sheet: !!document.querySelector('#sheet .sheet'), food: (S.food[todayKey()] || []).map(e => `${e.id} ${e.m}`), m: nextMeal(), toast: document.getElementById('toast').textContent }));
+    assert.deepStrictEqual([st.on, st.sheet, st.food], [false, false, [`chai ${st.m}`]], 'logged once, and the Log sheet did not open');
+    assert.match(st.toast, /Undo/);
+  });
+  await test('hold + and let go: the list stays for a tap; a tap beside it closes it; a plain tap still opens Log', async () => {
+    await page.evaluate(() => { delete S.food[todayKey()]; save(); render(); });
+    const f = await fabAt();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: f.x, y: f.y }] });
+    await page.waitForTimeout(700);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(400);
+    assert.strictEqual(await page.evaluate(() => QUICK.on && !document.querySelector('#sheet .sheet')), true, 'still up, and Log did not open');
+    await page.tap('#quick', { position: { x: 40, y: 120 } }); await page.waitForTimeout(400);
+    assert.deepStrictEqual(await page.evaluate(() => [QUICK.on, S.food[todayKey()]]), [false, undefined], 'closed, nothing logged');
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: f.x, y: f.y }] });
+    await page.waitForTimeout(700);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(400);
+    await page.tap('#quick [data-qk="0"]'); await page.waitForTimeout(400);
+    assert.deepStrictEqual(await page.evaluate(() => (S.food[todayKey()] || []).map(e => e.id)), ['pohe'], 'a tap on one logs it');
+    await page.tap('#fab'); await page.waitForTimeout(400);
+    assert.strictEqual(await page.evaluate(() => pop?.kind), 'log', 'a plain tap opens Log');
+    await page.evaluate(() => closePop()); await page.waitForTimeout(300);
+    await page.evaluate(() => { delete S.food[todayKey()]; save(); render(); });
+  });
+  await test('the tab you are on, tapped again, goes back to the top; on Food, then back to today', async () => {
+    await go('review'); await page.evaluate(() => scrollTo(0, 600)); await page.waitForTimeout(100);
+    await page.tap('#tabs a[href="#review"]'); await page.waitForTimeout(900);
+    assert.strictEqual(await page.evaluate(() => scrollY), 0);
+    await go('food'); await page.evaluate(() => { day = shift(todayKey(), -3); render(); scrollTo(0, 0); }); await page.waitForTimeout(200);
+    await page.tap('#tabs a[href="#food"]'); await page.waitForTimeout(500);
+    assert.strictEqual(await page.evaluate(() => day === todayKey()), true);
+  });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {
     assert.deepStrictEqual(errors, []);
     assert.deepStrictEqual(await page.evaluate(() => errList().map(e => `${e.at} ${e.m}`)), []);
