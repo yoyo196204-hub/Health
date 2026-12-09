@@ -29,7 +29,7 @@ function offLoad() {
     }
     self.OFFDB = '';
     OFF = { map, rows };
-    if (overlay?.type === 'add' && (query || cat === 'kirana')) refreshAdd();
+    if (addMeal() && (query || cat === 'kirana')) refreshAdd();
     return OFF;
   });
 }
@@ -134,7 +134,7 @@ function wholeLoad() {
     const read = s => { const map = new Map(), rows = []; for (const line of (s || '').split('\n')) { const id = line.slice(0, line.indexOf('|')); map.set(id, line); rows.push([fnorm(line.split('|', 2)[1]), id]); } return { map, rows }; };
     WHOLE = read(self.ONDB); WHOLE.indb = read(self.INDBD);
     self.ONDB = ''; self.INDBD = '';
-    if (overlay?.type === 'add' && query) refreshAdd();
+    if (addMeal() && query) refreshAdd();
     return WHOLE;
   });
 }

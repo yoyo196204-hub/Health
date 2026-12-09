@@ -993,7 +993,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
   await test('on a tablet in landscape the tabs are a rail on the left and each tab’s cards flow into columns', async () => {
     await page.setViewportSize({ width: 1413, height: 1000 });
     try {
-      for (const h of ['today', 'food', 'recovery', 'review']) {
+      // Food is two panes of its own (the next test).
+      for (const h of ['today', 'recovery', 'review']) {
         await go(h);
         const r = await page.evaluate(() => {
           const tb = document.querySelector('#tabs').getBoundingClientRect(), fab = document.querySelector('#fab').getBoundingClientRect();
@@ -1004,12 +1005,126 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
         });
         assert.deepStrictEqual(r, { rail: true, fab: true, cols: 2, wide: true, clear: true }, h);
       }
-      // A page over a tab (adding food) is one column, and the rail gives way to it.
-      await go('add-lunch');
+      // A page over a tab (a setting) is one column, and the rail gives way to it.
+      await go('set-profile');
       assert.strictEqual(await page.evaluate(() => document.body.classList.contains('dash') || getComputedStyle(document.querySelector('#tabs')).display !== 'none'), false);
     } finally { await page.setViewportSize({ width: 412, height: 839 }); }
     await go('today');
     assert.strictEqual(await page.evaluate(() => Math.round(document.querySelector('#tabs').getBoundingClientRect().bottom) === innerHeight), true, 'the phone keeps its bar at the bottom');
+  });
+  await test('on a tablet Food is two panes: the diary on the left, adding open on the right, with no page to open', async () => {
+    await page.setViewportSize({ width: 1413, height: 1000 });
+    try {
+      await go('food');
+      const r = await page.evaluate(() => { const d = document.querySelector('.fdiary')?.getBoundingClientRect(), a = document.querySelector('#addpane')?.getBoundingClientRect();
+        return { both: !!d && !!a, beside: d && a ? a.left >= d.right && Math.abs(a.top - d.top) < 4 : false, search: !!document.querySelector('#addpane #q'), done: !!document.querySelector('#addpane [data-act="close"]'), dash: document.body.classList.contains('dash') }; });
+      assert.deepStrictEqual(r, { both: true, beside: true, search: true, done: false, dash: true });
+      // Every way in (Today's meal tiles, the log sheet) lands on Food with that meal in the pane.
+      await go('add-dinner');
+      assert.deepStrictEqual(await page.evaluate(() => [location.hash, PANE.m, document.body.classList.contains('adding'), document.querySelector('#addpane .seg .on')?.dataset.v]), ['#food', 'dinner', false, 'dinner']);
+      // A tap in the pane adds to the diary beside it, and the screen stays where it is.
+      const before = await page.evaluate(() => (S.food[day] || []).filter(e => e.m === 'dinner').length);
+      await page.click('#addpane #rows li [data-act="q"].grow');
+      await page.waitForTimeout(300);
+      const after = await page.evaluate(() => [(S.food[day] || []).filter(e => e.m === 'dinner').length, location.hash, document.querySelectorAll('#meal-dinner .mlist li').length]);
+      assert.deepStrictEqual(after, [before + 1, '#food', before + 1]);
+      await page.evaluate(() => { const L = S.food[day]; L.splice(L.findLastIndex(e => e.m === 'dinner'), 1); if (!L.length) delete S.food[day]; save(); render(); });
+      // The diary's + moves the pane to that meal.
+      await page.click('#meal-lunch .plus');
+      assert.strictEqual(await page.evaluate(() => PANE.m), 'lunch');
+      // Search filters the pane's list as you type.
+      await page.fill('#addpane #q', 'dal'); await page.waitForTimeout(200);
+      assert.ok(await page.evaluate(() => [...document.querySelectorAll('#addpane #rows .nm')].some(n => /dal/i.test(n.textContent))));
+      await page.fill('#addpane #q', '');
+      // Upright (1,000 px) the two panes stay.
+      await page.setViewportSize({ width: 1000, height: 1413 }); await go('today'); await go('food');
+      assert.ok(await page.$('#addpane'));
+    } finally { await page.setViewportSize({ width: 412, height: 839 }); }
+    // The phone keeps its add page and its diary without a pane.
+    await go('food');
+    assert.strictEqual(await page.$('#addpane'), null);
+    await go('add-lunch');
+    assert.deepStrictEqual(await page.evaluate(() => [location.hash, document.body.classList.contains('adding'), !!document.querySelector('#foot [data-act="close"]')]), ['#add-lunch', true, true]);
+    await go('today');
+  });
+  await test('in landscape a night, an evidence page and a recording open in a panel beside the list; back and Escape close it', async () => {
+    await page.setViewportSize({ width: 1413, height: 1000 });
+    try {
+      await go('recovery-sleep');
+      const rows = await page.$$('#view [data-act="dayx"]');
+      assert.ok(rows.length >= 2, `${rows.length} nights`);
+      await rows[0].click(); await page.waitForTimeout(400);
+      const panel = async () => { await page.waitForFunction(() => !document.querySelector('#sheet .sheet')?.getAnimations().length); return page.evaluate(() => { const s = document.querySelector('#sheet .sheet')?.getBoundingClientRect(), v = document.querySelector('#view').getBoundingClientRect();
+        return s ? { docked: document.body.classList.contains('docked'), right: Math.round(s.right) === innerWidth, tall: s.height >= innerHeight - 1, beside: v.right <= s.left + 1 } : null; }); };
+      assert.deepStrictEqual(await panel(), { docked: true, right: true, tall: true, beside: true });
+      // The list stays live: the next night swaps the panel, and history does not grow with each.
+      await page.click('#view [data-act="dayx"] >> nth=2'); await page.waitForTimeout(300);
+      assert.deepStrictEqual(await page.evaluate(() => [pop?.kind, pop?.k === document.querySelectorAll('#view [data-act="dayx"]')[2].dataset.k]), ['dayx', true]);
+      // One Back closes it, after any number of nights.
+      await page.goBack(); await page.waitForTimeout(400);
+      assert.deepStrictEqual(await page.evaluate(() => [!!pop, location.hash]), [false, '#recovery-sleep']);
+      await page.click('#view [data-act="dayx"]'); await page.waitForTimeout(400);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      assert.deepStrictEqual(await page.evaluate(() => [!!pop, !!document.querySelector('#sheet .sheet'), document.body.classList.contains('docked')]), [false, false, false]);
+      // An evidence page.
+      await go('review-energy');
+      await page.click('#view a[href^="#why-"]'); await page.waitForTimeout(400);
+      assert.deepStrictEqual(await panel(), { docked: true, right: true, tall: true, beside: true });
+      await page.goBack(); await page.waitForTimeout(400);
+      assert.deepStrictEqual(await page.evaluate(() => [location.hash, !!document.querySelector('#sheet .sheet')]), ['#review-energy', false]);
+      // A strap recording: its page in the panel, the list it came from under it.
+      await page.evaluate(src => { eval(src + ';window.strapSynth=strapSynth'); const t = Date.now() - 2 * 86400000; recPut(Object.assign(strapSynth('morning', t), { id: 'r' + t, kind: 'morning', t0: t })); render(); }, fs.readFileSync(path.join(__dirname, 'strap-synth.js'), 'utf8'));
+      await go('strap-live'); await page.evaluate(() => document.querySelector('#view a[href^="#rec-"]').click()); await page.waitForTimeout(500);
+      assert.deepStrictEqual(await panel(), { docked: true, right: true, tall: true, beside: true });
+      assert.ok(await page.evaluate(() => /^#rec-/.test(location.hash) && !!document.querySelector('#sheet .sheet.page') && !!document.querySelector('#view a[href^="#rec-"]')));
+      await page.click('#sheet .sheet [data-act="close"]'); await page.waitForTimeout(400);
+      assert.deepStrictEqual(await page.evaluate(() => [/^#strap/.test(location.hash), !!document.querySelector('#sheet .sheet')]), [true, false]);
+      // Upright, sheets rise from the bottom as before.
+      await page.setViewportSize({ width: 1000, height: 1413 }); await go('recovery-sleep');
+      await page.click('#view [data-act="dayx"]'); await page.waitForTimeout(400);
+      assert.strictEqual(await page.evaluate(() => document.body.classList.contains('docked')), false);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    } finally { await page.setViewportSize({ width: 412, height: 839 }); }
+    await go('recovery-sleep');
+    await page.click('#view [data-act="dayx"]'); await page.waitForFunction(() => document.querySelector('#sheet .sheet') && !document.querySelector('#sheet .sheet').getAnimations().length);
+    assert.deepStrictEqual(await page.evaluate(() => [document.body.classList.contains('docked'), Math.round(document.querySelector('#sheet .sheet').getBoundingClientRect().bottom) === innerHeight]), [false, true], 'a phone keeps its bottom sheet');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    await go('today');
+  });
+  await test('the keyboard: 1–4 the tabs, N the log, / food search, Escape closes; never while typing', async () => {
+    await page.setViewportSize({ width: 1413, height: 1000 });
+    try {
+      await go('today');
+      for (const [k, h] of [['2', '#food'], ['3', '#recovery'], ['4', '#review'], ['1', '#today']]) { await page.keyboard.press(k); await page.waitForTimeout(300); assert.strictEqual(await page.evaluate(() => location.hash), h, k); }
+      await page.keyboard.press('n'); await page.waitForTimeout(300);
+      assert.strictEqual(await page.evaluate(() => pop?.kind), 'log');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+      assert.strictEqual(await page.evaluate(() => pop), null);
+      await page.keyboard.press('/'); await page.waitForTimeout(400);
+      assert.deepStrictEqual(await page.evaluate(() => [location.hash, document.activeElement?.id]), ['#food', 'q']);
+      await page.keyboard.type('1n/'); await page.waitForTimeout(200);
+      assert.deepStrictEqual(await page.evaluate(() => [location.hash, pop, document.activeElement.value]), ['#food', null, '1n/']);
+      await page.fill('#q', ''); await page.evaluate(() => { document.activeElement.blur(); query = ''; render(); });
+    } finally { await page.setViewportSize({ width: 412, height: 839 }); }
+    // On a phone / opens the add page with its search.
+    await go('today'); await page.keyboard.press('/'); await page.waitForTimeout(500);
+    assert.deepStrictEqual(await page.evaluate(() => [/^#add-/.test(location.hash), document.activeElement?.id]), [true, 'q']);
+    await page.evaluate(() => document.activeElement.blur());
+    await go('today');
+  });
+  await test('on a tablet chart labels stay at their phone size, and the nights sit beside the sleep chart', async () => {
+    const label = () => page.evaluate(() => Math.max(...[...document.querySelectorAll('#view svg.chart text')].map(t => t.getBoundingClientRect().height)));
+    await go('review-energy'); const phone = await label();
+    await page.setViewportSize({ width: 1413, height: 1000 });
+    try {
+      for (const h of ['review-energy', 'recovery-rec', 'recovery-sleep', 'review-body']) { await go(h); const l = await label(); assert.ok(l < phone * 1.3, `${h}: labels ${l.toFixed(1)} px against ${phone.toFixed(1)} on a phone`); }
+      await go('recovery-sleep');
+      const r = await page.evaluate(() => { const a = document.querySelector('#rc-sleep').getBoundingClientRect(), b = document.querySelector('#rc-nights')?.getBoundingClientRect(); return b ? b.left > a.right : null; });
+      assert.strictEqual(r, true);
+    } finally { await page.setViewportSize({ width: 412, height: 839 }); }
+    await go('recovery-sleep');
+    assert.strictEqual(await page.$('#rc-nights'), null, 'a phone keeps the nights inside the sleep card');
+    await go('today');
   });
   await test('the day tags read as answers and never leave one alone on a line, at 360 and 412 px', async () => {
     // The question is asked between 5 and 14 h: the clock reads 7:30 for this test.

@@ -104,7 +104,7 @@ const IMPORT_VIEWS = { halftone: vHalftone, opengym: vOpenGym, strap: vStrapImpo
 function sheetView() {
   if (pending) return (IMPORT_VIEWS[pending.type] || vImport)(pending);
   if (pop && POPS[pop.kind]) return part(POPS[pop.kind], pop);
-  return overlay?.type === 'why' ? vWhy(overlay.key) : '';
+  return overlay?.type === 'why' ? vWhy(overlay.key) : overSide() ? sidePage(overlay.key) : '';
 }
 function banners() {
   const note = loadNote ? `<p class="flag banner">${loadNote} <button class="link" data-act="dismissnote" data-dismiss>OK</button></p>` : '';
@@ -118,8 +118,8 @@ function render() {
   if (!viewOnly || memoDay !== todayKey()) memo.clear();
   viewOnly = false; memoDay = todayKey(); softQueued = false;
   settleTargets();
-  // An evidence sheet opened from a page keeps that page underneath it.
-  const base = overlay?.type === 'why' ? overlay.under : overlay;
+  // An evidence sheet (or, in landscape, a recording) opened from a page keeps that page underneath it.
+  const base = underOf(overlay);
   const adding = base?.type === 'add' && MEALS.some(m => m[0] === base.key), setting = FULL.includes(base?.type);
   const key = base ? `${base.type}-${base.key}` : tab + (tab === 'food' ? day : '');
   try {
@@ -145,13 +145,13 @@ function render() {
   document.body.classList.toggle('dash', !adding && !setting && !(base && base.type !== 'why'));
   // A tab part with a single card (Insights › Long run) is drawn as one column, not half an empty screen.
   const dash = document.body.classList.contains('dash') && matchMedia('(min-width: 900px)').matches;
-  $('#view').classList.toggle('one', dash && [...$('#view').children].filter(e => getComputedStyle(e).columnSpan !== 'all').length < 2);
+  $('#view').classList.toggle('one', dash && !paneMeal() && [...$('#view').children].filter(e => getComputedStyle(e).columnSpan !== 'all').length < 2);
   $$('#tabs a').forEach(a => a.classList.toggle('on', !overlay && a.hash === '#' + tab));
   $('#tabs').style.setProperty('--i', Math.max(0, TABS.indexOf(tab)));
   $('#tabs').style.setProperty('--on', TABS.includes(tab) ? 1 : 0);
   $('#tabs').style.setProperty('--tc', { today: 'var(--accent)', food: 'var(--fuel)', recovery: 'var(--heart)', review: 'var(--sleep)' }[tab] || 'var(--accent)');
   document.documentElement.classList.toggle('still', !motionOK());
-  sheetEntered(); sheetLift(); settle(); liveKick(); labKick(); bxKick(); stuKick();
+  wideAfter(); sheetEntered(); sheetLift(); settle(); liveKick(); labKick(); bxKick(); stuKick();
   warm();
 }
 // The other tabs, worked out ahead in the phone's idle moments after a screen is drawn: their figures land in the
@@ -202,12 +202,20 @@ function route() {
     if (b && a in SUB) SUB[a] = b;
     else if (a === 'recovery' && nextTab !== wasTab && HR.mode) SUB.recovery = HR.mode === 'morning' ? 'rec' : HR.mode === 'workout' || HR.mode === 'hrr' ? 'cardio' : SUB.recovery;
   }
-  if (next?.type === 'why' && was) next.under = was.type === 'why' ? was.under : was;
+  if (next?.type === 'why' && was) next.under = underOf(was);
+  // On a tablet: a recording opens beside the list in landscape, and adding food is Food's own pane (wide.js).
+  if (next?.type === 'rec' && SIDEQ.matches) next.under = was ? underOf(was) : null;
+  if (next?.type === 'add' && WIDE.matches && MEALS.some(m => m[0] === next.key)) {
+    history.replaceState(history.state, '', '#food');
+    if (!paneMeal() || PANE.m !== next.key) { query = ''; cat = addNext && addNext !== 'find' ? addNext : 'usual'; ADDORDER.meal = null; }
+    PANE.m = next.key; next = null; nextTab = 'food';
+  }
+  if (!next && nextTab === 'food' && WIDE.matches) { offLoad().catch(e => logError(e, 'app:food lists')); wholeLoad().catch(e => logError(e, 'app:food lists')); }
   if (next?.type === 'add') { offLoad().catch(e => logError(e, 'app:food lists')); wholeLoad().catch(e => logError(e, 'app:food lists')); }
   if (next?.type === 'add' && was?.type !== 'add') { query = ''; cat = addNext && addNext !== 'find' ? addNext : 'usual'; ADDORDER.meal = null; }
   const page = o => o && (o.type === 'add' || FULL.includes(o.type));
   let dir = null, top = false;
-  if (next?.type === 'why' || was?.type === 'why') dir = null;
+  if (overSide(next) || overSide(was)) dir = null;
   else if (page(next) && was?.type === 'add' && next.type === 'add') { dir = null; }
   else if (page(next) && !(page(was) && was.key === next.key)) { dir = 'push'; top = true; if (!page(was)) scrollMem[wasTab] = scrollY; }
   else if (!page(next) && page(was)) dir = 'pop';
@@ -222,13 +230,13 @@ function route() {
     renderView();
     if (top) scrollTo(0, 0);
     else if (dir === 'pop') scrollTo(0, scrollMem[tab] || 0);
-    if (addNext === 'find' && overlay?.type === 'add') setTimeout(() => $('#q')?.focus(), 60);
+    if (addNext === 'find' && addMeal()) setTimeout(() => $('#q')?.focus(), 60);
     addNext = null;
   };
   dir ? transition(dir, go) : go();
 }
 function goBack() { if (history.length > 1) history.back(); else location.hash = tab; }
-function refreshAdd() { const m = overlay.key; paint($('#rows'), addRows(m)); $('#foot').innerHTML = addFoot(m); settle(); }
+function refreshAdd() { if (paneMeal()) return render(); const m = overlay.key; paint($('#rows'), addRows(m)); $('#foot').innerHTML = addFoot(m); settle(); }
 // The app may stay open past midnight: the view moves on with the date if you were looking at today.
 function rollDay() { const t = todayKey(); if (t !== lastToday) { if (day === lastToday) day = t; lastToday = t; return true; } return false; }
 function applyTheme() {
@@ -248,12 +256,13 @@ const ACT = {
   dismissnote: () => { loadNote = ''; render(); },
   q: el => {
     const m = el.dataset.m, f = pickFood(el.dataset.id), d = +el.dataset.d, was = (S.food[day] || []).some(x => x.m === m && x.id === f?.id);
+    const inAdd = overlay?.type === 'add' || !!el.closest('#addpane');
     // From the diary, a chip pressed twice in a moment is one press (in the add list, + and − repeat on purpose).
-    if (overlay?.type !== 'add' && d > 0 && doubleTap(`${day}|${m}|${el.dataset.id}`)) return;
+    if (!inAdd && d > 0 && doubleTap(`${day}|${m}|${el.dataset.id}`)) return;
     const sn = snapDay();
     bump(m, f, d);
-    if (overlay?.type !== 'add' && f && d > 0 && !was) addedToast(`${f.n} · ${whereTo(m)}`, sn, f.k * d, d);
-    return overlay?.type === 'add' ? refreshAdd() : render();
+    if (!inAdd && f && d > 0 && !was) addedToast(`${f.n} · ${whereTo(m)}`, sn, f.k * d, d);
+    return inAdd ? refreshAdd() : render();
   },
   thali: el => { const [name, parts] = THALI[+el.dataset.i], sn = snapDay(), b = totals(day).k; for (const [id, n] of parts) bump(el.dataset.m, food(id), n); buzz('ok'); addedToast(`${name} · ${whereTo(el.dataset.m)}`, sn, totals(day).k - b); refreshAdd(); },
   cat: el => {
@@ -406,7 +415,7 @@ document.addEventListener('input', e => {
   if (/^c_/.test(e.target.id)) { customCheck(); return; }
   if (e.target.id !== 'q') return;
   query = e.target.value;
-  paint($('#rows'), addRows(overlay.key));
+  paint($('#rows'), addRows(addMeal()));
   const clr = $('.searchbar .clr'); if (clr) clr.hidden = !query;
   $$('#chips button').forEach(b => b.classList.toggle('on', !query && b.dataset.c === cat));
 });
@@ -458,7 +467,8 @@ document.addEventListener('change', e => {
 
 addEventListener('hashchange', route);
 // Turning a tablet (or resizing a window) across 900 px swaps the bottom bar for the rail: draw the columns again.
-matchMedia('(min-width: 900px)').addEventListener?.('change', () => renderSoft());
+// The add page open as the window widens becomes Food's pane.
+WIDE.addEventListener?.('change', () => overlay?.type === 'add' && WIDE.matches ? route() : renderSoft());
 // Closing the page or the app: anything save() queued is written now.
 addEventListener('pagehide', () => { recDraftNow(); flushMirror(); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab === 'me' && !overlay) render(); });

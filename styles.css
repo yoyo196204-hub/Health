@@ -1839,3 +1839,43 @@ table.cal.bands td.bv { min-width: 64px; }
 @media (min-width: 1700px) { body.dash main { max-width: 1900px; columns: 3 380px; } }
 /* A wide screen that is short (a tablet in landscape with the keyboard up): the rail's labels give way. */
 @media (min-width: 900px) and (max-height: 560px) { #tabs { padding-top: calc(86px + env(safe-area-inset-top)); } #tabs a { height: 50px; font-size: 0; gap: 0; } }
+
+/* ---------- tablets: Food as two panes, detail beside the list, chart labels (wide.js) ---------- */
+@media (min-width: 900px) {
+  /* Food: the day's diary on the left, adding always open on the right. The pane stays in view while the diary
+     scrolls, and its list scrolls inside it. */
+  body.dash #view > .fsplit { column-span: all; }
+  .fsplit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .fdiary > .card, .fdiary > .block, .fdiary > .meals > .card:first-child { margin-top: 0; }
+  .fdiary > .card, .fdiary > .block { margin-bottom: 16px; }
+  .addpane { position: sticky; top: calc(14px + env(safe-area-inset-top)); display: flex; flex-direction: column; overflow: hidden;
+    height: calc(100vh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-height: 980px;
+    background: var(--surf, var(--bg2)); border-radius: var(--r3); box-shadow: var(--drop, var(--shadow)), var(--rim, var(--hi)); }
+  .addpane .addhead { position: static; margin: 0; padding: 14px 16px 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .addpane .hint { margin: 0; padding: 0 18px 4px; }
+  .addpane .foods { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; margin: 0; padding: 0 16px 8px; }
+  .addpane .addfoot { position: static; flex: none; padding: 12px 16px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 -1px 0 var(--line); }
+  .addpane .addfoot > div { max-width: none; }
+  .meal.adding { box-shadow: 0 0 0 2px color-mix(in srgb, var(--fuel) 70%, transparent), var(--drop, var(--shadow)); }
+  button.plus { border: 0; padding: 0; cursor: pointer; }
+  .meal .plus[aria-pressed="false"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-t); box-shadow: none; }
+
+  /* Chart labels at their phone size, whatever the column's width (wide.js sets --k). */
+  .chart text { font-size: calc(9.5px * var(--k, 1)); }
+  .wvchart text { font-size: calc(10px * var(--k, 1)); }
+}
+/* In landscape a sheet, an evidence page or a recording opens in a panel down the right edge. The page moves over
+   and stays live beside it: no scrim, no receding, and tapping the next row swaps what the panel shows. */
+body.docked { --side: min(520px, 40vw); padding-right: var(--side); overflow: auto; }
+body.docked .scrim { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; animation: none; }
+body.docked #view { transform: none !important; border-radius: 0; }
+body.docked .sheet { left: auto; right: 0; top: 0; bottom: 0; width: var(--side); max-width: none; max-height: none; margin: 0; border-radius: 0;
+  padding: calc(16px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom)); touch-action: pan-y;
+  box-shadow: -1px 0 0 var(--line), -24px 0 48px -32px rgba(0, 0, 0, .35); transition: transform .35s var(--spring); }
+body.docked .sheet.enter { animation: side-in .42s var(--spring); }
+body.docked .sheet .grab { display: none; }
+body.docked .sheet.page > main, body.docked .sheet.page main { padding: 0; max-width: none; }
+body.docked #toast { left: calc(50% + (var(--rail, 0px) - var(--side)) / 2); }
+@keyframes side-in { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { body.docked .sheet.enter { animation: none; } }
+body.docked .sheet { --gut: 22px; }

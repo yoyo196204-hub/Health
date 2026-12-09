@@ -37,7 +37,7 @@ function heavySeed() {
   }).listen(0);
   const url = `http://localhost:${srv.address().port}/index.html`;
   const browser = await pw.chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: +(process.env.W || 412), height: +(process.env.H || 915) }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const page = await ctx.newPage(), cdp = await ctx.newCDPSession(page);
   const seed = JSON.stringify(heavySeed());
   await page.addInitScript(s => {
