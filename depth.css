@@ -1,0 +1,138 @@
+/* Depth and life (depth.js). Kept apart from styles.css: layered surfaces with one hero, glass for what floats above
+   the page, rings that fill like liquid, the ambient recovery tint, morphs between screens and the stretchy pull to
+   refresh. Breakpoints and the tablet layout stay in styles.css; nothing here changes a size or a column.
+   Only transform and opacity animate. html.still (reduced motion, or Motion off in You › Feel) stops all of it. */
+
+/* ---------- elevation ----------
+   Three layers: e1 the supporting cards (a hairline and a breath of shadow), e2 the day's rings, e3 the hero (the
+   Next card). In the dark, where shadows vanish, a surface rises by being lighter and by a lit top edge. */
+:root {
+  --e1: 0 1px 1px rgba(25, 24, 20, .03), 0 3px 8px -6px rgba(25, 24, 20, .12), 0 0 0 1px var(--line);
+  --e2: 0 1px 2px rgba(25, 24, 20, .04), 0 10px 28px -16px rgba(25, 24, 20, .22), 0 0 0 1px var(--line);
+  --e3: 0 1px 2px rgba(25, 24, 20, .05), 0 12px 28px -14px rgba(25, 24, 20, .26), 0 32px 60px -34px rgba(25, 24, 20, .3);
+  --lit: inset 0 1px 0 rgba(255, 255, 255, .7);
+  --glassbg: rgba(255, 255, 255, .9); --glassbar: rgba(250, 249, 246, .8); --glassline: rgba(25, 24, 20, .07);
+  --hero2: var(--bg2);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --e1: 0 0 0 1px var(--line);
+    --e2: 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .04);
+    --e3: 0 0 0 1px rgba(255, 255, 255, .09), 0 22px 44px -22px rgba(0, 0, 0, .9);
+    --lit: inset 0 1px 0 rgba(255, 255, 255, .08);
+    --glassbg: rgba(23, 23, 21, .88); --glassbar: rgba(18, 18, 17, .78); --glassline: rgba(255, 255, 255, .08);
+    --hero2: #1d1d1a;
+  }
+}
+:root[data-theme="dark"] {
+  --e1: 0 0 0 1px var(--line);
+  --e2: 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .04);
+  --e3: 0 0 0 1px rgba(255, 255, 255, .09), 0 22px 44px -22px rgba(0, 0, 0, .9);
+  --lit: inset 0 1px 0 rgba(255, 255, 255, .08);
+  --glassbg: rgba(23, 23, 21, .88); --glassbar: rgba(18, 18, 17, .78); --glassline: rgba(255, 255, 255, .08);
+  --hero2: #1d1d1a;
+}
+/* The supporting cards sit lightly on the page; the day's rings a step up. */
+#view .card, #view .block, #view .group { box-shadow: var(--e1); }
+#view .card.trio, #view .card.rhero, #view .card.fsum { box-shadow: var(--e2); }
+
+/* ---------- the hero: Next ----------
+   Bigger, warmer and lifted: a wash of its own colour from the corner its icon sits in, a larger icon tile with a
+   lit edge, the action in heavier type, and the deepest shadow on the screen. */
+#view .nextcard { padding: 18px 16px 18px 18px; gap: 14px; border-radius: var(--r4); margin: 6px 0 16px;
+  background: radial-gradient(130% 160% at 0% 0%, color-mix(in srgb, var(--c) 15%, var(--hero2)) 0%, var(--hero2) 58%);
+  box-shadow: var(--e3), inset 0 0 0 1px color-mix(in srgb, var(--c) 20%, var(--line)), var(--lit); }
+#view .nextcard .ti { width: 48px; height: 48px; border-radius: 16px; background: color-mix(in srgb, var(--c) 18%, var(--hero2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent), var(--lit); }
+#view .nextcard .ti svg { width: 24px; height: 24px; }
+#view .nextcard b { font: 700 18.5px/1.25 var(--sans); letter-spacing: -.012em; }
+#view .nextcard .eyebrow { color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
+#view .nextcard .mini2 { min-height: 44px; padding: 0 16px; font-size: 15px; box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, transparent), var(--lit); }
+#view .nextcard.done { background: var(--hero2); box-shadow: var(--e2); }
+#view .nextcard.done b { font-weight: 550; }
+
+/* ---------- glass: what floats above the page ----------
+   The tab bar (the rail on a tablet) and sheets let the page show through, blurred and a little brighter, so they
+   read as layers above it. Nearly opaque, so text on them keeps its contrast whatever is behind. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #tabs { background: var(--glassbar); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 -1px 0 var(--glassline); }
+  .sheet { background: var(--glassbg); -webkit-backdrop-filter: blur(28px) saturate(1.5); backdrop-filter: blur(28px) saturate(1.5);
+    box-shadow: 0 -1px 0 var(--glassline), 0 -20px 50px -24px rgba(0, 0, 0, .5), var(--lit), 0 220px 0 0 var(--glassbg); }
+}
+
+/* ---------- the ambient tint ----------
+   The recovery colour (depth.js ambient), very faint, at the top of every screen. Body isolates its own layering so
+   the wash sits behind every card without a z-index anywhere else. */
+body { isolation: isolate; }
+html.amb body::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: 70vh; z-index: -1; pointer-events: none;
+  background: radial-gradient(110% 60% at 50% -8%, color-mix(in srgb, var(--amb) 11%, transparent), transparent 72%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]).amb body::before { background: radial-gradient(110% 60% at 50% -8%, color-mix(in srgb, var(--amb) 15%, transparent), transparent 72%); } }
+:root[data-theme="dark"].amb body::before { background: radial-gradient(110% 60% at 50% -8%, color-mix(in srgb, var(--amb) 15%, transparent), transparent 72%); }
+html.sheet-up body::before { opacity: 0; }
+
+/* ---------- rings: liquid fill and a shimmer when full ---------- */
+.ring .fg { transition: stroke-dasharray 1.3s var(--liquid, var(--spring)); }
+.ring > div { z-index: 1; }
+.ring.shine::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 200deg, transparent 0 62%, rgba(255, 255, 255, .85) 80%, transparent 92%);
+  -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 81%, #000 97%, transparent 98%); mask: radial-gradient(closest-side, transparent 80%, #000 81%, #000 97%, transparent 98%);
+  animation: ring-shine 1.6s cubic-bezier(.35, .1, .25, 1) .5s both; }
+@keyframes ring-shine { 0% { rotate: 0deg; opacity: 0; } 18% { opacity: .9; } 100% { rotate: 360deg; opacity: 0; } }
+.ring.full .fg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c) 45%, transparent)); }
+
+/* ---------- celebrations (depth.js celebrate) ---------- */
+.burst { position: fixed; z-index: 40; width: 0; height: 0; pointer-events: none; }
+.burst i { position: absolute; left: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--c); will-change: transform, opacity; }
+.burst i.alt { width: 6px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--c) 55%, var(--accent)); }
+
+/* ---------- cards rising into view as the page scrolls ----------
+   Each card settles from a touch smaller and lower as it enters from the bottom edge, driven by the scroll itself on
+   the compositor (no script runs while scrolling). scale and translate, not transform, so a press or a fling, which
+   set transform, still work on top. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.still) #view > :is(.card, section.card, .duo, .nowlist):not([data-fling]) {
+      animation: card-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  }
+}
+@keyframes card-rise { from { scale: .955; translate: 0 18px; opacity: .55; } to { scale: 1; translate: 0 0; opacity: 1; } }
+html.sheet-up #view > * { animation: none !important; }
+
+/* ---------- morphs between screens (depth.js morphRun) ----------
+   The tapped thing grows into what it opens on the app's spring; the rest of the screen cross-fades under it, the
+   old one sinking back a little as the new one comes up. */
+::view-transition-group(morph) { animation-duration: .52s; animation-timing-function: var(--spring); z-index: 30; }
+::view-transition-old(morph) { animation: vt-fade-out .2s var(--ease) both; }
+::view-transition-new(morph) { animation: vt-fade-in .32s var(--ease) both; }
+::view-transition-image-pair(morph) { isolation: isolate; }
+::view-transition-old(morph), ::view-transition-new(morph) { height: 100%; width: 100%; object-fit: cover; object-position: 50% 0; }
+::view-transition-old(root) { animation: vt-sink .3s var(--ease) both; }
+::view-transition-new(root) { animation: vt-fade-in .34s var(--ease) .06s both; }
+@keyframes vt-sink { to { opacity: 0; transform: scale(.97); } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+html.still::view-transition-group(*), html.still::view-transition-old(*), html.still::view-transition-new(*) { animation: none !important; }
+
+/* ---------- pull to refresh ----------
+   A ring that fills as the page is pulled toward the line and turns solid past it; then it spins; then it opens into
+   a pill that says what came in. */
+#ptr { width: 40px; height: 40px; background: var(--glassbg); box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .35), 0 0 0 1px var(--glassline);
+  transition: transform .5s var(--spring), opacity .25s, width .35s var(--spring), border-radius .35s; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #ptr { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } }
+#ptr > i { display: none; }
+#ptr svg { width: 26px; height: 26px; transform: rotate(calc(-90deg + var(--turn, 0deg))); }
+#ptr circle { fill: none; stroke-width: 3.4; stroke-linecap: round; }
+#ptr .bg { stroke: var(--track); }
+#ptr .fg { stroke: var(--accent); stroke-dasharray: calc(var(--p, 0) * 78) 100; opacity: calc(.45 + var(--p, 0) * .55); }
+#ptr.armed .fg { stroke-dasharray: 78 100; opacity: 1; }
+#ptr.spin svg { animation: spin .8s linear infinite; }
+#ptr.spin .fg { stroke-dasharray: 60 100; opacity: 1; }
+#ptr > b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap; font: 650 13px var(--sans); color: var(--ink);
+  padding: 9px 14px; border-radius: 999px; background: var(--glassbg); box-shadow: 0 8px 22px -10px rgba(0, 0, 0, .4), 0 0 0 1px var(--glassline);
+  opacity: 0; scale: .7; transition: opacity .2s, scale .45s var(--spring); pointer-events: none; }
+#ptr > b::before { content: '✓'; color: var(--good-t); margin-right: 6px; font-weight: 800; }
+#ptr.bad > b::before { content: '!'; color: var(--bad); }
+#ptr.said { background: transparent; box-shadow: none; }
+#ptr.said svg { opacity: 0; scale: .4; transition: opacity .15s, scale .3s; }
+#ptr.said > b { opacity: 1; scale: 1; }
+@media (prefers-reduced-motion: reduce) { #ptr, #ptr > b { transition: none; } }

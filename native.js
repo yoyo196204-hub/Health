@@ -371,9 +371,12 @@ function refreshAll() {
     // Waits for what this pull started, a few seconds at most: anything slower shows up on its own when it lands.
     const busy = NATIVE && ((SYNC.busy && !SYNC.back) || SYNC.again || OGF.busy || DEV.busy);
     if (busy && Date.now() - REFRESH.t < REFRESH_WAIT) return setTimeout(finish, 150);
-    REFRESH.on = false; ptrSpin(false); render();
+    REFRESH.on = false; render();
     const line = busy ? 'Still syncing. New data shows up as it arrives.' : refreshLine(REFRESH.before, dataCounts());
-    buzz(SYNC.err ? 'warn' : 'ok'); toast(line, 3200);
+    buzz(SYNC.err ? 'warn' : 'ok');
+    // What came in shows in the pull indicator itself; anything longer (an error, still syncing) as a toast.
+    const short = busy || SYNC.err || typeof ptrDone !== 'function' ? '' : refreshShort(REFRESH.before, dataCounts());
+    if (!(short && ptrDone(short, true))) { ptrSpin(false); toast(line, 3200); }
   };
   setTimeout(finish, 650);
 }
