@@ -33,7 +33,9 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
 
   for (const tab of ['today', 'recovery', 'review', 'me']) await test(`${tab}: a finger scrolls the page`, async () => {
     await go(tab); await page.evaluate(() => scrollTo(0, 0));
-    await drag(200, 620, 200, 220);
+    // Not on a ring: an upward swipe that starts on one of Today's rings logs for it instead (flow.js).
+    const y0 = await page.evaluate(() => { for (let y = 620; y < 820; y += 10) if (!document.elementFromPoint(200, y)?.closest('[data-up] .ring')) return y; return 620; });
+    await drag(200, y0, 200, y0 - 400);
     assert.ok(await page.evaluate(() => scrollY >= Math.min(150, document.documentElement.scrollHeight - innerHeight - 2)), `scrolled ${await page.evaluate(() => scrollY)} px of ${await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)}`);
   });
   await test('a sideways swipe changes tab, and the page is left where it belongs', async () => {
@@ -1340,6 +1342,142 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await go('food'); await page.evaluate(() => { day = shift(todayKey(), -3); render(); scrollTo(0, 0); }); await page.waitForTimeout(200);
     await page.tap('#tabs a[href="#food"]'); await page.waitForTimeout(500);
     assert.strictEqual(await page.evaluate(() => day === todayKey()), true);
+  });
+  // ---------- Due → Do → Done, and the gestures (flow.js) ----------
+  // The clock reads 9:00 for these: breakfast is the meal due.
+  const at9 = () => page.evaluate(() => { window.__gh9 = Date.prototype.getHours; Date.prototype.getHours = function () { return 9; }; });
+  const clockBack = () => page.evaluate(() => { if (window.__gh9) Date.prototype.getHours = window.__gh9; window.__gh9 = null; });
+  const center = sel => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; }, sel);
+  await test('every tab opens with what is due there, in one card, and doing it leaves the card done with Undo', async () => {
+    await at9();
+    try {
+      await page.evaluate(() => { const k = todayKey(); S.food[k] = (S.food[k] || []).filter(e => e.m !== 'breakfast'); if (!S.food[k].length) delete S.food[k]; day = k; save(); localStorage.setItem('health.gesthint', '1'); });
+      await go('food'); await page.evaluate(() => { day = todayKey(); render(); });
+      const due = await page.evaluate(() => { const c = document.querySelector('#view .nextcard'); return c && { t: c.querySelector('b').textContent, b: c.querySelector('.mini2').textContent }; });
+      assert.deepStrictEqual(due, { t: 'Breakfast not logged', b: 'Log breakfast' });
+      const chip = await page.$('#meal-breakfast .mempty .chip[data-act="q"]');
+      assert.ok(chip, 'a usual food is one tap from the meal, just below');
+      await chip.tap(); await page.waitForTimeout(300);
+      const done = await page.evaluate(() => { const c = document.querySelector('#view .nextcard'); return { cls: c?.className, t: c?.querySelector('b').textContent, undo: !!c?.querySelector('[data-act="undolast"]'), toast: document.getElementById('toast').textContent }; });
+      assert.ok(/settled/.test(done.cls) && done.t === 'Breakfast logged' && done.undo, JSON.stringify(done));
+      assert.match(done.toast, /Undo/);
+      await page.tap('#view .nextcard [data-act="undolast"]'); await page.waitForTimeout(300);
+      assert.strictEqual(await page.evaluate(() => (S.food[todayKey()] || []).some(e => e.m === 'breakfast')), false, 'Undo on the done card takes it back');
+      await page.waitForTimeout(2800);
+      assert.strictEqual(await page.evaluate(() => document.querySelector('#view .nextcard b')?.textContent), 'Breakfast not logged', 'then it settles back to what is due');
+    } finally { await clockBack(); }
+  });
+  await test('Ctrl+Z undoes the last change, the same as Undo on its toast', async () => {
+    await go('today');
+    await page.evaluate(() => { WG.s = 'waist'; });
+    await page.evaluate(() => todayAct('weigh', { dataset: { s: 'waist' } })); await page.waitForTimeout(300);
+    const before = await page.evaluate(() => S.waist[todayKey()] ?? null);
+    await page.evaluate(() => { WG.v = 88.5; todayAct('wgsave'); }); await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => S.waist[todayKey()]), 88.5);
+    await page.keyboard.press('Control+z'); await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => S.waist[todayKey()] ?? null), before);
+  });
+  await test('swipe up on the kcal ring: your usual foods for the meal, one more tap logs one', async () => {
+    await at9();
+    try {
+      await go('today'); await page.evaluate(() => { scrollTo(0, 0); document.querySelector('[data-up="fuel"]').scrollIntoView({ block: 'center' }); }); await page.waitForTimeout(200);
+      const c = await center('[data-up="fuel"] .ring');
+      await drag(c.x, c.y, c.x + 2, c.y - 90);
+      assert.strictEqual(await page.evaluate(() => QUICK.on), true, 'the quick list is up');
+      assert.strictEqual(await page.evaluate(() => document.querySelector('[data-up="fuel"] .ring').style.transform), '', 'the ring is home');
+      await page.evaluate(() => quickClose()); await page.waitForTimeout(300);
+      // Up on the Move card: cardio, starting from the last one typed in.
+      await page.evaluate(() => { const k = shift(todayKey(), -2); (S.cardio[k] ||= []).push(cleanCardio({ t: Date.now() - 2 * 864e5, kind: KINDS[1][0], dur: 2700, m: 1, eff: 'vig' })); save(); render(); document.querySelector('[data-up="steps"]').scrollIntoView({ block: 'center' }); });
+      await page.waitForTimeout(200);
+      const m = await center('[data-up="steps"] .ring');
+      await drag(m.x, m.y, m.x, m.y - 90);
+      assert.deepStrictEqual(await page.evaluate(() => [pop?.kind, pop?.c]), ['cardioadd', { kind: await page.evaluate(() => KINDS[1][0]), min: 45, eff: 'vig' }]);
+      const n0 = await page.evaluate(() => (S.cardio[todayKey()] || []).length);
+      await page.tap('[data-act="csave"]'); await page.waitForTimeout(300);
+      assert.strictEqual(await page.evaluate(() => (S.cardio[todayKey()] || []).length), n0 + 1);
+      assert.match(await page.textContent('#toast'), /45 min .* logged.*Undo/);
+      await page.tap('#toast button'); await page.waitForTimeout(300);
+      assert.strictEqual(await page.evaluate(() => (S.cardio[todayKey()] || []).length), n0, 'Undo takes it back');
+      // The keyboard and screen readers have the same in a button beside each ring.
+      assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('.trio button.vh, .duo button.vh')].map(b => b.dataset.v)), ['rec', 'fuel', 'sleep', 'steps']);
+    } finally { await clockBack(); await page.evaluate(() => { closePop(); quickClose(); }); await page.waitForTimeout(300); }
+  });
+  await test('double-tap a meal on Today: logged again as last time; a single tap still opens it', async () => {
+    await go('today');
+    await page.evaluate(() => { const k = todayKey(), y = shift(k, -1); S.food[y] = [{ id: 'pohe', n: 'Pohe', u: '1 plate', k: 250, p: 5, fb: 2, cat: 'home', m: 'dinner', q: 1 }]; S.food[k] = (S.food[k] || []).filter(e => e.m !== 'dinner'); save(); render(); document.querySelector('#fuel .mtile[data-m="dinner"]').scrollIntoView({ block: 'center' }); });
+    await page.waitForTimeout(200);
+    const c = await center('#fuel .mtile[data-m="dinner"]');
+    await page.touchscreen.tap(c.x, c.y); await page.waitForTimeout(60); await page.touchscreen.tap(c.x, c.y); await page.waitForTimeout(500);
+    assert.deepStrictEqual(await page.evaluate(() => [location.hash, (S.food[todayKey()] || []).filter(e => e.m === 'dinner').map(e => e.id)]), ['#today', ['pohe']]);
+    assert.match(await page.textContent('#toast'), /Dinner as on yesterday.*Undo/);
+    await page.tap('#toast button'); await page.waitForTimeout(300);
+    await page.touchscreen.tap(c.x, c.y); await page.waitForTimeout(700);
+    assert.strictEqual(await page.evaluate(() => location.hash), '#add-dinner');
+    await page.evaluate(() => history.back()); await page.waitForTimeout(500);
+  });
+  await test('hold a number: its why sheet opens, and the tap that ends the hold does nothing else', async () => {
+    await go('today'); await page.evaluate(() => scrollTo(0, 0));
+    const c = await center('[data-up="fuel"] .ring .num');
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: c.x, y: c.y }] });
+    await page.waitForTimeout(700);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(500);
+    assert.strictEqual(await page.evaluate(() => location.hash), '#why-kcal');
+    await page.evaluate(() => history.back()); await page.waitForTimeout(500);
+    assert.strictEqual(await page.evaluate(() => location.hash), '#today');
+  });
+  await test('after a pull brings data in, a strip says what is new, each a tap from where it is', async () => {
+    await go('today');
+    const r = await page.evaluate(() => { const was = chgSnap(), k = todayKey(); window.__sl = S.sleep[k]; S.sleep[k] = 7.25; const shown = chgShow(was);
+      return { shown, items: [...document.querySelectorAll('#chg .chgi')].map(a => [a.textContent, a.getAttribute('href')]) }; });
+    assert.ok(r.shown); assert.deepStrictEqual(r.items[0], ['Night 7:15', '#recovery-sleep']);
+    await page.tap('#chg .chgi'); await page.waitForTimeout(500);
+    assert.deepStrictEqual(await page.evaluate(() => [location.hash, document.getElementById('chg').classList.contains('on')]), ['#recovery-sleep', false]);
+    assert.strictEqual(await page.evaluate(() => chgShow(chgSnap())), false, 'nothing new: no strip');
+    await page.evaluate(() => { const k = todayKey(); if (window.__sl == null) delete S.sleep[k]; else S.sleep[k] = window.__sl; save(); });
+  });
+  await test('opening the app: at a meal time Today focuses the meal due; before 11 with the strap, the morning check, with Skip', async () => {
+    await at9();
+    try {
+      await go('today');
+      const meal = await page.evaluate(() => { self.CTX_TEST = 1; localStorage.removeItem('health.ctx'); const k = todayKey(); S.food[k] = (S.food[k] || []).filter(e => e.m !== 'breakfast'); save();
+        window.__siu = strapInUse; strapInUse = () => false; const r = ctxOpen(); renderView(); return { r, focus: document.activeElement?.dataset.m, again: ctxOpen() }; });
+      assert.deepStrictEqual(meal, { r: 'meal', focus: 'breakfast', again: '' }, 'once a day');
+      const am = await page.evaluate(() => { localStorage.removeItem('health.ctx'); strapInUse = () => true; const k = todayKey(); window.__hv = S.hrv[k]; delete S.hrv[k]; return ctxOpen(); });
+      assert.strictEqual(am, 'am');
+      await page.evaluate(() => route()); await page.waitForTimeout(400);
+      assert.ok(await page.$('.ctxline [data-act="ctxskip"]'), 'it says why, with Skip');
+      await page.tap('.ctxline [data-act="ctxoff"]'); await page.waitForTimeout(500);
+      assert.deepStrictEqual(await page.evaluate(() => [location.hash, S.settings.amOpen]), ['#today', 'off']);
+      await page.tap('#toast button'); await page.waitForTimeout(300);
+      assert.strictEqual(await page.evaluate(() => S.settings.amOpen), 'on', 'Undo');
+    } finally {
+      await clockBack();
+      await page.evaluate(() => { self.CTX_TEST = 0; strapInUse = window.__siu; CTX.am = false; if (window.__hv != null) S.hrv[todayKey()] = window.__hv; save(); render(); });
+    }
+  });
+  await test('You › Feel lists every gesture with what does the same without it', async () => {
+    await go('set-feel');
+    const rows = await page.evaluate(() => [...document.querySelectorAll('.gest li')].map(l => l.textContent));
+    assert.ok(rows.length >= 7 && rows.every(t => / Or: /.test(t)), rows.join(' | '));
+    await go('today');
+  });
+  // Taps for the everyday jobs (trace.js TR_JOBS), counted from Today to the save. Typing digits is not counted.
+  await test('everyday jobs: weigh in in one tap and the keyboard, cardio as last time in two', async () => {
+    await go('today'); await page.evaluate(() => scrollTo(0, 0));
+    let taps = 0; const tap = async s => { taps++; await page.tap(s); await page.waitForTimeout(350); };
+    await tap('[data-up="weight"]');
+    assert.ok(await page.evaluate(() => document.activeElement?.id === 'wgin'), 'the field has the keyboard');
+    const was = await page.evaluate(() => S.weights[todayKey()] ?? null);
+    await page.keyboard.type('81.4'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+    assert.deepStrictEqual([taps, await page.evaluate(() => S.weights[todayKey()])], [1, 81.4]);
+    await page.evaluate(w => { if (w == null) setManual('weights', todayKey(), null); else S.weights[todayKey()] = w; save(); render(); }, was);
+    taps = 0;
+    await tap('#fab'); await tap('.qa[data-act="cardioadd"]');
+    const n0 = await page.evaluate(() => (S.cardio[todayKey()] || []).length);
+    await tap('[data-act="csave"]');
+    assert.deepStrictEqual([taps, await page.evaluate(() => (S.cardio[todayKey()] || []).length)], [3, n0 + 1]);
+    await page.evaluate(() => { S.cardio[todayKey()].pop(); if (!S.cardio[todayKey()].length) delete S.cardio[todayKey()]; save(); render(); });
   });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {
     assert.deepStrictEqual(errors, []);

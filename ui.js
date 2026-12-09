@@ -226,5 +226,9 @@ function subnav(t, items) {
 const SUBOF = { 'rc-hrv': ['recovery', 'rec'], 'rc-rhr': ['recovery', 'rec'], 'rc-sleep': ['recovery', 'sleep'], 'rc-night': ['recovery', 'sleep'] };
 // A card's heading with its domain icon in its colour.
 function cardHead(title, icon, c, right = '') { return `<div class="mh"><span class="ico" style="--c:${c}">${ic(icon)}</span><h2>${title}</h2>${right}</div>`; }
+// What a swipe up on a ring does (flow.js), for a keyboard or a screen reader: a button beside the ring, out of sight
+// until it has focus.
+const UP_WORDS = { rec: 'Start the morning check', fuel: 'Log food in one tap', sleep: 'Your day and last night', steps: 'Log cardio', weight: 'Weigh in' };
+function upBtn(k) { return `<button class="vh" data-act="uplog" data-v="${k}">${UP_WORDS[k]}</button>`; }
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('ui.js');

@@ -26,7 +26,8 @@ async function audit(page) {
     // Inside a row that scrolls sideways on purpose, its children may sit past the edge.
     const inScroller = el => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll') return p; } return null; };
     for (const el of document.querySelectorAll('#view *, #sheet *, #tabs, #fab')) {
-      if (!visible(el) || el.closest('svg') && el.tagName !== 'svg' || el.closest('[aria-hidden="true"]')) continue;
+      // A control kept out of sight for screen readers and keyboards (.vh) is not on screen.
+      if (!visible(el) || el.closest('.vh') || el.closest('svg') && el.tagName !== 'svg' || el.closest('[aria-hidden="true"]')) continue;
       const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
       if ((r.right > W + 1 || r.left < -1) && !inScroller(el) && cs.position !== 'fixed') out.push(`past the edge (${Math.round(r.left)}–${Math.round(r.right)} of ${W}): ${name(el)}`);
       if (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) out.push(`cut off with …: ${name(el)}`);

@@ -151,7 +151,7 @@ function render() {
   $('#tabs').style.setProperty('--on', TABS.includes(tab) ? 1 : 0);
   $('#tabs').style.setProperty('--tc', { today: 'var(--accent)', food: 'var(--fuel)', recovery: 'var(--heart)', review: 'var(--sleep)' }[tab] || 'var(--accent)');
   document.documentElement.classList.toggle('still', !motionOK());
-  wideAfter(); sheetEntered(); sheetLift(); settle(); liveKick(); labKick(); bxKick(); stuKick();
+  wideAfter(); sheetEntered(); sheetLift(); settle(); ctxAfter(); liveKick(); labKick(); bxKick(); stuKick();
   warm();
 }
 // The other tabs, worked out ahead in the phone's idle moments after a screen is drawn: their figures land in the
@@ -397,7 +397,7 @@ document.addEventListener('click', e => {
   if (ACT[a]) return ACT[a](el);
   const ta = todayAct(a, el);
   if (ta === 'nav') { e.preventDefault(); return; }
-  if (ta || scanAct(a, el) || trainAct(a, el) || foodAct(a, el) || setAct(a, el) || ogAct(a, el) || devAct(a) || labAct(a, el) || stuAct(a, el) || recAct(a, el) || bxAct(a, el) || checkAct(a, el) || wvAct(a, el) || weekAct(a, el)) return;
+  if (ta || flowAct(a, el) || scanAct(a, el) || trainAct(a, el) || foodAct(a, el) || setAct(a, el) || ogAct(a, el) || devAct(a) || labAct(a, el) || stuAct(a, el) || recAct(a, el) || bxAct(a, el) || checkAct(a, el) || wvAct(a, el) || weekAct(a, el)) return;
   if (a.startsWith('hr')) return hrAct(a, el);
   if (a.startsWith('w')) return watchAct(a);
 });
@@ -501,6 +501,8 @@ updatedNotice();
 // In a browser, IndexedDB may hold a newer copy than localStorage (localStorage was full or cleared).
 idbNewer().then(n => { if (n) { S = n; loadNote = 'Restored your latest data from the browser’s second copy.'; save(); render(); } });
 recInit().catch(e => { logError(e); RSTORE.ready = true; });
+// Opened on Today: the morning check or the meal that is due may come first (flow.js).
+ctxOpen();
 route();
 fresh('fwd');
 if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

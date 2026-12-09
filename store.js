@@ -22,6 +22,8 @@ const SETTINGS = {
   brPat: [['rf', 'sigh', 'box'], 'rf'], brRate: [[4.5, 5, 5.5, 6, 6.5, 7], 6], brMin: [[2, 3, 5, 10, 15, 20], 5], brHaptic: [['on', 'off'], 'on'],
   spDur: [[60, 120, 180, 300], 120], spPos: [['sitting', 'lying', 'standing'], 'sitting'],
   haptics: [['full', 'subtle', 'off'], 'full'], sound: [['key', 'all', 'off'], 'key'], sndRing: [['follow', 'always'], 'follow'], sndVol: [['soft', 'normal', 'loud'], 'normal'], motion: [['system', 'full', 'reduced'], 'system'], theme: [['system', 'light', 'dark'], 'system'],
+  // Gestures and opening where you need it (flow.js).
+  shake: [['on', 'off'], 'on'], amOpen: [['on', 'off'], 'on'], mealOpen: [['on', 'off'], 'on'],
 };
 let loadNote = '', saveFailed = false, loadedMain = false, recovered = '';
 // Day tags (insights.js hrvFactors; their words are DAYTAGS in words.js): what the day held that the rest of the data

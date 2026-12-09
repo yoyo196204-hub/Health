@@ -349,7 +349,7 @@ function refreshLine(a, b) {
 const REFRESH_WAIT = 5000;
 function refreshAll() {
   if (REFRESH.on) return;
-  Object.assign(REFRESH, { on: true, t: Date.now(), before: dataCounts() });
+  Object.assign(REFRESH, { on: true, t: Date.now(), before: dataCounts(), snap: chgSnap() });
   rollDay();
   ptrSpin(true);
   if (NATIVE) {
@@ -363,6 +363,8 @@ function refreshAll() {
     if (busy && Date.now() - REFRESH.t < REFRESH_WAIT) return setTimeout(finish, 150);
     REFRESH.on = false; ptrSpin(false); render();
     const line = busy ? 'Still syncing. New data shows up as it arrives.' : refreshLine(REFRESH.before, dataCounts());
+    // Something came in: a strip of it, each a tap from where it is shown (flow.js). Otherwise one line says so.
+    if (!busy && !SYNC.err && chgShow(REFRESH.snap)) return;
     buzz(SYNC.err ? 'warn' : 'ok'); toast(line, 3200);
   };
   setTimeout(finish, 650);

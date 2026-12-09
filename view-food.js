@@ -132,7 +132,7 @@ function vFood() {
     ${foodLines()}`, pm = paneMeal();
   // On a tablet the diary and adding sit side by side: nothing to open, nothing to close.
   return `${appbar(title, `Food · ${dateLabel(day, { day: 'numeric', month: 'long' })}`, right)}
-    ${dayStrip()}
+    ${dayStrip()}${part(dueCard, 'food')}
     ${pm ? `<div class="fsplit"><div class="fdiary">${diary}</div>${part(addPane, pm)}</div>` : diary}`;
 }
 // What 14 days of eating and your mornings say, as two rows of one card under the day.
