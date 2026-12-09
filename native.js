@@ -198,8 +198,8 @@ function hcBgIn() {
   if (n) save();
   return n;
 }
-NEV.resume = () => { batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); autoBackup(); ogAuto(); renderSoft(); };
-NEV.pause = () => { remindPlan(); flushMirror(); widgetPush(); };
+NEV.resume = () => { batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); autoBackup(); ogAuto(); devScan(); renderSoft(); };
+NEV.pause = () => { remindPlan(); flushMirror(); widgetPush(); devWrite(); };
 // The home-screen widget (TodayWidget.kt) shows today's three rings and the kcal left. The page hands it plain
 // values when the app goes to the background and after each sync; the widget does no sums of its own.
 // The HRV widget (HrvWidget.kt): 28 mornings, the 7-day average under each, and the usual range. Only real
@@ -351,10 +351,10 @@ function refreshAll() {
   if (NATIVE) {
     SYNC.err = '';
     if (SYNC.status?.granted?.length) syncNow(); else hcCheck();
-    ogAuto(true); autoBackup();
+    ogAuto(true); autoBackup(); devScan();
   }
   const finish = () => {
-    if (NATIVE && (SYNC.busy || OGF.busy) && Date.now() - REFRESH.t < 15000) return setTimeout(finish, 250);
+    if (NATIVE && (SYNC.busy || OGF.busy || DEV.busy) && Date.now() - REFRESH.t < 15000) return setTimeout(finish, 250);
     REFRESH.on = false; ptrSpin(false); render();
     const line = refreshLine(REFRESH.before, dataCounts());
     buzz(SYNC.err ? 'warn' : 'ok'); toast(line, 3200);

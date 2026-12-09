@@ -1,5 +1,5 @@
 // SCEN=name seeds a scenario from test/contradict.js (extreme, fresh, sparse, …).
-// Screenshots at the OnePlus Nord CE 5's size (412 x 915 CSS px; W=360 for a narrower phone): node test/shots.js DIR [hash ...].
+// Screenshots at the OnePlus Nord CE 5's size (412 x 915 CSS px; W=360 for a narrower phone; W=1413 H=1000 for the OnePlus Pad 3 in landscape): node test/shots.js DIR [hash ...].
 // Each screen whole (full page) on the six weeks of test data, for checking a layout by eye.
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -11,7 +11,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
   fs.mkdirSync(dir, { recursive: true });
   const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html'); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); }).listen(0);
   const b = await pw.chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: +(process.env.W || 412), height: 915 }, deviceScaleFactor: +(process.env.DPR || 1), isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  const ctx = await b.newContext({ viewport: { width: +(process.env.W || 412), height: +(process.env.H || 915) }, deviceScaleFactor: +(process.env.DPR || 1), isMobile: true, hasTouch: true, reducedMotion: 'reduce', colorScheme: process.env.DARK ? 'dark' : 'light' });
   const p = await ctx.newPage();
   // TIME=07:30 draws the screens at that time of today (the morning check, the day tags, the greeting).
   if (process.env.TIME) { const [h, m] = process.env.TIME.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); await p.clock.install({ time: d }); }

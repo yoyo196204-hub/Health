@@ -332,7 +332,7 @@ function sanitize(raw) {
       sync: num(meta.sync, 1e12, 1e13), fresh: cleanFresh(meta.fresh), backup: DATE.test(meta.backup) ? meta.backup : null,
       h9: h9 && str(h9.id, 64) ? Object.assign({ id: str(h9.id, 64), name: str(h9.name, 40) }, num(h9.t, 1e12, 1e13) ? { t: num(h9.t, 1e12, 1e13) } : {}) : null,
       tgt: tg && num(tg.k, 800, 6000) != null && DATE.test(tg.at) ? { k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) } : null,
-      welcomed: meta.welcomed === true, seq: num(meta.seq, 0, 1e12) || 0, ver: str(meta.ver, 12) || null, wk: DATE.test(meta.wk) ? meta.wk : null, imported: str(meta.imported, 40) || null,
+      edit: num(meta.edit, 1e12, 1e13), welcomed: meta.welcomed === true, seq: num(meta.seq, 0, 1e12) || 0, ver: str(meta.ver, 12) || null, wk: DATE.test(meta.wk) ? meta.wk : null, imported: str(meta.imported, 40) || null,
       // Reading back through Health Connect's history: the oldest day read so far, empty chunks in a row, and whether it is done.
       back: obj(meta.back) && DATE.test(meta.back.to) ? { to: meta.back.to, empty: num(meta.back.empty, 0, 99) || 0, done: meta.back.done === true, at: num(meta.back.at, 1e12, 1e13) } : null,
       og: obj(meta.og) && num(meta.og.at, 1e12, 1e13) != null ? { at: +meta.og.at, file: str(meta.og.file, 60), seen: str(meta.og.seen, 90) } : null,
@@ -410,6 +410,9 @@ function save() {
   if (typeof hcwSoon === 'function') hcwSoon();
   // Always higher than any copy seen, even after an import or an undo brings in an older counter.
   S.meta.seq = SEQ.hi = Math.max(S.meta.seq || 0, SEQ.hi, VAULT.seq || 0) + 1;
+  // When this device last changed anything (not a merge from your other device), and its sync file to write (sync.js).
+  if (typeof DEV === 'undefined' || !DEV.merging) S.meta.edit = Date.now();
+  if (typeof devSoon === 'function') devSoon();
   if (typeof requestAnimationFrame !== 'function' || typeof document === 'undefined' || document.hidden) return saveWrite();
   if (SAVEQ.on) return;
   SAVEQ.on = true;

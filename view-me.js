@@ -222,7 +222,7 @@ function sourcesSection() {
       ${para('<b>Health Connect backup.</b> Health Connect’s own settings › Export: the “Health Connect.zip” holds every app’s data, as far back as Health Connect has it.')}
       ${para(`${NATIVE ? 'The daily sync reads at most 120 days; these fill in everything before, for longer baselines and more days for the links in your data. ' : ''}Everything is read on this phone, and days you typed yourself are kept.`)}
       </details><button class="ghost" data-act="wpick">Choose a file</button>`;
-  return `<h3>Health Connect ${NATIVE ? '' : '<span class="src">in the app</span>'}</h3>${hc}<h3>openGym</h3>${part(ogSourcesBlock)}<h3>Polar H9</h3>${strap}<h3>History files</h3>${files}
+  return `<h3>Health Connect ${NATIVE ? '' : '<span class="src">in the app</span>'}</h3>${hc}${NATIVE ? `<h3>Your other device</h3>${part(devBlock)}` : ''}<h3>openGym</h3>${part(ogSourcesBlock)}<h3>Polar H9</h3>${strap}<h3>History files</h3>${files}
     <input type="file" id="wfile" multiple hidden>`;
 }
 

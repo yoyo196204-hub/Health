@@ -141,6 +141,11 @@ function render() {
   // Black behind the page while a sheet is up, so the page recedes onto it (a class, not :has(), so it costs nothing).
   document.documentElement.classList.toggle('sheet-up', sheetUp && !adding && !setting);
   document.body.classList.toggle('noFab', tab === 'me' && !overlay);
+  // A tab (not a page over it): on a wide screen its cards flow into columns (styles.css, tablets).
+  document.body.classList.toggle('dash', !adding && !setting && !(base && base.type !== 'why'));
+  // A tab part with a single card (Insights › Long run) is drawn as one column, not half an empty screen.
+  const dash = document.body.classList.contains('dash') && matchMedia('(min-width: 900px)').matches;
+  $('#view').classList.toggle('one', dash && [...$('#view').children].filter(e => getComputedStyle(e).columnSpan !== 'all').length < 2);
   $$('#tabs a').forEach(a => a.classList.toggle('on', !overlay && a.hash === '#' + tab));
   $('#tabs').style.setProperty('--i', Math.max(0, TABS.indexOf(tab)));
   $('#tabs').style.setProperty('--on', TABS.includes(tab) ? 1 : 0);
@@ -373,7 +378,7 @@ document.addEventListener('click', e => {
   if (ACT[a]) return ACT[a](el);
   const ta = todayAct(a, el);
   if (ta === 'nav') { e.preventDefault(); return; }
-  if (ta || scanAct(a, el) || trainAct(a, el) || foodAct(a, el) || setAct(a, el) || ogAct(a, el) || labAct(a, el) || stuAct(a, el) || recAct(a, el) || bxAct(a, el) || checkAct(a, el) || wvAct(a, el) || weekAct(a, el)) return;
+  if (ta || scanAct(a, el) || trainAct(a, el) || foodAct(a, el) || setAct(a, el) || ogAct(a, el) || devAct(a) || labAct(a, el) || stuAct(a, el) || recAct(a, el) || bxAct(a, el) || checkAct(a, el) || wvAct(a, el) || weekAct(a, el)) return;
   if (a.startsWith('hr')) return hrAct(a, el);
   if (a.startsWith('w')) return watchAct(a);
 });
@@ -452,6 +457,8 @@ document.addEventListener('change', e => {
 });
 
 addEventListener('hashchange', route);
+// Turning a tablet (or resizing a window) across 900 px swaps the bottom bar for the rail: draw the columns again.
+matchMedia('(min-width: 900px)').addEventListener?.('change', () => renderSoft());
 // Closing the page or the app: anything save() queued is written now.
 addEventListener('pagehide', () => { recDraftNow(); flushMirror(); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab === 'me' && !overlay) render(); });
@@ -468,7 +475,7 @@ applyTheme();
 if (backfillMacros()) save();
 dailyBackup();
 navigator.storage?.persist?.().catch(() => {}); // the browser may refuse: storage is then best effort, which the app already handles
-if (NATIVE) { document.documentElement.classList.add('native'); crashIn(); hcCheck(); backupInfo(); autoBackup(); ogInfo(); ogAuto(); remindStatus(); remindPlan(); strapAuto(); }
+if (NATIVE) { document.documentElement.classList.add('native'); crashIn(); hcCheck(); backupInfo(); autoBackup(); ogInfo(); ogAuto(); remindStatus(); remindPlan(); strapAuto(); devInfo(); devScan(); setInterval(() => { if (!document.hidden) devScan(); }, 120000); }
 if (recovered) save();
 updatedNotice();
 // In a browser, IndexedDB may hold a newer copy than localStorage (localStorage was full or cleared).

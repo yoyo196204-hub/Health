@@ -4,6 +4,14 @@
 // ---------- Insights ----------
 // What the data says, one part at a time: your energy (the burn your body has shown, and how you eat), the body, the
 // long game, and the links that are real in your own data. The headlines live on Today; nothing here repeats them.
+// A projected date's range as months, never mistaken for days: "Feb – Mar 2027", "Dec 2026 – Jan 2027", "Feb 2027 or later".
+// Within one month it says nothing more than the date above it.
+function monthSpan(a, b) {
+  const m = k => dateLabel(k, { month: 'short' }), y = k => k.slice(0, 4);
+  if (!b) return `${m(a)} ${y(a)} or later`;
+  if (a.slice(0, 7) === b.slice(0, 7)) return '';
+  return y(a) === y(b) ? `${m(a)} – ${m(b)} ${y(b)}` : `${m(a)} ${y(a)} – ${m(b)} ${y(b)}`;
+}
 // The burn the model has learned, its interval over time, and what it means this week.
 function burnCard() {
   const T = targets(), M = T.model, E = energy();
@@ -41,9 +49,7 @@ function bodyCard() {
         [St ? `${sign(St.pct, 0)}<i>%</i>` : DASH, St ? `strength, ${plural(St.n, 'lift')}` : 'strength']])}
     ${para(`${read}. Since the start: ${sign(dW, 1)} kg, ${sign(dWaist, 1)} cm waist. ${why('waist', `Waist ÷ height ${(waist / p.h).toFixed(2)}${waist > cut ? `, ${r1(waist - cut)} cm above ${cut}` : ''}`)}`, read.includes('risk') ? 'flag' : 'sub')}
     ${P.items.length ? `<table class="ahead">${P.items.map(i => trow(`${i.label} <i>${r1(i.togo)} kg to go</i>`, i.date
-        ? `≈ ${dateLabel(i.date, { month: 'short', year: 'numeric' })}<i class="ci">${i.early && (i.late || i.open)
-        ? `${dateLabel(i.early, { month: 'short', year: '2-digit' })} – ${i.late ? dateLabel(i.late, { month: 'short', year: '2-digit' })
-        : 'later'}` : ''}</i>` : DASH)).join('')}</table>
+        ? `≈ ${dateLabel(i.date, { month: 'short', year: 'numeric' })}<i class="ci">${i.early && (i.late || i.open) ? monthSpan(i.early, i.late) : ''}</i>` : DASH)).join('')}</table>
       ${para(`${P.rate != null && P.rate < -0.05 ? `At ${r1(-P.rate)} kg a week.` : 'Dates appear once the trend is falling.'} ${why('project', 'How projected')}`, 'sub small')}` : ''}
     <div class="rowb tight"><button class="ghost" data-act="weigh" data-s="weights">${ic('body', 'width="17" height="17" style="fill:none;stroke:currentColor;stroke-width:1.9"')} Weigh in</button>` +
       `<button class="ghost" data-act="weigh" data-s="waist">${ic('tape', 'width="17" height="17" style="fill:none;stroke:currentColor;stroke-width:1.9"')} Waist</button>` +
