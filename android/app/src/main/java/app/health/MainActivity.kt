@@ -79,6 +79,10 @@ class MainActivity : ComponentActivity() {
         health = HealthReader(this, this); strap = Strap(this); files = Files(this); feel = Feel(this); og = OpenGym(this); devsync = DeviceSync(this)
         vault = Vault(this) { e, j -> emit(e, j) }
         Remind.channel(this)
+        // The sync folder's check every 15 minutes while the app is closed (SyncFolder.kt), once a folder is chosen.
+        if (SyncFolder.tree(this) != null) SyncFolder.schedule(this)
+        // An answer given from a notification while the app is open is taken in at once.
+        Acts.listener = { emit("acts", "{}") }
 
         // Draw edge to edge, and pad the page by the system bars and the keyboard so nothing hides behind them.
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -193,11 +197,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // This device is the one in use: reminders show here, not on the other device (SyncFolder.shouldShow).
+        SyncFolder.onScreen(this)
         if (ready) emit("resume", "{}")
     }
 
     override fun onPause() {
         if (ready) emit("pause", "{}")
+        SyncFolder.onScreen(this)
         super.onPause()
     }
 
@@ -235,6 +242,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        Acts.listener = null
         strap.close()
         web.destroy()
         super.onDestroy()

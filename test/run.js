@@ -2169,6 +2169,195 @@ test('the sync file is recognised and merged through the same path the app uses'
   assert.strictEqual(run(c, "devTakeIn({ name: 'x', at: 1, text: '{\"app\":\"health-sy' })"), null, 'a file caught mid-copy waits');
 });
 
+// ---------- restore points, reminders answered from the notification, the sync chip (batch A) ----------
+// A phone for the page: the calls the page makes into the Android side, recorded.
+function fakePhone(extra = {}) {
+  const st = { q: [], acked: [], notes: [], plans: [], files: [], dev: { folder: 'Sync', me: 'Pad 3 wxyz', peers: [], bg: 0, bgErr: '' } };
+  const N = Object.assign({
+    info: () => '{}', remindAllowed: () => true, remind: j => st.plans.push(JSON.parse(j)), notifyNow: (id, title, text, hash) => st.notes.push({ id, title, text, hash }),
+    actPeek: () => JSON.stringify(st.q), actAck: ids => { const d = JSON.parse(ids); st.acked.push(...d); st.q = st.q.filter(a => !d.includes(a.id)); },
+    devStatus: () => JSON.stringify(st.dev), devScan: () => {}, devWrite: () => {}, devTake: () => st.files.shift() ?? null,
+  }, extra);
+  return { N, st };
+}
+test('restore points: several are kept, each Undo goes back to its own copy, and an undo wipes none of the others', c => {
+  run(c, `S = sanitize({}); S.weights['2026-01-01'] = 80; a = snapshot('Before importing a backup');
+    S.weights['2026-01-02'] = 81; b = snapshot('Before syncing with Pad 3', true);
+    S.weights['2026-01-03'] = 82;`);
+  assert.deepStrictEqual(run(c, 'snapList().map(x => x.why)'), ['Before syncing with Pad 3', 'Before importing a backup']);
+  // The import's Undo, tapped after a sync took its own copy, still goes back to before the import.
+  assert.ok(run(c, 'restoreSnapshot(a)'));
+  assert.deepStrictEqual(run(c, 'Object.keys(S.weights)'), ['2026-01-01']);
+  assert.deepStrictEqual(run(c, 'snapList().map(x => x.why)'), ['Before undo', 'Before syncing with Pad 3', 'Before importing a backup'], 'the undo kept a copy and wiped none');
+  // And the undo itself can be undone.
+  assert.ok(run(c, 'restoreSnapshot(snapList()[0].id)'));
+  assert.deepStrictEqual(run(c, 'Object.keys(S.weights)'), ['2026-01-01', '2026-01-02', '2026-01-03']);
+  assert.strictEqual(run(c, "restoreSnapshot('nope')"), false);
+  // A browser holds the copies in localStorage beside the data: three at most, and fewer when they are large.
+  run(c, `for (let i = 0; i < 5; i++) snapshot('copy ' + i)`);
+  assert.strictEqual(run(c, 'snapList().length'), 3);
+  run(c, `S.profile.big = 'x'.repeat(1.4e6); snapshot('big one'); snapshot('big two')`);
+  assert.deepStrictEqual(run(c, 'snapList().map(x => x.why)'), ['big two'], 'only the newest when two would not fit');
+  // The single copy older versions kept becomes the first of the list.
+  run(c, `localStorage.setItem(SNAP, JSON.stringify({ at: 1.75e12, why: 'Before erasing everything', data: sanitize({ weights: { '2026-02-02': 70 } }) })); snapCache = undefined`);
+  assert.deepStrictEqual(run(c, 'snapList().map(x => x.why)'), ['Before erasing everything']);
+  assert.ok(run(c, 'restoreSnapshot()'));
+  assert.strictEqual(run(c, "S.weights['2026-02-02']"), 70);
+});
+test('restore points in the app: syncs are marked, kept apart from imports, and listed in Backup and data', () => {
+  const files = new Map();
+  const { N } = fakePhone({
+    vaultRead: () => null, vaultWrite: () => {}, vaultFlush: () => {}, vaultStats: () => '{}', vaultPoints: () => '[]', recAll: () => '[]', recBin: () => '[]',
+    // As Vault.kt: one file each, the newest 8, and of the "-sync" ones only the newest 4.
+    snapAdd: (j, sync) => { const at = JSON.parse(j).at; let n = at; while (files.has(`${n}${sync ? '-sync' : ''}.json`)) n++; const name = `${n}${sync ? '-sync' : ''}.json`; files.set(name, j);
+      const all = [...files.keys()].sort().reverse(); all.filter(x => x.includes('-sync')).slice(4).forEach(x => files.delete(x)); [...files.keys()].sort().reverse().slice(8).forEach(x => files.delete(x)); return name; },
+    snapList: () => JSON.stringify([...files.keys()].sort().reverse().map(name => ({ name, at: +name.slice(0, 13), why: JSON.parse(files.get(name)).why, bytes: files.get(name).length }))),
+    snapGet: name => files.get(name) ?? null,
+  });
+  const c = screens(seedV3(), N);
+  const imp = run(c, `S.profile.h = 171; snapshot('Before importing a backup')`);
+  run(c, `for (let i = 0; i < 6; i++) { S.steps['2026-01-0' + (i + 1)] = 1000 + i; P = { app: 'health-sync', v: 1, from: 'Nord CE 5 abcd', at: Date.now(), edit: Date.now(), state: Object.assign(sanitize({ steps: { ['2026-02-0' + (i + 1)]: 5000 } }), { recs: [] }) };
+    devTakeIn({ name: 'Health sync - Nord CE 5 abcd.json', at: 100 + i, text: JSON.stringify(P) }); }`);
+  const L = run(c, 'snapList()');
+  assert.strictEqual(L.filter(x => /^Before syncing with Nord CE 5$/.test(x.why)).length, 4, 'four sync copies kept');
+  assert.ok(L.some(x => x.id === imp), 'six syncs later, the import’s copy is still there');
+  assert.ok(run(c, `restoreSnapshot(${JSON.stringify(imp)})`));
+  assert.strictEqual(run(c, 'S.profile.h'), 171);
+  const html = run(c, 'vSetData()');
+  assert.match(html, /Before recent changes/);
+  assert.match(html, /Before importing a backup/);
+  assert.strictEqual((html.match(/data-hold="snaprestore"/g) || []).length, run(c, 'snapList().length'));
+  // A sync that changes nothing keeps no copy.
+  const n = run(c, 'snapList().length');
+  run(c, `devTakeIn({ name: 'Health sync - Nord CE 5 abcd.json', at: 999, text: JSON.stringify(P) })`);
+  assert.strictEqual(run(c, 'snapList().length'), n);
+});
+test('reminders: the weigh-in takes a typed weight, the food log offers yesterday’s breakfast, and what is done is told to the other device', () => {
+  const { N, st } = fakePhone();
+  const c = screens(seedV3(), N);
+  const k = run(c, 'todayKey()'), y = run(c, 'shift(todayKey(), -1)'), t1 = run(c, 'shift(todayKey(), 1)');
+  run(c, `S.settings.remAm = '06:00'; S.settings.remPm = '23:59'; delete S.weights['${k}']; delete S.manual.weights['${k}'];
+    S.food['${y}'] = [{ id: 'poha', n: 'Pohe (1 plate)', k: 270, q: 1, m: 'breakfast' }, { id: 'tea', n: 'Tea', k: 60, q: 1, m: 'breakfast' }, { id: 'dal', n: 'Dal', k: 200, q: 1, m: 'lunch' }];
+    S.food['${k}'] = []; delete S.food['${t1}']; save(); remindPlan()`);
+  const plan = st.plans.pop(), pm = plan.items.find(x => x.id === 'pm' + k), am = plan.items.find(x => x.id === 'am' + t1);
+  assert.deepStrictEqual([pm.act, pm.k, pm.from, pm.label], ['meal', k, y, 'Pohe, Tea']);
+  assert.strictEqual(plan.items.find(x => x.id === 'pm' + t1).act, undefined, 'tomorrow: today’s breakfast is not in yet');
+  assert.deepStrictEqual([am.act, am.k], ['weight', t1]);
+  assert.ok(!plan.done.includes('am' + k) && !plan.done.includes('pm' + k));
+  // Weighed in and three meals logged: today's reminders are done, and the plan says so for the other device.
+  run(c, `S.hrv['${k}'] = S.hrv[Object.keys(S.hrv).pop()] || null; if (!S.hrv['${k}']) delete S.hrv['${k}']; setManual('weights', '${k}', 81.2);
+    S.food['${k}'] = ['breakfast', 'lunch', 'dinner'].map(m => ({ id: 'dal', n: 'Dal', k: 200, q: 1, m })); save(); remindPlan()`);
+  const done = st.plans.pop().done;
+  assert.ok(done.includes('pm' + k), 'food log done');
+  assert.strictEqual(done.includes('am' + k), run(c, `!strapInUse() || !!S.hrv['${k}']`), 'the weigh-in, done when nothing else is due that morning');
+});
+test('answers from a notification are taken in once: saved before the queue drops them, never doubled, never lost', () => {
+  const { N, st } = fakePhone();
+  let atAck = null;
+  N.actAck = ids => { atAck = c.localStorage.getItem('health.v1'); const d = JSON.parse(ids); st.acked.push(...d); st.q = st.q.filter(a => !d.includes(a.id)); };
+  const c = screens(seedV3(), N);
+  const k = run(c, 'todayKey()'), y = run(c, 'shift(todayKey(), -1)'), t0 = Date.now();
+  run(c, `delete S.weights['${k}']; delete S.manual.weights['${k}']; S.food['${y}'] = [{ id: 'poha', n: 'Pohe', k: 270, q: 1, m: 'breakfast', t: 1.7e12 }]; S.food['${k}'] = []; save(); DEV.folder = null`);
+  st.q.push({ id: 'w' + t0, kind: 'weight', k, kg: 82.4, t: t0 }, { id: 'mpm' + k, kind: 'meal', m: 'breakfast', k, from: y, t: t0 + 5 });
+  assert.strictEqual(run(c, 'actIn()'), 2);
+  assert.strictEqual(run(c, `S.weights['${k}']`), 82.4);
+  assert.strictEqual(run(c, `S.manual.weights['${k}']`), 1, 'a typed weight, like one typed in the app');
+  assert.deepStrictEqual(run(c, `S.food['${k}'].map(e => [e.id, e.m, e.t])`), [['poha', 'breakfast', t0 + 5]]);
+  assert.deepStrictEqual(st.acked, ['w' + t0, 'mpm' + k]);
+  assert.ok(atAck && JSON.parse(atAck).weights[k] === 82.4 && JSON.parse(atAck).meta.acts['mpm' + k], 'on the disk before the queue let go');
+  // A crash after applying but before the queue dropped them: the same answers come again and change nothing.
+  st.q.push({ id: 'w' + t0, kind: 'weight', k, kg: 82.4, t: t0 }, { id: 'mpm' + k, kind: 'meal', m: 'breakfast', k, from: y, t: t0 + 5 });
+  assert.strictEqual(run(c, 'actIn()'), 0);
+  assert.strictEqual(run(c, `S.food['${k}'].length`), 1, 'no second breakfast');
+  assert.strictEqual(st.q.length, 0, 'and the queue is emptied');
+  // A second "same breakfast" (another reminder) once breakfast is in adds nothing; a later typed weight does not
+  // overwrite one already typed for the day.
+  st.q.push({ id: 'mpm-other', kind: 'meal', m: 'breakfast', k, from: y, t: t0 + 9 }, { id: 'w2', kind: 'weight', k, kg: 90, t: t0 + 9 });
+  run(c, 'actIn()');
+  assert.strictEqual(run(c, `S.food['${k}'].length`), 1);
+  assert.strictEqual(run(c, `S.weights['${k}']`), 82.4);
+  // Nonsense never gets in: a weight a body cannot have, a day in the future, a breakfast from nowhere.
+  st.q.push({ id: 'w3', kind: 'weight', k: '2099-01-01', kg: 80 }, { id: 'w4', kind: 'weight', k, kg: 900 }, { id: 'x', kind: 'rm -rf', k });
+  run(c, `delete S.weights['${k}']; delete S.manual.weights['${k}']; actIn()`);
+  assert.strictEqual(run(c, `S.weights['${k}']`), undefined);
+  assert.strictEqual(st.q.length, 0);
+});
+test('answers from a notification wait for the first look in the sync folder, and undoing that sync keeps them', () => {
+  const { N, st } = fakePhone();
+  const c = screens(seedV3(), N);
+  const k = run(c, 'todayKey()'), t0 = Date.now();
+  run(c, `var render = () => {}, renderSoft = () => {}; delete S.weights['${k}']; delete S.manual.weights['${k}']; save(); devInfo(); devScan(); TOASTS = []; toast = (m, ms, u) => TOASTS.push({ m, u })`);
+  st.q.push({ id: 'w' + t0, kind: 'weight', k, kg: 79.9, t: t0 });
+  assert.strictEqual(run(c, 'actIn()'), 0, 'waits while the folder is being read');
+  assert.strictEqual(st.q.length, 1);
+  const P = { app: 'health-sync', v: 1, from: 'Nord CE 5 abcd', at: Date.now(), edit: Date.now(), state: Object.assign(run(c, "sanitize({ steps: { '2026-02-02': 12345 } })"), { recs: [] }) };
+  st.files.push(JSON.stringify({ name: 'Health sync - Nord CE 5 abcd.json', at: 5, text: JSON.stringify(P) }));
+  run(c, `NEV.devsync({ scanned: 1, files: [{ name: 'Health sync - Nord CE 5 abcd.json', at: 5 }], peers: [{ who: 'Nord CE 5 abcd', at: Date.now(), fg: Date.now() }] })`);
+  assert.strictEqual(run(c, `S.weights['${k}']`), 79.9);
+  assert.strictEqual(run(c, "S.steps['2026-02-02']"), 12345);
+  const undo = run(c, 'TOASTS.findIndex(t => /^Synced with/.test(t.m))');
+  assert.ok(undo >= 0, 'the sync says what came in');
+  run(c, `TOASTS[${undo}].u.fn()`);
+  assert.strictEqual(run(c, "S.steps['2026-02-02']"), undefined, 'the sync is undone');
+  assert.strictEqual(run(c, `S.weights['${k}']`), 79.9, 'the weight typed into the reminder is not');
+});
+test('a morning check with the screen off ends in one notification, in the words Today uses', () => {
+  const { N, st } = fakePhone();
+  const c = screens(seedV3(), N);
+  const k = run(c, 'todayKey()');
+  run(c, `S.hrv['${k}'] = cleanHrv({ rmssd: 48.2, hr: 55, q: 98, t: Date.now() }); save()`);
+  assert.strictEqual(run(c, `checkNotify(true, '${k}')`), false, 'on screen: the result card says it');
+  run(c, 'document.hidden = true');
+  assert.strictEqual(run(c, `checkNotify(true, '${k}')`), true);
+  const R = run(c, `readiness('${k}').level`), W = run(c, `[VERDICT_WORD[readiness('${k}').level], VERDICT_DO[readiness('${k}').level][0]]`);
+  assert.deepStrictEqual(st.notes[0], { id: 'check' + k, title: `${W[0]}: ${W[1].charAt(0).toLowerCase()}${W[1].slice(1)}`, text: `HRV 48.2 ms. ${run(c, `VERDICT_DO['${R}'][1]`)}`, hash: 'recovery' });
+  run(c, `checkNotify(false, '${k}', 'Only 60% of beats were clean, so no result was saved.')`);
+  assert.deepStrictEqual([st.notes[1].title, st.notes[1].text], ['Morning check not saved', 'Only 60% of beats were clean, so no result was saved.']);
+  const h9 = fs.readFileSync(path.join(root, 'h9.js'), 'utf8');
+  assert.strictEqual((h9.match(/if \(me\) checkNotify\(/g) || []).length, 2, 'both ends of hrMorningDone notify');
+});
+test('the sync chip on Today: when this device last looked, with whom, and red when failing or stale', () => {
+  const { N, st } = fakePhone();
+  const c = screens(seedV3(), N);
+  const now = Date.now();
+  run(c, 'DEV.folder = null');
+  assert.strictEqual(run(c, 'devChip()'), '', 'only once sync is set up');
+  assert.doesNotMatch(run(c, 'vToday()'), /devchip/);
+  run(c, `DEV.folder = 'Sync'; DEV.ok = ${now - 120000}; DEV.peers = [{ name: 'Health sync - Nord CE 5 abcd.json', at: ${now - 3600e3} }]; DEV.status = []`);
+  assert.deepStrictEqual(run(c, 'devHealth()'), { bad: false, line: 'Synced 2 min ago with Nord CE 5' });
+  assert.match(run(c, 'vToday()'), /class="syncdot devchip "[^>]*><i><\/i>Synced 2 min ago with Nord CE 5/);
+  // The status file is newer than the sync file: it counts as heard from.
+  run(c, `DEV.peers[0].at = ${now - 5 * 864e5}; DEV.status = [{ who: 'Nord CE 5 abcd', at: ${now - 3600e3}, fg: 0 }]`);
+  assert.strictEqual(run(c, 'devHealth().bad'), false);
+  run(c, `DEV.status = []`);
+  assert.deepStrictEqual(run(c, 'devHealth()'), { bad: true, line: 'No sync from Nord CE 5 for 5 d' });
+  run(c, `DEV.peers[0].at = ${now}; DEV.err = 'Could not read the sync folder: gone'`);
+  assert.deepStrictEqual(run(c, 'devHealth()'), { bad: true, line: 'Sync failing', why: 'Could not read the sync folder: gone' });
+  assert.match(run(c, 'devChip()'), /devchip err/);
+  // A failure in the background counts until a look from the open app goes well.
+  run(c, `DEV.err = ''; DEV.bgErr = 'no permission'; DEV.bg = ${now - 60000}; DEV.ok = ${now - 120000}`);
+  assert.strictEqual(run(c, 'devHealth().bad'), true);
+  run(c, `DEV.ok = ${now}`);
+  assert.strictEqual(run(c, 'devHealth().bad'), false);
+  run(c, 'DEV.peers = []; DEV.status = []');
+  assert.deepStrictEqual(run(c, 'devHealth()'), { bad: false, line: 'Sync set up · no other device yet' });
+  // What the Android side reports reaches the chip.
+  st.dev = { folder: 'Sync', me: 'Pad 3 wxyz', peers: [{ who: 'Nord CE 5 abcd', at: now - 6e4, fg: now - 6e4 }], bg: now - 3e5, bgErr: '' };
+  run(c, 'devInfo()');
+  assert.deepStrictEqual(run(c, 'DEV.status.map(p => p.who)'), ['Nord CE 5 abcd']);
+});
+test('the Android side: no internet permission, every new receiver private, and the bridge has what the page calls', () => {
+  const A = p => fs.readFileSync(path.join(root, 'android/app/src/main', p), 'utf8');
+  const man = A('AndroidManifest.xml'), bridge = A('java/app/health/Bridge.kt');
+  assert.doesNotMatch(man, /android\.permission\.INTERNET/);
+  for (const r of ['RemindReceiver', 'ActReceiver']) assert.match(man, new RegExp(`android:name="\\.${r}" android:exported="false"`));
+  for (const m of ['snapAdd', 'snapList', 'snapGet', 'actPeek', 'actAck', 'notifyNow', 'devStatus', 'devScan', 'devTake', 'remind'])
+    assert.match(bridge, new RegExp(`@JavascriptInterface fun ${m}\\(`), m);
+  // Kotlin allows one val per declaration: "val a = 1, b = 2" does not build.
+  for (const f of fs.readdirSync(path.join(root, 'android/app/src/main/java/app/health')))
+    fs.readFileSync(path.join(root, 'android/app/src/main/java/app/health', f), 'utf8').split('\n').forEach((l, i) => assert.doesNotMatch(l, /^\s*(val|var) \w+(: [\w<>?]+)? = [^,()]+, \w+ =/, `${f}:${i + 1}`));
+});
+
 (async () => {
   for (const [name, fn] of later) {
     try { await fn(sandbox()); passed++; console.log('  ok  ', name); }

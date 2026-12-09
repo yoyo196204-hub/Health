@@ -112,10 +112,10 @@ function vSetRemind() {
   return `${para('Each reminder is only sent if the thing is still undone: a morning check already done, or a waist measured this week, is not reminded about. Today also lists everything due.')}
     ${batteryBlock('Reminders are set as alarms.')}
     ${off ? `<p class="flag">Notifications for Health are switched off on this phone.</p><div class="rowb"><button class="solid" data-act="remask">Allow notifications</button></div>` : ''}
-    ${sec('Morning check and weigh-in', times('remAm', ['05:30', '06:00', '06:30', '07:00', '07:30', '08:00', '08:30', '09:00']) + para('At your usual waking time. The HRV range is built from these mornings, and the weight trend from the weigh-ins.'), { why: ['checkin', 'Why regularly'] })}
+    ${sec('Morning check and weigh-in', times('remAm', ['05:30', '06:00', '06:30', '07:00', '07:30', '08:00', '08:30', '09:00']) + para('At your usual waking time. Type the weight into the notification itself.'), { why: ['checkin', 'Why regularly'] })}
     ${sec('Waist, once a week', seg('remWk', [['off', 'Off'], ['1', 'Mon'], ['3', 'Wed'], ['5', 'Fri'], ['6', 'Sat'], ['0', 'Sun']], s.remWk, 'scroll') + para('Fifteen minutes after the morning reminder on that day, or at 08:15.'), { why: ['waist', 'Why the waist'] })}
-    ${sec('Food log, evening', times('remPm', ['20:00', '20:30', '21:00', '21:30', '22:00', '22:30']) + para('Says what is logged so far, and skips days with all three meals in. Whole days are what the burn estimate learns from.'), { why: ['logging', 'Why whole days'] })}
-    <p class="note">Android may deliver a reminder a few minutes late to save battery.</p>`;
+    ${sec('Food log, evening', times('remPm', ['20:00', '20:30', '21:00', '21:30', '22:00', '22:30']) + para('Skips days with all three meals in. Its button logs yesterday’s breakfast again.'), { why: ['logging', 'Why whole days'] })}
+    <p class="note">Android may deliver a reminder a few minutes late to save battery.${DEV.folder ? ' With a sync folder, each shows only on the device you used last.' : ''}</p>`;
 }
 
 // ---------- feel ----------
@@ -233,7 +233,7 @@ function cutDate() { const d = new Date(); d.setMonth(d.getMonth() - CUT.months)
 let persisted = null;
 navigator.storage?.persisted?.().then(v => { persisted = v; }).catch(() => {}); // unknown: the line is left out
 function vSetData() {
-  const U = usage(), snap = snapInfo(), groups = Object.keys(CUT.groups).filter(g => CUT.groups[g]);
+  const U = usage(), snaps = snapList().filter(x => Date.now() - x.at < 30 * DAY), groups = Object.keys(CUT.groups).filter(g => CUT.groups[g]);
   const pre = groups.length ? prune(cutDate(), groups, true) : { days: 0, n: {} };
   const V = VH ? vaultStats() : null, recN = RSTORE.map.size;
   // ---- where it is ----
@@ -271,7 +271,9 @@ function vSetData() {
     { chip: 'Storage', id: 'ds-where', title: 'Where your data is', body: `<p class="savedline">${ic('check')} ${saved}</p>${where}` },
     { chip: 'Backups', id: 'ds-backup', title: 'Backups', body: `${auto}${para(S.meta.exported ? `Last exported to a file ${dateLabel(S.meta.exported)}.` : 'Never exported to a file.')}
       <div class="rowb"><button class="ghost" data-act="export">Export a file</button><button class="ghost" data-act="import">Import a file</button><input type="file" id="imp" accept="application/json,.json" hidden></div>` },
-    { chip: 'Restore', id: 'ds-restore', title: 'Restore', body: `${snap && Date.now() - snap.at < 14 * DAY ? `<h3>Undo the last big change</h3>${para(`A copy was kept ${ago(snap.at)}: ${esc(snap.why)}.`)}<button class="ghost" data-hold="snaprestore">Hold to go back to it</button>` : ''}
+    { chip: 'Restore', id: 'ds-restore', title: 'Restore', body: `${snaps.length ? `<h3>Before recent changes</h3><ul class="list points">${snaps.map(x => `<li><div class="row"><span class="grow">` +
+      `<span class="nm">${esc(x.why || 'A copy')}</span><span class="sub">${ago(x.at)}</span></span>` +
+      `<button class="ghost sm" data-hold="snaprestore" data-v="${esc(x.id)}">Hold to go back</button></div></li>`).join('')}</ul>` : ''}
       ${VH ? `<h3>Restore points</h3>${ptList}${para('Restoring can be undone. Strap recordings are not changed.', 'sub small')}` : ''}
       ${binRecs.length ? `<h3>Deleted recordings</h3><ul class="list">${binRecs.slice(0, 15).map(r => `<li><div class="row">` +
         `<span class="grow"><span class="nm">${esc(REC_KINDS[r.kind]?.[0] || 'Recording')}</span>` +
@@ -362,10 +364,10 @@ function setAct(a, el) {
     case 'htpick2': pending.pick = +v; buzz('tick'); render(); return true;
     case 'htok': {
       const pr = pending.profiles[pending.pick];
-      snapshot('Before bringing in Halftone');
+      const sid = snapshot('Before bringing in Halftone');
       const got = halftoneMerge(pr.conv);
       S.meta.imported = 'halftone'; pending = null; save(); buzz('done'); render();
-      toast(`Added ${plural(got.days, 'session')}, ${plural(got.weights, 'weigh-in')}`, 6000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); toast('Halftone import undone'); } });
+      toast(`Added ${plural(got.days, 'session')}, ${plural(got.weights, 'weigh-in')}`, 6000, { label: 'Undo', fn: () => { restoreSnapshot(sid); render(); toast('Halftone import undone'); } });
       return true;
     }
   }
@@ -374,24 +376,24 @@ function setAct(a, el) {
 ACT_HOLD.cut = () => {
   const groups = Object.keys(CUT.groups).filter(g => CUT.groups[g]);
   if (!groups.length) return;
-  snapshot(`Before removing data older than ${dateLabel(cutDate(), { day: 'numeric', month: 'short', year: 'numeric' })}`);
+  const sid = snapshot(`Before removing data older than ${dateLabel(cutDate(), { day: 'numeric', month: 'short', year: 'numeric' })}`);
   const r = prune(cutDate(), groups);
   save(); render();
-  toast(`Removed ${plural(r.days, 'day')} of old data`, 7000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); toast('Put back'); } });
+  toast(`Removed ${plural(r.days, 'day')} of old data`, 7000, { label: 'Undo', fn: () => { restoreSnapshot(sid); render(); toast('Put back'); } });
 };
 ACT_HOLD.erase = () => {
-  snapshot('Before erasing everything');
+  const sid = snapshot('Before erasing everything');
   const keep = { meta: { h9: S.meta.h9, welcomed: true, backup: S.meta.backup } };
   S = sanitize(keep); save(); location.hash = 'today'; render();
-  toast('Everything erased', 8000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); toast('Put back'); } });
+  toast('Everything erased', 8000, { label: 'Undo', fn: () => { restoreSnapshot(sid); render(); toast('Put back'); } });
 };
 ACT_HOLD.ptrestore = b => {
   const [kind, name] = String(b.dataset.v || '').split('|'), D = vaultPoint(kind, name);
   if (!D) { buzz('warn'); toast('That restore point could not be read'); return; }
-  snapshot(`Before restoring the point of ${name.replace('.json', '')}`);
+  const sid = snapshot(`Before restoring the point of ${name.replace('.json', '')}`);
   const seq = S.meta.seq; S = D; S.meta.seq = seq; save(); buzz('done'); render();
-  toast(`Restored: ${importSummary(D)}`, 7000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); toast('Back as it was'); } });
+  toast(`Restored: ${importSummary(D)}`, 7000, { label: 'Undo', fn: () => { restoreSnapshot(sid); render(); toast('Back as it was'); } });
 };
-ACT_HOLD.snaprestore = () => { if (restoreSnapshot()) { render(); buzz('ok'); toast('Restored the copy'); } else toast('That copy could not be read'); };
+ACT_HOLD.snaprestore = b => { if (restoreSnapshot(b?.dataset?.v)) { render(); buzz('ok'); toast('Restored the copy'); } else toast('That copy could not be read'); };
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('view-me.js');

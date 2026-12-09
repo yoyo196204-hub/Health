@@ -11,7 +11,9 @@
 // an edit beats a deletion. The first time two devices meet nothing is deleted, and where both hold a record the
 // device with more history wins, so a new tablet never overwrites the phone.
 
-const DEV = { folder: null, me: '', busy: false, at: 0, err: '', peers: [], dirty: false, timer: 0, merging: false };
+// ok: when this device last read the folder without trouble. status: the other devices' status files (SyncFolder.kt).
+// bg, bgErr: the last check made while the app was closed, every 15 minutes, and what went wrong in it.
+const DEV = { folder: null, me: '', busy: false, at: 0, err: '', peers: [], dirty: false, timer: 0, merging: false, ok: 0, status: [], bg: 0, bgErr: '' };
 const DEV_KEY = 'health.devsync';
 // Kept per device and never synced: for each other device, the files already merged and the record hashes when last met.
 function devMemo() { try { return JSON.parse(localStorage.getItem(DEV_KEY)) || {}; } catch (e) { return {}; } }
@@ -93,7 +95,15 @@ function devMerge(L, R, base, rEdit = 0) {
 }
 
 // ---------- the files ----------
-function devInfo() { if (NATIVE) Object.assign(DEV, parse(nat('devStatus')) || {}); }
+function devInfo() {
+  if (!NATIVE) return;
+  const r = parse(nat('devStatus')) || {};
+  if (r.folder !== undefined) DEV.folder = r.folder;
+  if (r.me) DEV.me = str(r.me, 60);
+  devStatusIn(r.peers);
+  DEV.bg = num(r.bg, 1e12, 1e13) || 0; DEV.bgErr = str(r.bgErr, 160);
+}
+function devStatusIn(list) { if (Array.isArray(list)) DEV.status = list.filter(obj).map(x => ({ who: str(x.who, 60), at: num(x.at, 0, 1e13) || 0, fg: num(x.fg, 0, 1e13) || 0 })); }
 // What goes in this device's file: the data and every recording, the same as a backup, plus who wrote it and when.
 function devPayload() { return JSON.stringify({ app: 'health-sync', v: 1, from: DEV.me, at: Date.now(), edit: S.meta.edit || 0, state: backupObj() }); }
 // After a change, the file is written once things go quiet (20 s), and at once when the app goes to the background.
@@ -107,6 +117,8 @@ function devWrite() {
   if (!NATIVE || !DEV.folder || !DEV.dirty) return;
   DEV.dirty = false;
   try { saveFlush?.(); nat('devWrite', devPayload()); } catch (e) { logError(e, 'sync:write'); }
+  // The reminders this change settles reach the other device with the status file.
+  remindPlan();
 }
 // Looks for the other devices' files; ones already merged and unchanged are not read again.
 function devScan() {
@@ -114,7 +126,7 @@ function devScan() {
   DEV.busy = true;
   nat('devScan', JSON.stringify(devMemo().seen || {}));
   // A folder that never answers (a sync app holding it) frees the button again.
-  setTimeout(() => { if (DEV.busy) { DEV.busy = false; renderSoft(); } }, 20000);
+  setTimeout(() => { if (DEV.busy) { DEV.busy = false; if (ACTS.wait) actIn(); renderSoft(); } }, 20000);
 }
 // One other device's file, read: merged, remembered, and said in one line.
 function devTakeIn(f) {
@@ -123,8 +135,7 @@ function devTakeIn(f) {
   if (!obj(P) || P.app !== 'health-sync' || !obj(P.state)) return null;
   const who = str(P.from, 60) || f.name.replace(/^Health sync - |\.json$/g, '');
   const memo = devMemo(), peers = (memo.peers ||= {}), was = peers[f.name];
-  const R = sanitize(P.state);
-  snapshot(`Before syncing with ${who}`);
+  const R = sanitize(P.state), before = JSON.stringify(S);
   DEV.merging = true;
   let res, recs = { added: 0, newer: 0 };
   try {
@@ -135,8 +146,10 @@ function devTakeIn(f) {
   peers[f.name] = { who, base: res.base, at: Date.now(), wrote: num(P.at, 1e12, 1e13) };
   (memo.seen ||= {})[f.name] = f.at;
   devMemoPut(memo);
-  if (n) { S = sanitize(S); S.meta.welcomed = true; save(); devSoon(); }
-  return { who, n, days: res.got.days.size, recs: recs.added + recs.newer };
+  // A copy of what was here is kept only when the merge changed something, so a quiet sync leaves the copies alone.
+  let sid = null;
+  if (n) { sid = snapPut({ at: Date.now(), why: str(`Before syncing with ${devName(who)}`, 80) }, true, before); S = sanitize(S); S.meta.welcomed = true; save(); devSoon(); }
+  return { who, n, sid, days: res.got.days.size, recs: recs.added + recs.newer };
 }
 NEV.devsync = r => {
   if (!r) return;
@@ -146,18 +159,48 @@ NEV.devsync = r => {
   if (r.err) { DEV.err = r.err; logError(new Error(r.err), 'sync'); }
   if (r.msg) toast(r.msg);
   if (Array.isArray(r.files)) DEV.peers = r.files.map(x => ({ name: str(x.name, 120), at: num(x.at, 0, 1e13) || 0 }));
+  devStatusIn(r.peers);
   if (r.scanned != null) {
-    DEV.busy = false; DEV.err = '';
+    DEV.busy = false; DEV.err = ''; DEV.ok = Date.now();
     const lines = [];
+    let sid = null;
     for (let t, i = 0; i < 6 && (t = nat('devTake')); i++) {
       const f = parse(t);
       const got = f && devTakeIn(f);
+      sid ||= got?.sid;   // the first copy: from before every merge of this look
       if (got?.n) lines.push(`${devName(got.who)}: ${got.days ? plural(got.days, 'day') + ' updated' : plural(got.n, 'change')}${got.recs ? `, ${plural(got.recs, 'recording')}` : ''}`);
     }
-    if (lines.length) toast(`Synced with ${lines.join(' · ')}`, 5000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); toast('Sync undone'); } });
+    // Answers from a notification waited for this look in the folder (native.js). Undoing the sync keeps them.
+    const took = ACTS.wait && actIn() ? ACTS.took.slice() : [];
+    if (lines.length) {
+      // What the other device did may settle a reminder here (weighed in there): the list is worked out again.
+      remindPlan();
+      toast(`Synced with ${lines.join(' · ')}`, 5000, { label: 'Undo', fn: () => { restoreSnapshot(sid); if (took.length) { actTake(took); save(); } render(); toast('Sync undone'); } });
+    }
   }
   renderSoft();
 };
+// ---------- the sync chip on Today ----------
+// When this device last looked in the folder, and the device it met there. Red when looking fails (here or in the
+// check made while the app was closed), or when the other device has not been heard from for two days: its
+// folder-sync app may have stopped. Heard from: its sync file or its status file changed, whichever is newer.
+const DEV_STALE = 2 * DAY;
+function devHealth(now = Date.now()) {
+  if (!NATIVE || !DEV.folder) return null;
+  const met = devPeers(), heard = [...DEV.peers.map(p => ({ who: p.name.replace(/^Health sync - |\.json$/g, ''), at: p.at })), ...DEV.status];
+  const last = heard.reduce((b, p) => (p.at > (b?.at || 0) ? p : b), null), who = devName(last?.who || met[0]?.who || '');
+  const err = DEV.err || (DEV.bgErr && DEV.bg >= DEV.ok ? DEV.bgErr : '');
+  if (err) return { bad: true, line: 'Sync failing', why: err };
+  if (!last?.at) return { bad: false, line: 'Sync set up · no other device yet' };
+  if (now - last.at > DEV_STALE) return { bad: true, line: `No sync from ${who} for ${ago(last.at).replace(/ ago$/, '')}` };
+  const at = Math.max(DEV.ok, DEV.bg);
+  return { bad: false, line: at ? `Synced ${ago(at)} with ${who}` : `Syncing with ${who}` };
+}
+function devChip() {
+  const H = devHealth();
+  return H ? `<a class="syncdot devchip ${H.bad ? 'err' : ''}" href="#set-sources"${H.why ? ` title="${esc(H.why)}"` : ''}><i></i>${esc(H.line)}</a>` : '';
+}
+
 // The other devices this one has met, newest first, for You › Data sources.
 // A device's name as you know it, without the four letters that keep two alike apart.
 function devName(s) { return String(s || '').replace(/ [a-z2-9]{4}$/, ''); }

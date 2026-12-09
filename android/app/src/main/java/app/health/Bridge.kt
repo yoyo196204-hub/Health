@@ -75,6 +75,13 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun remind(json: String) { Remind.plan(a, json) }
     @JavascriptInterface fun remindAllowed(): Boolean = Remind.allowed(a)
     @JavascriptInterface fun remindAsk() = a.main.post { a.askNotifications() }
+    // A notification now: the result of a morning check finished with the screen off
+    @JavascriptInterface fun notifyNow(id: String, title: String, text: String, hash: String) {
+        if (Remind.ID.matches(id)) Remind.show(a, id, title.take(60), text.take(240), hash.takeIf { Regex("^[a-z-]{1,20}$").matches(it) } ?: "today")
+    }
+    // Answers given from a notification while the app was closed (Acts.kt): read, then dropped once saved
+    @JavascriptInterface fun actPeek(): String = Acts.peek(a)
+    @JavascriptInterface fun actAck(ids: String) { Acts.ack(a, ids) }
     @JavascriptInterface fun mirrorRead(): String? = a.feel.mirrorRead()
     @JavascriptInterface fun mirrorWrite(json: String) { a.feel.mirrorWrite(json) }
     // The vault: your data as files in the app's private storage (Vault.kt)
@@ -84,8 +91,10 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun vaultPoints(): String = a.vault.points()
     @JavascriptInterface fun vaultPoint(kind: String, name: String): String? = a.vault.point(kind, name)
     @JavascriptInterface fun vaultStats(): String = a.vault.stats()
-    @JavascriptInterface fun snapWrite(json: String): Boolean = a.vault.snapWrite(json)
-    @JavascriptInterface fun snapRead(): String? = a.vault.snapRead()
+    // Copies kept before a sync, an import or a clean-up, several at once, so an undo never wipes an older one
+    @JavascriptInterface fun snapAdd(json: String, sync: Boolean): String? = a.vault.snapAdd(json, sync)
+    @JavascriptInterface fun snapList(): String = a.vault.snapList()
+    @JavascriptInterface fun snapGet(name: String): String? = a.vault.snapGet(name)
     @JavascriptInterface fun recPut(id: String, json: String) { a.vault.recPut(id, json) }
     @JavascriptInterface fun recDel(id: String) { a.vault.recDel(id) }
     @JavascriptInterface fun recAll(): String = a.vault.recAll()

@@ -95,6 +95,17 @@ home-screen widget shows the three rings; long-pressing the icon gives Log food,
   app opens, every two minutes while open, on pull to refresh, and 20 s after a change. The merge is record by record:
   a change made on one device wins, food logged on both is kept, an edit beats a deletion, and the first meeting
   deletes nothing and lets the device with more history win. Each merge can be undone from its toast.
+  Each device also keeps a small `Health status - <device>.json`: when the app was last on screen there, and which of
+  today's reminders are done. A reminder shows only on the device used last, and one done on either device is cleared
+  on the other. Every 15 minutes while the app is closed (battery not low) the app checks the folder, keeps its status
+  current and reads a changed file ahead; the merge itself waits for the next open. Today shows when it last synced,
+  in red when the folder cannot be read or the other device has not been heard from for two days.
+- **Reminders** (Android app): type today's weight straight into the weigh-in reminder, or log yesterday's breakfast
+  again from the food-log reminder, without opening the app. The answer waits in the app's private storage and is
+  taken in once on the next open. A morning check that finishes with the screen off ends in one notification with the
+  day's verdict.
+- **Restore points**: before each sync, import, restore or clean-up a copy is kept; You › Backup and data › Restore
+  lists them (8 in the app, of which at most 4 from syncs; 3 in a browser), and undoing one wipes none of the others.
 - **Halftone**: You › Backup and data › Bring in Halftone adds a Halftone backup's sessions, shoulder reports,
   bodyweight and cardio.
 
