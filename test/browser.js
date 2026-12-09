@@ -1365,6 +1365,13 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     if (process.env.DEBUG) console.log(r);
     assert.deepStrictEqual(r, { none: true, shown: true, notes: 'A change', calls: ['updInstall'], bar: '0.4', err: 'Cancelled. Nothing changed.', gone: true });
   });
+  await test('the usage log becomes a Markdown file: today, 7 days and 30 days, with Export on the Usage page', async () => {
+    const t = await page.evaluate(() => trRead().then(trFileText));
+    assert.ok(/^# Health usage – /.test(t), t.slice(0, 80));
+    for (const h of ['## Today', '## Last 7 days', '## Last 30 days', 'sends nothing anywhere']) assert.ok(t.includes(h), h);
+    await go('set-usage'); await page.waitForTimeout(800);
+    assert.ok(await page.evaluate(() => !!document.querySelector('[data-act="trexport"]')), 'an Export file button');
+  });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {
     assert.deepStrictEqual(errors, []);
     assert.deepStrictEqual(await page.evaluate(() => errList().map(e => `${e.at} ${e.m}`)), []);

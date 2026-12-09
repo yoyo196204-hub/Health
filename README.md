@@ -123,6 +123,9 @@ home-screen widget shows the three rings; long-pressing the icon gives Log food,
   again from the food-log reminder, without opening the app. The answer waits in the app's private storage and is
   taken in once on the next open. A morning check that finishes with the screen off ends in one notification with the
   day's verdict.
+- **Usage log** (You › Usage): how the app is used, kept on the phone. At least once a day it is also written as
+  `Health usage - <device>.md` into the sync folder (so a folder-sync app can carry it to Google Drive, where Claude can
+  read it), or, with no folder, into the app's own storage; Export file saves it anywhere. The app sends nothing itself.
 - **Restore points**: before each sync, import, restore or clean-up a copy is kept; You › Backup and data › Restore
   lists them (8 in the app, of which at most 4 from syncs; 3 in a browser), and undoing one wipes none of the others.
 - **Halftone**: You › Backup and data › Bring in Halftone adds a Halftone backup's sessions, shoulder reports,

@@ -32,7 +32,7 @@ const SIZES = [
 const SCREENS = ['today', 'food', 'recovery', 'recovery-rec', 'recovery-sleep', 'recovery-cardio',
   'review', 'review-brief', 'review-energy', 'review-week', 'review-body', 'review-long', 'review-links',
   'me', 'strap', 'strap-live', 'strap-sessions', 'strap-trends', 'strap-cal', 'strap-people', 'watch', 'lab', 'add-breakfast', 'add-lunch',
-  'set-goal', 'set-train', 'set-profile', 'set-sources', 'set-records', 'set-checks', 'set-data', 'set-remind', 'set-feel', 'set-update', 'set-evid'];
+  'set-goal', 'set-train', 'set-profile', 'set-sources', 'set-records', 'set-checks', 'set-data', 'set-remind', 'set-feel', 'set-update', 'set-evid', 'set-usage'];
 const SHEETS = [['log', "openPop({kind:'log'})"], ['weigh', "openPop({kind:'weigh', w:'w'})"]];
 
 async function audit(page) {

@@ -6,7 +6,8 @@
 // everyday jobs take, and warnings when something stops keeping up: the watch app gone quiet, the background read not
 // running, newer data in Health Connect than in the app, a figure that fails or is slow to work out.
 // Events go to IndexedDB, one record per day, kept 30 days; the per-figure totals go to localStorage. Neither is part
-// of your data or its backups. Me › Usage shows it, with Copy for Claude (a summary) and Copy log (the raw events).
+// of your data or its backups. Me › Usage shows it, with Copy for Claude (a summary), Export file and Copy log (the raw
+// events); the summary is also written each day as a file (below, 'the log as a file').
 
 const TR = {
   on: typeof indexedDB !== 'undefined' && typeof document !== 'undefined',
@@ -237,6 +238,7 @@ function trInstall() {
   if (!TR.on) return;
   ACT.trdays = el => { TRV.days = +el.dataset.v || 7; TRV.U = TRV.E ? trSummary(TRV.E, TRV.days) : null; render(); };
   ACT.trcopy = () => trRead().then(E => trCopy(trText(trSummary(E, TRV.days))));
+  ACT.trexport = () => trRead().then(E => { const t = trFileText(E); saveText(`Health usage - ${trDay()}.md`, t, 'text/markdown'); trFile(true); });
   ACT.trraw = () => trRead(3).then(E => trCopy(E.map(e => JSON.stringify(e)).join('\n')));
   ACT_HOLD.trclear = () => trClear().then(() => { TRV.U = null; toast('Usage log cleared'); render(); });
   trWrap('save', () => { trAggDay().saves++; trFx('save'); if (TR.job && !(TR.job.j === 'morning check' && !(HR?.result?.type === 'morning' && HR.result.ok))) trJobEnd(true); });
@@ -377,7 +379,8 @@ function vUsage() {
   const U = TRV.U, row = (a, b) => `<li><span class="grow">${a}</span><b class="num">${b}</b></li>`, list = (items, f) => items.length ? `<ul class="ckitems">${items.map(f).join('')}</ul>` : para('None.');
   return `${seg('trdays', [[1, 'Today'], [7, '7 days'], [30, '30 days']], TRV.days, 'tight')}
     ${para(`Kept only on this phone, 30 days. ${U.opens} opens, ${U.minutes} min in the app, ${U.taps} touches.`)}
-    <div class="rowb"><button class="solid" data-act="trcopy">Copy for Claude</button><button class="ghost" data-act="trraw">Copy log</button><button class="ghost" data-hold="trclear">Hold to clear</button></div>
+    <div class="rowb"><button class="solid" data-act="trcopy">Copy for Claude</button><button class="ghost" data-act="trexport">Export file</button><button class="ghost" data-act="trraw">Copy log</button><button class="ghost" data-hold="trclear">Hold to clear</button></div>
+    ${trFileLine()}
     ${sec('Everyday jobs', list(U.jobs, j => row(esc(j.j), `${j.taps ?? DASH} taps · ${j.sec ?? DASH} s`)))}
     ${sec('Touches that did nothing', list(U.none, ([x, n]) => row(esc(x), n)))}
     ${sec('Touches on nothing', list(U.dead, ([x, n]) => row(esc(x), n)))}
@@ -386,6 +389,45 @@ function vUsage() {
     ${sec('Slowest figures', list(U.calc.slice(0, 8), c => row(esc(c.n), `${c.avg} ms · max ${c.max}`)))}
     ${sec('Health Connect reads', para(`${U.sync.app} in the app, ${U.sync.bg} in the background, ${U.sync.failed} failed.`) + list(U.sync.errs, e => `<li class="sub">${esc(e)}</li>`))}
     ${sec('Not keeping up', list(U.warns, w => row(`${esc(w.w)}<span class="sub">${esc(w.last.d)}</span>`, `${w.n}×`)))}`;
+}
+// ---------- the log as a file ----------
+// At least once a day (the first open of the day, then on leaving the app, at most every 30 minutes) the summary is
+// written as Markdown: in the Android app to the sync folder as "Health usage - <device>.md" (a folder-sync app can carry
+// it to Google Drive, where Claude can read it), or with no folder into the app's own storage. Nothing is sent anywhere.
+// Usage › Export saves the same file wherever you choose, in the app or in a browser.
+const TRF = { KEY: 'health.trace.file', last: null, busy: false };
+function trFileText(E) {
+  const dev = (typeof DEV !== 'undefined' && DEV.me) || (APP ? `${APP.maker || ''} ${APP.model || ''}`.trim() : 'browser');
+  const part = (title, days) => `## ${title}\n\n${trText(trSummary(E, days))}\n`;
+  return [`# Health usage – ${dev}`, '',
+    `Written ${new Date().toISOString()} by Health ${errVersion()}. Made on the phone from its own usage log; the app sends nothing anywhere.`, '',
+    part('Today', 1), part('Last 7 days', 7), part('Last 30 days', 30)].join('\n');
+}
+function trFileState() { try { return JSON.parse(localStorage.getItem(TRF.KEY) || 'null') || {}; } catch (e) { return {}; } }
+function trFile(force) {
+  if (!TR.on || TRF.busy || !NATIVE || typeof NATIVE.usageWrite !== 'function') return;
+  const st = trFileState();
+  if (!force && st.day === trDay() && Date.now() - (st.t || 0) < 30 * 60000) return;
+  TRF.busy = true;
+  trFlush();
+  trRead().then(E => { nat('usageWrite', trFileText(E)); }).catch(e => logError(e, 'trace:file')).finally(() => { TRF.busy = false; });
+}
+if (typeof NEV !== 'undefined') NEV.usagefile = r => {
+  TRF.last = r || {};
+  try { localStorage.setItem(TRF.KEY, JSON.stringify({ day: trDay(), t: Date.now(), where: r?.where, file: r?.file, err: r?.err })); } catch (e) { /* the state is a nicety */ }
+  if (r?.err) logError(`Usage file: ${r.err}`, 'trace:file');
+  if (overlay?.key === 'usage') renderSoft();
+};
+function trFileLine() {
+  if (!NATIVE) return para('In the Android app this summary is also written each day to the sync folder, for Claude to read through Google Drive.');
+  const st = { ...trFileState(), ...(TRF.last || {}) }, when = st.t || st.at ? ` Last written ${ago(st.t || st.at)}.` : '';
+  return para(st.where === 'folder' ? `Written each day to the sync folder as <b>${esc(st.file || 'Health usage - <device>.md')}</b>.${when}`
+    : `Kept in the app’s own storage each day; choose a sync folder (You › Sources › Your other device) to have it written there.${when}`);
+}
+if (TR.on && typeof document !== 'undefined') {
+  // The first open of a day writes yesterday's whole day; leaving the app writes what happened since.
+  setTimeout(() => trFile(false), 8000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') trFile(false); });
 }
 SETPAGES.usage = ['Usage', vUsage];
 // Loaded: this file ran to the end.

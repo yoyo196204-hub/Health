@@ -62,6 +62,9 @@ class Bridge(private val a: MainActivity) {
         try { a.startActivity(Intent.createChooser(send, title)) } catch (e: Exception) { /* nothing to share with */ }
     }
     // Two devices in step through one folder that a folder-sync app keeps the same on both (DeviceSync.kt)
+    // The usage log as a file, never sent anywhere: the sync folder, else the app's own storage (SyncFolder.writeUsage)
+    @JavascriptInterface fun usageWrite(text: String) { if (text.length < 2_000_000) SyncFolder.usageWrite(a, text) { a.emit("usagefile", it.toString()) } }
+
     @JavascriptInterface fun devStatus(): String = a.devsync.status()
     @JavascriptInterface fun devPick() = a.main.post { a.devsync.pick() }
     @JavascriptInterface fun devUnlink() { a.devsync.unlink() }
