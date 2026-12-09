@@ -13,6 +13,9 @@
 
 // ok: when this device last read the folder without trouble. status: the other devices' status files (SyncFolder.kt).
 // bg, bgErr: the last check made while the app was closed, every 15 minutes, and what went wrong in it.
+// How long after the last change the file is written, and how often the folder is looked at while the app is on screen.
+// Listing a folder of a few small files costs a few milliseconds, and a look that finds nothing new repaints nothing.
+const DEV_QUIET = 3000, DEV_LOOK = 5000;
 const DEV = { folder: null, me: '', busy: false, at: 0, err: '', peers: [], dirty: false, timer: 0, merging: false, ok: 0, status: [], bg: 0, bgErr: '' };
 const DEV_KEY = 'health.devsync';
 // Kept per device and never synced: for each other device, the files already merged and the record hashes when last met.
@@ -106,11 +109,11 @@ function devInfo() {
 function devStatusIn(list) { if (Array.isArray(list)) DEV.status = list.filter(obj).map(x => ({ who: str(x.who, 60), at: num(x.at, 0, 1e13) || 0, fg: num(x.fg, 0, 1e13) || 0 })); }
 // What goes in this device's file: the data and every recording, the same as a backup, plus who wrote it and when.
 function devPayload() { return JSON.stringify({ app: 'health-sync', v: 1, from: DEV.me, at: Date.now(), edit: S.meta.edit || 0, state: backupObj() }); }
-// After a change, the file is written once things go quiet (20 s), and at once when the app goes to the background.
+// After a change, the file is written once things go quiet (3 s), and at once when the app goes to the background.
 function devSoon() {
   if (!NATIVE || !DEV.folder || DEV.merging) return;
   DEV.dirty = true; clearTimeout(DEV.timer);
-  DEV.timer = setTimeout(devWrite, 20000);
+  DEV.timer = setTimeout(devWrite, DEV_QUIET);
 }
 function devWrite() {
   clearTimeout(DEV.timer);
@@ -153,6 +156,8 @@ function devTakeIn(f) {
 }
 NEV.devsync = r => {
   if (!r) return;
+  const was = devSig();
+  let quiet = r.scanned != null;
   if (r.folder !== undefined) DEV.folder = r.folder;
   if (r.picked) { buzz('done'); DEV.dirty = true; devWrite(); devScan(); }
   if (r.written) DEV.at = r.written;
@@ -172,14 +177,17 @@ NEV.devsync = r => {
     }
     // Answers from a notification waited for this look in the folder (native.js). Undoing the sync keeps them.
     const took = ACTS.wait && actIn() ? ACTS.took.slice() : [];
+    if (lines.length || took.length) quiet = false;
     if (lines.length) {
       // What the other device did may settle a reminder here (weighed in there): the list is worked out again.
       remindPlan();
       toast(`Synced with ${lines.join(' · ')}`, 5000, { label: 'Undo', fn: () => { restoreSnapshot(sid); if (took.length) { actTake(took); save(); } render(); toast('Sync undone'); } });
     }
   }
-  renderSoft();
+  // A look that found nothing new, every few seconds while the app is open, leaves the screen alone.
+  if (!quiet || devSig() !== was) renderSoft();
 };
+function devSig() { return JSON.stringify([DEV.folder, DEV.err, DEV.peers, DEV.status]); }
 // ---------- the sync chip on Today ----------
 // When this device last looked in the folder, and the device it met there. Red when looking fails (here or in the
 // check made while the app was closed), or when the other device has not been heard from for two days: its

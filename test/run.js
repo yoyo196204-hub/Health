@@ -2169,6 +2169,36 @@ test('the sync file is recognised and merged through the same path the app uses'
   assert.strictEqual(run(c, "devTakeIn({ name: 'x', at: 1, text: '{\"app\":\"health-sy' })"), null, 'a file caught mid-copy waits');
 });
 
+test('looking in the sync folder every few seconds repaints only when something came in', () => {
+  const { N, st } = fakePhone();
+  const c = screens(seedV3(), N);
+  run(c, `paints = 0; renderSoft = () => { paints++ }; devInfo(); DEV.folder = 'Sync'`);
+  run(c, `NEV.devsync({ scanned: 0, files: [], peers: [] })`);
+  run(c, `paints = 0; NEV.devsync({ scanned: 0, files: [], peers: [] }); NEV.devsync({ scanned: 0, files: [], peers: [] })`);
+  assert.strictEqual(run(c, 'paints'), 0, 'nothing new: the screen is left alone');
+  run(c, `NEV.devsync({ scanned: 0, files: [{ name: 'Health sync - Nord CE 5 abcd.json', at: 5 }], peers: [] })`);
+  assert.strictEqual(run(c, 'paints'), 1, 'the other device wrote: painted');
+  const P = { app: 'health-sync', v: 1, from: 'Nord CE 5', at: Date.now(), edit: Date.now(), state: { weights: { '2026-01-05': 79.5 }, recs: [] } };
+  st.files.push(JSON.stringify({ name: 'Health sync - Nord CE 5 abcd.json', at: 6, text: JSON.stringify(P) }));
+  run(c, `paints = 0; NEV.devsync({ scanned: 1, files: [{ name: 'Health sync - Nord CE 5 abcd.json', at: 6 }], peers: [] })`);
+  assert.strictEqual(run(c, "S.weights['2026-01-05']"), 79.5);
+  assert.strictEqual(run(c, 'paints'), 1, 'merged: painted');
+  assert.ok(run(c, 'DEV_QUIET <= 3000 && DEV_LOOK <= 5000'), 'written within seconds, looked for within seconds');
+});
+test('a pull asked while older history is read back reads the last few days as soon as that chunk lands', () => {
+  const reads = [];
+  const { N } = fakePhone({ hcRead: j => reads.push(JSON.parse(j)) });
+  const c = screens(seedV3(), N);
+  c.reads = reads;
+  run(c, `renderSoft = () => {}; paintSync = () => {}; widgetPush = () => {}; SYNC.status = { granted: ['x'] }; S.meta.back = null; backStep()`);
+  assert.ok(run(c, 'SYNC.busy && SYNC.back'));
+  run(c, 'syncNow()');
+  assert.strictEqual(run(c, 'reads.length'), 1, 'not read twice at once');
+  assert.ok(run(c, 'SYNC.again'));
+  run(c, `NEV['hc-data']({ from: shift(todayKey(), -120), to: shift(todayKey(), -31), days: {}, ex: [], win: [], read: Date.now() })`);
+  assert.ok(!run(c, 'SYNC.back || SYNC.again'));
+});
+
 // ---------- restore points, reminders answered from the notification, the sync chip (batch A) ----------
 // A phone for the page: the calls the page makes into the Android side, recorded.
 function fakePhone(extra = {}) {
