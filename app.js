@@ -335,14 +335,14 @@ const ACT = {
   export: () => { S.meta.exported = todayKey(); save(); saveText(`health-${todayKey()}.json`, backupText()); render(); },
   import: () => $('#imp').click(),
   importok: () => {
-    snapshot('Before importing a backup');
+    const sid = snapshot('Before importing a backup');
     const recs = pending.recs;
     S = sanitize(pending.data); S.meta.welcomed = true; pending = null; save(); applyTheme(); buzz('done');
     // The backup's recordings join the ones here: nothing here is removed, and a newer edit wins.
     if (Array.isArray(recs)) recMerge(recs);
     recMigrate();
     render();
-    toast('Imported', 7000, { label: 'Undo', fn: () => { restoreSnapshot(); applyTheme(); render(); toast('Import undone'); } });
+    toast('Imported', 7000, { label: 'Undo', fn: () => { restoreSnapshot(sid); applyTheme(); render(); toast('Import undone'); } });
     syncNow();
   },
   importno: () => { pending = null; render(); },
@@ -485,7 +485,7 @@ applyTheme();
 if (backfillMacros()) save();
 dailyBackup();
 navigator.storage?.persist?.().catch(() => {}); // the browser may refuse: storage is then best effort, which the app already handles
-if (NATIVE) { document.documentElement.classList.add('native'); crashIn(); hcCheck(); backupInfo(); autoBackup(); ogInfo(); ogAuto(); remindStatus(); remindPlan(); strapAuto(); devInfo(); devScan(); setInterval(() => { if (!document.hidden) devScan(); }, 120000); }
+if (NATIVE) { document.documentElement.classList.add('native'); crashIn(); hcCheck(); backupInfo(); autoBackup(); ogInfo(); ogAuto(); remindStatus(); remindPlan(); strapAuto(); devInfo(); devScan(); actIn(); setInterval(() => { if (!document.hidden) devScan(); }, 120000); }
 if (recovered) save();
 updatedNotice();
 // In a browser, IndexedDB may hold a newer copy than localStorage (localStorage was full or cleared).

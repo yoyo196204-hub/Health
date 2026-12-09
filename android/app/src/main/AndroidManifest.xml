@@ -95,6 +95,9 @@
             </intent-filter>
         </receiver>
 
+        <!-- A reminder answered from the notification (a typed weight, the same breakfast): queued for the page (Acts.kt). -->
+        <receiver android:name=".ActReceiver" android:exported="false" />
+
         <!-- The home-screen widget: today's three rings and the kcal left. -->
         <receiver android:name=".TodayWidget" android:exported="false" android:label="@string/widget_name">
             <intent-filter>

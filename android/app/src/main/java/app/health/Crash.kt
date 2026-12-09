@@ -14,14 +14,21 @@ object Crash {
         val app = c.applicationContext
         val before = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
-            try {
-                val frame = e.stackTrace.firstOrNull { it.className.startsWith("app.health") } ?: e.stackTrace.firstOrNull()
-                val at = frame?.let { "${it.fileName ?: "?"}:${it.lineNumber}" } ?: ""
-                val msg = "${e.javaClass.simpleName}: ${e.message ?: ""} (thread ${t.name})".take(300)
-                file(app).writeText("${System.currentTimeMillis()}\n$at\n$msg")
-            } catch (_: Throwable) { /* nothing more can be done */ }
+            write(app, e, "thread ${t.name}")
             before?.uncaughtException(t, e)
         }
+    }
+
+    /** A failure caught in code that runs without the page (a notification's button): kept the same way. */
+    fun note(c: Context, e: Throwable) = write(c.applicationContext, e, "caught")
+
+    private fun write(app: Context, e: Throwable, where: String) {
+        try {
+            val frame = e.stackTrace.firstOrNull { it.className.startsWith("app.health") } ?: e.stackTrace.firstOrNull()
+            val at = frame?.let { "${it.fileName ?: "?"}:${it.lineNumber}" } ?: ""
+            val msg = "${e.javaClass.simpleName}: ${e.message ?: ""} ($where)".take(300)
+            file(app).writeText("${System.currentTimeMillis()}\n$at\n$msg")
+        } catch (_: Throwable) { /* nothing more can be done */ }
     }
 
     /** The last crash as "time\nfile:line\nmessage", once; null when there was none. */

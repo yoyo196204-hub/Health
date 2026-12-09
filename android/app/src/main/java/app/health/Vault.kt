@@ -3,6 +3,7 @@ package app.health
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
+import org.json.JSONTokener
 import java.io.File
 import java.io.FileOutputStream
 import java.time.Instant
@@ -111,9 +112,49 @@ class Vault(private val ctx: Context, private val emit: (String, String) -> Unit
     }
 
     // ---------- undo ----------
-    private val snap = File(dir, "snap.json")
-    fun snapWrite(json: String): Boolean = synchronized(lock) { try { atomic(snap, json); true } catch (e: Exception) { false } }
-    fun snapRead(): String? = try { snap.takeIf { it.exists() }?.readText() } catch (e: Exception) { null }
+    // Before a sync, an import, a restore or a clean-up the page keeps the whole state here, one file each, so undoing
+    // one change never wipes the copy kept before an earlier one. The newest 8 are kept, and of those taken before a
+    // merge with the other device (named "-sync") only the newest 4, so frequent syncs cannot push an import's copy out.
+    private val snaps = File(dir, "snaps").apply { mkdirs() }
+    private val SNAP = Regex("^\\d{13}(-sync)?\\.json$")
+    private val WHY = Regex("\"why\":(\"(?:[^\"\\\\]|\\\\.)*\")")
+    /** The single copy earlier versions kept becomes the oldest of the list. */
+    private fun snapMigrate() {
+        val old = File(dir, "snap.json")
+        if (!old.exists()) return
+        val to = File(snaps, "${old.lastModified().coerceIn(1_000_000_000_000L, 9_999_999_999_999L)}.json")
+        if (to.exists() || !old.renameTo(to)) old.delete()
+    }
+    fun snapAdd(json: String, sync: Boolean): String? = synchronized(lock) {
+        try {
+            snapMigrate()
+            var at = System.currentTimeMillis()
+            val tag = if (sync) "-sync" else ""
+            while (File(snaps, "$at$tag.json").exists()) at++
+            val name = "$at$tag.json"
+            atomic(File(snaps, name), json)
+            val all = snaps.listFiles { f -> SNAP.matches(f.name) }?.sortedByDescending { it.name.take(13) } ?: emptyList()
+            all.filter { it.name.endsWith("-sync.json") }.drop(4).forEach { it.delete() }
+            all.filter { it.exists() }.drop(8).forEach { it.delete() }
+            name
+        } catch (e: Exception) { null }
+    }
+    /** The copies, newest first: [{name, at, why, bytes}]. "why" is read from the start of each file. */
+    fun snapList(): String = synchronized(lock) {
+        snapMigrate()
+        val a = JSONArray()
+        val all = snaps.listFiles { f -> SNAP.matches(f.name) }?.sortedByDescending { it.name.take(13) } ?: emptyList()
+        for (f in all) {
+            val head = try { f.inputStream().use { SyncFolder.head(it, 600) } } catch (e: Exception) { "" }
+            val why = WHY.find(head)?.groupValues?.get(1)?.let { try { JSONTokener(it).nextValue() as? String } catch (e: Exception) { null } } ?: ""
+            a.put(JSONObject().put("name", f.name).put("at", f.name.take(13).toLong()).put("why", why).put("bytes", f.length()))
+        }
+        a.toString()
+    }
+    fun snapGet(name: String): String? {
+        if (!SNAP.matches(name)) return null
+        return try { File(snaps, name).takeIf { it.exists() }?.readText() } catch (e: Exception) { null }
+    }
 
     // ---------- strap recordings ----------
     private val ID = Regex("^[A-Za-z0-9_-]{1,64}$")
@@ -145,7 +186,7 @@ class Vault(private val ctx: Context, private val emit: (String, String) -> Unit
         fun size(d: File): Long = d.listFiles()?.sumOf { if (it.isDirectory) size(it) else it.length() } ?: 0
         return JSONObject()
             .put("state", if (state.exists()) state.length() else 0)
-            .put("points", size(days) + size(months) + size(guards))
+            .put("points", size(days) + size(months) + size(guards) + size(snaps))
             .put("recs", recs.listFiles { f -> f.isFile }?.sumOf { it.length() } ?: 0)
             .put("recN", recs.listFiles { f -> f.isFile && f.name.endsWith(".json") }?.size ?: 0)
             .put("bin", size(bin)).put("binN", bin.listFiles()?.size ?: 0)
