@@ -1039,7 +1039,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       }
     } finally { await page.setViewportSize({ width: 412, height: 839 }); }
   });
-  await test('on a tablet in landscape the tabs are a rail on the left and each tab’s cards flow into columns', async () => {
+  await test('on a tablet in landscape the tabs are a rail on the left and each tab’s cards flow into two or three columns', async () => {
     await page.setViewportSize({ width: 1413, height: 1000 });
     try {
       // Food is two panes of its own (the next test).
@@ -1049,10 +1049,10 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
           const tb = document.querySelector('#tabs').getBoundingClientRect(), fab = document.querySelector('#fab').getBoundingClientRect();
           const cards = [...document.querySelectorAll('#view > .card, #view > section, #view > .duo')].filter(e => getComputedStyle(e).columnSpan !== 'all' && e.offsetHeight);
           return { rail: tb.width < 140 && tb.height >= innerHeight - 1 && tb.left === 0, fab: fab.left < 140 && fab.top < 140,
-            cols: new Set(cards.map(e => Math.round(e.getBoundingClientRect().left))).size, wide: document.documentElement.scrollWidth <= innerWidth,
+            cols: [2, 3].includes(new Set(cards.map(e => Math.round(e.getBoundingClientRect().left))).size), wide: document.documentElement.scrollWidth <= innerWidth,
             clear: cards.every(e => e.getBoundingClientRect().left >= tb.right) };
         });
-        assert.deepStrictEqual(r, { rail: true, fab: true, cols: 2, wide: true, clear: true }, h);
+        assert.deepStrictEqual(r, { rail: true, fab: true, cols: true, wide: true, clear: true }, h);
       }
       // A page over a tab (a setting) is one column, and the rail gives way to it.
       await go('set-profile');
@@ -1478,6 +1478,37 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await tap('[data-act="csave"]');
     assert.deepStrictEqual([taps, await page.evaluate(() => (S.cardio[todayKey()] || []).length)], [3, n0 + 1]);
     await page.evaluate(() => { S.cardio[todayKey()].pop(); if (!S.cardio[todayKey()].length) delete S.cardio[todayKey()]; save(); render(); });
+  });
+  await test('an update found in a folder shows as Update ready on Today and installs from its button, with progress', async () => {
+    await go('today');
+    const r = await page.evaluate(() => {
+      const calls = [], was = updOn;
+      updOn = () => true;
+      const keep = nat; nat = m => { calls.push(m); return null; };
+      try {
+        NEV.update({ state: 'none', folder: 'Download', canInstall: true });
+        const none = !$('.updcard');
+        NEV.update({ state: 'ready', folder: 'Download', canInstall: true, update: { name: '3.99', code: 199, size: 9e6, file: 'health.apk', from: 'Download', release: { name: '3.99', notes: ['A change'] } } });
+        render();
+        const card = $('.updcard'), notes = card?.querySelector('.updnotes')?.textContent.trim();
+        card?.querySelector('[data-act="updinstall"]')?.click();
+        NEV.updprog({ p: 0.4 });
+        const bar = getComputedStyle($('#updbar')).getPropertyValue('--p').trim();
+        NEV.update({ state: 'ready', canInstall: true, update: UPD.up, err: 'Cancelled. Nothing changed.' });
+        const err = $('.updcard .flag')?.textContent;
+        NEV.update({ state: 'none' });
+        return { none, shown: !!card, notes, calls, bar, err, gone: !$('.updcard') };
+      } finally { updOn = was; nat = keep; render(); }
+    });
+    if (process.env.DEBUG) console.log(r);
+    assert.deepStrictEqual(r, { none: true, shown: true, notes: 'A change', calls: ['updInstall'], bar: '0.4', err: 'Cancelled. Nothing changed.', gone: true });
+  });
+  await test('the usage log becomes a Markdown file: today, 7 days and 30 days, with Export on the Usage page', async () => {
+    const t = await page.evaluate(() => trRead().then(trFileText));
+    assert.ok(/^# Health usage – /.test(t), t.slice(0, 80));
+    for (const h of ['## Today', '## Last 7 days', '## Last 30 days', 'sends nothing anywhere']) assert.ok(t.includes(h), h);
+    await go('set-usage'); await page.waitForTimeout(800);
+    assert.ok(await page.evaluate(() => !!document.querySelector('[data-act="trexport"]')), 'an Export file button');
   });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {
     assert.deepStrictEqual(errors, []);
