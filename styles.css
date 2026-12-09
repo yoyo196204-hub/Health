@@ -113,7 +113,9 @@ svg { overflow: visible; }
 .syncdot.err i { background: var(--bad); }
 .syncdot.busy i { animation: blink 1s infinite; }
 /* Today: the other device's sync, one line under the heading (sync.js devChip). */
-.devchip { margin: 0 0 12px; text-decoration: none; max-width: 100%; }
+.devchip, .storedot { margin: 0 0 12px; text-decoration: none; max-width: 100%; }
+/* Today: storage needs you (safe.js storeDot), beside the sync chip. */
+.storedot { color: var(--bad); margin-right: 6px; }
 .devchip.err { color: var(--bad); }
 @keyframes blink { 50% { opacity: .25; } }
 

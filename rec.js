@@ -113,8 +113,8 @@ function recGet(id) { return RSTORE.map.get(id) || null; }
 function recList(f = {}) {
   return recAll().filter(r => (!f.who || r.who === f.who) && (!f.kind || r.kind === f.kind) && !r.live).sort((a, b) => b.t0 - a.t0);
 }
-function lsAll() { try { const a = JSON.parse(localStorage.getItem(REC_LS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-function lsWrite() { try { localStorage.setItem(REC_LS, JSON.stringify(recAll())); return true; } catch (e) { return false; } }
+function lsAll() { try { const a = JSON.parse(localStorage.getItem(REC_LS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { logError(e, 'rec:read', true); return []; } }
+function lsWrite() { try { localStorage.setItem(REC_LS, JSON.stringify(recAll())); return true; } catch (e) { logError(e, 'rec:write', true); return false; } }
 function idbReq(rq) { return new Promise((ok, no) => { rq.onsuccess = () => ok(rq.result); rq.onerror = () => no(rq.error); }); }
 const RVH = typeof VH !== 'undefined' ? VH : null;
 function recFile(op, x) { if (!RVH) return; try { op === 'put' ? RVH.recPut(x.id, JSON.stringify(x)) : RVH.recDel(x); } catch (e) { recFail(e); } }
@@ -164,7 +164,7 @@ async function recInit() {
     RSTORE.mode = 'idb';
     // Recordings kept in localStorage while IndexedDB was not available move across once.
     const ls = lsAll();
-    if (ls.length) { rows = rows.concat(ls); try { localStorage.removeItem(REC_LS); } catch (e) { /* storage blocked: the old copy stays, harmless */ } }
+    if (ls.length) { rows = rows.concat(ls); try { localStorage.removeItem(REC_LS); } catch (e) { logError(e, 'rec:drop old copy'); } }
   } catch (e) {
     try { localStorage.getItem('x'); RSTORE.mode = 'ls'; rows = lsAll(); } catch (e2) { RSTORE.mode = 'mem'; }
   }

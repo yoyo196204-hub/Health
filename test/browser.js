@@ -1025,7 +1025,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       assert.ok(chips.length >= 4, `${chips.length} chips`);
       const tops = await page.evaluate(() => [...new Set([...document.querySelectorAll('.jumps .chip')].map(b => Math.round(b.getBoundingClientRect().top)))]);
       assert.strictEqual(tops.length, 1, 'the chips sit on one line');
-      const want = { Storage: 'Where your data is', Backups: 'Backups', Restore: 'Restore', 'Bring in': 'Bring in Halftone', Stored: 'What is stored', 'Clean up': 'Remove old data', 'Start again': 'Start again' };
+      const want = { Health: 'Storage health', Storage: 'Where your data is', Backups: 'Backups', Restore: 'Restore', 'Bring in': 'Bring in Halftone', Stored: 'What is stored', 'Clean up': 'Remove old data', 'Start again': 'Start again' };
       for (const [label, id] of chips) {
         await page.evaluate(() => scrollTo(0, 0));
         await page.evaluate(v => document.querySelector(`.jumps .chip[data-v="${v}"]`).click(), id);

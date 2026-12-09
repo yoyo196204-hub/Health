@@ -16,23 +16,39 @@ class Files(private val a: MainActivity) {
     private val prefs get() = a.getSharedPreferences("files", 0)
     private var pendingText: String? = null
     private var pendingName = ""
+    private var pendingSum: String? = null
 
-    /** A backup is JSON; a recording's beats are a CSV file, saved as one so other apps offer to open it. */
-    fun save(name: String, text: String, mime: String = "application/json") {
-        pendingText = text; pendingName = name
+    /**
+     * A backup is JSON; a recording's beats are a CSV file, saved as one so other apps offer to open it. With [sum]
+     * (an export of your data) the file is read back after writing and must match it.
+     */
+    fun save(name: String, text: String, mime: String = "application/json", sum: String? = null) {
+        pendingText = text; pendingName = name; pendingSum = sum
         try { (if (mime == "text/csv") a.createCsv else a.createJson).launch(name) } catch (e: Exception) { pendingText = null; result(false, "No file picker on this phone.") }
     }
     fun saved(uri: Uri?) {
         val text = pendingText ?: return
         pendingText = null
         if (uri == null) return result(false, "Not saved")
+        val want = pendingSum
         io.execute {
-            try { a.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) }; result(true, "", pendingName) }
+            try {
+                a.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) }
+                val o = JSONObject().put("ok", true).put("msg", "").put("name", pendingName)
+                if (want != null) o.put("sum", want).put("verified", readBack(uri, want))
+                a.emit("file-saved", o.toString())
+            }
             catch (e: Exception) { result(false, "Could not save: ${e.message}") }
         }
     }
     private fun result(ok: Boolean, msg: String, name: String = "") =
         a.emit("file-saved", JSONObject().put("ok", ok).put("msg", msg).put("name", name).toString())
+
+    /** Reads a written file back: it must parse and match the page's checksum of what it sent. */
+    private fun readBack(uri: Uri, want: String): Boolean = try {
+        val t = a.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+        t != null && sum(t) == want && JSONObject(t).length() > 0
+    } catch (e: Exception) { false }
 
     fun pickFolder() { try { a.pickFolder.launch(null) } catch (e: Exception) { backupEvent(JSONObject().put("msg", "No folder picker on this phone.")) } }
     fun folderPicked(uri: Uri?) {
@@ -49,15 +65,17 @@ class Files(private val a: MainActivity) {
     }
     fun folderName(): String? = tree()?.let { DocumentsContract.getTreeDocumentId(it).substringAfterLast(':').substringAfterLast('/').ifBlank { "your phone's storage" } }
 
-    /** Writes "Health backup.json", replaced daily, and one file per month that is kept. */
-    fun backup(json: String, manual: Boolean = false) = io.execute {
+    /** Writes "Health backup.json", replaced daily, and one file per month that is kept. Each is read back and checked. */
+    fun backup(json: String, manual: Boolean = false, want: String = "") = io.execute {
         val t = tree() ?: return@execute backupEvent(JSONObject().put("folder", JSONObject.NULL))
         try {
+            var verified = want.isNotEmpty()
             for (name in listOf("Health backup.json", "Health backup ${LocalDate.now().toString().take(7)}.json")) {
                 val doc = find(t, name) ?: DocumentsContract.createDocument(a.contentResolver, DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t)), "application/json", name)
                 a.contentResolver.openOutputStream(doc!!, "wt")!!.use { it.write(json.toByteArray()) }
+                if (verified && !readBack(doc, want)) verified = false
             }
-            backupEvent(JSONObject().put("written", true).put("folder", folderName()).put("manual", manual))
+            backupEvent(JSONObject().put("written", true).put("folder", folderName()).put("manual", manual).put("verified", verified).put("sum", want))
         } catch (e: Exception) { backupEvent(JSONObject().put("msg", "Backup failed: ${e.message}. Choose the folder again in Me.")) }
     }
     private fun find(t: Uri, name: String): Uri? {
@@ -68,4 +86,13 @@ class Files(private val a: MainActivity) {
         return null
     }
     private fun backupEvent(o: JSONObject) = a.emit("backup", o.toString())
+
+    companion object {
+        /** The page's checksum (safe.js bkSum, sync.js devHash): FNV-1a over the UTF-16 units, then the length, in base 36. */
+        fun sum(s: String): String {
+            var h = 0x811c9dc5.toInt()
+            for (c in s) { h = h xor c.code; h *= 16777619 }
+            return (h.toLong() and 0xffffffffL).toString(36) + s.length.toString(36)
+        }
+    }
 }

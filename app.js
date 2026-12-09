@@ -107,7 +107,7 @@ function sheetView() {
   return overlay?.type === 'why' ? vWhy(overlay.key) : overSide() ? sidePage(overlay.key) : '';
 }
 function banners() {
-  const note = loadNote ? `<p class="flag banner">${loadNote} <button class="link" data-act="dismissnote" data-dismiss>OK</button></p>` : '';
+  const note = loadNote ? `<p class="flag banner">${loadNote} ${SAFE.undo ? '<button class="link" data-act="repairundo">Undo</button> ' : ''}<button class="link" data-act="dismissnote" data-dismiss>OK</button></p>` : '';
   const failed = !saveFailed ? '' : VH
     ? `Your changes could not be written to the app’s files (${esc(VAULT.err || 'unknown error')}). Free some space on the phone; the app keeps trying.`
     : 'Storage is full or blocked: changes are not being kept. Export a backup from You › Backup and data.';
@@ -342,7 +342,17 @@ const ACT = {
   },
   refresh: () => refreshAll(),
   install: () => { installEvt?.prompt(); installEvt = null; },
-  export: () => { S.meta.exported = todayKey(); save(); saveText(`health-${todayKey()}.json`, backupText()); render(); },
+  // In a browser the text handed to the download is read back from its Blob and checked (safe.js); in the app,
+  // Files.kt reads the file back.
+  export: () => {
+    S.meta.exported = todayKey(); save();
+    const text = backupText(), name = `health-${todayKey()}.json`;
+    if (NATIVE) nat('saveFileChecked', name, 'application/json', text, bkSum(text));
+    else { const blob = saveText(name, text); bkCheckText(text, blob, 'a downloaded file').then(() => { render(); toast('Exported and checked'); }); }
+    render();
+  },
+  // The repair made on open, undone: the data goes back to the copy as it was read.
+  repairundo: () => { if (SAFE.undo && restoreSnapshot(SAFE.undo)) { SAFE.undo = null; SAFE.report = null; loadNote = ''; render(); toast('Repair undone'); } else toast('That copy could not be read'); },
   import: () => $('#imp').click(),
   importok: () => {
     const sid = snapshot('Before importing a backup');

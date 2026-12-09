@@ -5,7 +5,7 @@ const NATIVE = window.HealthNative || null;
 const NEV = {};
 window.__fromNative = (ev, data) => { try { NEV[ev]?.(data); } catch (e) { console.error(e); logError(e); } };
 function nat(method, ...args) { try { return NATIVE?.[method]?.(...args) ?? null; } catch (e) { console.error(e); logError(e); return null; } }
-function parse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+function parse(s) { try { return JSON.parse(s); } catch (e) { if (s != null) logError(e, 'native:answer'); return null; } }
 const APP = NATIVE ? parse(nat('info')) || {} : null;
 // A crash in the app's Kotlin code during the last run goes into the error log (errlog.js).
 function crashIn() {
@@ -306,12 +306,17 @@ function mergeSync(P, back = false) {
 // ---------- files, sharing and backup ----------
 function saveText(name, text, mime = 'application/json') {
   if (NATIVE) return nat('saveFile', name, mime, text);
-  const url = URL.createObjectURL(new Blob([text], { type: mime }));
+  const blob = new Blob([text], { type: mime }), url = URL.createObjectURL(blob);
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+  return blob;
 }
-NEV['file-saved'] = r => toast(r?.ok ? `Saved ${r.name || ''}`.trim() : r?.msg || 'Not saved');
+NEV['file-saved'] = r => {
+  // An export of your data, read back and compared by Files.kt, counts as a checked backup.
+  if (r?.ok && /^health-.*\.json$/.test(r.name || '') && r.sum) bkDone(r.verified === true, 'a file', r.sum);
+  toast(r?.ok ? `Saved ${r.name || ''}${r.verified === false ? ', but it did not read back the same' : ''}`.trim() : r?.msg || 'Not saved');
+};
 function shareText(title, text) {
   if (NATIVE) return nat('share', title, text);
   if (navigator.share) return navigator.share({ title, text }).catch(() => {}); // rejects when you close the share sheet
@@ -320,13 +325,18 @@ function shareText(title, text) {
 // The app writes a copy of everything to a folder you choose, once a day. It survives uninstalling the app.
 const BACKUP = { folder: null };
 function backupInfo() { if (NATIVE) BACKUP.folder = parse(nat('backupStatus'))?.folder || null; }
+// Each backup is read back by Files.kt and compared with the checksum sent with it before it counts (safe.js).
 function autoBackup(force) {
   if (!NATIVE || !BACKUP.folder || (!force && S.meta.backup === todayKey())) return;
-  nat('backupWrite', backupText(), !!force);
+  const text = backupText();
+  nat('backupWrite', text, !!force, bkSum(text));
 }
 NEV.backup = r => {
   if (r?.folder !== undefined) BACKUP.folder = r.folder;
-  if (r?.written) { S.meta.backup = todayKey(); save(); if (r.manual) toast('Backed up'); }
+  if (r?.written) {
+    S.meta.backup = todayKey(); bkDone(r.verified === true, r.folder || BACKUP.folder || 'the backup folder', r.sum);
+    if (r.manual) toast(r.verified ? 'Backed up and checked' : 'Backed up, but it did not read back the same. Try again.');
+  }
   if (r?.msg) toast(r.msg);
   if (r?.picked) { S.meta.welcomed = true; save(); autoBackup(true); }
   renderSoft();

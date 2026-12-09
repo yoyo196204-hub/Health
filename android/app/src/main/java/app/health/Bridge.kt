@@ -46,9 +46,11 @@ class Bridge(private val a: MainActivity) {
 
     // Files, sharing and the daily backup
     @JavascriptInterface fun saveFile(name: String, mime: String, text: String) = a.main.post { a.files.save(name, text, mime) }
+    /** An export of your data: read back after writing and compared with [sum] (Files.sum). */
+    @JavascriptInterface fun saveFileChecked(name: String, mime: String, text: String, sum: String) = a.main.post { a.files.save(name, text, mime, sum) }
     @JavascriptInterface fun backupStatus(): String = JSONObject().put("folder", a.files.folderName() ?: JSONObject.NULL).toString()
     @JavascriptInterface fun backupPick() = a.main.post { a.files.pickFolder() }
-    @JavascriptInterface fun backupWrite(json: String, manual: Boolean) { a.files.backup(json, manual) }
+    @JavascriptInterface fun backupWrite(json: String, manual: Boolean, sum: String) { a.files.backup(json, manual, sum) }
     @JavascriptInterface fun share(title: String, text: String) = a.main.post {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, text)
         try { a.startActivity(Intent.createChooser(send, title)) } catch (e: Exception) { /* nothing to share with */ }

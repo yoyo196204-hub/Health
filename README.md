@@ -69,6 +69,11 @@ home-screen widget shows the three rings; long-pressing the icon gives Log food,
 - **Daily backup**: a copy in a folder you choose survives uninstalling and a new phone. Export and import a file at any
   time.
 - **Browser**: localStorage and IndexedDB both hold it; export a backup now and then.
+- **Checked on open**: every copy is checked before it is used. A damaged one is repaired from the newest good restore
+  point, with a one-line notice and Undo (`safe.js`).
+- **Checked backups**: each backup and export is read back and compared by checksum before it counts. Storage health
+  (You › Backup and data) shows the last save, last checked backup, size, restore points and sync; Today shows a dot
+  when a backup is over 3 days old or something failed.
 - Removing old data, erasing and importing all keep a copy first and offer Undo; removals need a press and hold.
 - You › All your data lists every record: tap to change it, swipe left to delete it. What you delete stays deleted when
   the watch syncs again, and a typed value always wins over the watch.
@@ -109,6 +114,8 @@ home-screen widget shows the three rings; long-pressing the icon gives Log food,
   day's verdict.
 - **Restore points**: before each sync, import, restore or clean-up a copy is kept; You › Backup and data › Restore
   lists them (8 in the app, of which at most 4 from syncs; 3 in a browser), and undoing one wipes none of the others.
+- **Sync safety**: each sync file carries its device's save counter and a checksum. A file caught mid-write is read again
+  later; an older copy put back by a folder-sync app is skipped; two edits in the same moment settle the same way on both.
 - **Halftone**: You › Backup and data › Bring in Halftone adds a Halftone backup's sessions, shoulder reports,
   bodyweight and cardio.
 
