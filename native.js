@@ -39,7 +39,7 @@ function batteryBlock(why) {
 NEV.vault = r => { if (vaultDone(r)) render(); };
 
 // ---------- Health Connect ----------
-const SYNC = { busy: false, err: '', status: null, got: null, at: 0, zepp: 0, timer: null };
+const SYNC = { back: false, again: false, busy: false, err: '', status: null, got: null, at: 0, zepp: 0, timer: null };
 // How long Health Connect may take before the read counts as failed: a read that never answers must not leave the
 // app saying "Syncing…" forever and refusing every later sync.
 const SYNC_WAIT = 45000;
@@ -66,6 +66,8 @@ function calWindows(days) {
   return out;
 }
 function syncNow(days) {
+  // Asked while older history is being read back: the last few days are read as soon as that chunk is in.
+  if (NATIVE && SYNC.busy && SYNC.back) SYNC.again = true;
   if (!NATIVE || SYNC.busy) return;
   const last = S.meta.sync;
   days = days || (last ? clamp(Math.ceil((Date.now() - last) / DAY) + 2, 3, 30) : 30);
@@ -134,7 +136,8 @@ NEV['hc-write'] = R => {
 };
 NEV['hc-status'] = st => { SYNC.status = st; autoSync(); hcwSoon(); renderSoft(); };
 NEV['hc-data'] = P => {
-  SYNC.busy = false; clearTimeout(SYNC.timer);
+  SYNC.busy = SYNC.back = false; clearTimeout(SYNC.timer);
+  if (SYNC.again) { SYNC.again = false; setTimeout(() => syncNow(), 0); }
   if (P && !P.error && DATE.test(P.to) && P.to < todayKey()) return backIn(P);
   if (!P || P.error) SYNC.err = P?.error || 'Health Connect did not answer.';
   else {
@@ -161,9 +164,9 @@ function backStep() {
   const oldest = B?.to ? shift(B.to, -1) : shift(todayKey(), -30);
   const end = gapDays(oldest, todayKey());
   if (end > 3650) { S.meta.back = { ...B, done: true }; return save(); }
-  Object.assign(SYNC, { busy: true, err: '', at: Date.now() });
+  Object.assign(SYNC, { busy: true, back: true, err: '', at: Date.now() });
   clearTimeout(SYNC.timer);
-  SYNC.timer = setTimeout(() => { if (SYNC.busy) SYNC.busy = false; }, SYNC_WAIT * 2);
+  SYNC.timer = setTimeout(() => { if (SYNC.busy) SYNC.busy = SYNC.back = false; }, SYNC_WAIT * 2);
   nat('hcRead', JSON.stringify({ days: BACK_DAYS, end, windows: [] }));
 }
 function backIn(P) {
@@ -343,6 +346,7 @@ function refreshLine(a, b) {
   if (SYNC.err) return SYNC.err;
   return parts.length ? `New: ${parts.join(', ')}` : NATIVE ? `Up to date${S.meta.sync ? ` · synced ${ago(S.meta.sync)}` : ''}` : 'Up to date. In Chrome, everything here is already on this phone.';
 }
+const REFRESH_WAIT = 5000;
 function refreshAll() {
   if (REFRESH.on) return;
   Object.assign(REFRESH, { on: true, t: Date.now(), before: dataCounts() });
@@ -354,9 +358,11 @@ function refreshAll() {
     ogAuto(true); autoBackup(); devScan();
   }
   const finish = () => {
-    if (NATIVE && (SYNC.busy || OGF.busy || DEV.busy) && Date.now() - REFRESH.t < 15000) return setTimeout(finish, 250);
+    // Waits for what this pull started, a few seconds at most: anything slower shows up on its own when it lands.
+    const busy = NATIVE && ((SYNC.busy && !SYNC.back) || SYNC.again || OGF.busy || DEV.busy);
+    if (busy && Date.now() - REFRESH.t < REFRESH_WAIT) return setTimeout(finish, 150);
     REFRESH.on = false; ptrSpin(false); render();
-    const line = refreshLine(REFRESH.before, dataCounts());
+    const line = busy ? 'Still syncing. New data shows up as it arrives.' : refreshLine(REFRESH.before, dataCounts());
     buzz(SYNC.err ? 'warn' : 'ok'); toast(line, 3200);
   };
   setTimeout(finish, 650);

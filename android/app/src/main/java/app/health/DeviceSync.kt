@@ -20,6 +20,8 @@ import java.util.concurrent.Executors
  */
 class DeviceSync(private val a: MainActivity) {
     private val io = Executors.newSingleThreadExecutor()
+    // Looking in the folder has its own thread, so it never waits behind this device writing its own (large) file.
+    private val look = Executors.newSingleThreadExecutor()
     private val prefs get() = SyncFolder.prefs(a)
     private val inbox = ConcurrentLinkedQueue<String>()
 
@@ -59,7 +61,7 @@ class DeviceSync(private val a: MainActivity) {
      * has not changed is not read again. Changed ones are read here (or taken from the copy the background check read
      * ahead) and handed to the page one at a time by take(). The other devices' status files are read too.
      */
-    fun scan(seen: String) = io.execute {
+    fun scan(seen: String) = look.execute {
         val t = tree() ?: return@execute event(JSONObject().put("folder", JSONObject.NULL))
         try {
             val known = try { JSONObject(seen) } catch (e: Exception) { JSONObject() }

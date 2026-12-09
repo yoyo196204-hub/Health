@@ -1211,10 +1211,11 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.strictEqual(await page.$('.wkrv'), null);
   });
   await test('Today opens with one Next card: one line, one action, and nothing asked twice', async () => {
+    // One action of its own; a meal that is due may add one-tap chips for yesterday's or your usual (from noon on in the seed).
     await go('today');
-    const r = await page.evaluate(() => { const c = document.querySelectorAll('#view .nextcard'); return { n: c.length, acts: c[0]?.querySelectorAll('button, a').length, first: document.querySelector('#view .card') === c[0], id: nextAction().id,
+    const r = await page.evaluate(() => { const c = document.querySelectorAll('#view .nextcard'); return { n: c.length, acts: c[0]?.querySelectorAll(':scope > button, :scope > a').length, first: document.querySelector('#view .card') === c[0], id: nextAction().id,
       tiles: [...document.querySelectorAll('.nowlist .nwt b, .nowlist .nw b')].map(b => b.textContent)}; });
-    assert.deepStrictEqual([r.n, r.acts, r.first], [1, 1, true]);
+    assert.deepStrictEqual([r.n, r.acts, r.first], [1, 1, true], JSON.stringify(r));
     if (r.id === 'weight') assert.ok(!r.tiles.includes('Weigh in'), r.tiles.join());
     if (r.id === 'hrv') assert.ok(!r.tiles.includes('Morning check'), r.tiles.join());
   });

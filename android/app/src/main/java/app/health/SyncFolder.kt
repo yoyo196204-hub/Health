@@ -200,7 +200,7 @@ object SyncFolder {
     private fun cacheDir(c: Context) = File(c.filesDir, "devsync").apply { mkdirs() }
     private fun cacheFile(c: Context, name: String) = File(cacheDir(c), "${Integer.toHexString(name.hashCode())}.json")
     /** What the page has already merged: {name: lastModified}, handed over with each scan. */
-    fun seen(c: Context, json: String) { prefs(c).edit().putString("seen", json.take(20_000)).apply() }
+    fun seen(c: Context, json: String) { val v = json.take(20_000); if (prefs(c).getString("seen", null) != v) prefs(c).edit().putString("seen", v).apply() }
     private fun readAhead(c: Context, kids: List<Child>) {
         val seen = try { JSONObject(prefs(c).getString("seen", "{}")) } catch (e: Exception) { JSONObject() }
         val cached = try { JSONObject(prefs(c).getString("cached", "{}")) } catch (e: Exception) { JSONObject() }

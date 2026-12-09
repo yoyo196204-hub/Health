@@ -495,7 +495,7 @@ applyTheme();
 if (backfillMacros()) save();
 dailyBackup();
 navigator.storage?.persist?.().catch(() => {}); // the browser may refuse: storage is then best effort, which the app already handles
-if (NATIVE) { document.documentElement.classList.add('native'); crashIn(); hcCheck(); backupInfo(); autoBackup(); ogInfo(); ogAuto(); remindStatus(); remindPlan(); strapAuto(); devInfo(); devScan(); actIn(); setInterval(() => { if (!document.hidden) devScan(); }, 120000); }
+if (NATIVE) { document.documentElement.classList.add('native'); crashIn(); hcCheck(); backupInfo(); autoBackup(); ogInfo(); ogAuto(); remindStatus(); remindPlan(); strapAuto(); devInfo(); devScan(); actIn(); setInterval(() => { if (!document.hidden) devScan(); }, DEV_LOOK); }
 if (recovered) save();
 updatedNotice();
 // In a browser, IndexedDB may hold a newer copy than localStorage (localStorage was full or cleared).
