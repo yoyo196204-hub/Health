@@ -17,6 +17,7 @@ class Bridge(private val a: MainActivity) {
         .put("ble", a.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE))
         .put("code", BuildConfig.VERSION_CODE).put("rotor", a.feel.rotor)
         .put("model", android.os.Build.MODEL).put("maker", android.os.Build.MANUFACTURER).put("sdk", android.os.Build.VERSION.SDK_INT)
+        .put("fontScale", a.resources.configuration.fontScale.toDouble())
         .put("installed", try { a.packageManager.getPackageInfo(a.packageName, 0).lastUpdateTime } catch (e: Exception) { 0L })
         .toString()
 

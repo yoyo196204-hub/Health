@@ -106,6 +106,9 @@ class MainActivity : ComponentActivity() {
             allowContentAccess = false
             setSupportMultipleWindows(false)
             mediaPlaybackRequiresUserGesture = true
+            // The phone's font size is applied by the page (size.js, from info().fontScale), capped at the 1.3x every
+            // screen is tested at. Left to the WebView it would scale text with no cap and no test behind it.
+            textZoom = 100
         }
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? =

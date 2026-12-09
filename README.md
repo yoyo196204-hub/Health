@@ -28,8 +28,10 @@ cardio and the strap lab.
 Hold + (on any tab) for the three foods you log most at the meal due: slide onto one and let go, or tap one. Tap the
 tab you are on to go back to its top, and on Food, back to today.
 
-On a tablet or any window 900 px or wider (the OnePlus Pad 3 in either orientation), the tabs and the log button move
-into a rail down the left edge and each tab's cards flow into columns: two on the Pad, three on a large monitor. Food
+On a tablet, a phone on its side, or any window 900 px or wider, the tabs and the log button move into a rail down the
+left edge and each tab's cards are laid out in balanced columns (size.js): two on a phone on its side and the Pad
+upright, three on the Pad in landscape, where Today opens with a summary zone (what is next, last week, the rings) two
+columns wide. The phone's font size is followed up to 1.3×, the size every screen is tested at. Food
 shows the day's diary and adding side by side, so logging needs no page of its own. In landscape, a night, an entry,
 a data check's record, an evidence page or a strap recording opens in a panel down the right edge, beside the list it
 came from; back, Escape or a swipe to the right closes it. With a keyboard: 1–4 the tabs, N the log sheet, / food
@@ -123,6 +125,7 @@ is one copy of the code.
 node test/run.js        # engine tests, no browser needed
 node test/browser.js    # the screens in a real browser (needs Playwright)
 node test/copy.js       # the word budget: at most 6 words a heading and 25 a card body
+node test/fit.js        # every screen at 320–1,413 px, text at 1.3×, phone on its side, Pad both ways: nothing cut off or left empty
 node test/shots.js DIR [screen …]   # screenshots at 412 × 915 (W=360 for a narrower phone, TIME=07:30 for a time of day)
 node test/profile.js    # every screen and gesture on a year of data, CPU slowed 4×, at phone and tablet size
 ```
