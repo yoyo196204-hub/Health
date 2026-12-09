@@ -73,7 +73,8 @@ class DeviceSync(private val a: MainActivity) {
         val t = tree() ?: return@execute event(JSONObject().put("folder", JSONObject.NULL))
         try {
             val known = try { JSONObject(seen) } catch (e: Exception) { JSONObject() }
-            val mine = myFile(), all = JSONArray()
+            val mine = myFile()
+            val all = JSONArray()
             var n = 0
             for (c in children(t)) {
                 if (c.name == mine || !c.name.startsWith(PREFIX) || !c.name.endsWith(".json")) continue
