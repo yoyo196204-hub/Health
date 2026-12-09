@@ -58,6 +58,11 @@ jobs:
       - name: Impossible data
         run: CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/robust.js
 
+      # Every screen and sheet at 320, 360 and 412 px, with the phone's text at 1.3x, a phone on its side and the Pad both
+      # ways up: nothing cut off with "…", clipped or past the edge, and no wide card or column left mostly empty.
+      - name: Layout at every size
+        run: CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/fit.js
+
       # The word budget: every card's visible words against test/copy-baseline.json. A card that grows past it fails.
       - name: Copy budget
         run: CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/copy.js
