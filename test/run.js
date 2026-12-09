@@ -22,6 +22,7 @@ function sandbox() {
   vm.runInContext(fs.readFileSync(path.join(root, 'native.js'), 'utf8'), ctx, { filename: 'native.js' });
   vm.runInContext(fs.readFileSync(path.join(root, 'opengym.js'), 'utf8'), ctx, { filename: 'opengym.js' });
   vm.runInContext(fs.readFileSync(path.join(root, 'sync.js'), 'utf8'), ctx, { filename: 'sync.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'safe.js'), 'utf8'), ctx, { filename: 'safe.js' });
   // The globals app.js would normally define.
   vm.runInContext("var S = sanitize({}); var day = todayKey(); var trainDay = null;", ctx);
   return ctx;
@@ -2386,6 +2387,183 @@ test('the Android side: no internet permission, every new receiver private, and 
   // Kotlin allows one val per declaration: "val a = 1, b = 2" does not build.
   for (const f of fs.readdirSync(path.join(root, 'android/app/src/main/java/app/health')))
     fs.readFileSync(path.join(root, 'android/app/src/main/java/app/health', f), 'utf8').split('\n').forEach((l, i) => assert.doesNotMatch(l, /^\s*(val|var) \w+(: [\w<>?]+)? = [^,()]+, \w+ =/, `${f}:${i + 1}`));
+});
+
+// ---------- data safety (safe.js): damaged copies on open, checked backups, and sync that cannot go backwards ----------
+// A saved copy as this version writes it: seeded data, cleaned, with a save counter.
+const saved = (c, seq = 20) => run(c, `JSON.stringify(Object.assign(sanitize(raw), { meta: Object.assign(sanitize(raw).meta, { seq: ${seq} }) }))`);
+function phoneWith(c0, { vault = null, points = {}, local = null }) {
+  const st = { state: vault, snaps: {} };
+  const N = {
+    info: () => '{}', vaultRead: () => st.state, vaultWrite: j => { st.state = j; }, vaultFlush: () => {}, vaultStats: () => '{}', recAll: () => '[]', recBin: () => '[]',
+    vaultPoints: () => JSON.stringify(Object.entries(points).map(([name, p]) => ({ kind: 'day', name, at: p.at, bytes: p.text.length }))),
+    vaultPoint: (k, name) => points[name]?.text ?? null,
+    snapAdd: j => { const n = `${1.7e12 + Object.keys(st.snaps).length}.json`; st.snaps[n] = j; return n; }, snapGet: n => st.snaps[n] ?? null,
+    snapList: () => JSON.stringify(Object.keys(st.snaps).map(name => ({ name, at: +name.slice(0, 13), why: JSON.parse(st.snaps[name]).why }))),
+  };
+  const c = screens(c0.raw, N);
+  run(c, local != null ? `localStorage.setItem(KEY, ${JSON.stringify(local)})` : 'localStorage.removeItem(KEY)');
+  return { c, st };
+}
+test('on open, a truncated file in the app is replaced by the newest good restore point, chosen by save counter not by file time', c => {
+  c.raw = seedV3();
+  const good = saved(c, 30), older = saved(c, 10), full = run(c, 'Object.keys(sanitize(raw).weights).length');
+  // A clock that jumped forward made the older point look newer by its file time.
+  const { c: p } = phoneWith(c, { vault: good.slice(0, good.length >> 1), points: { 'a.json': { at: 2e12, text: older }, 'b.json': { at: 1.7e12, text: good } } });
+  run(p, 'S = load()');
+  assert.strictEqual(run(p, 'Object.keys(S.weights).length'), full);
+  assert.strictEqual(run(p, 'S.meta.seq'), 30, 'the point with the higher save counter');
+  assert.match(run(p, 'loadNote'), /restore point/);
+  assert.ok(run(p, "errList().some(e => e.d && /vault copy was unreadable/.test(e.m))"), 'logged as a data problem');
+});
+test('on open, bad JSON with no daily backup comes back from the copy kept before the last change', c => {
+  c.raw = seedV3();
+  run(c, "S = sanitize(raw); S.meta.seq = 5; snapshot('Before importing a backup'); localStorage.setItem(KEY, '{\"v\":4,\"weights\":{');");
+  run(c, 'S = load()');
+  assert.ok(run(c, 'Object.keys(S.lifts).length') > 0);
+  assert.match(run(c, 'loadNote'), /unreadable/);
+  assert.strictEqual(run(c, "localStorage.getItem(KEY + '.corrupt')"), '{"v":4,"weights":{');
+});
+test('on open, half-written records are repaired from the restore point, newer records are kept, and the repair can be undone', c => {
+  c.raw = seedV3();
+  const whole = JSON.parse(saved(c, 40)), d = Object.keys(whole.hrv).sort().pop(), f = Object.keys(whole.food).sort()[0];
+  const damaged = JSON.parse(JSON.stringify(whole));
+  damaged.hrv[d] = { rmssd: 41 };                        // the heart rate never written
+  damaged.food[f] = [{ id: 'x' }];                        // an entry cut off
+  damaged.weights['2099-01-01'] = 80; delete damaged.weights['2099-01-01'];
+  const today = run(c, 'todayKey()'); damaged.waist[today] = 88.5; damaged.meta.seq = 41;   // made after the point
+  run(c, `localStorage.setItem(KEY + '.bak', ${JSON.stringify(JSON.stringify(whole))}); localStorage.setItem(KEY, ${JSON.stringify(JSON.stringify(damaged))})`);
+  run(c, 'S = load()');
+  assert.deepStrictEqual(run(c, `S.hrv['${d}']`), JSON.parse(JSON.stringify(whole.hrv[d])), 'the morning check is whole again');
+  assert.strictEqual(run(c, `S.food['${f}'].length`), whole.food[f].length);
+  assert.strictEqual(run(c, `S.waist['${today}']`), 88.5, 'what was written after the point stays');
+  assert.strictEqual(run(c, 'SAFE.report.n'), 2);
+  assert.match(run(c, 'loadNote'), /2 records brought back/);
+  assert.ok(run(c, 'SAFE.undo'));
+  assert.ok(run(c, 'restoreSnapshot(SAFE.undo)'));
+  assert.strictEqual(run(c, `S.hrv['${d}']`), undefined, 'Undo goes back to the copy as it was read');
+});
+test('on open, a copy missing records the last save counted is filled back in, and an ordinary open repairs nothing', c => {
+  c.raw = seedV3();
+  run(c, 'S = sanitize(raw); save(); saveFlush()');
+  run(c, "localStorage.setItem(KEY + '.bak', localStorage.getItem(KEY))");
+  run(c, 'S = load()');
+  assert.strictEqual(run(c, 'SAFE.report'), null, 'a whole copy is left alone');
+  assert.strictEqual(run(c, 'dataErrors().length'), 0);
+  // Something cut forty days of food from the copy without a save of the app's own.
+  run(c, "const o = JSON.parse(localStorage.getItem(KEY)); for (const k of Object.keys(o.food).slice(0, 40)) delete o.food[k]; localStorage.setItem(KEY, JSON.stringify(o))");
+  const before = run(c, 'Object.keys(S.food).length');
+  run(c, 'S = load()');
+  assert.strictEqual(run(c, 'Object.keys(S.food).length'), before);
+  assert.strictEqual(run(c, 'SAFE.report.n'), Math.min(40, before));
+});
+test('on open, a clock that jumped cannot leave the last edit in the future, and entries dated ahead are counted', () => {
+  const c = screens({}); c.raw = seedV3(); run(c, 'localStorage.removeItem(KEY)');
+  run(c, "S = sanitize(raw); S.meta.edit = Date.now() + 5 * 365 * DAY; S.weights[shift(todayKey(), 400)] = 80; save(); saveFlush(); S = load()");
+  assert.ok(run(c, 'S.meta.edit <= Date.now()'));
+  assert.strictEqual(run(c, 'SAFE.future'), 1);
+  assert.match(run(c, 'healthCard()'), /Dated after today/);
+});
+test('backups: one read back the same counts, one that differs is flagged, and one older than 3 days asks gently', () => {
+  const c = screens({}); c.raw = seedV3();
+  run(c, 'S = sanitize(raw)');
+  assert.deepStrictEqual(run(c, 'safeAttention().map(a => a.line)'), ['No backup yet']);
+  run(c, "bkDone(true, 'Documents', bkSum('x'))");
+  assert.deepStrictEqual(run(c, 'safeAttention()'), []);
+  assert.match(run(c, 'healthCard()'), /Documents/);
+  run(c, 'S.meta.bkv.at -= 4 * DAY');
+  assert.deepStrictEqual(run(c, 'safeAttention().map(a => a.line)'), ['Last checked backup 4 days ago']);
+  assert.match(run(c, 'storeDot()'), /href="#set-data"/);
+  run(c, "bkDone(false, 'Documents', 'x')");
+  assert.strictEqual(run(c, 'safeAttention()[0].line'), 'Last backup failed its check');
+  // A sum stays with the data through a save and a load.
+  run(c, 'save(); saveFlush(); S = load()');
+  assert.strictEqual(run(c, 'S.meta.bkv.ok'), false);
+});
+atest('backups: an export is read back from its file and compared before it counts', async c => {
+  c.raw = seedV3();
+  run(c, 'S = sanitize(raw); t = backupText()');
+  await vm.runInContext("bkCheckText(t, new Blob([t]), 'a file')", c);
+  assert.strictEqual(run(c, 'S.meta.bkv.ok'), true);
+  await vm.runInContext("bkCheckText(t, new Blob([t.slice(0, -40)]), 'a file')", c);
+  assert.strictEqual(run(c, 'S.meta.bkv.ok'), false, 'a cut-off file does not count');
+});
+test('backups: the app reads its backup back with the same checksum the page sends', c => {
+  const files = fs.readFileSync(path.join(root, 'android/app/src/main/java/app/health/Files.kt'), 'utf8');
+  const bridge = fs.readFileSync(path.join(root, 'android/app/src/main/java/app/health/Bridge.kt'), 'utf8');
+  assert.match(bridge, /fun backupWrite\(json: String, manual: Boolean, sum: String\)/);
+  assert.match(bridge, /fun saveFileChecked\(/);
+  // Files.sum, as Kotlin runs it: 32-bit FNV-1a over UTF-16 units, then the length, both in base 36.
+  assert.match(files, /var h = 0x811c9dc5\.toInt\(\)/); assert.match(files, /h = h xor c\.code; h \*= 16777619/);
+  assert.match(files, /\(h\.toLong\(\) and 0xffffffffL\)\.toString\(36\) \+ s\.length\.toString\(36\)/);
+  const kt = s => { let h = 0x811c9dc5 | 0; for (const ch of s.split('')) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length.toString(36); };
+  for (const t of ['', '{"a":1}', 'ünïcødé 🏋️ data', run(c, 'JSON.stringify(sanitize({}))')]) assert.strictEqual(run(c, `bkSum(${JSON.stringify(t)})`), kt(t));
+});
+test('errors that touch your data are logged with where they happened and counted in Storage health', () => {
+  const c = screens({});
+  run(c, "logError(new Error('x'), 'store:keep undo copy', true); logError(new Error('y'), 'ui:thing')");
+  assert.strictEqual(run(c, 'dataErrors().length'), 1);
+  assert.match(run(c, 'errText()'), /store:keep undo copy.*\[data\] x/);
+  assert.match(run(c, 'S = sanitize({}); healthCard()'), /Problems this week/);
+});
+// Two devices, each writing its own file; the files as the other reads them.
+function twoDevices(c) {
+  run(c, `devFile = (st, who, seq, inst = 'i-' + who) => { const state = JSON.stringify(Object.assign({}, st, { recs: [] }));
+    return JSON.stringify({ app: 'health-sync', v: 2, from: who, at: Date.now(), edit: st.meta.edit, seq, inst, sum: bkSum(state), state: JSON.parse(state) }); }`);
+}
+test('sync: two devices that change the same record in the same moment end up with the same value', c => {
+  run(c, `A = sanitize({ weights: { '2026-03-01': 80 } }); B = sanitize({ weights: { '2026-03-01': 80 } });
+    const bA = devMerge(A, JSON.parse(JSON.stringify(B)), null, 0, 'Tab', 'Phone').base, bB = devMerge(B, JSON.parse(JSON.stringify(A)), null, 0, 'Phone', 'Tab').base;
+    const t = Date.now(); A.weights['2026-03-01'] = 81; A.meta.edit = t; B.weights['2026-03-01'] = 82; B.meta.edit = t;
+    const a0 = JSON.parse(JSON.stringify(A)), b0 = JSON.parse(JSON.stringify(B));
+    devMerge(A, b0, bA, t, 'Tab', 'Phone'); devMerge(B, a0, bB, t, 'Phone', 'Tab');`);
+  assert.strictEqual(run(c, "A.weights['2026-03-01']"), run(c, "B.weights['2026-03-01']"));
+  // Also on a first meeting with as much history on each side.
+  run(c, `A = sanitize({ steps: { '2026-03-02': 100 } }); B = sanitize({ steps: { '2026-03-03': 5 } }); A.profile.h = 170; B.profile.h = 180;
+    const a1 = JSON.parse(JSON.stringify(A)); devMerge(A, JSON.parse(JSON.stringify(B)), null, 0, 'Tab', 'Phone'); devMerge(B, a1, null, 0, 'Phone', 'Tab');`);
+  assert.strictEqual(run(c, 'A.profile.h'), run(c, 'B.profile.h'));
+});
+test('sync: an edit from a clock in the future does not win over a later real edit', c => {
+  run(c, `A = sanitize({ weights: { '2026-03-01': 80 } }); B = sanitize({ weights: { '2026-03-01': 80 } });
+    const bA = devMerge(A, JSON.parse(JSON.stringify(B)), null, 0, 'Tab', 'Phone').base;
+    B.weights['2026-03-01'] = 70; B.meta.edit = Date.now() + 3 * 365 * DAY;   // the tablet's clock ran years ahead
+    A.weights['2026-03-01'] = 81; A.meta.edit = Date.now();
+    devMerge(A, JSON.parse(JSON.stringify(B)), bA, B.meta.edit, 'Tab', 'Phone');`);
+  assert.strictEqual(run(c, "A.weights['2026-03-01']"), 81);
+});
+test('sync: an older copy of the other device’s file is skipped, so it cannot undo newer data', () => {
+  const { N, st } = fakePhone();
+  const c = screens({}, N);
+  twoDevices(c);
+  run(c, `T = sanitize({ weights: { '2026-03-01': 80 } }); T.meta.edit = Date.now() - 1000;
+    old = devFile(T, 'Pad 3 wxyz', 10); T.weights['2026-03-01'] = 79; T.meta.edit = Date.now(); now = devFile(T, 'Pad 3 wxyz', 12);`);
+  run(c, "devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 1, text: old }); devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 2, text: now })");
+  assert.strictEqual(run(c, "S.weights['2026-03-01']"), 79);
+  // A folder-sync app puts the older file back.
+  const r = run(c, "devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 3, text: old })");
+  assert.strictEqual(r.stale, true);
+  assert.strictEqual(run(c, "S.weights['2026-03-01']"), 79, 'the newer weigh-in stays');
+  assert.strictEqual(run(c, 'devMemo().seen["Health sync - Pad 3 wxyz.json"]'), 3, 'not read again until it changes');
+  // A reinstalled tablet counts from zero again: its new install is met afresh, not skipped.
+  run(c, "T.weights['2026-03-04'] = 78; devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 4, text: devFile(T, 'Pad 3 wxyz', 1, 'fresh') })");
+  assert.strictEqual(run(c, "S.weights['2026-03-04']"), 78);
+  assert.ok(st);
+});
+test('sync: a file caught while it is still being written is not taken in, and is read again when it changes', () => {
+  const { N } = fakePhone();
+  const c = screens({}, N);
+  twoDevices(c);
+  run(c, "T = sanitize({ weights: { '2026-03-01': 80 } }); T.meta.edit = Date.now(); f = devFile(T, 'Pad 3 wxyz', 5)");
+  // Cut mid-file, and a whole file whose state does not match its checksum (two writers at once).
+  assert.strictEqual(run(c, "devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 1, text: f.slice(0, f.length - 30) })"), null);
+  assert.strictEqual(run(c, "devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 2, text: f.replace('\"2026-03-01\":80', '\"2026-03-01\":60') })"), null);
+  assert.strictEqual(run(c, "S.weights['2026-03-01']"), undefined);
+  assert.strictEqual(run(c, 'devMemo().seen?.["Health sync - Pad 3 wxyz.json"]'), undefined, 'left to be read again');
+  run(c, "devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 3, text: f })");
+  assert.strictEqual(run(c, "S.weights['2026-03-01']"), 80);
+  // This device's own file carries the same guards.
+  const P = JSON.parse(run(c, 'DEV.me = "Phone abcd"; devPayload()'));
+  assert.deepStrictEqual([P.v, typeof P.seq, typeof P.inst, run(c, `bkSum(${JSON.stringify(JSON.stringify(P.state))})`) === P.sum], [2, 'number', 'string', true]);
 });
 
 (async () => {

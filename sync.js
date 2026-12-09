@@ -19,8 +19,15 @@ const DEV_QUIET = 3000, DEV_LOOK = 5000;
 const DEV = { folder: null, me: '', busy: false, at: 0, err: '', peers: [], dirty: false, timer: 0, merging: false, ok: 0, status: [], bg: 0, bgErr: '' };
 const DEV_KEY = 'health.devsync';
 // Kept per device and never synced: for each other device, the files already merged and the record hashes when last met.
-function devMemo() { try { return JSON.parse(localStorage.getItem(DEV_KEY)) || {}; } catch (e) { return {}; } }
-function devMemoPut(m) { try { localStorage.setItem(DEV_KEY, JSON.stringify(m)); } catch (e) { /* full: the next meeting is two-way, which deletes nothing */ } }
+function devMemo() { try { return JSON.parse(localStorage.getItem(DEV_KEY)) || {}; } catch (e) { logError(e, 'sync:memo'); return {}; } }
+// When it cannot be kept, the next meeting is a first one, which deletes nothing: logged, not shown.
+function devMemoPut(m) { try { localStorage.setItem(DEV_KEY, JSON.stringify(m)); } catch (e) { logError(e, 'sync:memo'); } }
+// This install's id, made once: a device that is reinstalled starts its save counter again, and the id says so.
+function devInst() {
+  const m = devMemo();
+  if (!m.inst) { m.inst = Math.random().toString(36).slice(2, 10); devMemoPut(m); }
+  return m.inst;
+}
 
 // The records, by section: dated maps (one record a day or a moment), maps of maps, and sections kept whole.
 const DEV_DATED = ['weights', 'waist', 'steps', 'sleep', 'rhr', 'sleepx', 'wx', 'ex', 'food', 'full', 'lifts', 'prehab', 'swaps', 'hrv', 'tags', 'lab', 'hrd', 'cardio', 'pairs', 'calr', 'wmin'];
@@ -70,12 +77,18 @@ function devResolve(u, lv, rv, preferR) {
   return preferR ? rv : lv;
 }
 // Merges the other device's state R into L, in place. base: { unit: [their hash, our hash] } from the last meeting,
-// or null the first time. Returns what changed here and the base for next time.
-function devMerge(L, R, base, rEdit = 0) {
+// or null the first time. rWho and lWho: the two devices' names. Returns what changed here and the base for next time.
+const DEV_SKEW = 5 * 60e3;
+function devMerge(L, R, base, rEdit = 0, rWho = '', lWho = '', now = Date.now()) {
   const lu = devUnits(L), ru = devUnits(R), first = !base;
   const richer = st => DEV_DATED.reduce((a, s) => a + Object.keys(st[s] || {}).length, 0);
-  // Who wins a record both changed: the newer edit; on a first meeting, the device with more history.
-  const preferR = first ? richer(R) > richer(L) : rEdit > (L.meta?.edit || 0);
+  // Who wins a record both changed: the newer edit; on a first meeting, the device with more history. A time in the
+  // future (a clock that jumped) counts as older than any real edit, so it cannot win every later conflict. A tie (both edited in the
+  // same moment, or as much history) goes to the same device on both sides, by name, so the two end up the same.
+  const sure = t => (t > now + DEV_SKEW ? 0 : t);
+  const rE = sure(rEdit), lE = sure(L.meta?.edit || 0), rR = richer(R), rL = richer(L);
+  const tie = String(rWho) > String(lWho);
+  const preferR = first ? rR > rL || (rR === rL && tie) : rE > lE || (rE === lE && tie);
   const next = {}, got = { added: 0, changed: 0, removed: 0, days: new Set() };
   for (const u of new Set([...lu.keys(), ...ru.keys()])) {
     const lv = lu.get(u), rv = ru.get(u), lh = devHash(lv), rh = devHash(rv), b = base?.[u];
@@ -108,7 +121,13 @@ function devInfo() {
 }
 function devStatusIn(list) { if (Array.isArray(list)) DEV.status = list.filter(obj).map(x => ({ who: str(x.who, 60), at: num(x.at, 0, 1e13) || 0, fg: num(x.fg, 0, 1e13) || 0 })); }
 // What goes in this device's file: the data and every recording, the same as a backup, plus who wrote it and when.
-function devPayload() { return JSON.stringify({ app: 'health-sync', v: 1, from: DEV.me, at: Date.now(), edit: S.meta.edit || 0, state: backupObj() }); }
+// seq: this device's save counter, which only grows, so a reader can tell an older copy of the file (put back by a
+// folder-sync app's conflict copy or a cloud drive's history) from a newer one; inst says which install it counts for.
+// sum: a checksum of the state, so a file read while it is still being written is not taken in half.
+function devPayload() {
+  const state = JSON.stringify(backupObj());
+  return `{"app":"health-sync","v":2,"from":${JSON.stringify(DEV.me)},"at":${Date.now()},"edit":${S.meta.edit || 0},"seq":${S.meta.seq || 0},"inst":${JSON.stringify(devInst())},"sum":${JSON.stringify(bkSum(state))},"state":${state}}`;
+}
 // After a change, the file is written once things go quiet (3 s), and at once when the app goes to the background.
 function devSoon() {
   if (!NATIVE || !DEV.folder || DEV.merging) return;
@@ -134,19 +153,29 @@ function devScan() {
 // One other device's file, read: merged, remembered, and said in one line.
 function devTakeIn(f) {
   let P;
-  try { P = JSON.parse(f.text); } catch (e) { return null; }   // caught mid-copy: read again when it changes
+  // Caught mid-copy: read again when it changes.
+  try { P = JSON.parse(f.text); } catch (e) { logError(new Error(`${f.name} was not whole`), 'sync:read'); return null; }
   if (!obj(P) || P.app !== 'health-sync' || !obj(P.state)) return null;
+  if (typeof P.sum === 'string' && bkSum(JSON.stringify(P.state)) !== P.sum) { logError(new Error(`${f.name} did not match its checksum`), 'sync:read'); return null; }
   const who = str(P.from, 60) || f.name.replace(/^Health sync - |\.json$/g, '');
   const memo = devMemo(), peers = (memo.peers ||= {}), was = peers[f.name];
+  // An older copy of a file already taken in (the same install, a lower save counter) would undo what came since:
+  // it is left alone, and the next newer copy is read as usual.
+  const seq = num(P.seq, 0, 1e12), inst = str(P.inst, 16);
+  if (was && inst && was.inst === inst && seq != null && was.seq != null && seq < was.seq) {
+    logError(new Error(`An older copy of ${f.name} (save ${seq}, already had ${was.seq}) was skipped`), 'sync:stale', true);
+    (memo.seen ||= {})[f.name] = f.at; devMemoPut(memo);
+    return { who, n: 0, stale: true };
+  }
   const R = sanitize(P.state), before = JSON.stringify(S);
   DEV.merging = true;
   let res, recs = { added: 0, newer: 0 };
   try {
-    res = devMerge(S, R, was ? was.base : null, num(P.edit, 0, 1e13) || 0);
+    res = devMerge(S, R, was && (!inst || !was.inst || was.inst === inst) ? was.base : null, num(P.edit, 0, 1e13) || 0, who, DEV.me);
     if (Array.isArray(P.state.recs)) recs = recMerge(P.state.recs);
   } finally { DEV.merging = false; }
   const n = res.got.added + res.got.changed + res.got.removed + recs.added + recs.newer;
-  peers[f.name] = { who, base: res.base, at: Date.now(), wrote: num(P.at, 1e12, 1e13) };
+  peers[f.name] = { who, base: res.base, at: Date.now(), wrote: num(P.at, 1e12, 1e13), seq, inst };
   (memo.seen ||= {})[f.name] = f.at;
   devMemoPut(memo);
   // A copy of what was here is kept only when the merge changed something, so a quiet sync leaves the copies alone.
@@ -173,6 +202,7 @@ NEV.devsync = r => {
       const f = parse(t);
       const got = f && devTakeIn(f);
       sid ||= got?.sid;   // the first copy: from before every merge of this look
+      if (got?.stale) toast(`Skipped an older copy of ${devName(got.who)}’s file`);
       if (got?.n) lines.push(`${devName(got.who)}: ${got.days ? plural(got.days, 'day') + ' updated' : plural(got.n, 'change')}${got.recs ? `, ${plural(got.recs, 'recording')}` : ''}`);
     }
     // Answers from a notification waited for this look in the folder (native.js). Undoing the sync keeps them.

@@ -26,6 +26,8 @@ const SETTINGS = {
   shake: [['on', 'off'], 'on'], amOpen: [['on', 'off'], 'on'], mealOpen: [['on', 'off'], 'on'],
 };
 let loadNote = '', saveFailed = false, loadedMain = false, recovered = '';
+// When this device last wrote the data, for Storage health (safe.js).
+const SAVED = { at: 0 };
 // Day tags (insights.js hrvFactors; their words are DAYTAGS in words.js): what the day held that the rest of the data
 // cannot show. A day with any tag, or with None, is answered, and what was not tapped on it counts as absent; a day never
 // answered stays unknown.
@@ -332,6 +334,8 @@ function sanitize(raw) {
     meta: {
       exported: DATE.test(meta.exported) ? meta.exported : null, watch: DATE.test(meta.watch) ? meta.watch : null,
       sync: num(meta.sync, 1e12, 1e13), fresh: cleanFresh(meta.fresh), backup: DATE.test(meta.backup) ? meta.backup : null,
+      // The last backup read back after writing (safe.js): when, where, whether it matched, its checksum.
+      bkv: obj(meta.bkv) && num(meta.bkv.at, 1e12, 1e13) != null ? { at: +meta.bkv.at, ok: meta.bkv.ok === true, where: str(meta.bkv.where, 60), sum: str(meta.bkv.sum, 24) } : null,
       h9: h9 && str(h9.id, 64) ? Object.assign({ id: str(h9.id, 64), name: str(h9.name, 40) }, num(h9.t, 1e12, 1e13) ? { t: num(h9.t, 1e12, 1e13) } : {}) : null,
       tgt: tg && num(tg.k, 800, 6000) != null && DATE.test(tg.at) ? { k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) } : null,
       edit: num(meta.edit, 1e12, 1e13), welcomed: meta.welcomed === true, seq: num(meta.seq, 0, 1e12) || 0, ver: str(meta.ver, 12) || null, wk: DATE.test(meta.wk) ? meta.wk : null, imported: str(meta.imported, 40) || null,
@@ -377,30 +381,42 @@ function cleanOk(v) {
 const VH = typeof window !== 'undefined' && window.HealthNative && typeof window.HealthNative.vaultRead === 'function' ? window.HealthNative : null;
 const SEQ = { hi: 0 };
 const VAULT = { on: !!VH, ok: null, at: 0, bytes: 0, err: '', seq: 0, timer: null, src: '', fails: 0 };
-function readKey(key) {
-  const raw = localStorage.getItem(key);
-  return raw == null ? undefined : sanitize(JSON.parse(raw));
-}
-function vaultText() { try { return VH ? VH.vaultRead() : null; } catch (e) { return null; } }
+function vaultText() { try { return VH ? VH.vaultRead() : null; } catch (e) { logError(e, 'store:read vault', true); return null; } }
+// On open: every copy is checked (safe.js) and the newest whole one is used. A damaged one is repaired from the newest
+// good restore point; with none whole, the newest good restore point is used, and the damaged text is set aside.
 function load() {
-  let main, vault;
-  try {
-    try { main = readKey(KEY); }
-    catch (e) { try { localStorage.setItem(KEY + '.corrupt', String(localStorage.getItem(KEY)).slice(0, 4e6)); } catch (_) { /* no room */ } main = null; }
-  } catch (e) { main = undefined; }
-  if (VH) {
-    const t = vaultText();
-    if (t) try { vault = sanitize(JSON.parse(t)); } catch (e) { vault = null; logError?.(new Error('The vault copy could not be read')); }
+  let lsText, blocked = false;
+  try { lsText = localStorage.getItem(KEY); } catch (e) { blocked = true; }
+  const census = censusGet();
+  const main = lsText == null ? null : checkCopy(lsText, 'local');
+  const vault = VH ? checkCopy(vaultText(), 'vault') : null;
+  if (main && !main.ok) {
+    try { localStorage.setItem(KEY + '.corrupt', String(lsText).slice(0, 4e6)); } catch (e) { logError(e, 'store:set aside', true); }
+    logError(new Error(`This phone’s quick copy was ${main.why}`), 'store:open', true);
   }
+  if (vault && !vault.ok && vault.why !== 'missing') logError(new Error(`The vault copy was ${vault.why}`), 'store:open', true);
+  const vOk = vault?.ok ? vault : null, mOk = main?.ok ? main : null;
+  let pick = null;
   // The newest of the two; on a tie the vault, which is written atomically.
-  if (vault && (!main || (vault.meta.seq || 0) >= (main.meta.seq || 0))) { loadedMain = true; VAULT.src = 'vault'; VAULT.seq = vault.meta.seq || 0; SEQ.hi = Math.max(VAULT.seq, main?.meta.seq || 0); if (main === null) loadNote = 'This phone’s quick copy was damaged; the app’s own files were complete, so nothing was lost.'; return vault; }
-  if (main) { loadedMain = true; VAULT.src = 'local'; SEQ.hi = Math.max(main.meta.seq || 0, vault?.meta.seq || 0); if (VH && vault !== undefined) recovered = 'local'; return main; }
-  try {
-    const bak = readKey(KEY + '.bak');
-    if (bak) { recovered = 'bak'; loadNote = 'Saved data was unreadable. Restored the automatic backup from the day before.'; return bak; }
-  } catch (e) { logError(e, 'store:read backup'); }
-  if (main === null || vault === null) loadNote = 'Saved data was unreadable and has been set aside. Restore a point from You › Backup and data, or import your last backup.';
-  else if (main === undefined && !VH) { try { localStorage.getItem('x'); } catch (e) { loadNote = 'This browser is blocking storage. Nothing you enter will be kept.'; } }
+  if (vOk && (!mOk || vOk.seq >= mOk.seq)) {
+    pick = vOk; VAULT.src = 'vault'; VAULT.seq = vOk.seq; SEQ.hi = Math.max(vOk.seq, mOk?.seq || 0);
+    if (main && !main.ok) loadNote = 'This phone’s quick copy was damaged; the app’s own files were complete, so nothing was lost.';
+  } else if (mOk) {
+    pick = mOk; VAULT.src = 'local'; SEQ.hi = Math.max(mOk.seq, vOk?.seq || 0);
+    if (VH && vault?.why !== 'missing') recovered = 'local';
+  }
+  if (pick) { loadedMain = true; return clockCheck(damaged(pick, census) ? safeRepair(pick, census) : pick.st); }
+  // Nothing whole: the newest good restore point.
+  const from = (main || vault) ? repairSources()[0] : null;
+  if (from) {
+    recovered = 'bak'; SEQ.hi = Math.max(SEQ.hi, from.seq);
+    loadNote = from.src === 'bak' ? 'Saved data was unreadable. Restored the automatic backup from the day before.'
+      : 'Saved data was unreadable. Restored the newest good restore point.';
+    logError(new Error(`Restored from ${from.src}`), 'store:open', true);
+    return clockCheck(from.st);
+  }
+  if (main || (vault && vault.why !== 'missing')) loadNote = 'Saved data was unreadable and has been set aside. Restore a point from You › Backup and data, or import your last backup.';
+  else if (blocked && !VH) loadNote = 'This browser is blocking storage. Nothing you enter will be kept.';
   return sanitize({});
 }
 // A save is two parts. The counter moves at once, so nothing can be written over by an older copy; the writing
@@ -431,7 +447,9 @@ function saveWrite() {
   let text;
   try { text = JSON.stringify(S); } catch (e) { logError?.(e); return; }
   let local = true;
-  try { localStorage.setItem(KEY, text); } catch (e) { local = false; }
+  try { localStorage.setItem(KEY, text); } catch (e) { local = false; if (!VH) logError(e, 'store:write', true); }
+  if (local || VH) censusPut(S);
+  if (local) SAVED.at = Date.now();
   if (VH) {
     // The vault is the main copy: a full localStorage only means the quick copy lags. The start always picks the newest.
     if (!local) try { localStorage.removeItem(KEY); } catch (e) { /* storage blocked: nothing to free */ }
@@ -450,7 +468,7 @@ function vaultPush() {
   VAULT.timer = null; saveFlush();
   const text = VAULT.textSeq === S.meta.seq && VAULT.text ? VAULT.text : JSON.stringify(S);
   VAULT.text = null;
-  try { VH.vaultWrite(text, S.meta.seq || 0); } catch (e) { VAULT.ok = false; VAULT.err = String(e.message || e); VAULT.fails++; }
+  try { VH.vaultWrite(text, S.meta.seq || 0); } catch (e) { VAULT.ok = false; VAULT.err = String(e.message || e); VAULT.fails++; logError(e, 'store:vault write', true); }
 }
 // Called when the app goes to the background: everything queued reaches the disk now.
 function flushMirror() {
@@ -478,11 +496,11 @@ function vaultSettle() {
     localStorage.setItem(KEY + '.vault', '1');
   } catch (e) { logError(e, 'store:vault settle'); }
 }
-function vaultStats() { try { return VH ? JSON.parse(VH.vaultStats()) : null; } catch (e) { return null; } }
-function vaultPoints() { try { return VH ? JSON.parse(VH.vaultPoints()) : []; } catch (e) { return []; } }
+function vaultStats() { try { return VH ? JSON.parse(VH.vaultStats()) : null; } catch (e) { logError(e, 'store:vault stats'); return null; } }
+function vaultPoints() { try { return VH ? JSON.parse(VH.vaultPoints()) : []; } catch (e) { logError(e, 'store:restore points', true); return []; } }
 // A restore point, read and checked before anything is replaced.
 function vaultPoint(kind, name) {
-  try { const t = VH?.vaultPoint(kind, name); return t ? sanitize(JSON.parse(t)) : null; } catch (e) { return null; }
+  try { const t = VH?.vaultPoint(kind, name); return t ? sanitize(JSON.parse(t)) : null; } catch (e) { logError(e, 'store:read point ' + name, true); return null; }
 }
 
 // ---------- the browser's second copy: IndexedDB ----------
@@ -494,8 +512,8 @@ function idbOpen() {
       const rq = indexedDB.open('health-state', 1);
       rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
       rq.onsuccess = () => { IDBS.db = rq.result; IDBS.ok = true; res(IDBS.db); };
-      rq.onerror = () => res(null);
-    } catch (e) { res(null); }
+      rq.onerror = () => { logError(rq.error || 'IndexedDB would not open', 'store:second copy'); res(null); };
+    } catch (e) { logError(e, 'store:second copy'); res(null); }
   });
 }
 function idbQueue(text, seq) { IDBS.text = text; IDBS.seq = seq; clearTimeout(IDBS.timer); IDBS.timer = setTimeout(idbFlush, 800); }
@@ -505,7 +523,7 @@ async function idbFlush() {
   const db = await idbOpen(), text = IDBS.text, seq = IDBS.seq;
   IDBS.text = null;
   if (!db) { IDBS.ok = false; return; }
-  try { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ seq, text, at: Date.now() }, 'state'); tx.onerror = () => { IDBS.ok = false; }; } catch (e) { IDBS.ok = false; }
+  try { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ seq, text, at: Date.now() }, 'state'); tx.oncomplete = () => { SAVED.at = Date.now(); }; tx.onerror = () => { IDBS.ok = false; logError(tx.error || 'write failed', 'store:second copy', true); }; } catch (e) { IDBS.ok = false; logError(e, 'store:second copy', true); }
 }
 // On start in a browser: if IndexedDB has a newer copy than localStorage (localStorage was full or cleared), use it.
 async function idbNewer() {
@@ -515,9 +533,9 @@ async function idbNewer() {
   return new Promise(res => {
     try {
       const rq = db.transaction('kv').objectStore('kv').get('state');
-      rq.onsuccess = () => { const v = rq.result; if (!v || (v.seq || 0) <= (S.meta.seq || 0)) return res(null); try { res(sanitize(JSON.parse(v.text))); } catch (e) { res(null); } };
-      rq.onerror = () => res(null);
-    } catch (e) { res(null); }
+      rq.onsuccess = () => { const v = rq.result; if (!v || (v.seq || 0) <= (S.meta.seq || 0)) return res(null); const c = checkCopy(v.text, 'second copy'); if (!c.ok) logError(new Error(`The browser’s second copy was ${c.why}`), 'store:second copy', true); res(c.ok && !c.lost.length ? c.st : null); };
+      rq.onerror = () => { logError(rq.error || 'read failed', 'store:second copy'); res(null); };
+    } catch (e) { logError(e, 'store:second copy'); res(null); }
   });
 }
 // Once a day, before anything is written, keep a copy of the last good state (the browser only: the vault keeps its own).
@@ -551,13 +569,13 @@ function snapLocal() {
     const v = JSON.parse(localStorage.getItem(SNAP) || 'null');
     // One copy, as earlier versions kept it, becomes a list of one.
     return Array.isArray(v) ? v.filter(obj) : obj(v) && obj(v.data) ? [Object.assign({ id: 's' + v.at }, v)] : [];
-  } catch (e) { return []; }
+  } catch (e) { logError(e, 'store:undo copies', true); return []; }
 }
 // The copies, newest first: [{ id, at, why }].
 function snapList() {
   if (snapCache) return snapCache;
   let L = [];
-  if (VH && typeof VH.snapList === 'function') { try { L = JSON.parse(VH.snapList()).map(x => ({ id: str(x.name, 40), at: x.at, why: x.why })); } catch (e) { L = []; } }
+  if (VH && typeof VH.snapList === 'function') { try { L = JSON.parse(VH.snapList()).map(x => ({ id: str(x.name, 40), at: x.at, why: x.why })); } catch (e) { L = []; logError(e, 'store:undo copies', true); } }
   else L = snapLocal().map(x => ({ id: str(x.id, 40), at: x.at, why: x.why }));
   return (snapCache = L.filter(x => x.id && num(x.at, 1e12, 1e13)).map(x => ({ id: x.id, at: +x.at, why: str(x.why, 80) })).sort((a, b) => b.at - a.at));
 }
@@ -566,18 +584,18 @@ function snapPut(o, sync = false, text = null) {
   snapCache = undefined;
   if (VH) {
     const t = text ? `{"at":${o.at},"why":${JSON.stringify(o.why)},"data":${text}}` : JSON.stringify(o);
-    try { return VH.snapAdd(t, !!sync) || null; } catch (e) { return null; }
+    try { return VH.snapAdd(t, !!sync) || null; } catch (e) { logError(e, 'store:keep undo copy', true); return null; }
   }
   const id = `s${o.at}${Math.random().toString(36).slice(2, 6)}`;
   let L = [Object.assign({ id }, o, text ? { data: JSON.parse(text) } : {}), ...snapLocal()].slice(0, SNAP_N);
   while (L.length > 1 && JSON.stringify(L).length > SNAP_CHARS) L.pop();
   for (;;) {
-    try { localStorage.setItem(SNAP, JSON.stringify(L)); return id; } catch (e) { if (L.length <= 1) return null; L.pop(); }
+    try { localStorage.setItem(SNAP, JSON.stringify(L)); return id; } catch (e) { if (L.length <= 1) { logError(e, 'store:keep undo copy', true); return null; } L.pop(); }
   }
 }
 function snapData(id) {
   if (!id) return null;
-  if (VH) { try { return JSON.parse(VH.snapGet(id) || 'null'); } catch (e) { return null; } }
+  if (VH) { try { return JSON.parse(VH.snapGet(id) || 'null'); } catch (e) { logError(e, 'store:read undo copy', true); return null; } }
   return snapLocal().find(x => x.id === id) || null;
 }
 function snapshot(why, sync = false) { return snapPut({ at: Date.now(), why: str(why, 80), data: S }, sync); }
@@ -590,7 +608,7 @@ function restoreSnapshot(id) {
     S = sanitize(s.data); S.meta.seq = seq; save();
     snapPut({ at: Date.now(), why: 'Before undo', data: before });
     return true;
-  } catch (e) { return false; }
+  } catch (e) { logError(e, 'store:undo', true); return false; }
 }
 
 // ---------- what is stored, and cutting old data ----------
@@ -602,7 +620,7 @@ const STREAMS = {
 };
 function usage() {
   let bytes = 0;
-  try { bytes = new Blob([JSON.stringify(S)]).size; } catch (e) { bytes = JSON.stringify(S).length; }
+  try { bytes = new Blob([JSON.stringify(S)]).size; } catch (e) { bytes = JSON.stringify(S).length; /* no Blob here: characters are close enough */ }
   const groups = Object.entries(STREAMS).map(([g, [label, keys]]) => {
     const days = new Set();
     for (const k of keys) for (const d of Object.keys(S[k] || {})) days.add(d);

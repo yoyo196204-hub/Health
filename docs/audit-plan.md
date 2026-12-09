@@ -53,7 +53,8 @@ The trouble is in what the app tells the user, and in how much of it there is.**
 7. **Every name is global**: about 45 scripts load in order into one global scope, with 30–76 top-level names each (`store.js` 76,
    `h9.js` 75). The order of `index.html` holds the whole dependency graph, and the same list is copied by hand into `sw.js`.
 8. **`styles.css` is 151 KB** (1,764 lines). No one has measured how much of it is unused.
-9. **Errors swallowed silently** in 28 places (`catch {}` / `.catch(() => {})`), the most in `h9.js` (6) and `store.js` (5).
+9. **Errors swallowed silently** in 28 places (`catch {}` / `.catch(() => {})`), the most in `h9.js` (6) and `store.js` (5). *Done in Wave 4 (data safety): each now goes to the error log with where it happened; the ones that touch your data are
+   marked and counted in Storage health. The few left quiet (sound, vibration, wake lock, share sheet) are expected and commented.*
 
 ### D. Product weaknesses (things that should be better)
 

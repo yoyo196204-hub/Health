@@ -233,7 +233,7 @@ function trainCard() {
 function vToday() {
   const h = new Date().getHours(), greet = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   return `${appbar(greet, dateLabel(todayKey(), { weekday: 'long', day: 'numeric', month: 'long' }), syncPill())}
-    ${devChip()}${welcome()}${needsSyncLine() ? syncLine() : ''}${part(hintCard)}
+    ${devChip()}${storeDot()}${welcome()}${needsSyncLine() ? syncLine() : ''}${part(hintCard)}
     ${part(illCard)}${part(o2Card)}<div class="hero">${part(nextCard)}${part(weekDue)}${part(trio)}</div>${part(updCard)}${part(nowList)}${weekDue() ? '' : part(dataDays() < DATA_MIN ? startCard : insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`;
 }
 

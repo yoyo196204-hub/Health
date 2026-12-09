@@ -50,7 +50,7 @@ async function webAttach(dev) {
   if (!ch.__h) { ch.__h = e => hrData(e.target.value, Date.now()); ch.addEventListener('characteristicvaluechanged', ch.__h); }
   await ch.startNotifications();
   Object.assign(HR, { conn: 'on', name: dev.name || 'Strap', gatt, dev });
-  try { HR.battery = (await (await (await gatt.getPrimaryService('battery_service')).getCharacteristic('battery_level')).readValue()).getUint8(0); } catch (e) { /* no battery service */ }
+  try { HR.battery = (await (await (await gatt.getPrimaryService('battery_service')).getCharacteristic('battery_level')).readValue()).getUint8(0); } catch (e) { logError(e, 'h9:battery'); }
   try { HR.loc = (await svc.getCharacteristic('body_sensor_location').then(c => c.readValue())).getUint8(0); } catch (e) { /* not reported */ }
 }
 // The strap dropped in Chrome. Unless you disconnected it, it is called back as on Android: at once, then with a
@@ -423,7 +423,7 @@ function cardioNow() {
   return { t: HR.t0, kind: HR.kind, dur: Math.round(dur), avg: HR.n ? Math.round(HR.sum / HR.n) : null, max: HR.max, z: HR.z.map(Math.round), tr: HR.tr, a1: HR.a1 };
 }
 function draftWrite() { try { localStorage.setItem(DRAFT, JSON.stringify(Object.assign(cardioNow(), { at: Date.now() }))); } catch (e) { logError(e, 'h9:draft'); } }
-function draftDrop() { try { localStorage.removeItem(DRAFT); } catch (e) { /* storage blocked: there is no draft to drop */ } }
+function draftDrop() { try { localStorage.removeItem(DRAFT); } catch (e) { logError(e, 'h9:drop draft'); } }
 // A session interrupted by a crash or a killed app, still unsaved: offered back once.
 function draftFound() {
   if (HR.mode === 'workout') return null;
@@ -431,7 +431,7 @@ function draftFound() {
     const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
     if (!d || !(d.dur >= 60) || !d.avg || Date.now() - d.at > 36 * 36e5) return null;
     return d;
-  } catch (e) { return null; }
+  } catch (e) { logError(e, 'h9:read draft', true); return null; }
 }
 function cardioSave(x) {
   const th = hrvThreshold(x.a1), k = dk(new Date(x.t));

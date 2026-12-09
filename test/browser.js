@@ -33,10 +33,11 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
 
   for (const tab of ['today', 'recovery', 'review', 'me']) await test(`${tab}: a finger scrolls the page`, async () => {
     await go(tab); await page.evaluate(() => scrollTo(0, 0));
-    // Not on a ring: an upward swipe that starts on one of Today's rings logs for it instead (flow.js).
-    const y0 = await page.evaluate(() => { for (let y = 620; y < 820; y += 10) if (!document.elementFromPoint(200, y)?.closest('[data-up] .ring')) return y; return 620; });
+    // Clear of Today's rings: an upward swipe that starts on or just beside one logs for it instead (flow.js).
+    const y0 = await page.evaluate(() => { const ok = y => { const e = document.elementFromPoint(200, y); return e?.closest('#view') && ![0, -12, 12].some(d => document.elementFromPoint(200, y + d)?.closest('[data-up], .trio')); };
+      for (let y = 620; y < 820; y += 10) if (ok(y)) return y; for (let y = 600; y > 250; y -= 10) if (ok(y)) return y; return 620; });
     await drag(200, y0, 200, y0 - 400);
-    assert.ok(await page.evaluate(() => scrollY >= Math.min(150, document.documentElement.scrollHeight - innerHeight - 2)), `scrolled ${await page.evaluate(() => scrollY)} px of ${await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)}`);
+    assert.ok(await page.evaluate(() => scrollY >= Math.min(150, document.documentElement.scrollHeight - innerHeight - 2)), `scrolled ${await page.evaluate(() => scrollY)} px of ${await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)} from y ${y0} (${await page.evaluate(y => { const e = document.elementFromPoint(200, y); return e ? e.tagName + '.' + e.className : '-'; }, y0)})`);
   });
   await test('a sideways swipe changes tab, and the page is left where it belongs', async () => {
     await go('today'); await page.evaluate(() => scrollTo(0, 0));
@@ -1027,7 +1028,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       assert.ok(chips.length >= 4, `${chips.length} chips`);
       const tops = await page.evaluate(() => [...new Set([...document.querySelectorAll('.jumps .chip')].map(b => Math.round(b.getBoundingClientRect().top)))]);
       assert.strictEqual(tops.length, 1, 'the chips sit on one line');
-      const want = { Storage: 'Where your data is', Backups: 'Backups', Restore: 'Restore', 'Bring in': 'Bring in Halftone', Stored: 'What is stored', 'Clean up': 'Remove old data', 'Start again': 'Start again' };
+      const want = { Health: 'Storage health', Storage: 'Where your data is', Backups: 'Backups', Restore: 'Restore', 'Bring in': 'Bring in Halftone', Stored: 'What is stored', 'Clean up': 'Remove old data', 'Start again': 'Start again' };
       for (const [label, id] of chips) {
         await page.evaluate(() => scrollTo(0, 0));
         await page.evaluate(v => document.querySelector(`.jumps .chip[data-v="${v}"]`).click(), id);

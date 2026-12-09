@@ -239,8 +239,9 @@ function vSetData() {
   const pre = groups.length ? prune(cutDate(), groups, true) : { days: 0, n: {} };
   const V = VH ? vaultStats() : null, recN = RSTORE.map.size;
   // ---- where it is ----
-  const saved = VH ? (VAULT.ok === false ? `<span class="bad">Last write failed: ${esc(VAULT.err)}. Retrying.</span>` : V?.saved ? `Saved ${ago(V.saved)}${VAULT.ok ? ', read back and checked' : ''}` : 'Not written yet')
-    : saveFailed ? '<span class="bad">Not being saved: storage is full or blocked</span>' : `Saved in this browser${IDBS.ok ? ', with a second copy in its database' : ''}`;
+  // When the last save was is in Storage health; here only a failure, with what is wrong.
+  const saved = VH ? (VAULT.ok === false ? `<span class="bad">Last write failed: ${esc(VAULT.err)}. Retrying.</span>` : '')
+    : saveFailed ? '<span class="bad">Not being saved: storage is full or blocked</span>' : '';
   const where = VH ? table([
       trow('Logs, settings and targets', bytes(V?.state || U.bytes)),
       trow('Strap recordings', (V?.recN ?? recN) ? `${plural(V?.recN ?? recN, 'recording')} · ${bytes(V?.recs || 0)}` : 'None yet'),
@@ -263,15 +264,16 @@ function vSetData() {
     `<button class="ghost sm" data-hold="ptrestore" data-v="${x.kind}|${esc(x.name)}">Hold to restore</button></div>` +
     `</li>`).join('')}</ul>`
     : para('The first appears tomorrow. One a day is kept for 14 days, one a month for two years.');
-  const binRecs = VH && V?.binN ? (() => { try { return JSON.parse(VH.recBin()).filter(x => x && !RSTORE.map.has(x.id)); } catch (e) { return []; } })() : [];
+  const binRecs = VH && V?.binN ? (() => { try { return JSON.parse(VH.recBin()).filter(x => x && !RSTORE.map.has(x.id)); } catch (e) { logError(e, 'me:deleted recordings', true); return []; } })() : [];
   const fmtN = n => Object.entries(n).filter(([, c]) => c).map(([k, c]) => `${c} ${({ food: 'food days', full: 'day flags',
       weights: 'weigh-ins', waist: 'waist readings', steps: 'step days', sleep: 'nights', sleepx: 'sleep details',
       rhr: 'resting HR days', wx: 'watch extras', ex: 'watch workout days', hrv: 'morning checks', hrd: 'heart-rate days',
       lab: 'lab sessions', lifts: 'lifting sessions', cardio: 'cardio days', prehab: 'warm-ups', swaps: 'swaps' })[k]
       || k}`).join(', ');
   return jumpSecs([
-    { chip: 'Storage', id: 'ds-where', title: 'Where your data is', body: `<p class="savedline">${ic('check')} ${saved}</p>${where}` },
-    { chip: 'Backups', id: 'ds-backup', title: 'Backups', body: `${auto}${para(S.meta.exported ? `Last exported to a file ${dateLabel(S.meta.exported)}.` : 'Never exported to a file.')}
+    { chip: 'Health', id: 'ds-health', title: 'Storage health', body: healthCard() },
+    { chip: 'Storage', id: 'ds-where', title: 'Where your data is', body: `${saved ? `<p class="savedline">${ic('check')} ${saved}</p>` : ''}${where}` },
+    { chip: 'Backups', id: 'ds-backup', title: 'Backups', body: `${auto}${NATIVE ? para(S.meta.exported ? `Last exported to a file ${dateLabel(S.meta.exported)}.` : 'Never exported to a file.') : ''}
       <div class="rowb"><button class="ghost" data-act="export">Export a file</button><button class="ghost" data-act="import">Import a file</button><input type="file" id="imp" accept="application/json,.json" hidden></div>` },
     { chip: 'Restore', id: 'ds-restore', title: 'Restore', body: `${snaps.length ? `<h3>Before recent changes</h3><ul class="list points">${snaps.map(x => `<li><div class="row"><span class="grow">` +
       `<span class="nm">${esc(x.why || 'A copy')}</span><span class="sub">${ago(x.at)}</span></span>` +
