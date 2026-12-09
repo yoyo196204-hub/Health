@@ -1341,6 +1341,30 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await page.tap('#tabs a[href="#food"]'); await page.waitForTimeout(500);
     assert.strictEqual(await page.evaluate(() => day === todayKey()), true);
   });
+  await test('an update found in a folder shows as Update ready on Today and installs from its button, with progress', async () => {
+    await go('today');
+    const r = await page.evaluate(() => {
+      const calls = [], was = updOn;
+      updOn = () => true;
+      const keep = nat; nat = m => { calls.push(m); return null; };
+      try {
+        NEV.update({ state: 'none', folder: 'Download', canInstall: true });
+        const none = !$('.updcard');
+        NEV.update({ state: 'ready', folder: 'Download', canInstall: true, update: { name: '3.99', code: 199, size: 9e6, file: 'health.apk', from: 'Download', release: { name: '3.99', notes: ['A change'] } } });
+        render();
+        const card = $('.updcard'), notes = card?.querySelector('.updnotes')?.textContent.trim();
+        card?.querySelector('[data-act="updinstall"]')?.click();
+        NEV.updprog({ p: 0.4 });
+        const bar = getComputedStyle($('#updbar')).getPropertyValue('--p').trim();
+        NEV.update({ state: 'ready', canInstall: true, update: UPD.up, err: 'Cancelled. Nothing changed.' });
+        const err = $('.updcard .flag')?.textContent;
+        NEV.update({ state: 'none' });
+        return { none, shown: !!card, notes, calls, bar, err, gone: !$('.updcard') };
+      } finally { updOn = was; nat = keep; render(); }
+    });
+    if (process.env.DEBUG) console.log(r);
+    assert.deepStrictEqual(r, { none: true, shown: true, notes: 'A change', calls: ['updInstall'], bar: '0.4', err: 'Cancelled. Nothing changed.', gone: true });
+  });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {
     assert.deepStrictEqual(errors, []);
     assert.deepStrictEqual(await page.evaluate(() => errList().map(e => `${e.at} ${e.m}`)), []);

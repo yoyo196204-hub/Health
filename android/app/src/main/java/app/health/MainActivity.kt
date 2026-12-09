@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
     lateinit var og: OpenGym
     lateinit var devsync: DeviceSync
     lateinit var vault: Vault
+    lateinit var updater: Updater
     private lateinit var root: FrameLayout
 
     private var ready = false
@@ -60,6 +61,7 @@ class MainActivity : ComponentActivity() {
     val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { files.folderPicked(it) }
     val pickOgFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { og.picked(it) }
     val pickSyncFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { devsync.picked(it) }
+    val pickUpdateFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { updater.picked(it) }
     val healthPermissions = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { health.status() }
     private val bluetoothPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         afterBluetooth?.invoke(r.values.all { it }); afterBluetooth = null
@@ -77,6 +79,7 @@ class MainActivity : ComponentActivity() {
         Crash.install(this)
         shortcuts()
         health = HealthReader(this, this); strap = Strap(this); files = Files(this); feel = Feel(this); og = OpenGym(this); devsync = DeviceSync(this)
+        updater = Updater(this).also { Updater.live = it }
         vault = Vault(this) { e, j -> emit(e, j) }
         Remind.channel(this)
         // The sync folder's check every 15 minutes while the app is closed (SyncFolder.kt), once a folder is chosen.
@@ -203,6 +206,8 @@ class MainActivity : ComponentActivity() {
         // This device is the one in use: reminders show here, not on the other device (SyncFolder.shouldShow).
         SyncFolder.onScreen(this)
         if (ready) emit("resume", "{}")
+        // A newer health.apk may have arrived in the updates folder or the sync folder while the app was away.
+        updater.scan()
     }
 
     override fun onPause() {
@@ -246,6 +251,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         Acts.listener = null
+        if (Updater.live === updater) Updater.live = null
         strap.close()
         web.destroy()
         super.onDestroy()

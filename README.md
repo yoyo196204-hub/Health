@@ -51,6 +51,20 @@ last and keeps everything in it. No computer is needed.
 - **Moving from version 2** (one time only): version 3 is a separate app. In the old app, You › Backup › Export; in the
   new one, Today › Import a backup, check your history, then uninstall the old app.
 
+### Updates without opening GitHub
+
+The app has no internet permission, so it can never download an update itself. It can install one that is already on
+the phone: You › Updates › **Choose folder** (pick Download), and from then on, whenever a newer `health.apk` is there
+or in the sync folder, Today shows **Update ready** with what changed. The app only offers a file that is Health, newer
+than the running version, and signed with the permanent key (SHA-256 `7d9dfafd…682c6650`); it installs it through
+Android's own installer, with progress, and Android asks once for permission to install from Health.
+
+To get each new `health.apk` onto the phone without thinking about it, use
+[Obtainium](https://github.com/ImranR98/Obtainium) (free, open source; from its GitHub releases or F-Droid). Add the app
+with the URL `https://github.com/yoyo196204-hub/Health`; Obtainium watches the Releases page, notifies you of each new
+version and can install it directly. If you prefer to let Health install it, set Obtainium to only download the APK
+(into Download) and Health picks it up the next time it opens.
+
 In the Android app, reminders (morning check, weekly waist, evening food log) arrive only while the thing is undone; a
 home-screen widget shows the three rings; long-pressing the icon gives Log food, Weigh in and Morning check.
 

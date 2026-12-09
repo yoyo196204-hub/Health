@@ -32,6 +32,13 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun widget(json: String) { TodayWidget.push(a, json) }
     @JavascriptInterface fun widgetHrv(json: String) { HrvWidget.push(a, json) }
 
+    // Updates from a folder (Updater.kt): look, pick the folder, allow installing, install
+    @JavascriptInterface fun updScan() = a.updater.scan(true)
+    @JavascriptInterface fun updPick() = a.main.post { a.updater.pick() }
+    @JavascriptInterface fun updForget() = a.updater.forget()
+    @JavascriptInterface fun updAllow() = a.updater.allow()
+    @JavascriptInterface fun updInstall() = a.updater.install()
+
     // Health Connect
     @JavascriptInterface fun hcStatus() = a.main.post { a.health.status() }
     @JavascriptInterface fun hcRequest() = a.main.post { a.health.request() }
