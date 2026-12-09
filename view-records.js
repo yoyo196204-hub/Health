@@ -216,7 +216,7 @@ function vDayDetail(p) {
     stageRow('REM sleep', sx && sx.d + sx.r > 0 ? sx.r : null),
     dayRow('Sleeping heart rate', sx?.hr, hist(d => S.sleepx[d]?.hr), v => Math.round(v), ' bpm', -1),
     dayRow('Lowest in sleep', sx?.lo, hist(d => S.sleepx[d]?.lo), v => Math.round(v), ' bpm', -1),
-    dayRow('Resting heart rate', restingHR(k)?.v, hist(d => restingHR(d)?.v), v => Math.round(v), ' bpm', -1),
+    dayRow('Resting heart rate', restingHR(k, true)?.v, hist(d => restingHR(d)?.v), v => Math.round(v), ' bpm', -1),
     dayRow('Overnight HRV', x.hv, hist(d => S.wx[d]?.hv), v => Math.round(v), ' ms', 1),
     dayRow('Breathing in sleep', x.br, hist(d => S.wx[d]?.br), v => r1(v), '/min', -1),
     dayRow('Blood oxygen', x.o2, hist(d => S.wx[d]?.o2), v => r1(v), '%', 0),

@@ -317,12 +317,18 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
         }
         // The watch apps: the known wearable apps that wrote anything. Their own figures win wherever another app (the
         // phone's step counter, a phone sleep tracker) wrote the same kind of data for the same day; on a day two of
-        // them wrote (the day you move from Zepp to Gadgetbridge), the one with more of it. The one named on screen is
-        // the one that wrote last.
+        // them wrote (the day you move from Zepp to Gadgetbridge), the one with more of it.
         val watches = WATCH.filter { it in origins }.toSet()
-        val watch = watches.maxByOrNull { seen[it] ?: 0L }
+        // The watch on the wrist is the app that supplies sleep and heart rate: a phone app (Fitbit's, say) can write
+        // steps or nothing at all and still have written last. Only when no watch app wrote either, the one that wrote last.
+        val worn = listOf("sleep", "heart", "resting", "hrv", "spo2").mapNotNull { wrote[it]?.second }.firstOrNull { it in watches }
+        val watch = worn ?: watches.maxByOrNull { seen[it] ?: 0L }
         for ((d, by) in stepBy) {
             val o = day(d) ?: continue
+            // Each app's own count for the day, so the page can choose a source per metric (and spot one that undercounts).
+            val sb = JSONObject()
+            for ((pkg, v) in by) if (v >= 1 && pkg != ctx.packageName) sb.put(appName(pkg), Math.round(v).toDouble())
+            if (sb.length() > 0) o.put("sb", sb)
             val w = by.filterKeys { it in watches }.values.maxOrNull() ?: continue
             if (w < 1) continue
             o.optDouble("st").takeIf { !it.isNaN() && Math.abs(it - w) >= 1 }?.let { o.put("sa", Math.round(it).toDouble()) }
@@ -568,6 +574,9 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
         "com.mi.health", "com.xiaomi.wearable" -> "Mi Fitness"
         "fi.polar.polarflow" -> "Polar Flow"
         "com.google.android.apps.healthdata" -> "Health Connect"
+        "com.fitbit.FitbitMobile" -> "Fitbit"
+        "com.garmin.android.apps.connectmobile" -> "Garmin Connect"
+        "com.samsung.android.wear.shealth" -> "Samsung Health"
         OpenGym.PKG -> "openGym"
         else -> pkg.substringAfterLast('.').replaceFirstChar { it.uppercase() }
     }

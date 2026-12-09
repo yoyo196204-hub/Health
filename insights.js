@@ -391,7 +391,7 @@ function headline() {
   return cached('headline', () => {
     if (dataDays() < DATA_MIN) return [];
     const out = [], M = energyModel(), P = intakePatterns(), T = targets(), L = allLinks().filter(l => l.status === 'clear');
-    if (M.E != null && M.conf !== 'calibrating' && Math.abs(M.gap) >= 8) out.push({ dom: 'food', t: `You burn about ${fmt(M.E)} kcal a day`, s: `${sign(M.gap)}% from the textbook ${fmt(M.formula)}, learned from your scale and your log. ${burnWords(M)}`, href: '#review-energy' });
+    if (M.E != null && M.conf !== 'calibrating' && Math.abs(M.gap) >= 8) out.push({ dom: 'food', t: `You burn about ${factText('burn')} kcal a day`, s: `${sign(M.gap)}% from the textbook ${fmt(M.formula)}, learned from your scale and your log. ${burnWords(M)}`, href: '#review-energy' });
     if (P.weekend && !P.weekend.flat && P.weekend.lo > 100) out.push({ dom: 'food', t: `Weekends run ${fmt(P.weekend.d)} kcal higher`, s: `Over ${P.weekend.n} complete days (95% interval ${fmt(P.weekend.lo)} to ${fmt(P.weekend.hi)}). Two such days a week take back about ${fmt(P.weekend.d * 2 / 7)} kcal a day of the deficit.`, href: '#review-energy' });
     for (const l of L.slice(0, 2)) out.push({ dom: l.dom[1] === 'heart' ? 'heart' : l.dom[1], t: `${l.x} → ${l.y}`, s: `${effText(l, false)} per ${l.xu}, across ${l.n} days. ${l.agrees ? 'Matches the research.' : 'Opposite to what the research expects; worth a closer look.'}`, href: '#review-links' });
     const Q = sri();

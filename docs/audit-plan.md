@@ -73,6 +73,13 @@ make sure it can't come back.
 
 ### Wave 1: Make every number agree (A1–A6), about 1 day
 
+*Done (Batch 1, Dec 2026): `facts.js` holds one function per shared figure (burn, burn used for the target, kcal and protein
+targets, recovery, verdict, HRV range, sleep, weight trend, data-check count), each returning `{ value, lo, hi, n, sources,
+confidence, word }`. Screens print `fact(key)`, marked `data-fact`, and `test/browser.js` renders every screen and fails if
+one figure prints two ways. Also from one real backup: the watch is named by the app that supplies sleep and heart rate,
+steps far below the watch's own walks are caught and a better source used, confirmed outliers stay out of baselines,
+weigh-ins are not bridged across gaps over 30 days, partial days stay out of the burn, and openGym can be switched off.*
+
 The idea is **one source of truth for each figure**. Add `facts.js` with one function per figure the user sees
 (`fact.burn()`, `fact.recovery()`, `fact.range()` …). Each returns `{ value, lo, hi, n, sources, confidence, word }`. Every
 screen renders from it. A screen can no longer compute its own version.

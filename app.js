@@ -320,12 +320,21 @@ const ACT = {
     // A day marked complete teaches the burn model what you eat: one with too little in it teaches it wrong.
     if (on && k < T.kcal * FS.thin) { buzz('warn'); toast(`Only ${fmt(k)} kcal logged. Marked complete, it would teach your burn that you eat this little.`, 7000, { label: 'Undo', fn: () => { if (was === undefined) delete S.full[day]; else S.full[day] = was; save(); render(); } }); }
   },
+  // One tap on an empty main meal: you skipped it, so the day can be complete without it. A second tap takes it back.
+  skip: el => {
+    const m = el.dataset.m;
+    if (!MAIN_MEALS.includes(m)) return;
+    const L = S.skip[day] || [], on = !L.includes(m);
+    S.skip[day] = on ? [...L, m] : L.filter(x => x !== m);
+    if (!S.skip[day].length) delete S.skip[day];
+    save(); buzz('tick'); render();
+  },
   profile: () => {
     const dob = $('#p_dob').value, age = (Date.now() - Date.parse(dob)) / (365.25 * DAY);
     Object.assign(S.profile, {
       sex: $('#p_sex').value, dob: DATE.test(dob) && age >= 12 && age <= 100 ? dob : S.profile.dob,
       h: num($('#p_h').value, 120, 230) ?? S.profile.h, w0: num($('#p_w0').value, 30, 250) ?? S.profile.w0,
-      waist0: num($('#p_waist0').value, 40, 200) ?? S.profile.waist0, days: +$('#p_days').value,
+      waist0: num($('#p_waist0').value, 40, 200) ?? S.profile.waist0, days: $('#p_days') ? +$('#p_days').value : trainDays(),
     });
     save(); buzz('ok'); render(); toast('Profile saved');
   },
@@ -368,6 +377,7 @@ const ACT = {
   importno: () => { pending = null; render(); },
   move: () => moveToApp(),
   sync: () => { buzz('tick'); syncNow(); },
+  stepsrc: el => { S.settings.stepSrc = el.dataset.v; const n = stepsRepick(); save(); buzz('ok'); render(); if (n) toast(`Steps taken again for ${plural(n, 'day')}`); },
   hcwrite: el => { S.settings.hcWrite = el.dataset.v; save(); buzz('ok'); render(); if (el.dataset.v === 'on') hcwPush(); },
   fullsync: () => syncNow(90),
   hcask: () => hcAsk(),

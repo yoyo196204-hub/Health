@@ -6,7 +6,7 @@ const ME = { sex: 'm', dob: '1999-12-18', h: 183, w0: 94.5, waist0: 110, days: 3
 const PACE = { maintain: ['Maintain', 0, 'Hold your weight; train for strength and health.'], slow: ['Slow', 0.4, 'Easiest to sustain; best when training hard.'],
   steady: ['Steady', 0.6, 'Fat loss, muscle kept. Recommended.'], faster: ['Faster', 0.8, 'Upper end; watch strength and sleep.'] };
 
-const MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['snack', 'Snacks'], ['dinner', 'Dinner']];
+const MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['snack', 'Snacks'], ['dinner', 'Dinner']], MAIN_MEALS = ['breakfast', 'lunch', 'dinner'];
 // The order is the order of the chips: what you log most, then home food, then out, then packs and raw weights.
 const CATS = [['usual', 'Usual'], ['recent', 'Recent'], ['thali', 'Plates'], ['quick', 'Quick add'], ['mine', 'Mine'],
   ['roti', 'Poli & bhaat'], ['dal', 'Dal & usal'], ['bhaji', 'Bhaji & sides'], ['protein', 'Protein'], ['nashta', 'Nashta'], ['nonveg', 'Egg & non-veg'],

@@ -49,11 +49,11 @@ function foodSummary(T, t) {
   const LM = foodSummary.mac ||= {};
   const mac = (label, c, v, of, unit, tick) => { const key = day + label, now = Math.round(v), was = LM[key] ?? now; LM[key] = now;
     return `<div class="mac" style="--c:${c}"><span class="ml">${label}</span><b class="num"><span data-from="${was}" data-to="${now}" data-fmt="int">${now}</span><i>${of ? ` / ${of}` : ''} ${unit}</i></b>${meter2(v / (tick || of), c, null, false, 'mac' + key)}</div>`; };
-  const burn = M.unclean ? `${DASH}${burnSure(M)}` : `${fmt(M.E != null && M.conf !== 'calibrating' ? M.E : T.formula)}${burnSure(M, T.formula)}`;
+  const burn = `${fact('burn')}${burnSure(M, T.formula)}`;
   return `<section class="card fsum" id="fuel">
     <div class="fs-top">${ring('fuel' + day, t.k / T.kcal, { c: over ? 'var(--bad)' : 'var(--fuel)', size: 118, stroke: 9, over: t.k > T.kcal, glow: true,
       inner: `<b class="num" data-from="${lastLeft ?? Math.abs(Math.round(left))}" data-to="${Math.abs(Math.round(left))}" data-fmt="int">${fmt(Math.abs(left))}</b><span>kcal ${over ? 'over' : 'left'}</span>` })}
-      <div class="fs-kv"><div><span>Eaten</span><b class="num">${fmt(t.k)}</b></div><div><span>Target ${info('kcal', 'Why this target')}</span><b class="num">${fmt(T.kcal)}</b></div><div><span>You burn ${info('burn', 'How your burn is worked out')}</span><b class="num">${burn}</b></div></div></div>
+      <div class="fs-kv"><div><span>Eaten</span><b class="num">${fmt(t.k)}</b></div><div><span>Target ${info('kcal', 'Why this target')}</span><b class="num">${fact('kcal')}</b></div><div><span>You burn ${info('burn', 'How your burn is worked out')}</span><b class="num">${burn}</b></div></div></div>
     <div class="macs">${mac('Protein', 'var(--pro)', t.p, T.protein, 'g')}${mac('Carbs', 'var(--carb)', t.c, null, 'g', carbRef)}${mac('Fat', 'var(--fat)', t.ft, null, 'g', fatRef)}${mac('Fibre', 'var(--fibre)', t.fb, T.fibre, 'g')}</div>
     ${t.n && t.kn < t.k * 0.97 ? `<p class="sub small" style="margin:6px 0 0">Carbs and fat known for ${Math.round(t.kn / t.k * 100)}% of the day's energy.</p>` : ''}
     <p class="coach">${coach(T, t)}</p></section>`;
@@ -80,11 +80,13 @@ function mealCard(T, m, label, y) {
   const pm = main && mt.n ? `<span class="pm" title="Protein against ${T.perMeal} g for a main meal">` +
     `<span class="${pOk ? 'ok' : ''}">${Math.round(mt.p)} / ${T.perMeal} g</span><span class="pmeter">` +
     `<i style="width:${clamp(mt.p / T.perMeal * 100, 0, 100).toFixed(0)}%" class="${pOk ? 'ok' : ''}"></i></span></span>` : '';
-  const chips = mealChips(m, y, mt);
+  // An empty main meal on a day that has begun: one tap says you skipped it (skipped is not the same as not logged).
+  const sk = main && !mt.n && mealSkipped(day, m), chips = sk ? [] : mealChips(m, y, mt);
+  if (main && !mt.n && day <= todayKey()) chips.push(`<button class="chip ${sk ? 'on' : ''}" data-act="skip" data-m="${m}" aria-pressed="${sk}">${sk ? '✓ Skipped' : 'Skipped'}</button>`);
   return `<section class="meal card ${mt.n ? '' : 'empty'}${paneMeal() === m ? ' adding' : ''}" id="meal-${m}">
     <div class="mh"><span class="ico" style="--c:var(--fuel)">${ic(MEAL_IC[m])}</span><h2>${label}${mt.n ? `<span class="sub num">` +
       `<span data-from="${(mealCard.last ||= {})[day + m] ?? Math.round(mt.k)}" data-to="${(mealCard.last[day + m] = Math.round(mt.k))}" data-fmt="int">${fmt(mt.k)}</span> kcal</span>`
-          : chips.length ? '' : '<span class="sub num">Nothing yet</span>'}</h2>${pm}${paneMeal() ? `<button class="plus" data-act="addmeal" data-v="${m}" aria-label="Add to ${label}" aria-pressed="${m === PANE.m}">${ic('plus')}</button>`
+          : chips.length > 1 || sk ? '' : '<span class="sub num">Nothing yet</span>'}</h2>${pm}${paneMeal() ? `<button class="plus" data-act="addmeal" data-v="${m}" aria-label="Add to ${label}" aria-pressed="${m === PANE.m}">${ic('plus')}</button>`
         : `<a class="plus" href="#add-${m}" aria-label="Add to ${label}">${ic('plus')}</a>`}` +
       `</div>
     ${rows.length ? `<ul class="mlist">${rows.join('')}</ul>` : ''}
@@ -96,7 +98,7 @@ function fullLine() {
   const done = isComplete(day);
   return `<div class="fullline">` +
     `<button class="chip ${done ? 'on' : ''}" data-act="full" aria-pressed="${done}">${done ? '✓ ' : ''}Complete day</button>` +
-    `<span class="grow">${done ? 'Counts toward learning your burn.' : 'Looks incomplete, so it is left out of learning your burn.'} ${why('logging', 'why')}</span>` +
+    `<span class="grow">${done ? 'Counts toward learning your burn.' : day === todayKey() && mealsMissing(day).length ? 'Still going: left out of your burn until each meal is logged or skipped.' : 'Looks incomplete, so it is left out of learning your burn.'} ${why('logging', 'why')}</span>` +
     `</div>`;
 }
 // Where the day's protein and energy went, meal by meal.
