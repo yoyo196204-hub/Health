@@ -1345,13 +1345,15 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
   });
   // ---------- Due → Do → Done, and the gestures (flow.js) ----------
   // The clock reads 9:00 for these: breakfast is the meal due.
-  const at9 = () => page.evaluate(() => { window.__gh9 = Date.prototype.getHours; Date.prototype.getHours = function () { return 9; }; });
-  const clockBack = () => page.evaluate(() => { if (window.__gh9) Date.prototype.getHours = window.__gh9; window.__gh9 = null; });
+  // The whole clock is set to 9:00 today (not just getHours), so no part of the app reads the real time of day.
+  const at9 = async () => { const d = new Date(); d.setHours(9, 0, 0, 0); await page.clock.setSystemTime(d); };
+  const clockBack = () => page.clock.setSystemTime(new Date());
   const center = sel => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; }, sel);
   await test('every tab opens with what is due there, in one card, and doing it leaves the card done with Undo', async () => {
     await at9();
     try {
-      await page.evaluate(() => { const k = todayKey(); S.food[k] = (S.food[k] || []).filter(e => e.m !== 'breakfast'); if (!S.food[k].length) delete S.food[k]; day = k; save(); localStorage.setItem('health.gesthint', '1'); });
+      // Start from no remembered due card: one left from an earlier test (met, within 4 s of this save) would show as done.
+      await page.evaluate(() => { FLOW.last = {}; FLOW.show = {}; const k = todayKey(); S.food[k] = (S.food[k] || []).filter(e => e.m !== 'breakfast'); if (!S.food[k].length) delete S.food[k]; day = k; save(); localStorage.setItem('health.gesthint', '1'); });
       await go('food'); await page.evaluate(() => { day = todayKey(); render(); });
       const due = await page.evaluate(() => { const c = document.querySelector('#view .nextcard'); return c && { t: c.querySelector('b').textContent, b: c.querySelector('.mini2').textContent }; });
       assert.deepStrictEqual(due, { t: 'Breakfast not logged', b: 'Log breakfast' });
