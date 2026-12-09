@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
     lateinit var files: Files
     lateinit var feel: Feel
     lateinit var og: OpenGym
+    lateinit var devsync: DeviceSync
     lateinit var vault: Vault
     private lateinit var root: FrameLayout
 
@@ -58,6 +59,7 @@ class MainActivity : ComponentActivity() {
     val createCsv = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { files.saved(it) }
     val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { files.folderPicked(it) }
     val pickOgFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { og.picked(it) }
+    val pickSyncFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { devsync.picked(it) }
     val healthPermissions = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { health.status() }
     private val bluetoothPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         afterBluetooth?.invoke(r.values.all { it }); afterBluetooth = null
@@ -74,7 +76,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Crash.install(this)
         shortcuts()
-        health = HealthReader(this, this); strap = Strap(this); files = Files(this); feel = Feel(this); og = OpenGym(this)
+        health = HealthReader(this, this); strap = Strap(this); files = Files(this); feel = Feel(this); og = OpenGym(this); devsync = DeviceSync(this)
         vault = Vault(this) { e, j -> emit(e, j) }
         Remind.channel(this)
 

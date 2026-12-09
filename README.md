@@ -24,6 +24,10 @@ cardio and the strap lab.
   long game against the cohort studies, and the links that hold in your own data.
 - **You**: targets, goal, training, data sources, data checks, backup, reminders and the evidence library.
 
+On a tablet or any window 900 px or wider (the OnePlus Pad 3 in either orientation), the tabs and the log button move
+into a rail down the left edge and each tab's cards flow into columns as wide as a phone: two on the Pad, three on a
+large monitor. Pages such as adding food stay one column.
+
 ## Install and update
 
 Every version is built on GitHub and signed with the app's one permanent key, so each new version installs over the
@@ -81,6 +85,12 @@ home-screen widget shows the three rings; long-pressing the icon gives Log food,
   readings stay apart from yours.
 - **openGym**: You › Training makes `Health plan for openGym.json` (your programme, loads, rest times, backup exercises,
   warm-ups and an 8-week block); import it in openGym. Sets come back through openGym's backup folder and Health Connect.
+- **Your other device** (Android app): a phone and a tablet share one diary. Pick one folder on each (You › Data
+  sources › Your other device) and keep it the same on both with a folder-sync app such as Syncthing, which stays on
+  your own Wi-Fi. Each device writes only its own file, `Health sync - <device>.json`, and reads the other's when the
+  app opens, every two minutes while open, on pull to refresh, and 20 s after a change. The merge is record by record:
+  a change made on one device wins, food logged on both is kept, an edit beats a deletion, and the first meeting
+  deletes nothing and lets the device with more history win. Each merge can be undone from its toast.
 - **Halftone**: You › Backup and data › Bring in Halftone adds a Halftone backup's sessions, shoulder reports,
   bodyweight and cardio.
 

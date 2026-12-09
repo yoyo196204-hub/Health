@@ -990,6 +990,27 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       }
     } finally { await page.setViewportSize({ width: 412, height: 839 }); }
   });
+  await test('on a tablet in landscape the tabs are a rail on the left and each tab’s cards flow into columns', async () => {
+    await page.setViewportSize({ width: 1413, height: 1000 });
+    try {
+      for (const h of ['today', 'food', 'recovery', 'review']) {
+        await go(h);
+        const r = await page.evaluate(() => {
+          const tb = document.querySelector('#tabs').getBoundingClientRect(), fab = document.querySelector('#fab').getBoundingClientRect();
+          const cards = [...document.querySelectorAll('#view > .card, #view > section, #view > .duo')].filter(e => getComputedStyle(e).columnSpan !== 'all' && e.offsetHeight);
+          return { rail: tb.width < 140 && tb.height >= innerHeight - 1 && tb.left === 0, fab: fab.left < 140 && fab.top < 140,
+            cols: new Set(cards.map(e => Math.round(e.getBoundingClientRect().left))).size, wide: document.documentElement.scrollWidth <= innerWidth,
+            clear: cards.every(e => e.getBoundingClientRect().left >= tb.right) };
+        });
+        assert.deepStrictEqual(r, { rail: true, fab: true, cols: 2, wide: true, clear: true }, h);
+      }
+      // A page over a tab (adding food) is one column, and the rail gives way to it.
+      await go('add-lunch');
+      assert.strictEqual(await page.evaluate(() => document.body.classList.contains('dash') || getComputedStyle(document.querySelector('#tabs')).display !== 'none'), false);
+    } finally { await page.setViewportSize({ width: 412, height: 839 }); }
+    await go('today');
+    assert.strictEqual(await page.evaluate(() => Math.round(document.querySelector('#tabs').getBoundingClientRect().bottom) === innerHeight), true, 'the phone keeps its bar at the bottom');
+  });
   await test('the day tags read as answers and never leave one alone on a line, at 360 and 412 px', async () => {
     // The question is asked between 5 and 14 h: the clock reads 7:30 for this test.
     const was = await page.evaluate(() => { const y = shift(todayKey(), -1), t = S.tags[y]; delete S.tags[y]; TAGNOW = y; window.__gh = Date.prototype.getHours; Date.prototype.getHours = function () { return 7; }; return t; });

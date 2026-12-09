@@ -53,6 +53,14 @@ class Bridge(private val a: MainActivity) {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, text)
         try { a.startActivity(Intent.createChooser(send, title)) } catch (e: Exception) { /* nothing to share with */ }
     }
+    // Two devices in step through one folder that a folder-sync app keeps the same on both (DeviceSync.kt)
+    @JavascriptInterface fun devStatus(): String = a.devsync.status()
+    @JavascriptInterface fun devPick() = a.main.post { a.devsync.pick() }
+    @JavascriptInterface fun devUnlink() { a.devsync.unlink() }
+    @JavascriptInterface fun devWrite(json: String) { a.devsync.write(json) }
+    @JavascriptInterface fun devScan(seen: String) { a.devsync.scan(seen) }
+    @JavascriptInterface fun devTake(): String? = a.devsync.take()
+
     // openGym: its backup folder, read each time the app opens; Health's plan file written next to it
     @JavascriptInterface fun ogStatus(): String = a.og.status()
     @JavascriptInterface fun ogPick() = a.main.post { a.og.pick() }

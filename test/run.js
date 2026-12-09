@@ -21,6 +21,7 @@ function sandbox() {
   ctx.window = ctx; ctx.location = { origin: 'https://x', pathname: '/' };
   vm.runInContext(fs.readFileSync(path.join(root, 'native.js'), 'utf8'), ctx, { filename: 'native.js' });
   vm.runInContext(fs.readFileSync(path.join(root, 'opengym.js'), 'utf8'), ctx, { filename: 'opengym.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'sync.js'), 'utf8'), ctx, { filename: 'sync.js' });
   // The globals app.js would normally define.
   vm.runInContext("var S = sanitize({}); var day = todayKey(); var trainDay = null;", ctx);
   return ctx;
@@ -2116,6 +2117,56 @@ test('a spread or interval over days that do not differ is not shown as a findin
   run(c, `Object.keys(S.food).sort().forEach((k, i) => { S.food[k][0].q = (S.food[k][0].q || 1) * (1 + (i % 5) * 0.2); }); memo.clear()`);
   const P2 = run(c, 'intakePatterns()');
   assert.ok(!P2.flat && P2.sd > 0, `sd ${P2.sd}`);
+});
+
+// ---------- your other device (sync.js) ----------
+test('a new tablet meeting the phone takes all its history and overwrites nothing on the phone', c => {
+  c.raw = seedV3();
+  run(c, `phone = sanitize(raw); pad = sanitize({}); pad.weights['2020-01-02'] = 80;
+    r1 = devMerge(pad, JSON.parse(JSON.stringify(phone)), null, 0); r2 = devMerge(phone, JSON.parse(JSON.stringify(pad)), null, 0)`);
+  assert.deepStrictEqual(run(c, 'pad.weights'), Object.assign({ '2020-01-02': 80 }, run(c, 'sanitize(raw).weights')));
+  assert.deepStrictEqual(run(c, 'pad.profile'), run(c, 'phone.profile'), 'the richer device wins the profile on a first meeting');
+  assert.strictEqual(run(c, "phone.weights['2020-01-02']"), 80, 'the tablet’s own record reaches the phone');
+  assert.strictEqual(run(c, 'r1.got.removed + r2.got.removed'), 0, 'a first meeting deletes nothing');
+  assert.strictEqual(run(c, 'devUnits(phone).size'), run(c, 'devUnits(pad).size'));
+});
+test('after meeting, an edit or a deletion on one device reaches the other, and the other’s edits survive', c => {
+  c.raw = seedV3();
+  run(c, `A = sanitize(raw); B = sanitize({}); clone = x => JSON.parse(JSON.stringify(x));
+    bB = devMerge(B, clone(A), null).base; bA = devMerge(A, clone(B), null).base;
+    k = Object.keys(A.weights).sort(); A.weights[k[0]] = 77.7; delete A.weights[k[1]]; A.meta.edit = 2e12;
+    B.weights[k[2]] = 66.6; B.meta.edit = 1.9e12;
+    bB = devMerge(B, clone(A), bB, A.meta.edit).base;   // the tablet reads the phone
+    bA = devMerge(A, clone(B), bA, B.meta.edit).base;   // then the phone reads the tablet`);
+  for (const who of ['A', 'B']) {
+    assert.strictEqual(run(c, `${who}.weights[k[0]]`), 77.7, who);
+    assert.strictEqual(run(c, `${who}.weights[k[1]]`), undefined, who + ': the deletion travels');
+    assert.strictEqual(run(c, `${who}.weights[k[2]]`), 66.6, who + ': the other device’s edit survives');
+  }
+  // Nothing changed since: meeting again changes nothing on either side.
+  assert.strictEqual(run(c, 'r = devMerge(A, clone(B), bA, 0).got; r.added + r.changed + r.removed'), 0);
+  assert.strictEqual(run(c, 'r = devMerge(B, clone(A), bB, 0).got; r.added + r.changed + r.removed'), 0);
+});
+test('a meal logged on each device the same day keeps both, and steps keep the higher count', c => {
+  run(c, `A = sanitize({}); B = sanitize({}); clone = x => JSON.parse(JSON.stringify(x)); d = '2026-03-03';
+    A.food[d] = [{ id: 'poha', n: 'Pohe', k: 270, q: 1, m: 'breakfast', t: 1.7e12 }]; A.steps[d] = 4000;
+    bA = devMerge(A, clone(B), null).base; bB = devMerge(B, clone(A), null).base;
+    A.food[d].push({ id: 'dahi', n: 'Dahi', k: 90, q: 1, m: 'lunch', t: 1.7e12 + 5 }); A.steps[d] = 6000;
+    B.food[d] = B.food[d].concat([{ id: 'usal', n: 'Usal', k: 200, q: 1, m: 'dinner', t: 1.7e12 + 9 }]); B.steps[d] = 5000;
+    devMerge(A, clone(B), bA, 0)`);
+  assert.deepStrictEqual(run(c, 'A.food[d].map(e => e.id)'), ['poha', 'dahi', 'usal']);
+  assert.strictEqual(run(c, 'A.steps[d]'), 6000);
+});
+test('the sync file is recognised and merged through the same path the app uses', c => {
+  c.raw = seedV3();
+  run(c, `S = sanitize({}); DEV.me = 'Pad'; P = { app: 'health-sync', v: 1, from: 'Nord CE 5', at: Date.now(), edit: 1, state: Object.assign(sanitize(raw), { recs: [] }) };
+    got = devTakeIn({ name: 'Health sync - Nord CE 5 abcd.json', at: 123, text: JSON.stringify(P) })`);
+  assert.strictEqual(run(c, 'got.who'), 'Nord CE 5');
+  assert.ok(run(c, 'got.days') > 30);
+  assert.strictEqual(run(c, 'Object.keys(S.weights).length'), Object.keys(run(c, 'sanitize(raw).weights')).length);
+  assert.strictEqual(run(c, "devMemo().seen['Health sync - Nord CE 5 abcd.json']"), 123);
+  assert.strictEqual(run(c, "devTakeIn({ name: 'x', at: 1, text: '{\"app\":\"other\"}' })"), null, 'any other file is left alone');
+  assert.strictEqual(run(c, "devTakeIn({ name: 'x', at: 1, text: '{\"app\":\"health-sy' })"), null, 'a file caught mid-copy waits');
 });
 
 (async () => {
