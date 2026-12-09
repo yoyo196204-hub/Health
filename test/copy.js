@@ -34,7 +34,7 @@ const RUNS = [
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
     await p.clock.install({ time: now });
-    await p.addInitScript(s => { if (!localStorage.getItem('health.v1')) { const S = JSON.parse(s); S.meta.welcomed = true; localStorage.setItem('health.v1', JSON.stringify(S)); } }, JSON.stringify(seedV3(now)));
+    await p.addInitScript(s => { if (!localStorage.getItem('health.v1')) { const S = JSON.parse(s); S.meta.welcomed = true; localStorage.setItem('health.v1', JSON.stringify(S)); localStorage.setItem('health.gesthint', '1'); } }, JSON.stringify(seedV3(now)));
     await p.goto(`http://localhost:${srv.address().port}/index.html`); await p.waitForSelector('#view header');
     for (const hash of hashes) {
       await p.evaluate(x => { location.hash = x; }, hash); await p.waitForTimeout(400);
@@ -70,7 +70,7 @@ const RUNS = [
 // what a person reads as copy: data tables, charts, form controls and lists of records are not counted; button and
 // link labels are.
 function count() {
-  const SKIP = 'header, nav.mgrid, table, svg, canvas, select, input, textarea, ul.list, .stats, .wk, .mnumg, .num, .jumps, .chips, .seg, .subnav, .subnav2, script, style';
+  const SKIP = '.vh, header, nav.mgrid, table, svg, canvas, select, input, textarea, ul.list, .stats, .wk, .mnumg, .num, .jumps, .chips, .seg, .subnav, .subnav2, script, style';
   const cards = [...document.querySelectorAll('#view .card, #view .block')];
   const seen = el => el.checkVisibility ? el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true }) : !!el.getClientRects().length;
   const words = s => (s.match(/\S+/g) || []).filter(w => /\p{L}/u.test(w)).length;

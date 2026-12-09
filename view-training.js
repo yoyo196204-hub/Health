@@ -230,8 +230,15 @@ function vExInfo(id) {
     ${h.length ? `<h3>Your last sessions${best ? ` · best estimate ${Math.round(best)} kg` : ''}</h3>${table(h.map(x => trow(dateLabel(x.k, { weekday: 'short', day: 'numeric', month: 'short' }), x.sets.map(s => `${s[0] ? kg(s[0]) + '×' : ''}${s[1]}`).join('  '))))}` : ''}
     ${para('openGym has the animation and step-by-step instructions.')}</aside>`;
 }
+// The cardio sheet starts from the last session you typed in: the same kind, length and effort, so the usual one is a
+// single Save.
+function cardioLast() {
+  const all = Object.keys(S.cardio).sort().reverse().flatMap(k => S.cardio[k].slice().reverse()).filter(x => x.m);
+  const c = all[0];
+  return c ? { kind: KINDS.some(x => x[0] === c.kind) ? c.kind : 'walk', min: clamp(Math.round(c.dur / 300) * 5, 5, 300), eff: c.eff === 'vig' ? 'vig' : 'mod' } : { kind: 'walk', min: 30, eff: 'mod' };
+}
 function vCardioAdd() {
-  const c = pop.c ||= { kind: 'walk', min: 30, eff: 'mod' };
+  const c = pop.c ||= cardioLast();
   return `<div class="scrim" data-act="popclose"></div><aside class="sheet" role="dialog" aria-label="Log cardio" data-key="cardioadd"><div class="grab"></div>
     <div class="eyebrow">${dateLabel(day, { weekday: 'long', day: 'numeric', month: 'short' })}</div><h1>Log cardio</h1>
     <div class="chips wrap">${KINDS.map(([k, l]) => `<button class="${c.kind === k ? 'on' : ''}" data-act="ckind" data-v="${k}">${l}</button>`).join('')}</div>
@@ -282,7 +289,10 @@ function trainAct(a, el) {
   if (a === 'csave') {
     const c = pop.c, end = day === todayKey() ? Date.now() : Date.parse(day + 'T18:00');
     (S.cardio[day] ||= []).push(cleanCardio({ t: end - c.min * 6e4, kind: c.kind, dur: c.min * 60, m: 1, eff: c.eff }));
-    S.cardio[day] = S.cardio[day].slice(-10); save(); buzz('ok'); closePop(); toast(`${c.min} min logged`); return true;
+    S.cardio[day] = S.cardio[day].slice(-10); save(); closePop();
+    const k = day, n = S.cardio[k].length;
+    doneToast(`${c.min} min ${(KINDS.find(x => x[0] === c.kind) || ['', 'cardio'])[1].toLowerCase()} logged`, () => { S.cardio[k]?.splice(n - 1, 1); if (!S.cardio[k]?.length) delete S.cardio[k]; });
+    return true;
   }
   if (a === 'cardioinfo') { openPop({ kind: 'cardioinfo', k: el.dataset.k, t: el.dataset.t, src: el.dataset.src }); return true; }
   return false;

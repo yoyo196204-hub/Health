@@ -90,14 +90,8 @@ function nextAction() {
   if (S.weights[k] == null && h >= 5 && h < 12) return { id: 'weight', c: 'var(--body)', icon: 'body', t: 'No weigh-in yet today', b: 'Weigh in', at: 'data-act="weigh" data-s="weights"' };
   return { id: 'none', c: 'var(--good)', icon: 'check', t: 'All done for now', b: 'Your week', at: 'href="#review-brief"' };
 }
-function nextCard() {
-  const N = nextAction(), done = N.id === 'none', tag = N.at.startsWith('href') ? 'a' : 'button';
-  // The meal that is due: yesterday's again, or your usual, in one tap from here (the diary day must be today).
-  const k = todayKey(), chips = N.id === 'meal' && day === k ? mealChips(N.m, shift(k, -1), undefined, 1) : [];
-  return `<section class="card nextcard ${done ? 'done' : ''} ${chips.length ? 'haschips' : ''}" style="--c:${N.c}" aria-label="Next">` +
-    `<span class="ti">${ic(N.icon)}</span><span class="grow"><span class="eyebrow">Next</span><b>${esc(N.t)}</b></span>` +
-    `<${tag} class="${done ? 'ghost' : 'solid'} mini2" ${N.at}>${esc(N.b)}</${tag}>${chips.length ? `<div class="mempty">${chips.join('')}</div>` : ''}</section>`;
-}
+// The Next card is Today's Due card (flow.js): the same card, the same done state, as on every tab.
+function nextCard() { return dueCard('today', 'Next'); }
 // The three numbers the day turns on: how recovered you are, what is left to eat, and how you slept.
 function trio() {
   const D = trioData(), [zw, zc] = ZONE[D.rec.level], { score, only } = D.rec, { eaten, target, left } = D.fuel, sl = D.sleep.h;
@@ -108,9 +102,9 @@ function trio() {
   const slp = ring('t-sleep', sl != null ? sl / D.sleep.need : 0, { c: 'var(--sleep)', size: 92, stroke: 8, glow: sl != null,
     inner: sl != null ? `<b class="num">${Math.floor(sl)}:${String(Math.round((sl % 1) * 60)).padStart(2, '0')}</b><span>hours</span>` : `<b>${DASH}</b><span>no night</span>` });
   return `<section class="card trio" style="--tint:${zc}">
-    <a class="tri" href="#recovery-rec" style="--c:${zc}">${rec}<span class="tl">Recovery</span><span class="ts">${zw}</span></a>
-    <a class="tri" href="#food" data-act="gotoday" style="--c:var(--fuel)">${fuel}<span class="tl">kcal</span><span class="ts" style="color:var(--soft)">${fmt(eaten)} of ${fmt(target)}</span></a>
-    <a class="tri" href="#recovery-sleep" style="--c:var(--sleep)">${slp}<span class="tl">Sleep</span><span class="ts">${D.sleep.word}</span></a></section>`;
+    <a class="tri" href="#recovery-rec" style="--c:${zc}" data-up="rec" data-why="score" aria-keyshortcuts="ArrowUp">${rec}<span class="tl">Recovery</span><span class="ts">${zw}</span></a>
+    <a class="tri" href="#food" data-act="gotoday" style="--c:var(--fuel)" data-up="fuel" data-why="kcal" aria-keyshortcuts="ArrowUp">${fuel}<span class="tl">kcal</span><span class="ts" style="color:var(--soft)">${fmt(eaten)} of ${fmt(target)}</span></a>
+    <a class="tri" href="#recovery-sleep" style="--c:var(--sleep)" data-up="sleep" data-why="sleep" aria-keyshortcuts="ArrowUp">${slp}<span class="tl">Sleep</span><span class="ts">${D.sleep.word}</span></a>${upBtn('rec')}${upBtn('fuel')}${upBtn('sleep')}</section>`;
 }
 // Early illness (illness() in model.js): shown only when both signals are clearly off for two nights in a row.
 function illReasons(I) {
@@ -206,14 +200,14 @@ function bodyMove() {
   }
   const rate = M.rate ?? (T.slope != null ? T.slope * 7 : null);
   return `<div class="duo slim">
-    <button class="card tap" data-act="weigh" data-s="weights" style="text-align:left;font:inherit;color:inherit;border:0">
+    <button class="card tap" data-act="weigh" data-s="weights" data-up="weight" data-why="trend" style="text-align:left;font:inherit;color:inherit;border:0">
       <span class="eyebrow">Weight ${w != null ? '· today' : '· trend'}</span>
       <div class="dualrow"><span class="kpi"><b class="num">${r1(w ?? M.W ?? T.wt)}<i>kg</i></b><span class="sub">${rate != null ? `${sign(rate, 2)} kg a week` : 'trend after a week'}${w != null ? `<br>trend ${r1(M.W ?? T.wt)} kg` : ''}</span></span>${spark}</div></button>
-    <a class="card tap" href="#review-long">
+    <a class="card tap" href="#review-long" data-up="steps" data-why="steps" aria-keyshortcuts="ArrowUp">
       <span class="eyebrow">Move</span>
       <div class="dualrow">${ring('t-steps', st / T.stepGoal, { c: 'var(--move)', size: 46, stroke: 8, cls: 'mvring', inner: `<b class="num">${Math.round(Math.min(999, st / T.stepGoal * 100))}<i>%</i></b>` })}<span class="kpi">` +
         `<b class="num">${fmt(st)}</b><span class="sub">of ${fmt(T.stepGoal)} steps<br>${Math.round(A.who)}/150 active min this week</span>` +
-        `</span></div></a></div>`;
+        `</span></div></a>${upBtn('steps')}</div>`;
 }
 // Last night: length, stages, heart rate asleep, and how regular the week's sleep has been.
 function nightCard() {
@@ -239,7 +233,7 @@ function trainCard() {
 function vToday() {
   const h = new Date().getHours(), greet = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   return `${appbar(greet, dateLabel(todayKey(), { weekday: 'long', day: 'numeric', month: 'long' }), syncPill())}
-    ${devChip()}${storeDot()}${welcome()}${needsSyncLine() ? syncLine() : ''}
+    ${devChip()}${storeDot()}${welcome()}${needsSyncLine() ? syncLine() : ''}${part(hintCard)}
     ${part(illCard)}${part(o2Card)}<div class="hero">${part(nextCard)}${part(weekDue)}${part(trio)}</div>${part(updCard)}${part(nowList)}${weekDue() ? '' : part(dataDays() < DATA_MIN ? startCard : insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`;
 }
 
@@ -438,7 +432,12 @@ function todayAct(a, el) {
     if (next) S.tags[k] = next; else delete S.tags[k];
     TAGK = k; if (el.dataset.now) TAGNOW = k; save(); buzz(next?.includes(v) ? 'ok' : 'tick'); render(); return true;
   }
-  if (a === 'amstart') { STU.run = 'morning'; if (HR.result && HR.result.type !== 'morning') HR.result = null; navTo('strap-live'); return true; }
+  if (a === 'amstart') {
+    STU.run = 'morning'; if (HR.result && HR.result.type !== 'morning') HR.result = null; navTo('strap-live');
+    // The strap already on and beating: the check starts now, not after a second tap (its first minute settles anyway).
+    if (HR.conn === 'on' && !HR.mode && HR.contact !== false && WEAR.who === 'me') { hrStart('morning'); toast('Morning check started. Lie still.'); }
+    return true;
+  }
   if (a === 'gotoday') { if (tab !== 'food') day = todayKey(); return false; }
   if (a === 'popnav') { const h = el.getAttribute('href'); if (!h) return false; navTo(h.slice(1)); return 'nav'; }
   if (a === 'addto') {
@@ -446,7 +445,12 @@ function todayAct(a, el) {
     navTo(`add-${el.dataset.m}`);
     return true;
   }
-  if (a === 'weigh') { WG.s = el.dataset.s || 'weights'; WG.v = null; WG.k = todayKey(); if (pop) { pop = { kind: 'weigh' }; render(); buzz('tick'); } else openPop({ kind: 'weigh' }); return true; }
+  if (a === 'weigh') {
+    WG.s = el.dataset.s || 'weights'; WG.v = null; WG.k = todayKey(); if (pop) { pop = { kind: 'weigh' }; render(); buzz('tick'); } else openPop({ kind: 'weigh' });
+    // The number is ready to type over, keyboard up: type it, and the keyboard's Done saves. No tap on the field first.
+    const i = $('#wgin'); if (i && matchMedia('(pointer: coarse)').matches) { try { i.focus({ preventScroll: true }); i.select(); } catch (e) { /* older WebView: a tap on the field still works */ } }
+    return true;
+  }
   if (a === 'wgday') { WG.k = el.dataset.v; WG.v = null; buzz('tick'); render(); return true; }
   if (a === 'wg') {
     const step = WG.s === 'weights' ? 0.1 : 0.5, cur = WG.v ?? S[WG.s][WG.k || todayKey()] ?? wgBase(WG.s);

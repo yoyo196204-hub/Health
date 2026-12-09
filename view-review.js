@@ -231,7 +231,7 @@ function vReview() {
   const back = deep ? `<button class="backrow" data-act="sub" data-t="review" data-v="brief">${ic('back')}<span>Brief</span><b>${more[deep]}</b></button>` : '';
   const body = on === 'brief' ? part(briefWeek) + part(briefCard) + (holds ? '' : part(linksLine)) : on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(patternsCard);
   return `${appbar('Insights', 'What your data says')}
-    ${on === 'brief' ? part(checkBanner) : ''}${nav}${back}${body}${part(checkRow)}`;
+    ${on === 'brief' ? part(checkBanner) : ''}${nav}${part(dueCard, 'review')}${back}${body}${part(checkRow)}`;
 }
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('view-review.js');

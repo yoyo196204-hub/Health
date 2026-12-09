@@ -1,0 +1,43 @@
+/* Due → Do → Done, opening where you need it, and the gestures (flow.js). */
+
+/* Out of sight, still read aloud and reachable by keyboard; seen when focused. */
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.vh:focus-visible { position: static; width: auto; height: auto; margin: 6px 0 0; padding: 6px 12px; clip: auto; overflow: visible; border-radius: 999px; background: var(--bg3, var(--bg2)); color: var(--ink); font: 600 13px/1.2 var(--sans); }
+
+/* The done state: a tick that pops in, and the card's tint settling. */
+.nextcard.settled { animation: due-settle .5s var(--spring, cubic-bezier(.3, 1.4, .5, 1)) both; background: color-mix(in srgb, var(--c) 9%, var(--bg2, transparent)); }
+.nextcard.settled .ti { background: var(--c); color: var(--bg, #fff); animation: due-tick .45s var(--spring, cubic-bezier(.3, 1.4, .5, 1)) .05s both; }
+@keyframes due-settle { from { transform: scale(.97); } }
+@keyframes due-tick { from { transform: scale(.4); opacity: 0; } }
+
+/* The line over Heart when the app opened there for the morning check. */
+.ctxline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; padding: 8px 10px 8px 14px; border-radius: 14px; background: color-mix(in srgb, var(--heart) 10%, transparent); font: 500 14px/1.3 var(--sans); color: var(--ink); }
+
+/* What a pull brought in: a strip under the top of the screen. */
+#chg { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); z-index: 60; display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 32px); overflow-x: auto; scrollbar-width: none;
+  padding: 6px 6px 6px 12px; border-radius: 999px; background: var(--bg2, #222); box-shadow: var(--shadow, 0 6px 24px rgba(0, 0, 0, .25)); transform: translate(-50%, -140%); opacity: 0; transition: transform .4s var(--spring, ease), opacity .2s; }
+#chg.on { transform: translate(-50%, 0); opacity: 1; }
+#chg .chg-h { font: 600 12px/1 var(--sans); color: var(--soft); text-transform: uppercase; letter-spacing: .06em; flex: none; }
+#chg .chgi { display: inline-flex; align-items: center; gap: 5px; flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; text-decoration: none; color: var(--ink); font: 600 13px/1 var(--sans); background: color-mix(in srgb, var(--c) 14%, transparent); }
+#chg .chgi svg { width: 15px; height: 15px; fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#chg .chgx { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--soft); font-size: 20px; }
+
+/* Swipe up on a ring: the ring is the finger's, not the page's, for an upward drag; it glows when letting go would log. */
+[data-up] .ring { touch-action: pan-x pinch-zoom; will-change: transform; }
+.uparmed .ring { filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--c, var(--accent)) 45%, transparent)); }
+
+/* Hold a number: it lifts a little while held. */
+.num.whypress, [data-why].whypress .num { transition: transform .45s ease-out, color .45s; transform: scale(1.06); color: var(--accent); }
+
+/* The meal the app opened for. */
+.mtile.focusnow { animation: due-pulse 1.2s ease-in-out 2; outline: 2px solid var(--fuel); outline-offset: 2px; }
+@keyframes due-pulse { 50% { transform: scale(1.04); } }
+
+/* You › Feel: the gestures. */
+.gest li { padding: 8px 0; }
+
+.still .nextcard.settled, .still .nextcard.settled .ti, .still .mtile.focusnow, .still #chg { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .nextcard.settled, .nextcard.settled .ti, .mtile.focusnow { animation: none; } }
+
+/* The gesture hint is a full-width note on a wide screen, like the banners: it is not one of the columns the cards flow into. */
+body.dash #view > .callout.hint { column-span: all; }
