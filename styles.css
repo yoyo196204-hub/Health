@@ -220,6 +220,10 @@ ul { list-style: none; margin: 8px 0 0; padding: 0; }
 li[data-swipe]::after { content: 'Delete'; position: absolute; top: 0; bottom: 0; left: 100%; width: 100%; display: flex; align-items: center; padding-left: 20px;
   background: color-mix(in srgb, var(--bad) 22%, var(--bg2)); color: var(--bad); font: 650 13px var(--sans); letter-spacing: .02em; transition: background .15s, color .15s; }
 li[data-swipe].armed::after { background: var(--bad); color: #fff; }
+/* Right on a logged food: the same again, shown on the left as the row moves. */
+li[data-again]::before { content: attr(data-l); position: absolute; top: 0; bottom: 0; right: 100%; width: 100%; display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 20px; background: color-mix(in srgb, var(--good) 20%, var(--bg2)); color: var(--good); font: 650 13px var(--sans); letter-spacing: .02em; transition: background .15s, color .15s; }
+li[data-again].armr::before { background: var(--good); color: #fff; }
 .strap[data-swipe], div[data-swipe] { background: none; }
 .flash { animation: flash 1.1s var(--ease); }
 @keyframes flash { 0% { background: color-mix(in srgb, var(--accent) 24%, transparent); } 100% { background: transparent; } }
@@ -430,6 +434,29 @@ body.adding #toast, body.setting #toast { bottom: calc(100px + env(safe-area-ins
   transition: transform .35s var(--spring), opacity .2s; }
 #fab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; transition: transform .4s var(--spring); }
 #fab:active { transform: scale(.9); }
+/* Held: + sinks as the hold runs, and turns into a close while the quick list is up. */
+#fab { touch-action: none; }
+#fab.pressing, #fab.pressing:active { transform: scale(.88); transition: transform .45s var(--ease); }
+body.quick #fab svg { transform: rotate(45deg); }
+body.quick #toast { opacity: 0; pointer-events: none; }
+#quick { position: fixed; inset: 0; z-index: 10; pointer-events: none; background: rgba(0, 0, 0, .34); opacity: 0; transition: opacity .2s var(--ease); }
+#quick.on { pointer-events: auto; opacity: 1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #quick { background: rgba(0, 0, 0, .6); } }
+:root[data-theme="dark"] #quick { background: rgba(0, 0, 0, .6); }
+#quick:empty { display: none; }
+.qk-list { position: fixed; width: 280px; display: flex; flex-direction: column-reverse; gap: 8px; }
+.qk-list.down { flex-direction: column; }
+.qk-h { order: 9; align-self: flex-start; margin: 0 0 2px; padding: 4px 10px; border-radius: 999px; background: var(--bg2); color: var(--soft); font: 650 11.5px var(--sans); letter-spacing: .08em; text-transform: uppercase;
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, .5); }
+.qk-list.down .qk-h { order: -1; }
+.qk-list button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 56px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 18px; text-align: left;
+  background: var(--bg2); color: var(--ink); box-shadow: 0 10px 28px -12px rgba(0, 0, 0, .55); transform: translateY(16px) scale(.92); opacity: 0;
+  transition: transform .42s var(--spring), opacity .18s var(--ease), background .12s; transition-delay: calc(var(--n) * 28ms); }
+.qk-list.down button { transform: translateX(-16px) scale(.92); }
+#quick.on .qk-list button { transform: none; opacity: 1; }
+.qk-list button b { font: 650 15px var(--sans); }
+.qk-list button span { font-size: 12.5px; color: var(--soft); }
+.qk-list button.hot, .qk-list button:active { background: color-mix(in srgb, var(--fuel) 22%, var(--bg2)); transform: scale(1.03); transition-delay: 0s; }
 body.sheet-open #fab svg { transform: rotate(45deg); }
 body.adding #tabs, body.setting #tabs, body.adding #fab, body.setting #fab, body.noFab #fab { display: none; }
 body.adding { padding-bottom: 110px; }

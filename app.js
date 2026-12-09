@@ -157,7 +157,13 @@ function render() {
 // The other tabs, worked out ahead in the phone's idle moments after a screen is drawn: their figures land in the
 // cache, so moving to them later is a redraw, not a recalculation. One part per idle moment, and only while the
 // phone is idle; any change to the data starts it again.
-const WARM = { gen: -1, todo: [] };
+const WARM = { gen: -1, todo: [], input: 0, down: false };
+// A part can take a tenth of a second on a slow phone, and nothing can cut in while it runs: so none starts while a
+// finger is on the screen (a drag that follows it would stutter) or in the moment after it lifts, while what it let
+// go of springs home. A scroll is left alone: the browser moves the page without waiting for the app.
+for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'keydown']) {
+  addEventListener(t, () => { WARM.input = performance.now(); if (t.startsWith('pointer')) WARM.down = t === 'pointerdown'; }, { capture: true, passive: true });
+}
 function warm() {
   if (typeof requestIdleCallback !== 'function' || WARM.gen === memo.gen) return;
   WARM.gen = memo.gen;
@@ -168,6 +174,9 @@ function warm() {
     // A page or a recording is up: stop, and start again with the next drawing.
     if (overlay || pop || HR.mode) { WARM.gen = -1; return; }
     if (dl.timeRemaining() < 20) return requestIdleCallback(step);
+    // (A finger held past 4 s, or one whose lifting was never seen, no longer holds it back.)
+    const quiet = performance.now() - WARM.input;
+    if (quiet < 350 || (WARM.down && quiet < 4000)) return setTimeout(() => requestIdleCallback(step), 200);
     const [t, p] = WARM.todo.shift(), was = SUB[t];
     try { if (p) SUB[t] = p; VIEWS[t](); } catch (e) { /* shown, and logged, when the screen is opened */ }
     if (p) SUB[t] = was;
