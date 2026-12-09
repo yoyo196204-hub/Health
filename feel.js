@@ -155,7 +155,8 @@ document.addEventListener('click', e => {
 // A sheet that is not its own address (editing an entry, a confirmation) sits on the history stack, so the
 // phone's back gesture closes it like any other screen.
 let pop = null, popKey = '';
-function openPop(p) { pop = p; history.pushState({ pop: 1 }, ''); buzz('tick'); renderView(); }
+// A sheet opened while one is up (the next night, beside the list on a tablet) takes its place in history.
+function openPop(p) { if (pop && history.state?.pop) history.replaceState({ pop: 1 }, ''); else history.pushState({ pop: 1 }, ''); pop = p; buzz('tick'); renderView(); }
 function closePop() { if (!pop) return; if (history.state?.pop) history.back(); else { pop = null; render(); } }
 addEventListener('popstate', () => { if (pop) { pop = null; render(); } });
 // The sheet slides in only when it first appears, not on every re-render while it is open.

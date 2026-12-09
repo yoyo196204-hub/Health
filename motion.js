@@ -103,7 +103,8 @@ function sheetLift() {
   document.addEventListener('touchstart', e => {
     g = null;
     const sh = e.target.closest('#sheet .sheet');
-    if (!sh || e.touches.length !== 1 || e.target.closest(NOT)) return;
+    // A side panel on a tablet closes sideways instead (wide.js).
+    if (!sh || e.touches.length !== 1 || e.target.closest(NOT) || document.body.classList.contains('docked')) return;
     const t = e.touches[0];
     sh._anim?.stop();
     g = { sh, x0: t.clientX, y0: t.clientY, base: null, lastY: t.clientY, off: 0, tr: tracker(), h: sh.offsetHeight };

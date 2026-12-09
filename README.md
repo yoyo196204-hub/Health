@@ -29,8 +29,11 @@ Hold + (on any tab) for the three foods you log most at the meal due: slide onto
 tab you are on to go back to its top, and on Food, back to today.
 
 On a tablet or any window 900 px or wider (the OnePlus Pad 3 in either orientation), the tabs and the log button move
-into a rail down the left edge and each tab's cards flow into columns as wide as a phone: two on the Pad, three on a
-large monitor. Pages such as adding food stay one column.
+into a rail down the left edge and each tab's cards flow into columns: two on the Pad, three on a large monitor. Food
+shows the day's diary and adding side by side, so logging needs no page of its own. In landscape, a night, an entry,
+a data check's record, an evidence page or a strap recording opens in a panel down the right edge, beside the list it
+came from; back, Escape or a swipe to the right closes it. With a keyboard: 1–4 the tabs, N the log sheet, / food
+search, Escape closes.
 
 ## Install and update
 

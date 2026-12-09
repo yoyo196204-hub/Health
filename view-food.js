@@ -81,10 +81,11 @@ function mealCard(T, m, label, y) {
     `<span class="${pOk ? 'ok' : ''}">${Math.round(mt.p)} / ${T.perMeal} g</span><span class="pmeter">` +
     `<i style="width:${clamp(mt.p / T.perMeal * 100, 0, 100).toFixed(0)}%" class="${pOk ? 'ok' : ''}"></i></span></span>` : '';
   const chips = mealChips(m, y, mt);
-  return `<section class="meal card ${mt.n ? '' : 'empty'}" id="meal-${m}">
+  return `<section class="meal card ${mt.n ? '' : 'empty'}${paneMeal() === m ? ' adding' : ''}" id="meal-${m}">
     <div class="mh"><span class="ico" style="--c:var(--fuel)">${ic(MEAL_IC[m])}</span><h2>${label}${mt.n ? `<span class="sub num">` +
       `<span data-from="${(mealCard.last ||= {})[day + m] ?? Math.round(mt.k)}" data-to="${(mealCard.last[day + m] = Math.round(mt.k))}" data-fmt="int">${fmt(mt.k)}</span> kcal</span>`
-          : chips.length ? '' : '<span class="sub num">Nothing yet</span>'}</h2>${pm}<a class="plus" href="#add-${m}" aria-label="Add to ${label}">${ic('plus')}</a>` +
+          : chips.length ? '' : '<span class="sub num">Nothing yet</span>'}</h2>${pm}${paneMeal() ? `<button class="plus" data-act="addmeal" data-v="${m}" aria-label="Add to ${label}" aria-pressed="${m === PANE.m}">${ic('plus')}</button>`
+        : `<a class="plus" href="#add-${m}" aria-label="Add to ${label}">${ic('plus')}</a>`}` +
       `</div>
     ${rows.length ? `<ul class="mlist">${rows.join('')}</ul>` : ''}
     ${chips.length ? `<div class="mempty">${chips.join('')}</div>` : ''}
@@ -124,13 +125,15 @@ function vFood() {
   const T = targets(), t = totals(day), isToday = day === todayKey(), y = shift(day, -1);
   const title = isToday ? 'Today' : day === shift(todayKey(), -1) ? 'Yesterday' : dateLabel(day, { weekday: 'long' });
   const right = isToday ? '' : '<button class="mini" data-act="today">Today ›</button>';
-  return `${appbar(title, `Food · ${dateLabel(day, { day: 'numeric', month: 'long' })}`, right)}
-    ${dayStrip()}
-    ${part(foodSummary, T, t)}
+  const diary = `${part(foodSummary, T, t)}
     <div class="meals">${MEALS.map(([m, label]) => part(mealCard, T, m, label, y)).join('')}</div>
     ${fullLine()}
     ${part(nutritionCard, T, t)}
-    ${foodLines()}`;
+    ${foodLines()}`, pm = paneMeal();
+  // On a tablet the diary and adding sit side by side: nothing to open, nothing to close.
+  return `${appbar(title, `Food · ${dateLabel(day, { day: 'numeric', month: 'long' })}`, right)}
+    ${dayStrip()}
+    ${pm ? `<div class="fsplit"><div class="fdiary">${diary}</div>${part(addPane, pm)}</div>` : diary}`;
 }
 // What 14 days of eating and your mornings say, as two rows of one card under the day.
 function foodLines() {
@@ -333,25 +336,32 @@ function addRows(meal) {
   }
   return allFoods().filter(f => f.cat === cat).map(f => row(f, f.cat === 'mine')).join('');
 }
-function addFoot(meal) {
+function addFoot(meal, pane) {
   const t = totals(day, meal), T = targets(), all = totals(day), left = T.kcal - all.k;
   const bar = t.n && t.kn ? `<div class="mbar"><i class="mp" style="flex:${4 * t.p}"></i><i class="mc" style="flex:${4 * t.c}"></i><i class="mf" style="flex:${9 * t.ft}"></i></div>` : '<div class="mbar"></div>';
   return `<div><b class="num">${t.n ? `${mealName(meal)} · ${fmt(t.k)} kcal · ${Math.round(t.p)} g protein` : `Nothing in ${mealName(meal).toLowerCase()} yet`}</b>${bar}<span class="sub num">` +
     `<span class="${left < 0 ? 'down' : ''}">${fmt(Math.abs(left))} kcal ${left < 0 ? 'over' : 'left'} today</span> · protein ${Math.round(all.p)}/${T.protein} g</span>` +
-    `</div><button class="solid" data-act="close">Done</button>`;
+    `</div>${pane ? '' : '<button class="solid" data-act="close">Done</button>'}`;
 }
-function vAdd(meal) {
+// The search, the meal and the lists: the add page on a phone, the pane beside the diary on a tablet (wide.js).
+function addHead(meal) {
   const counts = { recent: recentFoods().length, thali: S.plates.length + THALI.length, mine: S.custom.length };
-  const when = day === todayKey() ? 'today' : dateLabel(day, { weekday: 'short', day: 'numeric', month: 'short' });
-  return `${masthead(`Add to ${mealName(meal).toLowerCase()}`, `Food · ${when}`, { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>` })}
-    <div class="addhead">${seg('addmeal', MEALS, meal, 'tight')}<div class="searchbar">${ic('search', 'class="mag"')}<input id="q" type="search" placeholder="Search: roti, dal, anda…" value="${esc(query)}" autocomplete="off" enterkeyhint="search" aria-label="Search foods">` +
+  return `<div class="addhead">${seg('addmeal', MEALS, meal, 'tight')}<div class="searchbar">${ic('search', 'class="mag"')}<input id="q" type="search" placeholder="Search: roti, dal, anda…" value="${esc(query)}" autocomplete="off" enterkeyhint="search" aria-label="Search foods">` +
       `<button class="clr" data-act="qclear" aria-label="Clear the search" ${query ? '' : 'hidden'}>×</button>` +
       `<button class="scanbtn" data-act="scango" data-m="${meal}" data-k="${day}" aria-label="Look up a barcode">${ic('scan')}</button>` +
       `</div>
     <div class="chips" id="chips">${CATS.map(([c, l]) => `<button class="${c === cat && !query ? 'on' : ''}" data-act="cat" data-c="${c}">${l}${counts[c] ? `<i class="cnt">${counts[c]}</i>` : ''}</button>`).join('')}</div>
     </div><p class="hint">Tap to add one · hold, or swipe right, for any amount</p>
-    <ul class="foods" id="rows">${addRows(meal)}</ul>
+    <ul class="foods" id="rows">${addRows(meal)}</ul>`;
+}
+function vAdd(meal) {
+  const when = day === todayKey() ? 'today' : dateLabel(day, { weekday: 'short', day: 'numeric', month: 'short' });
+  return `${masthead(`Add to ${mealName(meal).toLowerCase()}`, `Food · ${when}`, { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>` })}
+    ${addHead(meal)}
     <footer class="addfoot" id="foot">${addFoot(meal)}</footer>`;
+}
+function addPane(meal) {
+  return `<aside class="addpane" id="addpane" aria-label="Add to ${mealName(meal).toLowerCase()}">${addHead(meal)}<footer class="addfoot" id="foot">${addFoot(meal, true)}</footer></aside>`;
 }
 function bump(meal, f, d) {
   if (!f) return;
@@ -531,10 +541,15 @@ SWIPE.fagain = el => {
 };
 function foodAct(a, el) {
   if (a === 'gday') { const k = el.dataset.k; if (!k || k > todayKey()) return true; if (tab !== 'food') { day = k; location.hash = 'food'; return true; } if (k === day) return true; transition(k < day ? 'back' : 'fwd', () => { day = k; buzz('tick'); render(); }); return true; }
-  if (a === 'addmeal') { const m = el.dataset.v; if (m && overlay?.type === 'add' && m !== overlay.key) { buzz('tick'); location.replace(`#add-${m}`); } return true; }
+  if (a === 'addmeal') {
+    const m = el.dataset.v;
+    if (m && overlay?.type === 'add' && m !== overlay.key) { buzz('tick'); location.replace(`#add-${m}`); }
+    else if (m && paneMeal() && m !== PANE.m) { PANE.m = m; ADDORDER.meal = null; buzz('tick'); render(); }
+    return true;
+  }
   if (a === 'qweigh') { const i = document.querySelector('input[data-log="weights"]'); if (i) { i.scrollIntoView({ block: 'center', behavior: motionOK() ? 'smooth' : 'auto' }); setTimeout(() => i.focus(), motionOK() ? 350 : 0); } return true; }
   if (a === 'fedit') { openPop({ kind: 'fedit', i: +el.dataset.i }); return true; }
-  if (a === 'qclear') { query = ''; const q = $('#q'); if (q) { q.value = ''; q.focus(); } el.hidden = true; $('#rows').innerHTML = addRows(overlay.key); $$('#chips button').forEach(b => b.classList.toggle('on', b.dataset.c === cat)); buzz('tick'); return true; }
+  if (a === 'qclear') { query = ''; const q = $('#q'); if (q) { q.value = ''; q.focus(); } el.hidden = true; $('#rows').innerHTML = addRows(addMeal()); $$('#chips button').forEach(b => b.classList.toggle('on', b.dataset.c === cat)); buzz('tick'); return true; }
   if (a === 'cedit') { openPop({ kind: 'cedit', id: el.dataset.id }); return true; }
   if (a === 'psaveopen') { openPop({ kind: 'plate', m: el.dataset.m }); return true; }
   if (a === 'csave') {

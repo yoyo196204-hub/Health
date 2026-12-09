@@ -36,6 +36,8 @@ function heavySeed() {
 }
 
 const SIZES = { phone: { width: 412, height: 915 }, tablet: { width: 1413, height: 1000 } };
+// W=… H=… measures one other size instead.
+if (process.env.W) { for (const k in SIZES) delete SIZES[k]; SIZES.custom = { width: +process.env.W, height: +(process.env.H || 915) }; }
 const SCREENS = [['today', 'Today'], ['food', 'Food'], ['recovery-rec', 'Heart · Recovery'], ['recovery-sleep', 'Heart · Sleep'], ['recovery-cardio', 'Heart · Cardio'],
   ['review-energy', 'Insights · Energy'], ['review-body', 'Insights · Body'], ['review-long', 'Insights · Long game'], ['review-links', 'Insights · Links'],
   ['strap-live', 'Strap · Live'], ['strap-sessions', 'Strap · Sessions'], ['strap-trends', 'Strap · Trends'], ['strap-cal', 'Strap · Calibrate'], ['watch', 'Watch']];
