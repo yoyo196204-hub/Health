@@ -164,6 +164,12 @@ async function run(browser, size, seed, url) {
     const r = await at('#view header h1'), y = r.y + r.h / 2, x0 = Math.min(W - 60, r.x + 330);
     gest.push(await measure('Swipe part way, let go', () => touch(line(x0, y, x0 - 60, y + 2, 20))));
   }
+  // A finger dragged through the water in Today's kcal ring: the waves follow it and play out after it lifts.
+  await home('today');
+  {
+    const r = await at('.tri canvas.liq');
+    if (r) gest.push(await measure('Drag through the kcal water', () => touch(line(r.x + r.w * 0.28, r.y + r.h * 0.7, r.x + r.w * 0.72, r.y + r.h * 0.68, 16))));
+  }
   // The Log sheet, opened by +, dragged down and let go short: it springs back up, and the page behind recedes again.
   await home('today');
   await page.evaluate(() => ACT.log()); await page.waitForTimeout(700);

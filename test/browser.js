@@ -1768,45 +1768,110 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await page.evaluate(() => { S.settings.motion = 'full'; });
     await page.evaluate(() => closePop()); await page.waitForTimeout(400);
   });
-  await test('the liquid ring: level, tilt, ripple, rest, and the plain ring when there is no sensor or motion is off', async () => {
-    await page.evaluate(() => { S.settings.motion = 'full'; LQ.dead = false; LQ.listening = false; LQ.sensor = false; LQ.level = null; LQ.st.a = 0; LQ.st.v = 0; LQ.st.amp = 0; delete S.food[todayKey()]; save(); render(); });
+  await test('the liquid ring: level, tilt, a pour, rest, and the plain ring when motion is off', async () => {
+    await page.evaluate(() => { S.settings.motion = 'full'; LQ.listening = false; LQ.sensor = false; LQ.level = null; LQ.target = 0; LQ.raw = null; LQ.push = 0; LQ.pour = null; LQ.F = fluidNew(); delete S.food[todayKey()]; save(); render(); });
     await go('today'); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300);
     assert.strictEqual(await page.evaluate(() => !!document.querySelector('.ring canvas.liq'), true), true, 'the ring holds a canvas');
-    const grav = (x, y) => page.evaluate(([x, y]) => dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x, y, z: 0 } })), [x, y]);
-    await page.evaluate(() => { const f = food('whey'); for (let i = 0; i < 4; i++) bump('lunch', f, 1); render(); }); await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => document.querySelector('canvas.liq').classList.contains('on')), 'shown with no sensor at all: a finger or a mouse plays it');
+    const ang = () => page.evaluate(() => { const F = LQ.F; let a = 0, b = 0; for (let i = 0; i < F.n; i++) { const x = fluidX(F, i); a += x * F.h[i]; b += x * x; } return Math.atan(a / b) * 180 / Math.PI; });
+    const grav = (x, y, ax = 0) => page.evaluate(([x, y, ax]) => dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x, y, z: 0 }, acceleration: { x: ax, y: 0, z: 0 } })), [x, y, ax]);
+    await page.evaluate(() => { const f = food('whey'); for (let i = 0; i < 4; i++) bump('lunch', f, 1); render(); });
+    assert.ok(await page.evaluate(() => !!LQ.pour && LQ.pour.up), 'a log pours in');
+    await page.waitForTimeout(250);
+    assert.ok(await page.evaluate(() => LQ.level < LQ.goal - 0.01 && LQ.level > 0), 'the level rises with the pour, not at once');
     await grav(0, 9.8); await page.waitForTimeout(400);
-    assert.ok(await page.evaluate(() => document.querySelector('canvas.liq').classList.contains('on')), 'shown once a real reading arrives');
     // a tilt of 30° clockwise: the surface follows, slopping past a little, and the loop sleeps when it is level again
     for (let i = 0; i < 40; i++) { await grav(-4.9, 8.49); await page.waitForTimeout(25); }
-    await page.waitForTimeout(500);
-    const a = await page.evaluate(() => LQ.st.a);
+    await page.waitForTimeout(700);
+    const a = await ang();
     assert.ok(a > 22 && a < 36, `the surface is tilted with the phone: ${a}`);
+    // a flick to the right: the water is left behind, heaped on the left
+    for (let i = 0; i < 4; i++) { await grav(-4.9, 8.49, 9); await page.waitForTimeout(25); }
+    await grav(-4.9, 8.49, 0);
+    let fl = a; for (let i = 0; i < 12; i++) { fl = Math.min(fl, await ang()); await page.waitForTimeout(25); }
+    assert.ok(fl < a - 5, `a flick sloshes it (${a.toFixed(1)}° to ${fl.toFixed(1)}°)`);
     // the drawn level reads: coloured pixels in the lower half, none at the top
     const px = () => page.evaluate(() => { const c = document.querySelector('canvas.liq'), g = c.getContext('2d'), W = c.width; const at = (x, y) => g.getImageData(Math.round(x * W), Math.round(y * W), 1, 1).data[3]; return { low: at(0.5, 0.78), top: at(0.5, 0.14) }; });
-    await grav(0, 9.8); await page.waitForTimeout(1800);
+    await grav(0, 9.8); await page.waitForTimeout(5000);
     const p1 = await px();
-    assert.ok(p1.low > 40, `liquid at the bottom of the ring (alpha ${p1.low})`);
+    assert.ok(p1.low > 40 && p1.top === 0, `liquid at the bottom of the ring (alpha ${p1.low}), none at the top`);
     for (const th of ['dark', 'light']) {
       await page.evaluate(t => { S.settings.theme = t; applyTheme(); LQ.col = ''; liqDraw(document.querySelector('canvas.liq')); }, th);
       const p = await px(); assert.ok(p.low > 40, `the level reads in the ${th} theme (alpha ${p.low})`);
     }
     assert.ok(await page.evaluate(() => LQ.raf === 0), 'level and still: nothing is running');
-    // food logged: a ripple
-    await page.evaluate(() => { const f = food('whey'); bump('lunch', f, 1); render(); });
-    assert.ok(await page.evaluate(() => LQ.st.amp > 0.3), 'a log ripples it');
+    assert.ok(await page.evaluate(() => LQ.pro > 0.3 && Math.abs(fluidEnergy(LQ.F)) < 1e-4), 'protein sits at the bottom of the same water');
+    // Undo drains it
+    await page.evaluate(() => { S.food[todayKey()].pop(); save(); render(); });
+    assert.ok(await page.evaluate(() => !!LQ.pour && !LQ.pour.up), 'taking food off drains it');
     await page.waitForTimeout(3500);
-    assert.ok(await page.evaluate(() => LQ.raf === 0 && LQ.st.amp < 0.02), 'and it dies away and sleeps');
+    assert.ok(await page.evaluate(() => LQ.raf === 0 && !LQ.pour && Math.abs(LQ.level - LQ.goal) < 0.003), 'and it settles at the new level and sleeps');
     // the page hidden: nothing runs
-    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); LQ.st.amp = 1; liqWake(); });
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); fluidPoke(LQ.F, 0, 1); liqWake(); });
     await page.waitForTimeout(200);
     assert.ok(await page.evaluate(() => LQ.raf === 0), 'a hidden page draws nothing');
     await page.evaluate(() => { delete document.hidden; });
+    // off screen: nothing runs either
+    await page.evaluate(() => { document.body.style.paddingBottom = '3000px'; scrollTo(0, document.body.scrollHeight); }); await page.waitForTimeout(300);
+    await page.evaluate(() => { fluidPoke(LQ.F, 0, 1); liqWake(); }); await page.waitForTimeout(100);
+    assert.ok(await page.evaluate(() => LQ.raf === 0 && !LQ.vis), 'scrolled out of sight, it sleeps');
+    await page.evaluate(() => { document.body.style.paddingBottom = ''; scrollTo(0, 0); }); await page.waitForTimeout(4000);
+    assert.ok(await page.evaluate(() => LQ.raf === 0), 'back in sight, it plays out and sleeps');
     // motion off: the ring as it was
     await page.evaluate(() => { S.settings.motion = 'reduced'; render(); });
     assert.strictEqual(await page.evaluate(() => !!document.querySelector('canvas.liq')), false, 'no liquid under reduced motion');
-    await page.evaluate(() => { S.settings.motion = 'full'; LQ.dead = true; render(); });
-    assert.strictEqual(await page.evaluate(() => !!document.querySelector('canvas.liq')), false, 'and none without a sensor');
-    await page.evaluate(() => { LQ.dead = false; delete S.food[todayKey()]; save(); render(); });
+    await page.evaluate(() => { S.settings.motion = 'full'; render(); });
+  });
+  await test('the liquid ring: a finger or mouse dragged through parts it, a tap while playing drops a drop, a plain tap still opens Food', async () => {
+    await page.evaluate(() => { S.settings.motion = 'full'; LQ.F = fluidNew(); LQ.play = 0; LQ.sensor = false; LQ.target = 0; delete S.food[todayKey()]; const f = food('whey'); for (let i = 0; i < 5; i++) bump('lunch', f, 1); save(); render(); });
+    await go('today'); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(4000);
+    const c = await center('canvas.liq'), r = await page.evaluate(() => document.querySelector('canvas.liq').getBoundingClientRect().width * 0.41);
+    const e = () => page.evaluate(() => fluidEnergy(LQ.F));
+    assert.ok(await e() < 1e-5, 'still before');
+    // a mouse dragged across the bottom of the water
+    await spy();
+    await page.mouse.move(c.x - r * 0.6, c.y + r * 0.72); await page.mouse.down();
+    for (let i = 1; i <= 7; i++) { await page.mouse.move(c.x - r * 0.6 + i * r * 0.09, c.y + r * 0.72); await page.waitForTimeout(16); }
+    const mid = await page.evaluate(() => ({ e: fluidEnergy(LQ.F), fin: !!LQ.fin, flow: LQ.F.u.reduce((a, b) => a + b, 0) }));
+    for (let i = 8; i <= 14; i++) { await page.mouse.move(c.x - r * 0.6 + i * r * 0.09, c.y + r * 0.72); await page.waitForTimeout(16); }
+    await page.mouse.up(); await page.waitForTimeout(100);
+    assert.ok(mid.fin && mid.e > 1e-3 && mid.flow > 0, `the water moved with the mouse (energy ${mid.e.toFixed(4)}, flow ${mid.flow.toFixed(2)})`);
+    assert.strictEqual(await page.evaluate(() => location.hash), '#today', 'a drag through the water does not open Food');
+    await page.waitForTimeout(400);
+    const bz = await buzzes();
+    assert.ok(bz.includes('4') && bz.filter(x => x === '4').length <= 8, `a soft tick as the wave meets the wall, not a stream of them (${bz.join(' ')})`);
+    await page.evaluate(() => { S.settings.haptics = 'off'; }); await spy();
+    await page.mouse.move(c.x + r * 0.6, c.y + r * 0.72); await page.mouse.down();
+    for (let i = 1; i <= 10; i++) { await page.mouse.move(c.x + r * 0.6 - i * r * 0.12, c.y + r * 0.72); await page.waitForTimeout(16); }
+    await page.mouse.up(); await page.waitForTimeout(500);
+    assert.deepStrictEqual(await buzzes(), [], 'none with haptics off');
+    await page.evaluate(() => { S.settings.haptics = 'full'; });
+    // a tap now, while playing: a drop falls from above the water and rings it
+    await page.waitForTimeout(2200);
+    const e1 = await e();
+    await page.mouse.click(c.x, c.y - r * 0.8); await page.waitForTimeout(30);
+    assert.ok(await page.evaluate(() => { const D = LQ.drops; for (let i = 0; i < D.length; i += 4) if (D[i + 3]) return true; return false; }), 'a drop in the air');
+    await page.waitForTimeout(500);
+    assert.ok(await e() > e1 * 2 && await e() > 1e-4, 'it lands and rings the water');
+    assert.strictEqual(await page.evaluate(() => location.hash), '#today', 'and Food stays shut');
+    // a finger: held still in the water, it parts it, and Food stays shut
+    const T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+    await page.evaluate(() => { LQ.play = 0; });
+    await T('touchStart', c.x + r * 0.3, c.y + r * 0.75); await page.waitForTimeout(450);
+    const held = await page.evaluate(() => !!LQ.fin);
+    for (let i = 1; i <= 10; i++) { await T('touchMove', c.x + r * 0.3 - i * r * 0.08, c.y + r * 0.75); await page.waitForTimeout(16); }
+    await T('touchEnd'); await page.waitForTimeout(300);
+    assert.ok(held, 'a long press in the water belongs to the water');
+    assert.strictEqual(await page.evaluate(() => location.hash), '#today', 'not to the card, nor to its why');
+    // left alone, it settles and sleeps
+    await page.waitForTimeout(4500);
+    assert.ok(await page.evaluate(() => LQ.raf === 0 && fluidEnergy(LQ.F) < 1e-5), 'it settles and sleeps');
+    // a plain tap on the water (not on the number, which keeps its own hold), once the play is over, opens Food as it always did
+    await page.evaluate(() => { LQ.play = 0; });
+    await T('touchStart', c.x - r * 0.75, c.y + r * 0.2); await page.waitForTimeout(40); await T('touchEnd'); await page.waitForTimeout(700);
+    assert.match(await page.evaluate(() => location.hash), /^#food/, 'a quick tap opens Food');
+    await page.evaluate(() => { delete S.food[todayKey()]; save(); });
+    await go('today');
   });
   await test('pinch a logged food: ½, 1, 1½, 2 with a detent each and live figures; a stepper and the sheet do the same', async () => {
     await page.evaluate(() => { S.settings.motion = 'full'; day = todayKey(); delete S.food[todayKey()]; bump('lunch', food('whey'), 1); save(); });

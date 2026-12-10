@@ -17,7 +17,9 @@
 
 /* ---------- the liquid kcal ring ---------- */
 .ring { position: relative; }
-.ring canvas.liq { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; pointer-events: none; }
+/* The water takes a finger that lands in it (a circle: the corners stay the page's); the number over it keeps its own hold. */
+.ring canvas.liq { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; pointer-events: none; touch-action: none; clip-path: circle(41%); -webkit-tap-highlight-color: transparent; }
+.ring canvas.liq.on { pointer-events: auto; }
 .ring canvas.liq.on { opacity: 1; }
 .still .ring canvas.liq { display: none; }
 

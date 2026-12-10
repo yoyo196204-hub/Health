@@ -302,7 +302,7 @@ function trioData(k = todayKey()) {
   const usual = mean(range(28, shift(k, -1)).map(d => S.sleep[d]).filter(v => v != null)), need = clamp(usual ?? 7.5, 7, 9);
   return {
     rec: { score: RS.score, level: RS.level, word: ZONE[RS.level][0], only: RS.only || null, signals: RS.signals || [] },
-    fuel: { eaten: t.k, target: T.kcal, left },
+    fuel: { eaten: t.k, target: T.kcal, left, pro: T.protein > 0 ? t.p / T.protein : 0 },
     sleep: { h: sl ?? null, need, word: sl == null ? 'Not synced' : sl >= need - 0.25 ? 'Enough' : sl >= need - 1 ? 'A little short' : 'Short' },
   };
 }

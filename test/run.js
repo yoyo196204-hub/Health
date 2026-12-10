@@ -1747,11 +1747,64 @@ test('the liquid ring: tilt reads in the screen frame, is filtered, and the surf
   assert.ok(l > 0 && l < 40 && l < 10, `a jump of 40° is not followed at once (${l})`);
   assert.ok(run(c, "lowpass(170, -170, 0.5)") > 170 || run(c, "lowpass(170, -170, 0.5)") < -170, 'across ±180 it goes the short way');
   assert.ok(Math.abs(run(c, "lowpass(0, 40, 5)") - 40) < 1e-3, 'given time it arrives');
-  // the surface overshoots a step and comes to rest on it
-  const sim = run(c, `(() => { const st = { a: 0, v: 0, amp: 0, ph: 0 }; let peak = 0; for (let i = 0; i < 600; i++) { sloshStep(st, 20, 1 / 60); peak = Math.max(peak, st.a); } return { a: st.a, v: st.v, peak }; })()`);
-  assert.ok(sim.peak > 20.5 && sim.peak < 30, `it slops a little past (${sim.peak})`);
-  assert.ok(Math.abs(sim.a - 20) < 0.01 && Math.abs(sim.v) < 0.01, 'and settles');
-  assert.ok(run(c, "(() => { const st = { a: 0, v: 0, amp: 1, ph: 0 }; for (let i = 0; i < 300; i++) sloshStep(st, 0, 1 / 60); return st.amp; })()") < 0.01, 'a ripple dies away');
+  assert.ok(Math.abs(run(c, 'fluidSlope(30)') - Math.tan(Math.PI / 6)) < 1e-9 && run(c, 'fluidSlope(90)') < 2.3 && run(c, 'fluidSlope(null)') === 0, 'a tilt is a slope, held short of vertical');
+});
+// The water in the ring (fluidStep): helpers the tests read it with. The volume above the level, and the angle of the
+// best straight line through the surface.
+const FLUIDX = `const vol = F => F.h.reduce((a, b) => a + b, 0) * F.dx;
+  const ang = F => { let a = 0, b = 0; for (let i = 0; i < F.n; i++) { const x = fluidX(F, i); a += x * F.h[i]; b += x * x; } return Math.atan(a / b) * 180 / Math.PI; };
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;`;
+test('the liquid ring: the water settles level at the tilt, slopping past a little, the same at 60 and 120 Hz', c => {
+  const sim = hz => run(c, `(() => { ${FLUIDX} const F = fluidNew(); F.s = fluidSlope(20); let peak = 0;
+    for (let i = 0; i < 10 * ${hz}; i++) { fluidStep(F, 1 / ${hz}); peak = Math.max(peak, ang(F)); } return { a: ang(F), peak, e: fluidEnergy(F), v: vol(F) }; })()`);
+  for (const hz of [60, 120]) {
+    const s = sim(hz);
+    assert.ok(s.peak > 20.5 && s.peak < 34, `${hz} Hz: it slops past the tilt and back (peak ${s.peak.toFixed(1)}°)`);
+    assert.ok(Math.abs(s.a - 20) < 0.05 && s.e < 1e-6, `${hz} Hz: and comes to rest at it (${s.a.toFixed(3)}°, energy ${s.e})`);
+    assert.ok(Math.abs(s.v) < 1e-12, `${hz} Hz: with no water made or lost`);
+  }
+  const a = sim(60), b = sim(120);
+  assert.ok(Math.abs(a.peak - b.peak) < 1, `the frame rate does not change how it moves (${a.peak.toFixed(2)}° and ${b.peak.toFixed(2)}°)`);
+  // a push sideways (the phone flicked to the right): the water is left behind, piling up on the left, then settles back
+  const p = run(c, `(() => { ${FLUIDX} const F = fluidNew(); F.push = 0.5; for (let i = 0; i < 12; i++) fluidStep(F, 1 / 60); const during = ang(F);
+    F.push = 0; let past = 0; for (let i = 0; i < 600; i++) { fluidStep(F, 1 / 60); past = Math.max(past, ang(F)); } return { during, past, end: ang(F) }; })()`);
+  assert.ok(p.during < -5, `pushed right, the water heaps on the left (${p.during.toFixed(1)}°)`);
+  assert.ok(p.past > 2, `let go, it sloshes past level with its own momentum (${p.past.toFixed(1)}°)`);
+  assert.ok(Math.abs(p.end) < 0.05, 'and comes back to rest');
+});
+test('the liquid ring: with no input the energy only falls, and it stays bounded for any frame up to 50 ms', c => {
+  // a drop and a stir, then left alone at four frame rates: the energy never rises from one frame to the next, and dies
+  const r = run(c, `(() => { const out = [];
+    for (const dt of [1 / 120, 1 / 60, 1 / 30, 0.05, 0.2]) { const F = fluidNew(); fluidPoke(F, -0.4, 2); fluidStir(F, 0.3, 3, 0.05);
+      const e0 = fluidEnergy(F); let prev = e0, grew = 0;
+      for (let t = 0; t < 6; t += Math.min(dt, 0.05)) { fluidStep(F, dt); const e = fluidEnergy(F); if (e > prev * (1 + 1e-9)) grew++; prev = e; }
+      out.push({ dt, e0, grew, end: prev }); } return out; })()`);
+  for (const x of r) {
+    assert.strictEqual(x.grew, 0, `frames of ${(x.dt * 1000).toFixed(1)} ms: the energy never grew`);
+    assert.ok(x.end < x.e0 * 1e-3, `frames of ${(x.dt * 1000).toFixed(1)} ms: and died away (${x.end} of ${x.e0})`);
+  }
+  // anything at all, every frame, at random frame times up to 50 ms: finite, inside the ring, no water made or lost
+  const s = run(c, `(() => { ${FLUIDX} const F = fluidNew(); let top = 0;
+    for (let i = 0; i < 4000; i++) { if (rnd() < 0.2) fluidPoke(F, rnd() * 2 - 1, (rnd() - 0.5) * 20); if (rnd() < 0.2) fluidStir(F, rnd() * 2 - 1, (rnd() - 0.5) * 60, 0.05);
+      F.s = fluidSlope((rnd() - 0.5) * 200); F.push = (rnd() - 0.5) * 3; fluidStep(F, rnd() * 0.05); for (const h of F.h) top = Math.max(top, Math.abs(h)); }
+    return { top, v: vol(F), ok: F.h.every(Number.isFinite) && F.u.every(Number.isFinite) }; })()`);
+  assert.ok(s.ok && s.top < 4, `bounded (largest height ${s.top.toFixed(2)} radii)`);
+  assert.ok(Math.abs(s.v) < 1e-9, `the volume, so the kcal level, is kept through it all (${s.v})`);
+});
+test('the liquid ring: a drop sends a wave each way that meets the wall; a finger dragged through leaves a wake', c => {
+  const d = run(c, `(() => { ${FLUIDX} const F = fluidNew(); fluidPoke(F, 0, 1.2, 0.07); const dip = fluidAt(F, 0); let wall = 0, at = 0;
+    for (let i = 0; i < 90; i++) { fluidStep(F, 1 / 60); if (fluidWall(F) > wall) { wall = fluidWall(F); at = i; } } return { dip, wall, at, v: vol(F) }; })()`);
+  assert.ok(d.dip === 0, 'a drop moves the water, not its height at once');
+  assert.ok(d.wall > 0.02 && d.at > 3 && d.at < 40, `the wave reaches the wall some frames later (${d.at}, ${d.wall.toFixed(3)})`);
+  assert.ok(Math.abs(d.v) < 1e-12);
+  const after = run(c, `(() => { ${FLUIDX} const F = fluidNew(); fluidPoke(F, 0, 1.2, 0.07); fluidStep(F, 1 / 60); return fluidAt(F, 0) - fluidAt(F, 0.6); })()`);
+  assert.ok(after < -0.01, `where it fell, a dip (${after.toFixed(3)})`);
+  // a finger from left to right through the water, as the canvas feeds it: the water goes with it and heaps ahead of it
+  const w = run(c, `(() => { ${FLUIDX} const F = fluidNew(); for (let i = 0; i <= 20; i++) { const x = -0.6 + i * 0.06; fluidStir(F, x, 3.6, 1 / 60); fluidPoke(F, x, 1.1 / 60, 0.09); fluidStep(F, 1 / 60); }
+    let flow = 0; for (const u of F.u) flow += u; return { flow, ahead: fluidAt(F, 0.75), behind: fluidAt(F, -0.6), v: vol(F) }; })()`);
+  assert.ok(w.flow > 0.5, `the water flows the way the finger went (${w.flow.toFixed(2)})`);
+  assert.ok(w.ahead > 0.05 && w.behind < 0, `heaped ahead (${w.ahead.toFixed(2)}), a trough behind (${w.behind.toFixed(2)})`);
+  assert.ok(Math.abs(w.v) < 1e-12, 'and none made or lost');
 });
 test('the morning orb: the pacer sets its size, each beat adds a small pulse that falls away', c => {
   assert.strictEqual(run(c, "orbSize(0, null, 800)"), 0.18);
