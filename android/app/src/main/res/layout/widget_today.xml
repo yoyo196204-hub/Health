@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Today's three rings (drawn by TodayWidget.kt) and the kcal left. A tap anywhere opens Today. -->
+<!-- Today's three rings (drawn by TodayWidget.kt), the kcal left and a second line (protein left, steps, last HRV).
+     A tap on a ring opens its screen; a tap anywhere else opens Today. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -7,13 +8,25 @@
     android:background="@drawable/widget_bg"
     android:orientation="vertical"
     android:padding="12dp">
-    <ImageView
-        android:id="@+id/widget_rings"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:scaleType="fitCenter"
-        android:contentDescription="@string/widget_desc" />
+        android:layout_weight="1">
+        <ImageView
+            android:id="@+id/widget_rings"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/widget_desc" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+            <View android:id="@+id/zone_rec" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+            <View android:id="@+id/zone_fuel" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+            <View android:id="@+id/zone_sleep" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+        </LinearLayout>
+    </FrameLayout>
     <TextView
         android:id="@+id/widget_line"
         android:layout_width="match_parent"
@@ -24,4 +37,13 @@
         android:ellipsize="end"
         android:textColor="@color/widget_soft"
         android:textSize="13sp" />
+    <TextView
+        android:id="@+id/widget_line2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="@color/widget_soft"
+        android:textSize="12sp" />
 </LinearLayout>

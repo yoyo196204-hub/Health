@@ -1,22 +1,18 @@
 {
  "note": "Cards still over the word budget (heading 6, body 25) and how far. Only ever tighten: UPDATE=1 node test/copy.js.",
  "first": 3295,
- "total": 2054,
+ "total": 2016,
  "over": {
   "food › [card.flines]": {
    "head": 0,
-   "body": 35
+   "body": 30
   },
   "recovery-rec › Train as planned": {
    "head": 3,
-   "body": 46
+   "body": 44
   },
   "review-brief › in-brief Last # weeks": {
    "head": 8,
-   "body": 26
-  },
-  "review-energy › in-burn Your energy": {
-   "head": 3,
    "body": 26
   },
   "review-energy › in-patterns How you eat": {
@@ -29,7 +25,7 @@
   },
   "review-body › in-body Body": {
    "head": 5,
-   "body": 36
+   "body": 34
   },
   "review-long › in-long The long game": {
    "head": 6,
@@ -37,7 +33,7 @@
   },
   "set-train › Train in openGym": {
    "head": 9,
-   "body": 0
+   "body": 2
   },
   "set-profile › BMI # (Asian cut#offs)": {
    "head": 7,
@@ -49,19 +45,15 @@
   },
   "set-sources › (outside cards)": {
    "head": 0,
-   "body": 97
-  },
-  "set-data › ds-where Where your data is": {
-   "head": 4,
-   "body": 26
+   "body": 95
   },
   "set-data › ds-cut Remove old data": {
    "head": 6,
-   "body": 37
+   "body": 36
   },
   "set-checks › Food": {
    "head": 1,
-   "body": 46
+   "body": 44
   },
   "set-checks › Body": {
    "head": 1,
@@ -69,7 +61,7 @@
   },
   "set-checks › Sleep": {
    "head": 1,
-   "body": 68
+   "body": 65
   },
   "set-checks › Heart": {
    "head": 1,
@@ -81,7 +73,7 @@
   },
   "strap-live › (outside cards)": {
    "head": 0,
-   "body": 43
+   "body": 42
   },
   "strap-cal › Not calibrated": {
    "head": 9,
@@ -89,11 +81,11 @@
   },
   "lab-breathe › (outside cards)": {
    "head": 0,
-   "body": 40
+   "body": 39
   },
   "lab-rf › (outside cards)": {
    "head": 0,
-   "body": 36
+   "body": 33
   },
   "lab-ortho › (outside cards)": {
    "head": 0,

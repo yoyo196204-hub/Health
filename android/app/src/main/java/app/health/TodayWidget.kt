@@ -20,7 +20,8 @@ import java.time.LocalDate
  * The home-screen widget: today's recovery, food left and sleep as three rings, and the kcal left below.
  * The page works the numbers out and hands them over (push) when the app goes to the background and after each
  * sync; the widget only draws them. On a new day, before the app has been opened, it shows dashes rather than
- * yesterday's figures as today's. A tap opens Today.
+ * yesterday's figures as today's. A tap on a ring opens that screen; anywhere else opens Today. The second line
+ * carries protein left, steps and the last HRV.
  */
 class TodayWidget : AppWidgetProvider() {
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) { ids.forEach { m.updateAppWidget(it, views(c)) } }
@@ -63,9 +64,18 @@ class TodayWidget : AppWidgetProvider() {
             val v = RemoteViews(c.packageName, R.layout.widget_today)
             v.setImageViewBitmap(R.id.widget_rings, rings(c, if (fresh) d else null))
             v.setTextViewText(R.id.widget_line, if (fresh) d!!.optString("line") else "Open Health to update today")
-            val open = Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("hash", "today")
-            v.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(c, 7001, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            v.setTextViewText(R.id.widget_line2, if (fresh) d!!.optString("line2") else "")
+            // Each ring opens its own screen; anywhere else opens Today.
+            v.setOnClickPendingIntent(R.id.widget_root, open(c, 7001, "today"))
+            v.setOnClickPendingIntent(R.id.zone_rec, open(c, 7011, "recovery-rec"))
+            v.setOnClickPendingIntent(R.id.zone_fuel, open(c, 7012, "food"))
+            v.setOnClickPendingIntent(R.id.zone_sleep, open(c, 7013, "recovery-sleep"))
             return v
+        }
+
+        private fun open(c: Context, code: Int, hash: String): PendingIntent {
+            val i = Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("hash", hash)
+            return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
 
         // The app's own colours (styles.css), light and dark.

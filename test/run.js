@@ -1849,6 +1849,23 @@ test('widget: the same three numbers as Today, as plain values, with kcal left o
   assert.ok(fs.readFileSync(path.join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8').includes('android:name=".TodayWidget"'));
 });
 
+test('widget: a second line with protein left, steps and the last HRV (a figure not there yet is left out), and each ring opens its own screen', c => {
+  const k = run(c, 'todayKey()'), T = run(c, 'targets()');
+  run(c, `S.food['${k}'] = [{ id: 'a', n: 'Dal', u: '1', k: 400, p: 20, m: 'lunch', q: 1 }]; S.steps['${k}'] = 4210; S.hrv['${run(c, `shift('${k}', -1)`)}'] = { rmssd: 52.4, hr: 60 }; memo.clear()`);
+  assert.strictEqual(run(c, 'widgetData().line2'), `Protein ${T.protein - 20} g left · 4,210 steps · HRV 52`);
+  run(c, `delete S.steps['${k}']; for (const d of Object.keys(S.hrv)) delete S.hrv[d]; S.food['${k}'][0].p = ${T.protein + 5}; memo.clear()`);
+  assert.strictEqual(run(c, 'widgetData().line2'), 'Protein done');
+  assert.ok(JSON.stringify(run(c, 'widgetData()')).length < 4000);
+  // The widget: a ring is a link to its screen, the second line is drawn, and every hash passes the app's own check.
+  const A = f => fs.readFileSync(path.join(root, 'android/app/src/main', f), 'utf8'), kt = A('java/app/health/TodayWidget.kt'), lay = A('res/layout/widget_today.xml'), main = A('java/app/health/MainActivity.kt');
+  for (const id of ['zone_rec', 'zone_fuel', 'zone_sleep', 'widget_line2']) { assert.ok(lay.includes(`@+id/${id}`), id); assert.ok(kt.includes(`R.id.${id}`), id); }
+  const hashes = [...kt.matchAll(/open\(c, \d+, "([^"]+)"\)/g)].map(m => m[1]);
+  assert.deepStrictEqual(hashes, ['today', 'recovery-rec', 'food', 'recovery-sleep']);
+  const re = new RegExp(main.match(/getStringExtra\("hash"\)\?\.takeIf \{ Regex\("([^"]+)"\)/)[1]);
+  for (const h of hashes) assert.ok(re.test(h), `${h} passes the hash check`);
+  assert.ok(A('java/app/health/HrvWidget.kt').includes('R.id.widget_line2, android.view.View.GONE'), 'the HRV widget has no second line');
+});
+
 test('shortcuts: the three the phone offers are exactly the three the page opens', () => {
   const kt = fs.readFileSync(path.join(root, 'android/app/src/main/java/app/health/MainActivity.kt'), 'utf8');
   const nat = fs.readFileSync(path.join(root, 'native.js'), 'utf8');

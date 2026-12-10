@@ -240,11 +240,61 @@ function trainCard() {
     <div class="trrow"><div class="trnext"><b>${esc(plan.name)}</b><span class="sub">${esc(plan.focus)}</span><span class="sub ease lv-${R.level}"><span class="dot"></span>${EASE[R.level][0]}</span></div><button class="solid" data-act="nextgo">Session</button></div>
     ${stale ? `<a class="trplan" href="#set-train">${never ? 'Put your plan in openGym' : 'Plan changed: send it to openGym again'}<span class="chev">›</span></a>` : ''}</section>`;
 }
+// ---------- evening ----------
+// From the chosen hour (or from 18:00 while the phone is dark) until 5 in the morning Today is the calm one: warmer, lower
+// colours (depth.css, html.evening), the noisy cards put away, and what is left to close the day. It only changes how
+// Today is drawn; nothing is written. 'Off' keeps Today as it is all day.
+function evening() {
+  const e = S.settings.evening;
+  if (e === 'off') return false;
+  const h = new Date().getHours();
+  return h >= +e || h < 5 || (h >= 18 && matchMedia('(prefers-color-scheme: dark)').matches);
+}
+// Puts the class on the page; true when it changed. The colours cross-fade on a spring (depth.css).
+function applyEvening() {
+  const root = document.documentElement, on = evening(), was = root.classList.contains('evening');
+  const t = S.settings.theme, dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  root.classList.toggle('evening', on); root.classList.toggle('edark', dark);
+  return on !== was;
+}
+if (typeof setInterval === 'function') setInterval(() => { if (applyEvening() && tab === 'today' && !overlay && !pop) renderSoft(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && applyEvening() && tab === 'today' && !overlay && !pop) renderSoft(); });
+// Tomorrow, in one line: the lift in openGym, else the first thing the morning asks for.
+function tomorrow() {
+  const k = todayKey();
+  if (ogOn()) { const plan = sessionPlan(shift(k, 1), nextDay(shift(k, 1))); if (plan.lifts.length) return { t: plan.name, s: plan.focus, at: 'href="#set-train"' }; }
+  if (strapState().owned) return { t: 'Morning check', s: 'Lying still, before getting up', at: 'href="#recovery-rec"' };
+  return { t: 'Weigh in', s: 'Before food or water', at: 'data-act="weigh" data-s="weights"' };
+}
+// What is left to close the day: protein still to go, tomorrow's first thing, and one calm line about the night.
+function closeCard() {
+  const k = todayKey(), T = targets(), left = Math.round(T.protein - totals(k).p), tm = tomorrow(), need = trioData().sleep.need;
+  const tag = at => at.startsWith('href') ? 'a' : 'button';
+  return `<section class="card close" aria-label="Close the day"><div class="cl2">
+    <a class="cl" href="#food" style="--c:var(--pro)"><span class="eyebrow">Protein</span>${left > 0 ? `<b class="num">${left}<i>g to go</i></b>` : '<b class="num">Done</b>'}</a>
+    <${tag(tm.at)} class="cl" ${tm.at} style="--c:var(--sleep)"><span class="eyebrow">Tomorrow</span><b>${esc(tm.t)}</b><span class="sub">${esc(tm.s)}</span></${tag(tm.at)}></div>
+    <p class="sub wind">Lights low. Sleep needs about ${r1(need)} h.</p></section>`;
+}
+// Wide screens: four live tiles under the rings, each one tap from its screen (hidden on a phone, styles.css).
+function liveCard() {
+  const k = todayKey(), T = targets(), t = totals(k), st = S.steps[k] || 0, goal = factOf('stepTarget').value;
+  const left = Math.round(T.protein - t.p), hk = Object.keys(S.hrv).sort().pop(), hv = hk ? S.hrv[hk]?.rmssd : null;
+  const days = range(7), tk = days.map(d => totals(d).k), logged = tk.filter(x => x > 0), avg = logged.length ? mean(logged) : null;
+  const hrv = days.map(d => S.hrv[d]?.rmssd ?? null), hv7 = hrv.filter(x => x != null), lo = Math.min(...hv7), hi = Math.max(...hv7);
+  const hbars = days.map((d, i) => `<i class="${d === k ? 'on' : ''}" style="--f:${hrv[i] == null ? 0 : hi > lo ? (.3 + .7 * (hrv[i] - lo) / (hi - lo)).toFixed(3) : .6}"></i>`).join('');
+  const bars = days.map((d, i) => `<i class="${d === k ? 'on' : ''}" style="--f:${clamp(tk[i] / (T.kcal * 1.2), 0, 1).toFixed(3)}"></i>`).join('');
+  const fill = (f, c) => `<span class="lbar" style="--f:${clamp(f, 0, 1).toFixed(3)};--c:${c}"></span>`;
+  return `<section class="live" aria-label="Live">
+    <a class="lt card tap" href="#food" style="--c:var(--pro)"><span class="eyebrow">Protein</span><b class="num">${left > 0 ? `${left}<i>g left</i>` : 'Done'}</b>${fill(T.protein ? t.p / T.protein : 0, 'var(--pro)')}<span class="sub">${Math.round(t.p)} of ${T.protein} g</span></a>
+    <a class="lt card tap" href="#review-long" style="--c:var(--move)"><span class="eyebrow">Steps</span><b class="num">${fmt(st)}</b>${fill(goal ? st / goal : 0, 'var(--move)')}<span class="sub">of ${fmt(goal)}</span></a>
+    <a class="lt card tap" href="#recovery-rec" style="--c:var(--heart)"><span class="eyebrow">HRV</span><b class="num">${hv ? `${Math.round(hv)}<i>ms</i>` : DASH}</b>${hk ? `<span class="lweek" aria-hidden="true">${hbars}</span>` : ''}<span class="sub">${hk ? `morning ${dateLabel(hk)}` : 'no morning check yet'}</span></a>
+    <a class="lt card tap" href="#review-week" style="--c:var(--fuel)"><span class="eyebrow">Week</span><b class="num">${avg != null ? `${fmt(Math.round(avg))}<i>kcal</i>` : DASH}</b><span class="lweek" aria-hidden="true">${bars}</span></a></section>`;
+}
 function vToday() {
   const h = new Date().getHours(), greet = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   return `${appbar(greet, dateLabel(todayKey(), { weekday: 'long', day: 'numeric', month: 'long' }), syncPill())}
-    ${devChip()}${storeDot()}${welcome()}${needsSyncLine() ? syncLine() : ''}${part(hintCard)}
-    ${part(targetNote)}${part(illCard)}${part(o2Card)}<div class="hero">${part(nextCard)}${part(weekDue)}${part(trio)}</div>${part(updCard)}${part(nowList)}${weekDue() ? '' : part(dataDays() < DATA_MIN ? startCard : insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`;
+    ${devChip()}${storeDot()}${welcome()}${needsSyncLine() ? syncLine() : ''}${evening() ? '' : part(hintCard)}
+    ${evening() ? `${part(targetNote)}${part(illCard)}${part(o2Card)}<div class="hero">${part(nextCard)}${part(trio)}</div>${part(closeCard)}${part(fuelCard)}` : `${part(targetNote)}${part(illCard)}${part(o2Card)}<div class="hero">${part(nextCard)}${part(weekDue)}${part(trio)}</div>${part(liveCard)}${part(updCard)}${part(nowList)}${weekDue() ? '' : part(dataDays() < DATA_MIN ? startCard : insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`}`;
 }
 
 // ---------- the log button ----------

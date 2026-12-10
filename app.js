@@ -280,6 +280,7 @@ function applyTheme() {
   nat('setTheme', dark);
   // Each meta keeps its own scheme's colour under 'system'; a chosen theme puts its colour on both.
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', t === 'system' ? (/dark/.test(m.media) ? '#0c0c0b' : '#f6f5f2') : dark ? '#0c0c0b' : '#f6f5f2'));
+  applyEvening();
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 

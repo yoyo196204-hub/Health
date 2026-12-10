@@ -7,7 +7,10 @@
 // - two parts of a header row running into each other;
 // - on a wide screen, dead space: a card far wider than what is in it (content covering under 40% of its width, or one
 //   empty stretch over half of it; a card under 90 px tall is a row and is left alone), and columns whose bottoms end more
-//   than a quarter of the screen's height apart when moving the last card across would even them.
+//   than a quarter of the screen's height apart when moving the last card across would even them;
+// - on Today at a wide size (the dashboard): a card with more than 110 px of empty space above and below its content, text
+//   that spills out of its card, and a missing card (the rings, Next, the four live tiles; in the evening the close card).
+// The evening (22:00, with evening mode on, light and dark) is drawn too, on Today only.
 // Exits 1 when anything is found.
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -24,6 +27,8 @@ const SIZES = [
   { id: 'phone412', name: '412 × 915', w: 412, h: 915 },
   { id: 'text130', name: '412 × 915, text 1.3×', w: 412, h: 915, ts: 1.3 },
   { id: 'landscape', name: 'phone on its side 915 × 412', w: 915, h: 412 },
+  { id: 'tabland', name: 'tablet 1280 × 800', w: 1280, h: 800 },
+  { id: 'tabup', name: 'tablet upright 800 × 1280', w: 800, h: 1280 },
   { id: 'padup', name: 'Pad 3 upright 1000 × 1413', w: 1000, h: 1413 },
   { id: 'pad', name: 'Pad 3 landscape 1413 × 1000', w: 1413, h: 1000 },
 ];
@@ -61,6 +66,41 @@ async function audit(page) {
       for (let i = 1; i < parts.length; i++) if (parts[i].left < parts[i - 1].right - 1 && parts[i].top < parts[i - 1].bottom - 1 && parts[i].bottom > parts[i - 1].top + 1) out.push(`header parts overlap: ${name(h)}`);
     }
     if (document.documentElement.scrollWidth > W + 1) out.push(`the page scrolls sideways (${document.documentElement.scrollWidth} px)`);
+
+    // ---- Today as a dashboard (wide only): nothing stretched empty, nothing spilling, nothing missing ----
+    if (W >= 900 && location.hash === '#today' && document.body.classList.contains('dash')) {
+      const eve = document.documentElement.classList.contains('evening');
+      for (const sel of eve ? ['.hero .trio', '.hero .nextcard', '.close'] : ['.hero .trio', '.hero .nextcard', '.live .lt']) {
+        const n = document.querySelectorAll(sel).length;
+        if (!n || ![...document.querySelectorAll(sel)].every(visible)) out.push(`Today card missing or hidden: ${sel}`);
+        if (sel === '.live .lt' && n !== 4) out.push(`Today shows ${n} live tiles, not 4`);
+      }
+      if (eve && document.querySelector('#view > .nowlist, #view > .live, #view > .insight')) out.push('evening Today still shows a noisy card');
+      const cards = [...document.querySelectorAll('#view > .card, #view > .block, #view > .live > .card, #view > .hero > *, #view > .duo > .card, #view > .close')].filter(visible);
+      for (const c of cards) {
+        const cr = c.getBoundingClientRect();
+        let top = Infinity, bot = -Infinity;
+        for (const el of c.querySelectorAll('*')) {
+          if (!visible(el) || el.closest('svg') && el.tagName !== 'svg') continue;
+          const ecs = getComputedStyle(el), text = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+          const filled = !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(ecs.backgroundColor);
+          if (!text && !filled && !el.matches('svg, canvas, img, button, input, .ring, .bar, .track, .lbar, .lweek')) continue;
+          let r = el.getBoundingClientRect();
+          if (text) {
+            const rg = document.createRange(); rg.selectNodeContents(el); const rr = rg.getBoundingClientRect();
+            if (rr.width) {
+              r = rr;
+              if (rr.right > cr.right + 1 || rr.left < cr.left - 1 || rr.bottom > cr.bottom + 1) out.push(`text spills out of its card: ${name(el)} in ${name(c)}`);
+            }
+          }
+          top = Math.min(top, r.top); bot = Math.max(bot, r.bottom);
+        }
+        if (cr.height > 90 && bot > top) {
+          const empty = (top - cr.top) + (cr.bottom - bot) - 32;
+          if (empty > 110) out.push(`card stretched empty: ${Math.round(empty)} px of room above and below its content: ${name(c)}`);
+        }
+      }
+    }
 
     // ---- dead space, on wide screens only (a phone's cards are as wide as the screen by design) ----
     if (W >= 900 && document.body.classList.contains('dash')) {
@@ -117,32 +157,34 @@ async function audit(page) {
   const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html'); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); }).listen(0);
   const b = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : {});
   const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
-  const times = process.env.TIME ? [process.env.TIME] : ['07:30', '20:30'];
+  const times = process.env.TIME ? [process.env.TIME] : ['07:30', '20:30', '22:00', '22:00 dark'];
   const runs = SIZES.filter(s => !only || only.includes(s.id)).flatMap(s => times.map(t => [s, t]));
   const report = [];
-  const one = async ([size, time]) => {
-    const ctx = await b.newContext({ viewport: { width: size.w, height: size.h }, isMobile: size.w < 900, hasTouch: true, reducedMotion: 'reduce' });
+  const one = async ([size, when]) => {
+    // '22:00' is the evening with evening mode on (Today only); ' dark' draws it with the phone dark.
+    const [time, dark] = when.split(' '), eve = time >= '21:00';
+    const ctx = await b.newContext({ viewport: { width: size.w, height: size.h }, isMobile: size.w < 900, hasTouch: true, reducedMotion: 'reduce', colorScheme: dark ? 'dark' : 'light' });
     const p = await ctx.newPage(), lines = [];
     const [h, m] = time.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); await p.clock.install({ time: d });
-    await p.addInitScript(([s, ts]) => {
+    await p.addInitScript(([s, ts, ev]) => {
       if (ts) self.HEALTH_TS = ts;
-      if (!localStorage.getItem('health.v1')) { const S = JSON.parse(s); S.meta.welcomed = true; localStorage.setItem('health.v1', JSON.stringify(S)); }
-    }, [JSON.stringify(seedV3()), size.ts || 0]);
+      if (!localStorage.getItem('health.v1')) { const S = JSON.parse(s); S.meta.welcomed = true; if (ev) S.settings = { ...S.settings, evening: '21' }; localStorage.setItem('health.v1', JSON.stringify(S)); }
+    }, [JSON.stringify(seedV3()), size.ts || 0, eve]);
     await p.goto(`http://localhost:${srv.address().port}/index.html`); await p.waitForSelector('#view header');
-    const check = async label => { const bad = await audit(p); if (bad.length) lines.push(`\n${size.name} · ${time} · ${label}`, ...bad.map(x => '    ' + x)); return bad.length; };
+    const check = async label => { const bad = await audit(p); if (bad.length) lines.push(`\n${size.name} · ${when} · ${label}`, ...bad.map(x => '    ' + x)); return bad.length; };
     let n = 0;
-    for (const s of SCREENS) {
+    for (const s of eve ? ['today'] : SCREENS) {
       await p.evaluate(x => { location.hash = x; }, s); await p.waitForTimeout(400);
       n += await check('#' + s);
     }
-    for (const [nm, code] of SHEETS) {
+    for (const [nm, code] of eve ? [] : SHEETS) {
       await p.evaluate(() => { location.hash = 'today'; }); await p.waitForTimeout(300);
       try { await p.evaluate(code); await p.waitForTimeout(400); } catch (e) { lines.push(`sheet ${nm} could not open: ${e.message.split('\n')[0]}`); n++; continue; }
       n += await check('sheet ' + nm);
       await p.evaluate(() => { pop = null; render(); });
     }
     await ctx.close();
-    report.push([size.id + time, lines]);
+    report.push([size.id + when, lines]);
     return n;
   };
   // A few sizes at a time: each is its own browser tab.

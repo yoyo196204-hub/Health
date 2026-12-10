@@ -317,7 +317,14 @@ function widgetData(k = todayKey()) {
     fuel: { f: D.fuel.target ? D.fuel.eaten / D.fuel.target : 0, v: fmt(Math.abs(D.fuel.left)), u: D.fuel.left < 0 ? 'over' : 'left', over: D.fuel.left < 0 },
     sleep: { f: D.sleep.h != null ? D.sleep.h / D.sleep.need : 0, v: D.sleep.h != null ? hm(D.sleep.h) : '–', u: D.sleep.h != null ? 'hours' : 'no night', l: D.sleep.word, need: D.sleep.need },
     line: D.fuel.left < 0 ? `${fmt(-D.fuel.left)} kcal over · ${fmt(D.fuel.eaten)} of ${fmt(D.fuel.target)}` : `${fmt(D.fuel.left)} kcal left · ${fmt(D.fuel.eaten)} of ${fmt(D.fuel.target)}`,
+    line2: widgetExtra(k),
   };
+}
+// The second line of the widget and the quick tiles: protein left, steps so far, the last morning HRV. A figure that
+// does not exist yet (no steps read, no morning check) is left out, never shown as zero.
+function widgetExtra(k = todayKey()) {
+  const T = targets(), left = Math.round(T.protein - totals(k).p), st = S.steps[k], hk = Object.keys(S.hrv).sort().pop(), hv = hk ? S.hrv[hk]?.rmssd : null;
+  return [left > 0 ? `Protein ${left} g left` : 'Protein done', st ? `${fmt(st)} steps` : '', hv ? `HRV ${Math.round(hv)}` : ''].filter(Boolean).join(' · ');
 }
 
 // ---------- how you eat ----------
