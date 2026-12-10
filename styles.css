@@ -1268,9 +1268,6 @@ a.solid.link { background: var(--accent); }
 #tabs::before { display: none; }
 #tabs a { grid-row: 1; height: 52px; gap: 4px; font: 600 11px var(--sans); letter-spacing: .01em; color: var(--soft); }
 #tabs a:nth-of-type(3) { grid-column: 4; } #tabs a:nth-of-type(4) { grid-column: 5; }
-#tabs a::before { content: ''; position: absolute; top: 3px; left: 50%; width: 56px; height: 30px; margin-left: -28px; border-radius: 15px;
-  background: color-mix(in srgb, var(--t, var(--accent)) 16%, transparent); opacity: 0; transform: scaleX(.5); transition: opacity .2s var(--ease), transform .35s var(--spring); }
-#tabs a.on::before { opacity: 1; transform: none; }
 #tabs a svg { position: relative; width: 22px; height: 22px; margin-top: 2px; }
 #tabs a.on { color: var(--ink); }
 #tabs a.on svg { filter: none; transform: none; stroke-width: 2; }
@@ -1322,7 +1319,7 @@ body { padding-bottom: calc(var(--tabh) + 28px + env(safe-area-inset-bottom)); }
 
 /* Today's meals as four tiles: the one due now is lit, a full one shows its kcal and protein. */
 .mtiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
-#fuel.card { padding: 10px; }
+:is(#fuel, [data-gid=fuel]).card { padding: 10px; }
 .mtile { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 9px 4px 8px; border: 0; border-radius: 16px; color: var(--ink); text-align: center; min-height: 0;
   background: var(--bg3); box-shadow: none; transition: transform .2s var(--spring), background-color .2s; }
 .mtile:active { transform: scale(.95); }
@@ -1370,7 +1367,7 @@ body.lifting #view, body.lifting .scrim { transition: none !important; animation
 /* Scrolling: the title of a tab drifts up slower than the page and fades, so the cards slide over it. */
 .appbar { --fold: 0; position: relative; z-index: 0; transform-origin: left top; will-change: auto;
   transform: translateY(calc(var(--fold) * 22px)) scale(calc(1 - var(--fold) * .05)); opacity: calc(1 - var(--fold) * .6); }
-#view > .card, #view > section, #view > .duo, #view > .todo, #view > .callout { position: relative; z-index: 1; }
+:is(#view, .vg) > :is(.card, section, .duo, .todo, .callout) { position: relative; z-index: 1; }
 
 /* ---------- packs by barcode ---------- */
 .searchbar .scanbtn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--fuel) 16%, var(--bg3)); color: var(--fuel); display: grid; place-items: center; }
@@ -1569,7 +1566,7 @@ table.cal th { padding-left: 8px; }
 .parts .part.none .zmeter { visibility: hidden; }
 /* Cards below the screen are not laid out or painted until they come near it: a long tab opens as fast as a short one.
    The size each card last had is remembered, so the scrollbar and jumps to a section stay where they belong. */
-#view > section.card, #view > section.block, #view > .duo { content-visibility: auto; contain-intrinsic-size: auto 360px; }
+:is(#view, .vg) > :is(section.card, section.block, .duo) { content-visibility: auto; contain-intrinsic-size: auto 360px; }
 
 
 /* Recovery, condensed: the four parts as a 2 x 2 of tiles under the ring, not four tall rows. */
@@ -1800,8 +1797,8 @@ table.cal.bands td.bv { min-width: 64px; }
 .sure::after { content: ''; position: absolute; left: 50%; top: -1px; bottom: -1px; width: 1.5px; margin-left: -.75px; background: var(--ink); opacity: .55; }
 .ring .sure, .tri .sure { margin-inline: auto; }
 .fs-kv b .sure { margin-left: auto; }
-.fsum .sure, .burnkpi .sure, #in-patterns .sure, a.wkt[href="#review-energy"] .sure { --c: var(--fuel); }
-#rc-hrv .sure { --c: var(--heart); }
+.fsum .sure, .burnkpi .sure, :is(#in-patterns, [data-gid=in-patterns]) .sure, a.wkt[href="#review-energy"] .sure { --c: var(--fuel); }
+:is(#rc-hrv, [data-gid=rc-hrv]) .sure { --c: var(--heart); }
 .burnkpi .sure { width: 96px; height: 4px; margin-top: 7px; }
 /* What changed on the brief: an arrow and last week's figure, green when it moved the good way. */
 .brief .bchg { white-space: nowrap; font-weight: 600; color: var(--soft); margin-left: 2px; }
@@ -1850,7 +1847,6 @@ table.cal.bands td.bv { min-width: 64px; }
   #tabs { left: 0; top: 0; right: auto; bottom: 0; width: calc(var(--rail) + env(safe-area-inset-left)); display: flex; flex-direction: column; justify-content: flex-start; gap: 6px;
     padding: calc(104px + env(safe-area-inset-top)) 10px calc(20px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); box-shadow: 1px 0 0 var(--line); }
   #tabs a { flex: none; width: 100%; height: 66px; gap: 5px; font-size: 11.5px; }
-  #tabs a::before { top: 6px; width: 60px; height: 32px; margin-left: -30px; border-radius: 16px; }
   #fab { left: calc(var(--rail) / 2 + env(safe-area-inset-left)); right: auto; top: calc(22px + env(safe-area-inset-top)); bottom: auto; width: 60px; height: 56px; margin-left: -30px; border-radius: 18px; }
   #toast { left: calc(50% + var(--rail) / 2); bottom: calc(28px + env(safe-area-inset-bottom)); }
   #livepill { left: calc(50% + var(--rail) / 2); bottom: calc(26px + env(safe-area-inset-bottom)); }

@@ -205,8 +205,11 @@ function meter2(frac, c, tick = null, over = false, key = null) {
   return `<div class="meter2" style="--c:${c}"><i class="${over && f > 1 ? 'over' : ''}" style="width:${moving ? from : w}%"${moving ? ` data-w="${w}"` : ''}></i>${tick != null ? `<span class="tick" style="left:${(clamp(tick, 0, 1) * 100).toFixed(1)}%"></span>` : ''}</div>`;
 }
 // The header of a tab: what day it is and the title on the left; status and you on the right.
+// The title band of a tab. It is also where the page is turned with a finger (zones.js): small dots, one a tab, say
+// which of them this is. Food's band turns the days, shown by its week strip instead.
 function appbar(title, eyebrow = '', right = '') {
-  return `<header class="appbar"><div class="grow">${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ''}<h1>${title}</h1></div>${right}<a class="avatar" href="#me" aria-label="You and your settings">${ic('person')}${backupDue() ? '<i class="bd" title="Backup needs you"></i>' : ''}</a></header>`;
+  const i = typeof TABS === 'undefined' ? -1 : TABS.indexOf(tab), dots = i >= 0 && tab !== 'food' ? `<span class="pdots" aria-hidden="true">${TABS.map((t, j) => `<i${j === i ? ' class="on"' : ''}></i>`).join('')}</span>` : '';
+  return `<header class="appbar">${dots}<div class="grow">${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ''}<h1>${title}</h1></div>${right}<a class="avatar" href="#me" aria-label="You and your settings">${ic('person')}${backupDue() ? '<i class="bd" title="Backup needs you"></i>' : ''}</a></header>`;
 }
 // The dot on your face at the top: the backup needs you (no folder on the phone, or no export for two weeks in Chrome).
 function backupDue() {
@@ -225,9 +228,5 @@ function subnav(t, items) {
 const SUBOF = { 'rc-hrv': ['recovery', 'rec'], 'rc-rhr': ['recovery', 'rec'], 'rc-sleep': ['recovery', 'sleep'], 'rc-night': ['recovery', 'sleep'] };
 // A card's heading with its domain icon in its colour.
 function cardHead(title, icon, c, right = '') { return `<div class="mh"><span class="ico" style="--c:${c}">${ic(icon)}</span><h2>${title}</h2>${right}</div>`; }
-// What a swipe up on a ring does (flow.js), for a keyboard or a screen reader: a button beside the ring, out of sight
-// until it has focus.
-const UP_WORDS = { rec: 'Start the morning check', fuel: 'Log food in one tap', sleep: 'Your day and last night', steps: 'Log cardio', weight: 'Weigh in' };
-function upBtn(k) { return `<button class="vh" data-act="uplog" data-v="${k}">${UP_WORDS[k]}</button>`; }
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('ui.js');

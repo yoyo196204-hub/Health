@@ -22,8 +22,9 @@ const SETTINGS = {
   brPat: [['rf', 'sigh', 'box'], 'rf'], brRate: [[4.5, 5, 5.5, 6, 6.5, 7], 6], brMin: [[2, 3, 5, 10, 15, 20], 5], brHaptic: [['on', 'off'], 'on'],
   spDur: [[60, 120, 180, 300], 120], spPos: [['sitting', 'lying', 'standing'], 'sitting'],
   haptics: [['full', 'subtle', 'off'], 'full'], sound: [['key', 'all', 'off'], 'key'], sndRing: [['follow', 'always'], 'follow'], sndVol: [['soft', 'normal', 'loud'], 'normal'], motion: [['system', 'full', 'reduced'], 'system'], theme: [['system', 'light', 'dark'], 'system'],
-  // Gestures and opening where you need it (flow.js).
-  shake: [['on', 'off'], 'on'], amOpen: [['on', 'off'], 'on'], mealOpen: [['on', 'off'], 'on'],
+  // Gestures and opening where you need it (flow.js). Shake to undo is off unless turned on (it replaced 'shake',
+  // which was on for everyone who never chose).
+  shakeUndo: [['on', 'off'], 'off'], amOpen: [['on', 'off'], 'on'], mealOpen: [['on', 'off'], 'on'],
   // openGym: 'auto' is on once any openGym sets or workouts have arrived, off before (ogOn, opengym.js).
   og: [['auto', 'on', 'off'], 'auto'],
   // The calorie target follows your measured burn once it is reliable (model.js, BURN_FOLLOW); the step target grows with you or is fixed.

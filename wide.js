@@ -57,37 +57,45 @@ addEventListener('resize', () => { clearTimeout(chartT); chartT = setTimeout(cha
 document.addEventListener('click', e => { if (SIDEQ.matches && !e.target.closest('#sheet')) sideFrom = e.target.closest('[data-act], a, [role=button]'); }, true);
 SIDEQ.addEventListener?.('change', () => renderSoft());
 
-// Swiping the panel to the right closes it, as dragging a sheet down does on a phone.
+// Swiping the panel to the right closes it, as dragging a sheet down does on a phone: it follows the finger, carries
+// the flick into a heavy spring, and can be caught on its way.
 (() => {
   let g = null;
   const NOT = 'input, textarea, select, [data-scrub], .chips, .seg.scroll, .wave, .trace, .bx, .orb, .scrub, canvas, [data-swipe]';
   const shut = () => pop ? closePop() : overSide() ? goBack() : closeSheet();
+  const put = (sh, x) => { sh._x = x; sh.style.transition = 'none'; sh.style.transform = x > 0.1 ? `translate3d(${x.toFixed(1)}px, 0, 0)` : ''; };
   document.addEventListener('touchstart', e => {
     g = null;
     const sh = e.target.closest('#sheet .sheet');
-    if (!sh || !document.body.classList.contains('docked') || e.touches.length !== 1 || e.target.closest(NOT)) return;
-    const t = e.touches[0];
-    g = { sh, x0: t.clientX, y0: t.clientY, dx: 0, on: false, t0: performance.now() };
+    if (!sh || !document.body.classList.contains('docked') || e.touches.length !== 1) return;
+    const t = e.touches[0], caught = !!sh._anim && (sh._x || 0) > 1;
+    sh._anim?.stop(); sh._anim = null;
+    if (!caught && (edgeTouch(t.clientX) || e.target.closest(NOT))) return;
+    g = { sh, x0: t.clientX - (caught ? sh._x : 0), y0: t.clientY, dx: caught ? sh._x : 0, on: caught, tr: tracker(), w: sh.offsetWidth };
+    g.tr.add(t.clientX, t.clientY);
   }, { passive: true });
   document.addEventListener('touchmove', e => {
     if (!g) return;
     const t = e.touches[0], dx = t.clientX - g.x0, dy = t.clientY - g.y0;
+    g.tr.add(t.clientX, t.clientY);
     if (!g.on) {
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { g = null; return; }
       if (dx < 12) return;
-      g.on = true; g.sh.style.transition = 'none';
+      g.on = true;
     }
     e.preventDefault();
-    g.dx = Math.max(0, dx);
-    g.sh.style.transform = `translate3d(${g.dx.toFixed(1)}px, 0, 0)`;
+    g.dx = dx >= 0 ? dx : -rubber(-dx, 60);
+    put(g.sh, g.dx);
+    const armed = g.dx > g.w * 0.35;
+    if (armed !== !!g.armed) { g.armed = armed; buzz('detent'); }
   }, { passive: false });
   const end = () => {
     if (!g?.on) { g = null; return; }
-    const { sh, dx } = g, fast = dx / Math.max(1, performance.now() - g.t0) > 0.6;
-    sh.style.transition = '';
-    if (dx > sh.offsetWidth * 0.35 || (fast && dx > 40)) { sh.style.transform = 'translate3d(105%, 0, 0)'; buzz('tick'); setTimeout(shut, motionOK() ? 220 : 0); }
-    else sh.style.transform = '';
+    const { sh, dx, w } = g, v = g.tr.v()[0], go = dx + project(v) > w * 0.45;
     g = null;
+    if (go) buzz('swipe');
+    sh._anim = springRun({ from: dx, to: go ? w + 30 : 0, v, w: 'heavy', eps: go ? 2 : 0.25, onUpdate: x => put(sh, x),
+      onDone: () => { sh._anim = null; if (go) shut(); else { sh.style.transform = ''; requestAnimationFrame(() => { sh.style.transition = ''; }); } } });
   };
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
 })();

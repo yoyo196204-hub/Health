@@ -22,10 +22,6 @@
 #chg .chgi svg { width: 15px; height: 15px; fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #chg .chgx { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--soft); font-size: 20px; }
 
-/* Swipe up on a ring: the ring is the finger's, not the page's, for an upward drag; it glows when letting go would log. */
-[data-up] .ring { touch-action: pan-x pinch-zoom; will-change: transform; }
-.uparmed .ring { filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--c, var(--accent)) 45%, transparent)); }
-
 /* Hold a number: it lifts a little while held. */
 .num.whypress, [data-why].whypress .num { transition: transform .45s ease-out, color .45s; transform: scale(1.06); color: var(--accent); }
 
