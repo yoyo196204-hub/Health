@@ -3,8 +3,8 @@
 // same look everywhere); the action is one tap or one gesture away; and finishing it always answers the same way: a
 // haptic, a toast with Undo, and the card settling into a done state before it makes way for the next thing due.
 // Also here: the app opening where you need it (the morning check, the meal that is due), what a pull to refresh
-// brought in, and the gestures (swipe up on a ring, double-tap a meal, shake to undo, hold a number for its why).
-// Every gesture has a button or a key that does the same, listed in You › Feel.
+// brought in, and two gestures (shake to undo, off unless turned on; hold a number for its why). The gesture zones
+// themselves are in zones.js. Every gesture has a button or a key that does the same, listed in You › Feel.
 
 // ---------- Due ----------
 // What is due on each tab, or null. Today's is the Next card (nextAction in view-today.js); the others ask for the
@@ -46,7 +46,8 @@ save = function (...a) { FLOW.saveT = Date.now(); return flowPlainSave.apply(thi
 
 // The card at the top of a tab: due, or just done. `eyebrow` names it (Today's is "Next").
 function dueCard(t, eyebrow = 'Due') {
-  const N = DUE[t]?.(), live = t === tab && !overlay, now = Date.now();
+  // A tab drawn beside the page for the pager (zones.js) is a picture: it leaves what was due alone.
+  const N = DUE[t]?.(), live = t === tab && !overlay && !GHOST, now = Date.now();
   if (live) {
     const was = FLOW.last[t], same = was && N && N.id === was.id && N.m === was.m, where = `${SUB[t] || ''}|${day}`;
     // It went away because of something you just did, on the same part of the same day: it is done, not merely gone.
@@ -54,7 +55,7 @@ function dueCard(t, eyebrow = 'Due') {
     FLOW.last[t] = N && N.id !== 'none' ? { ...N, where } : null;
   }
   const D = FLOW.show[t];
-  if (D && D.until > now) return dueRender(D.N, eyebrow, true);
+  if (D && D.until > now) return dueRender(D.N, eyebrow, true, D.until);
   if (D) delete FLOW.show[t];
   return N ? dueRender(N, eyebrow) : '';
 }
@@ -69,11 +70,11 @@ function dueSettle(t) {
   if (WARM.down || performance.now() - WARM.input < 600) { FLOW.timer = setTimeout(() => dueSettle(t), 400); return; }
   renderSoft();
 }
-function dueRender(N, eyebrow, settled = false) {
+function dueRender(N, eyebrow, settled = false, until = 0) {
   const none = N.id === 'none', w = DONE_WORDS[N.id];
   if (settled) {
     // Done: a tick in its colour, what was done, and Undo (the same Undo as the toast, and a shake).
-    return `<section class="card nextcard done settled" style="--c:${N.c}" aria-label="${eyebrow}" data-k="due-done">` +
+    return `<section class="card nextcard done settled" style="--c:${N.c}" aria-label="${eyebrow}" data-k="due-done" data-sq="${until}">` +
       `<span class="ti">${ic('check')}</span><span class="grow"><span class="eyebrow">Done</span><b>${esc(typeof w === 'function' ? w(N.m) : w || 'Done')}</b></span>` +
       `${FLOW.undo ? '<button class="ghost mini2" data-act="undolast">Undo</button>' : ''}</section>`;
   }
@@ -216,96 +217,13 @@ FLING.chg = chgHide;
 FLING.chg.stay = true;
 
 // ---------- gestures ----------
-// Swipe up on a ring: log for it. The ring follows the finger up, ticks at the line, and springs home as the log opens.
-const UPLOG = {
-  rec: () => (strapState().owned && !S.hrv[todayKey()] ? todayAct('amstart') : navTo('recovery-rec')),
-  fuel: () => (pop ? closePop() : 0, QUICK && $('#fab') && quickPicks(nextMeal()).length ? quickOpen() : todayAct('addto', { dataset: { m: nextMeal() } })),
-  sleep: () => openPop({ kind: 'dayx', k: todayKey() }),
-  steps: () => todayAct('cardioadd', {}) || trainAct('cardioadd', { dataset: {} }),
-  weight: () => todayAct('weigh', { dataset: { s: 'weights' } }),
-};
-(() => {
-  let g = null;
-  document.addEventListener('touchstart', e => {
-    g = null;
-    const el = e.target.closest('[data-up]');
-    if (!el || e.touches.length !== 1 || pop || overlay) return;
-    const t = e.touches[0];
-    g = { el, ring: el.querySelector('.ring') || el, x0: t.clientX, y0: t.clientY, tr: tracker(), dy: 0 };
-    g.tr.add(t.clientX, t.clientY);
-  }, { passive: true });
-  document.addEventListener('touchmove', e => {
-    if (!g) return;
-    const t = e.touches[0], dx = t.clientX - g.x0, dy = t.clientY - g.y0;
-    g.tr.add(t.clientX, t.clientY);
-    if (!g.axis) {
-      if (Math.hypot(dx, dy) < 8) return;
-      g.axis = dy < 0 && Math.abs(dy) > Math.abs(dx) * 1.3 ? 'up' : null;
-      if (!g.axis) { g = null; return; }
-      g.ring.style.transition = 'none';
-    }
-    g.dy = Math.min(0, dy);
-    g.ring.style.transform = `translate3d(0, ${(-rubber(-g.dy, 90)).toFixed(1)}px, 0) scale(${(1 + Math.min(0.08, -g.dy / 900)).toFixed(3)})`;
-    const armed = g.dy < -44;
-    if (armed !== !!g.armed) { g.armed = armed; g.el.classList.toggle('uparmed', armed); buzz('tick'); }
-  }, { passive: true });
-  const end = () => {
-    if (!g) return;
-    const s = g; g = null;
-    if (!s.axis) return;
-    const v = s.tr.v()[1], go = s.armed || (v < -700 && s.dy < -20), from = -rubber(-s.dy, 90);
-    s.el.classList.remove('uparmed');
-    springRun({ from, to: 0, v: v * 0.3, k: 520, c: 26, onUpdate: x => { s.ring.style.transform = Math.abs(x) > 0.2 ? `translate3d(0, ${x.toFixed(1)}px, 0)` : ''; },
-      onDone: () => { s.ring.style.transform = s.ring.style.transition = ''; } });
-    if (go) { buzz('swipe'); hintDone('up'); UPLOG[s.el.dataset.up]?.(); }
-  };
-  document.addEventListener('touchend', end); document.addEventListener('touchcancel', () => { if (g) g.armed = false; end(); });
-  // A swipe that starts on a ring is the ring's, not the page's: no click follows it.
-  document.addEventListener('click', e => { if (e.target.closest?.('[data-up]') && document.querySelector('.uparmed')) e.preventDefault(); }, true);
-  // Arrow up on a focused ring does the same.
-  document.addEventListener('keydown', e => {
-    const el = e.target.closest?.('[data-up]');
-    if (!el || e.key !== 'ArrowUp' || e.altKey || e.ctrlKey) return;
-    e.preventDefault(); buzz('tick'); UPLOG[el.dataset.up]?.();
-  });
-})();
-
-// Double-tap a meal on Today: the same as the last time you had it, logged again. A single tap still opens the meal,
-// a moment later; Enter opens it at once, and Shift+Enter logs it again.
-function mealAgain(m) {
-  const k = todayKey();
-  let from = null;
-  for (let i = 1; i <= 21 && !from; i++) { const d = shift(k, -i); if ((S.food[d] || []).some(x => x.m === m)) from = d; }
-  if (!from) { buzz('warn'); toast(`No ${mealName(m).toLowerCase()} logged in the last three weeks`); return; }
-  const was = day; day = k;
-  const sn = snapDay(k), items = S.food[from].filter(x => x.m === m).map(x => ({ ...x })), kcal = items.reduce((a, x) => a + x.k * x.q, 0);
-  (S.food[k] ||= []).push(...items);
-  save(); day = was; buzz('ok'); render();
-  hintDone('again');
-  addedToast(`${mealName(m)} as on ${from === shift(k, -1) ? 'yesterday' : dateLabel(from, { weekday: 'long' })} · ${fmt(kcal)} kcal`, sn, kcal);
-}
-(() => {
-  let t = null, last = null;
-  document.addEventListener('click', e => {
-    const el = e.target.closest?.('#fuel .mtile[data-m]');
-    if (!el || !e.isTrusted) return;
-    const m = el.dataset.m;
-    // A keyboard press: no waiting for a second one.
-    if (!e.detail) { if (e.shiftKey) { e.preventDefault(); e.stopPropagation(); mealAgain(m); } return; }
-    e.preventDefault(); e.stopPropagation();
-    if (t && last === m) { clearTimeout(t); t = null; last = null; mealAgain(m); return; }
-    clearTimeout(t); last = m;
-    t = setTimeout(() => { t = null; last = null; if (el.isConnected) todayAct('addto', el); }, 260);
-  }, true);
-})();
-
 // Shake the phone: undo the last change, after one tap to confirm (a phone in a pocket shakes too). Inside the app
-// only, and it can be turned off in You › Feel. Ctrl+Z, and the done card's Undo, do the same without shaking.
+// only, and off until turned on in You › Feel: a shake is easy to do by accident and impossible to discover. Ctrl+Z, and the done card's Undo, do the same without shaking.
 (() => {
   if (!NATIVE || typeof DeviceMotionEvent === 'undefined') return;
   let peaks = [], quietUntil = 0;
   addEventListener('devicemotion', e => {
-    if (S.settings.shake === 'off' || document.hidden) return;
+    if (S.settings.shakeUndo !== 'on' || document.hidden) return;
     const a = e.acceleration?.x != null ? e.acceleration : null, g = e.accelerationIncludingGravity;
     const mag = a ? Math.hypot(a.x, a.y, a.z) : g ? Math.abs(Math.hypot(g.x, g.y, g.z) - 9.81) : 0, now = Date.now();
     if (now < quietUntil || mag < 13) return;
@@ -328,7 +246,8 @@ let whyPressed = false;
   const stop = () => { clearTimeout(t); t = null; el?.classList.remove('whypress'); el = null; };
   document.addEventListener('pointerdown', e => {
     const n = e.target.closest?.('.num, [data-why]');
-    if (!n || e.button > 0 || e.target.closest('[data-press], [data-hold], [data-scrub], [data-repeat], [data-swipe], input, select, textarea, .sheet .amount')) return;
+    // A card that peeks its sheet when held (zones.js) keeps the hold for that; its Why link explains its numbers.
+    if (!n || e.button > 0 || e.target.closest('[data-press], [data-hold], [data-scrub], .dial, [data-repeat], [data-swipe], input, select, textarea, .sheet .amount') || peekable(e.target)) return;
     const key = whyKey(n);
     if (!key) return;
     stop(); el = n; x0 = e.clientX; y0 = e.clientY; whyPressed = false;
@@ -353,53 +272,39 @@ function whyKey(n) {
   return k && EVID[k] ? k : null;
 }
 
-// Tabs: a swipe that is let go past its line carries on with the finger's speed, and the next tab springs in from the
-// side it came from (feel.js tracks the finger; this is the follow-through).
-function tabFling(el, dx, v, to) {
-  const w = innerWidth, dir = dx < 0 ? -1 : 1;
-  el.style.transform = el.style.opacity = '';
-  if (!motionOK()) { location.hash = to; return; }
-  // The new tab arrives from where the finger was taking the old one, still moving at the finger's speed.
-  addEventListener('hashchange', () => setTimeout(() => {
-    const V = $('#view');
-    V.classList.remove('fresh');
-    const from = clamp(dx * 0.45, -w * 0.3, w * 0.3) - dir * w * 0.18;
-    springRun({ from: -from * 0.6, to: 0, v: clamp(v * 1000 * dir * 0.25, -900, 900), k: 520, c: 40, eps: 0.5,
-      onUpdate: p => { V.style.transform = Math.abs(p) > 0.3 ? `translate3d(${p.toFixed(1)}px, 0, 0)` : ''; V.style.opacity = (1 - Math.min(0.5, Math.abs(p) / w * 2)).toFixed(3); },
-      onDone: () => { V.style.transform = V.style.opacity = ''; } });
-  }), { once: true });
-  location.hash = to;
-}
-
 // ---------- the one-time hint ----------
-// The first time Today is shown after this arrives: one line naming the new gestures, put away by trying one, by OK,
-// or by a fling. All of them are listed in You › Feel.
+// The first time Today is shown after the gesture zones arrived: one line naming them, put away by trying one, by
+// OK, or by a fling. All of them are listed in You › Feel.
 function hintCard() {
   if (hintSeen()) return '';
-  return `<div class="callout hint" data-fling="hintok"><button class="x" data-act="hintok" aria-label="Dismiss">×</button><b>New ways to log</b>` +
-    `<span class="sub">Swipe up on a ring to log for it. Double-tap a meal to repeat it. Hold a number for its why.</span>` +
+  return `<div class="callout hint" data-fling="hintok"><button class="x" data-act="hintok" aria-label="Dismiss">×</button><b>Where to swipe</b>` +
+    `<span class="sub">Slide along the tab bar, or swipe the title, to turn the page. Hold a card to peek.</span>` +
     `<div class="rowb"><button class="solid" data-act="hintok">Got it</button><a class="ghost link" href="#set-feel">All gestures</a></div></div>`;
 }
 // Kept on this phone, not in your data: it is about this copy of the app, not about you.
-function hintSeen() { try { return !!localStorage.getItem('health.gesthint'); } catch (e) { return true; } }
-function hintDone() { try { localStorage.setItem('health.gesthint', todayKey()); } catch (e) { /* shown again, nothing worse */ } }
+function hintSeen() { try { return !!localStorage.getItem('health.gesthint2'); } catch (e) { return true; } }
+function hintDone() { try { localStorage.setItem('health.gesthint2', todayKey()); } catch (e) { /* shown again, nothing worse */ } }
 FLING.hintok = () => { hintDone(); renderView(); };
 
 // ---------- You › Feel: every gesture, and what does the same without it ----------
+// Where each one starts: the tab bar, the header band at the top of a tab, a row or card in the content, the top of
+// the page. The edges of the screen are left to the phone's back gesture.
 const GESTURES = [
-  ['Swipe up on a ring', 'Log for it: food, the morning check, cardio, the night', 'Arrow up on the ring, or the Log button'],
-  ['Double-tap a meal on Today', 'The same as last time, again', 'Shift+Enter on the meal, or Yesterday’s on the Next card'],
-  ['Hold a number', 'What it means', 'The Why link on its card'],
-  ['Swipe across a tab', 'The next or previous tab', 'The tab bar'],
+  ['Slide along the tab bar', 'Scrub between the tabs; the pages follow', 'Tap a tab, or keys 1 to 4'],
+  ['Swipe the title at the top', 'The next or previous tab; on Food, the day; on a page, back', 'The tab bar, the arrow keys, the day strip, or Back'],
   ['Swipe a row', 'Left removes it, right adds it again', 'Tap the row: Remove is inside'],
+  ['Hold a card', 'Peek at what it opens; slide up to keep it open, let go to close', 'Tap the card'],
+  ['Hold a number', 'What it means', 'The Why link on its card'],
   ['Pull down at the top', 'Sync, then a strip of what is new', 'The sync button at the top'],
   ['Hold the + button', 'Your three usual foods for this meal', 'Tap + for everything'],
-  ...(NATIVE ? [['Shake the phone', 'Undo the last change, after one tap', 'Ctrl+Z, or Undo on the toast']] : []),
+  ['Spin the dial when weighing in', 'A tick every 0.1 kg and a firmer one each kilo', 'Tap the number to type, or the arrow keys'],
+  ['Pinch a logged food', 'Its portion snaps to ½, 1, 1½ or 2, with the kcal and protein as you go', 'Open the food and tap a portion; or + and - on the row'],
+  ...(NATIVE ? [['Shake the phone', 'Undo the last change, after one tap (when turned on below)', 'Ctrl+Z, or Undo on the toast']] : []),
 ];
 function feelGestures() {
   const s = S.settings;
   return sec('Gestures', `<ul class="list gest">${GESTURES.map(([g, d, alt]) => `<li><span class="grow"><span class="nm">${g}</span><span class="sub">${d}. Or: ${alt}.</span></span></li>`).join('')}</ul>` +
-    (NATIVE ? `<h3>Shake to undo</h3>${seg('shake', [['on', 'On'], ['off', 'Off']], s.shake)}` : '') +
+    (NATIVE ? `<h3>Shake to undo</h3>${seg('shakeUndo', [['on', 'On'], ['off', 'Off']], s.shakeUndo)}` : '') +
     // Once a day each, and only when the app opens on Today (ctxOpen).
     `<h3>Opens by itself on</h3>${seg('amOpen', [['on', 'Morning check'], ['off', 'Off']], s.amOpen)}${seg('mealOpen', [['on', 'Meal due'], ['off', 'Off']], s.mealOpen)}`);
 }
@@ -407,7 +312,6 @@ function feelGestures() {
 // ---------- actions ----------
 function flowAct(a, el) {
   if (a === 'undolast') { undoLast(); return true; }
-  if (a === 'uplog') { buzz('tick'); UPLOG[el.dataset.v]?.(); return true; }
   if (a === 'hintok') { hintDone(); buzz('tick'); renderView(); return true; }
   if (a === 'remam') {
     S.settings.remAm = el.dataset.v; save(); remindPlan(); buzz('tick'); render();
@@ -422,7 +326,7 @@ function flowAct(a, el) {
     doneToast('The app will open on Today', () => { S.settings.amOpen = 'on'; });
     return true;
   }
-  if (a === 'shake' || a === 'amOpen' || a === 'mealOpen') { S.settings[a] = el.dataset.v; save(); buzz('tick'); render(); return true; }
+  if (a === 'shakeUndo' || a === 'amOpen' || a === 'mealOpen') { S.settings[a] = el.dataset.v; save(); buzz('tick'); render(); return true; }
   return false;
 }
 // Loaded: this file ran to the end.

@@ -14,19 +14,28 @@
 // - The toast: fling it sideways or down.
 
 // ---------- springs ----------
-// A damped spring integrated in small fixed steps. k stiffness, c damping (mass 1). v in units per second.
-function springRun({ from, to, v = 0, k = 420, c = 34, onUpdate, onDone, eps = 0.25 }) {
+// Three weights, defined here once and used for everything that moves: light for chips, pills and the tab bar's
+// indicator (quick, a little bounce), medium for cards and rows, heavy for sheets and whole pages (slower, almost no
+// overshoot, as something with more mass). k is stiffness, c damping (mass 1); zeta is their damping ratio, which
+// also shapes the CSS easings below, so a CSS transition and a JS spring of the same weight move alike.
+const SPRING = { light: { k: 900, c: 42 }, medium: { k: 450, c: 34 }, heavy: { k: 260, c: 31 } };
+for (const w of Object.values(SPRING)) w.zeta = w.c / (2 * Math.sqrt(w.k));
+// A damped spring integrated in small fixed steps. Give it a weight (w), or k and c. v in units per second.
+// Anything it moves can be caught: stop() leaves it where it is, so a finger landing on it holds it there.
+function springRun({ from, to, v = 0, w, k, c, onUpdate, onDone, eps = 0.25 }) {
+  const W = SPRING[w] || SPRING.medium;
+  k ??= W.k; c ??= W.c;
   let x = from, vel = v, last = performance.now(), id = 0, stopped = false;
-  if (!motionOK()) { onUpdate(to); onDone?.(); return { stop() {} }; }
+  if (!motionOK()) { onUpdate(to); onDone?.(); return { stop() {}, at: () => to }; }
   const step = now => {
     if (stopped) return;
     let dt = Math.min(0.064, (now - last) / 1000); last = now;
     while (dt > 0) { const h = Math.min(dt, 1 / 240); vel += (-k * (x - to) - c * vel) * h; x += vel * h; dt -= h; }
-    if (Math.abs(x - to) < eps && Math.abs(vel) < eps * 10) { onUpdate(to); onDone?.(); return; }
+    if (Math.abs(x - to) < eps && Math.abs(vel) < eps * 10) { x = to; onUpdate(to); onDone?.(); return; }
     onUpdate(x); id = requestAnimationFrame(step);
   };
   id = requestAnimationFrame(step);
-  return { stop() { stopped = true; cancelAnimationFrame(id); } };
+  return { stop() { stopped = true; cancelAnimationFrame(id); }, at: () => x, v: () => vel };
 }
 // Where a flick would carry something if nothing stopped it (the iOS projection, deceleration 0.998 per ms).
 function project(v, d = 0.998) { return (v / 1000) * d / (1 - d); }
@@ -55,9 +64,10 @@ function springEasing(zeta, steps = 48) {
   try {
     if (!CSS.supports('transition-timing-function', 'linear(0, 1)')) return;
     const r = document.documentElement.style;
-    r.setProperty('--spring', springEasing(0.68));
-    r.setProperty('--snap', springEasing(0.5));
-    r.setProperty('--glide', springEasing(0.92));
+    // The CSS names, by weight: --snap light, --spring medium, --glide heavy.
+    r.setProperty('--snap', springEasing(SPRING.light.zeta * 0.85));
+    r.setProperty('--spring', springEasing(SPRING.medium.zeta * 0.85));
+    r.setProperty('--glide', springEasing(SPRING.heavy.zeta));
     // A ring filling: a looser spring, so it sloshes past its mark and settles like liquid (depth.css).
     r.setProperty('--liquid', springEasing(0.42));
   } catch (e) { /* the cubic-bezier fallbacks in styles.css stay */ }
@@ -89,27 +99,44 @@ function sheetLift() {
   if (open || liftP) liftTo(open ? 1 : 0, false);
 }
 
+// Where the sheet is (px below its resting place) and the spring moving it, if any. A spring on a sheet is heavy.
+function sheetMove(sh, x, h = sh._h || sh.offsetHeight) {
+  sh._off = x; sh.style.transition = 'none';
+  sh.style.transform = Math.abs(x) > 0.1 ? `translate3d(0, ${x.toFixed(1)}px, 0)` : '';
+  liftTo(1 - Math.max(0, x) / h, true);
+}
+// Away: down off the screen, then whatever closes it. Home: back up to rest. Either can be caught on the way.
+function sheetAway(sh, v = 0, then) {
+  const h = sh._h || sh.offsetHeight;
+  sh._anim?.stop();
+  sh._anim = springRun({ from: sh._off || 0, to: h + 40, v: Math.max(v, 600), w: 'heavy', eps: 2,
+    onUpdate: x => sheetMove(sh, x, h),
+    onDone: () => { sh._anim = null; sh.style.transition = ''; document.body.classList.remove('lifting'); liftTo(0, false); (then || sheetShut)(); } });
+}
+function sheetHome(sh, v = 0) {
+  const h = sh._h || sh.offsetHeight;
+  sh._anim?.stop();
+  sh._anim = springRun({ from: sh._off || 0, to: 0, v, w: 'heavy',
+    onUpdate: x => sheetMove(sh, x, h),
+    onDone: () => { sh._anim = null; sh._off = 0; sh.style.transform = ''; requestAnimationFrame(() => { if (!sh._anim) sh.style.transition = ''; }); document.body.classList.remove('lifting'); liftTo(1, false); } });
+}
+function sheetShut() { pop ? closePop() : overlay?.type === 'why' ? goBack() : closeSheet(); }
 (() => {
   let g = null;
-  const NOT = 'input, textarea, select, [data-scrub], .chips, .seg.scroll, .wave, .trace, .bx, .orb, .scrub, canvas';
-  const close = (sh, v) => {
-    const h = g?.h || sh.offsetHeight, from = g?.off || 0;
-    buzz('tick');
-    springRun({ from, to: h + 40, v: Math.max(v, 600), k: 300, c: 34, eps: 2,
-      onUpdate: x => { sh.style.transform = `translate3d(0, ${x.toFixed(1)}px, 0)`; liftTo(1 - x / h, true); },
-      onDone: () => { document.body.classList.remove('lifting'); liftTo(0, false); pop ? closePop() : overlay?.type === 'why' ? goBack() : closeSheet(); } });
-  };
-  const back = (sh, v, h = g?.h || sh.offsetHeight) => springRun({ from: g?.off || 0, to: 0, v, k: 520, c: 30,
-    onUpdate: x => { sh.style.transform = x ? `translate3d(0, ${x.toFixed(1)}px, 0)` : ''; liftTo(1 - Math.max(0, x) / h, true); },
-    onDone: () => { sh.style.transform = ''; document.body.classList.remove('lifting'); liftTo(1, false); } });
+  const NOT = 'input, textarea, select, [data-scrub], .chips, .seg.scroll, .wave, .trace, .bx, .orb, .scrub, .dial, canvas';
   document.addEventListener('touchstart', e => {
     g = null;
     const sh = e.target.closest('#sheet .sheet');
-    // A side panel on a tablet closes sideways instead (wide.js).
-    if (!sh || e.touches.length !== 1 || e.target.closest(NOT) || document.body.classList.contains('docked')) return;
+    // A side panel on a tablet closes sideways instead (wide.js); a peek is held by its own finger (zones.js).
+    if (!sh || e.touches.length !== 1 || document.body.classList.contains('docked') || sh.classList.contains('peek')) return;
     const t = e.touches[0];
-    sh._anim?.stop();
-    g = { sh, x0: t.clientX, y0: t.clientY, base: null, lastY: t.clientY, off: 0, tr: tracker(), h: sh.offsetHeight };
+    // Caught on its way home or away: it stops under the finger, and the finger has it from there.
+    const caught = !!sh._anim && Math.abs(sh._off || 0) > 1;
+    sh._anim?.stop(); sh._anim = null;
+    if (!caught && e.target.closest(NOT)) return;
+    sh._h = sh.offsetHeight;
+    g = { sh, x0: t.clientX, y0: t.clientY, base: caught ? t.clientY - sh._off : null, lastY: t.clientY, off: caught ? sh._off : 0, tr: tracker(), h: sh._h };
+    if (caught) { sh.style.transition = 'none'; buzz('press'); }
     g.tr.add(t.clientX, t.clientY);
   }, { passive: true });
   document.addEventListener('touchmove', e => {
@@ -129,19 +156,17 @@ function sheetLift() {
     // Down follows the finger; up past where it sits stretches a little and resists.
     g.off = d >= 0 ? d : -rubber(-d, 120);
     g.sh.style.transition = 'none';
-    g.sh.style.transform = `translate3d(0, ${g.off.toFixed(1)}px, 0)`;
-    liftTo(1 - Math.max(0, g.off) / g.h, true);
+    sheetMove(g.sh, g.off, g.h);
     const armed = g.off > g.h * 0.35;
-    if (armed !== !!g.armed) { g.armed = armed; buzz('tick'); }
+    if (armed !== !!g.armed) { g.armed = armed; buzz('detent'); }
     g.lastY = t.clientY;
   }, { passive: false });
   const end = () => {
     if (!g) return;
     const { sh } = g;
     if (g.base == null) { g = null; return; }
-    sh.style.transition = '';
     const v = g.tr.v()[1], to = g.off + project(v);
-    if (to > g.h * 0.45 || v > 1100) close(sh, v); else back(sh, v);
+    if (to > g.h * 0.45 || v > 1100) { buzz('swipe'); sheetAway(sh, v); } else sheetHome(sh, v);
     g = null;
   };
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
@@ -156,12 +181,12 @@ function sheetLift() {
   document.addEventListener('pointermove', e => {
     if (!m) return;
     m.tr.add(e.clientX, e.clientY); m.off = Math.max(0, e.clientY - m.y0);
-    m.sh.style.transition = 'none'; m.sh.style.transform = `translate3d(0, ${m.off}px, 0)`; liftTo(1 - m.off / m.h, true);
+    m.sh.style.transition = 'none'; sheetMove(m.sh, m.off, m.h);
   });
   document.addEventListener('pointerup', () => {
     if (!m) return;
-    const v = m.tr.v()[1]; g = m; m.sh.style.transition = '';
-    (m.off + project(v) > m.h * 0.45 ? close : back)(m.sh, v); m = null; g = null;
+    const v = m.tr.v()[1]; m.sh._off = m.off; m.sh._h = m.h;
+    (m.off + project(v) > m.h * 0.45 ? sheetAway : sheetHome)(m.sh, v); m = null;
   });
 })();
 // What closes a sheet that is neither a pop nor an address: an import or openGym confirmation.
@@ -176,9 +201,10 @@ const FLING = {};      // what a fling on [data-fling] does, filled in by each s
 (() => {
   let g = null;
   const SEL = '[data-fling], .callout:has(> .x), .banner:has([data-dismiss]), #toast.show';
-  const NOT = 'input, textarea, select, [data-scrub], .chips, .seg, .wave, .trace, .bx';
+  const NOT = 'input, textarea, select, [data-scrub], .chips, .seg, .wave, .trace, .bx, .dial';
   // w: the card's width, read once when the finger lands, so moving it never asks the browser to lay out the page.
   const place = (el, x, y = 0, w = el._w || 300) => {
+    el._x = x; el._y = y;
     const rot = x / w * 7, o = 1 - Math.min(0.6, Math.abs(x) / w * 0.6 + Math.max(0, y) / 300);
     el.style.transform = el.id === 'toast' ? `translate(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px)` : `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
     el.style.opacity = o.toFixed(3);
@@ -206,11 +232,14 @@ const FLING = {};      // what a fling on [data-fling] does, filled in by each s
     g = null;
     if (e.touches.length !== 1) return;
     const el = e.target.closest(SEL);
-    if (!el || e.target.closest(NOT)) return;
+    if (!el || e.target.closest(NOT) || pagerBusy()) return;
     const t = e.touches[0];
-    el._anim?.stop();
-    el._w = el.offsetWidth || 300;
-    g = { el, x0: t.clientX, y0: t.clientY, tr: tracker(), x: 0, y: 0, toast: el.id === 'toast', w: el._w };
+    // Caught in flight (flying off, or springing home): it stops under the finger, which has it from there.
+    const caught = !!el._anim && Math.abs(el._x || 0) > 1;
+    el._anim?.stop(); el._anim = null;
+    if (!caught) el._w = el.offsetWidth || 300;
+    g = { el, x0: t.clientX - (caught ? el._x : 0), y0: t.clientY, tr: tracker(), x: caught ? el._x : 0, y: 0, toast: el.id === 'toast', w: el._w || 300, axis: caught ? 'x' : null };
+    if (caught) { el.style.transition = 'none'; el.classList.add('flinging'); buzz('press'); }
     g.tr.add(t.clientX, t.clientY);
     if (g.toast) clearTimeout(toast.t);
   }, { passive: true });
@@ -228,7 +257,7 @@ const FLING = {};      // what a fling on [data-fling] does, filled in by each s
     g.x = g.axis === 'x' ? dx : 0; g.y = g.axis === 'y' ? Math.max(-rubber(-Math.min(0, dy), 60), dy) : 0;
     place(g.el, g.x, g.y);
     const armed = Math.abs(g.x) > g.w * 0.4 || g.y > 50;
-    if (armed !== !!g.armed) { g.armed = armed; buzz('tick'); }
+    if (armed !== !!g.armed) { g.armed = armed; buzz('detent'); }
   }, { passive: false });
   const end = () => {
     if (!g) return;
@@ -240,13 +269,13 @@ const FLING = {};      // what a fling on [data-fling] does, filled in by each s
     if (goX || goY) {
       buzz('swipe');
       const dir = goX ? Math.sign(s.x + project(vx)) || 1 : 0, toX = dir * (innerWidth + w) * 0.9;
-      el._anim = springRun({ from: goX ? s.x : s.y, to: goX ? toX : 200, v: goX ? vx : vy, k: 170, c: 22, eps: 4,
-        onUpdate: p => goX ? place(el, p, 0) : place(el, 0, p), onDone: () => done(el) });
+      el._anim = springRun({ from: goX ? s.x : s.y, to: goX ? toX : 200, v: goX ? vx : vy, w: 'medium', eps: 4,
+        onUpdate: p => goX ? place(el, p, 0) : place(el, 0, p), onDone: () => { el._anim = null; el._x = 0; done(el); } });
     } else {
       const ax = s.axis === 'x';
-      el._anim = springRun({ from: ax ? s.x : s.y, to: 0, v: ax ? vx : vy, k: 520, c: 26,
+      el._anim = springRun({ from: ax ? s.x : s.y, to: 0, v: ax ? vx : vy, w: 'medium',
         onUpdate: p => ax ? place(el, p, 0) : place(el, 0, p),
-        onDone: () => { el.style.transform = el.style.opacity = el.style.transition = ''; if (s.toast) toast.t = setTimeout(() => el.classList.remove('show'), 2200); } });
+        onDone: () => { el._anim = null; el._x = 0; el.style.transform = el.style.opacity = el.style.transition = ''; if (s.toast) toast.t = setTimeout(() => el.classList.remove('show'), 2200); } });
     }
   };
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);

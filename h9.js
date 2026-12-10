@@ -529,6 +529,7 @@ function hrAct(a, el) {
   if (a === 'strapauto' || a === 'amauto') { S.settings[a === 'amauto' ? 'amAuto' : 'strapAuto'] = el.dataset.v; save(); buzz('ok'); return render(); }
   if (a === 'hrkind') { HR.kind = el.dataset.k; buzz('tick'); return render(); }
   if (a === 'hrdur') { S.settings.hrvDur = +el.dataset.v; save(); buzz('tick'); return render(); }
+  if (a === 'hrampace') { S.settings.amPace = el.dataset.v; save(); buzz('tick'); return render(); }
   if (a === 'hrpos') { S.settings.hrvPos = el.dataset.v; save(); buzz('tick'); return render(); }
   if (a === 'hrstop') { hrStop(); return render(); }
   if (a === 'hrcancel') { if (HR.mode === 'workout') draftDrop(); if (HR.mode) recDrop(); hrEnd(); setMsg(''); buzz('tick'); return render(); }
@@ -575,17 +576,19 @@ function strapBlock(purpose) {
     <p class="sub center">Stand or sit still and breathe normally. Stopped at <b>${Math.round(HR.stopHr)}</b> bpm; since then <b id="hrrdrop">${sign(HR.bpm - HR.stopHr)}</b>.</p><button class="ghost wide" data-act="hrcancel">Skip</button></div>`;
   if (HR.mode === 'morning' && purpose === 'morning') {
     const el = (Date.now() - HR.t0) / 1000, rec = S.settings.hrvDur;
-    return `<div class="strap ${el < SETTLE ? 'st-settle' : 'st-record'}"><div class="mring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="16" pathLength="100"/><circle id="ring" class="fg" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray="${clamp(el / (SETTLE + rec) * 100, 0, 100).toFixed(1)} 100"/></svg>
+    return `<div class="strap ${el < SETTLE ? 'st-settle' : 'st-record'}"><div class="mring">${orbHtml()}<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="16" pathLength="100"/><circle id="ring" class="fg" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray="${clamp(el / (SETTLE + rec) * 100, 0, 100).toFixed(1)} 100"/></svg>
       <div>${liveHead()}</div></div>
       <div class="eyebrow center" id="clock">${el < SETTLE ? `Settling · ${clock(SETTLE - el)}` : `Recording · ${clock(SETTLE + rec - el)}`}</div>
-      <p class="sub center">Stay still, breathe normally, don't talk. The first minute settles, then ${dur(rec / 60)} is recorded: <b id="beats">0</b> beats so far.</p><button class="ghost wide" data-act="hrcancel">Cancel</button></div>`;
+      <p class="sub center">${S.settings.amPace === 'on' ? 'Breathe in as the orb opens, out as it closes. ' : 'Stay still, breathe normally, don\'t talk. '}The first minute settles, then ${dur(rec / 60)} is recorded: <b id="beats">0</b> beats so far.</p><button class="ghost wide" data-act="hrcancel">Cancel</button></div>`;
   }
   if (HR.mode && HR.mode !== 'workout' && HR.mode !== 'morning') return `<div class="strap st-live">${liveHead()}<p class="sub center">${HR.mode === 'hrr' ? 'Measuring heart-rate recovery on Heart.' : 'A Lab session is running.'} <a href="#${HR.mode === 'hrr' ? 'recovery' : 'lab-' + HR.mode}">Go to it</a></p></div>`;
   if (purpose === 'morning') {
     const s = S.settings;
     return `<div class="strap st-live">${liveHead()}
       <div class="opts"><span class="sub">Record</span>${seg('hrdur', [[60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']], s.hrvDur, 'tight')}
-      <span class="sub">Position</span>${seg('hrpos', [['lying', 'Lying'], ['sitting', 'Sitting']], s.hrvPos, 'tight')}</div>
+      <span class="sub">Position</span>${seg('hrpos', [['lying', 'Lying'], ['sitting', 'Sitting']], s.hrvPos, 'tight')}
+      <span class="sub">Breathing guide</span>${seg('hrampace', [['off', 'Off'], ['on', 'On']], s.amPace, 'tight')}</div>
+      ${s.amPace === 'on' ? '<p class="sub small center">Guided breathing reads higher than natural breathing. Keep it the same every morning.</p>' : ''}
       <button class="solid wide" data-act="hrmorning">Start morning check · ${dur((SETTLE + s.hrvDur) / 60)}</button>
       ${autoOpts()}
       <p class="sub center small">${s.hrvDur >= 120 ? 'Two minutes or more adds the low-frequency band and a steadier breathing rate.' : 'One minute agrees closely with longer recordings for RMSSD.'} Keep the same length and position every morning. ${why('hrv', 'Why')}</p></div>`;

@@ -30,8 +30,24 @@ cardio and the strap lab.
   long game against the cohort studies, and the links that hold in your own data.
 - **You**: targets, goal, training, data sources, data checks, backup, reminders and the evidence library.
 
+Things that move, each with a plain button or key that does the same (and each off under You › Feel's motion setting): the
+weigh-in is a wheel you spin, opening at your last reading (a soft tick every 0.1 kg, a firmer one each kilo; tap the number
+to type it instead, and nothing implausible is kept); the kcal ring on Today holds liquid that follows the tilt of the phone
+and ripples when you log; pinch a logged food and its portion snaps to ½, 1, 1½ or 2 with the kcal and protein changing under
+your fingers; protein on Food is stacked as blocks of ten grams that drop in, with the target as a line that glows the first
+time you cross it each day; a Due card you finish squashes once with the done haptic; and the strap's morning check has a
+breathing orb that beats with your heart (the breathing guide in it is off unless you turn it on). Confetti is kept for the
+first protein target of a week and a weekly goal kept; ordinary logs never get it.
+
 Hold + (on any tab) for the three foods you log most at the meal due: slide onto one and let go, or tap one. Tap the
 tab you are on to go back to its top, and on Food, back to today.
+
+Each kind of swipe has its own place (`zones.js`). Slide a finger along the tab bar to scrub between tabs. Swipe the
+title band at the top of a tab to turn the page: the next tab lies beside it and follows the finger exactly (on Food
+the band turns the days; on You or a setting it goes back). A sideways swipe anywhere else moves only the row under
+the finger. Hold a night or a workout to peek at its detail, slide up to keep it open. Pull down at the top to sync.
+The screen's edges are left to the phone's back gesture. You › Feel lists every gesture with the tap or key that does
+the same; shake to undo is there too, off unless turned on.
 
 On a tablet, a phone on its side, or any window 900 px or wider, the tabs and the log button move into a rail down the
 left edge and each tab's cards are laid out in balanced columns (size.js): two on a phone on its side and the Pad
@@ -39,8 +55,9 @@ upright, three on the Pad in landscape, where Today opens with a summary zone (w
 columns wide. The phone's font size is followed up to 1.3×, the size every screen is tested at. Food
 shows the day's diary and adding side by side, so logging needs no page of its own. In landscape, a night, an entry,
 a data check's record, an evidence page or a strap recording opens in a panel down the right edge, beside the list it
-came from; back, Escape or a swipe to the right closes it. With a keyboard: 1–4 the tabs, N the log sheet, / food
-search, Escape closes.
+came from; back, Escape or a swipe to the right closes it. Where cards sit in columns there is no whole-page swipe:
+the rail is the way between tabs, and a finger slid down it scrubs them. With a keyboard: 1–4 the tabs, ← and → turn
+the page, N the log sheet, / food search, Escape closes.
 
 ## Install and update
 

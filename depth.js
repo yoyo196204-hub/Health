@@ -28,7 +28,8 @@ const MORPH = { src: null, t: 0, on: false };
 function morphing() { return MORPH.on; }
 document.addEventListener('click', e => {
   MORPH.src = null;
-  if (!e.target.closest || e.target.closest('#sheet') || e.defaultPrevented) return;
+  // A held card peeking its sheet (zones.js) moves it with the finger, not with a morph.
+  if (!e.target.closest || e.target.closest('#sheet') || e.defaultPrevented || (typeof PEEK !== 'undefined' && PEEK.opening)) return;
   for (const m of MORPHS) {
     const el = e.target.closest(m.src);
     if (!el) continue;
@@ -146,8 +147,8 @@ function ambient() {
 }
 
 // ---------- small celebrations ----------
-// Once a day each: the protein target (milestones() in view-food.js calls in) and the step goal (seen here, when a
-// sync carries the day's steps over it). A burst of the domain's colour from where the number is, with the 'done'
+// The protein target of the week's first day it is met (milestones() in view-food.js calls in), a weekly goal kept
+// (toys.js), and the step goal (seen here, when a sync carries the day's steps over it: toast and haptic only). A burst of the domain's colour from where the number is, with the 'done'
 // haptic and its sound, nothing that stays on screen.
 const CELE = { steps: undefined };
 function celebrated(kind) {
@@ -158,11 +159,14 @@ function celebrated(kind) {
   } catch (e) { /* no storage: it may show twice, nothing worse */ }
   return false;
 }
-function celebrate(kind) {
-  if (celebrated(kind)) return;
-  const spots = { protein: ['.mac[style*="--pro"]', '#foot', '#fuel'], steps: ['[data-ring="t-steps"]', '.duo'] }[kind] || [];
-  const c = kind === 'protein' ? 'var(--pro)' : 'var(--move)';
-  if (kind === 'steps') { buzz('done'); toast(`Step goal reached: ${fmt(S.steps[todayKey()] || 0)}`, 2600); }
+// Confetti is for the rare (play.js): the first protein target of a week and a weekly goal kept. The daily step goal
+// keeps its toast and its haptic, with no burst, so confetti still means something when it comes. `force`: already
+// checked once for its own period (the week), not once for the day.
+function celebrate(kind, force = false) {
+  if (!force && celebrated(kind)) return;
+  const spots = { protein: ['.mac[style*="--pro"]', '#foot', '#fuel'], week: ['.wkrv', '#fuel'] }[kind] || [];
+  const c = kind === 'protein' ? 'var(--pro)' : kind === 'week' ? 'var(--good)' : 'var(--move)';
+  if (kind === 'steps') { buzz('done'); toast(`Step goal reached: ${fmt(S.steps[todayKey()] || 0)}`, 2600); return; }
   if (!motionOK()) return;
   const at = spots.map(s => document.querySelector(s)).find(el => el && el.getClientRects().length);
   const r = at?.getBoundingClientRect(), x = r ? r.left + r.width / 2 : innerWidth / 2, y = r ? r.top + Math.min(r.height / 2, 60) : innerHeight * 0.3;

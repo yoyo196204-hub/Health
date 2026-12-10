@@ -149,9 +149,9 @@ function render() {
   $$('#tabs a').forEach(a => a.classList.toggle('on', !overlay && a.hash === '#' + tab));
   $('#tabs').style.setProperty('--i', Math.max(0, TABS.indexOf(tab)));
   $('#tabs').style.setProperty('--on', TABS.includes(tab) ? 1 : 0);
-  $('#tabs').style.setProperty('--tc', { today: 'var(--accent)', food: 'var(--fuel)', recovery: 'var(--heart)', review: 'var(--sleep)' }[tab] || 'var(--accent)');
+  $('#tabs').style.setProperty('--tc', TABC[tab] || 'var(--accent)');
   document.documentElement.classList.toggle('still', !motionOK());
-  wideAfter(); fitAfter(); sheetEntered(); sheetLift(); settle(); ctxAfter(); depthAfter(); liveKick(); labKick(); bxKick(); stuKick();
+  wideAfter(); fitAfter(); sheetEntered(); sheetLift(); settle(); ctxAfter(); depthAfter(); zonesAfter(); liveKick(); labKick(); bxKick();  stuKick(); toysAfter();
   warm();
 }
 // The other tabs, worked out ahead in the phone's idle moments after a screen is drawn: their figures land in the
@@ -224,6 +224,10 @@ function route() {
   if (next?.type === 'add') { offLoad().catch(e => logError(e, 'app:food lists')); wholeLoad().catch(e => logError(e, 'app:food lists')); }
   if (next?.type === 'add' && was?.type !== 'add') { query = ''; cat = addNext && addNext !== 'find' ? addNext : 'usual'; ADDORDER.meal = null; }
   const page = o => o && (o.type === 'add' || FULL.includes(o.type));
+  // A page turned by the header band, the tab bar or the arrow keys has already moved there under the finger: it is
+  // drawn in place, with no transition of its own (zones.js). Anything else that moves the screen ends a page turn.
+  const landing = pagerLanding();
+  if (!landing && (PG.kind || PG.anim)) pagerDone();
   let dir = null, top = false;
   if (overSide(next) || overSide(was)) dir = null;
   else if (page(next) && was?.type === 'add' && next.type === 'add') { dir = null; }
@@ -232,8 +236,10 @@ function route() {
   else if (!next && !was && nextTab !== wasTab) {
     if (nextTab === 'me') { dir = 'push'; scrollMem[wasTab] = scrollY; top = true; }
     else if (wasTab === 'me') dir = 'pop';
-    else { dir = TABS.indexOf(nextTab) > TABS.indexOf(wasTab) ? 'fwd' : 'back'; top = true; buzz('tick'); }
+    else { dir = TABS.indexOf(nextTab) > TABS.indexOf(wasTab) ? 'fwd' : 'back'; top = true; if (!landing) buzz('tick'); }
   }
+  // What a page opened from a tab (or from You) lies over, for the header band's Back (zones.js).
+  if (dir === 'push') UNDER[next ? `${next.type}-${next.key}` : nextTab] = page(was) ? null : { tab: wasTab };
   const go = () => {
     if (seq !== routeSeq) return;
     overlay = next; tab = nextTab; pop = null;
@@ -242,8 +248,13 @@ function route() {
     else if (dir === 'pop') scrollTo(0, scrollMem[tab] || 0);
     if (addNext === 'find' && addMeal()) setTimeout(() => $('#q')?.focus(), 60);
     addNext = null;
+    if (landing) pagerLanded();
   };
-  dir ? transition(dir, go) : go();
+  // From tab to tab on a phone (a tap or the tab bar's slide): drawn at once, sliding in from its side (zones.js),
+  // unless a tapped ring is morphing into it.
+  const morphs = typeof MORPH !== 'undefined' && MORPH.src && performance.now() - MORPH.src.t < 600;
+  if ((dir === 'fwd' || dir === 'back') && !landing && !morphs && !WIDE.matches) { go(); slideIn(dir === 'fwd' ? 1 : -1); }
+  else dir && !landing ? transition(dir, go) : go();
 }
 function goBack() { if (history.length > 1) history.back(); else location.hash = tab; }
 function refreshAdd() { if (paneMeal()) return render(); const m = overlay.key; paint($('#rows'), addRows(m)); $('#foot').innerHTML = addFoot(m); settle(); }

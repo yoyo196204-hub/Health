@@ -1,0 +1,34 @@
+/* Where a finger can move what (zones.js): the tab bar's indicator, the header band's pager, a card's peek. */
+
+/* The tab bar's indicator: one pill, placed and stretched by transform alone. At rest it eases into place on the
+   light spring; under a finger it follows exactly. */
+#tabs .tabpill { position: absolute; left: 0; top: 0; width: 56px; height: 30px; border-radius: 15px; pointer-events: none; z-index: 0;
+  background: color-mix(in srgb, var(--tc, var(--accent)) 16%, transparent); transform-origin: 0 0; will-change: transform;
+  transition: transform .5s var(--snap), opacity .2s, background-color .25s; }
+#tabs .tabpill.live { transition: opacity .2s, background-color .25s; }
+#tabs a { z-index: 1; touch-action: none; }
+#tabs { touch-action: none; }
+@media (min-width: 900px) { #tabs .tabpill { width: 60px; height: 32px; border-radius: 16px; } }
+html.still #tabs .tabpill { transition: none; }
+
+/* The header band: the page is turned from here, so a sideways finger is the band's; up and down still scroll. */
+#view > header.appbar, #view > header.top, #view > .dstrip { touch-action: pan-y; }
+/* Its page dots: one a tab, small, in the band itself, so the zone shows where it is. */
+.appbar .pdots { position: absolute; left: 50%; bottom: -9px; display: flex; gap: 5px; transform: translateX(-50%); pointer-events: none; }
+.appbar .pdots i { width: 5px; height: 5px; border-radius: 3px; background: var(--line2); }
+.appbar .pdots i.on { width: 14px; background: var(--tc, var(--accent)); }
+/* No whole-page swipe where a tab is laid out in columns: the rail is the way between tabs there. */
+@media (min-width: 900px) { .appbar .pdots { display: none; } }
+
+/* The neighbours, drawn beside the page while the band is moving it. */
+#ghosts { position: fixed; inset: 0; overflow: clip; pointer-events: none; z-index: 0; }
+#ghosts > main.vg { position: absolute; top: 0; left: 0; right: 0; transition: none; will-change: transform; }
+body.paging #view { will-change: transform; }
+/* Back: the page slides off the one under it, which comes forward from a little behind. */
+body.pg-back #view { position: relative; z-index: 2; min-height: 100vh; background: var(--bg); box-shadow: -18px 0 40px -18px rgba(0, 0, 0, .45); }
+/* Cards keep their place in a picture: nothing of a neighbour rises in as it is scrolled to. */
+#ghosts .vg > * { animation: none !important; }
+
+/* A card that peeks its sheet when held: no text selection or callout under the finger. */
+:is([data-act="dayx"], [data-act="cardioinfo"], [data-act="hrvinfo"], [data-act="labinfo"], [data-act="sess"], [data-act="exinfo"]) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#sheet .sheet.peek { transition: none; }
