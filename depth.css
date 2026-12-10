@@ -155,7 +155,7 @@ html.still::view-transition-group(*), html.still::view-transition-old(*), html.s
 :root { transition: --bg var(--t-in) var(--spring), --bg2 var(--t-in) var(--spring), --bg3 var(--t-in) var(--spring), --bg4 var(--t-in) var(--spring), --bar var(--t-in) var(--spring),
   --ink var(--t-in) var(--spring), --ink2 var(--t-in) var(--spring), --soft var(--t-in) var(--spring), --faint var(--t-in) var(--spring), --line var(--t-in) var(--spring),
   --line2 var(--t-in) var(--spring), --accent var(--t-in) var(--spring); }
-:root.still, :root.still * { transition-property: none; }
+:root.still { transition-property: none; }
 :root.evening:not(.edark) {
   --bg: #efe7da; --bg2: #f6efe3; --bg3: #e8dfd0; --bg4: #ded3c1; --glass: rgba(246, 239, 227, .96); --bar: #f2eadd;
   --ink: #2b261e; --ink2: #4a4338; --soft: #6c6252; --faint: #9c917f; --line: rgba(43, 38, 30, .09); --line2: rgba(43, 38, 30, .16);
