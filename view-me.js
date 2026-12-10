@@ -18,7 +18,7 @@ function meNumbers(T, H) {
   const B = burnUsed(T), note = B.note;
   return `<section class="card mnums"><div class="mnumg">
     ${t('kcal', 'Calories', `${fact('kcal')}<i>kcal</i>`, 'hi')}${t('protein', 'Protein', `${fact('protein')}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
-    ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fmt(T.stepGoal))}${t('burn', B.label, `${fact('burnUsed')}<i>kcal</i>`)}
+    ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fact('stepTarget'))}${t('burn', B.label, `${fact('burnUsed')}<i>kcal</i>`)}
     ${t('zones', 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight wide')}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
   </div>${note ? `<p class="sub small">${note}. ${why('burn', 'Why')}</p>` : ''}</section>`;
 }
@@ -58,14 +58,19 @@ function vSetGoal() {
   const T = targets(), L = liveTargets();
   return `${sec('Pace', `${seg('pace', Object.entries(PACE).map(([k, v]) => [k, v[0]]), S.settings.pace, 'tight')}
       ${para(PACE[S.settings.pace][2])}
-      ${PACE[S.settings.pace][1] ? para(`Deficit <b>${fmt(L.deficit)} kcal a day</b>, about ${r1(L.deficit * 7 / 7700)} kg a week${PACE[S.settings.pace][1] / 100 * T.wt * 1100 > 0.25 * L.tdee + 1 ? ', capped at a quarter of your burn' : ''}.`) : ''}`, { why: ['rate', 'Why these'] })}
+      ${PACE[S.settings.pace][1] ? para(`Deficit <b>${fmt(L.deficit)} kcal a day</b>, about ${r1(L.deficit * 7 / 7700)} kg a week${PACE[S.settings.pace][1] / 100 * T.wt * 1100 > 0.25 * L.tdee + 1 ? ', capped at ¼ of your burn' : ''}.`) : ''}`, { why: ['rate', 'Why these'] })}
     ${sec('Protein', `${seg('protein', [['std', 'Standard · 1.6 g/kg'], ['high', 'Higher · 2.0 g/kg']], S.settings.protein)}
       ${para(S.settings.protein === 'high' ? 'Worth it when the deficit is large or hunger is the struggle.' : 'Where the benefit for muscle levels off. Plenty for most.')}`, { why: ['protein', 'The evidence'] })}
+    ${sec('Follow my measured burn', `${seg('followburn', [['on', 'On'], ['off', 'Off']], S.settings.followBurn, 'tight')}
+      ${S.settings.followBurn === 'off' ? para('Off: the formula sets it.') : T.reliable ? '' : para(`From ${BURN_FOLLOW.days} complete days.`)}
+      ${factOf('kcalNote').word ? para(esc(factOf('kcalNote').word)) : ''}`, { why: ['kcal', 'Why'] })}
+    ${sec('Steps', `${seg('stepmode', [['auto', 'Grows with you'], ['fixed', 'Fixed']], S.settings.stepMode, 'tight')}
+      ${S.settings.stepMode === 'fixed' ? `<div class="amount"><button class="step" data-act="stepfix" data-d="-1" aria-label="Lower the step target">−</button><b class="num">${fact('stepTarget')}</b><button class="step" data-act="stepfix" data-d="1" aria-label="Raise the step target">+</button></div>` : ''}`, { why: ['steps', 'Why'] })}
     ${sec('This week', table([
       trow('Calories', `${fact('kcal')} kcal`, 'strong'), trow('Protein', `${fact('protein')} g`, 'strong'),
       trow('Live estimate today', `${fmt(L.live)} kcal · ${L.liveProtein} g`, 'muted'),
       trow('Next update', dateLabel(T.next, { weekday: 'long', day: 'numeric', month: 'short' }))]) +
-      para(`The target holds for the week so it does not move with each day’s steps. ${why('lock', 'Why')}`) +
+      para(`Held for the week. ${why('lock', 'Why')}`) +
       `<div class="rowb"><button class="ghost" data-act="retarget">Recalculate now</button></div>`)}`;
 }
 
@@ -336,6 +341,9 @@ function setAct(a, el) {
   switch (a) {
     case 'pace': return set('pace', v, `Pace: ${PACE[v][0].toLowerCase()}. Targets recalculated.`);
     case 'protein': return set('protein', v);
+    case 'followburn': s.followBurn = v; S.meta.tgt = null; settleTargets(); save(); buzz('tick'); render(); toast(v === 'on' ? `Following your measured burn once it is reliable. Target ${fmt(targets().kcal)} kcal` : `On the formula. Target ${fmt(targets().kcal)} kcal`); return true;
+    case 'stepmode': if (v === 'fixed' && !s.stepFixed) s.stepFixed = clamp(Math.round(factOf('stepTarget').value / 100) * 100, 1000, 30000); return set('stepMode', v);
+    case 'stepfix': s.stepFixed = clamp(Math.round(((s.stepFixed || factOf('stepTarget').value) + 500 * +el.dataset.d) / 100) * 100, 1000, 30000); save(); buzz('tick'); render(); return true;
     case 'retarget': S.meta.tgt = null; settleTargets(); buzz('ok'); render(); toast(`Target now ${fmt(targets().kcal)} kcal`); return true;
     case 'prog': if (s.prog !== v) { s.prog = v; p.days = PROGRAMS[v].per; } return set('prog', v, `${PROGRAMS[v].short}: ${PROGRAMS[v].per} days a week`);
     case 'equip': p.equip = v; save(); buzz('tick'); render(); return true;

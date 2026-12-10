@@ -10,15 +10,20 @@
 // What is due on each tab, or null. Today's is the Next card (nextAction in view-today.js); the others ask for the
 // one thing their tab is for. Each item: id, colour, icon, title, button, the button's attributes, and what it reads
 // once done.
+// Protein behind for the hour: the gap, and three foods to close it at the next meal, each one tap (dueRender). Shared by
+// Today's Next card and Food's Due card; the figures are factOf('proteinGap').
+function proteinDue() {
+  const P = factOf('proteinGap');
+  if (!P.behind || !P.m) return null;
+  return { id: 'protein', m: P.m, c: 'var(--pro)', icon: 'bolt', t: `Protein ${P.have} of ${P.target} g: ${factText('proteinGap')} to go`, b: 'Add protein', at: `data-act="addto" data-m="${P.m}"`, picks: P.picks };
+}
 const DUE = {
   today: () => nextAction(),
   food: () => {
     const k = todayKey(), h = new Date().getHours(), m = nextMeal();
     if (day !== k || h < 6) return null;
-    if (!totals(k, m).n) return { id: 'meal', m, c: 'var(--fuel)', icon: MEAL_IC[m], t: `${mealName(m)} not logged`, b: `Log ${mealName(m).toLowerCase()}`, at: `data-act="addto" data-m="${m}"` };
-    const T = targets(), p = Math.round(totals(k).p), want = Math.round(T.protein * clamp((h - 7) / 14, 0, 1));
-    if (h >= 11 && p < want - 20) return { id: 'protein', c: 'var(--pro)', icon: 'bolt', t: `Protein ${p} of ${T.protein} g`, b: 'Add protein', at: `data-act="addto" data-m="${m}"` };
-    return null;
+    if (mealDue(k, m)) return { id: 'meal', m, c: 'var(--fuel)', icon: MEAL_IC[m], t: `${mealName(m)} not logged`, b: `Log ${mealName(m).toLowerCase()}`, at: `data-act="addto" data-m="${m}"` };
+    return proteinDue();
   },
   recovery: () => {
     // The morning check, when due, is the first section of the tab already: it is not asked for twice.
@@ -73,12 +78,16 @@ function dueRender(N, eyebrow, settled = false) {
       `${FLOW.undo ? '<button class="ghost mini2" data-act="undolast">Undo</button>' : ''}</section>`;
   }
   const tag = N.at.startsWith('href') ? 'a' : 'button', k = todayKey();
+  // Protein: the three foods that close the gap at the next meal, logged at the size shown, one tap each.
+  const pc = N.picks && day === k ? N.picks.map(x => `<button class="chip" data-act="q" data-m="${N.m}" data-id="${esc(x.id)}" data-d="${x.q}" aria-label="Add ${esc(x.n)}, ${x.p} g protein, to ${mealName(N.m).toLowerCase()}">+ ${esc(x.n)}${x.q === 1 ? '' : ` ×${qtxt(x.q)}`} <span class="muted">${x.p} g</span></button>`) : [];
   // The meal that is due: yesterday's again, or your usual, in one tap from here (the diary day must be today). On Food
   // its own card, just below, carries the same.
-  const chips = N.id === 'meal' && day === k && tab !== 'food' ? mealChips(N.m, shift(k, -1), undefined, 1) : [];
-  return `<section class="card nextcard ${none ? 'done' : ''} ${chips.length ? 'haschips' : ''}" style="--c:${N.c}" aria-label="${eyebrow}" data-k="due-${N.id}">` +
-    `<span class="ti">${ic(N.icon)}</span><span class="grow"><span class="eyebrow">${eyebrow}</span><b>${esc(N.t)}</b></span>` +
-    `<${tag} class="${none ? 'ghost' : 'solid'} mini2" ${N.at}>${esc(N.b)}</${tag}>${chips.length ? `<div class="mempty">${chips.join('')}</div>` : ''}</section>`;
+  const chips = pc.length ? pc : N.id === 'meal' && day === k && tab !== 'food' ? mealChips(N.m, shift(k, -1), undefined, 1) : [];
+  const sub = N.s ? `<span class="sub small">${esc(N.s)}</span>` : '';
+  const rem = N.rem && NATIVE ? `<button class="chip" data-act="remam" data-v="07:30">Remind me at 7:30</button>` : '';
+  return `<section class="card nextcard ${none ? 'done' : ''} ${chips.length || rem ? 'haschips' : ''}" style="--c:${N.c}" aria-label="${eyebrow}" data-k="due-${N.id}">` +
+    `<span class="ti">${ic(N.icon)}</span><span class="grow"><span class="eyebrow">${eyebrow}</span><b>${esc(N.t)}</b>${sub}</span>` +
+    `<${tag} class="${none ? 'ghost' : 'solid'} mini2" ${N.at}>${esc(N.b)}</${tag}>${chips.length || rem ? `<div class="mempty">${chips.join('')}${rem}</div>` : ''}</section>`;
 }
 
 // ---------- Done: one confirmation, everywhere ----------
@@ -209,7 +218,7 @@ FLING.chg.stay = true;
 // ---------- gestures ----------
 // Swipe up on a ring: log for it. The ring follows the finger up, ticks at the line, and springs home as the log opens.
 const UPLOG = {
-  rec: () => (strapInUse() && !S.hrv[todayKey()] ? todayAct('amstart') : navTo('recovery-rec')),
+  rec: () => (strapState().owned && !S.hrv[todayKey()] ? todayAct('amstart') : navTo('recovery-rec')),
   fuel: () => (pop ? closePop() : 0, QUICK && $('#fab') && quickPicks(nextMeal()).length ? quickOpen() : todayAct('addto', { dataset: { m: nextMeal() } })),
   sleep: () => openPop({ kind: 'dayx', k: todayKey() }),
   steps: () => todayAct('cardioadd', {}) || trainAct('cardioadd', { dataset: {} }),
@@ -400,6 +409,11 @@ function flowAct(a, el) {
   if (a === 'undolast') { undoLast(); return true; }
   if (a === 'uplog') { buzz('tick'); UPLOG[el.dataset.v]?.(); return true; }
   if (a === 'hintok') { hintDone(); buzz('tick'); renderView(); return true; }
+  if (a === 'remam') {
+    S.settings.remAm = el.dataset.v; save(); remindPlan(); buzz('tick'); render();
+    doneToast(`Reminder at ${el.dataset.v} for the morning check`, () => { S.settings.remAm = 'off'; remindPlan(); });
+    return true;
+  }
   if (a === 'chgx') { chgHide(); return true; }
   if (a === 'chggo') { chgHide(); return false; }
   if (a === 'ctxskip') { CTX.am = false; buzz('tick'); location.hash = 'today'; return true; }

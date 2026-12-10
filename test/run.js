@@ -297,11 +297,15 @@ test('reminders skip what is already done today', c => {
   const Real = c.Date, noon = new Real(); noon.setHours(12, 0, 0, 0);
   c.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [noon.getTime()])); } static now() { return noon.getTime(); } };
   try {
-  // A strap paired long ago and never used asks for no strap check: the watch's nights stand in for it.
-  run(c, "S.settings.remAm = '23:59'; S.settings.remPm = '23:58'; S.meta.h9 = { id: 'x', name: 'H9' }");
+  // No strap at all asks for no strap check: the watch's nights stand in for it. A strap that is paired is asked for even
+  // when it has not been used for weeks, because a lapse is when the reminder helps most.
+  run(c, "S.settings.remAm = '23:59'; S.settings.remPm = '23:58'");
   const tk = run(c, 'todayKey()');
   let it = run(c, 'remindItems()').filter(x => x.id.endsWith(tk));
   assert.deepStrictEqual(it.map(x => x.title).sort(), ['Food log', 'Weigh in']);
+  run(c, "S.meta.h9 = { id: 'x', name: 'H9' }; memo.clear()");
+  it = run(c, 'remindItems()').filter(x => x.id.endsWith(tk));
+  assert.deepStrictEqual(it.map(x => x.title).sort(), ['Food log', 'Morning check']);
   run(c, "S.meta.h9.t = Date.now()");
   it = run(c, 'remindItems()').filter(x => x.id.endsWith(tk));
   assert.deepStrictEqual(it.map(x => x.title).sort(), ['Food log', 'Morning check']);
@@ -2669,6 +2673,172 @@ test('facts: one shape for every figure, and recovery says plainly when the stra
   // A burn held near the formula is never labelled as yours (A1).
   const U = run(c, 'factOf("burnUsed")');
   if (U.confidence !== 'good') assert.notStrictEqual(U.word, 'Burn, yours');
+});
+
+// ---------- Batch 2: coaching ----------
+// A state like the one real backup (a heavy man eating about 1,900 kcal on logged days, breakfast on 4 of 24, today only lunch so
+// far), but with a KNOWN true burn, so the energy model can be checked against the truth. Every value is made up.
+function burnState({ trueBurn = 2300, days = 60, partial = 0 } = {}) {
+  const S0 = trustState(), dk = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const day = n => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - n); return dk(d); };
+  let r = 5; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  S0.weights = {}; S0.waist = {}; S0.food = {}; S0.steps = {}; S0.stb = {}; S0.ex = {}; S0.full = {}; S0.skip = {}; S0.hrv = {};
+  const meal = (m, kcal, p) => ({ id: 'x' + m, n: m, u: '1 plate', k: kcal, p, fb: 5, c: Math.round(kcal * 0.5 / 4), ft: Math.round(kcal * 0.3 / 9), q: 1, m });
+  let W = 98;
+  for (let n = days; n >= 0; n--) {
+    const k = day(n);
+    S0.weights[k] = Math.round((W + (rnd() - 0.5) * 0.7) * 10) / 10; S0.steps[k] = 8000; S0.stb[k] = { Gadgetbridge: 8000 };
+    const eaten = 1900 + (rnd() - 0.5) * 300;
+    W += (eaten - trueBurn) / 7400;
+    if (n === 0) continue;
+    // A partial day: only lunch was written down (the rest was eaten and not logged); the true intake is the same.
+    if (n % 6 === 3 && n / 6 < partial + 1) S0.food[k] = [meal('lunch', 950, 35)];
+    else { S0.food[k] = [meal('lunch', Math.round(eaten / 2), 35), meal('dinner', Math.round(eaten / 2), 35)]; if (n % 6 === 0) S0.food[k].push(meal('breakfast', 350, 15)); }
+  }
+  S0.meta.stp = null; S0.meta.tgt = null;
+  return S0;
+}
+const burn = (c, o) => { c.raw = burnState(o); run(c, 'S = sanitize(raw); memo.clear()'); return c; };
+test('the burn learned from logged days converges on the true burn, and partial days teach it nothing', c => {
+  burn(c);
+  const M = run(c, '({ E: energyModel().E, sd: energyModel().sd, nI: energyModel().nI, conf: energyModel().conf })');
+  assert.ok(Math.abs(M.E - 2300) < 200, `learned ${Math.round(M.E)} against a true 2,300`);
+  assert.ok(M.nI >= 40 && M.sd < 200, `${M.nI} complete days, sd ${Math.round(M.sd)}`);
+  // The same days with the partial ones (lunch only) logged at all, and with them not logged at all, learn exactly the same.
+  burn(c, { partial: 8 });
+  const withPartial = run(c, 'energyModel().E'), partialDays = run(c, 'Object.keys(S.food).filter(k => !isComplete(k)).length');
+  assert.ok(partialDays >= 8, `${partialDays} partial days`);
+  run(c, 'for (const k of Object.keys(S.food)) if (!isComplete(k)) delete S.food[k]; memo.clear()');
+  assert.ok(Math.abs(run(c, 'energyModel().E') - withPartial) < 1e-6, 'a partial day moves the burn by nothing');
+  // Counted as complete by mistake, they would teach the burn that this person eats far less than they do.
+  burn(c, { partial: 8 });
+  run(c, 'for (const k of Object.keys(S.food)) if (!isComplete(k)) S.full[k] = true; memo.clear()');
+  assert.ok(run(c, 'energyModel().E') < withPartial - 60, 'the guard matters: logged as complete, the same days pull the burn down');
+});
+test('the calorie target follows the measured burn once reliable, by at most 150 a week, says why, and has an off switch', c => {
+  burn(c);
+  const T = run(c, '({ r: targets().reliable, f: targets().follow, tr: targets().trust, formula: targets().formula, m: targets().measured, live: targets().live })');
+  assert.ok(T.r && T.f && T.tr > 0.6, `reliable ${T.r} trust ${T.tr}`);
+  // Last week's target was 1,550, built on a lower burn: it moves 150, not all the way, and the note says why.
+  run(c, "S.meta.tgt = { k: 1550, p: 150, at: shift(weekStart(), -7), sig: targetSig(), d: Math.round(targets().tdee) - 120 }; memo.clear(); settleTargets(); memo.clear()");
+  const k1 = run(c, 'S.meta.tgt.k'), N = run(c, 'factOf("kcalNote")');
+  assert.ok(T.live > 1700, `the live target ${T.live} is well above 1,550`);
+  assert.strictEqual(k1, 1700, 'capped at 150 a week');
+  assert.strictEqual(N.on, true);
+  assert.match(N.word, /Target moved 1,550 → 1,700: your logged days show you burn more\. It moves at most 150 a week\./);
+  // Off: the target is the formula's, whatever the measured burn says, and the measured figure is shown, not used.
+  run(c, "S.settings.followBurn = 'off'; S.meta.tgt = null; memo.clear(); settleTargets(); memo.clear()");
+  const off = run(c, '({ tr: targets().trust, tdee: targets().tdee, formula: targets().formula, label: burnUsed().label, note: burnUsed().note })');
+  assert.strictEqual(off.tr, 0); assert.strictEqual(off.tdee, off.formula); assert.strictEqual(off.label, 'Burn, formula');
+  assert.match(off.note, /Follow my measured burn is off/);
+  // Too few complete days: not reliable, so the formula stands even with the switch on.
+  burn(c, { days: 12 });
+  assert.strictEqual(run(c, 'targets().reliable'), false);
+  assert.strictEqual(run(c, 'targets().trust'), 0);
+});
+test('the step target starts at your own median without broken days, grows about an eighth a fortnight when met, never below its start', c => {
+  burn(c);
+  const k = d => run(c, `shift(todayKey(), -${d})`);
+  // 28 days around 2,600; the last three read 114–599 on days with long walks (broken), and one day the watch was off.
+  run(c, "for (let n = 1; n <= 28; n++) { const d = shift(todayKey(), -n); S.steps[d] = 2400 + (n % 5) * 100; S.stb[d] = { Gadgetbridge: S.steps[d] }; }");
+  for (const [n, v] of [[1, 114], [2, 352], [3, 599]]) run(c, `S.steps['${k(n)}'] = ${v}; S.ex['${k(n)}'] = [{ s: 1, e: 2400001, k: 'Walk', src: 'Gadgetbridge', h: [[105, 2400]] }]`);
+  run(c, "memo.clear()");
+  assert.strictEqual(run(c, 'stepRun(range(28, shift(todayKey(), -1))).vals.length') < 28, true, 'broken days are left out');
+  const med = run(c, 'stepMedian()');
+  assert.ok(med >= 2400 && med <= 2800, `median ${med}`);
+  assert.strictEqual(run(c, 'settleSteps()'), true);
+  const base = run(c, 'S.meta.stp.base');
+  assert.ok(base >= 2400 && base <= 2800 && base % 100 === 0, `start ${base}`);
+  assert.strictEqual(run(c, 'factOf("stepTarget").value'), base);
+  assert.strictEqual(run(c, 'targets().stepGoal'), base, 'one figure everywhere');
+  assert.match(run(c, 'factOf("stepTarget").word'), /median/); assert.match(run(c, 'factOf("stepTarget").long'), /Reviewed/);
+  // Not yet a fortnight: nothing moves.
+  assert.strictEqual(run(c, 'settleSteps()'), false);
+  // A fortnight met on most days: up by about an eighth.
+  run(c, `S.meta.stp.at = shift(todayKey(), -14); for (let n = 1; n <= 14; n++) { const d = shift(todayKey(), -n); S.steps[d] = ${base + 300}; S.stb[d] = { Gadgetbridge: ${base + 300} }; delete S.ex[d]; } memo.clear()`);
+  assert.strictEqual(run(c, 'settleSteps()'), true);
+  const up = run(c, 'S.meta.stp.t');
+  assert.ok(up / base >= 1.1 && up / base <= 1.15, `raised ${base} → ${up}`);
+  assert.strictEqual(run(c, 'S.meta.stp.last.raised'), true);
+  // A fortnight mostly missed: it holds, and the fortnight starts again.
+  run(c, `S.meta.stp.at = shift(todayKey(), -14); for (let n = 1; n <= 14; n++) { const d = shift(todayKey(), -n); S.steps[d] = ${base - 400}; S.stb[d] = { Gadgetbridge: ${base - 400} }; } memo.clear()`);
+  run(c, 'settleSteps()');
+  assert.strictEqual(run(c, 'S.meta.stp.t'), up, 'missed: held, never lowered');
+  assert.strictEqual(run(c, 'S.meta.stp.last.raised'), false);
+  assert.strictEqual(run(c, 'S.meta.stp.at'), run(c, 'todayKey()'));
+  // Too few good days to judge: it holds too. And the ceiling.
+  run(c, "S.meta.stp = { t: 9500, base: 9000, at: shift(todayKey(), -14), last: null }; for (let n = 1; n <= 14; n++) { const d = shift(todayKey(), -n); S.steps[d] = 12000; S.stb[d] = { Gadgetbridge: 12000 }; } memo.clear(); settleSteps()");
+  assert.strictEqual(run(c, 'S.meta.stp.t'), 10000, 'capped at the ceiling');
+  run(c, "S.meta.stp.at = shift(todayKey(), -14); memo.clear(); settleSteps()");
+  assert.strictEqual(run(c, 'S.meta.stp.t'), 10000);
+  assert.match(run(c, 'factOf("stepTarget").word'), /ceiling/);
+  // Fixed by you: that number, and the plan is left alone.
+  run(c, "S.settings.stepMode = 'fixed'; S.settings.stepFixed = 6000; memo.clear()");
+  assert.strictEqual(run(c, 'factOf("stepTarget").value'), 6000);
+  assert.strictEqual(run(c, 'targets().stepGoal'), 6000);
+  assert.match(run(c, 'factOf("stepTarget").word'), /Fixed by you/);
+});
+test('a step plan needs a week of steps to start, and stored plans survive a round trip', c => {
+  c.raw = burnState({ days: 3 }); run(c, 'S = sanitize(raw); memo.clear()');
+  run(c, 'S.steps = {}; S.stb = {}; memo.clear()');
+  assert.strictEqual(run(c, 'settleSteps()'), false);
+  assert.strictEqual(run(c, 'factOf("stepTarget").mode'), 'start');
+  burn(c);
+  run(c, 'settleSteps(); S.meta.tnote = { from: 1750, to: 1900, at: todayKey(), why: "burn", capped: true, seen: false }; S = sanitize(JSON.parse(JSON.stringify(S)))');
+  assert.ok(run(c, 'S.meta.stp.t') > 0 && run(c, 'S.meta.tnote.to') === 1900 && run(c, 'S.meta.tnote.capped') === true);
+});
+test('the protein closer offers three Indian foods sized to the gap, prefers what you log, and skips a skipped meal', c => {
+  trust(c);
+  // The parts of the app that live in the screens: the meal that is due and the foods you logged lately.
+  run(c, "var NEXT = 'snack'; function nextMeal() { return NEXT; } var mealName = m => m; function recentFoods() { return []; }");
+  const mealOf = m => run(c, `NEXT = '${m}'; memo.clear(); proteinClose(todayKey(), 15).m`);
+  const P = run(c, "memo.clear(), NEXT = 'snack', proteinClose(todayKey(), 15)");
+  assert.ok(P.gap > 80, `a gap of ${P.gap} g (35 g eaten of ${P.target})`);
+  assert.strictEqual(P.m, 'snack'); assert.strictEqual(P.left, 2, 'snack and dinner are still to come');
+  assert.strictEqual(P.picks.length, 3);
+  assert.strictEqual(new Set(P.picks.map(x => x.kind)).size, 3, 'three different kinds of food');
+  assert.strictEqual(P.share, Math.round(Math.min(P.gap, Math.max(15, Math.min(40, P.gap / 2)))));
+  for (const x of P.picks) {
+    assert.ok(x.p >= 8 && x.p <= P.share * 1.6, `${x.n} ${x.p} g against a share of ${P.share}`);
+    assert.ok(run(c, `!!food(${JSON.stringify(x.id)})`), x.id);
+  }
+  // The ones you log often come first, and a food that is mostly protein is offered even if the app did not list it.
+  run(c, "S.freq = { snack: { egg: 40 } }; memo.clear()");
+  assert.ok(run(c, "proteinClose(todayKey(), 15).picks.some(x => x.id === 'egg')"), 'eggs, logged often');
+  // Dinner is skipped: nothing is offered for it, and the gap is not shared with it.
+  run(c, "S.skip[todayKey()] = ['dinner']; memo.clear()");
+  const sk = run(c, "NEXT = 'snack', proteinClose(todayKey(), 15)");
+  assert.strictEqual(sk.left, 1);
+  assert.ok(sk.share >= P.share);
+  assert.strictEqual(mealOf('dinner'), null, 'a skipped dinner is never the meal to add to');
+  assert.strictEqual(run(c, "mealDue(todayKey(), 'dinner')"), false);
+  assert.strictEqual(run(c, "mealDue(todayKey(), 'snack')"), true);
+  // Logging one of the three shrinks the gap by about that much, and the figures come from the one fact.
+  const F0 = run(c, "NEXT = 'snack', memo.clear(), factOf('proteinGap')");
+  assert.strictEqual(typeof run(c, "factText('proteinGap')"), 'string');
+  assert.strictEqual(F0.value, F0.gap);
+  const pick = F0.picks[0];
+  run(c, `S.food[todayKey()].push({ id: ${JSON.stringify(pick.id)}, n: 'x', u: '1', k: ${pick.k}, p: ${pick.p}, fb: 0, q: 1, m: 'snack' }); memo.clear()`);
+  assert.strictEqual(run(c, "factOf('proteinGap').gap"), F0.gap - pick.p);
+  // Done: nothing to close.
+  run(c, "S.food[todayKey()].push({ id: 'big', n: 'x', u: '1', k: 100, p: 500, fb: 0, q: 1, m: 'dinner' }); memo.clear()");
+  assert.strictEqual(run(c, "proteinClose(todayKey(), 15).picks.length"), 0);
+  assert.match(run(c, "factOf('proteinGap').word"), /on track/);
+});
+test('the morning check fact: days since the last, and what a lapse costs, from the strap that is paired', c => {
+  trust(c);
+  const F = run(c, 'factOf("morningCheck")');
+  assert.strictEqual(F.owned, true); assert.strictEqual(F.value, 26); assert.strictEqual(F.lapsed, true); assert.strictEqual(F.confidence, 'low');
+  assert.match(F.word, /26 days since the last strap check: recovery runs on the watch's overnight HRV alone/);
+  run(c, "S.hrv[shift(todayKey(), -3)] = { rmssd: 48, hr: 58, q: 95 }; memo.clear()");
+  const G = run(c, 'factOf("morningCheck")');
+  assert.strictEqual(G.value, 3); assert.strictEqual(G.lapsed, false); assert.strictEqual(G.confidence, 'good'); assert.match(G.word, /3 days since the last/);
+  assert.doesNotMatch(G.word, /watch/);
+  run(c, "S.hrv[todayKey()] = { rmssd: 48, hr: 58, q: 95 }; memo.clear()");
+  assert.strictEqual(run(c, 'factOf("morningCheck").done'), true);
+  // No strap, no check ever: nothing to ask.
+  run(c, "S.hrv = {}; S.meta.h9 = null; memo.clear()");
+  assert.strictEqual(run(c, 'factOf("morningCheck").owned'), false); assert.strictEqual(run(c, 'factOf("morningCheck").confidence'), 'none');
 });
 
 (async () => {

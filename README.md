@@ -7,7 +7,9 @@ this file, are where the app explains itself.
 Everything is worked out on the phone from what is stored on it: the energy you actually burn (learned from your scale
 and food log, with its 95% interval), one recovery number made of signals each read against your own usual, the
 regularity of your sleep, and what moves what in your own day-to-day data. The more you log, the narrower the
-intervals get.
+intervals get. The calorie target follows that burn once it is reliable (14 complete days and a narrow interval), by at
+most 150 kcal a week and with a note of why; You › Goal has the off switch. The step target starts at your own median and
+grows an eighth a fortnight when you meet it, or stays where you fix it.
 
 You lift in [openGym](https://github.com/DuarteSantos8/openGym); Health plans the training and reads it back. Amazfit
 watch data comes through Health Connect, and a Polar H9 chest strap connects over Bluetooth for the morning HRV check,
@@ -18,6 +20,9 @@ cardio and the strap lab.
 - **Today**: a Next card with the one thing worth doing now (the morning check, the meal due, protein, a session, the
   weigh-in), then recovery, calories left and sleep as three rings, what is due, the meals, training, last night, and
   weight and steps.
+  When protein is behind for the hour it names the gap and offers three Indian foods (paneer, dahi, eggs, soya, dal, whey,
+  Amul high-protein packs, and what you log often), sized to close it at the next meal and one tap each; a skipped meal
+  is never offered. A paired strap's morning check is offered first thing, with the days since the last.
 - **Food**: the day's diary, the week as rings, and each meal one tap from adding (search, plates, barcode, quick kcal).
   Swipe a logged food right to log it again (from a past day, for today) or left to remove it, each with Undo.
 - **Heart**: recovery and its four signals, sleep, and cardio with the strap.

@@ -26,6 +26,8 @@ const SETTINGS = {
   shake: [['on', 'off'], 'on'], amOpen: [['on', 'off'], 'on'], mealOpen: [['on', 'off'], 'on'],
   // openGym: 'auto' is on once any openGym sets or workouts have arrived, off before (ogOn, opengym.js).
   og: [['auto', 'on', 'off'], 'auto'],
+  // The calorie target follows your measured burn once it is reliable (model.js, BURN_FOLLOW); the step target grows with you or is fixed.
+  followBurn: [['on', 'off'], 'on'], stepMode: [['auto', 'fixed'], 'auto'],
 };
 let loadNote = '', saveFailed = false, loadedMain = false, recovered = '';
 // When this device last wrote the data, for Storage health (safe.js).
@@ -249,6 +251,8 @@ function cleanSettings(v) {
   for (const [k, [allowed, def]] of Object.entries(SETTINGS)) r[k] = allowed.includes(v[k]) ? v[k] : def;
   // Where steps come from: 'auto' (the watch you wear, unless it plainly undercounts), or one source by name.
   r.stepSrc = str(v.stepSrc, 40).trim() || 'auto';
+  // A step target you fixed yourself.
+  r.stepFixed = num(v.stepFixed, 1000, 30000) != null ? Math.round(v.stepFixed / 100) * 100 : null;
   return r;
 }
 const GONE = ['steps', 'sleep', 'rhr', 'weights', 'wx', 'sleepx', 'hrd', 'ex'];
@@ -345,7 +349,11 @@ function sanitize(raw) {
       // The last backup read back after writing (safe.js): when, where, whether it matched, its checksum.
       bkv: obj(meta.bkv) && num(meta.bkv.at, 1e12, 1e13) != null ? { at: +meta.bkv.at, ok: meta.bkv.ok === true, where: str(meta.bkv.where, 60), sum: str(meta.bkv.sum, 24) } : null,
       h9: h9 && str(h9.id, 64) ? Object.assign({ id: str(h9.id, 64), name: str(h9.name, 40) }, num(h9.t, 1e12, 1e13) ? { t: num(h9.t, 1e12, 1e13) } : {}) : null,
-      tgt: tg && num(tg.k, 800, 6000) != null && DATE.test(tg.at) ? { k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) } : null,
+      tgt: tg && num(tg.k, 800, 6000) != null && DATE.test(tg.at) ? Object.assign({ k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) }, num(tg.d, 500, 9000) != null ? { d: +tg.d } : {}) : null,
+      // Why the calorie target last moved, and the step target's start and fortnightly review (model.js).
+      tnote: obj(meta.tnote) && num(meta.tnote.from, 800, 6000) != null && num(meta.tnote.to, 800, 6000) != null && DATE.test(meta.tnote.at) ? { from: +meta.tnote.from, to: +meta.tnote.to, at: meta.tnote.at, why: meta.tnote.why === 'burn' ? 'burn' : 'steps', capped: meta.tnote.capped === true, seen: meta.tnote.seen === true } : null,
+      stp: obj(meta.stp) && num(meta.stp.t, 1000, 30000) != null && num(meta.stp.base, 1000, 30000) != null && DATE.test(meta.stp.at)
+        ? { t: +meta.stp.t, base: +meta.stp.base, at: meta.stp.at, last: obj(meta.stp.last) && DATE.test(meta.stp.last.at) ? { from: num(meta.stp.last.from, 0, 30000) || 0, hit: num(meta.stp.last.hit, 0, 400) || 0, of: num(meta.stp.last.of, 0, 400) || 0, raised: meta.stp.last.raised === true, at: meta.stp.last.at } : null } : null,
       edit: num(meta.edit, 1e12, 1e13), welcomed: meta.welcomed === true, seq: num(meta.seq, 0, 1e12) || 0, ver: str(meta.ver, 12) || null, wk: DATE.test(meta.wk) ? meta.wk : null, imported: str(meta.imported, 40) || null,
       // Reading back through Health Connect's history: the oldest day read so far, empty chunks in a row, and whether it is done.
       back: obj(meta.back) && DATE.test(meta.back.to) ? { to: meta.back.to, empty: num(meta.back.empty, 0, 99) || 0, done: meta.back.done === true, at: num(meta.back.at, 1e12, 1e13) } : null,

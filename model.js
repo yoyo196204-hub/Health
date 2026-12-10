@@ -86,6 +86,9 @@ function isComplete(k) {
 // Weigh-ins more than GAP_DAYS apart are two stretches, not one: nothing is known about the weeks between, so no
 // trend, slope or burn is drawn across them. The trend starts again from the first weigh-in after the gap.
 const GAP_DAYS = 30;
+// Follow my measured burn (You › Goal): the target uses your own burn once it rests on this many complete days and its 95%
+// interval is this narrow (sd in kcal; 200 is where the model calls itself 'good').
+const BURN_FOLLOW = { days: 14, sd: 200 };
 function weightGaps() {
   return cached('wGaps', () => {
     const ks = Object.keys(S.weights).filter(k => sane('weights', S.weights[k])).sort(), out = [];
@@ -155,11 +158,14 @@ function liveTargets() {
     const full = range(21).filter(k => S.food[k] && isComplete(k));
     const intake = full.length ? mean(full.map(k => totals(k).k)) : null, sl = slope(), M = energyModel();
     const measured = M.E != null && M.conf !== 'calibrating' ? M.E : null;
+    // "Follow my measured burn" (You › Targets): on, the target leans on your own burn once it is reliable (enough complete
+    // days and a narrow interval, BURN_FOLLOW); off, it stays on the formula and the measured burn is only shown.
+    const follow = set.followBurn !== 'off', reliable = measured != null && M.nI >= BURN_FOLLOW.days && M.sd <= BURN_FOLLOW.sd;
     // Lean on your data as its interval narrows: none at sd 300 kcal (the formula's own error), fully at sd 150. While
     // it is still narrowing, the data may pull the burn at most 25% from the formula: early weeks are noisy. Once the
     // model is that sure (sd ≤ 150) your own burn is used as measured; a figure below the formula is not wrong for
     // being low, and holding it would show one burn on Food and use another for the target.
-    const trust = measured == null ? 0 : clamp((300 - M.sd) / 150, 0, 1);
+    const trust = measured == null || !follow || !reliable ? 0 : clamp((300 - M.sd) / 150, 0, 1);
     const pulled = measured == null ? formula : trust >= 1 ? measured : clamp(measured, formula * 0.75, formula * 1.25);
     const held = measured != null && pulled !== measured;
     const tdee = formula + trust * (pulled - formula);
@@ -168,23 +174,32 @@ function liveTargets() {
     const live = Math.max(p.sex === 'm' ? 1600 : 1400, Math.round((tdee - deficit) / 50) * 50);
     const ref = 25 * (p.h / 100) ** 2, adj = wt > ref ? ref + 0.25 * (wt - ref) : wt, pf = set.protein === 'high' ? 2.0 : 1.6;
     const base = Math.round((steps + 1000) / 500) * 500;
+    // The step target that grows with you (stepPlan); the fixed rule it replaces is only the start until there are 7 days.
+    const oldGoal = steps >= 8000 ? clamp(Math.round(steps / 500) * 500, 8000, 10000) : clamp(base, 3000, 8000), SP = stepPlan(oldGoal);
     return {
-      wt, bmr, formula, tdee, perWk, measured, trust, held, complete: full.length, intake, deficit, live, adj, slope: sl, steps, pf, rho, model: M,
+      wt, bmr, formula, tdee, perWk, measured, trust, held, follow, reliable, complete: full.length, intake, deficit, live, adj, slope: sl, steps, pf, rho, model: M, stepPlan: SP,
       liveProtein: Math.round(pf * adj / 5) * 5, perMeal: Math.round(0.4 * adj / 5) * 5,
-      stepGoal: steps >= 8000 ? clamp(Math.round(steps / 500) * 500, 8000, 10000) : clamp(base, 3000, 8000),
+      stepGoal: SP.t,
       bmi: wt / (p.h / 100) ** 2,
     };
   });
 }
 function targetSig() { const p = S.profile, s = S.settings; return [s.pace, s.protein, p.sex, p.dob, p.h, trainDays()].join('|'); }
 function weekStart(k = todayKey()) { const d = new Date(k + 'T12:00'); return shift(k, -((d.getDay() + 6) % 7)); }
-// Recalculated on Mondays; one update moves calories by 150 kcal at most. A changed profile or goal applies at once.
+// Recalculated on Mondays; one update moves calories by 150 kcal at most. A changed profile or goal applies at once. A
+// move is remembered with its reason (S.meta.tnote) so the app can say what changed and why (factOf('kcalNote')).
+const TARGET_STEP = 150;
 function settleTargets() {
   const t = S.meta.tgt, sig = targetSig();
   if (t && t.sig === sig && t.at >= weekStart()) return false;
-  const L = liveTargets();
-  const k = t && t.sig === sig ? Math.round(clamp(L.live, t.k - 150, t.k + 150) / 50) * 50 : L.live;
-  S.meta.tgt = { k, p: L.liveProtein, at: todayKey(), sig };
+  const L = liveTargets(), same = t && t.sig === sig;
+  const k = same ? Math.round(clamp(L.live, t.k - TARGET_STEP, t.k + TARGET_STEP) / 50) * 50 : L.live;
+  S.meta.tgt = { k, p: L.liveProtein, at: todayKey(), sig, d: Math.round(L.tdee) };
+  if (same && k !== t.k) {
+    // Burn-led when your own burn is in the target and it moved the same way; otherwise the formula's steps and training.
+    const dBurn = t.d != null ? L.tdee - t.d : 0, burn = L.trust > 0 && Math.sign(dBurn) === Math.sign(k - t.k) && Math.abs(dBurn) >= 25;
+    S.meta.tnote = { from: t.k, to: k, at: todayKey(), why: burn ? 'burn' : 'steps', capped: Math.abs(L.live - t.k) > TARGET_STEP, seen: false };
+  }
   save();
   return true;
 }
@@ -200,10 +215,98 @@ function targets() {
 // the target uses that same figure, the formula, a blend of the two, or the measured figure held near the formula.
 function burnUsed(T = targets()) {
   const v = T.tdee, m = T.measured;
-  if (m == null || !T.trust) return { v, label: 'Burn, formula', note: m != null ? `Measured burn ${fmt(m)} is not sure enough yet to use` : '' };
+  if (m == null || !T.trust) return { v, label: 'Burn, formula', note: m == null ? '' : !T.follow ? `Your measured ${fmt(m)} is shown, not used: Follow my measured burn is off` : `Measured burn ${fmt(m)} is not sure enough yet to use` };
   if (T.held) return { v, label: 'Burn used', note: `Your measured ${fmt(m)} is held within 25% of the formula (${fmt(T.formula)}) until the model is surer` };
   if (T.trust >= 1) return { v, label: 'Burn, yours', note: '' };
   return { v, label: 'Burn, blended', note: `${Math.round(T.trust * 100)}% your measured ${fmt(m)}, the rest the formula ${fmt(T.formula)}` };
+}
+
+// ---------- the step target that grows with you ----------
+// It starts at your own median of the last 28 days (days the watch was off, or whose count looks broken, are left out:
+// stepsOn). About a fortnight later, if you met it on most of those days, it rises by an eighth (STEP.grow); if not, it
+// holds and the fortnight starts again. It never falls below where it started, and never passes STEP.ceil, where the
+// benefit flattens (Paluch 2022). A fixed target you set yourself (You › Goal) replaces all of this.
+const STEP = { min: 1000, ceil: 10000, grow: 0.125, days: 14, most: 0.6, need: 7, enough: 10 };
+function stepMedian() {
+  const v = stepRun(range(28, shift(todayKey(), -1))).vals;
+  return v.length >= STEP.need ? median(v) : null;
+}
+const stepStart = med => clamp(Math.round(med / 100) * 100, STEP.min, STEP.ceil);
+// { mode, t (the target), base (where it started), med (your median now), at, next, last } for the screens and settleSteps.
+function stepPlan(fallback) {
+  const s = S.settings, st = S.meta.stp, med = stepMedian();
+  if (s.stepMode === 'fixed' && s.stepFixed) return { mode: 'fixed', t: s.stepFixed, base: st?.base ?? null, med };
+  if (st) return { mode: 'auto', t: st.t, base: st.base, med, at: st.at, next: shift(st.at, STEP.days), last: st.last || null };
+  if (med == null) return { mode: 'start', t: fallback, base: null, med };
+  const b = stepStart(med);
+  return { mode: 'auto', t: b, base: b, med, at: todayKey(), next: shift(todayKey(), STEP.days), last: null };
+}
+// Run on every draw (cheap): starts the plan, and at the end of each fortnight raises the target or holds it.
+function settleSteps() {
+  const k = todayKey(), st = S.meta.stp;
+  if (!st) {
+    const med = stepMedian();
+    if (med == null) return false;
+    const b = stepStart(med);
+    S.meta.stp = { t: b, base: b, at: k, last: null };
+    save();
+    return true;
+  }
+  if (gapDays(st.at, k) < STEP.days) return false;
+  const days = range(gapDays(st.at, k), shift(k, -1)).map(stepsOn).filter(v => v != null), hit = days.filter(v => v >= st.t).length;
+  const met = days.length >= STEP.enough && hit / days.length >= STEP.most, raise = met && st.t < STEP.ceil;
+  const t = raise ? Math.min(STEP.ceil, Math.max(st.t + 100, Math.round(st.t * (1 + STEP.grow) / 100) * 100)) : st.t;
+  S.meta.stp = { t: Math.max(t, st.base), base: st.base, at: k, last: { from: st.t, hit, of: days.length, raised: raise, at: k } };
+  save();
+  return true;
+}
+
+// ---------- closing the protein gap ----------
+// What is left of the day's protein, and three foods you can log at the next meal that would do most of it. The next
+// meal is the first still to come that is neither logged nor marked skipped (a skipped main meal is not eaten, so it is
+// never offered); the gap is shared over the meals left, at least 15 g and at most 40 g a meal (a meal's response to
+// protein levels off, so more than that at once adds little: model.js, spread). Each food is sized to that share. Foods
+// you log often come first; the rest are the Indian protein foods the app carries.
+const PCLOSE = { min: 15, max: 40, done: 8 };
+const CLOSERS = { dairy: ['paneer', 'amul_hp_paneer', 'curd', 'amul_dahi', 'greek', 'amul_hp_milk', 'amul_pbm', 'amul_pshake', 'epigamia'], egg: ['egg', 'omelette', 'egg_white_omelette'],
+  legume: ['soya', 'soya_bhaji', 'moong_chilla', 'sprouts', 'usal', 'sattu', 'chana', 'tofu'], powder: ['whey'] };
+const MEAL_ORDER = ['breakfast', 'lunch', 'snack', 'dinner'];
+// A main meal marked skipped is not due, whatever the hour.
+function mealDue(k, m = nextMeal()) { return !totals(k, m).n && !(MAIN_MEALS.includes(m) && mealSkipped(k, m)); }
+function proteinClose(k = todayKey(), h = new Date().getHours()) {
+  const T = targets(), t = totals(k), have = t.p, gap = Math.max(0, T.protein - have), want = Math.round(T.protein * clamp((h - 7) / 14, 0, 1));
+  const out = { have: Math.round(have), target: T.protein, gap: Math.round(gap), want, behind: h >= 11 && Math.round(have) < want - 20, m: null, left: 0, share: 0, picks: [], kcalLeft: Math.round(T.kcal - t.k) };
+  const order = MEAL_ORDER.slice(MEAL_ORDER.indexOf(nextMeal())), open = order.filter(m => !totals(k, m).n && !(MAIN_MEALS.includes(m) && mealSkipped(k, m)));
+  out.m = open[0] || order.find(m => !(MAIN_MEALS.includes(m) && mealSkipped(k, m))) || null;
+  out.left = Math.max(1, open.length);
+  if (!out.m || gap <= PCLOSE.done) return out;
+  const share = out.share = Math.round(Math.min(gap, clamp(gap / out.left, PCLOSE.min, PCLOSE.max)));
+  const own = {}, kind = {};
+  for (const m in S.freq) for (const id in S.freq[m]) own[id] = (own[id] || 0) + S.freq[m][id];
+  for (const kd in CLOSERS) for (const id of CLOSERS[kd]) kind[id] = kd;
+  const recent = new Set(recentFoods().map(e => e.id));
+  // Foods you log often that are mostly protein are offered too, as their own kind.
+  const pool = new Set(Object.keys(kind));
+  for (const id of Object.keys(own).sort((a, b) => own[b] - own[a]).slice(0, 12)) { const f = food(id); if (f && f.cat !== 'quick' && f.p >= 8 && f.k && f.p * 4 / f.k >= 0.2) pool.add(id); }
+  const cands = [];
+  for (const id of pool) {
+    const f = food(id);
+    if (!f || !f.k || !(f.p > 0)) continue;
+    let q = 1, best = 1e9;
+    for (const x of [0.5, 1, 1.5, 2, 2.5, 3]) { const d = Math.abs(f.p * x - share); if (f.p * x >= 8 && d < best - 1e-9) { best = d; q = x; } }
+    if (best === 1e9) continue;
+    const p = f.p * q, kc = f.k * q, dens = p * 4 / kc, over = kc > Math.max(0, out.kcalLeft) + 150;
+    const score = 1.5 * Math.log1p(own[id] || 0) + (recent.has(id) ? 0.5 : 0) + 2 * dens + (1 - Math.min(1, Math.abs(p - share) / share)) - (over ? 1.5 : 0);
+    cands.push({ id, n: f.n.replace(/ \(.*| \/.*/, ''), kind: kind[id] || 'own', q, p: Math.round(p), k: Math.round(kc), score, own: own[id] || 0 });
+  }
+  cands.sort((a, b) => b.score - a.score);
+  const used = new Set();
+  for (const c of cands) {
+    if (out.picks.length === 3) break;
+    if (used.has(c.kind) && c.kind !== 'own') continue;
+    used.add(c.kind); out.picks.push(c);
+  }
+  return out;
 }
 
 // ---------- heart: personal zones and calibration ----------
