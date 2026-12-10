@@ -429,7 +429,13 @@ function vWeigh() {
         { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}</p>
     <div class="rowb">${S[s][k] != null ? '<button class="ghost" data-act="wgdel">Remove</button>' : ''}<span class="grow"></span><button class="solid" data-act="wgsave">Save ${isW ? 'weight' : 'waist'}</button></div></aside>`;
 }
-SCRUB.wg = v => { WG.v = v; WG.bad = false; const i = $('#wgin'); if (i && document.activeElement !== i) i.value = r1(v); wgNote(); };   // the dial's callback (toys.js)
+// The dial's callback (toys.js): the value is kept at once; the number beside the wheel is rewritten at most every 90 ms
+// while it spins, since each rewrite is a layout, and for the last tick after it stops.
+SCRUB.wg = v => {
+  WG.v = v; WG.bad = false;
+  if (SCRUB.wg.t) return;
+  SCRUB.wg.t = setTimeout(() => { SCRUB.wg.t = 0; const i = $('#wgin'); if (i && document.activeElement !== i && WG.v != null) i.value = r1(WG.v); wgNote(); }, 90);
+};
 function wgNote() {
   const el = $('#wgnote'), base = wgBase(WG.s), d = WG.v - base;
   if (el && !Object.keys(S[WG.s]).length) el.firstChild.textContent = `Your first ${WG.s === 'weights' ? 'weigh-in' : 'waist'}: ${r1(WG.v)} ${WG.s === 'weights' ? 'kg' : 'cm'}`;

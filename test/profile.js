@@ -182,6 +182,24 @@ async function run(browser, size, seed, url) {
     const r = await at('#meal-lunch .mlist li');
     if (r) gest.push(await measure('Swipe a food row right', () => touch(line(r.x + 40, r.y + r.h / 2, r.x + r.w * 0.8, r.y + r.h / 2 + 3, 16))));
   }
+  // A food pinched to another portion: two fingers spread on a row, the kcal changing under them (toys.js).
+  {
+    const r = await at('#meal-lunch .mlist li');
+    if (r) gest.push(await measure('Pinch a food to a new portion', async () => {
+      const cx = r.x + r.w / 2, cy = r.y + r.h / 2, two = (a, type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: cx - a, y: cy, id: 1 }, { x: cx + a, y: cy, id: 2 }] });
+      await two(30, 'touchStart');
+      for (let a = 30; a <= 70; a += 3) { await two(a, 'touchMove'); await page.waitForTimeout(16); }
+      await two(0, 'touchEnd');
+    }, 700, true));   // draws: lifting commits the portion and redraws the meal
+  }
+  // The weigh-in dial, flicked: it spins on under the finger's speed and settles on a tick.
+  await home('today');
+  await page.evaluate(() => todayAct('weigh', { dataset: { s: 'weights' } })); await page.waitForTimeout(700);
+  {
+    const r = await at('.dial');
+    if (r) gest.push(await measure('Spin the weigh-in dial', () => touch(line(r.x + r.w / 2 + 80, r.y + r.h / 2, r.x + r.w / 2 - 100, r.y + r.h / 2, 8)), 1500, true));   // draws: the number beside the wheel is rewritten at each tick, which is a layout by nature; the frames are what is checked
+  }
+  await page.evaluate(() => closePop()); await page.waitForTimeout(500);
   // + held, a food picked from what rises out of it (where that exists), or the Log sheet opened by a tap.
   await home('today');
   {
