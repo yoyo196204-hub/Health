@@ -253,6 +253,24 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
             }
         }
         val stepBy = HashMap<LocalDate, HashMap<String, Double>>()
+        // Each app's steps in each hour by the clock, for the day's timeline: a record is shared between the hours it spans by time.
+        val stepHr = HashMap<LocalDate, HashMap<String, DoubleArray>>()
+        fun hourly(s: Instant, e: Instant, v: Double, pkg: String) {
+            fun put(t: Instant, x: Double) {
+                val z = t.atZone(zone)
+                val a = stepHr.getOrPut(z.toLocalDate()) { HashMap() }.getOrPut(pkg) { DoubleArray(24) }
+                a[z.hour] = a[z.hour] + x
+            }
+            if (!e.isAfter(s)) { put(s, v); return }
+            val total = Duration.between(s, e).toMillis().toDouble()
+            var t = s
+            while (t.isBefore(e)) {
+                val next = minOf(e, t.atZone(zone).truncatedTo(java.time.temporal.ChronoUnit.HOURS).plusHours(1).toInstant())
+                if (!next.isAfter(t)) break
+                put(t, v * Duration.between(t, next).toMillis() / total)
+                t = next
+            }
+        }
         val briskBy = HashMap<LocalDate, HashMap<String, Double>>()
         val distBy = HashMap<LocalDate, HashMap<String, Double>>()
         var stepEnd = 0L
@@ -261,6 +279,7 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
                 val pkg = r.metadata.dataOrigin.packageName
                 if (r.endTime.toEpochMilli() > stepEnd) stepEnd = r.endTime.toEpochMilli()
                 spread(r.startTime, r.endTime, r.count.toDouble()) { d, v -> stepBy.getOrPut(d) { HashMap() }.merge(pkg, v) { x, y -> x + y } }
+                hourly(r.startTime, r.endTime, r.count.toDouble(), pkg)
                 // A short record (a minute or two, as watch apps write them) at 100 steps a minute or more is brisk walking.
                 val sec = Duration.between(r.startTime, r.endTime).seconds
                 if (sec in 30..180 && r.count * 60.0 / sec >= 100) briskBy.getOrPut(dateOf(r.startTime)) { HashMap() }.merge(pkg, sec / 60.0) { x, y -> x + y }
@@ -333,6 +352,13 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
             if (w < 1) continue
             o.optDouble("st").takeIf { !it.isNaN() && Math.abs(it - w) >= 1 }?.let { o.put("sa", Math.round(it).toDouble()) }
             o.put("st", Math.round(w).toDouble())
+        }
+        // The watch's own hours only: the phone counting the same walk would double it.
+        for ((d, by) in stepHr) {
+            val o = day(d) ?: continue
+            val h = by.filterKeys { it in watches }.values.maxByOrNull { it.sum() } ?: continue
+            if (h.sum() < 1) continue
+            o.put("sh", JSONArray().apply { for (x in h) put(Math.round(x)) })
         }
         for ((d, by) in distBy) { val o = day(d) ?: continue; by.filterKeys { it in watches }.values.maxOrNull()?.takeIf { it > 0 }?.let { o.put("di", Math.round(it * 10) / 10.0) } }
         val mainSleep = HashMap<LocalDate, Night>()
