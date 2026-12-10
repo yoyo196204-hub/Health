@@ -1,5 +1,6 @@
 'use strict';
-// A frame meter for the real phone and tablet (You › Feel › Developer, off by default). Started, it records for 30 s
+// A frame meter for the real phone and tablet (You › Feel › Developer). Hidden until turned on: tap the build number
+// at the foot of You seven times, as on Android; Off in the section hides it again. Started, it records for 30 s
 // every frame the page draws (the gap between one requestAnimationFrame and the next) and every long task the
 // browser reports (a stretch of over 50 ms in which nothing else could run), while you use the app as usual. Then
 // it shows the worst and 95th-percentile frame and the long tasks, with Copy, so the numbers can be compared with
@@ -54,7 +55,7 @@ function meterText(m = METER.res) {
 function meterSection() {
   const dev = meterDev(), m = METER.res;
   const sw = seg('devmeter', [['off', 'Off'], ['on', 'On']], dev ? 'on' : 'off');
-  if (!dev) return sec('Developer', sw);
+  if (!dev) return '';
   const run = METER.on
     ? `<p class="sub small" role="status">Recording for ${METER.SECS} s. Use the app as usual.</p><div class="rowb tight"><button class="mini" data-act="meterstop">Stop</button></div>`
     : `<div class="rowb tight"><button class="solid" data-act="meterstart">Measure frames for ${METER.SECS} s</button>${m ? '<button class="mini" data-act="metercopy">Copy</button>' : ''}</div>`;
@@ -62,5 +63,17 @@ function meterSection() {
     trow('Long tasks', m.long ? `${m.long}, worst ${m.longWorst} ms` : 'none')]) : '';
   return sec('Developer', sw + run + out);
 }
+// Seven taps on the build number at the foot of You, each within 1.5 s of the last, turn the Developer section on.
+(() => {
+  let n = 0, last = 0;
+  document.addEventListener('click', e => {
+    if (!e.target.closest?.('#view .buildno')) return;
+    const now = Date.now();
+    n = now - last < 1500 ? n + 1 : 1; last = now;
+    if (n < 7) return;
+    n = 0;
+    if (!meterDev()) { meterDevSet(true); toast('Developer section on: You › Feel'); }
+  });
+})();
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('meter.js');

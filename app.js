@@ -182,8 +182,9 @@ function warm() {
     if (overlay || pop || HR.mode) { WARM.gen = -1; return; }
     if (dl.timeRemaining() < 20) return requestIdleCallback(step);
     // (A finger held past 4 s, or one whose lifting was never seen, no longer holds it back.)
+    // Nor while something on screen is still moving (a spring, a number counting, a toast sliding in), for up to 3 s.
     const quiet = performance.now() - WARM.input;
-    if (quiet < 350 || (WARM.down && quiet < 4000)) return setTimeout(() => requestIdleCallback(step), 200);
+    if (quiet < 350 || (WARM.down && quiet < 4000) || (moving() && quiet < 3000)) return setTimeout(() => requestIdleCallback(step), 200);
     const [t, p] = WARM.todo.shift(), was = SUB[t];
     try { if (p) SUB[t] = p; VIEWS[t](); } catch (e) { /* shown, and logged, when the screen is opened */ }
     if (p) SUB[t] = was;

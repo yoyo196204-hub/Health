@@ -2,7 +2,7 @@
 // Every request for the app's own files asks GitHub for the current version first (a quick "has it changed?"
 // check), so a stale file can never be mixed with a new one; the saved copy is used only when offline.
 // STAMP is written by test/stamp.js and matches the ?v= on every file in index.html.
-const STAMP = 'c5fd60fa73';
+const STAMP = '8dc721f630';
 const CACHE = 'health-' + STAMP;
 // FILES is written by test/stamp.js from index.html and the app's loadScript() calls: never edit it by hand.
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'styles.css', 'flow.css', 'depth.css', 'zones.css', 'play.css', 'lib.js', 'errlog.js', 'words.js', 'release.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'facts.js', 'experiments.js', 'train.js', 'markers.js', 'native.js', 'feel.js', 'motion.js', 'ui.js', 'h9.js', 'lab.js', 'beats.js', 'view-strap.js', 'strap-trends.js', 'strap-read.js', 'zip.js', 'sqlite.js', 'hcbackup.js', 'gadgetbridge.js', 'watch.js', 'opengym.js', 'sync.js', 'safe.js', 'view-today.js', 'view-food.js', 'view-training.js', 'view-recovery.js', 'view-review.js', 'week.js', 'view-tests.js', 'view-me.js', 'view-records.js', 'view-checks.js', 'view-watch.js', 'scan.js', 'updater.js', 'trace.js', 'meter.js', 'size.js', 'flow.js', 'wide.js', 'depth.js', 'zones.js', 'play.js', 'toys.js', 'app.js', 'products.js', 'whole.js', 'indb.js'];

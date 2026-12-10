@@ -45,7 +45,7 @@ function vMe() {
       ${mtile('#set-evid', 'Evidence', `${Object.keys(EVID).length} topics`, ICON.book)}
     </nav>
     ${standalone ? '' : installEvt ? '<div class="rowb"><button class="solid" data-act="install">Install as an app</button></div>' : '<p class="note">To install: Chrome ⋮ › <b>Add to Home screen</b>.</p>'}
-    <p class="note">${NATIVE ? `Health ${esc(APP.version || '')}, build ${esc(BUILD)}. No internet permission: nothing leaves this phone.` : `Build ${esc(BUILD)}. Everything stays on this device.`}</p>`;
+    <p class="note buildno">${NATIVE ? `Health ${esc(APP.version || '')}, build ${esc(BUILD)}. No internet permission: nothing leaves this phone.` : `Build ${esc(BUILD)}. Everything stays on this device.`}</p>`;
 }
 function vSet(key) {
   const P = SETPAGES[key];

@@ -491,10 +491,31 @@ function saveQuiet() {
 }
 // Write now whatever save() has queued.
 function saveFlush() { if (SAVEQ.on) saveWrite(); }
+// S as text. The watch's heart rate by the minute (S.hrd) is most of it, and a day's array is only ever replaced
+// whole (native.js, a merge, a repair), never changed in place: each day's text is kept with the array it came from
+// and made again only for a new array, so a save after logging a food does not turn every heart-rate day into text.
+const HRDJ = new Map();
+function stateText() {
+  const h = S.hrd;
+  if (!h || typeof h !== 'object' || Array.isArray(h)) return JSON.stringify(S);
+  const parts = [];
+  for (const k of Object.keys(h)) {
+    const v = h[k];
+    if (v === undefined || typeof v === 'function') continue;
+    let c = HRDJ.get(k);
+    if (!c || c[0] !== v) { c = [v, JSON.stringify(v)]; HRDJ.set(k, c); }
+    parts.push(`${JSON.stringify(k)}:${c[1]}`);
+  }
+  for (const k of HRDJ.keys()) if (!(k in h)) HRDJ.delete(k);
+  let body;
+  S.hrd = undefined;
+  try { body = JSON.stringify(S); } finally { S.hrd = h; }
+  return `${body.slice(0, -1)}${body.length > 2 ? ',' : ''}"hrd":{${parts.join(',')}}}`;
+}
 function saveWrite() {
   SAVEQ.on = false; clearTimeout(SAVEQ.t);
   let text;
-  try { text = JSON.stringify(S); } catch (e) { logError?.(e); return; }
+  try { text = stateText(); } catch (e) { logError?.(e); return; }
   let local = true;
   try { localStorage.setItem(KEY, text); } catch (e) { local = false; if (!VH) logError(e, 'store:write', true); }
   if (local || VH) censusPut(S);
@@ -515,7 +536,7 @@ function saveWrite() {
 }
 function vaultPush() {
   VAULT.timer = null; saveFlush();
-  const text = VAULT.textSeq === S.meta.seq && VAULT.text ? VAULT.text : JSON.stringify(S);
+  const text = VAULT.textSeq === S.meta.seq && VAULT.text ? VAULT.text : stateText();
   VAULT.text = null;
   try { VH.vaultWrite(text, S.meta.seq || 0); } catch (e) { VAULT.ok = false; VAULT.err = String(e.message || e); VAULT.fails++; logError(e, 'store:vault write', true); }
 }
