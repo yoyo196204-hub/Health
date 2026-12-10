@@ -103,9 +103,9 @@ function trio() {
   const slp = ring('t-sleep', sl != null ? sl / D.sleep.need : 0, { c: 'var(--sleep)', size: 92, stroke: 8, glow: sl != null,
     inner: sl != null ? `<b class="num">${fact('sleep')}</b><span>hours</span>` : `<b>${DASH}</b><span>no night</span>` });
   return `<section class="card trio" style="--tint:${zc}">
-    <a class="tri" href="#recovery-rec" style="--c:${zc}" data-up="rec" data-why="score" aria-keyshortcuts="ArrowUp">${rec}<span class="tl">Recovery</span><span class="ts">${fact('verdict')}</span></a>
-    <a class="tri" href="#food" data-act="gotoday" style="--c:var(--fuel)" data-up="fuel" data-why="kcal" aria-keyshortcuts="ArrowUp">${fuel}<span class="tl">kcal</span><span class="ts" style="color:var(--soft)">${fmt(eaten)} of ${fact('kcal')}</span></a>
-    <a class="tri" href="#recovery-sleep" style="--c:var(--sleep)" data-up="sleep" data-why="sleep" aria-keyshortcuts="ArrowUp">${slp}<span class="tl">Sleep</span><span class="ts">${D.sleep.word}</span></a>${upBtn('rec')}${upBtn('fuel')}${upBtn('sleep')}</section>`;
+    <a class="tri" href="#recovery-rec" style="--c:${zc}" data-why="score">${rec}<span class="tl">Recovery</span><span class="ts">${fact('verdict')}</span></a>
+    <a class="tri" href="#food" data-act="gotoday" style="--c:var(--fuel)" data-why="kcal">${fuel}<span class="tl">kcal</span><span class="ts" style="color:var(--soft)">${fmt(eaten)} of ${fact('kcal')}</span></a>
+    <a class="tri" href="#recovery-sleep" style="--c:var(--sleep)" data-why="sleep">${slp}<span class="tl">Sleep</span><span class="ts">${D.sleep.word}</span></a></section>`;
 }
 // Early illness (illness() in model.js): shown only when both signals are clearly off for two nights in a row.
 function illReasons(I) {
@@ -207,14 +207,14 @@ function bodyMove() {
   }
   const rate = M.rate ?? (T.slope != null ? T.slope * 7 : null);
   return `<div class="duo slim">
-    <button class="card tap" data-act="weigh" data-s="weights" data-up="weight" data-why="trend" style="text-align:left;font:inherit;color:inherit;border:0">
+    <button class="card tap" data-act="weigh" data-s="weights" data-why="trend" style="text-align:left;font:inherit;color:inherit;border:0">
       <span class="eyebrow">Weight ${w != null ? '· today' : '· trend'}</span>
       <div class="dualrow"><span class="kpi"><b class="num">${r1(w ?? M.W ?? T.wt)}<i>kg</i></b><span class="sub">${rate != null ? `${sign(rate, 2)} kg a week` : 'trend after a week'}${w != null ? `<br>trend ${r1(M.W ?? T.wt)} kg` : ''}</span></span>${spark}</div></button>
-    <section class="card tap mvcard" data-up="steps" data-why="steps" aria-keyshortcuts="ArrowUp"><a class="mvlink" href="#review-long">
+    <section class="card tap mvcard" data-why="steps"><a class="mvlink" href="#review-long">
       <span class="eyebrow">Move</span>
       <div class="dualrow">${ring('t-steps', st / goal, { c: 'var(--move)', size: 46, stroke: 8, cls: 'mvring', inner: `<b class="num">${Math.round(Math.min(999, st / goal * 100))}<i>%</i></b>` })}<span class="kpi">` +
         `<b class="num">${fmt(st)}</b><span class="sub">of ${fact('stepTarget')} steps<br>${Math.round(A.who)}/150 active min this week</span>` +
-        `</span></div></a><p class="sub small mvwhy">${why('steps', esc(factOf('stepTarget').word.replace(/\.$/, '')))}</p></section>${upBtn('steps')}</div>`;
+        `</span></div></a><p class="sub small mvwhy">${why('steps', esc(factOf('stepTarget').word.replace(/\.$/, '')))}</p></section></div>`;
 }
 // Last night: length, stages, heart rate asleep, and how regular the week's sleep has been.
 function nightCard() {

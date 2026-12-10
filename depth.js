@@ -28,7 +28,8 @@ const MORPH = { src: null, t: 0, on: false };
 function morphing() { return MORPH.on; }
 document.addEventListener('click', e => {
   MORPH.src = null;
-  if (!e.target.closest || e.target.closest('#sheet') || e.defaultPrevented) return;
+  // A held card peeking its sheet (zones.js) moves it with the finger, not with a morph.
+  if (!e.target.closest || e.target.closest('#sheet') || e.defaultPrevented || (typeof PEEK !== 'undefined' && PEEK.opening)) return;
   for (const m of MORPHS) {
     const el = e.target.closest(m.src);
     if (!el) continue;

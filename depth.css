@@ -33,23 +33,23 @@
   --hero2: #1d1d1a;
 }
 /* The supporting cards sit lightly on the page; the day's rings a step up. */
-#view .card, #view .block, #view .group { box-shadow: var(--e1); }
-#view .card.trio, #view .card.rhero, #view .card.fsum { box-shadow: var(--e2); }
+:is(#view, .vg) :is(.card, .block, .group) { box-shadow: var(--e1); }
+:is(#view, .vg) .card:is(.trio, .rhero, .fsum) { box-shadow: var(--e2); }
 
 /* ---------- the hero: Next ----------
    Bigger, warmer and lifted: a wash of its own colour from the corner its icon sits in, a larger icon tile with a
    lit edge, the action in heavier type, and the deepest shadow on the screen. */
-#view .nextcard { padding: 18px 16px 18px 18px; gap: 14px; border-radius: var(--r4); margin: 6px 0 16px;
+:is(#view, .vg) .nextcard { padding: 18px 16px 18px 18px; gap: 14px; border-radius: var(--r4); margin: 6px 0 16px;
   background: radial-gradient(130% 160% at 0% 0%, color-mix(in srgb, var(--c) 15%, var(--hero2)) 0%, var(--hero2) 58%);
   box-shadow: var(--e3), inset 0 0 0 1px color-mix(in srgb, var(--c) 20%, var(--line)), var(--lit); }
-#view .nextcard .ti { width: 48px; height: 48px; border-radius: 16px; background: color-mix(in srgb, var(--c) 18%, var(--hero2));
+:is(#view, .vg) .nextcard .ti { width: 48px; height: 48px; border-radius: 16px; background: color-mix(in srgb, var(--c) 18%, var(--hero2));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent), var(--lit); }
-#view .nextcard .ti svg { width: 24px; height: 24px; }
-#view .nextcard b { font: 700 18.5px/1.25 var(--sans); letter-spacing: -.012em; }
-#view .nextcard .eyebrow { color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
-#view .nextcard .mini2 { min-height: 44px; padding: 0 16px; font-size: 15px; box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, transparent), var(--lit); }
-#view .nextcard.done { background: var(--hero2); box-shadow: var(--e2); }
-#view .nextcard.done b { font-weight: 550; }
+:is(#view, .vg) .nextcard .ti svg { width: 24px; height: 24px; }
+:is(#view, .vg) .nextcard b { font: 700 18.5px/1.25 var(--sans); letter-spacing: -.012em; }
+:is(#view, .vg) .nextcard .eyebrow { color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
+:is(#view, .vg) .nextcard .mini2 { min-height: 44px; padding: 0 16px; font-size: 15px; box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, transparent), var(--lit); }
+:is(#view, .vg) .nextcard.done { background: var(--hero2); box-shadow: var(--e2); }
+:is(#view, .vg) .nextcard.done b { font-weight: 550; }
 
 /* ---------- glass: what floats above the page ----------
    The tab bar (the rail on a tablet) and sheets let the page show through, blurred and a little brighter, so they
