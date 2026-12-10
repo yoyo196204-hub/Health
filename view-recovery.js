@@ -33,7 +33,7 @@ function recoveryHero() {
     ${parts ? `<div class="parts">${parts}</div>` : ''}
     ${R.why.length ? `<ul class="reasons">${R.why.map(([, t, ev]) => `<li><a href="#why-${ev}">${t}</a></li>`).join('')}</ul>` : ''}
     <p class="sub small amline">${rests ? rests + ' ' : ''}${S.hrv[todayKey()] ? `Morning check done · ${r1(S.hrv[todayKey()].rmssd)} ms. ` : ''}${why('score', 'How the number is made')}</p>
-    ${amCardDue() || S.hrv[todayKey()] ? '' : strapInUse() ? `<div class="rowb"><button class="solid" data-act="amstart">Start morning check</button></div>`
+    ${amCardDue() || S.hrv[todayKey()] ? '' : strapState().owned ? `<div class="rowb"><button class="solid" data-act="amstart">Start morning check</button></div>`
       : NATIVE && watchAppHere() && !R.src.night ? `<div class="rowb"><button class="solid" data-act="zepp">Sync ${watchApp()}</button></div>` : ''}
     ${R.src.night ? '' : nightHint()}</section>`;
 }
@@ -157,7 +157,7 @@ function trendSection() {
 }
 // The morning check earns a card of its own only when there is something to do with it: a check running or just
 // finished, or a strap that is known and today's check not done. Otherwise its state is one line in the hero.
-function amCardDue() { if (typeof HR === 'undefined') return false; return !!(HR.mode === 'morning' || (HR.result?.type === 'morning') || HR.msg || HR.conn === 'on' || (S.meta.h9 && strapInUse() && !S.hrv[todayKey()])); }
+function amCardDue() { if (typeof HR === 'undefined') return false; return !!(HR.mode === 'morning' || (HR.result?.type === 'morning') || HR.msg || HR.conn === 'on' || (S.meta.h9 && !S.hrv[todayKey()])); }
 function vRecovery() {
   const H = hrProfile(), nav = subnav('recovery', [['rec', 'Recovery'], ['sleep', 'Sleep'], ['cardio', 'Cardio']]), on = SUB.recovery;
   // Until this morning's check is done (or a session is running), it comes first: it is what the day's number waits for.

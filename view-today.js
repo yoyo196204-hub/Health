@@ -47,8 +47,7 @@ function miniStages(sx) {
 // nagging for its own sake: each one feeds a number elsewhere (the HRV range, the weight trend, the waist line).
 function dueList() {
   const k = todayKey(), h = new Date().getHours(), out = [];
-  const strap = strapInUse();
-  if (strap && !S.hrv[k] && h >= 4 && h < 12) out.push({ id: 'hrv', t: 'Morning check', s: 'Two minutes lying down with the H9, before getting up. Your HRV range is built from these.', href: '#recovery-rec' });
+  if (strapState().owned && !S.hrv[k] && h >= 4 && h < 12) out.push({ id: 'hrv', t: 'Morning check', s: 'Two minutes lying down with the H9, before getting up. Your HRV range is built from these.', href: '#recovery-rec' });
   // A scale that writes to Health Connect fills this in; ask only when nothing has come in today.
   if (S.weights[k] == null && h >= 5 && h < 12) out.push({ id: 'weight', t: 'Weigh in', s: 'After the toilet, before food or water: the same conditions each day are what make the trend honest.', field: 'weights' });
   const lastWaist = Object.keys(S.waist).sort().pop();
@@ -79,11 +78,13 @@ function needsSyncLine() {
 // The keyboard's Done in the weigh-in field saves, as the Save button does.
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'wgin') { e.preventDefault(); todayAct('wgin', e.target); todayAct('wgsave'); } });
 function nextAction() {
-  const k = todayKey(), h = new Date().getHours(), T = targets(), m = nextMeal(), strap = strapInUse();
-  if (strap && !S.hrv[k] && h >= 4 && h < 12) return { id: 'hrv', c: 'var(--heart)', icon: 'heart', t: 'Morning check not done', b: 'Start morning check', at: 'data-act="amstart"' };
-  if (h >= 6 && !totals(k, m).n) return { id: 'meal', m, c: 'var(--fuel)', icon: MEAL_IC[m], t: `${mealName(m)} not logged`, b: `Log ${mealName(m).toLowerCase()}`, at: `data-act="addto" data-m="${m}"` };
-  const p = Math.round(totals(k).p), want = Math.round(T.protein * clamp((h - 7) / 14, 0, 1));
-  if (h >= 11 && p < want - 20) return { id: 'protein', c: 'var(--fuel)', icon: 'bolt', t: `Protein ${p} of ${T.protein} g, behind for the hour`, b: 'Add protein', at: `data-act="addto" data-m="${m}"` };
+  const k = todayKey(), h = new Date().getHours(), m = nextMeal(), MC = factOf('morningCheck');
+  // A strap that is paired and not checked today is offered first thing, one tap to start (the strap itself is only
+  // reached after that tap: nothing connects by itself). With the check lapsed, the card says what that costs.
+  if (MC.owned && !MC.done && h >= 4 && h < 12) return { id: 'hrv', c: 'var(--heart)', icon: 'heart', t: 'Morning check not done', s: MC.lapsed ? MC.word : '', rem: S.settings.remAm === 'off', b: 'Start morning check', at: 'data-act="amstart"' };
+  if (h >= 6 && mealDue(k, m)) return { id: 'meal', m, c: 'var(--fuel)', icon: MEAL_IC[m], t: `${mealName(m)} not logged`, b: `Log ${mealName(m).toLowerCase()}`, at: `data-act="addto" data-m="${m}"` };
+  const pd = proteinDue();
+  if (pd) return pd;
   const did = nextDay(shift(k, 1)), plan = sessionPlan(shift(k, 1), did), last = Object.keys(S.lifts).filter(x => x < k).sort().pop();
   if (ogOn() && plan.lifts.length && !S.lifts[k] && h >= 6 && h < 21 && (!last || gapDays(last, k) >= 2) && readiness().level !== 'easy')
     return { id: 'session', c: 'var(--move)', icon: 'train', t: `${plan.name} is due`, b: 'Start session', at: 'data-act="nextgo"' };
@@ -112,6 +113,12 @@ function illReasons(I) {
   return [`Resting heart rate ${Math.round(a.rhr.v)} and ${Math.round(b.rhr.v)} bpm; your usual is ${Math.round(a.rhr.m)} (${src(b.rhr.src)})`,
     `HRV ${Math.round(a.hrv.v)} and ${Math.round(b.hrv.v)} ms; ${RANGE} is ${Math.round(b.hrv.lo)}–${Math.round(b.hrv.hi)} (${b.hrv.src === 'strap' ? 'strap, morning' : 'watch, overnight'})`]
     .concat(I.skinUp ? [`Skin temperature in sleep ${sign(a.skin.dev, 1)} and ${sign(b.skin.dev, 1)} °C from your usual (watch)`] : []);
+}
+// The calorie target moved: said once, with why (S.meta.tnote), until you have read it or a week has passed.
+function targetNote() {
+  const F = factOf('kcalNote');
+  if (!F.on || F.seen) return '';
+  return `<div class="callout"><b>${esc(F.word)}</b><div class="rowb"><button class="solid" data-act="tnoteok">Got it</button><a class="ghost link" href="#set-goal">Targets</a></div></div>`;
 }
 function illCard() {
   const I = illness();
@@ -190,7 +197,7 @@ function startCard() {
 }
 // The body and movement side by side: the weight trend with its rate, and today's steps against the goal.
 function bodyMove() {
-  const k = todayKey(), T = targets(), M = T.model, st = S.steps[k] || 0, A = activityWeek();
+  const k = todayKey(), T = targets(), M = T.model, st = S.steps[k] || 0, A = activityWeek(), goal = factOf('stepTarget').value;
   const ser = series().filter(x => gapDays(x.k, k) < 30), w = S.weights[k];
   let spark = '';
   if (ser.length >= 2) {
@@ -203,11 +210,11 @@ function bodyMove() {
     <button class="card tap" data-act="weigh" data-s="weights" data-up="weight" data-why="trend" style="text-align:left;font:inherit;color:inherit;border:0">
       <span class="eyebrow">Weight ${w != null ? '· today' : '· trend'}</span>
       <div class="dualrow"><span class="kpi"><b class="num">${r1(w ?? M.W ?? T.wt)}<i>kg</i></b><span class="sub">${rate != null ? `${sign(rate, 2)} kg a week` : 'trend after a week'}${w != null ? `<br>trend ${r1(M.W ?? T.wt)} kg` : ''}</span></span>${spark}</div></button>
-    <a class="card tap" href="#review-long" data-up="steps" data-why="steps" aria-keyshortcuts="ArrowUp">
+    <section class="card tap mvcard" data-up="steps" data-why="steps" aria-keyshortcuts="ArrowUp"><a class="mvlink" href="#review-long">
       <span class="eyebrow">Move</span>
-      <div class="dualrow">${ring('t-steps', st / T.stepGoal, { c: 'var(--move)', size: 46, stroke: 8, cls: 'mvring', inner: `<b class="num">${Math.round(Math.min(999, st / T.stepGoal * 100))}<i>%</i></b>` })}<span class="kpi">` +
-        `<b class="num">${fmt(st)}</b><span class="sub">of ${fmt(T.stepGoal)} steps<br>${Math.round(A.who)}/150 active min this week</span>` +
-        `</span></div></a>${upBtn('steps')}</div>`;
+      <div class="dualrow">${ring('t-steps', st / goal, { c: 'var(--move)', size: 46, stroke: 8, cls: 'mvring', inner: `<b class="num">${Math.round(Math.min(999, st / goal * 100))}<i>%</i></b>` })}<span class="kpi">` +
+        `<b class="num">${fmt(st)}</b><span class="sub">of ${fact('stepTarget')} steps<br>${Math.round(A.who)}/150 active min this week</span>` +
+        `</span></div></a><p class="sub small mvwhy">${why('steps', esc(factOf('stepTarget').word.replace(/\.$/, '')))}</p></section>${upBtn('steps')}</div>`;
 }
 // Last night: length, stages, heart rate asleep, and how regular the week's sleep has been.
 function nightCard() {
@@ -235,7 +242,7 @@ function vToday() {
   const h = new Date().getHours(), greet = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   return `${appbar(greet, dateLabel(todayKey(), { weekday: 'long', day: 'numeric', month: 'long' }), syncPill())}
     ${devChip()}${storeDot()}${welcome()}${needsSyncLine() ? syncLine() : ''}${part(hintCard)}
-    ${part(illCard)}${part(o2Card)}<div class="hero">${part(nextCard)}${part(weekDue)}${part(trio)}</div>${part(updCard)}${part(nowList)}${weekDue() ? '' : part(dataDays() < DATA_MIN ? startCard : insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`;
+    ${part(targetNote)}${part(illCard)}${part(o2Card)}<div class="hero">${part(nextCard)}${part(weekDue)}${part(trio)}</div>${part(updCard)}${part(nowList)}${weekDue() ? '' : part(dataDays() < DATA_MIN ? startCard : insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`;
 }
 
 // ---------- the log button ----------
@@ -424,6 +431,7 @@ function wgNote() {
   else if (el) el.firstChild.textContent = WG.s === 'weights' ? `${Math.abs(d) < 0.05 ? 'On' : `${sign(d, 1)} kg from`} your trend of ${r1(base)} kg` : `${Math.abs(d) < 0.25 ? 'Same as' : `${sign(d, 1)} cm from`} the last, ${r1(base)} cm`;
 }
 function todayAct(a, el) {
+  if (a === 'tnoteok') { if (S.meta.tnote) S.meta.tnote.seen = true; save(); buzz('tick'); render(); return true; }
   if (a === 'logstrap') { LOGX.strap = true; buzz('tick'); renderView(); return true; }
   if (a === 'tagday') { TAGK = el.dataset.v; buzz('tick'); renderView(); return true; }
   if (a === 'daytag') {

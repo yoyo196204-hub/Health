@@ -45,6 +45,7 @@ const RUNS = [
   }
   await browser.close(); srv.close();
 
+  if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify(found));   // DUMP=file: every card's counts, to compare two versions
   const total = Object.values(found).reduce((n, c) => n + c.head + c.body, 0);
   const over = Object.fromEntries(Object.entries(found).filter(([, c]) => c.head > HEAD || c.body > BODY).map(([k, c]) => [k, { head: c.head, body: c.body }]));
   if (process.env.UPDATE) {

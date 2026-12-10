@@ -392,14 +392,15 @@ function refreshAll() {
 // opened or left, the list is worked out again, so a check already done today is not reminded about.
 function remindItems() {
   const s = S.settings, out = [], now = Date.now(), at = (k, t) => Date.parse(`${k}T${t}`);
-  const strap = strapInUse();
+  // A strap that is paired is reminded about even when its last check is old: a lapse is when it helps most.
+  const strap = strapState().owned, MC = factOf('morningCheck');
   for (const k of range(8, shift(todayKey(), 7))) {
     const today = k === todayKey();
     if (s.remAm !== 'off') {
       const hrv = strap && !(today && S.hrv[k]), wt = !(today && S.weights[k] != null);
       // The weight can be typed into the notification itself (Remind.kt).
       if (hrv || wt) out.push({ id: 'am' + k, at: at(k, s.remAm), title: hrv ? 'Morning check' : 'Weigh in',
-        text: hrv ? `Before getting up: wet the H9, two minutes lying still.${wt ? ' Then weigh in.' : ''}` : 'After the toilet, before food or water.', hash: hrv ? 'recovery' : 'today',
+        text: hrv ? `Before getting up: wet the H9, two minutes lying still.${wt ? ' Then weigh in.' : ''}${MC.lapsed && MC.value ? ` It has been ${plural(MC.value, 'day')}.` : ''}` : 'After the toilet, before food or water.', hash: hrv ? 'recovery' : 'today',
         ...(wt ? { act: 'weight', k } : {}) });
     }
     if (s.remWk !== 'off' && new Date(k + 'T12:00').getDay() === +s.remWk) {
@@ -425,7 +426,7 @@ function breakfastAgain(k) {
 // The same tests as remindItems(), the other way round.
 function remindDone(k = todayKey()) {
   const out = [], wk = Object.keys(S.waist).sort().pop();
-  if (S.weights[k] != null && !(strapInUse() && !S.hrv[k])) out.push('am' + k);
+  if (S.weights[k] != null && !(strapState().owned && !S.hrv[k])) out.push('am' + k);
   if (wk && gapDays(wk, k) < 6) out.push('wk' + k);
   if (mainMeals(k) >= 3) out.push('pm' + k);
   return out;

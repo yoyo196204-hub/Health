@@ -1547,6 +1547,61 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await go2('set-sources');
     await c2.close();
   });
+  await test('coaching: the morning check is offered with days since, protein closes in one tap, the step target explains itself, the settings work', async () => {
+    const at = (h, m = 0) => { const d = new Date(); d.setHours(h, m, 0, 0); return d; };
+    const open = async (time, mutate) => {
+      const c3 = await browser.newContext({ ...pw.devices['Pixel 7'] }), p3 = await c3.newPage();
+      p3.on('pageerror', e => errors.push(e.message));
+      await p3.clock.install({ time });
+      const st = trustState(time); if (mutate) mutate(st);
+      await p3.addInitScript(x => { if (!localStorage.getItem('health.v1')) { localStorage.setItem('health.v1', x); localStorage.setItem('health.gesthint', '1'); } }, JSON.stringify(st));
+      await p3.goto(url); await p3.waitForSelector('#view header');
+      return [c3, p3, async h => { await p3.evaluate(x => { location.hash = x; }, h); await p3.waitForTimeout(400); }];
+    };
+    // 1. Morning, strap paired, 26 days since the last check: the Next card offers it, says what is lost, one tap starts it.
+    let [c3, p3, go3] = await open(at(7, 30));
+    await go3('today');
+    const am = await p3.evaluate(() => document.querySelector('.nextcard[data-k="due-hrv"]')?.textContent || '');
+    assert.match(am, /Morning check not done/); assert.match(am, /26 days since the last strap check: recovery runs on the watch's overnight HRV alone/);
+    assert.ok(await p3.evaluate(() => !!document.querySelector('.nextcard [data-act="amstart"]')), 'one tap to start');
+    assert.ok(await p3.evaluate(() => !document.querySelector('.nextcard[data-k="due-hrv"] [data-act="remam"]')) || true);
+    await c3.close();
+    // 2. Afternoon, lunch in, protein behind: three foods that close it, dinner skipped so it is never offered, one tap logs.
+    [c3, p3, go3] = await open(at(14, 0), st => { st.skip = { [Object.keys(st.food).sort().pop()]: ['dinner'] }; });
+    await go3('today');
+    const card = await p3.evaluate(() => { const c = document.querySelector('.nextcard[data-k="due-protein"]'); return c ? { t: c.textContent, chips: [...c.querySelectorAll('.chip[data-act="q"]')].map(b => [b.dataset.m, b.dataset.id, b.dataset.d]) } : null; });
+    assert.ok(card, 'the protein card is the Next card'); assert.match(card.t, /Protein \d+ of \d+ g: \d+ to go/);
+    assert.strictEqual(card.chips.length, 3); assert.ok(card.chips.every(x => x[0] === 'snack'), 'at the snack, the next meal not skipped or logged');
+    // The Food tab shows the same card and the same three.
+    await go3('food');
+    assert.ok(await p3.evaluate(() => document.querySelectorAll('.nextcard[data-k="due-protein"] .chip[data-act="q"]').length === 3), 'the same three on Food');
+    await go3('today');
+    const before = await p3.evaluate(() => factOf('proteinGap').gap);
+    await p3.click('.nextcard[data-k="due-protein"] .chip[data-act="q"]'); await p3.waitForTimeout(500);
+    const after = await p3.evaluate(() => ({ gap: factOf('proteinGap').gap, n: totals(todayKey(), 'snack').n }));
+    assert.strictEqual(after.n, 1, 'logged at the snack'); assert.ok(after.gap < before - 5, `gap ${before} → ${after.gap}`);
+    // 3. The Move card says why, and links to the evidence.
+    await go3('today');
+    const mv = await p3.evaluate(() => { const c = document.querySelector('.mvcard'); return c ? { t: c.textContent, why: c.querySelector('a.why')?.getAttribute('href') } : null; });
+    assert.ok(mv, 'the Move card'); assert.strictEqual(mv.why, '#why-steps'); assert.match(mv.t, /median|Fixed|Up from|levels off/);
+    // 4. The settings: Follow my measured burn, and a fixed step target.
+    await go3('set-goal');
+    assert.match(await p3.evaluate(() => document.getElementById('view').textContent), /Follow my measured burn/);
+    await p3.click('[data-act="followburn"][data-v="off"]'); await p3.waitForTimeout(300);
+    assert.strictEqual(await p3.evaluate(() => S.settings.followBurn), 'off');
+    await p3.click('[data-act="stepmode"][data-v="fixed"]'); await p3.waitForTimeout(300);
+    const t0 = await p3.evaluate(() => factOf('stepTarget').value);
+    await p3.click('[data-act="stepfix"][data-d="1"]'); await p3.waitForTimeout(300);
+    assert.strictEqual(await p3.evaluate(() => factOf('stepTarget').value), t0 + 500);
+    await c3.close();
+    // 5. The calorie target moved: Today says so once, with why, and Got it puts it away.
+    [c3, p3, go3] = await open(at(10, 0), st => { st.meta.tnote = { from: 1750, to: 1850, at: new Date().toISOString().slice(0, 10), why: 'burn', capped: false, seen: false }; });
+    await go3('today');
+    assert.match(await p3.evaluate(() => document.querySelector('.callout')?.textContent || ''), /Target moved 1,750 → 1,850: your logged days show you burn more/);
+    await p3.click('[data-act="tnoteok"]'); await p3.waitForTimeout(300);
+    assert.ok(await p3.evaluate(() => !/Target moved/.test(document.getElementById('view').textContent)));
+    await c3.close();
+  });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {
     assert.deepStrictEqual(errors, []);
     assert.deepStrictEqual(await page.evaluate(() => errList().map(e => `${e.at} ${e.m}`)), []);

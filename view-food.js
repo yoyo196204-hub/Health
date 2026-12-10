@@ -120,7 +120,7 @@ function proteinLine() {
   const P = proteinMeals(todayKey(), 14);
   if (P.tot < 3) return '';
   const S1 = P.short;
-  const tip = !S1 ? '' : ` ${S1.label} short most, by about ${Math.round(S1.gap)} g: ${P.fix.length ? esc(fixText(P.fix)) : 'whey, usal, dahi or eggs'}.`;
+  const tip = !S1 ? '' : ` ${S1.label} short most, by about ${Math.round(S1.gap)} g${P.fix.length ? `: ${esc(fixText(P.fix))}` : ''}.`;
   return `<div class="navrow pmeal"><span class="grow"><span class="nm">Protein at each meal, 14 days</span><span class="sub"><b>${P.hit} of ${P.tot}</b> main meals reached ${P.target} g.${tip} ${why('spread', 'why')}</span></span></div>`;
 }
 function vFood() {

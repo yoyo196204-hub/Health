@@ -54,6 +54,41 @@ const FACTS = {
     return { value: v, lo: M.sdW ? v - 1.96 * M.sdW : null, hi: M.sdW ? v + 1.96 * M.sdW : null, n: M.nW || 0, sources: ['weigh-ins'],
       confidence: M.nW >= 6 ? 'good' : M.nW ? 'low' : 'none', word: M.rate != null ? `${sign(M.rate, 2)} kg a week` : 'trend', since: G ? G.to : null };
   },
+  // What is left of today's protein, and the three foods that would close it at the next meal (proteinClose, model.js).
+  // value: grams short of the target. word: the same in a sentence. picks, m (the meal), behind (short for the hour).
+  proteinGap() {
+    const P = proteinClose(), at = P.m ? mealName(P.m).toLowerCase() : null;
+    const word = P.gap <= PCLOSE.done ? 'Protein is on track.' : `${P.gap} g short of ${P.target}.${P.picks.length && at ? ` ${P.picks.map(x => x.n).join(', ')} at ${at} would add ${P.picks.reduce((a, x) => a + x.p, 0)} g.` : ''}`;
+    return Object.assign({ value: P.gap, lo: null, hi: null, n: P.picks.length, sources: ['food log', 'weight'], confidence: 'good', word }, P);
+  },
+  // The step target: yours and fixed, or the one that starts at your own median and grows (stepPlan, model.js).
+  stepTarget() {
+    const T = targets(), P = T.stepPlan, med = P.med;
+    let word;
+    if (P.mode === 'fixed') word = 'Fixed by you.';
+    else if (P.mode === 'start') word = 'An estimate for now.';
+    else if (P.t >= STEP.ceil) word = `At the ${fmt(STEP.ceil)} ceiling.`;
+    else if (P.t > P.base) word = `Up from ${fmt(P.base)}.`;
+    else word = 'From your median.';
+    // The full reasoning, with your numbers, is the evidence sheet (EVID.steps); this is its first line.
+    const more = P.mode === 'auto' && P.t < STEP.ceil ? ` Reviewed ${dateLabel(P.next, { day: 'numeric', month: 'short' })}.` : '';
+    return { value: P.t, lo: null, hi: null, n: stepRun(range(28, shift(todayKey(), -1))).vals.length, sources: ['steps'], confidence: P.mode === 'start' ? 'formula' : 'good', word, long: word + more, mode: P.mode, base: P.base, median: med, next: P.next || null };
+  },
+  // The morning strap check: days since the last, and what is lost when it lapses. A strap that is paired and not
+  // checked for more than a week leaves recovery on the watch's overnight HRV alone.
+  morningCheck() {
+    const st = strapState(), k = todayKey(), days = st.last ? gapDays(st.last, k) : null, done = !!S.hrv[k], lapsed = st.owned && (days == null || days > 7);
+    const word = !st.owned ? '' : done ? 'Morning check done.'
+      : lapsed ? `${days == null ? 'No strap check yet' : `${plural(days, 'day')} since the last strap check`}: recovery runs on the watch's overnight HRV alone.`
+      : days == null ? 'Not done yet.' : days === 0 ? 'Not done yet.' : `${plural(days, 'day')} since the last.`;
+    return { value: days, lo: null, hi: null, n: Object.keys(S.hrv).filter(d => gapDays(d, k) < 28).length, sources: ['strap'], confidence: !st.owned ? 'none' : lapsed ? 'low' : 'good', word, owned: st.owned, done, lapsed };
+  },
+  // Why the calorie target last moved (S.meta.tnote), for a week or until read.
+  kcalNote() {
+    const n = S.meta.tnote, k = todayKey(), on = !!n && gapDays(n.at, k) < 7;
+    const word = !n ? '' : `Target moved ${fmt(n.from)} → ${fmt(n.to)}: ${n.why === 'burn' ? `your logged days show you burn ${n.to > n.from ? 'more' : 'less'}` : 'your steps and training changed'}.${n.capped ? ` It moves at most ${TARGET_STEP} a week.` : ''}`;
+    return { value: n ? n.to : null, lo: null, hi: null, n: n ? 1 : 0, sources: n?.why === 'burn' ? ['food log', 'weigh-ins'] : ['formula'], confidence: n ? 'good' : 'none', word, on, seen: !!n?.seen };
+  },
   // Data checks: one count, one phrase (checksLine, words.js).
   checks() { const s = checkSummary(); return { value: s.bad + s.look, lo: null, hi: null, n: s.all, sources: ['data checks'], confidence: 'good', word: checksLine(s, true) }; },
 };
@@ -69,6 +104,10 @@ const FACT_TEXT = {
   sleep: F => F.value == null ? DASH : `${Math.floor(F.value)}:${String(Math.round((F.value % 1) * 60)).padStart(2, '0')}`,
   weight: F => F.value == null ? DASH : String(r1(F.value)),
   checks: F => F.word,
+  proteinGap: F => String(F.value),
+  stepTarget: F => fmt(F.value),
+  morningCheck: F => F.value == null ? DASH : String(F.value),
+  kcalNote: F => F.word,
 };
 function factOf(key) { return cached('F' + key, () => FACTS[key]()); }
 function factText(key) { return FACT_TEXT[key](factOf(key)); }
