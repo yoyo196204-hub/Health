@@ -67,6 +67,11 @@ jobs:
       - name: Copy budget
         run: CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/copy.js
 
+      # Speed: with the processor slowed 4x, a year of data, at phone and Pad sizes, every screen draws within its budget
+      # and no gesture has a frame over 50 ms that draws nothing (test/profile.js, the budgets at overBudget).
+      - name: Speed budget
+        run: BUDGET=1 CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/profile.js
+
       # The app carries its own number, build date and what changed since the last release, shown under You › Updates
       # and once after each update. A commit's "Notes:" trailer is what users read when it has one; otherwise its
       # subject, unless that runs over 90 characters (a developer's note, not a release note). Merges are left out.

@@ -223,7 +223,8 @@ FLING.chg.stay = true;
   if (!NATIVE || typeof DeviceMotionEvent === 'undefined') return;
   let peaks = [], quietUntil = 0;
   addEventListener('devicemotion', e => {
-    if (S.settings.shakeUndo !== 'on' || document.hidden) return;
+    // (A reading can arrive before app.js has loaded the data.)
+    if (typeof S === 'undefined' || S.settings.shakeUndo !== 'on' || document.hidden) return;
     const a = e.acceleration?.x != null ? e.acceleration : null, g = e.accelerationIncludingGravity;
     const mag = a ? Math.hypot(a.x, a.y, a.z) : g ? Math.abs(Math.hypot(g.x, g.y, g.z) - 9.81) : 0, now = Date.now();
     if (now < quietUntil || mag < 13) return;

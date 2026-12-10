@@ -29,6 +29,7 @@ function springRun({ from, to, v = 0, w, k, c, onUpdate, onDone, eps = 0.25 }) {
   if (!motionOK()) { onUpdate(to); onDone?.(); return { stop() {}, at: () => to }; }
   const step = now => {
     if (stopped) return;
+    MOVE.t = performance.now();
     let dt = Math.min(0.064, (now - last) / 1000); last = now;
     while (dt > 0) { const h = Math.min(dt, 1 / 240); vel += (-k * (x - to) - c * vel) * h; x += vel * h; dt -= h; }
     if (Math.abs(x - to) < eps && Math.abs(vel) < eps * 10) { x = to; onUpdate(to); onDone?.(); return; }

@@ -92,6 +92,10 @@ let screenKey = '';
 // changes the data goes through save(), which clears it; so does a new day.
 let viewOnly = false, memoDay = todayKey();
 function renderView() { viewOnly = true; render(); }
+// Opening a sheet changes nothing on the page under it: only the sheet is drawn, not the whole screen again (which
+// on a slow phone is most of the time a sheet took to appear). Anything that changes data still goes through render().
+let sheetOnly = false;
+function renderSheet() { sheetOnly = true; renderView(); }
 // The page a full-screen overlay opens, by its type; anything else is a tab.
 const PAGE_VIEWS = { lab: vLab, beats: vBeatsGone, strap: vStrap, rec: vRec, person: vPerson, watch: vWatch, scan: vScan };
 function pageView(base, adding, setting) {
@@ -122,8 +126,11 @@ function render() {
   const base = underOf(overlay);
   const adding = base?.type === 'add' && MEALS.some(m => m[0] === base.key), setting = FULL.includes(base?.type);
   const key = base ? `${base.type}-${base.key}` : tab + (tab === 'food' ? day : '');
+  const only = sheetOnly && key === screenKey && !!$('#view').firstChild;
+  sheetOnly = false;
+  const docked = document.body.classList.contains('docked');
   try {
-    paint($('#view'), banners() + pageView(base, adding, setting), key !== screenKey);
+    if (!only) paint($('#view'), banners() + pageView(base, adding, setting), key !== screenKey);
     paint($('#sheet'), sheetView(), !$('#sheet .sheet'));
     screenKey = key;
   } catch (err) {
@@ -145,13 +152,13 @@ function render() {
   document.body.classList.toggle('dash', !adding && !setting && !(base && base.type !== 'why'));
   // A tab part with a single card (Insights › Long run) is drawn as one column, not half an empty screen.
   const dash = document.body.classList.contains('dash') && matchMedia('(min-width: 900px)').matches;
-  $('#view').classList.toggle('one', dash && !paneMeal() && [...$('#view').children].filter(e => getComputedStyle(e).columnSpan !== 'all').length < 2);
+  if (!only) colsOne($('#view'), dash);
   $$('#tabs a').forEach(a => a.classList.toggle('on', !overlay && a.hash === '#' + tab));
   $('#tabs').style.setProperty('--i', Math.max(0, TABS.indexOf(tab)));
   $('#tabs').style.setProperty('--on', TABS.includes(tab) ? 1 : 0);
   $('#tabs').style.setProperty('--tc', TABC[tab] || 'var(--accent)');
   document.documentElement.classList.toggle('still', !motionOK());
-  wideAfter(); fitAfter(); sheetEntered(); sheetLift(); settle(); ctxAfter(); depthAfter(); zonesAfter(); liveKick(); labKick(); bxKick();  stuKick(); toysAfter();
+  wideAfter(); if (only && docked === document.body.classList.contains('docked')) fitNums($('#sheet')); else fitAfter(); sheetEntered(); sheetLift(); settle(); ctxAfter(); depthAfter(); zonesAfter(); liveKick(); labKick(); bxKick();  stuKick(); toysAfter();
   warm();
 }
 // The other tabs, worked out ahead in the phone's idle moments after a screen is drawn: their figures land in the
@@ -175,8 +182,9 @@ function warm() {
     if (overlay || pop || HR.mode) { WARM.gen = -1; return; }
     if (dl.timeRemaining() < 20) return requestIdleCallback(step);
     // (A finger held past 4 s, or one whose lifting was never seen, no longer holds it back.)
+    // Nor while something on screen is still moving (a spring, a number counting, a toast sliding in), for up to 3 s.
     const quiet = performance.now() - WARM.input;
-    if (quiet < 350 || (WARM.down && quiet < 4000)) return setTimeout(() => requestIdleCallback(step), 200);
+    if (quiet < 350 || (WARM.down && quiet < 4000) || (moving() && quiet < 3000)) return setTimeout(() => requestIdleCallback(step), 200);
     const [t, p] = WARM.todo.shift(), was = SUB[t];
     try { if (p) SUB[t] = p; VIEWS[t](); } catch (e) { /* shown, and logged, when the screen is opened */ }
     if (p) SUB[t] = was;

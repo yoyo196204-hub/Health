@@ -95,7 +95,23 @@ function pagerSides() {
 }
 // A tab drawn as it would be if you were on it, without becoming it: nothing it shows is saved or counted as seen.
 let GHOST = false;
+// The neighbours' markup, made in an idle moment after each drawing (ghostWarm), so a finger landing on the band
+// only has to lay them out. Kept for as long as nothing they show can have changed.
+const GHOSTC = { key: '', map: new Map() };
+function ghostKey() { return `${memo.gen}|${todayKey()}|${day}|${tab}|${overlay ? pagerKey() : ''}|${JSON.stringify(SUB)}`; }
 function ghostOf(t, d) {
+  const k = ghostKey();
+  if (GHOSTC.key !== k) { GHOSTC.key = k; GHOSTC.map.clear(); }
+  const id = `${t}|${d || ''}`;
+  // Without ids: they belong to the page on screen.
+  if (!GHOSTC.map.has(id)) GHOSTC.map.set(id, ghostMake(t, d).replace(/(<[a-z][\w-]*\s[^>]*?)\sid="/g, '$1 data-gid="'));
+  return GHOSTC.map.get(id);
+}
+function ghostWarm() {
+  if (WIDE.matches || PG.kind || pop || (typeof WARM !== 'undefined' && WARM.down)) return;
+  try { const P = pagerSides(); P.prev?.html(); P.next?.html(); } catch (e) { /* drawn when the finger lands */ }
+}
+function ghostMake(t, d) {
   const was = { tab, overlay, day };
   // Another day's figures must not stay in the shared cache under keys that do not name their day.
   const keep = d && d !== day ? [...memo] : null;
@@ -112,11 +128,20 @@ function ghostBuild(T) {
   if (!box) { box = document.createElement('div'); box.id = 'ghosts'; box.setAttribute('aria-hidden', 'true'); box.inert = true; $('#view').after(box); }
   const m = document.createElement('main');
   m.className = 'vg';
-  m.innerHTML = T.html().replace(/(<[a-z][\w-]*\s[^>]*?)\sid="/g, '$1 data-gid="');
+  m.innerHTML = T.html();
   for (const el of m.querySelectorAll('[data-dash]')) el.setAttribute('stroke-dasharray', `${el.dataset.dash} 100`);
   for (const el of m.querySelectorAll('[data-w]')) el.style.width = el.dataset.w + '%';
+  // Not laid out until the strip first moves its way (pagerApply): a finger landing pays for neither page, and a
+  // swipe pays for the one it heads to.
+  m.style.display = 'none';
   box.appendChild(m);
   return m;
+}
+function ghostShow(s) {
+  if (!s?.el || !s.el.style.display) return;
+  s.el.style.display = '';
+  // Its figures are fitted in the frame that lays it out anyway, not by a layout forced here.
+  if (typeof fitNums === 'function') requestAnimationFrame(() => { if (s.el.isConnected) fitNums(s.el); });
 }
 // Lays out the strip for a gesture: the sides drawn, the sizes read (once, here, never while the finger moves).
 function pagerPrep() {
@@ -128,7 +153,6 @@ function pagerPrep() {
   document.body.classList.add('paging', 'pg-' + PG.kind);
   const v = $('#view');
   v.style.transition = 'none';
-  if (typeof fitNums === 'function') for (const s of Object.values(PG.side)) if (s) fitNums(s.el);
   if (PG.kind === 'tab') { pillGeo(); }
   pagerApply(0);
   return true;
@@ -138,6 +162,7 @@ function pagerPrep() {
 function pagerApply(x) {
   PG.x = x;
   const v = $('#view'), W = PG.W, { prev, next } = PG.side;
+  if (x > 0.05) ghostShow(prev); else if (x < -0.05) ghostShow(next);
   v.style.transform = Math.abs(x) > 0.05 ? `translate3d(${x.toFixed(1)}px, 0, 0)` : '';
   if (PG.kind === 'back') {
     if (prev) {
@@ -416,6 +441,6 @@ function peekable(t) {
 })();
 
 // ---------- after each drawing ----------
-function zonesAfter() { requestAnimationFrame(pillSync); }
+function zonesAfter() { requestAnimationFrame(pillSync); (self.requestIdleCallback || setTimeout)(ghostWarm, { timeout: 3000 }); }
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('zones.js');

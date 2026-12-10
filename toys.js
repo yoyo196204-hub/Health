@@ -246,8 +246,8 @@ function portionCommit(e, q, list, i) {
     const g = PINCH.g;
     if (!g) return;
     PINCH.g = null; g.li.classList.remove('pinching');
-    if (cancel || g.q === g.q0) { render(); return; }
-    portionCommit(g.ent, g.q, g.list, g.i);
+    // The save and the redraw wait until the frame that lets go has been drawn (never inside the touch handler).
+    afterFrame(() => { if (cancel || g.q === g.q0) render(); else portionCommit(g.ent, g.q, g.list, g.i); });
   };
   document.addEventListener('touchend', e => { if (PINCH.g && e.touches.length < 2) pinchEnd(false); });
   document.addEventListener('touchcancel', () => pinchEnd(true));

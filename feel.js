@@ -100,6 +100,11 @@ function sfx(kind) {
 // A silent sample is played so the phone's audio path is already awake when the first real tone comes.
 function audioUnlock() {
   if (S?.settings?.sound === 'off' || (actx && actx.state === 'running')) return;
+  // Where audio stays suspended (no output, a WebView that refuses), not tried again on every tap: making the context
+  // is a long task inside the touch handler.
+  const now = performance.now();
+  if (actx && now - (audioUnlock.t || 0) < 3000) return;
+  audioUnlock.t = now;
   try {
     actx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
     actx.resume().catch(() => {}); // refused until a tap: the next sound tries again
@@ -107,13 +112,26 @@ function audioUnlock() {
     src.buffer = b; src.connect(actx.destination); src.start(0);
   } catch (e) { /* no audio here */ }
 }
-for (const t of ['pointerup', 'touchend', 'keydown', 'click']) document.addEventListener(t, audioUnlock, { capture: true, passive: true });
+// Done in the first idle moment after the tap, not inside it: Chromium lets a page start sound at any time after a tap (sticky
+// activation), and making the audio context is a long task that would delay what the tap shows.
+for (const t of ['pointerup', 'touchend', 'keydown', 'click']) document.addEventListener(t, () => { if (!(actx && actx.state === 'running') && !audioUnlock.q) { audioUnlock.q = true; (self.requestIdleCallback || setTimeout)(() => { audioUnlock.q = false; audioUnlock(); }, { timeout: 500 }); } }, { capture: true, passive: true });
 // A light press under the finger the moment it lands on anything that navigates or acts, before the click.
 document.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse') return;
   const el = e.target.closest('a[href], button:not(:disabled), [data-act], .tile, label.toggle, label.check');
   if (el && !el.closest('[data-hold], [data-repeat], input')) buzz('press');
 }, { passive: true });
+// Work a touch asks for (a save, a redraw) runs after the next frame has been drawn, so what the finger did shows
+// first and the work never sits inside the touch handler.
+function afterFrame(fn) { requestAnimationFrame(() => setTimeout(fn, 0)); }
+// Whether something on screen is moving: a spring or a number counting (they mark MOVE.t on each frame) or a CSS
+// transition or animation that ends. Work that can wait (the other tabs worked out ahead, the save's write) waits
+// for it, since a long task in the middle of a movement is a visible stutter.
+const MOVE = { t: 0 };
+function moving() {
+  if (performance.now() - MOVE.t < 120) return true;
+  try { return document.getAnimations().some(a => a.playState === 'running' && a.effect?.getComputedTiming?.().iterations !== Infinity); } catch (e) { return false; }
+}
 function motionOK() {
   const m = S?.settings?.motion || 'system';
   return m === 'full' || (m === 'system' && !matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -159,7 +177,7 @@ document.addEventListener('click', e => {
 // phone's back gesture closes it like any other screen.
 let pop = null, popKey = '';
 // A sheet opened while one is up (the next night, beside the list on a tablet) takes its place in history.
-function openPop(p) { if (pop && history.state?.pop) history.replaceState({ pop: 1 }, ''); else history.pushState({ pop: 1 }, ''); pop = p; buzz('tick'); if (!(typeof morphRun === 'function' && morphRun(renderView))) renderView(); }
+function openPop(p) { if (pop && history.state?.pop) history.replaceState({ pop: 1 }, ''); else history.pushState({ pop: 1 }, ''); pop = p; buzz('tick'); if (!(typeof morphRun === 'function' && morphRun(renderSheet))) renderSheet(); }
 function closePop() { if (!pop) return; if (history.state?.pop) history.back(); else { pop = null; render(); } }
 addEventListener('popstate', () => { if (pop) { pop = null; render(); } });
 // The sheet slides in only when it first appears, not on every re-render while it is open.
@@ -503,7 +521,7 @@ function settle() {
     if (!Number.isFinite(from) || from === to) continue;
     const t0 = performance.now(), D = 520;
     el.textContent = fmtf(from);
-    const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - (1 - k) ** 3; el.textContent = fmtf(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+    const step = t => { MOVE.t = performance.now(); const k = Math.min(1, (t - t0) / D), e = 1 - (1 - k) ** 3; el.textContent = fmtf(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
   for (const el of $$('[data-dash]')) {

@@ -477,17 +477,45 @@ function save() {
   if (typeof devSoon === 'function') devSoon();
   if (typeof requestAnimationFrame !== 'function' || typeof document === 'undefined' || document.hidden) return saveWrite();
   if (SAVEQ.on) return;
-  SAVEQ.on = true;
+  SAVEQ.on = true; SAVEQ.since = performance.now();
   // After the next frame; and at the latest in 300 ms, since a phone may hold frames back.
-  requestAnimationFrame(() => setTimeout(saveFlush, 0));
-  SAVEQ.t = setTimeout(saveFlush, 300);
+  requestAnimationFrame(() => setTimeout(saveQuiet, 0));
+  SAVEQ.t = setTimeout(saveQuiet, 300);
+}
+// The write is one long task (the whole of S as text), which nothing can cut into: while a finger is on the screen
+// (a drag begun just after a tap that saved) it waits for the finger to lift, for at most 2 s (app.js WARM.down).
+function saveQuiet() {
+  if (!SAVEQ.on) return;
+  if (typeof WARM !== 'undefined' && WARM.down && performance.now() - SAVEQ.since < 2000) { clearTimeout(SAVEQ.t); SAVEQ.t = setTimeout(saveQuiet, 120); return; }
+  saveWrite();
 }
 // Write now whatever save() has queued.
 function saveFlush() { if (SAVEQ.on) saveWrite(); }
+// S as text. The watch's heart rate by the minute (S.hrd) is most of it, and a day's array is only ever replaced
+// whole (native.js, a merge, a repair), never changed in place: each day's text is kept with the array it came from
+// and made again only for a new array, so a save after logging a food does not turn every heart-rate day into text.
+const HRDJ = new Map();
+function stateText() {
+  const h = S.hrd;
+  if (!h || typeof h !== 'object' || Array.isArray(h)) return JSON.stringify(S);
+  const parts = [];
+  for (const k of Object.keys(h)) {
+    const v = h[k];
+    if (v === undefined || typeof v === 'function') continue;
+    let c = HRDJ.get(k);
+    if (!c || c[0] !== v) { c = [v, JSON.stringify(v)]; HRDJ.set(k, c); }
+    parts.push(`${JSON.stringify(k)}:${c[1]}`);
+  }
+  for (const k of HRDJ.keys()) if (!(k in h)) HRDJ.delete(k);
+  let body;
+  S.hrd = undefined;
+  try { body = JSON.stringify(S); } finally { S.hrd = h; }
+  return `${body.slice(0, -1)}${body.length > 2 ? ',' : ''}"hrd":{${parts.join(',')}}}`;
+}
 function saveWrite() {
   SAVEQ.on = false; clearTimeout(SAVEQ.t);
   let text;
-  try { text = JSON.stringify(S); } catch (e) { logError?.(e); return; }
+  try { text = stateText(); } catch (e) { logError?.(e); return; }
   let local = true;
   try { localStorage.setItem(KEY, text); } catch (e) { local = false; if (!VH) logError(e, 'store:write', true); }
   if (local || VH) censusPut(S);
@@ -508,7 +536,7 @@ function saveWrite() {
 }
 function vaultPush() {
   VAULT.timer = null; saveFlush();
-  const text = VAULT.textSeq === S.meta.seq && VAULT.text ? VAULT.text : JSON.stringify(S);
+  const text = VAULT.textSeq === S.meta.seq && VAULT.text ? VAULT.text : stateText();
   VAULT.text = null;
   try { VH.vaultWrite(text, S.meta.seq || 0); } catch (e) { VAULT.ok = false; VAULT.err = String(e.message || e); VAULT.fails++; logError(e, 'store:vault write', true); }
 }

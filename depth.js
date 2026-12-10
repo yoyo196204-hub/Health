@@ -100,6 +100,7 @@ function countUp(node, from, to, dec, commas) {
   NUM.anim.set(node, id);
   const step = now => {
     if (NUM.anim.get(node) !== id || !node.isConnected) return;
+    MOVE.t = performance.now();
     const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 4);
     node.nodeValue = f.format(from + (to - from) * e);
     if (k < 1) requestAnimationFrame(step);

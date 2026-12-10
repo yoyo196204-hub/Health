@@ -177,8 +177,10 @@ function trEnd() {
     e.cms = Math.round(calcs.reduce((s, x) => s + x[1][1], 0));
     e.c = calcs.slice(0, 12).map(([n, [c, ms]]) => [n, c, Math.round(ms * 10) / 10]);
   }
-  if (A.fx.save) { const r = trRipple(); if (r.length) e.r = r; }
-  trPush(e);
+  // What a save changed is worked out in an idle moment: trEnd also runs inside the next touch's handler, and the
+  // figures it compares can take a frame or two to work out on a slow phone.
+  if (!A.fx.save) return trPush(e);
+  (self.requestIdleCallback || setTimeout)(() => { const r = trRipple(); if (r.length) e.r = r; trPush(e); }, { timeout: 3000 });
 }
 function trFx(kind) { if (TR.cur) { TR.cur.fx[kind] = 1; if (kind === 'render') TR.cur.done = trNow(); } }
 

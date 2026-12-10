@@ -6,13 +6,13 @@
 // moves (a slow frame there is a drag that stutters under the finger; layouts there mean the browser was made to lay
 // the page out for a move that only needed to shift something) and in the 700 ms after it lifts (the spring home,
 // and any save and redraw the gesture asked for). A frame is slow when it takes over 34 ms (two refreshes at 60 Hz). SIZE=phone or SIZE=tablet runs one size;
-// ONLY=gestures skips the screens; CHECK=1 fails when a gesture drops frames under the finger; PROFILE_OUT=file.json keeps the numbers; TRACE=dir keeps a Chrome trace per screen; CPU=today,food prints where an
+// ONLY=gestures skips the screens; BUDGET=1 fails when a screen or a frame is over its budget (below); CHECK=1 fails when a gesture drops frames under the finger; PROFILE_OUT=file.json keeps the numbers; TRACE=dir keeps a Chrome trace per screen; CPU=today,food prints where an
 // action's time goes.
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 const { seedV3 } = require('./seed.js');
 const root = path.join(__dirname, '..');
-const pw = require('playwright');
+let pw; try { pw = require('playwright'); } catch (e) { pw = require('playwright-core'); }
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
 
 // A year of what the watch sends, on top of the 45 days the screen tests use.
@@ -44,8 +44,10 @@ const SCREENS = [['today', 'Today'], ['food', 'Food'], ['recovery-rec', 'Heart Â
 
 // Frame gaps, as the page's own frames saw them, from start() to stop().
 const FRAMES = () => {
-  window.__F = { on: true, gaps: [], last: performance.now(), rel: Infinity };
-  const step = now => { const F = window.__F; if (!F.on) return; F.gaps.push([now, now - F.last]); F.last = now; requestAnimationFrame(step); };
+  window.__F = { on: true, gaps: [], last: performance.now(), cb: performance.now(), rel: Infinity };
+  // [frame time, gap since the last frame, and the span between the two frames' callbacks, which is what a render
+  // overlaps when it delays a frame (the frame time is when the frame was due, before the render that held it up)].
+  const step = now => { const F = window.__F; if (!F.on) return; const cb = performance.now(); F.gaps.push([now, now - F.last, F.cb, cb]); F.last = now; F.cb = cb; requestAnimationFrame(step); };
   requestAnimationFrame(step);
 };
 const sum = g => ({ frames: g.length, slow: g.filter(x => x > 34).length, worst: Math.round(Math.max(0, ...g)) });
@@ -67,7 +69,7 @@ async function run(browser, size, seed, url) {
   await page.evaluate(() => {
     const orig = render;
     window.__R = [];
-    render = function () { const t = performance.now(); orig.apply(this, arguments); window.__R.push(performance.now() - t); };
+    render = function () { const t = performance.now(); orig.apply(this, arguments); window.__R.push([t, performance.now() - t]); };
   });
   const metric = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
   const W = SIZES[size].width, H = SIZES[size].height;
@@ -96,7 +98,14 @@ async function run(browser, size, seed, url) {
     // A frame belongs to the drag if it ended before the finger lifted.
     const drag = sum(g.filter(([t]) => t <= rel).map(x => x[1])), after = sum(g.filter(([t]) => t > rel).map(x => x[1]));
     const R = await page.evaluate(() => window.__R);
-    return { gesture: name, dragFrames: drag.frames, dragSlow: drag.slow, dragWorst: drag.worst, dragLayouts: mDrag.LayoutCount - m0.LayoutCount, dragStyles: mDrag.RecalcStyleCount - m0.RecalcStyleCount,
+    // A frame that drew a screen (a render began inside it) is held to the screen budgets; every other frame, under
+    // the finger or after it lifts, is held to FRAME_MS.
+    const drew = ([, , a, b]) => R.some(([r, d]) => r < b && r + d > a);
+    // Frames come in whole refreshes: a gap between callbacks is rounded to them, so timer jitter is not a frame.
+    const vs = x => Math.round(x / (1000 / 60)) * (1000 / 60);
+    const free = g.filter(x => !drew(x)).map(x => vs(x[3] - x[2])), draw = g.filter(drew).map(x => vs(x[3] - x[2]));
+    const freeDrag = g.filter(x => !drew(x) && x[0] <= rel).map(x => vs(x[3] - x[2]));
+    return { gesture: name, freeWorst: Math.round(Math.max(0, ...free)), freeDrag: Math.round(Math.max(0, ...freeDrag)), drawWorst: Math.round(Math.max(0, ...draw)), dragFrames: drag.frames, dragSlow: drag.slow, dragWorst: drag.worst, dragLayouts: mDrag.LayoutCount - m0.LayoutCount, dragStyles: mDrag.RecalcStyleCount - m0.RecalcStyleCount,
       afterSlow: after.slow, afterWorst: after.worst, renders: R.length, draws };
   };
 
@@ -123,7 +132,7 @@ async function run(browser, size, seed, url) {
     await cdp.send('HeapProfiler.collectGarbage');
     const nodes = (await metric()).Nodes;
     const f = sum(g);
-    out.push({ screen: name, toFrame: Math.round(toFrame), renders: R.length, renderMs: Math.round(R.reduce((a, b) => a + b, 0)), longest: Math.round(Math.max(0, ...LT)),
+    out.push({ screen: name, toFrame: Math.round(toFrame), renders: R.length, renderMs: Math.round(R.reduce((a, b) => a + b[1], 0)), longest: Math.round(Math.max(0, ...LT)),
       layouts: m1.LayoutCount - m0.LayoutCount, styles: m1.RecalcStyleCount - m0.RecalcStyleCount, nodes,
       scrollFrames: f.frames, slowFrames: f.slow, worstFrame: f.worst, scrollLong: Math.round(Math.max(0, ...sLT)), scrollLayouts: m2.LayoutCount - m1.LayoutCount });
   }
@@ -135,6 +144,11 @@ async function run(browser, size, seed, url) {
   out.push({ screen: 'save() alone', toFrame: Math.round(sv) });
 
   // ---------- gestures ----------
+  // One tap first, as any session has had by then: the first tap of a session makes the sound's audio context (in
+  // the idle moment after it, feel.js audioUnlock), once, which is not the cost of any one gesture.
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 2, y: Math.round(H / 2) }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(1500);
   const gest = [];
   const at = sel => page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }, sel);
   const home = async h => { await page.evaluate(x => { pop = null; location.hash = x; }, h); await page.waitForTimeout(600); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(200); };
@@ -266,6 +280,25 @@ async function run(browser, size, seed, url) {
   return { screens: out, gestures: gest };
 }
 
+// BUDGET=1: the speed budgets (run in CI). With the processor slowed 4x:
+// - no frame over FRAME_MS that draws no screen, while the finger moves or in the 700 ms after it lifts, in any gesture;
+// - a frame that draws a screen (a render overlaps it) within that size's DRAW_MS;
+// - each screen's render within its size's RENDER_MS (a tab drawn, its figures worked out ahead).
+// Set from the numbers measured after the speed work (see the pull request), with room for a slower machine.
+const FRAME_MS = 50, DRAW_MS = { phone: 170, tablet: 220 }, RENDER_MS = { phone: 120, tablet: 200 };
+function overBudget(all) {
+  const bad = [];
+  for (const [size, r] of Object.entries(all)) {
+    const dm = DRAW_MS[size] || 220, rm = RENDER_MS[size] || 200;
+    for (const g of r.gestures) {
+      if (g.freeWorst > FRAME_MS) bad.push({ size, msg: `${size} ${g.gesture}: a frame of ${g.freeWorst} ms that drew nothing (budget ${FRAME_MS})` });
+      if (g.drawWorst > dm) bad.push({ size, msg: `${size} ${g.gesture}: a frame that drew a screen took ${g.drawWorst} ms (budget ${dm})` });
+    }
+    for (const x of r.screens) if (x.renderMs > rm) bad.push({ size, msg: `${size} ${x.screen}: render ${x.renderMs} ms (budget ${rm})` });
+  }
+  return bad;
+}
+
 (async () => {
   const srv = http.createServer((q, res) => {
     const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
@@ -296,6 +329,20 @@ async function run(browser, size, seed, url) {
       if (!ok) bad.push(`${size} ${g.gesture}: ${g.dragSlow} slow frames, worst ${g.dragWorst} ms, ${g.dragLayouts} layouts, ${g.renders} screens drawn while the finger moved`);
     }
     if (bad.length) { console.log('\nFrame-time check failed:\n  ' + bad.join('\n  ')); process.exitCode = 1; } else console.log('\nFrame-time check: every gesture kept up with the finger.');
+  }
+  // BUDGET=1: the speed budgets (overBudget, above).
+  if (process.env.BUDGET) {
+    let bad = overBudget(all);
+    // Noise on a busy machine only ever adds time, so a size with anything over budget is measured once more and each
+    // number judged on the better of the two runs: something that is really slow is slow both times.
+    for (const size of new Set(bad.map(x => x.size))) {
+      console.log(`\n${size}: over budget once, measuring again`);
+      const again = await run(browser, size, seed, url);
+      for (const x of all[size].screens) { const y = again.screens.find(z => z.screen === x.screen); if (y && y.renderMs < x.renderMs) x.renderMs = y.renderMs; }
+      for (const g of all[size].gestures) { const y = again.gestures.find(z => z.gesture === g.gesture); if (y) { g.freeWorst = Math.min(g.freeWorst, y.freeWorst); g.drawWorst = Math.min(g.drawWorst, y.drawWorst); } }
+    }
+    bad = overBudget(all);
+    if (bad.length) { console.log('\nSpeed budget failed:\n  ' + bad.map(x => x.msg).join('\n  ')); process.exitCode = 1; } else console.log('\nSpeed budget: every screen and gesture within budget.');
   }
   await browser.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });
