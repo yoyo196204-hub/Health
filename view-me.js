@@ -141,7 +141,8 @@ function vSetFeel() {
       <p class="sub small" id="sndwhy" aria-live="polite"></p>`))}
     ${feelGestures()}
     ${sec('Motion', seg('motion', [['system', 'As the phone'], ['full', 'Full'], ['reduced', 'Reduced']], s.motion) + para('Reduced turns all motion off.'))}
-    ${sec('Theme', seg('theme', [['system', 'As the phone'], ['light', 'Light'], ['dark', 'Dark']], s.theme))}`;
+    ${sec('Theme', seg('theme', [['system', 'As the phone'], ['light', 'Light'], ['dark', 'Dark']], s.theme))}
+    ${meterSection()}`;
 }
 
 // ---------- updates ----------
@@ -359,6 +360,10 @@ function setAct(a, el) {
     case 'battask': nat('batteryAsk'); buzz('tick'); return true;
     case 'trybuzz': { const was = s.haptics; if (was === 'off') toast('Haptics are off'); buzz(v); return true; }
     case 'motion': return set('motion', v);
+    case 'devmeter': meterDevSet(v === 'on'); buzz('tick'); render(); return true;
+    case 'meterstart': meterStart(); buzz('tick'); render(); return true;
+    case 'meterstop': meterStop(true); return true;
+    case 'metercopy': trCopy(meterText()); return true;
     case 'sound': return set('sound', v);
     case 'sndVol': case 'sndRing': s[a] = v; save(); render(); sfx('ok'); return true;
     case 'trysound': {

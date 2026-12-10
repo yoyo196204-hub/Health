@@ -40,22 +40,35 @@ scaleType(TS);
 // own size; one that is wider than its box steps down until it fits.
 const FIT_SEL = '.ring b, .ring .v, .wkt b, .mtile b, .stats b, .tile b, .addfoot b, .big, [data-fit]';
 function fitNums(root = document) {
-  for (const el of root.querySelectorAll(FIT_SEL)) {
-    if (el.style.fontSize) el.style.fontSize = '';
-    const box = el.parentElement;
-    if (!box || !el.offsetWidth) continue;
-    const over = el.scrollWidth - el.clientWidth > 1 || box.scrollWidth - box.clientWidth > 1;
-    if (!over) continue;
-    const base = parseFloat(getComputedStyle(el).fontSize);
-    for (let f = 0.92; f >= 0.7; f -= 0.06) {
-      el.style.fontSize = `${(base * f).toFixed(1)}px`;
-      if (el.scrollWidth - el.clientWidth <= 1 && box.scrollWidth - box.clientWidth <= 1) break;
-    }
+  // In batches: every figure back to its own size, then all measured in one layout, then only those that do not fit
+  // stepped down together (one layout per step, not one per figure).
+  const els = [...root.querySelectorAll(FIT_SEL)];
+  for (const el of els) if (el.style.fontSize) el.style.fontSize = '';
+  const over = el => { const box = el.parentElement; return el.scrollWidth - el.clientWidth > 1 || box.scrollWidth - box.clientWidth > 1; };
+  let todo = els.filter(el => el.parentElement && el.offsetWidth && over(el));
+  if (!todo.length) return;
+  const base = new Map(todo.map(el => [el, parseFloat(getComputedStyle(el).fontSize)]));
+  for (let f = 0.92; f >= 0.7 && todo.length; f -= 0.06) {
+    for (const el of todo) el.style.fontSize = `${(base.get(el) * f).toFixed(1)}px`;
+    todo = todo.filter(over);
   }
 }
 
 // ---------- balanced columns on wide screens ----------
-const COLS = { ro: null, raf: 0, U: 4, GAP: 22, MIN: 340 };
+const COLS = { ro: null, raf: 0, U: 4, GAP: 22, MIN: 340, info: null };
+// What decides each card's place, read in one style pass after a drawing: its --span, whether it runs across every
+// column, and its margins. None of it depends on the number of columns, so it is not read again for each count tried.
+function colsRead(items) {
+  return items.map(e => {
+    const s = getComputedStyle(e), all = s.columnSpan === 'all';
+    return { e, want: parseInt(s.getPropertyValue('--span'), 10), all, full: all || s.position === 'absolute', m: parseFloat(s.marginTop) + parseFloat(s.marginBottom) };
+  });
+}
+// A tab part with a single card (Insights › Long run) is drawn as one column, not half an empty screen (app.js).
+function colsOne(v, dash) {
+  COLS.info = dash ? colsRead([...v.children]) : null;
+  v.classList.toggle('one', dash && !paneMeal() && COLS.info.filter(x => !x.all).length < 2);
+}
 function colsLayout() {
   const v = $('#view');
   if (!v) return;
@@ -66,25 +79,26 @@ function colsLayout() {
     COLS.ro?.disconnect();
     return;
   }
+  const info = COLS.info && COLS.info.length === items.length && COLS.info.every((x, i) => x.e === items[i]) ? COLS.info : colsRead(items);
+  COLS.info = null;
   const cs = getComputedStyle(v), avail = v.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const most = clamp(Math.floor((avail + COLS.GAP) / (COLS.MIN + COLS.GAP)), 1, 3);
   v.classList.add('mason');
   // Widths first (they decide each card's height), then every height in one read, for each column count tried.
   const measure = n => {
     v.style.setProperty('--cols', n);
-    const span = items.map(e => {
-      const s = getComputedStyle(e), want = parseInt(s.getPropertyValue('--span'), 10);
-      return want > 0 ? Math.min(want, n) : s.columnSpan === 'all' || s.position === 'absolute' ? n : 1;
-    });
+    const span = info.map(x => x.want > 0 ? Math.min(x.want, n) : x.full ? n : 1);
     items.forEach((e, i) => { e.style.gridRow = ''; e.style.gridColumn = `span ${span[i]}`; });
-    const hs = items.map(e => { const s = getComputedStyle(e); return Math.max(1, Math.ceil((e.offsetHeight + parseFloat(s.marginTop) + parseFloat(s.marginBottom)) / COLS.U)); });
+    const hs = items.map((e, i) => Math.max(1, Math.ceil((e.offsetHeight + info[i].m) / COLS.U)));
     return Object.assign({ n, span, hs }, colsPlan(n, span, hs));
   };
-  // More columns, unless fewer end far more evenly (three short cards are better as two columns than three).
+  // More columns, unless fewer end far more evenly (three short cards are better as two columns than three). Two
+  // are tried only when the first plan is uneven; the first is not measured again, as the placing below sets every
+  // card's column and row in full.
   let plan = measure(most);
-  if (most > 2) {
-    const two = measure(2), lim = innerHeight * 0.25 / COLS.U;
-    if (plan.spread > lim && two.spread < plan.spread) plan = two; else measure(most);
+  if (most > 2 && plan.spread > innerHeight * 0.25 / COLS.U) {
+    const two = measure(2);
+    if (two.spread < plan.spread) plan = two; else v.style.setProperty('--cols', most);
   }
   items.forEach((e, i) => {
     e.style.gridColumn = `${plan.at[i][0] + 1} / span ${plan.span[i]}`;

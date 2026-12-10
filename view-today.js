@@ -379,7 +379,14 @@ PRESS.fab.buzz = 'tick';
   };
   // The finger that held + can slide straight onto a food: the one under it lights, and letting go there logs it.
   document.addEventListener('pointerdown', e => { QUICK.x0 = e.clientX; QUICK.y0 = e.clientY; }, { capture: true, passive: true });
-  document.addEventListener('pointermove', e => { if (QUICK.on && QUICK.drag) setHot(hotAt(e.clientX, e.clientY)); }, { passive: true });
+  // Once a frame, not on every move: lighting one restyles it, and the next look-up would make the browser restyle
+  // the page again before it can say what is under the finger.
+  let at = null;
+  document.addEventListener('pointermove', e => {
+    if (!QUICK.on || !QUICK.drag) return;
+    if (!at) requestAnimationFrame(() => { const p = at; at = null; if (QUICK.on && QUICK.drag) setHot(hotAt(p[0], p[1])); });
+    at = [e.clientX, e.clientY];
+  }, { passive: true });
   document.addEventListener('pointercancel', () => { QUICK.drag = false; setHot(null); }, true);
   document.addEventListener('pointerup', e => {
     if (!QUICK.on || !QUICK.drag) return;

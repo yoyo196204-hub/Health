@@ -477,10 +477,17 @@ function save() {
   if (typeof devSoon === 'function') devSoon();
   if (typeof requestAnimationFrame !== 'function' || typeof document === 'undefined' || document.hidden) return saveWrite();
   if (SAVEQ.on) return;
-  SAVEQ.on = true;
+  SAVEQ.on = true; SAVEQ.since = performance.now();
   // After the next frame; and at the latest in 300 ms, since a phone may hold frames back.
-  requestAnimationFrame(() => setTimeout(saveFlush, 0));
-  SAVEQ.t = setTimeout(saveFlush, 300);
+  requestAnimationFrame(() => setTimeout(saveQuiet, 0));
+  SAVEQ.t = setTimeout(saveQuiet, 300);
+}
+// The write is one long task (the whole of S as text), which nothing can cut into: while a finger is on the screen
+// (a drag begun just after a tap that saved) it waits for the finger to lift, for at most 2 s (app.js WARM.down).
+function saveQuiet() {
+  if (!SAVEQ.on) return;
+  if (typeof WARM !== 'undefined' && WARM.down && performance.now() - SAVEQ.since < 2000) { clearTimeout(SAVEQ.t); SAVEQ.t = setTimeout(saveQuiet, 120); return; }
+  saveWrite();
 }
 // Write now whatever save() has queued.
 function saveFlush() { if (SAVEQ.on) saveWrite(); }

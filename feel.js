@@ -114,6 +114,9 @@ document.addEventListener('pointerdown', e => {
   const el = e.target.closest('a[href], button:not(:disabled), [data-act], .tile, label.toggle, label.check');
   if (el && !el.closest('[data-hold], [data-repeat], input')) buzz('press');
 }, { passive: true });
+// Work a touch asks for (a save, a redraw) runs after the next frame has been drawn, so what the finger did shows
+// first and the work never sits inside the touch handler.
+function afterFrame(fn) { requestAnimationFrame(() => setTimeout(fn, 0)); }
 function motionOK() {
   const m = S?.settings?.motion || 'system';
   return m === 'full' || (m === 'system' && !matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -159,7 +162,7 @@ document.addEventListener('click', e => {
 // phone's back gesture closes it like any other screen.
 let pop = null, popKey = '';
 // A sheet opened while one is up (the next night, beside the list on a tablet) takes its place in history.
-function openPop(p) { if (pop && history.state?.pop) history.replaceState({ pop: 1 }, ''); else history.pushState({ pop: 1 }, ''); pop = p; buzz('tick'); if (!(typeof morphRun === 'function' && morphRun(renderView))) renderView(); }
+function openPop(p) { if (pop && history.state?.pop) history.replaceState({ pop: 1 }, ''); else history.pushState({ pop: 1 }, ''); pop = p; buzz('tick'); if (!(typeof morphRun === 'function' && morphRun(renderSheet))) renderSheet(); }
 function closePop() { if (!pop) return; if (history.state?.pop) history.back(); else { pop = null; render(); } }
 addEventListener('popstate', () => { if (pop) { pop = null; render(); } });
 // The sheet slides in only when it first appears, not on every re-render while it is open.
