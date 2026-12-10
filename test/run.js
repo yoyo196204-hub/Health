@@ -16,7 +16,7 @@ function sandbox() {
   };
   ctx.self = ctx;
   vm.createContext(ctx);
-  for (const f of ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'facts.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
+  for (const f of ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'facts.js', 'play.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   // What native.js would define outside the app, then the openGym link, which uses it.
   ctx.window = ctx; ctx.location = { origin: 'https://x', pathname: '/' };
@@ -1661,6 +1661,103 @@ test('error log: caught failures in a screen part and in a native event are logg
   assert.ok(fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("'errlog.js'"));
 });
 
+test('the weigh-in dial: ticks of 0.1 kg, a notch each kg, nothing implausible, a spin that slows to rest', c => {
+  assert.strictEqual(run(c, "dialSnap('weights', 81.3000001)"), 81.3);
+  assert.strictEqual(run(c, "dialSnap('weights', 81.26)"), 81.3);
+  assert.strictEqual(run(c, "dialSnap('weights', 12)"), 30, 'below the plausible range it stops at the lowest');
+  assert.strictEqual(run(c, "dialSnap('weights', 900)"), 300);
+  assert.strictEqual(run(c, "dialSnap('weights', NaN)"), null);
+  assert.strictEqual(run(c, "dialSnap('weights', '81')"), null);
+  assert.strictEqual(run(c, "dialSnap('waist', 20)"), 45, 'the tape follows the waist bounds of sane.js');
+  assert.strictEqual(run(c, "dialSnap('waist', 84.74)"), 84.5);
+  assert.deepStrictEqual(run(c, "[dialRange('weights'), dialRange('waist')]"), [[300, 3000], [90, 400]], 'the wheel runs 30.0 to 300.0 kg and 45 to 200 cm, the plausible range of sane.js');
+  assert.deepStrictEqual(run(c, "[dialClamp('weights', 5), dialClamp('weights', 99999), dialClamp('weights', 814)]"), [300, 3000, 814]);
+  // every tick is a tick, a whole kg is a notch
+  assert.deepStrictEqual(run(c, "dialCross('weights', 813, 814)"), { ticks: 1, notches: 0 });
+  assert.deepStrictEqual(run(c, "dialCross('weights', 819, 820)"), { ticks: 1, notches: 1 });
+  assert.deepStrictEqual(run(c, "dialCross('weights', 805, 835)"), { ticks: 30, notches: 3 });
+  assert.deepStrictEqual(run(c, "dialCross('weights', 820, 819)"), { ticks: 1, notches: 1 });
+  // the wheel turns through one notch at most, and is continuous where a notch hands over to the next
+  const a = run(c, "dialPose('weights', 819.999)"), b = run(c, "dialPose('weights', 820)");
+  assert.ok(Math.abs(a.deg - (-25)) < 0.01 && b.deg === 0 && b.n === a.n + 1);
+  // a spin: speed decays, distance is the same whatever the frame time, it stops at the ends
+  const dist = dt => { let t = 500, v = 120, n = Math.round(1 / dt); for (let i = 0; i < n; i++) ({ t, v } = run(c, `dialGlide('weights', ${t}, ${v}, ${dt})`)); return t - 500; };
+  assert.ok(Math.abs(dist(1 / 60) - dist(1 / 30)) < 1e-6, 'frame rate does not change how far it spins');
+  assert.ok(dist(1 / 60) < 120 / 4 && dist(1 / 60) > 20, 'less than the no-friction limit, more than nothing');
+  const end = run(c, "dialGlide('weights', 301, -500, 0.5)");
+  assert.deepStrictEqual([end.t, end.v, end.hit], [300, 0, true], 'a hard spin down stops at 30.0 kg');
+  assert.strictEqual(run(c, "dialLanding('weights', 800, 40)"), 810);
+  assert.strictEqual(run(c, "dialLanding('weights', 304, -400)"), 300);
+});
+test('portions: a pinch snaps to ½, 1, 1½ or 2 and the stepper moves through the same stops', c => {
+  assert.deepStrictEqual(run(c, "[0.2, 0.6, 0.76, 1.24, 1.26, 1.74, 1.76, 5].map(portionSnap)"), [0.5, 0.5, 1, 1, 1.5, 1.5, 2, 2]);
+  assert.deepStrictEqual(run(c, "[portionPinch(1, 1.6), portionPinch(1, 0.4), portionPinch(1.5, 0.66), portionPinch(2, 1.2), portionPinch(3, 0.5), portionPinch(0.25, 4)]"), [1.5, 0.5, 1, 2, 1.5, 1]);
+  assert.deepStrictEqual(run(c, "[portionStep(1, 1), portionStep(1, -1), portionStep(2, 1), portionStep(0.5, -1), portionStep(1.25, 1), portionStep(1.25, -1), portionStep(3, -1), portionStep(0.25, 1)]"), [1.5, 0.5, 2, 0.5, 1.5, 1, 2, 0.5]);
+  assert.strictEqual(run(c, "portionSnap(NaN)"), 1);
+  // live figures are the entry's own, scaled
+  assert.deepStrictEqual(run(c, "portionMacros({ k: 210, p: 11.3 }, 1.5)"), { k: 315, p: 17 });
+  // the food bounds still apply (a 5,000 kcal portion doubled is held back)
+  assert.deepStrictEqual(run(c, "[portionOk({ k: 400 }, 2), portionOk({ k: 4000 }, 2)]"), [true, false]);
+  assert.deepStrictEqual(run(c, "[0.5, 1, 1.5, 2].map(qtext)"), ['½', '1', '1½', '2']);
+});
+test('protein blocks: ten grams each, a part for the rest, the target line between them, new ones counted', c => {
+  assert.deepStrictEqual(run(c, "blockPlan(84, 150)"), { size: 10, slots: 15, full: 8, part: 0.4, at: 15, crossed: false });
+  const done = run(c, "blockPlan(150, 150)");
+  assert.deepStrictEqual([done.full, done.part, done.crossed], [15, 0, true]);
+  const over = run(c, "blockPlan(171, 150)");
+  assert.deepStrictEqual([over.slots, over.full, over.part], [18, 17, 0.1], 'blocks go on past the line');
+  assert.strictEqual(run(c, "blockPlan(900, 150).slots"), 19, 'a few past the line, no more');
+  assert.strictEqual(run(c, "blockPlan(0, 150).full"), 0);
+  assert.strictEqual(run(c, "blockPlan(100, 300).size"), 20);
+  assert.deepStrictEqual(run(c, "[blocksNew(null, 8), blocksNew(5, 8), blocksNew(8, 5)]"), [0, 3, 0]);
+});
+test('milestones: confetti only for the first protein target of a week and a weekly goal kept', c => {
+  // Wednesday 2025-01-08: Monday and Tuesday of that week are 6 and 7 January
+  const first = (day, hits, T = 150) => run(c, `(() => { const P = ${JSON.stringify(hits)}; return firstProteinOfWeek('${day}', ${T}, k => P[k] || 0, weekStart, shift); })()`);
+  assert.strictEqual(first('2025-01-08', { '2025-01-08': 152 }), true, 'nothing earlier in the week');
+  assert.strictEqual(first('2025-01-08', { '2025-01-07': 155, '2025-01-08': 152 }), false, 'Tuesday already hit it');
+  assert.strictEqual(first('2025-01-08', { '2025-01-05': 160, '2025-01-08': 152 }), true, 'a Sunday of the week before does not count');
+  assert.strictEqual(first('2025-01-08', { '2025-01-08': 140 }), false, 'under the target is nothing');
+  assert.strictEqual(first('2025-01-06', { '2025-01-06': 150 }), true, 'Monday itself, exactly on the target');
+  assert.strictEqual(first('2025-01-08', { '2025-01-08': 152 }, 0), false, 'no target, no milestone');
+  // a weekly goal kept, by the kind of goal the week review set
+  const R = { rows: [{ key: 'protein', now: 140 }, { key: 'steps', now: 7000 }, { key: 'sleep', now: 6.9 }, { key: 'kcal', now: 1650 }], foodDays: 5, L: { per: 3, lifts: 3 } };
+  const T = { protein: 150, stepGoal: 9000, kcal: 1600 }, OKX = { share: 0.9, steps: 0.8, sleepAvg: 6.5, kcal: 0.1 };
+  const kept = why => run(c, `weekGoalKept('${why}', ${JSON.stringify(R)}, ${JSON.stringify(T)}, ${JSON.stringify(OKX)})`);
+  assert.deepStrictEqual(['protein', 'steps', 'sleep', 'kcal', 'logging', 'lift', 'rate', 'nope'].map(kept), [true, false, true, true, true, true, false, false]);
+  assert.strictEqual(run(c, `weekGoalKept('protein', { rows: [{ key: 'protein', now: null }], foodDays: 2, L: {} }, ${JSON.stringify(T)}, ${JSON.stringify(OKX)})`), false, 'a week without the days to say is not kept');
+});
+test('the liquid ring: tilt reads in the screen frame, is filtered, and the surface slops and settles', c => {
+  const ang = (x, y, o) => run(c, `tiltAngle(${x}, ${y}, ${o || 0})`);
+  assert.strictEqual(ang(0, 9.8), 0, 'upright');
+  assert.ok(Math.abs(ang(-4.9, 8.49) - 30) < 0.1, 'turned 30° clockwise: gravity moves to the left of the phone');
+  assert.ok(Math.abs(ang(4.9, 8.49) + 30) < 0.1);
+  assert.strictEqual(ang(0, 0.4), null, 'flat on a table the angle is noise: held');
+  assert.strictEqual(ang(NaN, 9), null);
+  // the same tilt, however the screen is turned, is the same angle of the phone to the world
+  assert.ok(Math.abs(ang(9.8, 0, 90)) < 0.1 && Math.abs(ang(0, -9.8, 180)) < 0.1 && Math.abs(ang(-9.8, 0, 270)) < 0.1, 'landscape and upside down read upright');
+  assert.ok(Math.abs(ang(-9.8, 0) - 90) < 0.1 && Math.abs(ang(0, 9.8, 360)) < 0.1);
+  // the filter moves part of the way, takes the short way round, and starts at the first sample
+  assert.strictEqual(run(c, "lowpass(null, 12, 0.016)"), 12);
+  const l = run(c, "lowpass(0, 40, 0.016)");
+  assert.ok(l > 0 && l < 40 && l < 10, `a jump of 40° is not followed at once (${l})`);
+  assert.ok(run(c, "lowpass(170, -170, 0.5)") > 170 || run(c, "lowpass(170, -170, 0.5)") < -170, 'across ±180 it goes the short way');
+  assert.ok(Math.abs(run(c, "lowpass(0, 40, 5)") - 40) < 1e-3, 'given time it arrives');
+  // the surface overshoots a step and comes to rest on it
+  const sim = run(c, `(() => { const st = { a: 0, v: 0, amp: 0, ph: 0 }; let peak = 0; for (let i = 0; i < 600; i++) { sloshStep(st, 20, 1 / 60); peak = Math.max(peak, st.a); } return { a: st.a, v: st.v, peak }; })()`);
+  assert.ok(sim.peak > 20.5 && sim.peak < 30, `it slops a little past (${sim.peak})`);
+  assert.ok(Math.abs(sim.a - 20) < 0.01 && Math.abs(sim.v) < 0.01, 'and settles');
+  assert.ok(run(c, "(() => { const st = { a: 0, v: 0, amp: 1, ph: 0 }; for (let i = 0; i < 300; i++) sloshStep(st, 0, 1 / 60); return st.amp; })()") < 0.01, 'a ripple dies away');
+});
+test('the morning orb: the pacer sets its size, each beat adds a small pulse that falls away', c => {
+  assert.strictEqual(run(c, "orbSize(0, null, 800)"), 0.18);
+  assert.strictEqual(run(c, "orbSize(1, null, 800)"), 1);
+  assert.strictEqual(run(c, "orbSize(null, null, 800)"), 0.5, 'with no pacer it rests half open');
+  const r = run(c, "[0, 60, 150, 400, 900].map(a => orbSize(null, a, 800))");
+  assert.ok(r[1] > 0.5 && r[2] > r[0] && r[2] <= 0.5 + 0.046, `a beat lifts it a hair (${r})`);
+  assert.ok(r[3] < r[2] && r[4] === 0.5, 'and it falls back');
+  assert.ok(run(c, "orbSize(1, 100, 800)") <= 1, 'never past full');
+});
 test('one workout sent by two watch apps counts once, as the copy with more heart rate', c => {
   const k = run(c, 'todayKey()'), t = run(c, `Date.parse('${k}T07:00')`);
   run(c, `S.ex['${k}'] = [cleanEx({ s: ${t}, e: ${t + 36e5}, k: 'Running', src: 'Zepp', h: [[140, 3000]] }), cleanEx({ s: ${t + 6e4}, e: ${t + 36e5}, k: 'Running', src: 'Gadgetbridge', h: [[141, 1200], [150, 1200]] }), cleanEx({ s: ${t + 72e5}, e: ${t + 9e6}, k: 'Walking', src: 'Zepp', h: [] })]; memo.clear()`);

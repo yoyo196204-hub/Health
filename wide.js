@@ -61,7 +61,7 @@ SIDEQ.addEventListener?.('change', () => renderSoft());
 // the flick into a heavy spring, and can be caught on its way.
 (() => {
   let g = null;
-  const NOT = 'input, textarea, select, [data-scrub], .chips, .seg.scroll, .wave, .trace, .bx, .orb, .scrub, canvas, [data-swipe]';
+  const NOT = 'input, textarea, select, [data-scrub], .chips, .seg.scroll, .wave, .trace, .bx, .orb, .scrub, .dial, canvas, [data-swipe]';
   const shut = () => pop ? closePop() : overSide() ? goBack() : closeSheet();
   const put = (sh, x) => { sh._x = x; sh.style.transition = 'none'; sh.style.transform = x > 0.1 ? `translate3d(${x.toFixed(1)}px, 0, 0)` : ''; };
   document.addEventListener('touchstart', e => {

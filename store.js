@@ -18,6 +18,7 @@ const SETTINGS = {
   strapAuto: [['on', 'off'], 'on'], amAuto: [['on', 'off'], 'on'],
   // Weigh-ins typed in this app are written to Health Connect too, so other apps and devices see them.
   hcWrite: [['on', 'off'], 'on'],
+  amPace: [['off', 'on'], 'off'],
   hrvDur: [[60, 120, 180, 300], 60], hrvPos: [['lying', 'sitting'], 'lying'],
   brPat: [['rf', 'sigh', 'box'], 'rf'], brRate: [[4.5, 5, 5.5, 6, 6.5, 7], 6], brMin: [[2, 3, 5, 10, 15, 20], 5], brHaptic: [['on', 'off'], 'on'],
   spDur: [[60, 120, 180, 300], 120], spPos: [['sitting', 'lying', 'standing'], 'sitting'],

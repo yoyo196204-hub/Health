@@ -38,15 +38,14 @@ function breathPhases(pat, rate) {
   return [['in', r1(P * 0.4)], ['out', r1(P * 0.6)]];
 }
 // Where in the breath we are at time t: phase index, its name, progress through it 0–1, and the orb's size 0–1.
-function breathAt(t) {
-  const ph = LAB.phases, cyc = LAB.cycle;
-  let x = ((t - LAB.segT0) / 1000) % cyc;
+function breathAt(t, ph = LAB.phases, cyc = LAB.cycle, t0 = LAB.segT0) {
+  let x = ((t - t0) / 1000) % cyc;
   if (x < 0) x += cyc;
   for (let i = 0; i < ph.length; i++) {
     const [name, s] = ph[i];
     if (x < s || i === ph.length - 1) {
       const p = clamp(x / s, 0, 1), e = 0.5 - 0.5 * Math.cos(Math.PI * p);
-      const prevSize = i === 0 ? 0 : sizeAfter(i - 1);
+      const prevSize = i === 0 ? 0 : sizeAfter(i - 1, ph);
       const size = name === 'in' ? e * (ph.some(q => q[0] === 'top') ? 0.82 : 1) : name === 'top' ? 0.82 + 0.18 * e : name === 'out' ? 1 - e : prevSize;
       return { i, name, p, size, left: s - x };
     }
@@ -54,7 +53,7 @@ function breathAt(t) {
   }
   return { i: 0, name: 'in', p: 0, size: 0, left: 0 };
 }
-function sizeAfter(i) { const n = LAB.phases[i][0]; return n === 'in' ? (LAB.phases.some(q => q[0] === 'top') ? 0.82 : 1) : n === 'top' ? 1 : n === 'out' ? 0 : n === 'hold' ? 1 : 0; }
+function sizeAfter(i, P = LAB.phases) { const n = P[i][0]; return n === 'in' ? (P.some(q => q[0] === 'top') ? 0.82 : 1) : n === 'top' ? 1 : n === 'out' ? 0 : n === 'hold' ? 1 : 0; }
 const CUE = { in: 'Breathe in', top: 'In a little more', out: 'Breathe out', hold: 'Hold', hold2: 'Hold' };
 
 // ---------- running ----------
