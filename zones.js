@@ -270,7 +270,7 @@ const SCRUB_T = { on: false };
     return i + (p - C[i]) / (C[i + 1] - C[i]);
   };
   document.addEventListener('touchstart', e => {
-    g = null;
+    g = null; SCRUB_T.until = 0;
     const bar = e.target.closest?.('#tabs');
     if (!bar || e.touches.length !== 1 || e.target.closest('#fab')) return;
     if (!pillGeo()) return;
@@ -310,7 +310,7 @@ const SCRUB_T = { on: false };
     pillPlace(was.cur, false);
   };
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
-  // The tap a slide ends in is not a tap on the tab under it.
+  // The tap a slide ends in is not a tap on the tab under it (a new touch is a new tap).
   document.addEventListener('click', e => { if (e.target.closest?.('#tabs a') && performance.now() < (SCRUB_T.until || 0)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 })();
 const TABC = { today: 'var(--accent)', food: 'var(--fuel)', recovery: 'var(--heart)', review: 'var(--sleep)' };
@@ -358,7 +358,7 @@ function peekable(t) {
     sh._anim = springRun({ from: h, to: base, w: 'medium', onUpdate: x => sheetMove(sh, x, h), onDone: () => { sh._anim = null; } });
   };
   document.addEventListener('touchstart', e => {
-    stop();
+    stop(); PEEK.swallow = 0;
     if (e.touches.length !== 1 || pop || !motionOK()) return;
     const el = peekable(e.target), t = e.touches[0];
     if (!el || edgeTouch(t.clientX)) return;
@@ -388,8 +388,9 @@ function peekable(t) {
   };
   document.addEventListener('touchend', () => end(false));
   document.addEventListener('touchcancel', () => end(true));
-  // The click a held finger may still end in has done its work already.
-  document.addEventListener('click', e => { if (performance.now() < PEEK.swallow && peekable(e.target)) { PEEK.swallow = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  // The click a held finger may still end in has done its work already, whatever is under it now (the sheet's own
+  // scrim, by then): a new touch is a new tap.
+  document.addEventListener('click', e => { if (performance.now() < PEEK.swallow) { PEEK.swallow = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   document.addEventListener('contextmenu', e => { if (peekable(e.target)) e.preventDefault(); });
 })();
 

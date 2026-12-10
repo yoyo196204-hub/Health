@@ -6,7 +6,7 @@
 // moves (a slow frame there is a drag that stutters under the finger; layouts there mean the browser was made to lay
 // the page out for a move that only needed to shift something) and in the 700 ms after it lifts (the spring home,
 // and any save and redraw the gesture asked for). A frame is slow when it takes over 34 ms (two refreshes at 60 Hz). SIZE=phone or SIZE=tablet runs one size;
-// ONLY=gestures skips the screens; PROFILE_OUT=file.json keeps the numbers; TRACE=dir keeps a Chrome trace per screen; CPU=today,food prints where an
+// ONLY=gestures skips the screens; CHECK=1 fails when a gesture drops frames under the finger; PROFILE_OUT=file.json keeps the numbers; TRACE=dir keeps a Chrome trace per screen; CPU=today,food prints where an
 // action's time goes.
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -137,7 +137,7 @@ async function run(browser, size, seed, url) {
   const gest = [];
   const at = sel => page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }, sel);
   const home = async h => { await page.evaluate(x => { pop = null; location.hash = x; }, h); await page.waitForTimeout(600); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(200); };
-  // Sideways across Today to Food: the page follows the finger, then the next tab is drawn.
+  // Sideways on Today's title band to Food: the page and Food beside it follow the finger, then Food is drawn in place.
   await home('today');
   {
     const r = await at('#view header h1'), y = r.y + r.h / 2, x0 = Math.min(W - 60, r.x + 330);
@@ -208,6 +208,26 @@ async function run(browser, size, seed, url) {
   // Pull to refresh from the top of Today, short of the line.
   await home('today');
   gest.push(await measure('Pull down, short of refresh', () => touch(line(W / 2, 260, W / 2, 330, 14))));
+  // The gesture zones (zones.js). Sideways in the content: only what is under the finger may move, never the page.
+  await home('today');
+  {
+    const r = await at('.trio');
+    if (r) gest.push(await measure('Sideways in the content', () => touch(line(Math.min(W - 40, r.x + r.w - 20), r.y + r.h / 2, r.x + 40, r.y + r.h / 2 + 4, 16))));
+  }
+  // A finger slid along the tab bar from Today to Heart: the indicator stretches, the pages turn as it passes Food.
+  await home('today');
+  {
+    const a = await at('#tabs a[href="#today"]'), b = await at('#tabs a[href="#recovery"]');
+    if (a && b) gest.push(await measure('Slide along the tab bar', () => touch(line(a.x + a.w / 2, a.y + 20, b.x + b.w / 2, b.y + 20, 30)), 1100));
+  }
+  // A night held until its sheet peeks, then slid up to keep it.
+  await home('recovery-sleep');
+  await page.evaluate(() => document.querySelector('#view [data-act="dayx"]')?.scrollIntoView({ block: 'center' })); await page.waitForTimeout(300);
+  {
+    const r = await at('#view [data-act="dayx"]');
+    if (r) gest.push(await measure('Hold a night, slide up', () => touch(line(r.x + r.w / 2, r.y + r.h / 2, r.x + r.w / 2, r.y + r.h / 2 - 160, 16), 520)));
+    await page.evaluate(() => { if (pop) closePop(); }); await page.waitForTimeout(500);
+  }
 
   // Where an action's time goes: a CPU profile of save + render on each main tab, by self time per function.
   if (process.env.CPU) {
@@ -245,5 +265,15 @@ async function run(browser, size, seed, url) {
     console.table(r.gestures);
   }
   if (process.env.PROFILE_OUT) fs.writeFileSync(process.env.PROFILE_OUT, JSON.stringify(all, null, 1));
+  // CHECK=1: the frame-time check. While a finger moves anything, at most one frame may be slow (the one in which a
+  // gesture that turns a page lays its neighbour out, as the finger lands), none may take over 100 ms, and nothing
+  // may make the browser lay the page out more than twice (the landing). Run at the phone's size, CPU slowed 4x.
+  if (process.env.CHECK) {
+    const bad = [];
+    for (const [size, r] of Object.entries(all)) for (const g of r.gestures) {
+      if (g.dragSlow > 1 || g.dragWorst > 100 || g.dragLayouts > 2) bad.push(`${size} ${g.gesture}: ${g.dragSlow} slow frames, worst ${g.dragWorst} ms, ${g.dragLayouts} layouts while the finger moved`);
+    }
+    if (bad.length) { console.log('\nFrame-time check failed:\n  ' + bad.join('\n  ')); process.exitCode = 1; } else console.log('\nFrame-time check: every gesture kept up with the finger.');
+  }
   await browser.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

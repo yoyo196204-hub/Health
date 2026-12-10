@@ -52,6 +52,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
   const center = sel => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; }, sel);
   const T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' || type === 'touchCancel' ? [] : [{ x, y }] });
   const viewX = () => page.evaluate(() => { const m = /translate3d\((-?[\d.]+)px/.exec(document.getElementById('view').style.transform); return m ? +m[1] : 0; });
+  // Whatever was let go of comes to rest: the strip still, its neighbours gone, any sheet settled (up to 4 s on a slow machine).
+  const rest = () => page.waitForFunction(() => !PG.anim && !PG.kind && !document.getElementById('ghosts') && !document.querySelector('#sheet .sheet')?._anim, null, { timeout: 4000 }).then(() => page.waitForTimeout(150));
   const bandY = () => page.evaluate(() => { const r = document.querySelector('#view header h1').getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
   await test('the header band is a pager: the next tab is drawn beside the page, and both follow the finger exactly', async () => {
     await go('today'); await page.evaluate(() => scrollTo(0, 0));
@@ -70,7 +72,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(await page.evaluate(() => !!document.querySelector('#ghosts .vg .fsum, #ghosts .vg .dstrip')), 'and it is Food');
     // Held still before letting go: no flick, past half way, so it settles on Food.
     await page.waitForTimeout(150);
-    await T('touchEnd'); await page.waitForTimeout(900);
+    await T('touchEnd'); await rest();
     assert.deepStrictEqual(await page.evaluate(() => [tab, document.getElementById('view').style.transform, document.querySelectorAll('#ghosts').length]), ['food', '', 0]);
   });
   await test('the pager: let go short of half way and the page springs back; a flick turns it from a short drag', async () => {
@@ -78,12 +80,12 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     const y = await bandY();
     await T('touchStart', 330, y);
     for (let i = 1; i <= 8; i++) { await T('touchMove', 330 - i * 12, y); await page.waitForTimeout(24); }
-    await page.waitForTimeout(150); await T('touchEnd'); await page.waitForTimeout(900);
+    await page.waitForTimeout(150); await T('touchEnd'); await rest();
     assert.deepStrictEqual(await page.evaluate(() => [tab, document.getElementById('view').style.transform, !!document.getElementById('ghosts')]), ['today', '', false]);
     // 90 px in 50 ms: projected well past half way.
     await T('touchStart', 330, y);
     for (let i = 1; i <= 3; i++) { await T('touchMove', 330 - i * 30, y); await page.waitForTimeout(16); }
-    await T('touchEnd'); await page.waitForTimeout(900);
+    await T('touchEnd'); await rest();
     assert.strictEqual(await page.evaluate(() => tab), 'food');
   });
   await test('the pager: a finger on the page while it is still moving stops it in the hand', async () => {
@@ -100,7 +102,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     // The finger has it: moving it back moves the page back, and letting go there settles on Today.
     for (let i = 1; i <= 6; i++) { await T('touchMove', 200 + i * 30, 500); await page.waitForTimeout(20); }
     assert.ok(await viewX() > a, 'the page follows the finger that caught it');
-    await page.waitForTimeout(150); await T('touchEnd'); await page.waitForTimeout(900);
+    await page.waitForTimeout(150); await T('touchEnd'); await rest();
     assert.deepStrictEqual(await page.evaluate(() => [tab, document.getElementById('view').style.transform]), ['today', '']);
   });
   await test('a sideways swipe in the content moves only what is under the finger, never the page', async () => {
@@ -110,7 +112,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await T('touchStart', 340, c.y);
     const xs = [];
     for (let i = 1; i <= 12; i++) { await T('touchMove', 340 - i * 22, c.y + 3); await page.waitForTimeout(16); xs.push(await viewX()); }
-    await T('touchEnd'); await page.waitForTimeout(600);
+    await T('touchEnd'); await rest();
     assert.ok(xs.every(x => x === 0), `the page moved: ${xs.join(',')}`);
     assert.deepStrictEqual(await page.evaluate(() => [tab, !!document.getElementById('ghosts')]), ['today', false]);
   });
@@ -120,7 +122,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await T('touchStart', w - 8, y);
     const xs = [];
     for (let i = 1; i <= 10; i++) { await T('touchMove', w - 8 - i * 28, y); await page.waitForTimeout(16); xs.push(await viewX()); }
-    await T('touchEnd'); await page.waitForTimeout(600);
+    await T('touchEnd'); await rest();
     assert.ok(xs.every(x => x === 0), `the page moved: ${xs.join(',')}`);
     assert.strictEqual(await page.evaluate(() => tab), 'today');
   });
@@ -138,7 +140,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.strictEqual(await page.evaluate(() => tab), 'food', 'reaching Food turns the page to it');
     // On to Heart, past the log button.
     for (let i = 1; i <= steps; i++) { await T('touchMove', pos[1][0] + (pos[2][0] - pos[1][0]) * i / steps, pos[0][1]); await page.waitForTimeout(16); }
-    await T('touchEnd'); await page.waitForTimeout(900);
+    await T('touchEnd'); await rest();
     assert.deepStrictEqual(await page.evaluate(() => [tab, location.hash, !!document.getElementById('ghosts')]), ['recovery', '#recovery', false]);
     assert.ok(!(await pill()).includes('scale(1.'), 'the indicator gathers on the tab it was let go on');
     // A tap is still a tap.
@@ -155,7 +157,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(await page.evaluate(() => !!document.querySelector('#ghosts .vg .trio')), 'Today is drawn under it');
     assert.strictEqual(await viewX(), 152);
     for (let i = 1; i <= 6; i++) { await T('touchMove', 280 + i * 15, y); await page.waitForTimeout(20); }
-    await page.waitForTimeout(150); await T('touchEnd'); await page.waitForTimeout(900);
+    await page.waitForTimeout(150); await T('touchEnd'); await rest();
     assert.deepStrictEqual(await page.evaluate(() => [tab, location.hash, document.getElementById('view').style.transform]), ['today', '#today', '']);
   });
   await test('hold a card to peek at its sheet: let go and it goes; slide up and it stays', async () => {
@@ -164,11 +166,12 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     const c = await center('#view [data-act="dayx"]');
     await T('touchStart', c.x, c.y); await page.waitForTimeout(550);
     assert.deepStrictEqual(await page.evaluate(() => [pop?.kind, document.querySelector('#sheet .sheet')?.classList.contains('peek')]), ['dayx', true], 'it peeks while held');
-    await T('touchEnd'); await page.waitForTimeout(900);
+    await T('touchEnd'); await rest(); await page.waitForFunction(() => !pop && location.hash === '#recovery-sleep', null, { timeout: 3000 }).catch(() => {});
     assert.deepStrictEqual(await page.evaluate(() => [pop, location.hash]), [null, '#recovery-sleep'], 'let go: it goes, and nothing else opens');
     await T('touchStart', c.x, c.y); await page.waitForTimeout(550);
+    assert.strictEqual(await page.evaluate(() => pop?.kind), 'dayx', 'it peeks again');
     for (let i = 1; i <= 8; i++) { await T('touchMove', c.x, c.y - i * 20); await page.waitForTimeout(20); }
-    await page.waitForTimeout(100); await T('touchEnd'); await page.waitForTimeout(900);
+    await page.waitForTimeout(100); await T('touchEnd'); await rest();
     assert.deepStrictEqual(await page.evaluate(() => [pop?.kind, document.querySelector('#sheet .sheet')?.style.transform || '']), ['dayx', ''], 'slid up: it stays open, at rest');
     await page.evaluate(() => closePop()); await page.waitForTimeout(500);
     // A plain tap opens it at once, as before.
@@ -178,9 +181,9 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
   });
   await test('the arrow keys turn the page as the band does', async () => {
     await go('today'); await page.evaluate(() => { scrollTo(0, 0); document.activeElement?.blur(); });
-    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(900);
+    await page.keyboard.press('ArrowRight'); await rest();
     assert.strictEqual(await page.evaluate(() => tab), 'food');
-    await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(900);
+    await page.keyboard.press('ArrowLeft'); await rest();
     assert.deepStrictEqual(await page.evaluate(() => [tab, !!document.getElementById('ghosts')]), ['food', false], 'on Food, left is the day before');
     assert.strictEqual(await page.evaluate(() => day), await page.evaluate(() => shift(todayKey(), -1)));
     await page.evaluate(() => { day = todayKey(); location.hash = 'today'; }); await page.waitForTimeout(500);
