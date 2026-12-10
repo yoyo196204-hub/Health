@@ -27,7 +27,15 @@ cardio and the strap lab.
   Swipe a logged food right to log it again (from a past day, for today) or left to remove it, each with Undo.
 - **Heart**: recovery and its four signals, sleep, and cardio with the strap.
 - **Insights**: the last four weeks as Do more / Cut down / Keep, the burn learned from your data, the body trend, the
-  long game against the cohort studies, and the links that hold in your own data.
+  long game against the cohort studies, and the links that hold in your own data. **Tests** tries one change (protein at
+  breakfast, last caffeine by 2 pm, a step target, bed 30 minutes earlier, dinner by 8 pm) for 14, 21 or 28 days and
+  reads one outcome (resting heart rate, HRV, sleep, the weight trend or steps) against your own 28 days before it:
+  too little data, no clear change, or a likely change with its size and 95% interval, and never a verdict before the
+  last day. Each day shows as a dot, kept or not.
+- **The weekly review**: from Sunday evening, Today's week card has Review: one short sheet of what moved, what was
+  logged and missed (a dot a day), one thing to keep and one to change. Done saves it as seen; Insights › Week keeps it.
+- **How sure**: every derived figure (the burn, the targets, the weight trend, the day's verdict, a test's result) says
+  in words what stands behind it and how sure it is ("30 complete days · sure"), worked out once in `facts.js`.
 - **You**: targets, goal, training, data sources, data checks, backup, reminders and the evidence library.
 
 Things that move, each with a plain button or key that does the same (and each off under You › Feel's motion setting): the

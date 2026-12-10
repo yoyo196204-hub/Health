@@ -211,12 +211,12 @@ function bodyMove() {
   return `<div class="duo slim">
     <button class="card tap" data-act="weigh" data-s="weights" data-why="trend" style="text-align:left;font:inherit;color:inherit;border:0">
       <span class="eyebrow">Weight ${w != null ? '· today' : '· trend'}</span>
-      <div class="dualrow"><span class="kpi"><b class="num">${r1(w ?? M.W ?? T.wt)}<i>kg</i></b><span class="sub">${rate != null ? `${sign(rate, 2)} kg a week` : 'trend after a week'}${w != null ? `<br>trend ${r1(M.W ?? T.wt)} kg` : ''}</span></span>${spark}</div></button>
+      <div class="dualrow"><span class="kpi"><b class="num">${w != null ? r1(w) : fact('weight')}<i>kg</i></b><span class="sub">${rate != null ? `${sign(rate, 2)} kg a week` : 'trend after a week'}${w != null ? `<br>trend ${fact('weight')} kg` : ''}${sureOf('weight')}</span></span>${spark}</div></button>
     <section class="card tap mvcard" data-why="steps"><a class="mvlink" href="#review-long">
       <span class="eyebrow">Move</span>
       <div class="dualrow">${ring('t-steps', st / goal, { c: 'var(--move)', size: 46, stroke: 8, cls: 'mvring', inner: `<b class="num">${Math.round(Math.min(999, st / goal * 100))}<i>%</i></b>` })}<span class="kpi">` +
-        `<b class="num">${fmt(st)}</b><span class="sub">of ${fact('stepTarget')} steps<br>${Math.round(A.who)}/150 active min this week</span>` +
-        `</span></div></a><p class="sub small mvwhy">${why('steps', esc(factOf('stepTarget').word.replace(/\.$/, '')))}</p></section></div>`;
+        `<b class="num">${fmt(st)}</b><span class="sub">of ${fact('stepTarget')} steps<br>${Math.round(A.who)}/150 weekly active min</span>` +
+        `</span></div></a><p class="sub small mvwhy">${why('steps', sureOf('stepTarget'))}</p></section></div>`;
 }
 // Last night: length, stages, heart rate asleep, and how regular the week's sleep has been.
 function nightCard() {

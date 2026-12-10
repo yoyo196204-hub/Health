@@ -16,7 +16,7 @@ function sandbox() {
   };
   ctx.self = ctx;
   vm.createContext(ctx);
-  for (const f of ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'facts.js', 'play.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
+  for (const f of ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'facts.js', 'experiments.js', 'play.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   // What native.js would define outside the app, then the openGym link, which uses it.
   ctx.window = ctx; ctx.location = { origin: 'https://x', pathname: '/' };
@@ -1273,18 +1273,22 @@ test('what changed on the brief: each grade carries an arrow and last week\'s fi
   assert.match(run(c, 'briefChange({ t: "X", n: { v: 100 } }, { all: { X: { v: "101", n: { v: 101, s: "101" } } } }, "up")'), /→ same/);
   assert.match(run(c, 'briefChange({ t: "Y", n: { v: 1 } }, { all: {} }, "up")'), /new/);
 });
-test('the week in review: what moved is only a change clear of the spread, what held the rest, then the week focus', c => {
+test('the week in review: what moved is only a change clear of the spread, then the week focus; the rest held', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
   for (const f of ['ui.js', 'view-watch.js', 'week.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
   run(c, 'memo.clear()');
   const C = run(c, 'weekReview(weekEnd())'), R = run(c, 'weekRows(weekEnd())');
-  assert.deepStrictEqual(C.map(x => x.k), ['moved', 'held', 'focus']);
-  assert.strictEqual(C[2].body, run(c, 'esc(weekFocus(weekRows(weekEnd())).t)'));
+  assert.deepStrictEqual(C.map(x => x.k), ['moved', 'focus']);
+  // What held is everything with two weeks to compare that did not move clearly: never in both.
+  const Mv = run(c, 'weekMoves(weekEnd())');
+  for (const h of Mv.held) assert.ok(!Mv.moved.some(m => m.t === h.t), h.t);
+  assert.strictEqual(C[1].body, run(c, 'esc(weekFocus(weekRows(weekEnd())).t)'));
   const clear = R.rows.filter(r => r.now != null && r.C?.clear).map(r => r.key);
   for (const r of R.rows.filter(r => r.now != null && r.was != null && !r.C?.clear)) assert.doesNotMatch(C[0].body, new RegExp(`>${r.label}\\b`), `${r.key} did not move clearly`);
   assert.ok(clear.length || /Weight|Nothing past/.test(C[0].body));
   // Shown until put away, never after the week is over; read is per week.
-  assert.match(run(c, 'weekDue()'), /<dt>Moved<\/dt>[\s\S]*<dt>Held<\/dt>[\s\S]*<dt>Next week<\/dt>/);
+  assert.match(run(c, 'weekDue()'), /data-act="ritual"[\s\S]*<dt>Moved<\/dt>[\s\S]*<dt>Next week<\/dt>/);
+  assert.doesNotMatch(run(c, 'weekDue()'), /<dt>Held<\/dt>/);
   run(c, 'S.meta.wk = weekEnd()'); assert.strictEqual(run(c, 'weekDue()'), '');
 });
 test('no dead code: every top-level function in the app is used somewhere else', () => {
@@ -2936,6 +2940,142 @@ test('the morning check fact: days since the last, and what a lapse costs, from 
   // No strap, no check ever: nothing to ask.
   run(c, "S.hrv = {}; S.meta.h9 = null; memo.clear()");
   assert.strictEqual(run(c, 'factOf("morningCheck").owned'), false); assert.strictEqual(run(c, 'factOf("morningCheck").confidence'), 'none');
+});
+
+// ---------- Batch 5: experiments, confidence in words, the weekly review ----------
+// A deterministic wobble, so the synthetic days are the same on every run.
+function wobble(seed = 7) { let x = seed; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648 - 0.5; }; }
+// Morning HRV (the strap's check) for `n` days ending `end` days ago, around `mu` ms.
+function hrvDays(c, from, to, mu, seed) {
+  const r = wobble(seed);
+  for (let i = from; i >= to; i--) run(c, `S.hrv[shift(todayKey(), -${i})] = { rmssd: ${(mu + r() * 8).toFixed(1)}, hr: 58, q: 95 }`);
+}
+test('an experiment reads the outcome against your own baseline: likely, no clear change, or too little data', c => {
+  // 28 baseline mornings around 40 ms, then a 14-day test that ended four days ago with mornings around 49.
+  hrvDays(c, 50, 19, 40, 3); hrvDays(c, 18, 0, 49, 5);
+  run(c, "S.exps[shift(todayKey(), -18)] = { c: 'bed', o: 'hrv', n: 14 }; memo.clear()");
+  const R = run(c, 'expRead(expList()[0])');
+  assert.strictEqual(R.done, true); assert.strictEqual(R.verdict, 'likely'); assert.strictEqual(R.good, true);
+  assert.strictEqual(R.nA, 14, 'each day of the test is read on the morning after');
+  assert.ok(R.nB >= 25, `baseline of ${R.nB}`);
+  assert.ok(R.lo > 0 && R.d > 5 && R.d < 13, `+${R.d} ms (${R.lo} to ${R.hi})`);
+  assert.ok(['moderate', 'large'].includes(R.size));
+  assert.match(run(c, 'expWords(expRead(expList()[0]))'), /^Likely change, (moderate|large) for the better: \d+ ms higher \(\d+ to \d+\), 14 days against \d+ before\.$/);
+  // The same test where nothing changed: the interval includes zero, and it says so.
+  run(c, "S.hrv = {}"); hrvDays(c, 50, 0, 40, 11); run(c, 'memo.clear()');
+  const N = run(c, 'expRead(expList()[0])');
+  assert.strictEqual(N.verdict, 'none'); assert.ok(N.lo < 0 && N.hi > 0);
+  assert.match(run(c, 'expWords(expRead(expList()[0]))'), /^No clear change: /);
+  // Too little: no baseline but the first morning (which still shows the day before the change).
+  run(c, "S.hrv = {}"); hrvDays(c, 18, 0, 49, 5); run(c, 'memo.clear()');
+  assert.strictEqual(run(c, 'expRead(expList()[0]).verdict'), 'few');
+  assert.match(run(c, 'expWords(expRead(expList()[0]))'), /^Too little data: 1 baseline day of 7\.$/);
+});
+test('while a test runs, a change that clears zero is only leaning: no verdict before the last day', c => {
+  hrvDays(c, 40, 10, 40, 3); hrvDays(c, 9, 0, 52, 5);
+  run(c, "S.exps[shift(todayKey(), -10)] = { c: 'bed', o: 'hrv', n: 21 }; memo.clear()");
+  const R = run(c, 'expRead(expActive())');
+  assert.strictEqual(R.done, false); assert.strictEqual(R.day, 11); assert.strictEqual(R.of, 21);
+  assert.strictEqual(R.verdict, 'lean');
+  assert.match(run(c, 'expWords(expRead(expActive()))'), /^Leaning better: .* Wait for day 21\.$/);
+  // Too early: two mornings in, there is nothing to say yet, and the words say how many there are.
+  run(c, "delete S.exps[shift(todayKey(), -10)]; S.exps[shift(todayKey(), -2)] = { c: 'bed', o: 'hrv', n: 14 }; memo.clear()");
+  assert.strictEqual(run(c, 'expRead(expActive()).verdict'), 'few');
+  assert.match(run(c, 'expWords(expRead(expActive()))'), /^Too little data: 2 of 7 days so far\.$/);
+});
+test('the weight outcome compares the trend, in kg a week, not single weigh-ins', c => {
+  const r = wobble(9);
+  for (let i = 45; i >= 15; i--) run(c, `S.weights[shift(todayKey(), -${i})] = ${(90 + r() * 0.8).toFixed(2)}`);
+  for (let i = 14; i >= 1; i--) run(c, `S.weights[shift(todayKey(), -${i})] = ${(90 - (14 - i) * 0.1 + r() * 0.8).toFixed(2)}`);
+  run(c, "S.exps[shift(todayKey(), -14)] = { c: 'pbreak', o: 'weight', n: 14 }; memo.clear()");
+  const R = run(c, 'expRead(expList()[0])');
+  assert.strictEqual(R.verdict, 'likely'); assert.strictEqual(R.good, true);
+  assert.ok(R.d < -0.4 && R.d > -1.1, `${R.d} kg a week`);
+  assert.match(run(c, 'expEffect(expRead(expList()[0]))'), /kg a week faster down/);
+});
+test('an experiment counts the days the change was kept, and a change kept on too few days is said to say little', c => {
+  hrvDays(c, 50, 0, 40, 3);
+  run(c, "S.exps[shift(todayKey(), -14)] = { c: 'caf', o: 'hrv', n: 14 }");
+  // Tags answered on 10 of the 14 days: late caffeine on 6 of them.
+  for (let i = 14; i >= 5; i--) run(c, `S.tags[shift(todayKey(), -${i})] = ${i % 5 < 3 ? "['caf']" : "['none']"}`);
+  run(c, 'memo.clear()');
+  const R = run(c, 'expRead(expList()[0])');
+  assert.strictEqual(R.told, 10); assert.strictEqual(R.yes + R.no, 10);
+  assert.strictEqual(R.no, 6); assert.strictEqual(R.lowKept, true);
+  assert.strictEqual(R.kept.filter(v => v === null).length, 4, 'unanswered days are unknown, never kept');
+  assert.strictEqual(run(c, "factOf('experiment').confidence"), 'low', 'a change kept on too few days cannot be sure');
+});
+test('starting and ending a test: one at a time, never without a baseline, and ended on day one it goes', c => {
+  assert.strictEqual(run(c, "expStart('bed', 'hrv', 14)"), false, 'no baseline: no start');
+  hrvDays(c, 30, 1, 40, 3); run(c, 'memo.clear()');
+  assert.strictEqual(run(c, "expStart('bed', 'hrv', 15)"), false, 'only 14, 21 or 28 days');
+  assert.strictEqual(run(c, "expStart('bed', 'hrv', 14)"), true);
+  assert.strictEqual(run(c, "expStart('dinner', 'hrv', 14)"), false, 'one at a time');
+  assert.strictEqual(run(c, 'expActive().start'), run(c, 'todayKey()'));
+  assert.strictEqual(run(c, 'expEnd(todayKey())'), 'gone');
+  assert.strictEqual(run(c, 'expList().length'), 0);
+  // Ended part way: kept, with its last day yesterday.
+  run(c, "S.exps[shift(todayKey(), -5)] = { c: 'dinner', o: 'rhr', n: 21 }");
+  assert.strictEqual(run(c, 'expEnd(shift(todayKey(), -5))'), true);
+  assert.strictEqual(run(c, 'S.exps[shift(todayKey(), -5)].end'), run(c, 'shift(todayKey(), -1)'));
+  assert.strictEqual(run(c, 'expActive()'), null); assert.strictEqual(run(c, 'expPast().length'), 1);
+  // The step target is fixed at the start.
+  run(c, "for (const k of range(30)) S.steps[k] = 9000; memo.clear()");
+  assert.strictEqual(run(c, "expStart('steps', 'steps', 21)"), true);
+  assert.strictEqual(run(c, 'S.exps[todayKey()].x'), run(c, "factOf('stepTarget').value"));
+});
+test('experiments and weekly reviews are stored, cleaned and merged like any other dated record', c => {
+  c.raw = { exps: { '2026-11-01': { c: 'bed', o: 'hrv', n: 14, x: -30, end: '2026-11-08' }, '2026-11-20': { c: 'nope', o: 'hrv', n: 14 }, '2026-11-21': { c: 'bed', o: 'hrv', n: 400 }, bad: { c: 'bed', o: 'hrv', n: 14 } },
+    reviews: { '2026-11-29': { at: 1764400000000, m: ['Weight −0.4 kg', '<b>x</b>'], l: { food: 5, wt: 9, sl: 7 }, keep: { t: 'Steps', ev: 'steps' }, change: { t: 'Protein to 135 g', ev: 'protein' } }, '2026-11-22': { m: [] } } };
+  run(c, 'S = sanitize(raw)');
+  assert.deepStrictEqual(run(c, 'S.exps'), { '2026-11-01': { c: 'bed', o: 'hrv', n: 14, x: -30, end: '2026-11-08' } });
+  const V = run(c, "S.reviews['2026-11-29']");
+  assert.deepStrictEqual(V.l, { food: 5, sl: 7 }, 'a count over 7 days is dropped');
+  assert.deepStrictEqual(V.keep, { t: 'Steps', ev: 'steps' });
+  assert.strictEqual(run(c, "S.reviews['2026-11-22']"), undefined, 'no time saved: not a review');
+  assert.strictEqual(run(c, 'JSON.stringify(sanitize(JSON.parse(JSON.stringify(S))))'), run(c, 'JSON.stringify(S)'));
+  assert.ok(run(c, "DEV_DATED.includes('exps') && DEV_DATED.includes('reviews')"), 'the other device gets them');
+});
+test('every derived figure says what stands behind it and how sure it is, in words, from the fact itself', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); memo.clear()');
+  for (const k of ['burn', 'burnUsed', 'kcal', 'weight', 'stepTarget', 'recovery', 'verdict', 'hrvRange', 'experiment']) {
+    const t = run(c, `sureText('${k}')`), F = run(c, `factOf('${k}')`);
+    assert.ok(typeof t === 'string' && t.length < 48, `${k}: "${t}"`);
+    if (F.confidence !== 'none' && F.value != null && F.confidence !== 'formula' && k !== 'verdict') assert.ok(t.startsWith(String(F.n)), `${k}: "${t}" from n ${F.n}`);
+    assert.match(run(c, `sureOf('${k}')`), new RegExp(`^<span class="fsure" data-sure="${k}">`));
+  }
+  assert.match(run(c, "sureText('weight')"), /^\d+ weigh-ins · (sure|a rough guide)$/);
+  assert.match(run(c, "sureText('verdict')"), /^\d of 4 signals · |^No data yet$/);
+  // The burn while it is still learning: the formula, said so.
+  run(c, 'const em1 = energyModel; energyModel = (...a) => Object.assign({}, em1(...a), { conf: "calibrating" }); memo.clear()');
+  assert.match(run(c, "sureText('burn')"), /^Textbook formula · \d+ complete days? so far$/);
+  // No test running: nothing to be sure of.
+  assert.strictEqual(run(c, "sureText('experiment')"), 'No data yet');
+});
+test('the weekly review: what moved, the days logged of seven, one thing to keep and one to change, saved as seen', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
+  for (const f of ['ui.js', 'view-watch.js', 'view-review.js', 'week.js', 'view-tests.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  run(c, 'memo.clear()');
+  const end = run(c, 'weekEnd()'), W = run(c, 'weekRitual(weekEnd())');
+  assert.deepStrictEqual(W.logged.map(x => x.id).slice(0, 4), ['food', 'wt', 'sl', 'st']);
+  const days = run(c, 'range(7, weekEnd())');
+  assert.strictEqual(W.logged[1].n, days.filter(k => c.S.weights[k] != null).length, 'weigh-ins counted from the days themselves');
+  for (const x of W.logged) { assert.strictEqual(x.days.length, 7); assert.strictEqual(x.days.filter(Boolean).length, x.n); }
+  assert.ok(W.change && W.change.t === run(c, 'weekFocus(weekRows(weekEnd())).t'), 'change is the week focus');
+  assert.ok(!W.keep || W.keep.t !== W.change.t, 'never keep what is to change');
+  assert.ok(W.moved.length <= 3);
+  // Saved: as it was seen, and the card on Today goes.
+  run(c, 'weekSave(weekEnd())');
+  const V = run(c, 'S.reviews[weekEnd()]');
+  assert.strictEqual(run(c, 'S.meta.wk'), end);
+  assert.deepStrictEqual(V.change, W.change); assert.strictEqual(V.l.food, W.logged[0].n);
+  assert.strictEqual(run(c, 'weekDue()'), '');
+  // A later change to the data does not rewrite what was decided.
+  run(c, 'for (const k of range(7, weekEnd())) delete S.food[k]; memo.clear()');
+  assert.match(run(c, 'reviewSaved(weekEnd())'), new RegExp(W.change.t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(run(c, 'vRitual({ end: weekEnd() })'), /Save again/);
+  // A week with nothing saved offers the review.
+  assert.match(run(c, 'reviewSaved(shift(weekEnd(), -7))'), /data-act="ritual"/);
 });
 
 (async () => {
