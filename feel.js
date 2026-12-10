@@ -197,7 +197,8 @@ function edgeTouch(x) { return x < EDGE || x > innerWidth - EDGE; }
     st = null;
     if (e.touches.length !== 1) return;
     const t = e.touches[0], x = t.clientX;
-    if (edgeTouch(x) || e.target.closest('#toast, input, select, textarea')) return;
+    // A finger landing while the page is being turned catches the page (zones.js), not the row under it.
+    if (edgeTouch(x) || pagerBusy() || e.target.closest('#toast, input, select, textarea')) return;
     const row = e.target.closest('[data-swipe]'), food = !row && e.target.closest('.foods li[data-press]');
     const el = row || (food && !e.target.closest('button') ? food : null);
     if (!el) return;
@@ -380,7 +381,7 @@ const PTR_AT = 64;
     || t.closest('input, textarea, select, [data-fling], .callout, .banner, #toast, .chips, .jumps, .seg, .sheet, .wave, .trace, .cards, .todo, [data-swipe], .orb, .bx, .scrub, #fab, #quick');
   document.addEventListener('touchstart', e => {
     y0 = null;
-    if (scrollY > 2 || e.touches.length > 1 || blocked(e.target) || REFRESH.on) return;
+    if (scrollY > 2 || e.touches.length > 1 || blocked(e.target) || REFRESH.on || pagerBusy()) return;
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; armed = false; active = false; pull = 0;
   }, { passive: true });
   document.addEventListener('touchmove', e => {

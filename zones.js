@@ -173,6 +173,8 @@ function pagerLand(side) {
   setTimeout(() => { if (PG.landing && performance.now() - PG.landing.at > 380) pagerDone(); }, 400);
 }
 function pagerLanding() { return !!PG.landing; }
+// The strip is moving or held: a finger landing now is catching it, not starting anything under it.
+function pagerBusy() { return !!(PG.g || (PG.anim && PG.kind)); }
 function pagerLanded() { if (PG.landing) pagerDone(); }
 // Let go at x with velocity v: the flick's projected stop decides the page (never more than one), and a heavy spring
 // carries the strip there from the finger's speed.
@@ -183,7 +185,7 @@ function pagerRelease(v) {
   if (side === 'next' && v > 300) side = null;
   if (side === 'prev' && v < -300) side = null;
   const target = side === 'next' ? -W : side === 'prev' ? W : 0;
-  if (side) buzz('swipe');
+  if (side) { buzz('swipe'); hintDone(); }
   PG.anim = springRun({ from: PG.x, to: target, v, w: 'heavy', eps: 0.5, onUpdate: pagerApply,
     onDone: () => { PG.anim = null; if (side) pagerLand(side); else pagerDone(); } });
 }
@@ -295,11 +297,13 @@ const SCRUB_T = { on: false };
     const near = clamp(Math.round(f), 0, TABS.length - 1);
     if (near !== g.cur) {
       const from = g.cur; g.cur = near;
-      buzz('detent');
+      buzz('detent'); hintDone();
       $('#tabs').style.setProperty('--tc', TABC[TABS[near]]);
+      // The tab is drawn at once, sliding in from the side the finger is heading (route() and slideIn below): the
+      // page keeps up with the finger instead of waiting for a turn to finish.
       const to = TABS[near];
-      // One along from the tab on screen: the page turns as on the pager. Further, or on a wide screen: it is drawn.
-      if (!(from >= 0 && Math.abs(near - TABS.indexOf(tab)) === 1 && pagerStep(near > TABS.indexOf(tab) ? 1 : -1, to))) { if (location.hash !== '#' + to || overlay) location.hash = to; }
+      if (location.hash !== '#' + to || overlay) location.hash = to;
+      void from;
     }
   }, { passive: false });
   const end = () => {
@@ -314,6 +318,23 @@ const SCRUB_T = { on: false };
   document.addEventListener('click', e => { if (e.target.closest?.('#tabs a') && performance.now() < (SCRUB_T.until || 0)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 })();
 const TABC = { today: 'var(--accent)', food: 'var(--fuel)', recovery: 'var(--heart)', review: 'var(--sleep)' };
+
+// ---------- a tab drawn by a tap or the tab bar ----------
+// A tab reached from the tab bar is drawn at once and slides in, on the medium spring, from the side of the tab it
+// comes from, a fifth of the width, as the indicator travels there: the same direction the pager moves, without
+// the picture of a neighbour first, so a finger sliding along the bar is never kept waiting.
+const SLIDE = { anim: null };
+function slideIn(dir) {
+  const v = $('#view');
+  SLIDE.anim?.stop(); SLIDE.anim = null;
+  if (!v || !motionOK()) return;
+  const W = Math.round(innerWidth * 0.2);
+  v.style.transition = 'none';
+  const put = x => { v.style.transform = Math.abs(x) > 0.3 ? `translate3d(${x.toFixed(1)}px, 0, 0)` : ''; v.style.opacity = Math.abs(x) > 0.3 ? (1 - Math.abs(x) / W * 0.5).toFixed(3) : ''; };
+  put(dir * W);
+  SLIDE.anim = springRun({ from: dir * W, to: 0, w: 'medium', eps: 0.5, onUpdate: put,
+    onDone: () => { SLIDE.anim = null; put(0); requestAnimationFrame(() => { if (!SLIDE.anim && !PG.kind) v.style.transition = ''; }); } });
+}
 
 // ---------- the arrow keys ----------
 // Left and right turn the page, as the header band does: the tabs, the days on Food, Back on a page.
@@ -350,7 +371,7 @@ function peekable(t) {
     try { el.click(); } finally { PEEK.opening = false; }
     const sh = $('#sheet .sheet');
     if (!sh || !pop) { PEEK.on = false; g = null; return; }
-    buzz('detent');
+    buzz('detent'); hintDone();
     sh.classList.add('peek'); sh.classList.remove('enter');
     const h = sh._h = sh.offsetHeight, base = Math.max(0, h - Math.min(h, innerHeight * 0.5));
     Object.assign(g, { sh, h, base, y: g.lastY, open: true, tr: tracker() });
@@ -359,7 +380,7 @@ function peekable(t) {
   };
   document.addEventListener('touchstart', e => {
     stop(); PEEK.swallow = 0;
-    if (e.touches.length !== 1 || pop || !motionOK()) return;
+    if (e.touches.length !== 1 || pop || !motionOK() || pagerBusy()) return;
     const el = peekable(e.target), t = e.touches[0];
     if (!el || edgeTouch(t.clientX)) return;
     g = { el, x0: t.clientX, y0: t.clientY, lastY: t.clientY, t: setTimeout(open, 380) };

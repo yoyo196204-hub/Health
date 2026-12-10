@@ -250,7 +250,11 @@ function route() {
     addNext = null;
     if (landing) pagerLanded();
   };
-  dir && !landing ? transition(dir, go) : go();
+  // From tab to tab on a phone (a tap or the tab bar's slide): drawn at once, sliding in from its side (zones.js),
+  // unless a tapped ring is morphing into it.
+  const morphs = typeof MORPH !== 'undefined' && MORPH.src && performance.now() - MORPH.src.t < 600;
+  if ((dir === 'fwd' || dir === 'back') && !landing && !morphs && !WIDE.matches) { go(); slideIn(dir === 'fwd' ? 1 : -1); }
+  else dir && !landing ? transition(dir, go) : go();
 }
 function goBack() { if (history.length > 1) history.back(); else location.hash = tab; }
 function refreshAdd() { if (paneMeal()) return render(); const m = overlay.key; paint($('#rows'), addRows(m)); $('#foot').innerHTML = addFoot(m); settle(); }

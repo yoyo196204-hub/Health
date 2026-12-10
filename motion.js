@@ -232,7 +232,7 @@ const FLING = {};      // what a fling on [data-fling] does, filled in by each s
     g = null;
     if (e.touches.length !== 1) return;
     const el = e.target.closest(SEL);
-    if (!el || e.target.closest(NOT)) return;
+    if (!el || e.target.closest(NOT) || pagerBusy()) return;
     const t = e.touches[0];
     // Caught in flight (flying off, or springing home): it stops under the finger, which has it from there.
     const caught = !!el._anim && Math.abs(el._x || 0) > 1;
