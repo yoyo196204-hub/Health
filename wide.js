@@ -91,7 +91,7 @@ SIDEQ.addEventListener?.('change', () => renderSoft());
   }, { passive: false });
   const end = () => {
     if (!g?.on) { g = null; return; }
-    const { sh, dx, w } = g, v = g.tr.v()[0], go = dx + project(v) > w * 0.45;
+    const { sh, dx, w } = g, v = g.tr.v()[0], go = dismissed(dx, v, w);
     g = null;
     if (go) buzz('swipe');
     sh._anim = springRun({ from: dx, to: go ? w + 30 : 0, v, w: 'heavy', eps: go ? 2 : 0.25, onUpdate: x => put(sh, x),

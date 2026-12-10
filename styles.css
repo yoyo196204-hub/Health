@@ -48,7 +48,13 @@
   --raise: var(--bg2); --haldi: var(--accent); --leaf: var(--good); --alarm: var(--bad); --sky: var(--pro); --plate: var(--bg2);
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --serif: var(--sans);
   --gut: 16px; --r1: 12px; --r2: 16px; --r3: 22px; --r4: 28px;
-  --ease: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.3, 1.35, .5, 1); --snap: cubic-bezier(.4, 1.6, .5, 1); --quick: .12s;
+  /* Motion tokens. motion.js replaces the three springs with the real ones (linear() easings sampled from SPRING); the
+     cubic-beziers here are only the fallback where linear() is missing. Durations: fast for fades and colour, in for
+     arriving, out for leaving (about 0.6 of in: a thing leaves quicker than it arrives). --ease is the one non-spring curve. */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --spring-light: cubic-bezier(.4, 1.6, .5, 1); --spring-medium: cubic-bezier(.3, 1.35, .5, 1); --spring-heavy: cubic-bezier(.2, .9, .3, 1);
+  --spring: var(--spring-medium); --snap: var(--spring-light); --glide: var(--spring-heavy);
+  --t-fast: .15s; --t-in: .45s; --t-out: .28s; --quick: .12s;
   --tabh: 64px;
 }
 
@@ -122,7 +128,7 @@ svg { overflow: visible; }
 /* ---------- buttons ---------- */
 button { font: inherit; cursor: pointer; color: inherit; }
 button:disabled { opacity: .4; cursor: default; }
-button, a.solid, a.ghost, a.mini, .navrow, .tile, .chip, .qa, .hc, .plus { transition: transform .18s var(--spring), background-color .2s, border-color .2s, color .2s, opacity .2s, box-shadow .2s; }
+button, a.solid, a.ghost, a.mini, .navrow, .tile, .chip, .qa, .hc, .plus { transition: transform var(--t-fast) var(--spring), background-color .2s, border-color .2s, color .2s, opacity .2s, box-shadow .2s; }
 button:active:not(:disabled), a.solid:active, a.ghost:active, a.mini:active, .plus:active, .tile:active, .qa:active, .hc:active, .chip:active, .card.tap:active { transform: scale(.96); transition-duration: .07s; }
 .solid { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--accent); color: var(--on-accent); border: 0; border-radius: 999px; padding: 0 22px; font-weight: 650; min-height: 48px; text-decoration: none;
   box-shadow: none; }
@@ -221,7 +227,7 @@ ul { list-style: none; margin: 8px 0 0; padding: 0; }
 .navrow .nm { font-weight: 600; }
 /* Swipe a row away */
 .swipelist, .meal ul, .mlist { overflow: hidden; }
-[data-swipe] { position: relative; background: var(--bg2); transition: transform .3s var(--spring), opacity .2s; touch-action: pan-y; }
+[data-swipe] { position: relative; background: var(--bg2); transition: transform var(--t-in) var(--spring), opacity .2s; touch-action: pan-y; }
 li[data-swipe]::after { content: 'Delete'; position: absolute; top: 0; bottom: 0; left: 100%; width: 100%; display: flex; align-items: center; padding-left: 20px;
   background: color-mix(in srgb, var(--bad) 22%, var(--bg2)); color: var(--bad); font: 650 13px var(--sans); letter-spacing: .02em; transition: background .15s, color .15s; }
 li[data-swipe].armed::after { background: var(--bad); color: #fff; }
@@ -251,7 +257,7 @@ label.line { display: block; margin-top: 14px; color: var(--soft); font-size: 13
 .toggle { display: flex; gap: 14px; align-items: center; cursor: pointer; padding: 6px 0; }
 .toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .toggle .sw { width: 50px; height: 30px; border-radius: 999px; background: var(--bg4); position: relative; flex: none; transition: background .25s; }
-.toggle .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .3); transition: transform .35s var(--snap); }
+.toggle .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .3); transition: transform var(--t-in) var(--snap); }
 .toggle input:checked + .grow + .sw { background: var(--good); }
 .toggle input:checked + .grow + .sw::after { transform: translateX(20px); }
 .toggle input:focus-visible + .grow + .sw { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -375,7 +381,7 @@ table.mt td:last-child { font-size: 15px; }
 details { padding: 2px 0; }
 summary { font: 650 15px var(--sans); cursor: pointer; padding: 10px 0; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: ''; width: 8px; height: 8px; border-right: 2px solid var(--faint); border-bottom: 2px solid var(--faint); transform: rotate(-45deg); transition: transform .3s var(--spring); flex: none; margin-right: 4px; }
+summary::after { content: ''; width: 8px; height: 8px; border-right: 2px solid var(--faint); border-bottom: 2px solid var(--faint); transform: rotate(-45deg); transition: transform var(--t-in) var(--spring); flex: none; margin-right: 4px; }
 details[open] > summary::after { transform: rotate(45deg); }
 details ol { margin: 10px 0 0; padding-left: 20px; color: var(--soft); }
 details .solid { margin-top: 6px; }
@@ -401,10 +407,14 @@ ul.steps { padding-left: 18px; list-style: disc; color: var(--ink); } ul.steps l
 /* ---------- sheets ---------- */
 .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .5); z-index: 20; animation: fade .3s var(--ease); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 90vh; overflow: auto; overscroll-behavior: contain; background: var(--bg2);
-  border-radius: 28px 28px 0 0; padding: 8px 20px calc(22px + env(safe-area-inset-bottom)); max-width: 620px; margin: 0 auto; transition: transform .3s var(--spring); touch-action: pan-y;
+  border-radius: 28px 28px 0 0; padding: 8px 20px calc(22px + env(safe-area-inset-bottom)); max-width: 620px; margin: 0 auto; transition: transform var(--t-in) var(--spring); touch-action: pan-y;
   box-shadow: var(--shadow2), var(--hi); }
-.sheet.enter { animation: rise .5s var(--spring); }
+.sheet.leaving, .sheet.leaving *, #sheet.leaving .scrim { pointer-events: none; }
+.sheet.leaving { pointer-events: auto; }
+.sheet.enter { animation: rise var(--t-in) var(--spring-medium); }
+.sheet.enter.grow { animation: grow var(--t-in) var(--spring-heavy); }
 @keyframes rise { from { transform: translateY(100%); } }
+@keyframes grow { from { transform: translate3d(var(--gx, 0), var(--gy, 0), 0) scale(var(--gs, .8)); opacity: 0; } 30% { opacity: 1; } }
 @keyframes fade { from { opacity: 0; } }
 .grab { width: 38px; height: 5px; border-radius: 3px; background: var(--line2); margin: 2px auto 14px; }
 .sheet h1 { font-size: 24px; margin: 4px 0 12px; padding-right: 40px; }
@@ -416,8 +426,8 @@ body.sheet-open { overflow: hidden; }
 
 /* ---------- toast ---------- */
 #toast { position: fixed; left: 50%; bottom: calc(var(--tabh) + 84px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px) scale(.96); width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 14px;
-  background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 16px; font-size: 14px; font-weight: 500; text-align: left; opacity: 0; transition: opacity .2s, transform .4s var(--spring); pointer-events: none; z-index: 30; box-shadow: var(--shadow2); }
-#toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; }
+  background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 16px; font-size: 14px; font-weight: 500; text-align: left; opacity: 0; transition: opacity var(--t-fast) var(--ease), transform var(--t-out) var(--spring-medium); pointer-events: none; z-index: 30; box-shadow: var(--shadow2); }
+#toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; transition: opacity var(--t-fast) var(--ease), transform var(--t-in) var(--spring-medium); }
 #toast button { background: none; border: 0; color: var(--accent-t); font-weight: 700; padding: 6px 0; letter-spacing: .03em; text-transform: uppercase; font-size: 12.5px; }
 :root[data-theme="light"] #toast button { color: var(--accent2); }
 body.adding #toast, body.setting #toast { bottom: calc(100px + env(safe-area-inset-bottom)); }
@@ -426,9 +436,9 @@ body.adding #toast, body.setting #toast { bottom: calc(100px + env(safe-area-ins
 #tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
   background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 -1px 0 var(--line); }
 #tabs::before { content: ''; position: absolute; top: 6px; left: 6px; width: calc((100% - 12px) / 4); height: 52px; border-radius: 16px; background: var(--bg3); opacity: var(--on, 1);
-  transform: translateX(calc(var(--i) * 100%)); transition: transform .45s var(--spring); pointer-events: none; }
+  transform: translateX(calc(var(--i) * 100%)); transition: transform var(--t-in) var(--spring-heavy); pointer-events: none; }
 #tabs a { position: relative; flex: 1; min-width: 0; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--soft); text-decoration: none; font: 600 10.5px var(--sans); letter-spacing: .02em; transition: color .2s; }
-#tabs svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--spring); }
+#tabs svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--t-in) var(--spring); }
 #tabs a:active svg { transform: scale(.85); }
 #tabs a.on { color: var(--ink); }
 #tabs a.on svg { stroke: var(--t, var(--accent)); stroke-width: 2.1; transform: translateY(-1px); }
@@ -436,8 +446,8 @@ body.adding #toast, body.setting #toast { bottom: calc(100px + env(safe-area-ins
 #tabs a[href="#review"] { --t: var(--sleep); }
 #fab { position: fixed; right: max(16px, calc(50% - 294px)); bottom: calc(var(--tabh) + 16px + env(safe-area-inset-bottom)); z-index: 11; width: 58px; height: 58px; border-radius: 20px; border: 0;
   background: var(--accent); color: var(--on-accent); display: grid; place-items: center;
-  transition: transform .35s var(--spring), opacity .2s; }
-#fab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; transition: transform .4s var(--spring); }
+  transition: transform var(--t-in) var(--spring), opacity .2s; }
+#fab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; transition: transform var(--t-in) var(--spring); }
 #fab:active { transform: scale(.9); }
 /* Held: + sinks as the hold runs, and turns into a close while the quick list is up. */
 #fab { touch-action: none; }
@@ -456,7 +466,7 @@ body.quick #toast { opacity: 0; pointer-events: none; }
 .qk-list.down .qk-h { order: -1; }
 .qk-list button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 56px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 18px; text-align: left;
   background: var(--bg2); color: var(--ink); box-shadow: 0 10px 28px -12px rgba(0, 0, 0, .55); transform: translateY(16px) scale(.92); opacity: 0;
-  transition: transform .42s var(--spring), opacity .18s var(--ease), background .12s; transition-delay: calc(var(--n) * 28ms); }
+  transition: transform var(--t-in) var(--spring), opacity .18s var(--ease), background .12s; transition-delay: calc(var(--n) * 28ms); }
 .qk-list.down button { transform: translateX(-16px) scale(.92); }
 #quick.on .qk-list button { transform: none; opacity: 1; }
 .qk-list button b { font: 650 15px var(--sans); }
@@ -500,7 +510,7 @@ html.still *, html.still *::before, html.still *::after { animation-duration: .0
 
 /* ---------- pull to refresh ---------- */
 #ptr { position: fixed; top: calc(env(safe-area-inset-top) - 44px); left: 50%; z-index: 25; width: 40px; height: 40px; border-radius: 50%; background: var(--bg2);
-  box-shadow: var(--shadow2); display: grid; place-items: center; opacity: 0; transform: translate(-50%, 0); transition: transform .4s var(--spring), opacity .2s; pointer-events: none; }
+  box-shadow: var(--shadow2); display: grid; place-items: center; opacity: 0; transform: translate(-50%, 0); transition: transform var(--t-in) var(--spring), opacity .2s; pointer-events: none; }
 #ptr.pull { transition: none; }
 #ptr i { width: 18px; height: 18px; border-radius: 50%; border: 2.2px solid var(--soft); border-top-color: transparent; transform: rotate(var(--turn, 0deg)); transition: border-color .2s; }
 #ptr.armed i, #ptr.spin i { border-color: var(--accent); border-top-color: transparent; }
@@ -628,7 +638,7 @@ html.still *, html.still *::before, html.still *::after { animation-duration: .0
 .addhead .chips { padding-bottom: 10px; }
 .hint { font-size: 11.5px; color: var(--faint-t); margin: 8px 2px 0; }
 .foods { margin: 4px 0 0; }
-.foods li { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); cursor: pointer; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; transition: background .25s var(--ease), transform .3s var(--spring); border-radius: 12px; }
+.foods li { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); cursor: pointer; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; transition: background .25s var(--ease), transform var(--t-in) var(--spring); border-radius: 12px; }
 .foods li .nm { font-size: 15px; font-weight: 600; }
 .foods li .sub { font-size: 12.5px; margin-top: 1px; }
 .foods li.on { background: color-mix(in srgb, var(--accent) 7%, transparent); margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-bottom-color: transparent; }
@@ -1248,7 +1258,7 @@ a.solid.link { background: var(--accent); }
 .meter2 > i { background: var(--c, var(--accent)); box-shadow: none; }
 /* Rows you tap: a press that answers. */
 .card.tap:active, .tri:active { transform: scale(.985); }
-.navrow, .mrow, .td, .qa, .mk { transition: transform .2s var(--spring), background-color .15s; }
+.navrow, .mrow, .td, .qa, .mk { transition: transform var(--t-fast) var(--spring), background-color .15s; }
 .navrow:active, .mk:active { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .td:active, .qa:active { transform: scale(.96); }
 .qgrid .qa { background: var(--bg3); box-shadow: none; }
@@ -1321,7 +1331,7 @@ body { padding-bottom: calc(var(--tabh) + 28px + env(safe-area-inset-bottom)); }
 .mtiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
 :is(#fuel, [data-gid=fuel]).card { padding: 10px; }
 .mtile { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 9px 4px 8px; border: 0; border-radius: 16px; color: var(--ink); text-align: center; min-height: 0;
-  background: var(--bg3); box-shadow: none; transition: transform .2s var(--spring), background-color .2s; }
+  background: var(--bg3); box-shadow: none; transition: transform var(--t-fast) var(--spring), background-color .2s; }
 .mtile:active { transform: scale(.95); }
 .mtile .mi { width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; color: var(--soft); background: var(--bg2); }
 .mtile .mi svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
@@ -1340,18 +1350,17 @@ body { padding-bottom: calc(var(--tabh) + 28px + env(safe-area-inset-bottom)); }
    on #view itself, and the scrim's opacity, so nothing else is restyled). A fixed radius rounds its top corners. */
 html.sheet-up, html.sheet-up body { background: #000; }
 html.sheet-up #view { background: var(--bg); border-radius: 22px; will-change: transform; }
-#view { transition: transform .45s var(--spring); }
+#view { transition: transform var(--t-in) var(--spring); }
 body.lifting #view, body.lifting .scrim { transition: none !important; animation: none !important; }
 /* The sheet carries its own colour below its bottom edge, so a springy entrance that overshoots shows sheet, not page. */
-.sheet { box-shadow: 0 -1px 0 var(--line), 0 -20px 50px -24px rgba(0, 0, 0, .5), 0 220px 0 0 var(--bg2); transition: transform .45s var(--spring); }
-.sheet.enter { animation: rise .5s var(--spring); }
+.sheet { box-shadow: 0 -1px 0 var(--line), 0 -20px 50px -24px rgba(0, 0, 0, .5), 0 220px 0 0 var(--bg2); transition: transform var(--t-in) var(--spring); }
 
 /* Flinging a banner, a callout or the insight card: it rises off the page as it moves. */
 .flinging { position: relative; z-index: 6; box-shadow: var(--shadow2) !important; will-change: transform; }
 [data-fling], .callout:has(> .x) { touch-action: pan-y; }
 
 /* Pressing a card tips it toward the finger and sinks it a little; letting go springs it back. */
-.card.tap, .tile, .ds, .duo > .card, .meal.card { transition: transform .4s var(--spring), background-color .2s; }
+.card.tap, .tile, .ds, .duo > .card, .meal.card { transition: transform var(--t-in) var(--spring), background-color .2s; }
 .pressed { transform: scale(.98) !important; transition-duration: .12s !important; }
 
 /* The insight deck: the cards waiting behind the top one show as edges under it. */
@@ -1359,7 +1368,7 @@ body.lifting #view, body.lifting .scrim { transition: none !important; animation
 .deckdots { display: flex; gap: 4px; justify-content: center; margin: 8px 0 0; grid-column: 1 / -1; }
 .insight .deckdots { position: absolute; left: 0; right: 0; bottom: 7px; margin: 0; }
 .card.insight.deck { padding-bottom: 20px; }
-.deckdots i { width: 5px; height: 5px; border-radius: 3px; background: var(--line2); transition: width .4s var(--spring), background .3s; }
+.deckdots i { width: 5px; height: 5px; border-radius: 3px; background: var(--line2); transition: width var(--t-in) var(--spring), background .3s; }
 .deckdots i.on { width: 14px; background: var(--accent); }
 .insight.enter { animation: deck-in .55s var(--spring) both; }
 @keyframes deck-in { from { transform: translateY(12px) scale(.94); opacity: .4; } }
@@ -1655,7 +1664,7 @@ table.cal th { padding-left: 8px; }
 .bwh .eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .bwh .link { font: 600 12.5px var(--sans); white-space: nowrap; color: var(--accent-t); text-decoration: none; }
 .bwk .wk { margin: 0; }
-a.wkt { color: inherit; text-decoration: none; transition: transform .18s var(--spring, ease), background .18s; }
+a.wkt { color: inherit; text-decoration: none; transition: transform var(--t-fast) var(--spring-medium), background .18s; }
 a.wkt:active { transform: scale(.97); background: var(--bg4); }
 .brief .bl { margin: 6px 0 0; }
 .brief li a { padding: 5px 0; }
@@ -1672,7 +1681,7 @@ a.wkt:active { transform: scale(.97); background: var(--bg4); }
 /* ---------- You, on one screen ---------- */
 .mnums { padding: 12px; }
 .mnumg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.mnum { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 7px 9px 8px; border-radius: 12px; background: var(--bg3); color: inherit; text-decoration: none; transition: transform .18s var(--spring, ease); }
+.mnum { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 7px 9px 8px; border-radius: 12px; background: var(--bg3); color: inherit; text-decoration: none; transition: transform var(--t-fast) var(--spring-medium); }
 .mnum:active { transform: scale(.97); }
 .mnum span { font-size: 11.5px; font-weight: 550; color: var(--soft); }
 .mnum b { font-size: 16px; line-height: 1.2; }
@@ -1680,7 +1689,7 @@ a.wkt:active { transform: scale(.97); background: var(--bg4); }
 .mnum.hi b { color: var(--fuel); }
 .mnums > .sub { margin: 8px 2px 0; }
 .mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 6px; }
-.mtile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 10px 10px 11px; border-radius: var(--r3); background: var(--bg2); box-shadow: var(--shadow), var(--hi); color: inherit; text-decoration: none; transition: transform .18s var(--spring, ease); }
+.mtile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 10px 10px 11px; border-radius: var(--r3); background: var(--bg2); box-shadow: var(--shadow), var(--hi); color: inherit; text-decoration: none; transition: transform var(--t-fast) var(--spring-medium); }
 :root[data-theme="light"] .mtile { box-shadow: var(--shadow), 0 0 0 1px var(--line); }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .mtile { box-shadow: var(--shadow), 0 0 0 1px var(--line); } }
 .mtile:active { transform: scale(.96); }
@@ -1701,14 +1710,14 @@ a.wkt:active { transform: scale(.97); background: var(--bg4); }
 .nobt i { flex: none; width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: var(--soft); }
 
 /* ---------- Food: motion that says what changed ---------- */
-.dstrip .fg { transition: stroke-dasharray .6s var(--spring, ease); }
-.mlist li.flash { animation: rowin .42s var(--spring, ease) both, flash 1.1s var(--ease); }
+.dstrip .fg { transition: stroke-dasharray .6s var(--spring-medium); }
+.mlist li.flash { animation: rowin .42s var(--spring-medium) both, flash 1.1s var(--ease); }
 @keyframes rowin { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
-.mempty .chip { transition: transform .16s var(--spring, ease); }
+.mempty .chip { transition: transform var(--t-fast) var(--spring-medium); }
 .mempty .chip:active { transform: scale(.94); }
-.meal .plus { transition: transform .2s var(--spring, ease); }
+.meal .plus { transition: transform var(--t-fast) var(--spring-medium); }
 .meal .plus:active { transform: scale(.88) rotate(90deg); }
-.fullline .chip.on { animation: pop .35s var(--spring, ease); }
+.fullline .chip.on { animation: pop .35s var(--spring-medium); }
 @keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .mlist li.flash, .fullline .chip.on { animation: none; } .dstrip .fg, .meal .plus, .mempty .chip { transition: none; } }
 
@@ -1899,8 +1908,8 @@ body.docked .scrim { background: none; -webkit-backdrop-filter: none; backdrop-f
 body.docked #view { transform: none !important; border-radius: 0; }
 body.docked .sheet { left: auto; right: 0; top: 0; bottom: 0; width: var(--side); max-width: none; max-height: none; margin: 0; border-radius: 0;
   padding: calc(16px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom)); touch-action: pan-y;
-  box-shadow: -1px 0 0 var(--line), -24px 0 48px -32px rgba(0, 0, 0, .35); transition: transform .35s var(--spring); }
-body.docked .sheet.enter { animation: side-in .42s var(--spring); }
+  box-shadow: -1px 0 0 var(--line), -24px 0 48px -32px rgba(0, 0, 0, .35); transition: transform var(--t-in) var(--spring); }
+body.docked .sheet.enter { animation: side-in var(--t-in) var(--spring-heavy); }
 body.docked .sheet .grab { display: none; }
 body.docked .sheet.page > main, body.docked .sheet.page main { padding: 0; max-width: none; }
 body.docked #toast { left: calc(50% + (var(--rail, 0px) - var(--side)) / 2); }
@@ -2003,7 +2012,7 @@ html.still .updcard.busy .updbar i { animation: none; }
 .rvsaved dt { font-size: 11.5px; color: var(--soft); }
 .rvsaved dd { margin: 0; font-weight: 600; font-size: 14px; }
 @media (prefers-reduced-motion: no-preference) {
-  .ritual .rvs { animation: rvin .5s var(--glide, ease-out) both; }
+  .ritual .rvs { animation: rvin .5s var(--spring-heavy) both; }
   .ritual .rvs:nth-child(2) { animation-delay: 60ms; } .ritual .rvs:nth-child(3) { animation-delay: 120ms; }
 }
 @keyframes rvin { from { opacity: 0; transform: translateY(8px); } }

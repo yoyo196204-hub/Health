@@ -2072,6 +2072,126 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await drag(80, y, 380, y + 4); await page.waitForTimeout(700);
     assert.deepStrictEqual(await page.evaluate(() => [S.meta.wk === weekEnd(), !!document.querySelector('.wkrv'), !!S.reviews[weekEnd()]]), [true, false, false], 'flung away: read, not reviewed');
   });
+  // ---------- one physical system (motion.js): leaving, catching, thresholds, lists, reduced motion ----------
+  const sheetRect = () => page.evaluate(() => { const r = document.querySelector('#sheet .sheet')?.getBoundingClientRect(); return r ? { top: r.top, left: r.left, w: r.width, h: r.height } : null; });
+  const countBuzz = async fn => { await page.evaluate(() => { window.__b = []; window.__ob = window.__ob || window.buzz; window.buzz = k => { window.__b.push(k); return window.__ob(k); }; }); await fn(); return page.evaluate(() => { const b = window.__b; window.buzz = window.__ob; return b; }); };
+  const openLog = async () => { await go('today'); await page.evaluate(() => scrollTo(0, 0)); await page.tap('#fab'); await page.waitForFunction(() => document.querySelector('#sheet .sheet') && !document.querySelector('#sheet .sheet').getAnimations().length, null, { timeout: 3000 }); await page.waitForTimeout(100); };
+  await test('closing a sheet by any route leaves on a spring, faster than it arrived, and is gone', async () => {
+    await openLog();
+    const t0 = await page.evaluate(() => { closePop(); return performance.now(); });
+    await page.waitForTimeout(60);
+    const mid = await page.evaluate(() => { const s = document.querySelector('#sheet .sheet'); return s && { leaving: s.classList.contains('leaving'), off: s._off || 0, hidden: s.getAttribute('aria-hidden') }; });
+    assert.ok(mid && mid.leaving && mid.off > 0 && mid.hidden === 'true', `a leaving sheet is still drawn, moving down: ${JSON.stringify(mid)}`);
+    await page.waitForFunction(() => !document.querySelector('#sheet .sheet'), null, { timeout: 3000 });
+    const took = await page.evaluate(t => performance.now() - t, t0);
+    assert.ok(took < 700, `it left in ${Math.round(took)} ms`);
+    assert.deepStrictEqual(await page.evaluate(() => [pop, document.body.classList.contains('sheet-open'), document.documentElement.classList.contains('sheet-up'), document.getElementById('view').style.transform]), [null, false, false, '']);
+    // Opening it again at once is not stuck behind the one that left.
+    await page.tap('#fab'); await page.waitForTimeout(900);
+    assert.ok(await page.evaluate(() => pop?.kind === 'log' && !!document.querySelector('#sheet .sheet') && !document.querySelector('#sheet .sheet.leaving')));
+    await page.evaluate(() => closePop()); await page.waitForTimeout(1200);
+  });
+  await test('a sheet that is leaving is caught by a touch, follows the finger, and goes on from there', async () => {
+    await openLog();
+    const r0 = await sheetRect();
+    await page.evaluate(() => closePop()); await page.waitForTimeout(70);
+    const r1 = await sheetRect();
+    assert.ok(r1 && r1.top > r0.top + 2, 'it is on its way down');
+    // The sheet is still moving while the touch is sent: land low on the screen, where it will be.
+    const x = Math.round(r1.left + 100), y = (await page.evaluate(() => innerHeight)) - 40;
+    await T('touchStart', x, y);
+    const held = await sheetRect(); await page.waitForTimeout(150); const held2 = await sheetRect();
+    assert.ok(Math.abs(held2.top - held.top) < 3, `held under the finger (${held.top} then ${held2.top})`);
+    for (let i = 1; i <= 5; i++) { await T('touchMove', x, y - i * 8); await page.waitForTimeout(16); }
+    const up = await sheetRect();
+    assert.ok(up.top < held2.top - 20, `it follows the finger back up (${held2.top} to ${up.top})`);
+    await T('touchEnd', x, y - 40);
+    await page.waitForFunction(() => !document.querySelector('#sheet .sheet'), null, { timeout: 3000 });
+    assert.deepStrictEqual(await page.evaluate(() => [pop, tab, document.body.classList.contains('sheet-open')]), [null, 'today', false], 'it goes on leaving and closes nothing twice');
+  });
+  await test('back and Escape during an exit do nothing twice, and a rotation is measured again', async () => {
+    await openLog();
+    await page.evaluate(() => { history.back(); }); await page.waitForTimeout(40);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(40);
+    await page.waitForFunction(() => !document.querySelector('#sheet .sheet'), null, { timeout: 3000 });
+    assert.strictEqual(await page.evaluate(() => tab), 'today');
+    await openLog();
+    const h0 = await page.evaluate(() => { const s = document.querySelector('#sheet .sheet'); s._h = s.offsetHeight; return s._h; });
+    await page.setViewportSize({ width: 915, height: 412 }); await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => document.querySelector('#sheet .sheet')?._h), 0, 'its height is read again, not kept from before the turn');
+    await page.setViewportSize({ width: 412, height: 915 }); await page.waitForTimeout(300);
+    await page.evaluate(() => closePop()); await page.waitForFunction(() => !document.querySelector('#sheet .sheet'), null, { timeout: 3000 });
+    assert.ok(h0 > 100);
+  });
+  await test('one dismiss rule: 45% of its size or a flick, with the detent at the same 45% and the same buzz', async () => {
+    assert.deepStrictEqual(await page.evaluate(() => [dismissed(440, 0, 1000), dismissed(460, 0, 1000), dismissed(0, 1100, 1000), dismissed(0, 600, 1000), dismissed(300, 900, 1000), armedAt(449, 1000), armedAt(451, 1000)]), [false, true, true, false, true, false, true]);
+    // A slow drag of a sheet to 38% springs back; to 55% goes; the detent buzzes once, at the crossing.
+    for (const [frac, gone] of [[0.38, false], [0.55, true]]) {
+      await openLog();
+      const r = await sheetRect(), x = Math.round(r.left + r.w / 2), y0 = Math.round(r.top + 50), dy = Math.round(r.h * frac);
+      const b = await countBuzz(async () => {
+        await T('touchStart', x, y0);
+        for (let i = 1; i <= 12; i++) { await T('touchMove', x, y0 + dy * i / 12); await page.waitForTimeout(24); }
+        await page.waitForTimeout(160);
+        await T('touchEnd', x, y0 + dy);
+        await page.waitForTimeout(1400);
+      });
+      assert.strictEqual(await page.evaluate(() => !pop), gone, `${frac * 100}% let go slowly`);
+      assert.strictEqual(b.filter(k => k === 'detent').length, gone ? 1 : 0, `detents at ${frac * 100}%: ${b}`);
+      if (!gone) { await page.evaluate(() => closePop()); await page.waitForTimeout(1200); }
+    }
+  });
+  await test('a list that changes glides: the rows below a removed one start where they were and settle, and a second change carries on', async () => {
+    await go('today'); await page.waitForTimeout(400);
+    await page.evaluate(() => { const u = document.createElement('ul'); u.className = 'mlist'; u.id = 'tflip'; u.innerHTML = '<li style="height:50px">a</li><li style="height:50px">b</li><li style="height:50px">c</li>'; document.getElementById('view').prepend(u); });
+    const out = await page.evaluate(() => {
+      const li = [...document.querySelectorAll('#tflip > li')], second = li[1], top0 = second.getBoundingClientRect().top;
+      flipRun(() => { li[0].style.display = 'none'; });
+      const at = second.getBoundingClientRect().top;
+      return { top0, at, tr: second.style.translate };
+    });
+    assert.ok(Math.abs(out.at - out.top0) < 2 && out.tr, `the next row is drawn where it was (${out.top0} → ${out.at}, translate ${out.tr})`);
+    await page.waitForTimeout(1200);
+    assert.strictEqual(await page.evaluate(() => [...document.querySelectorAll('#tflip > li')].every(l => !l.style.translate)), true, 'and it settles with nothing left on it');
+    await page.evaluate(() => document.getElementById('tflip')?.remove());
+  });
+  await test('rapid taps on the tabs end on the last one, with nothing left moving or hanging', async () => {
+    await go('today');
+    for (const i of [1, 2, 3, 0, 1]) { await page.evaluate(i => { document.querySelectorAll('#tabs a')[i].click(); }, i); await page.waitForTimeout(35); }
+    await page.waitForTimeout(900);
+    assert.deepStrictEqual(await page.evaluate(() => [tab, document.getElementById('view').style.transform, !!document.getElementById('ghosts'), !!PG.anim]), ['food', '', false, false]);
+  });
+  await test('reduced motion: a sheet closes at once, lists jump, and nothing is left running', async () => {
+    await page.emulateMedia({ reducedMotion: 'reduce' }); await page.evaluate(() => { S.settings.motion = 'system'; render(); }); await page.waitForTimeout(200);
+    assert.strictEqual(await page.evaluate(() => [motionOK(), document.documentElement.classList.contains('still')]).then(a => a.join()), 'false,true');
+    await go('today'); await page.tap('#fab'); await page.waitForTimeout(300);
+    await page.evaluate(() => closePop()); await page.waitForTimeout(80);
+    assert.strictEqual(await page.evaluate(() => !!document.querySelector('#sheet .sheet')), false, 'no exit to play');
+    assert.strictEqual(await page.evaluate(() => { const m = flipRead(document.getElementById('view')); return m; }), null, 'no list glide');
+    assert.strictEqual(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect?.getComputedTiming?.().iterations !== Infinity).length), 0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.evaluate(() => { S.settings.motion = 'system'; render(); }); await page.waitForTimeout(200);
+  });
+  await test('every transition and animation in the style sheets takes its curve from the tokens', async () => {
+    const css = ['styles.css', 'depth.css', 'flow.css', 'play.css', 'zones.css'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+    const bez = css.match(/cubic-bezier\([^)]*\)/g) || [];
+    assert.strictEqual(bez.length, 4, `only the token fallbacks (--ease and the three springs) may be cubic-beziers: ${bez.length}`);
+    assert.deepStrictEqual(await page.evaluate(() => ['--spring-light', '--spring-medium', '--spring-heavy'].map(n => /^linear\(/.test(document.documentElement.style.getPropertyValue(n)))), [true, true, true]);
+  });
+  await test('a sheet opened from a card grows from it; one opened from a button rises; a finger that rested before lifting carries no speed', async () => {
+    await go('today'); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300);
+    const g = await page.evaluate(async () => {
+      const el = document.querySelector('#view .card, #view .tile'), out = {};
+      TAP.r = el.getBoundingClientRect(); TAP.t = performance.now(); openPop({ kind: 'log' }); await new Promise(r => setTimeout(r, 30));
+      const s = document.querySelector('#sheet .sheet'); out.grow = s.classList.contains('grow'); out.anim = getComputedStyle(s).animationName; out.gs = s.style.getPropertyValue('--gs');
+      closePop(); return out;
+    });
+    assert.deepStrictEqual([g.grow, g.anim, +g.gs > 0 && +g.gs < 1], [true, 'grow', true], JSON.stringify(g));
+    await page.waitForTimeout(1200);
+    await page.tap('#fab'); await page.waitForTimeout(60);
+    assert.deepStrictEqual(await page.evaluate(() => { const s = document.querySelector('#sheet .sheet'); return [s.classList.contains('grow'), getComputedStyle(s).animationName]; }), [false, 'rise']);
+    await page.evaluate(() => closePop()); await page.waitForTimeout(1200);
+    assert.deepStrictEqual(await page.evaluate(async () => { const t = tracker(); t.add(0, 0); await new Promise(r => setTimeout(r, 16)); t.add(0, 60); const moving = t.v()[1] > 1000; await new Promise(r => setTimeout(r, 150)); return [moving, t.v()]; }), [true, [0, 0]]);
+  });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {
     assert.deepStrictEqual(errors, []);
     assert.deepStrictEqual(await page.evaluate(() => errList().map(e => `${e.at} ${e.m}`)), []);
