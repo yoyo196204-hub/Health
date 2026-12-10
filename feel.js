@@ -185,7 +185,7 @@ function sheetEntered() {
   const sh = $('#sheet .sheet'), key = sh ? (sh.dataset.key || sh.getAttribute('aria-label')) : '';
   // A sheet a card morphs into (depth.js) grows from the card instead of rising.
   // A sheet that peeks out of a held card (zones.js) is moved by the finger instead.
-  if (sh && key !== popKey && motionOK() && !(typeof morphing === 'function' && morphing()) && !(typeof PEEK !== 'undefined' && PEEK.on)) sh.classList.add('enter');
+  if (sh && key !== popKey && motionOK() && !(typeof morphing === 'function' && morphing()) && !(typeof PEEK !== 'undefined' && PEEK.on)) { sheetOrigin(sh); sh.classList.add('enter'); }
   popKey = key;
 }
 // Dragging a sheet down to dismiss it lives in motion.js, with the rest of the physics.
@@ -273,7 +273,7 @@ function edgeTouch(x) { return x < EDGE || x > innerWidth - EDGE; }
     }
     const two = el.dataset.swipe === 'hrresdone', again = !two && dx > 0 && el.dataset.again;
     // Where the flick would carry it decides, so a short fast flick commits and a long slow drag let go early does not.
-    const go = !cancel && (two ? Math.abs(to) > w * 0.4 : again ? dx > w * 0.33 || (to > w * 0.5 && dx > 40) : to < -w * 0.45 && dx < -20);
+    const go = !cancel && (two ? Math.abs(to) > w * 0.4 : again ? dx > w * 0.33 || (to > w * 0.5 && dx > 40) : dismissed(-dx, -v, w) && dx < -20);
     el.classList.remove('armed', 'armr');
     if (go && again) {
       // The row springs home and its copy is logged: it stays, so there is nothing to put back but the new entry.
@@ -285,14 +285,14 @@ function edgeTouch(x) { return x < EDGE || x > innerWidth - EDGE; }
       const dir = Math.sign(to) || -1, fire = () => { el.classList.remove('swiping'); if (!el.isConnected) return; const f = SWIPE[el.dataset.swipe]; if (f) f(el); else el.style.transform = el.style.opacity = ''; };
       // Off the side at the flick's speed, then the space it leaves closes up, as a flung card's does, and only then
       // does it leave the data (and the redraw that follows lands when nothing is moving).
-      el._anim = springRun({ from: dx, to: dir * w * 1.1, v: dir < 0 ? Math.min(v, -900) : Math.max(v, 900), w: 'medium', eps: 3,
+      el._anim = springRun({ from: dx, to: dir * w * 1.1, v: dir < 0 ? Math.min(v, -900) : Math.max(v, 900), w: 'medium', out: true, eps: 3,
         onUpdate: x => { place(el, x); el.style.opacity = (1 - Math.min(1, Math.abs(x) / w)).toFixed(3); },
         onDone: () => {
           el._anim = null;
           if (el.tagName !== 'LI' || !el.isConnected || !motionOK()) return fire();
-          el.style.height = `${el.offsetHeight}px`; el.style.overflow = 'hidden';
-          requestAnimationFrame(() => { el.style.transition = 'height .2s var(--glide), padding .2s var(--glide)'; el.style.height = el.style.minHeight = '0px'; el.style.paddingTop = el.style.paddingBottom = '0px'; });
-          setTimeout(fire, 220);
+          // The row leaves the layout at once and the rows below glide up (FLIP), then it leaves the data.
+          flipRun(() => { el.style.display = 'none'; });
+          fire();
         } });
     } else home(el, v);
   };

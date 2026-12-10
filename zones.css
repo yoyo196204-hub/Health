@@ -4,8 +4,8 @@
    light spring; under a finger it follows exactly. */
 #tabs .tabpill { position: absolute; left: 0; top: 0; width: 56px; height: 30px; border-radius: 15px; pointer-events: none; z-index: 0;
   background: color-mix(in srgb, var(--tc, var(--accent)) 16%, transparent); transform-origin: 0 0; will-change: transform;
-  transition: transform .5s var(--snap), opacity .2s, background-color .25s; }
-#tabs .tabpill.live { transition: opacity .2s, background-color .25s; }
+  transition: transform var(--t-in) var(--spring-heavy), opacity var(--t-fast), background-color var(--t-fast); }
+#tabs .tabpill.live { transition: opacity var(--t-fast), background-color var(--t-fast); }
 #tabs a { z-index: 1; touch-action: none; }
 #tabs { touch-action: none; }
 @media (min-width: 900px) { #tabs .tabpill { width: 60px; height: 32px; border-radius: 16px; } }

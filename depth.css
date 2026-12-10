@@ -76,7 +76,7 @@ html.sheet-up body::before { opacity: 0; }
 .ring.shine::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
   background: conic-gradient(from 200deg, transparent 0 62%, rgba(255, 255, 255, .85) 80%, transparent 92%);
   -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 81%, #000 97%, transparent 98%); mask: radial-gradient(closest-side, transparent 80%, #000 81%, #000 97%, transparent 98%);
-  animation: ring-shine 1.6s cubic-bezier(.35, .1, .25, 1) .5s both; }
+  animation: ring-shine 1.6s var(--ease) .5s both; }
 @keyframes ring-shine { 0% { rotate: 0deg; opacity: 0; } 18% { opacity: .9; } 100% { rotate: 360deg; opacity: 0; } }
 .ring.full .fg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c) 45%, transparent)); }
 
@@ -117,7 +117,7 @@ html.still::view-transition-group(*), html.still::view-transition-old(*), html.s
    A ring that fills as the page is pulled toward the line and turns solid past it; then it spins; then it opens into
    a pill that says what came in. */
 #ptr { width: 40px; height: 40px; background: var(--glassbg); box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .35), 0 0 0 1px var(--glassline);
-  transition: transform .5s var(--spring), opacity .25s, width .35s var(--spring), border-radius .35s; }
+  transition: transform var(--t-in) var(--spring), opacity .25s, width var(--t-in) var(--spring), border-radius .35s; }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #ptr { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } }
 #ptr > i { display: none; }
 #ptr svg { width: 26px; height: 26px; transform: rotate(calc(-90deg + var(--turn, 0deg))); }
@@ -129,7 +129,7 @@ html.still::view-transition-group(*), html.still::view-transition-old(*), html.s
 #ptr.spin .fg { stroke-dasharray: 60 100; opacity: 1; }
 #ptr > b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap; font: 650 13px var(--sans); color: var(--ink);
   padding: 9px 14px; border-radius: 999px; background: var(--glassbg); box-shadow: 0 8px 22px -10px rgba(0, 0, 0, .4), 0 0 0 1px var(--glassline);
-  opacity: 0; scale: .7; transition: opacity .2s, scale .45s var(--spring); pointer-events: none; }
+  opacity: 0; scale: .7; transition: opacity .2s, scale var(--t-in) var(--spring); pointer-events: none; }
 #ptr > b::before { content: '✓'; color: var(--good-t); margin-right: 6px; font-weight: 800; }
 #ptr.bad > b::before { content: '!'; color: var(--bad); }
 #ptr.said { background: transparent; box-shadow: none; }

@@ -83,7 +83,10 @@ function paint(el, html, fresh) {
   if (fresh || !el.firstChild) { el.innerHTML = html; return; }
   const t = document.createElement('template');
   t.innerHTML = html;
+  // Whatever changes place in the view (a row removed, a card inserted) glides there on a spring instead of jumping.
+  const fl = el.id === 'view' ? flipRead(el) : null;
   morphKids(el, t.content);
+  flipPlay(fl);
 }
 let screenKey = '';
 
@@ -131,7 +134,9 @@ function render() {
   const docked = document.body.classList.contains('docked');
   try {
     if (!only) paint($('#view'), banners() + pageView(base, adding, setting), key !== screenKey);
-    paint($('#sheet'), sheetView(), !$('#sheet .sheet'));
+    const sv = sheetView();
+    // A sheet that was closed is kept while it leaves (motion.js); one opened over it starts from where it is.
+    if (!sv && leaveSheet()) { /* leaving */ } else { if (sv) sheetTakeBefore(); paint($('#sheet'), sv, !$('#sheet .sheet')); }
     screenKey = key;
   } catch (err) {
     console.error(err);
@@ -158,7 +163,7 @@ function render() {
   $('#tabs').style.setProperty('--on', TABS.includes(tab) ? 1 : 0);
   $('#tabs').style.setProperty('--tc', TABC[tab] || 'var(--accent)');
   document.documentElement.classList.toggle('still', !motionOK());
-  wideAfter(); if (only && docked === document.body.classList.contains('docked')) fitNums($('#sheet')); else fitAfter(); sheetEntered(); sheetLift(); settle(); ctxAfter(); depthAfter(); zonesAfter(); liveKick(); labKick(); bxKick();  stuKick(); toysAfter();
+  wideAfter(); if (only && docked === document.body.classList.contains('docked')) fitNums($('#sheet')); else fitAfter(); sheetEntered(); sheetTakeAfter(); sheetLift(); settle(); ctxAfter(); depthAfter(); zonesAfter(); liveKick(); labKick(); bxKick();  stuKick(); toysAfter();
   warm();
 }
 // The other tabs, worked out ahead in the phone's idle moments after a screen is drawn: their figures land in the
