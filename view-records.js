@@ -59,7 +59,7 @@ function recRows(s) {
 function vRecords() {
   const rows = recRows(REC.s), more = rows.length > REC.n;
   const counts = s => s === 'lab' || s === 'cardio' || s === 'ex' ? Object.values(S[s]).reduce((a, x) => a + x.length, 0) : Object.keys(S[s]).length;
-  return `${para('Newest first. Tap a row to change it; swipe it left to delete it. Deleted watch data stays deleted.')}
+  return `${para('Newest first. Tap a row to change it, swipe left to delete. Deleted watch data stays deleted.')}
     <div class="chips">${Object.entries(RECS).map(([k, R]) => `<button class="${REC.s === k ? 'on' : ''}" data-act="recs" data-v="${k}">${R.n} <i class="cnt">${counts(k)}</i></button>`).join('')}</div>
     ${['weights', 'waist', 'steps', 'sleep', 'rhr'].includes(REC.s) ? `<div class="rowb tight"><button class="ghost" data-act="recadd" data-s="${REC.s}">Add a ${RECS[REC.s].n.toLowerCase()} for another day</button></div>` : ''}
     ${rows.length ? `<ul class="list swipelist recs">${rows.slice(0, REC.n).map(r => `<li data-swipe="recdel" ${r.sw}>` +

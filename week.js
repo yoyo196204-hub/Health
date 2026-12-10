@@ -96,13 +96,12 @@ function wkCard(end = weekEnd()) {
   const focus = `<div class="wkfocus"><span class="eyebrow">Next week</span><b>${F.t}</b><p class="sub">${F.b} ${why(F.why, 'Why')}</p></div>`;
   return `<section class="block wkrev">${head}${table}${focus}${foot}<div class="rowb"><button class="ghost" data-act="wkshare" data-v="${end}">Share this week</button></div></section>`;
 }
-// The week in three lines, for Today: what moved (a change clear of the day-to-day spread), what held, and the one
-// focus. Built from weekRows and weekFocus, the same facts as Insights › Week, so the two never differ.
-function weekReview(end = weekEnd()) {
-  const R = weekRows(end), F = weekFocus(R), W = R.W;
+// What moved in the week (a change clear of the day-to-day spread) and what held, from weekRows: the same facts as
+// Insights › Week, so the two never differ.
+function weekMoves(end) {
+  const R = weekRows(end), W = R.W, moved = [], held = [];
   const name = r => ({ 'Resting heart rate': 'Resting HR', 'Weight trend': 'Weight', 'Morning HRV': 'HRV' })[r.label] || r.label;
   const val = r => weekVal(r, r.now).replace(/<[^>]*>/g, '');
-  const moved = [], held = [];
   if (W.change != null) (Math.abs(W.change) >= 0.2 ? moved : held).push({ t: `Weight ${sign(W.change, 1)} kg`, good: W.change <= 0.05 });
   for (const r of R.rows) {
     if (r.now == null) continue;
@@ -111,22 +110,80 @@ function weekReview(end = weekEnd()) {
       moved.push({ t: `${name(r)} ${sign(d, r.d || 0)}${r.unit && r.unit !== 'kcal' ? ' ' + r.unit : ''}`, good });
     } else if (r.was != null) held.push({ t: `${name(r)} ${val(r)}` });
   }
+  return { moved, held };
+}
+// The week in two lines, for Today: what moved, and the one focus. The rest is the review a tap away (vRitual).
+function weekReview(end = weekEnd()) {
+  const F = weekFocus(weekRows(end)), { moved } = weekMoves(end);
   const line = a => a.slice(0, 2).map(x => `<span class="${x.good == null ? '' : x.good ? 'good' : 'bad'}">${esc(x.t)}</span>`).join(' · ');
   return [
     { k: 'moved', h: 'Moved', body: moved.length ? line(moved) : 'Nothing past day-to-day wobble' },
-    { k: 'held', h: 'Held', body: held.length ? line(held) : 'Too few days to say' },
     { k: 'focus', h: 'Next week', body: esc(F.t), why: F.why },
   ];
 }
-// On Today, under the Next card, from Sunday 17:00 through the week after, until put away: the review as one compact
-// card of three lines (what moved, what held, next week's focus), the focus a tap from the whole week.
+
+// ---------- the weekly review ----------
+// Once a week, one calm screen: what moved, what was logged and what was missed (a dot a day), one thing to keep and one
+// to change. Done saves it under the week's Sunday as it was seen then (S.reviews), so looking back reads what you
+// decided, not what today's data would say. It opens from the week's card on Today and from Insights › Week.
+const RV_STREAMS = [
+  ['food', 'Food', k => !!(S.food[k] && isComplete(k))],
+  ['wt', 'Weigh-ins', k => S.weights[k] != null],
+  ['sl', 'Nights', k => sleepOn(k) != null],
+  ['st', 'Steps', k => stepsOn(k) != null],
+  ['hrv', 'Strap', k => !!S.hrv[k], () => strapState().owned],
+];
+function weekRitual(end = weekEnd()) {
+  return cached('RV' + end, () => {
+    const R = weekRows(end), F = weekFocus(R), days = range(7, end), { moved } = weekMoves(end);
+    const logged = RV_STREAMS.filter(x => !x[3] || x[3]()).map(([id, label, f]) => { const d = days.map(f); return { id, label, days: d, n: d.filter(Boolean).length }; });
+    // Keep: the best of the last four weeks (the brief's Keep), never the thing to change; else a good move; else the logging.
+    const change = { t: F.t, ev: F.why };
+    const B = self.briefData ? briefData(end) : { keep: [] }, bk = B.keep.find(x => x.ev !== F.why), good = moved.find(x => x.good);
+    const food = logged.find(x => x.id === 'food');
+    const keep = bk ? { t: bk.t, ev: bk.ev } : good ? { t: good.t } : food && food.n >= 5 ? { t: 'Logging most days', ev: 'logging' } : null;
+    // An experiment that ran in the week: where it stands, in one line.
+    const E = self.expList ? expList().find(e => e.start <= end && expLast(e) >= shift(end, -6)) : null, X = E ? expRead(E, end) : null;
+    const exp = X ? `${X.C.t}: ${X.done ? EXP_VERDICT[X.verdict].toLowerCase() : `day ${X.day} of ${X.of}`}` : null;
+    return { end, moved: moved.slice(0, 3), logged, keep, change, exp };
+  });
+}
+function weekSave(end) {
+  const W = weekRitual(end);
+  S.reviews[end] = { at: Date.now(), m: W.moved.map(x => x.t), l: Object.fromEntries(W.logged.map(x => [x.id, x.n])), keep: W.keep, change: W.change, exp: W.exp };
+  S.meta.wk = end;
+}
+// The sheet. Calm: no figures beyond what moved, the days as dots, and two lines to act on.
+function vRitual(p) {
+  const end = p.end || weekEnd(), W = weekRitual(end), saved = S.reviews[end], lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
+  const dots = x => `<span class="rvdots" role="img" aria-label="${x.label}: ${x.n} of 7 days">${x.days.map(d => `<i class="${d ? 'on' : ''}"></i>`).join('')}</span>`;
+  const moved = W.moved.length ? W.moved.map(x => `<span class="${x.good == null ? '' : x.good ? 'good' : 'bad'}">${esc(x.t)}</span>`).join('') : '<span class="sub">Nothing past day-to-day wobble</span>';
+  const one = (h, x, cls) => `<div class="rvone ${cls}"><span class="eyebrow">${h}</span>${x ? `<b>${esc(x.t)}</b>${x.ev && EVID[x.ev] ? why(x.ev, 'Why') : ''}` : '<span class="sub">Nothing clear yet</span>'}</div>`;
+  return `${sheetTop(`${lbl(shift(end, -6))} – ${lbl(end)}`, 'Your week', 'ritual')}<div class="ritual">
+    <section class="rvs"><h3>Moved</h3><div class="rvmoved">${moved}</div></section>
+    <section class="rvs"><h3>Logged</h3><div class="rvlog">${W.logged.map(x => `<div class="rvrow"><span>${x.label}</span>${dots(x)}<b class="num">${x.n}<i>/7</i></b></div>`).join('')}</div></section>
+    <section class="rvs rvtwo">${one('Keep', W.keep, 'keep')}${one('Change', W.change, 'change')}</section>
+    ${W.exp ? `<p class="sub small rvexp"><a href="#review-tests" data-act="popnav">${esc(W.exp)} ›</a></p>` : ''}
+    <div class="rowb"><button class="solid" data-act="ritualdone" data-v="${end}">${saved ? 'Save again' : 'Done for this week'}</button></div></div></aside>`;
+}
+// A saved review, as it was saved, for Insights › Week.
+function reviewSaved(end) {
+  const V = S.reviews[end];
+  if (!V) return `<div class="rvsaved none"><button class="ghost" data-act="ritual" data-v="${end}" aria-label="Review this week">Review</button></div>`;
+  const l = RV_STREAMS.filter(([id]) => V.l[id] != null).map(([id, label]) => `${label} ${V.l[id]}/7`).join(' · ');
+  return `<div class="rvsaved"><span class="eyebrow">Your review · ${dateLabel(dk(new Date(V.at)), { day: 'numeric', month: 'short' })}</span>
+    <dl><div><dt>Keep</dt><dd>${V.keep ? esc(V.keep.t) : DASH}</dd></div><div><dt>Change</dt><dd>${V.change ? esc(V.change.t) : DASH}</dd></div></dl>
+    <p class="sub small">${l}${V.exp ? ` · ${esc(V.exp)}` : ''}</p></div>`;
+}
+// On Today, under the Next card, from Sunday 17:00 through the week after, until put away: one compact card of two
+// lines (what moved, next week's focus), the focus a tap from the whole week and Review a tap from the weekly review.
 function weekDue() {
   const end = weekEnd();
   if (S.meta.wk === end || gapDays(end, todayKey()) > 6) return '';
   if (Object.keys(S.food).length + Object.keys(S.steps).length < 5) return '';
   const C = weekReview(end), lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
-  return `<section class="card wkrv" data-end="${end}" aria-label="Your week, ${lbl(shift(end, -6))} to ${lbl(end)}">` +
-    `<div class="wkrv-h"><span class="eyebrow">Last week</span>` +
+  return `<section class="card wkrv" data-end="${end}" data-fling="wkdone" aria-label="Your week, ${lbl(shift(end, -6))} to ${lbl(end)}">` +
+    `<div class="wkrv-h"><span class="eyebrow">Last week</span><button class="wkrv-go" data-act="ritual" data-v="${end}">Review</button>` +
     `<button class="wkrv-x" data-act="wkopen" data-v="${end}" data-stay="1" aria-label="Done with this week" title="Done">${ic('check')}</button></div>` +
     `<dl class="wkrv-l">${C.map(c => `<div class="wkrv-${c.k}"><dt>${c.h}</dt><dd>${c.k === 'focus' ? `<a href="#review-week" data-act="wkopen" data-v="${end}">${c.body} ›</a>` : c.body}</dd></div>`).join('')}</dl></section>`;
 }
@@ -143,15 +200,19 @@ function weekText(end) {
 }
 function weekAct(a, el) {
   if (a === 'wkopen') { WKV.end = null; S.meta.wk = el.dataset.v; save(); if (el.dataset.stay) { render(); return true; } return false; }
+  if (a === 'ritual') { openPop({ kind: 'ritual', end: el.dataset.v }); return true; }
+  if (a === 'ritualdone') { weekSave(el.dataset.v); save(); buzz('done'); closePop(); toast('Saved. Insights › Week keeps it.'); return true; }
   if (a === 'wkshare') { shareText('My week', weekText(el.dataset.v)); return true; }
   if (a === 'wkprev' || a === 'wknext') { WKV.end = shift(WKV.end || weekEnd(), a === 'wkprev' ? -7 : 7); if (WKV.end > weekEnd()) WKV.end = weekEnd(); buzz('tick'); render(); return true; }
   return false;
 }
-// Insights › Week: any past week, stepped back and forth.
+// Fling the week's card away: the same as its ✓.
+if (typeof FLING !== 'undefined') FLING.wkdone = el => { S.meta.wk = el.dataset.end; save(); render(); };
+// Insights › Week: any past week, stepped back and forth, with the review you saved for it.
 const WKV = { end: null };
 function weekPart() {
   const end = WKV.end || weekEnd(), last = end >= weekEnd();
-  return `<div class="wknav"><button class="nav" data-act="wkprev" aria-label="Week before">${ic('back')}</button><span>${dateLabel(shift(end, -6), { day: 'numeric', month: 'short' })} – ${dateLabel(end, { day: 'numeric', month: 'short', year: 'numeric' })}</span><button class="nav fwd" data-act="wknext" aria-label="Week after" ${last ? 'disabled' : ''}>${ic('back')}</button></div>${wkCard(end)}`;
+  return `<div class="wknav"><button class="nav" data-act="wkprev" aria-label="Week before">${ic('back')}</button><span>${dateLabel(shift(end, -6), { day: 'numeric', month: 'short' })} – ${dateLabel(end, { day: 'numeric', month: 'short', year: 'numeric' })}</span><button class="nav fwd" data-act="wknext" aria-label="Week after" ${last ? 'disabled' : ''}>${ic('back')}</button></div>${wkCard(end)}${reviewSaved(end)}`;
 }
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('week.js');

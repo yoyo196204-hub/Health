@@ -14,11 +14,11 @@ function mtile(href, label, sub, icon, warn) {
   return `<a class="mtile ${warn ? 'warn' : ''}" href="${href}"><span class="ic">${icon}</span><b>${label}</b><span class="sub">${sub}</span></a>`;
 }
 function meNumbers(T, H) {
-  const t = (ev, label, v, c = '') => `<a class="mnum ${c}" href="#why-${ev}"><span>${label}</span><b class="num">${v}</b></a>`;
+  const t = (ev, label, v, c = '', f = '') => `<a class="mnum ${c}" href="#why-${ev}"><span>${label}</span><b class="num">${v}</b>${f ? sureOf(f) : ''}</a>`;
   const B = burnUsed(T), note = B.note;
   return `<section class="card mnums"><div class="mnumg">
-    ${t('kcal', 'Calories', `${fact('kcal')}<i>kcal</i>`, 'hi')}${t('protein', 'Protein', `${fact('protein')}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
-    ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fact('stepTarget'))}${t('burn', B.label, `${fact('burnUsed')}<i>kcal</i>`)}
+    ${t('kcal', 'Calories', `${fact('kcal')}<i>kcal</i>`, 'hi', 'kcal')}${t('protein', 'Protein', `${fact('protein')}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
+    ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fact('stepTarget'), '', 'stepTarget')}${t('burn', B.label, `${fact('burnUsed')}<i>kcal</i>`, '', 'burnUsed')}
     ${t('zones', 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight wide')}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
   </div>${note ? `<p class="sub small">${note}. ${why('burn', 'Why')}</p>` : ''}</section>`;
 }
@@ -65,9 +65,9 @@ function vSetGoal() {
       ${S.settings.followBurn === 'off' ? para('Off: the formula sets it.') : T.reliable ? '' : para(`From ${BURN_FOLLOW.days} complete days.`)}
       ${factOf('kcalNote').word ? para(esc(factOf('kcalNote').word)) : ''}`, { why: ['kcal', 'Why'] })}
     ${sec('Steps', `${seg('stepmode', [['auto', 'Grows with you'], ['fixed', 'Fixed']], S.settings.stepMode, 'tight')}
-      ${S.settings.stepMode === 'fixed' ? `<div class="amount"><button class="step" data-act="stepfix" data-d="-1" aria-label="Lower the step target">−</button><b class="num">${fact('stepTarget')}</b><button class="step" data-act="stepfix" data-d="1" aria-label="Raise the step target">+</button></div>` : ''}`, { why: ['steps', 'Why'] })}
+      ${S.settings.stepMode === 'fixed' ? `<div class="amount"><button class="step" data-act="stepfix" data-d="-1" aria-label="Lower the step target">−</button><b class="num">${fact('stepTarget')}</b><button class="step" data-act="stepfix" data-d="1" aria-label="Raise the step target">+</button></div>${sureOf('stepTarget')}` : ''}`, { why: ['steps', 'Why'] })}
     ${sec('This week', table([
-      trow('Calories', `${fact('kcal')} kcal`, 'strong'), trow('Protein', `${fact('protein')} g`, 'strong'),
+      trow(`Calories${sureOf('kcal')}`, `${fact('kcal')} kcal`, 'strong'), trow('Protein', `${fact('protein')} g`, 'strong'),
       trow('Live estimate today', `${fmt(L.live)} kcal · ${L.liveProtein} g`, 'muted'),
       trow('Next update', dateLabel(T.next, { weekday: 'long', day: 'numeric', month: 'short' }))]) +
       para(`Held for the week. ${why('lock', 'Why')}`) +
@@ -221,7 +221,7 @@ function sourcesSection() {
         ${sourcesPick()}
         ${watchSetup()}`;
   } else {
-    hc = `${para('In the Android app, watch data arrives by itself. Here, import a file below.')}
+    hc = `${para('The Android app gets watch data by itself; here, import a file.')}
       <div class="rowb"><a class="solid link" href="${APK}" download>Get the Android app</a><button class="ghost" data-act="move">Move my data to the app</button></div>
       ${para('Install the app, then tap Move. Nothing is deleted here.', 'sub small')}${sourcesPick()}`;
   }
@@ -303,7 +303,7 @@ function vSetData() {
     { chip: 'Bring in', id: 'ds-halftone', title: 'Bring in Halftone', body: `${para('Every set, shoulder report, bodyweight and cardio from a Halftone backup. Days already here are kept.')}
       <div class="rowb"><button class="ghost" data-act="htpick">Choose a Halftone backup</button><input type="file" id="htimp" accept="application/json,.json" hidden></div>` },
     { chip: 'Stored', id: 'ds-stored', title: 'What is stored', body: table(U.groups.map(g => trow(g.label, g.days ? `${fmt(g.days)} days${g.first ? ` <i>since ${dateLabel(g.first, { month: 'short', year: 'numeric' })}</i>` : ''}` : DASH))) },
-    { chip: 'Clean up', id: 'ds-cut', title: 'Remove old data', body: `${para('Clears the kinds you pick, older than a date. Settings and foods stay; it can be undone.')}
+    { chip: 'Clean up', id: 'ds-cut', title: 'Remove old data', body: `${para('Clears what you pick, older than a date. Settings and foods stay; it can be undone.')}
       <h3>Older than</h3>${seg('cutm', [[3, '3 months'], [6, '6 months'], [12, '1 year'], [24, '2 years']], CUT.months, 'tight')}
       <h3>Which</h3><div class="checks">${Object.entries(STREAMS).map(([g, [label]]) => `<label class="check"><input type="checkbox" data-act="cutg" data-v="${g}" ${CUT.groups[g] ? 'checked' : ''}><span>${label}</span></label>`).join('')}</div>
       <p class="sub cutsum">${pre.days ? `Before ${dateLabel(cutDate(), { day: 'numeric', month: 'long', year: 'numeric' })}: ${fmtN(pre.n)}.` : `Nothing older than ${dateLabel(cutDate(), { day: 'numeric', month: 'long', year: 'numeric' })} in what you picked.`}</p>

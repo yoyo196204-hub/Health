@@ -1344,12 +1344,13 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(await page.$('#in-hrvd') && await page.$('#in-links'), 'the links part opens');
     await go('review-brief');
   });
-  await test('the week in review: one compact card under the Next card, the focus a tap from the week, put away with one tap', async () => {
+  await test('the week in review: one compact card under the Next card, the focus a tap from the week, Review a tap from the review, put away with one tap', async () => {
     await page.evaluate(() => { delete S.meta.wk; save(); }); await go('today');
     const r = await page.evaluate(() => { const cards = [...document.querySelectorAll('#view .card')], w = document.querySelector('.wkrv');
       return { first: cards[0]?.classList.contains('nextcard'), second: cards[1] === w, rows: [...w.querySelectorAll('dt')].map(d => d.textContent), h: w.getBoundingClientRect().height,
         focus: w.querySelector('.wkrv-focus dd').textContent, want: weekFocus(weekRows(weekEnd())).t }; });
-    assert.deepStrictEqual([r.first, r.second, r.rows], [true, true, ['Moved', 'Held', 'Next week']]);
+    assert.deepStrictEqual([r.first, r.second, r.rows], [true, true, ['Moved', 'Next week']]);
+    assert.ok(await page.$('.wkrv button.wkrv-go[data-act="ritual"]'), 'Review opens the weekly review');
     assert.ok(r.h < 170, `compact: ${r.h}px`);
     assert.strictEqual(r.focus, r.want + ' ›');
     await page.click('.wkrv-x'); await page.waitForTimeout(400);
@@ -1619,7 +1620,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(await page.evaluate(() => !!document.querySelector('[data-act="trexport"]')), 'an Export file button');
   });
   // One source of truth (facts.js): every figure marked data-fact prints the same text on every screen it appears on.
-  const SCREENS = ['today', 'food', 'recovery-rec', 'recovery-sleep', 'recovery-cardio', 'review-brief', 'review-energy', 'review-week', 'review-body', 'review-long', 'me',
+  const SCREENS = ['today', 'food', 'recovery-rec', 'recovery-sleep', 'recovery-cardio', 'review-brief', 'review-energy', 'review-week', 'review-body', 'review-long', 'review-tests', 'me',
     'set-goal', 'set-train', 'set-profile', 'set-sources', 'set-data', 'set-checks', 'watch'];
   const factsAgree = async (pg, gotoFn) => {
     const seen = {};
@@ -1922,6 +1923,89 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await page.evaluate(() => { delete document.hidden; HR.mode = null; HR.conn = 'idle'; HR.bpm = null; HR.nextBeat = 0; STU.run = null; S.settings.amPace = 'off'; render(); });
     await page.waitForTimeout(300); assert.ok(await page.evaluate(() => ORB.raf === 0), 'ended: nothing runs');
     await go('today');
+  });
+  // ---------- Batch 5: experiments, confidence in words, the weekly review ----------
+  await test('every derived figure carries how sure it is, in the same words everywhere (facts.js sureOf)', async () => {
+    const DERIVED = ['burn', 'burnUsed', 'kcal', 'weight', 'verdict', 'stepTarget', 'experiment'], words = {}, bare = [];
+    for (const h of [...SCREENS, 'review-tests']) {
+      await go(h);
+      const r = await page.evaluate(D => {
+        const out = { sure: [...document.querySelectorAll('#view [data-sure]')].map(e => [e.dataset.sure, e.textContent.trim()]), bare: [] };
+        for (const e of document.querySelectorAll('#view [data-fact]')) {
+          const k = e.dataset.fact;
+          // The rings on Today are a summary: each one opens the card that carries the line.
+          if (!D.includes(k) || e.closest('.trio')) continue;
+          const box = e.closest('.wkt, .mnum, .card, .block, section');
+          if (!box?.querySelector(`[data-sure="${k}"]`)) out.bare.push(`${k} in ${box ? box.id || box.className : 'the page'}`);
+        }
+        return out;
+      }, DERIVED);
+      for (const [k, v] of r.sure) (words[k] ||= {})[v] = h;
+      bare.push(...r.bare.map(b => `${h}: ${b}`));
+    }
+    assert.deepStrictEqual(bare, [], 'a derived figure without its confidence line');
+    const two = Object.entries(words).filter(([, v]) => Object.keys(v).length > 1).map(([k, v]) => `${k}: ${Object.keys(v).join(' | ')}`);
+    assert.deepStrictEqual(two, [], 'one confidence line per figure');
+    for (const k of ['burn', 'kcal', 'weight', 'verdict', 'stepTarget']) assert.ok(words[k], `${k}'s confidence is shown somewhere`);
+    const want = await page.evaluate(() => sureText('burn'));
+    assert.deepStrictEqual(Object.keys(words.burn), [want]);
+  });
+  await test('a test of one change: pick it, start it, watch its days and verdict, end it with Undo, swipe an old one away', async () => {
+    await page.evaluate(() => { S.exps = {}; save(); });
+    await go('review-brief');
+    assert.ok(await page.$('a.linkline[href="#review-tests"]'), 'the brief opens Tests');
+    await go('review-tests');
+    await page.tap('#ex-start button[data-act="expc"][data-v="steps"]'); await page.waitForTimeout(200);
+    assert.strictEqual(await page.evaluate(() => document.querySelector('#ex-start button[data-act="expo"].on')?.dataset.v), 'weight', 'a change picks its usual outcome');
+    await page.tap('#ex-start button[data-act="expo"][data-v="steps"]'); await page.tap('#ex-start button[data-act="expn"][data-v="21"]'); await page.waitForTimeout(200);
+    assert.match(await page.textContent('#ex-start'), /\d[\d,]* steps a day/, 'the step target is named before it starts');
+    assert.strictEqual(await page.evaluate(() => document.querySelector('[data-act="expgo"]').disabled), false, 'six weeks of steps: a baseline');
+    await spy(); await page.tap('[data-act="expgo"]'); await page.waitForTimeout(400);
+    assert.ok((await buzzes()).includes('18'), 'the ok haptic');
+    const A = await page.evaluate(() => ({ e: S.exps[todayKey()], dots: document.querySelectorAll('#ex-now .xdots i').length, fact: document.querySelector('#ex-now [data-fact="experiment"]')?.textContent,
+      sure: document.querySelector('#ex-now [data-sure="experiment"]')?.textContent, want: sureText('experiment'), word: factText('experiment') }));
+    assert.deepStrictEqual([A.e.c, A.e.o, A.e.n, A.dots], ['steps', 'steps', 21, 21]);
+    assert.strictEqual(A.fact, A.word); assert.match(A.fact, /^Too little data/, 'day one: nothing to say yet');
+    assert.strictEqual(A.sure, A.want);
+    assert.ok(!await page.$('#ex-start'), 'one at a time');
+    // End now on day one: it goes, with Undo that brings it back.
+    await page.tap('[data-act="expend"]'); await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => Object.keys(S.exps).length), 0);
+    await page.tap('#toast button'); await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => !!S.exps[todayKey()]) && await page.$('#ex-now'), 'Undo puts it back');
+    // An old one: listed with its verdict, and a swipe left takes it away (with Undo).
+    await page.evaluate(() => { delete S.exps[todayKey()]; S.exps[shift(todayKey(), -30)] = { c: 'steps', o: 'steps', n: 14, x: 8000 }; save(); render(); });
+    await page.waitForTimeout(300);
+    const row = await page.evaluate(() => { const li = document.querySelector('#ex-past li[data-swipe="exprm"]'); li.scrollIntoView({ block: 'center' }); const r = li.getBoundingClientRect(); return { y: Math.round(r.top + r.height / 2), t: document.querySelector('#ex-past').textContent }; });
+    assert.match(row.t, /A daily step target → steps/); assert.match(row.t, /Too little data|No clear change|Likely change/);
+    await drag(340, row.y, 40, row.y + 4); await page.waitForTimeout(900);
+    assert.strictEqual(await page.evaluate(() => Object.keys(S.exps).length), 0, 'swiped away');
+    await page.tap('#toast button'); await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => Object.keys(S.exps).length), 1, 'and back with Undo');
+    await page.evaluate(() => { S.exps = {}; save(); });
+  });
+  await test('the weekly review: a calm sheet of moved, logged, keep and change; Done saves it with the done haptic and Week keeps it', async () => {
+    await page.evaluate(() => { delete S.meta.wk; delete S.reviews[weekEnd()]; save(); }); await go('today');
+    await page.tap('.wkrv-go'); await page.waitForTimeout(500);
+    const R = await page.evaluate(() => ({ h: [...document.querySelectorAll('#sheet .ritual h3')].map(x => x.textContent), rows: [...document.querySelectorAll('#sheet .rvrow')].map(r => [r.querySelector('span').textContent, r.querySelectorAll('.rvdots i').length, r.querySelectorAll('.rvdots i.on').length, r.querySelector('.num').textContent]),
+      keep: document.querySelector('#sheet .rvone.keep')?.textContent, change: document.querySelector('#sheet .rvone.change b')?.textContent, want: weekFocus(weekRows(weekEnd())).t }));
+    assert.deepStrictEqual(R.h, ['Moved', 'Logged']);
+    assert.ok(R.rows.length >= 4);
+    for (const [l, n, on, txt] of R.rows) { assert.strictEqual(n, 7, l); assert.strictEqual(txt, `${on}/7`, l); }
+    assert.strictEqual(R.change, R.want, 'change is the week focus');
+    assert.ok(R.keep && !R.keep.includes(R.want));
+    await spy(); await page.tap('[data-act="ritualdone"]'); await page.waitForTimeout(600);
+    assert.ok((await buzzes()).includes('16-60-16-60-40'), 'the done haptic');
+    assert.deepStrictEqual(await page.evaluate(() => [!!S.reviews[weekEnd()], S.meta.wk === weekEnd(), !!document.querySelector('#sheet .sheet'), !!document.querySelector('.wkrv')]), [true, true, false, false]);
+    await go('review-week');
+    assert.ok((await page.textContent('.rvsaved')).includes(R.want), 'Insights › Week shows the saved review');
+    // A week without one offers it; the card on Today goes with a fling, like any other.
+    await page.tap('[data-act="wkprev"]'); await page.waitForTimeout(300);
+    assert.ok(await page.$('.rvsaved.none [data-act="ritual"]'));
+    await page.evaluate(() => { delete S.meta.wk; delete S.reviews[weekEnd()]; save(); }); await go('today'); await page.evaluate(() => scrollTo(0, 0));
+    const y = await page.evaluate(() => { const r = document.querySelector('.wkrv dl').getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
+    await drag(80, y, 380, y + 4); await page.waitForTimeout(700);
+    assert.deepStrictEqual(await page.evaluate(() => [S.meta.wk === weekEnd(), !!document.querySelector('.wkrv'), !!S.reviews[weekEnd()]]), [true, false, false], 'flung away: read, not reviewed');
   });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {
     assert.deepStrictEqual(errors, []);

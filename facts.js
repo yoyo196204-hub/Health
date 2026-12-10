@@ -89,6 +89,13 @@ const FACTS = {
     const word = !n ? '' : `Target moved ${fmt(n.from)} → ${fmt(n.to)}: ${n.why === 'burn' ? `your logged days show you burn ${n.to > n.from ? 'more' : 'less'}` : 'your steps and training changed'}.${n.capped ? ` It moves at most ${TARGET_STEP} a week.` : ''}`;
     return { value: n ? n.to : null, lo: null, hi: null, n: n ? 1 : 0, sources: n?.why === 'burn' ? ['food log', 'weigh-ins'] : ['formula'], confidence: n ? 'good' : 'none', word, on, seen: !!n?.seen };
   },
+  // The experiment running now, or the one that ended in the last fortnight (experiments.js): its verdict in a sentence.
+  experiment() {
+    const R = self.expNow ? expNow() : null;
+    if (!R) return { value: null, lo: null, hi: null, n: 0, sources: [], confidence: 'none', word: '' };
+    const confidence = R.verdict === 'few' ? (R.nA + R.nB ? 'low' : 'none') : !R.done || R.lowKept ? 'low' : Math.min(R.nA, R.nB) >= 14 ? 'good' : 'some';
+    return { value: R.verdict, lo: R.lo ?? null, hi: R.hi ?? null, n: R.nA, nB: R.nB, sources: [R.O.t], confidence, word: expWords(R), read: R };
+  },
   // Data checks: one count, one phrase (checksLine, words.js).
   checks() { const s = checkSummary(); return { value: s.bad + s.look, lo: null, hi: null, n: s.all, sources: ['data checks'], confidence: 'good', word: checksLine(s, true) }; },
 };
@@ -108,10 +115,43 @@ const FACT_TEXT = {
   stepTarget: F => fmt(F.value),
   morningCheck: F => F.value == null ? DASH : String(F.value),
   kcalNote: F => F.word,
+  experiment: F => F.word || DASH,
 };
 function factOf(key) { return cached('F' + key, () => FACTS[key]()); }
 function factText(key) { return FACT_TEXT[key](factOf(key)); }
 function fact(key) { return `<span data-fact="${key}">${factText(key)}</span>`; }
+
+// ---------- how sure each figure is, in words ----------
+// Every derived figure (a burn, a target, a trend, a verdict) is shown with what stands behind it and how sure it is,
+// worked out here from the fact itself, so the words can never disagree with the figure: "23 complete days ·
+// fairly sure". Printed by sureOf(key), marked data-sure, and test/browser.js checks it reads the same everywhere and
+// sits in every card that shows one of these figures.
+const SURE_WORD = { none: 'no data yet', formula: 'a textbook estimate', low: 'a rough guide', some: 'fairly sure', good: 'sure' };
+// What each figure is counted in: [how many, of what].
+const SURE_BASIS = {
+  burn: F => [F.n, 'complete day'], burnUsed: F => [F.n, 'complete day'], kcal: F => [F.n, 'complete day'],
+  weight: F => [F.n, 'weigh-in'], stepTarget: F => [F.n, 'step day'],
+  recovery: F => [F.n, 'signal', 4], verdict: () => [factOf('recovery').n, 'signal', 4],
+  hrvRange: F => [F.n, F.sources[0] === 'strap' ? 'morning check' : 'night'],
+  experiment: F => [F.n, 'day'],
+};
+// The verdict is as sure as the recovery signals behind it.
+const SURE_FROM = { verdict: 'recovery' };
+// The step target says how it is set in the same breath: "28-day median · sure", "Up from 8,000 · 28 days · sure".
+const SURE_OWN = {
+  stepTarget: F => F.mode === 'fixed' ? 'Fixed by you' : F.mode === 'start' ? `An estimate · ${plural(F.n, 'step day')} so far`
+    : F.value >= STEP.ceil ? `Levels off at ${fmt(STEP.ceil)} · ${SURE_WORD[F.confidence]}`
+    : F.value > F.base ? `Up from ${fmt(F.base)} · ${plural(F.n, 'day')} · ${SURE_WORD[F.confidence]}` : `${F.n}-day median · ${SURE_WORD[F.confidence]}`,
+};
+function sureText(key) {
+  if (SURE_OWN[key]) return SURE_OWN[key](factOf(key));
+  const F = factOf(key), C = SURE_FROM[key] ? factOf(SURE_FROM[key]).confidence : F.confidence, [n, unit, of] = SURE_BASIS[key](F);
+  const N = of ? `${n} of ${of} ${of === 1 ? unit : unit + 's'}` : plural(n, unit);
+  if (C === 'none' || F.value == null && C !== 'formula') return n ? `${upper1(N)} · not enough yet` : 'No data yet';
+  if (C === 'formula') return `Textbook formula · ${N} so far`;
+  return `${upper1(N)} · ${SURE_WORD[C]}`;
+}
+function sureOf(key) { return `<span class="fsure" data-sure="${key}">${sureText(key)}</span>`; }
 
 // ---------- the strap's place in recovery ----------
 // Whether you have a strap and when its last morning check was. Owning one (paired, or any check ever) with no check in

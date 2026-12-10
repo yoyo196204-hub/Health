@@ -22,8 +22,8 @@ function burnCard() {
   const c = days.length >= 7 ? chart({ days, line, ci, bars, goal: T.kcal, c: 'var(--fuel)', fy: v => fmt(v), h: 130, now: true }) : '';
   const wk = M.week, fatWk = wk ? wk.bal * 7 / M.rho : null;
   return `<section class="card" id="in-burn">${cardHead('Your energy', 'bolt', 'var(--fuel)', why('burn', 'how'))}
-    <div class="burnkpi"><span class="kpi"><b class="num">${fact('burn')}<i>kcal a day</i></b><span class="sub">you burn</span>${burnSure(M)}</span></div>
-    ${c}${c ? legend([['line c-fuel', 'your burn, learned'], ['band c-fuel', '95% interval'], ['bar c-fuel', 'complete days eaten'], ['goal', 'target']]) : ''}
+    <div class="burnkpi"><span class="kpi"><b class="num">${fact('burn')}<i>kcal a day</i></b>${burnSure(M)}${sureOf('burn')}</span></div>
+    ${c}${c ? legend([['line c-fuel', 'your burn'], ['band c-fuel', '95% interval'], ['bar c-fuel', 'days eaten'], ['goal', 'target']]) : ''}
     ${stats([[fmt(M.formula), 'textbook burn'], [`${sign(M.gap)}<i>%</i>`, 'yours vs textbook'], [fmt(M.rho), 'kcal in 1 kg of change']])}
     ${wk ? para(`Last 7 days: a ${wk.bal < 0 ? 'deficit' : 'surplus'} of <b>${fmt(Math.abs(wk.bal))}</b> kcal a day, about ${r1(Math.abs(fatWk))} kg a week.`) : ''}
     <details class="inner"><summary>The ledger, 21 days</summary>${table([
@@ -31,7 +31,7 @@ function burnCard() {
       trow(`Weight trend${M.rate == null ? '' : `, ${sign(M.rate, 2)} kg a week`}`, M.rate == null ? DASH : `${sign(M.rate / 7 * M.rho, 0)} kcal`),
       trow('You burn', `${fact('burn')} kcal`),
       trow('Burn by formula', `${fmt(T.formula)} kcal`),
-      trow(`Target, ${Math.round(T.trust * 100)}% from your data`, `${fact('kcal')} kcal`, 'strong')])}</details></section>`;
+      trow(`Target, ${Math.round(T.trust * 100)}% from your data${sureOf('kcal')}`, `${fact('kcal')} kcal`, 'strong')])}</details></section>`;
 }
 // The body: the scale's readings and the filter's trend through them, what has changed, and where the trend leads.
 function bodyCard() {
@@ -45,9 +45,9 @@ function bodyCard() {
   const wchart = days.length >= 7 ? chart({ days, dots: Object.fromEntries(days.filter(k => S.weights[k] != null).map(k => [k, S.weights[k]])), line: Object.fromEntries(hist.slice(-120).map(h => [h.k, h.W])), c: 'var(--body)', now: true }) : '';
   const bf = bodyFat();
   return `<section class="card" id="in-body">${cardHead('Body', 'body', 'var(--body)', why('comp', 'how to read it'))}
-    ${wchart ? wchart + legend([['dot', 'weigh-ins'], ['line c-body', 'trend, scale noise filtered out']]) : para('Weigh in on two mornings and the trend line starts here.')}
+    ${wchart ? wchart + legend([['dot', 'weigh-ins'], ['line c-body', 'trend, noise filtered']]) : para('Weigh in on two mornings and the trend line starts here.')}
     ${G ? para(`No weigh-ins ${dateLabel(G.from)} to ${dateLabel(G.to)}. The trend starts again from ${dateLabel(G.to)}.`, 'sub small') : ''}
-    ${stats([[`${fact('weight')}<i>kg</i>`, M.rate != null ? `trend, ${sign(M.rate, 2)} kg a week` : 'trend'],
+    ${stats([[`${fact('weight')}<i>kg</i>`, `${M.rate != null ? `trend, ${sign(M.rate, 2)} kg a week` : 'trend'}${sureOf('weight')}`],
         [`${r1(bf.pct)}<i>%</i>`, bf.src === 'rfm' ? 'body fat, from waist' : 'body fat, from BMI'],
         [St ? `${sign(St.pct, 0)}<i>%</i>` : DASH, St ? `strength, ${plural(St.n, 'lift')}` : 'strength']])}
     ${para(`${read}. ${G ? `Since ${dateLabel(G.to)}` : 'Since the start'}: ${sign(dW, 1)} kg, ${sign(dWaist, 1)} cm waist. ${why('waist', `Waist ÷ height ${(waist / p.h).toFixed(2)}${waist > cut ? `, ${r1(waist - cut)} cm above ${cut}` : ''}`)}`, read.includes('risk') ? 'flag' : 'sub')}
@@ -204,8 +204,8 @@ function briefWeek() {
   const row = (href, r, label) => r.now == null ? tile(href, label, DASH, `<span class="wkchg same">${r.n} of ${r.need} days</span>`, true) : tile(href, label, weekVal(r, r.now), weekChange(r) || '<span class="wkchg same">first week</span>');
   const wt = W.now == null ? tile('#review-body', 'Weight', DASH, `<span class="wkchg same">${W.n} of 3 weigh-ins</span>`, true)
     : tile('#review-body', 'Weight', `${r1(W.now)} <i>kg</i>`, W.change == null ? '<span class="wkchg same">first week</span>' : `<span class="wkchg ${W.change <= 0.05 ? 'good' : W.change > 0.3 ? 'bad' : ''}">${sign(W.change, 1)} kg</span>`);
-  const F = factOf('burn'), burn = F.confidence === 'formula' || F.value == null ? tile('#review-energy', 'You burn', fact('burn'), `<span class="wkchg same">${M.unclean ? 'unclear' : 'learning'}</span>${burnSure(M)}`, true)
-    : tile('#review-energy', 'You burn', fact('burn'), burnSure(M));
+  const F = factOf('burn'), burn = F.confidence === 'formula' || F.value == null ? tile('#review-energy', 'You burn', fact('burn'), `<span class="wkchg same">${M.unclean ? 'unclear' : 'learning'}</span>${burnSure(M)}${sureOf('burn')}`, true)
+    : tile('#review-energy', 'You burn', fact('burn'), burnSure(M) + sureOf('burn'));
   const lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
   return `<div class="bwk"><div class="bwh"><span class="eyebrow">${lbl(shift(end, -6))} – ${lbl(end)} · vs week before</span><a class="link" href="#review-week">Any week ›</a></div>
     <div class="wk">${wt}${burn}${row('#review-energy', g('kcal'), 'Calories')}${row('#review-energy', g('protein'), 'Protein')}${row('#review-week', g('steps'), 'Steps')}${row('#review-week', g('sleep'), 'Sleep')}</div></div>`;
@@ -220,9 +220,9 @@ function linksLine() {
   const n = D.mornings < need ? `${plural(D.mornings, 'morning check')}, need ~${need}` : `${plural(D.tested, 'factor')} tested`;
   return `<a class="card tap linkline" href="#review-links"><span class="grow"><b>No link holds yet</b><span class="sub">${n}</span></span><span class="chev">›</span></a>`;
 }
-// Insights: three parts, four once a link holds. Eating and Week are folded into the brief (their figures are its top
+// Insights: three parts, four once a link holds. Eating, Week and Tests are folded into the brief (their figures are its top
 // row), and so is Links while nothing holds; their full pages still open from the brief, under it, with a way back.
-const REVIEW_MORE = { energy: 'Eating', week: 'Week' };
+const REVIEW_MORE = { energy: 'Eating', week: 'Week', tests: 'Tests' };
 function vReview() {
   const holds = linksHold(), more = holds ? REVIEW_MORE : { ...REVIEW_MORE, links: 'Links' };
   const parts = [['brief', 'Brief'], ['body', 'Body'], ['long', 'Long run'], ...(holds ? [['links', 'Links']] : [])];
@@ -232,7 +232,7 @@ function vReview() {
     `</nav>` : subnav('review', parts);
   const on = deep || SUB.review;
   const back = deep ? `<button class="backrow" data-act="sub" data-t="review" data-v="brief">${ic('back')}<span>Brief</span><b>${more[deep]}</b></button>` : '';
-  const body = on === 'brief' ? part(briefWeek) + part(briefCard) + (holds ? '' : part(linksLine)) : on === 'week' ? part(weekPart) : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(patternsCard);
+  const body = on === 'brief' ? part(briefWeek) + part(briefCard) + part(expLine) + (holds ? '' : part(linksLine)) : on === 'week' ? part(weekPart) : on === 'tests' ? testsPart() : on === 'body' ? part(bodyCard) : on === 'long' ? part(markersCard) : on === 'links' ? part(hrvDriversCard) + part(linksCard) : part(burnCard) + part(patternsCard);
   return `${appbar('Insights', 'What your data says')}
     ${on === 'brief' ? part(checkBanner) : ''}${nav}${part(dueCard, 'review')}${back}${body}${part(checkRow)}`;
 }

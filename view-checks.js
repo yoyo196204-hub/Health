@@ -61,7 +61,7 @@ function runChecks() {
         'Complete days teach the app your real burn. One that is half logged, or double logged, pulls that estimate off.'));
       let kAll = 0, kKnown = 0;
       for (const k of range(14)) { const t = totals(k); kAll += t.k; kKnown += t.kn; }
-      if (kAll) out.push(chk('f-mac', 'Food', 'Carbs and fat known', pct(kKnown, kAll) >= 90 ? 'ok' : 'look', `For ${pct(kKnown, kAll)}% of the energy logged in the last two weeks.`, [],
+      if (kAll) out.push(chk('f-mac', 'Food', 'Carbs and fat known', pct(kKnown, kAll) >= 90 ? 'ok' : 'look', `For ${pct(kKnown, kAll)}% of the energy logged in two weeks.`, [],
         'Entries from before carbs and fat were kept, quick adds and foods whose maker states only energy and protein have no split.'));
     }
     // ---------- weight ----------
@@ -89,7 +89,7 @@ function runChecks() {
       }
       out.push(chk('s-stage', 'Sleep', 'Stages add up to the night', !nights.length ? 'na' : mism.length || bed.length ? 'bad' : 'ok',
         !nights.length ? 'No nights with stages yet.' : mism.length || bed.length ? `${plural(mism.length + bed.length, 'night')} where the parts don’t sum to the total.` : `${plural(nights.length, 'night')}: deep + light + REM equals the total, and fits inside time in bed.`,
-        mism.concat(bed), 'Deep, light and REM must add up to the night’s total and cannot be longer than the time in bed.'));
+        mism.concat(bed), 'Deep, light and REM must add up to the night and fit in the time in bed.'));
       out.push(chk('s-typed', 'Sleep', 'Typed sleep and the watch agree', !typed.length ? 'ok' : 'look',
         typed.length ? `${plural(typed.length, 'night')} where what you typed differs from the watch by over an hour. What you typed is used.` : 'No night where your entry and the watch differ by over an hour.', typed));
     }

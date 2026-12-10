@@ -26,7 +26,7 @@ function recoveryHero() {
     : O ? `<b class="num">${O.n}<small>${O.u === 'hours' ? '' : ' ' + O.u}</small></b><span>${O.id === 'whrv' ? 'HRV' : O.label}</span>${pips(RS.signals)}` : `<b>${DASH}</b><span>learning</span>`;
   // What it rests on, and plainly when the strap you own has not been used: recovery then runs on the watch alone.
   const note = factOf('recovery').note;
-  const rests = (RS.score != null ? `From ${on} of 4 signals.` : O ? `${O.label} ${O.val}, ${O.word}. A score needs ${REC_MIN} of 4 signals.` : '') + (note ? ` ${note}` : '');
+  const rests = `${sureOf('verdict')}.${O && RS.score == null ? ` ${O.label} ${O.val}, ${O.word}.` : ''}${note ? ` ${note}` : ''}`;
   return `<section class="card rhero lv-${R.level}" style="--c:${zc}">
     <div class="rh-top">${ring('rec', RS.score != null ? RS.score / 100 : 0, { c: zc, size: 112, stroke: 9, glow: RS.score != null, inner })}
       <div><span class="zone">${fact('verdict')}</span><h2>${head}</h2><p class="sub">${sub}</p></div></div>

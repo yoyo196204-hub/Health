@@ -43,6 +43,28 @@ function cleanTags(a) {
   return t.length > 1 ? t.filter(x => x !== 'none') : t.length ? t : null;
 }
 
+// An experiment: the change, the outcome, how many days, the figure fixed at the start (a step target, a bedtime) and
+// the day it was ended early. Ids are checked against experiments.js once it is loaded.
+function cleanExp(v) {
+  if (!obj(v)) return null;
+  const known = (o, id) => typeof id === 'string' && /^[a-z]{2,12}$/.test(id) && (!o || Object.hasOwn(o, id));
+  const C = typeof EXP_CHANGES === 'undefined' ? null : EXP_CHANGES, O = typeof EXP_OUT === 'undefined' ? null : EXP_OUT;
+  const n = num(v.n, 7, 56);
+  if (!known(C, v.c) || !known(O, v.o) || n == null) return null;
+  const r = { c: v.c, o: v.o, n: Math.round(n) }, x = num(v.x, -720, 30000);
+  if (x != null) r.x = Math.round(x);
+  if (DATE.test(v.end)) r.end = v.end;
+  return r;
+}
+// A weekly review as it was saved: what moved, the days logged of seven, one thing to keep and one to change.
+function cleanReview(v) {
+  if (!obj(v) || num(v.at, 1e12, 1e13) == null) return null;
+  const line = x => obj(x) && str(x.t, 80).trim() ? Object.assign({ t: str(x.t, 80).trim() }, typeof x.ev === 'string' && /^[a-z0-9]{1,16}$/i.test(x.ev) ? { ev: x.ev } : {}) : null;
+  const l = {};
+  if (obj(v.l)) for (const k of ['food', 'wt', 'sl', 'st', 'hrv']) { const n = num(v.l[k], 0, 7); if (n != null) l[k] = Math.round(n); }
+  return { at: Math.round(+v.at), m: Array.isArray(v.m) ? v.m.slice(0, 4).map(x => str(x, 60).trim()).filter(Boolean) : [], l, keep: line(v.keep), change: line(v.change), exp: str(v.exp, 120).trim() || null };
+}
+
 function num(v, lo, hi) {
   if (v === null || v === undefined || v === '' || typeof v === 'boolean' || typeof v === 'object') return null;
   v = Number(v);
@@ -331,6 +353,8 @@ function sanitize(raw) {
     cleared: ids(raw.cleared),
     hrv: dated(raw.hrv, cleanHrv),
     tags: dated(raw.tags, cleanTags),
+    // Experiments (experiments.js), by the day each started, and the weekly reviews (week.js), by the Sunday ending each week.
+    exps: dated(raw.exps, cleanExp, 200), reviews: dated(raw.reviews, cleanReview, 520),
     lab: dated(raw.lab, a => { const x = list(a, 30, cleanLab); return x.length ? x : null; }),
     // The watch's heart rate through each day, in 5-minute steps (288 a day, 0 where there was none); kept for a year, for the Watch page’s day curves and HR baselines.
     hrd: dated(raw.hrd, a => Array.isArray(a) && a.length === 288 ? a.map(x => Math.round(num(x, 25, 230) || 0)) : null, 366),

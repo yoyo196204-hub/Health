@@ -22,7 +22,7 @@ const LABS = {
 };
 // Breathing patterns: phases of [what, seconds]. Resonance follows the rate you choose (breath in 40%, out 60%).
 const BREATHS = {
-  rf: { n: 'Resonance', d: 'Smooth, slow breaths at your rate, out a little longer than in', ev: 'breathe' },
+  rf: { n: 'Resonance', d: 'Slow breaths at your rate, out a little longer than in', ev: 'breathe' },
   sigh: { n: 'Cyclic sighing', d: 'Two breaths in through the nose, the second a short top-up, then a long slow breath out', ev: 'sigh' },
   box: { n: 'Box', d: 'In, hold, out, hold, four seconds each', ev: 'sigh' },
 };
@@ -353,7 +353,7 @@ function vLab(kind) {
         <h3>How long</h3>${seg('brmin', [2, 3, 5, 10, 15, 20].map(m => [m, `${m} min`]), s.brMin, 'tight')}
         <h3>Feel each breath</h3>${seg('brhap', [['on', 'Vibrate'], ['off', 'Silent']], s.brHaptic, 'tight')}
         <button class="solid wide" data-act="labgo" data-k="breathe">Start · ${s.brMin} min</button>`
-      : `${para('Lie still with the strap on and follow the circle: five rates, two minutes each. Smooth, never forced.')}
+      : `${para('Lie still with the strap on and follow the circle: five rates, two minutes each.')}
         <button class="solid wide" data-act="labgo" data-k="rf" ${HR.conn === 'on' ? '' : 'disabled'}>Start · 10 min</button>`}`;
   } else if (kind === 'ortho') {
     body = running ? `<div class="strap st-live">${liveHead()}<p class="eyebrow center" id="labclock"></p><p class="sub center big" id="labstage"></p><button class="ghost wide" data-act="labstop">Cancel</button></div>`
