@@ -34,7 +34,7 @@ const RUNS = [
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
     await p.clock.install({ time: now });
-    await p.addInitScript(s => { if (!localStorage.getItem('health.v1')) { const S = JSON.parse(s); S.meta.welcomed = true; localStorage.setItem('health.v1', JSON.stringify(S)); localStorage.setItem('health.gesthint2', '1'); } }, JSON.stringify(seedV3(now)));
+    await p.addInitScript(([s, eve]) => { if (!localStorage.getItem('health.v1')) { const S = JSON.parse(s); S.meta.welcomed = true; S.settings = { ...S.settings, evening: eve ? '21' : 'off' }; localStorage.setItem('health.v1', JSON.stringify(S)); localStorage.setItem('health.gesthint2', '1'); } }, [JSON.stringify(seedV3(now)), h >= 21]);
     await p.goto(`http://localhost:${srv.address().port}/index.html`); await p.waitForSelector('#view header');
     for (const hash of hashes) {
       await p.evaluate(x => { location.hash = x; }, hash); await p.waitForTimeout(400);

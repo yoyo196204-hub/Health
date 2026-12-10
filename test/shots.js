@@ -18,6 +18,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
   // SCEN=extreme|fresh|sparse|… draws a scenario from test/contradict.js instead of the six weeks.
   const at = new Date(); if (process.env.TIME) { const [h, m] = process.env.TIME.split(':').map(Number); at.setHours(h, m, 0, 0); }
   const seed = process.env.SCEN ? require('./contradict.js').make(process.env.SCEN, at, 0) : seedV3();
+  // EVE=21 turns evening mode on from that hour (the seeds keep it off, so no screen depends on the time of day).
+  if (process.env.EVE) seed.settings = { ...(seed.settings || {}), evening: process.env.EVE };
   await p.addInitScript(s => { if (!localStorage.getItem('health.v1')) { const S = JSON.parse(s); S.meta = S.meta || {}; S.meta.welcomed = true; localStorage.setItem('health.v1', JSON.stringify(S)); } }, JSON.stringify(seed));
   await p.goto(`http://localhost:${srv.address().port}/index.html`); await p.waitForSelector('#view header');
   for (const h of hashes.length ? hashes : ['today', 'food', 'recovery-rec', 'review-energy']) {

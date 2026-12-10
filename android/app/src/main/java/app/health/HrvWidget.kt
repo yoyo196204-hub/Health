@@ -44,6 +44,7 @@ class HrvWidget : AppWidgetProvider() {
             val v = RemoteViews(c.packageName, R.layout.widget_today)
             v.setImageViewBitmap(R.id.widget_rings, draw(c, d))
             v.setTextViewText(R.id.widget_line, d?.optString("line")?.ifBlank { null } ?: "Open Health after a morning check")
+            v.setViewVisibility(R.id.widget_line2, android.view.View.GONE)
             val open = Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("hash", "strap-trends")
             v.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(c, 7002, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             return v

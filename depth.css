@@ -136,3 +136,72 @@ html.still::view-transition-group(*), html.still::view-transition-old(*), html.s
 #ptr.said svg { opacity: 0; scale: .4; transition: opacity .15s, scale .3s; }
 #ptr.said > b { opacity: 1; scale: 1; }
 @media (prefers-reduced-motion: reduce) { #ptr, #ptr > b { transition: none; } }
+
+/* ---------- evening: Today after the chosen hour (view-today.js evening(), html.evening) ---------- */
+/* The palette crosses over on a spring instead of flashing: the colours that carry the page are registered, so they can be
+   animated. With motion off (html.still, or the phone's own setting) it is a plain switch. */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #f6f5f2; }
+@property --bg2 { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --bg3 { syntax: '<color>'; inherits: true; initial-value: #efede8; }
+@property --bg4 { syntax: '<color>'; inherits: true; initial-value: #e6e3dd; }
+@property --bar { syntax: '<color>'; inherits: true; initial-value: #faf9f6; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #191814; }
+@property --ink2 { syntax: '<color>'; inherits: true; initial-value: #3b3934; }
+@property --soft { syntax: '<color>'; inherits: true; initial-value: #6b675f; }
+@property --faint { syntax: '<color>'; inherits: true; initial-value: #a39e93; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: rgba(25, 24, 20, .08); }
+@property --line2 { syntax: '<color>'; inherits: true; initial-value: rgba(25, 24, 20, .15); }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #d97a06; }
+:root { transition: --bg var(--t-in) var(--spring), --bg2 var(--t-in) var(--spring), --bg3 var(--t-in) var(--spring), --bg4 var(--t-in) var(--spring), --bar var(--t-in) var(--spring),
+  --ink var(--t-in) var(--spring), --ink2 var(--t-in) var(--spring), --soft var(--t-in) var(--spring), --faint var(--t-in) var(--spring), --line var(--t-in) var(--spring),
+  --line2 var(--t-in) var(--spring), --accent var(--t-in) var(--spring); }
+:root.still, :root.still * { transition-property: none; }
+:root.evening:not(.edark) {
+  --bg: #efe7da; --bg2: #f6efe3; --bg3: #e8dfd0; --bg4: #ded3c1; --glass: rgba(246, 239, 227, .96); --bar: #f2eadd;
+  --ink: #2b261e; --ink2: #4a4338; --soft: #6c6252; --faint: #9c917f; --line: rgba(43, 38, 30, .09); --line2: rgba(43, 38, 30, .16);
+  --accent: #c47612; --accent2: #d98c26; --shadow: 0 1px 2px rgba(43, 38, 30, .04), 0 6px 20px -14px rgba(43, 38, 30, .14);
+}
+:root.evening.edark {
+  --bg: #12100d; --bg2: #1b1814; --bg3: #24201b; --bg4: #2e2923; --glass: rgba(27, 24, 20, .97); --bar: #16130f;
+  --ink: #e4dac8; --ink2: #cbc0ac; --soft: #9d927f; --faint: #655c4e; --line: rgba(255, 240, 215, .07); --line2: rgba(255, 240, 215, .12);
+  --accent: #e8a04e; --accent2: #f2b768;
+}
+
+/* The close-the-day card: protein still to go, tomorrow's first thing, one calm line. */
+.close { padding: 14px 16px 12px; }
+.cl2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cl { display: grid; gap: 3px; align-content: start; text-align: left; text-decoration: none; color: inherit; font: inherit; border: 0; background: color-mix(in srgb, var(--c) 10%, transparent); border-radius: 14px; padding: 12px 14px; min-width: 0; cursor: pointer; }
+.cl:active { transform: scale(.98); }
+.cl .num { font: 700 30px/1.05 var(--sans); letter-spacing: -.03em; }
+.cl .num i { font-style: normal; font-size: 13px; font-weight: 550; color: var(--soft); margin-left: 4px; letter-spacing: 0; }
+.cl b:not(.num) { font-size: 16px; line-height: 1.25; }
+.cl .eyebrow { color: var(--c); }
+.close .wind { margin: 10px 2px 0; }
+
+/* The live tiles: a wide screen's, hidden on a phone. */
+.live { display: none; }
+@media (min-width: 900px) {
+  body.dash #view > .live { display: grid; column-span: all; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0 0 16px; }
+  .lt.card { margin: 0; display: grid; align-content: start; gap: 6px; padding: 14px 16px 15px; min-width: 0; }
+  .lt .eyebrow { color: var(--c); }
+  .lt .num { font: 700 32px/1.05 var(--sans); letter-spacing: -.035em; white-space: nowrap; }
+  .lt .num i { font-style: normal; font-size: 13px; font-weight: 550; color: var(--soft); margin-left: 4px; letter-spacing: 0; }
+  .lt .sub { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lbar { display: block; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; position: relative; }
+  .lbar::after { content: ''; position: absolute; inset: 0; background: var(--c); border-radius: inherit; transform-origin: left; transform: scaleX(var(--f, 0)); transition: transform var(--t-in) var(--spring); }
+  .lweek { display: flex; align-items: flex-end; gap: 5px; height: 34px; }
+  .lweek i { flex: 1; min-height: 3px; height: calc(max(.08, var(--f, 0)) * 100%); border-radius: 3px; background: color-mix(in srgb, var(--c) 38%, var(--track)); }
+  .lweek i.on { background: var(--c); }
+  /* The rings, bigger, with the Next card and last week stacked beside them. */
+  body.dash #view > .hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto; --span: 9; }
+  body.dash .hero > .trio { grid-column: 1; grid-row: 1; }
+  body.dash .hero > .nextcard { grid-column: 2; grid-row: 1; align-self: center; flex-wrap: wrap; }
+  body.dash .hero > .nextcard > .solid, body.dash .hero > .nextcard > .mini2 { margin-left: auto; }
+  body.dash .hero > :not(.trio, .nextcard) { grid-column: 1 / -1; grid-row: 2; }
+  body.dash .hero > .trio:only-child { grid-column: 1 / -1; }
+  body.dash #view > .close { column-span: all; }
+  body.dash #view > .close .cl2 { max-width: none; }
+}
+@media (min-width: 900px) { body.dash .hero > .trio .ring { zoom: 1.4; } }
+@media (min-width: 1200px) and (min-aspect-ratio: 1/1) { body.dash .hero > .trio .ring { zoom: 1.7; } }
+@media (min-width: 900px) and (max-width: 1199px) { .lt .num { font-size: 28px; } .lt.card { padding-inline: 14px; } }

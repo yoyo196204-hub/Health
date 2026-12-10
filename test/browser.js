@@ -2192,6 +2192,122 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await page.evaluate(() => closePop()); await page.waitForTimeout(1200);
     assert.deepStrictEqual(await page.evaluate(async () => { const t = tracker(); t.add(0, 0); await new Promise(r => setTimeout(r, 16)); t.add(0, 60); const moving = t.v()[1] > 1000; await new Promise(r => setTimeout(r, 150)); return [moving, t.v()]; }), [true, [0, 0]]);
   });
+  // ---------- the Pad: Today as a dashboard, and the evening ----------
+  // A fresh page at a size and a time of day, with the app's own clock; mutate() edits the stored state first.
+  const openAt = async ({ w, h, time = [7, 30], dark = false, motion = false, evening = 'off', mutate }) => {
+    const c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 900, hasTouch: true, reducedMotion: motion ? 'no-preference' : 'reduce', colorScheme: dark ? 'dark' : 'light' });
+    const p = await c.newPage(); p.on('pageerror', e => errors.push(e.message));
+    const d = new Date(); d.setHours(time[0], time[1], 0, 0); await p.clock.install({ time: d });
+    const st = seedV3(d); st.meta.welcomed = true; st.settings = { ...st.settings, evening }; if (mutate) mutate(st);
+    await p.addInitScript(x => { if (!localStorage.getItem('health.v1')) { localStorage.setItem('health.v1', x); localStorage.setItem('health.gesthint2', '1'); } }, JSON.stringify(st));
+    await p.goto(url); await p.waitForSelector('#view header'); await p.evaluate(() => { location.hash = 'today'; }); await p.waitForTimeout(500);
+    return [c, p];
+  };
+  // What Today's cards look like on a wide screen: where each one is, how far its words reach, how much of it is empty.
+  const board = p => p.evaluate(() => {
+    const vis = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; };
+    const cards = [...document.querySelectorAll('#view > .card, #view > .block, #view > .live > .card, #view > .hero > *, #view > .duo > .card, #view > .close')].filter(vis);
+    const out = { W: innerWidth, scrollW: document.documentElement.scrollWidth, n: cards.length, spill: [], empty: [], off: [], tiles: [...document.querySelectorAll('#view > .live > .lt')].map(a => [a.getAttribute('href'), vis(a)]), kinds: {} };
+    for (const sel of ['.trio', '.nextcard', '.live', '.close', '.nowlist']) out.kinds[sel] = [...document.querySelectorAll('#view ' + sel)].some(vis);
+    for (const c of cards) {
+      const cr = c.getBoundingClientRect(), nm = (c.className + ' ' + c.innerText.slice(0, 20)).replace(/\s+/g, ' ');
+      if (cr.left < -1 || cr.right > innerWidth + 1) out.off.push(nm);
+      let top = 1e9, bot = -1e9;
+      for (const el of c.querySelectorAll('*')) {
+        if (!vis(el) || el.closest('svg') && el.tagName !== 'svg') continue;
+        const cs = getComputedStyle(el), text = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()), filled = !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor);
+        if (!text && !filled && !el.matches('svg, canvas, img, button, input, .ring, .bar, .track, .lbar, .lweek')) continue;
+        let r = el.getBoundingClientRect();
+        if (text) { const g = document.createRange(); g.selectNodeContents(el); const rr = g.getBoundingClientRect(); if (rr.width) { r = rr; if (rr.right > cr.right + 1 || rr.left < cr.left - 1 || rr.bottom > cr.bottom + 1) out.spill.push(nm + ' > ' + el.tagName); } }
+        top = Math.min(top, r.top); bot = Math.max(bot, r.bottom);
+      }
+      if (cr.height > 90 && bot > top) { const e = (top - cr.top) + (cr.bottom - bot) - 32; if (e > 110) out.empty.push(nm + ' ' + Math.round(e)); }
+    }
+    return out;
+  });
+  for (const [w, h] of [[1413, 1000], [1000, 1413], [1280, 800], [1100, 1000]]) await test(`the dashboard at ${w} × ${h}: no sideways scroll, no word outside its card, every card there and none stretched empty`, async () => {
+    const [c, p] = await openAt({ w, h });
+    const b = await board(p);
+    assert.ok(b.scrollW <= b.W + 1, `sideways scroll ${b.scrollW} in ${b.W}`);
+    assert.deepStrictEqual([b.off, b.spill, b.empty], [[], [], []], JSON.stringify(b));
+    assert.deepStrictEqual(b.tiles, [['#food', true], ['#review-long', true], ['#recovery-rec', true], ['#review-week', true]], 'four live tiles, each a link to its screen');
+    assert.ok(b.kinds['.trio'] && b.kinds['.nextcard'] && b.kinds['.live'], JSON.stringify(b.kinds));
+    // The tiles show the day's figures, and a tap goes to the screen.
+    const t = await p.evaluate(() => [...document.querySelectorAll('.live .lt')].map(a => a.innerText.replace(/\s+/g, ' ').trim()));
+    assert.match(t[0], /protein \d+ ?g left/i); assert.match(t[1], /steps [\d,]+ of [\d,]+/i); assert.match(t[2], /hrv \d+ ?ms/i); assert.match(t[3], /week [\d,]+ ?kcal/i);
+    await p.click('.live .lt >> nth=0'); await p.waitForTimeout(500);
+    assert.strictEqual(await p.evaluate(() => tab), 'food');
+    await c.close();
+  });
+  for (const [w, h] of [[412, 915], [800, 1280]]) await test(`under 900 px (${w} × ${h}) Today is the phone's: the live tiles are not drawn and nothing scrolls sideways`, async () => {
+    const [c, p] = await openAt({ w, h });
+    const r = await p.evaluate(() => [document.documentElement.scrollWidth <= innerWidth + 1, getComputedStyle(document.querySelector('.live')).display, document.body.classList.contains('dash') && matchMedia('(min-width: 900px)').matches]);
+    assert.deepStrictEqual(r, [true, 'none', false]);
+    await c.close();
+  });
+  await test('evening: from the chosen hour Today is the calm one, and only how Today is drawn changes: not one value in the data', async () => {
+    const [c, p] = await openAt({ w: 1413, h: 1000, time: [20, 30], evening: '21' });
+    assert.deepStrictEqual(await p.evaluate(() => [evening(), document.documentElement.classList.contains('evening')]), [false, false], 'before 21:00 it is the day');
+    const day = await board(p), bg0 = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg2').trim());
+    assert.ok(day.kinds['.live'] && !day.kinds['.close']);
+    const before = await p.evaluate(() => JSON.stringify(S));
+    await p.clock.setSystemTime(new Date(new Date().setHours(21, 30, 0, 0)));
+    await p.evaluate(() => { applyEvening(); renderSoft(); }); await p.waitForTimeout(1400);
+    const night = await board(p), bg1 = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg2').trim());
+    assert.deepStrictEqual(await p.evaluate(() => [evening(), document.documentElement.classList.contains('evening')]), [true, true]);
+    assert.ok(night.kinds['.close'] && night.kinds['.trio'] && night.kinds['.nextcard'], 'the rings, Next and the close card stay');
+    assert.ok(!night.kinds['.live'] && !night.kinds['.nowlist'], 'the noisy cards are put away');
+    assert.deepStrictEqual([night.off, night.spill, night.empty, night.scrollW <= night.W + 1], [[], [], [], true], JSON.stringify(night));
+    assert.notStrictEqual(bg0, bg1, 'the palette is dimmer and warmer');
+    const rgb = bg1.match(/\d+/g).map(Number); assert.ok(rgb[0] >= rgb[2] && !rgb.every(v => v === 255), `warm, never pure white: ${bg1}`);
+    const close = await p.evaluate(() => document.querySelector('.close').innerText.replace(/\s+/g, ' '));
+    assert.match(close, /protein (\d+ ?g to go|done)/i); assert.match(close, /tomorrow/i); assert.match(close, /Lights low\. Sleep needs about [\d.]+ h\./);
+    assert.strictEqual(await p.evaluate(() => JSON.stringify(S)), before, 'the data did not change');
+    // And back to the day when the setting goes Off.
+    await p.evaluate(() => { S.settings.evening = 'off'; applyEvening(); renderSoft(); }); await p.waitForTimeout(300);
+    assert.deepStrictEqual(await p.evaluate(() => [evening(), document.documentElement.classList.contains('evening'), !!document.querySelector('.live'), !document.querySelector('.close')]), [false, false, true, true]);
+    await c.close();
+  });
+  await test('evening: the hour is the setting, Off turns it off, a dark phone brings it from 18:00, and 4 a.m. is still evening', async () => {
+    const [c, p] = await openAt({ w: 1413, h: 1000, time: [21, 30], evening: '21' });
+    const at = async (h, m, e, then) => p.evaluate(([h, m, e]) => { S.settings.evening = e; const real = Date; globalThis.Date = class extends real { constructor(...a) { super(...(a.length ? a : [2026, 11, 10, h, m])); } static now() { return new real(2026, 11, 10, h, m).getTime(); } }; const v = evening(); globalThis.Date = real; return v; }, [h, m, e]);
+    assert.strictEqual(await at(21, 30, '21'), true); assert.strictEqual(await at(20, 59, '21'), false);
+    assert.strictEqual(await at(21, 30, '22'), false); assert.strictEqual(await at(22, 0, '22'), true);
+    assert.strictEqual(await at(20, 0, '20'), true); assert.strictEqual(await at(23, 59, 'off'), false);
+    assert.strictEqual(await at(4, 30, '21'), true); assert.strictEqual(await at(5, 0, '21'), false);
+    assert.strictEqual(await at(18, 30, '21'), false, 'a light phone waits for the hour');
+    await c.close();
+    const [cd, pd] = await openAt({ w: 1413, h: 1000, time: [18, 30], dark: true, evening: '21' });
+    assert.deepStrictEqual(await pd.evaluate(() => [evening(), document.documentElement.classList.contains('evening'), document.documentElement.classList.contains('edark')]), [true, true, true], 'dark phone, 18:30');
+    await pd.evaluate(() => { S.settings.evening = 'off'; applyEvening(); });
+    assert.strictEqual(await pd.evaluate(() => document.documentElement.classList.contains('evening')), false, 'Off beats a dark phone');
+    await cd.close();
+    const [cl, pl] = await openAt({ w: 1413, h: 1000, time: [17, 30], dark: true, evening: '21' });
+    assert.strictEqual(await pl.evaluate(() => evening()), false, 'a dark phone at 17:30 is still the day');
+    await cl.close();
+  });
+  await test('evening: the setting is in You › Feel, it is saved, and the choice applies at once', async () => {
+    const [c, p] = await openAt({ w: 412, h: 915, time: [21, 30], mutate: st => { st.settings.evening = '21'; } });
+    await p.evaluate(() => { location.hash = 'set-feel'; }); await p.waitForTimeout(500);
+    assert.deepStrictEqual(await p.evaluate(() => [...document.querySelectorAll('[data-act="evening"]')].map(b => b.textContent + (b.classList.contains('on') ? '*' : ''))), ['Off', '8 pm', '9 pm*', '10 pm']);
+    assert.strictEqual(await p.evaluate(() => document.documentElement.classList.contains('evening')), true);
+    await p.click('[data-act="evening"][data-v="off"]'); await p.waitForTimeout(400);
+    assert.deepStrictEqual(await p.evaluate(() => [S.settings.evening, document.documentElement.classList.contains('evening'), JSON.parse(localStorage.getItem('health.v1')).settings.evening]), ['off', false, 'off']);
+    await p.click('[data-act="evening"][data-v="22"]'); await p.waitForTimeout(400);
+    assert.deepStrictEqual(await p.evaluate(() => [S.settings.evening, document.documentElement.classList.contains('evening')]), ['22', false], '22:00 has not come yet at 21:30');
+    await c.close();
+  });
+  await test('evening: the colours cross over on a spring, not a flash, and the phone is left alone', async () => {
+    const [c, p] = await openAt({ w: 1413, h: 1000, time: [20, 30], motion: true, evening: '21', mutate: st => { st.settings.motion = 'full'; } });
+    assert.ok(await p.evaluate(() => /--bg\b/.test(getComputedStyle(document.documentElement).transitionProperty) && !document.documentElement.classList.contains('still')));
+    const bg = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+    const a = await bg();
+    await p.clock.setSystemTime(new Date(new Date().setHours(21, 30, 0, 0)));
+    await p.evaluate(() => { applyEvening(); }); await p.waitForTimeout(90);
+    const mid = await bg(); await p.waitForTimeout(1500); const z = await bg();
+    assert.ok(a !== mid && mid !== z && a !== z, `${a} → ${mid} → ${z}: in between, then settled`);
+    await c.close();
+  });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {
     assert.deepStrictEqual(errors, []);
     assert.deepStrictEqual(await page.evaluate(() => errList().map(e => `${e.at} ${e.m}`)), []);

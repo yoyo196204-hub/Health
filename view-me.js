@@ -140,8 +140,9 @@ function vSetFeel() {
         `<button class="solid" data-act="trysound" data-v="ok">Play a test sound</button>${[['done', 'Finished'], ['warn', 'Refused'], ['connect', 'Strap'], ['inhale', 'Breathe']].map(([k, l]) => `<button class="mini" data-act="trysound" data-v="${k}">${l}</button>`).join('')}</div>
       <p class="sub small" id="sndwhy" aria-live="polite"></p>`))}
     ${feelGestures()}
-    ${sec('Motion', seg('motion', [['system', 'As the phone'], ['full', 'Full'], ['reduced', 'Reduced']], s.motion) + para('Reduced turns all motion off.'))}
+    ${sec('Motion', seg('motion', [['system', 'As the phone'], ['full', 'Full'], ['reduced', 'Reduced']], s.motion) + para('Reduced: no motion.'))}
     ${sec('Theme', seg('theme', [['system', 'As the phone'], ['light', 'Light'], ['dark', 'Dark']], s.theme))}
+    ${sec('Evening', seg('evening', [['off', 'Off'], ['20', '8 pm'], ['21', '9 pm'], ['22', '10 pm']], s.evening))}
     ${meterSection()}`;
 }
 
@@ -380,6 +381,7 @@ function setAct(a, el) {
       return true;
     }
     case 'theme': s.theme = v; save(); applyTheme(); buzz('tick'); render(); return true;
+    case 'evening': s.evening = v; save(); applyEvening(); buzz('tick'); render(); return true;
     case 'cutm': CUT.months = +v; buzz('tick'); render(); return true;
     case 'welcomed': S.meta.welcomed = true; save(); buzz('tick'); render(); return true;
     case 'bknow': if (NATIVE) { S.meta.backup = null; autoBackup(true); toast('Backing up…'); } return true;

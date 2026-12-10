@@ -23,6 +23,8 @@ const SETTINGS = {
   brPat: [['rf', 'sigh', 'box'], 'rf'], brRate: [[4.5, 5, 5.5, 6, 6.5, 7], 6], brMin: [[2, 3, 5, 10, 15, 20], 5], brHaptic: [['on', 'off'], 'on'],
   spDur: [[60, 120, 180, 300], 120], spPos: [['sitting', 'lying', 'standing'], 'sitting'],
   haptics: [['full', 'subtle', 'off'], 'full'], sound: [['key', 'all', 'off'], 'key'], sndRing: [['follow', 'always'], 'follow'], sndVol: [['soft', 'normal', 'loud'], 'normal'], motion: [['system', 'full', 'reduced'], 'system'], theme: [['system', 'light', 'dark'], 'system'],
+  // Evening (view-today.js): from this hour (or from 18:00 with the phone dark) until 5 in the morning Today is the calm one.
+  evening: [['off', '20', '21', '22'], '21'],
   // Gestures and opening where you need it (flow.js). Shake to undo is off unless turned on (it replaced 'shake',
   // which was on for everyone who never chose).
   shakeUndo: [['on', 'off'], 'off'], amOpen: [['on', 'off'], 'on'], mealOpen: [['on', 'off'], 'on'],
