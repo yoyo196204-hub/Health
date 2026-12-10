@@ -1,7 +1,7 @@
 'use strict';
 // The logic behind the toys, with no screen in it, so the engine tests can run every rule: the weigh-in dial's
 // snapping and limits, the pinch portions, the protein blocks, when a milestone is worth confetti, how a tilt reads
-// as a surface angle, and how the morning orb breathes. The drawing and the fingers are in toys.js. Every toy here
+// as a surface angle, how the water in the kcal ring moves, and how the morning orb breathes. The drawing and the fingers are in toys.js. Every toy here
 // replaces something dull or answers a real job; none holds a figure of its own (figures come from facts.js and the
 // sane.js bounds, never from here).
 
@@ -125,17 +125,66 @@ function lowpass(prev, sample, dt, tau = 0.16) {
   if (prev == null) return sample;
   return prev + angleDiff(prev, sample) * (1 - Math.exp(-Math.max(0, dt) / tau));
 }
-// The surface itself: a mass on a spring toward the filtered tilt, lightly damped, so it overshoots and settles like
-// liquid does. amp is a ripple added by an event (food logged), decaying by itself.
-const SLOSH = { k: 70, c: 8, ripple: 0.9 };
-function sloshStep(st, target, dt) {
-  dt = Math.min(0.05, Math.max(0, dt));
-  st.v += (SLOSH.k * angleDiff(st.a, target) - SLOSH.c * st.v) * dt;
-  st.v = Math.max(-720, Math.min(720, st.v));
-  st.a += st.v * dt;
-  st.amp *= Math.exp(-SLOSH.ripple * 3.2 * dt);
-  st.ph += dt * 7;
-  return st;
+// The water itself: a row of columns across the ring's inner circle, each a height above the level (h, in radii) with
+// the flow between neighbours at the faces between them (u; nothing flows through the walls at the two ends). This
+// is the shallow-water wave equation, so a wave travels, meets the wall and comes back, crosses another and dies
+// away. Water only ever moves from one column to the next, so the volume (and the level the kcal fixes) never
+// changes, whatever the waves do. Gravity across the screen (the tilt, as a slope s) and the phone being pushed
+// sideways (push, in g) pull the flow; the surface comes to rest at the slope where the two balance.
+// Stepped in slices of at most `sub` seconds (semi-implicit Euler: the flow first, then the heights from the new
+// flow), so it is stable whatever the frame rate and however long a frame (up to the 50 ms cap).
+const FLUID = { n: 56, c: 5.2, sub: 1 / 300, damp: 2.3, visc: 0.012, drag: 0.5, umax: 5, tilt: 1.15 };
+function fluidNew(n = FLUID.n) {
+  return { n, dx: 2 / n, h: new Float64Array(n), u: new Float64Array(n + 1), w: new Float64Array(n + 1), s: 0, push: 0 };
+}
+// The slope the surface settles at for a tilt of `deg` (the angle tiltAngle gives), held short of vertical.
+const fluidSlope = deg => Math.tan(Math.max(-FLUID.tilt, Math.min(FLUID.tilt, (deg || 0) * Math.PI / 180)));
+function fluidStep(F, dt) {
+  dt = Math.min(0.05, Math.max(0, dt || 0));
+  if (!(dt > 0)) return F;
+  const k = Math.ceil(dt / FLUID.sub - 1e-9), hs = dt / k, n = F.n, dx = F.dx, h = F.h, u = F.u, w = F.w;
+  const G = FLUID.c * FLUID.c, S = F.s - F.push, damp = Math.exp(-FLUID.damp * hs), nu = FLUID.visc * hs / (dx * dx), dr = FLUID.drag * hs, um = FLUID.umax;
+  for (let s = 0; s < k; s++) {
+    for (let j = 1; j < n; j++) u[j] -= hs * G * ((h[j] - h[j - 1]) / dx - S);
+    for (let j = 1; j < n; j++) w[j] = u[j] + nu * (u[j - 1] - 2 * u[j] + u[j + 1]);
+    for (let j = 1; j < n; j++) { let v = w[j] * damp; v -= dr * v * Math.abs(v); u[j] = v > um ? um : v < -um ? -um : v; }
+    for (let i = 0; i < n; i++) h[i] -= hs * (u[i + 1] - u[i]) / dx;
+  }
+  return F;
+}
+// Where column i and face j sit across the ring, from -1 (left wall) to 1 (right wall).
+const fluidX = (F, i) => -1 + (i + 0.5) * F.dx;
+// The energy in the water beyond rest at the slope it is pulled to: what is still moving, and how far the surface is
+// from flat at that slope. No input, and it only falls.
+function fluidEnergy(F) {
+  const G = FLUID.c * FLUID.c, S = F.s - F.push;
+  let e = 0;
+  for (let j = 1; j < F.n; j++) e += 0.5 * F.u[j] * F.u[j];
+  for (let i = 0; i < F.n; i++) { const d = F.h[i] - S * fluidX(F, i); e += 0.5 * G * d * d; }
+  return e * F.dx;
+}
+// Still: flat at the slope it is pulled to, nothing flowing (the volume is the same: the slope is level on average).
+function fluidRest(F) { const S = F.s - F.push; F.u.fill(0); for (let i = 0; i < F.n; i++) F.h[i] = S * fluidX(F, i); return F; }
+// The height of the surface at a point (between two columns, the line between them).
+function fluidAt(F, x) {
+  const p = Math.max(0, Math.min(F.n - 1, (x + 1) / F.dx - 0.5)), i = Math.min(F.n - 2, Math.floor(p)), t = p - i;
+  return F.h[i] * (1 - t) + F.h[i + 1] * t;
+}
+// How far the surface stands from rest at either wall: a wave arriving there (for the haptic).
+function fluidWall(F) { const S = F.s - F.push; return Math.max(Math.abs(F.h[0] - S * fluidX(F, 0)), Math.abs(F.h[F.n - 1] - S * fluidX(F, F.n - 1))); }
+// A finger or a drop: water pushed out from x (k > 0 opens a dip that springs back and sends a wave each way; k < 0
+// draws water in to a hump), over a width of about w. Only the flow is touched, so no water is made or lost.
+function fluidPoke(F, x, k, w = 0.1) {
+  for (let j = 1; j < F.n; j++) { const d = (-1 + j * F.dx - x) / w; if (d > -3 && d < 3) F.u[j] += k * d * Math.exp(0.5 - 0.5 * d * d); }
+  return F;
+}
+// A finger dragged through the water carries it along: the flow near x moves toward the finger's speed vx (radii a
+// second), as much as the finger is in it, and leaves a wake behind.
+function fluidStir(F, x, vx, dt, w = 0.13) {
+  const a = 1 - Math.exp(-5 * Math.max(0, Math.min(0.05, dt))), um = FLUID.umax;
+  vx = Math.max(-um, Math.min(um, vx));
+  for (let j = 1; j < F.n; j++) { const d = (-1 + j * F.dx - x) / w; if (d > -3 && d < 3) F.u[j] += (vx - F.u[j]) * a * Math.exp(-0.5 * d * d); }
+  return F;
 }
 
 // ---------- the morning orb ----------
@@ -153,8 +202,8 @@ function orbSize(pacer, beatAge, beatMs) {
 // Motion is off wherever there is no page to move (the engine tests), as it is under reduced motion.
 const still = () => typeof motionOK !== 'function' || !motionOK();
 const dpr = () => Math.min(2, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
-// Whether the kcal ring on Today holds liquid: the phone may have a sensor (toys.js drops it after two seconds without a reading) and motion is on.
-const liquidOn = () => typeof LQ !== 'undefined' && LQ.ok && !LQ.dead && !still();
+// Whether the kcal ring on Today holds liquid: whenever motion is on (a finger or a mouse plays it; a sensor adds the tilt).
+const liquidOn = () => typeof LQ !== 'undefined' && !still();
 function dialHtml(kind, s, v) {
   const sp = dialSpec(s), cx = 150, R = DIAL.R, rad = d => d * Math.PI / 180;
   let minor = '', major = '', labels = '';
@@ -170,9 +219,10 @@ function dialHtml(kind, s, v) {
     `<div class="dialwheel"><svg viewBox="0 0 300 300" aria-hidden="true"><circle class="rim" cx="${cx}" cy="${cx}" r="${R}"/>` +
     `<path class="t" d="${minor}"/><path class="t n" d="${major}"/>${labels}</svg></div><span class="needle"></span></div>`;
 }
-// The canvas, as markup, for a ring of `size` px whose inner circle is (50 - stroke - 1) of 100 of it.
-function liquidHtml(frac, size, over) {
-  return `<canvas class="liq" width="${Math.round(size * dpr())}" height="${Math.round(size * dpr())}" data-f="${frac.toFixed(4)}" data-over="${over ? 1 : 0}" aria-hidden="true"></canvas>`;
+// The canvas, as markup, for a ring of `size` px whose inner circle is (50 - stroke - 1) of 100 of it: kcal eaten
+// against the target (frac), and protein against its own target (pro), a denser layer at the bottom of the same water.
+function liquidHtml(frac, size, over, pro = 0) {
+  return `<canvas class="liq" width="${Math.round(size * dpr())}" height="${Math.round(size * dpr())}" data-f="${frac.toFixed(4)}" data-p="${Math.max(0, Math.min(1, pro || 0)).toFixed(4)}" data-over="${over ? 1 : 0}" aria-hidden="true"></canvas>`;
 }
 const PB = { was: {} };
 function proteinBlocks(have, target, label) {

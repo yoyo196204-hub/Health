@@ -100,8 +100,8 @@ function trio() {
     inner: score != null ? `<b class="num">${fact('recovery')}</b>${pips(D.rec.signals)}` : only ? `<b class="num">${only.n}</b><span>${only.u} ${only.id === 'whrv' ? 'HRV' : only.label}</span>${pips(D.rec.signals)}` : `<b>${DASH}</b><span>${D.rec.level === 'unknown' ? 'learning' : ''}</span>` });
   const fuel = ring('t-fuel', eaten / target, { c: left < 0 ? 'var(--bad)' : 'var(--fuel)', size: 92, stroke: 8, glow: true, over: eaten > target,
     inner: `<b class="num">${fmt(Math.abs(left))}</b><span>${left < 0 ? 'over' : 'left'}</span>` });
-  // The ring holds liquid when the phone can slosh it (toys.js); otherwise it is the plain ring.
-  const fuelR = liquidOn() ? fuel.replace('</svg>', `</svg>${liquidHtml(clamp(eaten / target, 0, 1), 92, left < 0)}`) : fuel;
+  // The ring holds water to play with while motion is on (toys.js), protein a layer at its bottom; otherwise it is the plain ring.
+  const fuelR = liquidOn() ? fuel.replace('</svg>', `</svg>${liquidHtml(clamp(eaten / target, 0, 1), 92, left < 0, D.fuel.pro)}`) : fuel;
   const slp = ring('t-sleep', sl != null ? sl / D.sleep.need : 0, { c: 'var(--sleep)', size: 92, stroke: 8, glow: sl != null,
     inner: sl != null ? `<b class="num">${fact('sleep')}</b><span>hours</span>` : `<b>${DASH}</b><span>no night</span>` });
   return `<section class="card trio" style="--tint:${zc}">

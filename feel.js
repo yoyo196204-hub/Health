@@ -397,7 +397,7 @@ const PTR_AT = 64;
   let y0 = null, x0 = 0, armed = false, active = false, pull = 0;
   const el = () => $('#ptr');
   const blocked = t => document.body.classList.contains('sheet-open') || document.body.classList.contains('adding') || document.body.classList.contains('setting')
-    || t.closest('input, textarea, select, [data-fling], .callout, .banner, #toast, .chips, .jumps, .seg, .sheet, .wave, .trace, .cards, .todo, [data-swipe], .orb, .bx, .scrub, .dial, #fab, #quick');
+    || t.closest('input, textarea, select, [data-fling], .callout, .banner, #toast, .chips, .jumps, .seg, .sheet, .wave, .trace, .cards, .todo, [data-swipe], .orb, .bx, .scrub, .dial, canvas.liq, #fab, #quick');
   document.addEventListener('touchstart', e => {
     y0 = null;
     if (scrollY > 2 || e.touches.length > 1 || blocked(e.target) || REFRESH.on || pagerBusy()) return;

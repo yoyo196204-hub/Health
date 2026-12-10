@@ -248,7 +248,7 @@ let whyPressed = false;
   document.addEventListener('pointerdown', e => {
     const n = e.target.closest?.('.num, [data-why]');
     // A card that peeks its sheet when held (zones.js) keeps the hold for that; its Why link explains its numbers.
-    if (!n || e.button > 0 || e.target.closest('[data-press], [data-hold], [data-scrub], .dial, [data-repeat], [data-swipe], input, select, textarea, .sheet .amount') || peekable(e.target)) return;
+    if (!n || e.button > 0 || e.target.closest('[data-press], [data-hold], [data-scrub], .dial, canvas.liq, [data-repeat], [data-swipe], input, select, textarea, .sheet .amount') || peekable(e.target)) return;
     const key = whyKey(n);
     if (!key) return;
     stop(); el = n; x0 = e.clientX; y0 = e.clientY; whyPressed = false;

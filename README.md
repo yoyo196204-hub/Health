@@ -40,8 +40,9 @@ cardio and the strap lab.
 
 Things that move, each with a plain button or key that does the same (and each off under You › Feel's motion setting): the
 weigh-in is a wheel you spin, opening at your last reading (a soft tick every 0.1 kg, a firmer one each kilo; tap the number
-to type it instead, and nothing implausible is kept); the kcal ring on Today holds liquid that follows the tilt of the phone
-and ripples when you log; pinch a logged food and its portion snaps to ½, 1, 1½ or 2 with the kcal and protein changing under
+to type it instead, and nothing implausible is kept); the kcal ring on Today holds water that stays level as the phone tilts,
+sloshes when it is flicked, parts under a finger drawn through it (then a tap drops a drop), and pours in as you log, with
+protein as a denser layer at its bottom (a plain tap still opens Food); pinch a logged food and its portion snaps to ½, 1, 1½ or 2 with the kcal and protein changing under
 your fingers; protein on Food is stacked as blocks of ten grams that drop in, with the target as a line that glows the first
 time you cross it each day; a Due card you finish squashes once with the done haptic; and the strap's morning check has a
 breathing orb that beats with your heart (the breathing guide in it is off unless you turn it on). Confetti is kept for the
