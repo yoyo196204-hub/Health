@@ -25,8 +25,6 @@ function dialRange(s) { const b = SANE[s] || [0, 1000], st = dialSpec(s).step; r
 function dialClamp(s, t) { const [lo, hi] = dialRange(s); return Math.min(hi, Math.max(lo, t)); }
 // A value onto the nearest tick inside the range; a value that is not a number is not taken at all.
 function dialSnap(s, v) { return typeof v === 'number' && Number.isFinite(v) ? dialVal(s, dialClamp(s, dialIdx(s, v))) : null; }
-// Whether a value may be kept: on a tick and plausible (sane.js). The save path asks this as well as the wheel.
-function dialOk(s, v) { return sane(s, v) && dialSnap(s, v) === +(+v).toFixed(2); }
 // Ticks and whole notches passed going from tick a to tick b, for the haptics.
 function dialCross(s, a, b) {
   const per = dialSpec(s).per, ia = Math.round(a), ib = Math.round(b);
@@ -129,7 +127,7 @@ function lowpass(prev, sample, dt, tau = 0.16) {
 }
 // The surface itself: a mass on a spring toward the filtered tilt, lightly damped, so it overshoots and settles like
 // liquid does. amp is a ripple added by an event (food logged), decaying by itself.
-const SLOSH = { k: 70, c: 5.5, ripple: 0.9 };
+const SLOSH = { k: 70, c: 8, ripple: 0.9 };
 function sloshStep(st, target, dt) {
   dt = Math.min(0.05, Math.max(0, dt));
   st.v += (SLOSH.k * angleDiff(st.a, target) - SLOSH.c * st.v) * dt;
@@ -150,5 +148,46 @@ function orbSize(pacer, beatAge, beatMs) {
   const pulse = k >= 1 ? 0 : Math.pow(1 - k, 2.2) * Math.sin(Math.min(1, k * 6) * Math.PI / 2);
   return Math.min(1, base + pulse * 0.045);
 }
+
+// ---------- markup (drawn by toys.js; here so every screen can build it, and the engine tests can read it) ----------
+// Motion is off wherever there is no page to move (the engine tests), as it is under reduced motion.
+const still = () => typeof motionOK !== 'function' || !motionOK();
+const dpr = () => Math.min(2, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
+// Whether the kcal ring on Today holds liquid: the phone may have a sensor (toys.js drops it after two seconds without a reading) and motion is on.
+const liquidOn = () => typeof LQ !== 'undefined' && LQ.ok && !LQ.dead && !still();
+function dialHtml(kind, s, v) {
+  const sp = dialSpec(s), cx = 150, R = DIAL.R, rad = d => d * Math.PI / 180;
+  let minor = '', major = '', labels = '';
+  for (let j = -30; j <= 39; j++) {
+    const a = rad(j * DIAL.deg), n = ((j % sp.per) + sp.per) % sp.per === 0, len = n ? 18 : 10;
+    const seg = `M${(cx + R * Math.sin(a)).toFixed(1)} ${(cx - R * Math.cos(a)).toFixed(1)}L${(cx + (R - len) * Math.sin(a)).toFixed(1)} ${(cx - (R - len) * Math.cos(a)).toFixed(1)}`;
+    if (n) major += seg; else minor += seg;
+  }
+  for (let k = -3; k <= 3; k++) labels += `<text x="${cx}" y="${cx - (R - 34)}" transform="rotate(${(k * sp.per * DIAL.deg).toFixed(2)} ${cx} ${cx})" data-k="${k}"></text>`;
+  const [lo, hi] = dialRange(s), t = dialIdx(s, v), unit = s === 'weights' ? 'kg' : 'cm';
+  return `<div class="dial" data-dial="${kind}" data-s="${s}" data-t="${t}" role="slider" tabindex="0" aria-label="${s === 'weights' ? 'Weight' : 'Waist'}, spin or use the arrow keys" ` +
+    `aria-valuemin="${dialVal(s, lo)}" aria-valuemax="${dialVal(s, hi)}" aria-valuenow="${dialVal(s, t)}" aria-valuetext="${dialVal(s, t).toFixed(1)} ${unit}">` +
+    `<div class="dialwheel"><svg viewBox="0 0 300 300" aria-hidden="true"><circle class="rim" cx="${cx}" cy="${cx}" r="${R}"/>` +
+    `<path class="t" d="${minor}"/><path class="t n" d="${major}"/>${labels}</svg></div><span class="needle"></span></div>`;
+}
+// The canvas, as markup, for a ring of `size` px whose inner circle is (50 - stroke - 1) of 100 of it.
+function liquidHtml(frac, size, over) {
+  return `<canvas class="liq" width="${Math.round(size * dpr())}" height="${Math.round(size * dpr())}" data-f="${frac.toFixed(4)}" data-over="${over ? 1 : 0}" aria-hidden="true"></canvas>`;
+}
+const PB = { was: {} };
+function proteinBlocks(have, target, label) {
+  // A tab drawn beside the page for the pager (zones.js) is a picture: it neither drops blocks nor uses them up.
+  const B = blockPlan(have, target), key = day, now = B.full + (B.part > 0 ? 1 : 0), ghost = typeof GHOST !== 'undefined' && GHOST, fresh = !still() && !ghost ? blocksNew(PB.was[key], now) : 0;
+  if (!ghost) PB.was[key] = now;
+  let h = '';
+  for (let n = 0; n < B.slots; n++) {
+    const on = n < B.full, part = n === B.full && B.part > 0, isNew = (on || part) && n >= now - fresh;
+    h += `<i class="${on ? 'on' : part ? 'part' : ''}${isNew ? ' new' : ''}${n >= Math.ceil(B.at) ? ' past' : ''}" style="--n:${Math.max(0, n - (now - fresh))}${part ? `;--f:${B.part}` : ''}"></i>`;
+  }
+  const lineAt = (B.at / B.slots * 100).toFixed(2);
+  return `<div class="pstack" role="img" aria-label="${esc(label)}" style="--slots:${B.slots}"><div class="pblocks">${h}</div>` +
+    `<span class="pline${B.crossed ? ' met' : ''}" style="left:${lineAt}%"></span></div>`;
+}
+function orbHtml() { return `<canvas id="amorb" class="amorb" width="${Math.round(168 * dpr())}" height="${Math.round(168 * dpr())}" aria-hidden="true"></canvas>`; }
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('play.js');

@@ -100,11 +100,13 @@ function trio() {
     inner: score != null ? `<b class="num">${fact('recovery')}</b>${pips(D.rec.signals)}` : only ? `<b class="num">${only.n}</b><span>${only.u} ${only.id === 'whrv' ? 'HRV' : only.label}</span>${pips(D.rec.signals)}` : `<b>${DASH}</b><span>${D.rec.level === 'unknown' ? 'learning' : ''}</span>` });
   const fuel = ring('t-fuel', eaten / target, { c: left < 0 ? 'var(--bad)' : 'var(--fuel)', size: 92, stroke: 8, glow: true, over: eaten > target,
     inner: `<b class="num">${fmt(Math.abs(left))}</b><span>${left < 0 ? 'over' : 'left'}</span>` });
+  // The ring holds liquid when the phone can slosh it (toys.js); otherwise it is the plain ring.
+  const fuelR = liquidOn() ? fuel.replace('</svg>', `</svg>${liquidHtml(clamp(eaten / target, 0, 1), 92, left < 0)}`) : fuel;
   const slp = ring('t-sleep', sl != null ? sl / D.sleep.need : 0, { c: 'var(--sleep)', size: 92, stroke: 8, glow: sl != null,
     inner: sl != null ? `<b class="num">${fact('sleep')}</b><span>hours</span>` : `<b>${DASH}</b><span>no night</span>` });
   return `<section class="card trio" style="--tint:${zc}">
     <a class="tri" href="#recovery-rec" style="--c:${zc}" data-why="score">${rec}<span class="tl">Recovery</span><span class="ts">${fact('verdict')}</span></a>
-    <a class="tri" href="#food" data-act="gotoday" style="--c:var(--fuel)" data-why="kcal">${fuel}<span class="tl">kcal</span><span class="ts" style="color:var(--soft)">${fmt(eaten)} of ${fact('kcal')}</span></a>
+    <a class="tri" href="#food" data-act="gotoday" style="--c:var(--fuel)" data-why="kcal">${fuelR}<span class="tl">kcal</span><span class="ts" style="color:var(--soft)">${fmt(eaten)} of ${fact('kcal')}</span></a>
     <a class="tri" href="#recovery-sleep" style="--c:var(--sleep)" data-why="sleep">${slp}<span class="tl">Sleep</span><span class="ts">${D.sleep.word}</span></a></section>`;
 }
 // Early illness (illness() in model.js): shown only when both signals are clearly off for two nights in a row.
@@ -400,15 +402,18 @@ PRESS.fab.buzz = 'tick';
 // ---------- the scale and the tape ----------
 // A number that is easy to set with a thumb: steppers, a ruler, and the field itself. It starts at your trend, says
 // how far from it you are, and asks before keeping a reading far off it.
-const WG = { s: 'weights', v: null, k: null };
+const WG = { s: 'weights', v: null, k: null, bad: false };   // bad: the field holds a number that does not count
 function wgBase(s) {
   if (s === 'waist') { const wk = Object.keys(S.waist).sort().pop(); return wk ? S.waist[wk] : S.profile.waist0; }
   return r1(energyModel().W ?? trendOn(todayKey()) ?? S.profile.w0);
 }
+// Where the dial opens: the last reading before that day (the next one is nearly always close to it), else the trend.
+function wgStart(s, k) { const last = Object.keys(S[s]).filter(x => x < k).sort().pop(); return last ? S[s][last] : wgBase(s); }
 function vWeigh() {
-  const s = WG.s, isW = s === 'weights', k = WG.k || todayKey(), base = wgBase(s), v = WG.v ?? S[s][k] ?? base, step = isW ? 0.1 : 0.5;
-  const lo = Math.floor(base - (isW ? 8 : 12)), hi = Math.ceil(base + (isW ? 8 : 12));
-  const d = v - base, last = Object.keys(S[s]).filter(x => x < k).sort().pop();
+  const s = WG.s, isW = s === 'weights', k = WG.k || todayKey(), base = wgBase(s), step = isW ? 0.1 : 0.5;
+  const last = Object.keys(S[s]).filter(x => x < k).sort().pop();
+  // The dial starts at the last reading (the next is nearly always close to it), not at a made-up number.
+  const v = WG.v ?? S[s][k] ?? wgStart(s, k), d = v - base;
   // The very first reading: an empty field, not a made-up starting number to save by mistake.
   const first = !Object.keys(S[s]).length && WG.v == null;
   return `${sheetTop(isW ? 'After the toilet, before food or water' : 'Midway between the lowest rib and the hip bone, after breathing out', isW ? 'Weigh in' : 'Waist', `weigh-${s}`)}
@@ -417,14 +422,14 @@ function vWeigh() {
       `<label class="qbox"><input id="wgin" class="qin num" type="number" inputmode="decimal" step="${step}" value="${first ? '' : r1(v)}" placeholder="${r1(base)}" enterkeyhint="done" aria-label="${isW ? 'Weight in kg' : 'Waist in cm'}">` +
       `<span>${isW ? 'kg' : 'cm'}</span></label>` +
       `<button class="step" data-act="wg" data-d="1" data-repeat="wg+" aria-label="More">+</button></div>
-    ${scrubber('wg', clamp(r1(v), lo, hi), { step, min: lo, max: hi, px: isW ? 12 : 16, major: isW ? 10 : 4, label: x => Math.round(x) })}
-    <p class="sub center num" id="wgnote">${first ? `Your first ${isW ? 'weigh-in' : 'waist'}: type it, or use the ruler` : isW
+    ${dialHtml('wg', s, dialSnap(s, v) ?? base)}
+    <p class="sub center num" id="wgnote">${first ? `Your first ${isW ? 'weigh-in' : 'waist'}: spin the dial or tap the number` : isW
         ? `${Math.abs(d) < 0.05 ? 'On' : `${sign(d, 1)} kg from`} your trend of ${r1(base)} kg`
         : `${Math.abs(d) < 0.25 ? 'Same as' : `${sign(d, 1)} cm from`} the last, ${r1(base)} cm`}${last ? ` · last ${dateLabel(last,
         { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}</p>
     <div class="rowb">${S[s][k] != null ? '<button class="ghost" data-act="wgdel">Remove</button>' : ''}<span class="grow"></span><button class="solid" data-act="wgsave">Save ${isW ? 'weight' : 'waist'}</button></div></aside>`;
 }
-SCRUB.wg = v => { WG.v = v; const i = $('#wgin'); if (i && document.activeElement !== i) i.value = r1(v); wgNote(); };
+SCRUB.wg = v => { WG.v = v; WG.bad = false; const i = $('#wgin'); if (i && document.activeElement !== i) i.value = r1(v); wgNote(); };   // the dial's callback (toys.js)
 function wgNote() {
   const el = $('#wgnote'), base = wgBase(WG.s), d = WG.v - base;
   if (el && !Object.keys(S[WG.s]).length) el.firstChild.textContent = `Your first ${WG.s === 'weights' ? 'weigh-in' : 'waist'}: ${r1(WG.v)} ${WG.s === 'weights' ? 'kg' : 'cm'}`;
@@ -455,23 +460,24 @@ function todayAct(a, el) {
     return true;
   }
   if (a === 'weigh') {
-    WG.s = el.dataset.s || 'weights'; WG.v = null; WG.k = todayKey(); if (pop) { pop = { kind: 'weigh' }; render(); buzz('tick'); } else openPop({ kind: 'weigh' });
-    // The number is ready to type over, keyboard up: type it, and the keyboard's Done saves. No tap on the field first.
-    const i = $('#wgin'); if (i && matchMedia('(pointer: coarse)').matches) { try { i.focus({ preventScroll: true }); i.select(); } catch (e) { /* older WebView: a tap on the field still works */ } }
+    WG.s = el.dataset.s || 'weights'; WG.v = null; WG.k = todayKey(); WG.bad = false; if (pop) { pop = { kind: 'weigh' }; render(); buzz('tick'); } else openPop({ kind: 'weigh' });
+    // The dial opens at your last reading: spin it, or tap the number to type it instead (the keyboard's Done saves).
     return true;
   }
-  if (a === 'wgday') { WG.k = el.dataset.v; WG.v = null; buzz('tick'); render(); return true; }
+  if (a === 'wgday') { WG.k = el.dataset.v; WG.v = null; WG.bad = false; buzz('tick'); render(); return true; }
   if (a === 'wg') {
-    const step = WG.s === 'weights' ? 0.1 : 0.5, cur = WG.v ?? S[WG.s][WG.k || todayKey()] ?? wgBase(WG.s);
-    WG.v = Math.round((cur + step * +el.dataset.d) / step) * step; buzz('tick');
+    const step = WG.s === 'weights' ? 0.1 : 0.5, cur = WG.v ?? S[WG.s][WG.k || todayKey()] ?? wgStart(WG.s, WG.k || todayKey());
+    WG.v = r1(Math.round((cur + step * +el.dataset.d) / step) * step); WG.bad = false; buzz('tick');
     const i = $('#wgin'); if (i) i.value = r1(WG.v);
-    scrubTo('wg', r1(WG.v)); wgNote(); return true;
+    dialTo('wg', WG.v); wgNote(); return true;
   }
-  if (a === 'wgin') { const v = num(el.value, ...LIMITS[WG.s]); if (v != null) { WG.v = v; scrubTo('wg', v); wgNote(); } return true; }
+  if (a === 'wgin') { const v = num(el.value, ...LIMITS[WG.s]); WG.bad = v == null && el.value !== ''; if (v != null) { WG.v = v; dialTo('wg', v); wgNote(); } return true; }
   if (a === 'wgsave' || a === 'wgdel') {
     const s = WG.s, k = WG.k || todayKey(), prev = S[s][k], prevMan = S.manual[s]?.[k];
-    const v = a === 'wgdel' ? null : num(WG.v ?? $('#wgin')?.value ?? prev ?? wgBase(s), ...LIMITS[s]);
-    if (a === 'wgsave' && v == null) { buzz('warn'); toast($('#wgin')?.value === '' ? 'Type a number first' : 'That value is out of range'); return true; }
+    // What the field says is what is saved: spun or typed, and never a stale number behind a typed one that did not count.
+    const typed = a === 'wgdel' || WG.bad ? null : num(WG.v ?? $('#wgin')?.value ?? prev ?? wgStart(s, k), ...LIMITS[s]), v = typed == null ? null : r1(typed);
+    // Never an implausible value (sane.js), whether it was spun or typed.
+    if (a === 'wgsave' && (v == null || !sane(s, v))) { buzz('warn'); toast($('#wgin')?.value === '' ? 'Type a number first' : 'That value is out of range'); return true; }
     if (MANUAL.includes(s)) setManual(s, k, v); else if (v == null) delete S[s][k]; else S[s][k] = r1(v);
     save(); closePop();
     const off = s === 'weights' && v != null ? weighCheck(k, v) : null, undo = { label: 'Undo',

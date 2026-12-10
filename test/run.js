@@ -1670,7 +1670,8 @@ test('the weigh-in dial: ticks of 0.1 kg, a notch each kg, nothing implausible, 
   assert.strictEqual(run(c, "dialSnap('weights', '81')"), null);
   assert.strictEqual(run(c, "dialSnap('waist', 20)"), 45, 'the tape follows the waist bounds of sane.js');
   assert.strictEqual(run(c, "dialSnap('waist', 84.74)"), 84.5);
-  assert.deepStrictEqual(run(c, "[dialOk('weights', 81.4), dialOk('weights', 81.43), dialOk('weights', 20), dialOk('weights', 320), dialOk('waist', 44)]"), [true, false, false, false, false]);
+  assert.deepStrictEqual(run(c, "[dialRange('weights'), dialRange('waist')]"), [[300, 3000], [90, 400]], 'the wheel runs 30.0 to 300.0 kg and 45 to 200 cm, the plausible range of sane.js');
+  assert.deepStrictEqual(run(c, "[dialClamp('weights', 5), dialClamp('weights', 99999), dialClamp('weights', 814)]"), [300, 3000, 814]);
   // every tick is a tick, a whole kg is a notch
   assert.deepStrictEqual(run(c, "dialCross('weights', 813, 814)"), { ticks: 1, notches: 0 });
   assert.deepStrictEqual(run(c, "dialCross('weights', 819, 820)"), { ticks: 1, notches: 1 });

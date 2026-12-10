@@ -6,14 +6,14 @@
 // A small vocabulary, used consistently: press = a finger lands on something that responds; tick = a value or choice
 // changed, or a gesture crossed its threshold; swipe = a swipe committed; ok = something was saved; done = a whole
 // session or check finished; warn = refused, out of range, or a cue that needs you; heavy = data was removed;
-// inhale, exhale, hold = the breathing pacer. Inside the app the phone's own haptic engine plays them, composed from
+// notch = a whole unit passing on a dial (firmer than the detent of a tick), inhale, exhale, hold = the breathing pacer. Inside the app the phone's own haptic engine plays them, composed from
 // its haptic primitives where it has them; in Chrome, short vibrations of the same shape.
 // One touch never buzzes twice: a lighter haptic within 90 ms of another is dropped.
 const ACT_HOLD = {};   // actions that need a press and hold, filled in by each screen
 const SWIPE = {};      // what a committed swipe on [data-swipe] does, filled in by each screen
-const HAPTIC = { press: [5], detent: [4], tick: [9], swipe: [8, 30, 12], ok: [18], done: [16, 60, 16, 60, 40], warn: [34, 50, 34], heavy: [40],
+const HAPTIC = { press: [5], detent: [4], notch: [15], tick: [9], swipe: [8, 30, 12], ok: [18], done: [16, 60, 16, 60, 40], warn: [34, 50, 34], heavy: [40],
   inhale: [8, 40, 12, 40, 16, 40, 22], exhale: [22, 40, 16, 40, 10], hold: [6] };
-const HAPTIC_RANK = { press: 0, hold: 0, detent: 1, tick: 1, swipe: 2, inhale: 2, exhale: 2, ok: 3, warn: 4, heavy: 4, done: 5 };
+const HAPTIC_RANK = { press: 0, hold: 0, detent: 1, tick: 1, notch: 2, swipe: 2, inhale: 2, exhale: 2, ok: 3, warn: 4, heavy: 4, done: 5 };
 let lastBuzz = { t: 0, r: -1 };
 function buzz(kind) {
   const mode = S?.settings?.haptics || 'full';
@@ -42,6 +42,7 @@ function buzz(kind) {
 const SFX = {
   press: [[2400, 0, .018, .05, 'triangle']],
   detent: [[3000, 0, .014, .035, 'triangle']],
+  notch: [[2000, 0, .022, .07, 'triangle']],
   hold: [[1200, 0, .03, .04, 'sine']],
   tick: [[1760, 0, .03, .06, 'sine']],
   swipe: [[880, 0, .1, .07, 'sine', 1480]],
@@ -378,7 +379,7 @@ const PTR_AT = 64;
   let y0 = null, x0 = 0, armed = false, active = false, pull = 0;
   const el = () => $('#ptr');
   const blocked = t => document.body.classList.contains('sheet-open') || document.body.classList.contains('adding') || document.body.classList.contains('setting')
-    || t.closest('input, textarea, select, [data-fling], .callout, .banner, #toast, .chips, .jumps, .seg, .sheet, .wave, .trace, .cards, .todo, [data-swipe], .orb, .bx, .scrub, #fab, #quick');
+    || t.closest('input, textarea, select, [data-fling], .callout, .banner, #toast, .chips, .jumps, .seg, .sheet, .wave, .trace, .cards, .todo, [data-swipe], .orb, .bx, .scrub, .dial, #fab, #quick');
   document.addEventListener('touchstart', e => {
     y0 = null;
     if (scrollY > 2 || e.touches.length > 1 || blocked(e.target) || REFRESH.on || pagerBusy()) return;

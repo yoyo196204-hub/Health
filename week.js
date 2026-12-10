@@ -125,7 +125,7 @@ function weekDue() {
   if (S.meta.wk === end || gapDays(end, todayKey()) > 6) return '';
   if (Object.keys(S.food).length + Object.keys(S.steps).length < 5) return '';
   const C = weekReview(end), lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
-  return `<section class="card wkrv" aria-label="Your week, ${lbl(shift(end, -6))} to ${lbl(end)}">` +
+  return `<section class="card wkrv" data-end="${end}" aria-label="Your week, ${lbl(shift(end, -6))} to ${lbl(end)}">` +
     `<div class="wkrv-h"><span class="eyebrow">Last week</span>` +
     `<button class="wkrv-x" data-act="wkopen" data-v="${end}" data-stay="1" aria-label="Done with this week" title="Done">${ic('check')}</button></div>` +
     `<dl class="wkrv-l">${C.map(c => `<div class="wkrv-${c.k}"><dt>${c.h}</dt><dd>${c.k === 'focus' ? `<a href="#review-week" data-act="wkopen" data-v="${end}">${c.body} ›</a>` : c.body}</dd></div>`).join('')}</dl></section>`;

@@ -55,7 +55,7 @@ function dueCard(t, eyebrow = 'Due') {
     FLOW.last[t] = N && N.id !== 'none' ? { ...N, where } : null;
   }
   const D = FLOW.show[t];
-  if (D && D.until > now) return dueRender(D.N, eyebrow, true);
+  if (D && D.until > now) return dueRender(D.N, eyebrow, true, D.until);
   if (D) delete FLOW.show[t];
   return N ? dueRender(N, eyebrow) : '';
 }
@@ -70,11 +70,11 @@ function dueSettle(t) {
   if (WARM.down || performance.now() - WARM.input < 600) { FLOW.timer = setTimeout(() => dueSettle(t), 400); return; }
   renderSoft();
 }
-function dueRender(N, eyebrow, settled = false) {
+function dueRender(N, eyebrow, settled = false, until = 0) {
   const none = N.id === 'none', w = DONE_WORDS[N.id];
   if (settled) {
     // Done: a tick in its colour, what was done, and Undo (the same Undo as the toast, and a shake).
-    return `<section class="card nextcard done settled" style="--c:${N.c}" aria-label="${eyebrow}" data-k="due-done">` +
+    return `<section class="card nextcard done settled" style="--c:${N.c}" aria-label="${eyebrow}" data-k="due-done" data-sq="${until}">` +
       `<span class="ti">${ic('check')}</span><span class="grow"><span class="eyebrow">Done</span><b>${esc(typeof w === 'function' ? w(N.m) : w || 'Done')}</b></span>` +
       `${FLOW.undo ? '<button class="ghost mini2" data-act="undolast">Undo</button>' : ''}</section>`;
   }
@@ -247,7 +247,7 @@ let whyPressed = false;
   document.addEventListener('pointerdown', e => {
     const n = e.target.closest?.('.num, [data-why]');
     // A card that peeks its sheet when held (zones.js) keeps the hold for that; its Why link explains its numbers.
-    if (!n || e.button > 0 || e.target.closest('[data-press], [data-hold], [data-scrub], [data-repeat], [data-swipe], input, select, textarea, .sheet .amount') || peekable(e.target)) return;
+    if (!n || e.button > 0 || e.target.closest('[data-press], [data-hold], [data-scrub], .dial, [data-repeat], [data-swipe], input, select, textarea, .sheet .amount') || peekable(e.target)) return;
     const key = whyKey(n);
     if (!key) return;
     stop(); el = n; x0 = e.clientX; y0 = e.clientY; whyPressed = false;
@@ -297,6 +297,8 @@ const GESTURES = [
   ['Hold a number', 'What it means', 'The Why link on its card'],
   ['Pull down at the top', 'Sync, then a strip of what is new', 'The sync button at the top'],
   ['Hold the + button', 'Your three usual foods for this meal', 'Tap + for everything'],
+  ['Spin the dial when weighing in', 'A tick every 0.1 kg and a firmer one each kilo', 'Tap the number to type, or the arrow keys'],
+  ['Pinch a logged food', 'Its portion snaps to ½, 1, 1½ or 2, with the kcal and protein as you go', 'Open the food and tap a portion; or + and - on the row'],
   ...(NATIVE ? [['Shake the phone', 'Undo the last change, after one tap (when turned on below)', 'Ctrl+Z, or Undo on the toast']] : []),
 ];
 function feelGestures() {

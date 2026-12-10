@@ -1568,14 +1568,16 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await go('today');
   });
   // Taps for the everyday jobs (trace.js TR_JOBS), counted from Today to the save. Typing digits is not counted.
-  await test('everyday jobs: weigh in in one tap and the keyboard, cardio as last time in two', async () => {
+  await test('everyday jobs: weigh in with the dial, or by tapping the number and typing, cardio as last time in two', async () => {
     await go('today'); await page.evaluate(() => scrollTo(0, 0));
     let taps = 0; const tap = async s => { taps++; await page.tap(s); await page.waitForTimeout(350); };
     await tap('.duo .card.tap[data-act="weigh"]');
-    assert.ok(await page.evaluate(() => document.activeElement?.id === 'wgin'), 'the field has the keyboard');
+    assert.ok(await page.evaluate(() => document.activeElement?.id !== 'wgin'), 'the dial is up, not the keyboard: tapping the number types instead');
     const was = await page.evaluate(() => S.weights[todayKey()] ?? null);
-    await page.keyboard.type('81.4'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
-    assert.deepStrictEqual([taps, await page.evaluate(() => S.weights[todayKey()])], [1, 81.4]);
+    await tap('#wgin');
+    assert.ok(await page.evaluate(() => document.activeElement?.id === 'wgin'), 'a tap on the number brings the keyboard');
+    await page.keyboard.press('Control+A'); await page.keyboard.type('81.4'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+    assert.deepStrictEqual([taps, await page.evaluate(() => S.weights[todayKey()])], [2, 81.4]);
     await page.evaluate(w => { if (w == null) setManual('weights', todayKey(), null); else S.weights[todayKey()] = w; save(); render(); }, was);
     taps = 0;
     await tap('#fab'); await tap('.qa[data-act="cardioadd"]');
@@ -1702,6 +1704,223 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await p3.click('[data-act="tnoteok"]'); await p3.waitForTimeout(300);
     assert.ok(await p3.evaluate(() => !/Target moved/.test(document.getElementById('view').textContent)));
     await c3.close();
+  });
+  // ---------- the toys with a job (toys.js) ----------
+  const spy = () => page.evaluate(() => { window.__buzz = []; navigator.vibrate = p => { __buzz.push(Array.isArray(p) ? p.join('-') : String(p)); return true; }; });
+  const buzzes = () => page.evaluate(() => window.__buzz.slice());
+  await test('the weigh-in dial: opens at the last reading, a drag ticks and notches, a keyboard does the same, an implausible value is refused', async () => {
+    await page.evaluate(() => { S.settings.motion = 'full'; S.settings.haptics = 'full'; delete S.weights[todayKey()]; save(); render(); });
+    await go('today'); await page.evaluate(() => scrollTo(0, 0));
+    await page.evaluate(() => todayAct('weigh', { dataset: { s: 'weights' } })); await page.waitForTimeout(500);
+    const last = await page.evaluate(() => { const k = Object.keys(S.weights).filter(x => x < todayKey()).sort().pop(); return S.weights[k]; });
+    assert.strictEqual(await page.evaluate(() => +document.getElementById('wgin').value), last, 'pre-set to the last weigh-in');
+    assert.strictEqual(await page.evaluate(() => document.activeElement?.id === 'wgin'), false, 'the number is tapped to type, the keyboard is not up');
+    assert.strictEqual(await page.evaluate(() => document.querySelector('.dial')?.getAttribute('role')), 'slider');
+    // a slow drag of 10 ticks to the left: +1.0 kg, ticks on the way, a firmer notch at the whole kilo
+    await spy();
+    const c = await center('.dial'), px = await page.evaluate(() => dialPx());
+    await T('touchStart', c.x, c.y);
+    for (let i = 1; i <= 20; i++) { await T('touchMove', c.x - px * 10 * i / 20, c.y); await page.waitForTimeout(30); }
+    await page.waitForTimeout(250); await T('touchEnd'); await page.waitForTimeout(600);
+    const v = await page.evaluate(() => WG.v), b = await buzzes();
+    assert.ok(Math.abs(v - (last + 1)) < 0.11, `dragged one kilo: ${last} to ${v}`);
+    assert.strictEqual(await page.evaluate(() => +document.getElementById('wgin').value), v, 'the number follows the wheel');
+    assert.ok(b.includes('4') && b.includes('15'), `a soft tick and a firmer notch were felt: ${b}`);
+    assert.strictEqual(await page.evaluate(() => (Math.round(WG.v * 10) / 10) === WG.v), true, 'it rests on a tick');
+    // a flick keeps rolling, slows and rests on a tick
+    const before = await page.evaluate(() => WG.v);
+    await T('touchStart', c.x + 60, c.y);
+    for (let i = 1; i <= 6; i++) { await T('touchMove', c.x + 60 - i * 22, c.y); await page.waitForTimeout(8); }
+    await T('touchEnd'); await page.waitForTimeout(120);
+    assert.ok(await page.evaluate(() => document.querySelector('.dial').classList.contains('spin')), 'still spinning after the finger left');
+    await page.waitForFunction(() => !document.querySelector('.dial.spin') && !document.querySelector('.dial')._anim, null, { timeout: 8000 });
+    const after = await page.evaluate(() => WG.v);
+    assert.ok(after > before + 0.3, `a flick carried it on: ${before} to ${after}`);
+    assert.ok(Math.abs(after * 10 - Math.round(after * 10)) < 1e-6, 'and it rests on a tick');
+    // keys: one tick, one kilo
+    await page.focus('.dial'); const k0 = await page.evaluate(() => WG.v);
+    await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(250);
+    assert.ok(Math.abs((await page.evaluate(() => WG.v)) - (k0 - 0.1)) < 0.01, 'arrow: 0.1 kg');
+    await page.keyboard.press('PageUp'); await page.waitForTimeout(300);
+    assert.ok(Math.abs((await page.evaluate(() => WG.v)) - (k0 + 0.9)) < 0.01, 'page up: 1 kg');
+    // the − and + buttons move the wheel too
+    await page.tap('[data-act="wg"][data-d="1"]'); await page.waitForTimeout(500);
+    assert.ok(Math.abs(await page.evaluate(() => +document.querySelector('.dial').dataset.t / 10 - WG.v)) < 0.01, 'the wheel is where the number is');
+    // typing is one tap away, and an implausible value is never kept
+    for (const bad of ['12', '29.9', '320']) {
+      await page.fill('#wgin', bad); await page.tap('[data-act="wgsave"]'); await page.waitForTimeout(250);
+      assert.strictEqual(await page.evaluate(() => S.weights[todayKey()] ?? null), null, `${bad} kg is not kept`);
+      assert.match(await page.textContent('#toast'), /out of range/);
+    }
+    // at the end of the wheel it stops there
+    await page.evaluate(() => { const el = document.querySelector('.dial'); dialPaint(el, 301); el.dataset.t = 301; });
+    await page.focus('.dial'); await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(200);
+    assert.ok(await page.evaluate(() => WG.v >= 30), 'never below 30 kg');
+    // reduced motion: no spin, the same value
+    await page.evaluate(() => { S.settings.motion = 'reduced'; });
+    const r0 = await page.evaluate(() => WG.v);
+    await T('touchStart', c.x + 60, c.y);
+    for (let i = 1; i <= 6; i++) { await T('touchMove', c.x + 60 - i * 22, c.y); await page.waitForTimeout(8); }
+    await T('touchEnd'); await page.waitForTimeout(500);
+    assert.ok(await page.evaluate(() => !document.querySelector('.dial.spin') && !document.querySelector('.dial')._raf), 'no spin under reduced motion');
+    await page.evaluate(() => { S.settings.motion = 'full'; });
+    await page.evaluate(() => closePop()); await page.waitForTimeout(400);
+  });
+  await test('the liquid ring: level, tilt, ripple, rest, and the plain ring when there is no sensor or motion is off', async () => {
+    await page.evaluate(() => { S.settings.motion = 'full'; LQ.dead = false; LQ.listening = false; LQ.sensor = false; LQ.level = null; LQ.st.a = 0; LQ.st.v = 0; LQ.st.amp = 0; delete S.food[todayKey()]; save(); render(); });
+    await go('today'); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => !!document.querySelector('.ring canvas.liq'), true), true, 'the ring holds a canvas');
+    const grav = (x, y) => page.evaluate(([x, y]) => dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x, y, z: 0 } })), [x, y]);
+    await page.evaluate(() => { const f = food('whey'); for (let i = 0; i < 4; i++) bump('lunch', f, 1); render(); }); await page.waitForTimeout(300);
+    await grav(0, 9.8); await page.waitForTimeout(400);
+    assert.ok(await page.evaluate(() => document.querySelector('canvas.liq').classList.contains('on')), 'shown once a real reading arrives');
+    // a tilt of 30° clockwise: the surface follows, slopping past a little, and the loop sleeps when it is level again
+    for (let i = 0; i < 40; i++) { await grav(-4.9, 8.49); await page.waitForTimeout(25); }
+    await page.waitForTimeout(500);
+    const a = await page.evaluate(() => LQ.st.a);
+    assert.ok(a > 22 && a < 36, `the surface is tilted with the phone: ${a}`);
+    // the drawn level reads: coloured pixels in the lower half, none at the top
+    const px = () => page.evaluate(() => { const c = document.querySelector('canvas.liq'), g = c.getContext('2d'), W = c.width; const at = (x, y) => g.getImageData(Math.round(x * W), Math.round(y * W), 1, 1).data[3]; return { low: at(0.5, 0.78), top: at(0.5, 0.14) }; });
+    await grav(0, 9.8); await page.waitForTimeout(1800);
+    const p1 = await px();
+    assert.ok(p1.low > 40, `liquid at the bottom of the ring (alpha ${p1.low})`);
+    for (const th of ['dark', 'light']) {
+      await page.evaluate(t => { S.settings.theme = t; applyTheme(); LQ.col = ''; liqDraw(document.querySelector('canvas.liq')); }, th);
+      const p = await px(); assert.ok(p.low > 40, `the level reads in the ${th} theme (alpha ${p.low})`);
+    }
+    assert.ok(await page.evaluate(() => LQ.raf === 0), 'level and still: nothing is running');
+    // food logged: a ripple
+    await page.evaluate(() => { const f = food('whey'); bump('lunch', f, 1); render(); });
+    assert.ok(await page.evaluate(() => LQ.st.amp > 0.3), 'a log ripples it');
+    await page.waitForTimeout(3500);
+    assert.ok(await page.evaluate(() => LQ.raf === 0 && LQ.st.amp < 0.02), 'and it dies away and sleeps');
+    // the page hidden: nothing runs
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); LQ.st.amp = 1; liqWake(); });
+    await page.waitForTimeout(200);
+    assert.ok(await page.evaluate(() => LQ.raf === 0), 'a hidden page draws nothing');
+    await page.evaluate(() => { delete document.hidden; });
+    // motion off: the ring as it was
+    await page.evaluate(() => { S.settings.motion = 'reduced'; render(); });
+    assert.strictEqual(await page.evaluate(() => !!document.querySelector('canvas.liq')), false, 'no liquid under reduced motion');
+    await page.evaluate(() => { S.settings.motion = 'full'; LQ.dead = true; render(); });
+    assert.strictEqual(await page.evaluate(() => !!document.querySelector('canvas.liq')), false, 'and none without a sensor');
+    await page.evaluate(() => { LQ.dead = false; delete S.food[todayKey()]; save(); render(); });
+  });
+  await test('pinch a logged food: ½, 1, 1½, 2 with a detent each and live figures; a stepper and the sheet do the same', async () => {
+    await page.evaluate(() => { S.settings.motion = 'full'; day = todayKey(); delete S.food[todayKey()]; bump('lunch', food('whey'), 1); save(); });
+    await go('food'); await page.evaluate(() => { day = todayKey(); render(); }); await page.waitForTimeout(300);
+    const li = '#meal-lunch .mlist li[data-i]';
+    await page.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), li); await page.waitForTimeout(200);
+    const c = await center(li), k1 = await page.evaluate(() => S.food[day][0].k);
+    await spy();
+    const two = (a, b, type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: c.x - a, y: c.y, id: 1 }, { x: c.x + a, y: c.y, id: 2 }] });
+    await two(30, 0, 'touchStart');
+    for (let a = 30; a <= 52; a += 4) { await two(a, 0, 'touchMove'); await page.waitForTimeout(25); }
+    // mid-pinch the row already shows the new figures
+    const live = await page.evaluate(s => document.querySelector(s).textContent, li);
+    assert.match(live, new RegExp(`${Math.round(k1 * 1.5)}`), `live kcal at 1½: ${live}`);
+    assert.match(live, /×1½/);
+    await two(0, 0, 'touchEnd'); await page.waitForTimeout(400);
+    assert.strictEqual(await page.evaluate(() => S.food[day][0].q), 1.5);
+    assert.ok((await buzzes()).includes('15'), 'a detent at the stop');
+    assert.match(await page.textContent('#toast'), /×1½/);
+    // pinch in to ½, then back out past 2: it stops at the ends
+    const c2 = await center(li);
+    const two2 = (a, type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: c2.x - a, y: c2.y, id: 1 }, { x: c2.x + a, y: c2.y, id: 2 }] });
+    await two2(60, 'touchStart'); for (let a = 60; a >= 12; a -= 6) { await two2(a, 'touchMove'); await page.waitForTimeout(20); } await two2(0, 'touchEnd'); await page.waitForTimeout(400);
+    assert.strictEqual(await page.evaluate(() => S.food[day][0].q), 0.5, 'pinched in to a half');
+    await page.tap('#toast button'); await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => S.food[day][0].q), 1.5, 'Undo puts the portion back');
+    // one finger is still a swipe, a pinch that goes nowhere changes nothing
+    const q = await page.evaluate(() => S.food[day][0].q);
+    const c3 = await center(li);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: c3.x - 30, y: c3.y, id: 1 }, { x: c3.x + 30, y: c3.y, id: 2 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => S.food[day][0].q), q, 'no spread, no change');
+    // keys on the row: the stepper does the same stops
+    await page.focus(`${li} .rowbtn`); await page.keyboard.press('+'); await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => S.food[day][0].q), 2);
+    await page.focus(`${li} .rowbtn`); await page.keyboard.press('-'); await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => S.food[day][0].q), 1.5);
+    // and the food's own sheet has the stops as buttons
+    await page.tap(`${li} .rowbtn`); await page.waitForTimeout(500);
+    for (const q2 of [0.5, 1, 2]) { await page.tap(`[data-act="fqset"][data-v="${q2}"]`); await page.waitForTimeout(250); assert.strictEqual(await page.evaluate(() => S.food[day][0].q), q2); }
+    await page.evaluate(() => { closePop(); delete S.food[todayKey()]; save(); render(); }); await page.waitForTimeout(300);
+  });
+  await test('protein blocks drop in and settle, the target line glows once, and confetti is for the first target of a week only', async () => {
+    await page.evaluate(() => { S.settings.motion = 'full'; try { localStorage.removeItem('health.cele'); } catch (e) { /* none */ } day = todayKey(); delete S.food[todayKey()]; save(); });
+    await go('food'); await page.evaluate(() => { day = todayKey(); render(); }); await page.waitForTimeout(300);
+    const T0 = await page.evaluate(() => targets().protein);
+    assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.pstack .pblocks i').length), Math.ceil(T0 / 10), 'a block for every ten grams of the target');
+    assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.pstack .pblocks i.on').length), 0);
+    await page.evaluate(() => { bump('lunch', food('whey'), 2); render(); });
+    const p = await page.evaluate(() => ({ on: document.querySelectorAll('.pstack .pblocks i.on').length, fresh: document.querySelectorAll('.pstack .pblocks i.new').length, have: Math.round(totals(day).p) }));
+    assert.strictEqual(p.on, Math.floor(p.have / 10)); assert.ok(p.fresh > 0, 'the new blocks drop in');
+    assert.ok(await page.evaluate(() => document.querySelector('.pstack .pblocks i.new').getAnimations().length > 0), 'with an animation');
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => render());
+    assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.pstack .pblocks i.new').length), 0, 'a redraw does not drop them again');
+    // the first target of the week: the line glows and there is confetti
+    await page.evaluate(n => { for (let i = 0; i < n; i++) bump('dinner', food('whey'), 1); render(); }, Math.ceil(T0 / 24));
+    await page.waitForTimeout(400);
+    const w1 = await page.evaluate(() => ({ glow: !!document.querySelector('.pline.glow'), burst: !!document.querySelector('.burst'), met: !!document.querySelector('.pline.met') }));
+    assert.deepStrictEqual(w1, { glow: true, burst: true, met: true }, 'first target of the week');
+    // the same day again: nothing new
+    await page.evaluate(() => { document.querySelectorAll('.burst').forEach(b => b.remove()); document.querySelector('.pline')?.classList.remove('glow'); delete S.food[todayKey()]; save(); render(); });
+    await page.evaluate(n => { for (let i = 0; i < n; i++) bump('dinner', food('whey'), 1); render(); }, Math.ceil(T0 / 24));
+    await page.waitForTimeout(400);
+    assert.deepStrictEqual(await page.evaluate(() => [!!document.querySelector('.pline.glow'), !!document.querySelector('.burst')]), [false, false], 'the line glows once a day, and there is one burst');
+    // a day later in the same week: the target is met again, with a toast and no confetti
+    const ws = await page.evaluate(() => weekStart(todayKey()));
+    if (ws < await page.evaluate(() => todayKey())) {
+      await page.evaluate(() => { try { localStorage.removeItem('health.cele'); } catch (e) { /* none */ } const k = weekStart(todayKey()); S.food[k] = [{ id: 'whey', n: 'Whey', u: 'scoop', k: 120, p: targets().protein + 5, fb: 0, m: 'lunch', q: 1 }]; delete S.food[todayKey()]; save(); render(); });
+      await page.evaluate(n => { for (let i = 0; i < n; i++) bump('dinner', food('whey'), 1); render(); }, Math.ceil(T0 / 24));
+      await page.waitForTimeout(400);
+      assert.match(await page.textContent('#toast'), /Protein target reached/);
+      assert.strictEqual(await page.evaluate(() => !!document.querySelector('.burst')), false, 'not the first of the week: no confetti');
+      await page.evaluate(() => { delete S.food[weekStart(todayKey())]; });
+    }
+    await page.evaluate(() => { delete S.food[todayKey()]; save(); render(); document.querySelectorAll('.burst').forEach(b => b.remove()); });
+    await go('today');
+  });
+  await test('a finished Due card squashes once with the done haptic, and the daily step goal has no confetti', async () => {
+    await page.evaluate(() => { S.settings.motion = 'full'; SQ.last = ''; });
+    await go('today'); await page.evaluate(() => scrollTo(0, 0));
+    await spy();
+    await page.evaluate(() => { FLOW.show.today = { N: { id: 'meal', m: 'lunch', c: 'var(--fuel)', icon: 'check', t: 'x', b: 'y', at: 'data-act="x"' }, until: Date.now() + 2600 }; render(); });
+    await page.waitForTimeout(100);
+    assert.ok(await page.evaluate(() => document.querySelector('.nextcard.settled')?.getAnimations().some(a => a.constructor.name === 'Animation')), 'the card is squashing');
+    await page.evaluate(() => render()); await page.evaluate(() => render());
+    assert.deepStrictEqual((await buzzes()).filter(x => x === '16-60-16-60-40'), ['16-60-16-60-40'], 'one done haptic, however often it is redrawn');
+    // reduced motion: the haptic, no squash
+    await page.waitForTimeout(900);
+    await spy();
+    await page.evaluate(() => { S.settings.motion = 'reduced'; SQ.last = ''; FLOW.show.today = { N: { id: 'meal', m: 'lunch', c: 'var(--fuel)', icon: 'check', t: 'x', b: 'y', at: 'data-act="x"' }, until: Date.now() + 2600 }; render(); });
+    assert.deepStrictEqual(await page.evaluate(() => document.querySelector('.nextcard.settled')?.getAnimations().map(a => a.constructor.name + ':' + (a.animationName || a.transitionProperty || ''))), [], 'no squash under reduced motion');
+    assert.ok((await buzzes()).includes('16-60-16-60-40'));
+    // the step goal: its toast and haptic, no burst
+    await page.evaluate(() => { S.settings.motion = 'full'; FLOW.show = {}; document.querySelectorAll('.burst').forEach(b => b.remove()); try { localStorage.removeItem('health.cele'); } catch (e) { /* none */ } celebrate('steps'); });
+    assert.strictEqual(await page.evaluate(() => !!document.querySelector('.burst')), false);
+    assert.match(await page.textContent('#toast'), /Step goal reached/);
+    await page.evaluate(() => { render(); });
+  });
+  await test('the morning orb breathes with the guide and beats with the heart, and stops when the check ends', async () => {
+    await page.evaluate(() => { S.settings.motion = 'full'; S.settings.amPace = 'on'; HR.conn = 'on'; HR.bpm = 62; HR.contact = true; HR.mode = 'morning'; HR.t0 = Date.now() - (SETTLE + 3) * 1000; HR.nextBeat = Date.now() + 300; STU.run = 'morning'; });
+    await go('strap-live'); await page.waitForTimeout(400);
+    assert.ok(await page.evaluate(() => !!document.getElementById('amorb')), 'the orb is on the check');
+    const sizes = []; for (let i = 0; i < 6; i++) { sizes.push(await page.evaluate(() => ORB.size)); await page.waitForTimeout(900); }
+    assert.ok(Math.max(...sizes) - Math.min(...sizes) > 0.15, `it opens and closes with the guide: ${sizes.map(x => x.toFixed(2))}`);
+    assert.ok(await page.evaluate(() => { const c = document.getElementById('amorb'), g = c.getContext('2d'); return g.getImageData(c.width / 2, c.height / 2, 1, 1).data[3] > 20; }), 'drawn');
+    // guide off: it rests, and only the heart moves it
+    await page.evaluate(() => { S.settings.amPace = 'off'; render(); }); await page.waitForTimeout(600);
+    const rest = []; for (let i = 0; i < 5; i++) { rest.push(await page.evaluate(() => ORB.size)); await page.waitForTimeout(500); }
+    assert.ok(Math.max(...rest) < 0.56 && Math.min(...rest) > 0.45, `no guide: a half-open orb with a small pulse: ${rest.map(x => x.toFixed(3))}`);
+    // hidden: nothing draws; the check ends: nothing runs
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); });
+    await page.waitForTimeout(300); assert.ok(await page.evaluate(() => ORB.raf === 0), 'a hidden page draws nothing');
+    await page.evaluate(() => { delete document.hidden; HR.mode = null; HR.conn = 'idle'; HR.bpm = null; HR.nextBeat = 0; STU.run = null; S.settings.amPace = 'off'; render(); });
+    await page.waitForTimeout(300); assert.ok(await page.evaluate(() => ORB.raf === 0), 'ended: nothing runs');
+    await go('today');
   });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {
     assert.deepStrictEqual(errors, []);

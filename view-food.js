@@ -55,6 +55,7 @@ function foodSummary(T, t) {
       inner: `<b class="num" data-from="${lastLeft ?? Math.abs(Math.round(left))}" data-to="${Math.abs(Math.round(left))}" data-fmt="int">${fmt(Math.abs(left))}</b><span>kcal ${over ? 'over' : 'left'}</span>` })}
       <div class="fs-kv"><div><span>Eaten</span><b class="num">${fmt(t.k)}</b></div><div><span>Target ${info('kcal', 'Why this target')}</span><b class="num">${fact('kcal')}</b></div><div><span>You burn ${info('burn', 'How your burn is worked out')}</span><b class="num">${burn}</b></div></div></div>
     <div class="macs">${mac('Protein', 'var(--pro)', t.p, T.protein, 'g')}${mac('Carbs', 'var(--carb)', t.c, null, 'g', carbRef)}${mac('Fat', 'var(--fat)', t.ft, null, 'g', fatRef)}${mac('Fibre', 'var(--fibre)', t.fb, T.fibre, 'g')}</div>
+    ${proteinBlocks(t.p, T.protein, `Protein ${Math.round(t.p)} of ${T.protein} g`)}
     ${t.n && t.kn < t.k * 0.97 ? `<p class="sub small" style="margin:6px 0 0">Carbs and fat known for ${Math.round(t.kn / t.k * 100)}% of the day's energy.</p>` : ''}
     <p class="coach">${coach(T, t)}</p></section>`;
 }
@@ -397,7 +398,11 @@ function milestones() {
   if (!w) return;
   if (FS.held && Date.now() - FS.held < 300) { FS.held = 0; bump.was = w; return void setTimeout(milestones, 4600); }
   const T = targets(), b = w.t, a = totals(w.day);
-  if (b.p < T.protein && a.p >= T.protein) { buzz('done'); toast(`Protein target reached: ${Math.round(a.p)} of ${T.protein} g`, 3200); celebrate('protein'); }
+  if (b.p < T.protein && a.p >= T.protein) {
+    buzz('done'); toast(`Protein target reached: ${Math.round(a.p)} of ${T.protein} g`, 3200);
+    // The line lights up the first time it is crossed in a day; confetti only for the first protein target of a week.
+    if (w.day === todayKey()) { proteinGlow(); if (firstProteinOfWeek(w.day, T.protein, k => totals(k).p, weekStart, shift)) celebrate('protein'); }
+  }
   else if (b.k <= T.kcal && a.k > T.kcal) { buzz('warn'); toast(`${fmt(a.k - T.kcal)} kcal past the target. The weekly average is what counts.`, 4200); }
   else if (b.k <= T.kcal * FS.dayX && a.k > T.kcal * FS.dayX) { buzz('warn'); toast(`${fmt(a.k)} kcal on ${w.day === todayKey() ? 'today' : dateLabel(w.day, { weekday: 'long' })}: more than twice the target. Worth a look for an entry logged twice.`, 6000); }
 }
