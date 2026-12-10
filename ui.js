@@ -208,7 +208,7 @@ function meter2(frac, c, tick = null, over = false, key = null) {
 // The title band of a tab. It is also where the page is turned with a finger (zones.js): small dots, one a tab, say
 // which of them this is. Food's band turns the days, shown by its week strip instead.
 function appbar(title, eyebrow = '', right = '') {
-  const i = typeof TABS === 'undefined' ? -1 : TABS.indexOf(tab), dots = i >= 0 && tab !== 'food' ? `<span class="pdots" aria-hidden="true">${TABS.map((t, j) => `<i${j === i ? ' class="on"' : ''}></i>`).join('')}</span>` : '';
+  const i = typeof TABS === 'undefined' ? -1 : TABS.indexOf(tab), dots = i >= 0 && tab !== 'food' ? `<span class="pdots" aria-hidden="true" style="--tc:${typeof TABC === 'undefined' ? 'var(--accent)' : TABC[tab]}">${TABS.map((t, j) => `<i${j === i ? ' class="on"' : ''}></i>`).join('')}</span>` : '';
   return `<header class="appbar">${dots}<div class="grow">${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ''}<h1>${title}</h1></div>${right}<a class="avatar" href="#me" aria-label="You and your settings">${ic('person')}${backupDue() ? '<i class="bd" title="Backup needs you"></i>' : ''}</a></header>`;
 }
 // The dot on your face at the top: the backup needs you (no folder on the phone, or no export for two weeks in Chrome).

@@ -14,7 +14,7 @@ html.still #tabs .tabpill { transition: none; }
 /* The header band: the page is turned from here, so a sideways finger is the band's; up and down still scroll. */
 #view > header.appbar, #view > header.top, #view > .dstrip { touch-action: pan-y; }
 /* Its page dots: one a tab, small, in the band itself, so the zone shows where it is. */
-.appbar .pdots { position: absolute; left: 50%; top: -2px; display: flex; gap: 5px; transform: translateX(-50%); pointer-events: none; }
+.appbar .pdots { position: absolute; left: 50%; bottom: -9px; display: flex; gap: 5px; transform: translateX(-50%); pointer-events: none; }
 .appbar .pdots i { width: 5px; height: 5px; border-radius: 3px; background: var(--line2); }
 .appbar .pdots i.on { width: 14px; background: var(--tc, var(--accent)); }
 /* No whole-page swipe where a tab is laid out in columns: the rail is the way between tabs there. */
