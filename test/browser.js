@@ -35,7 +35,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
   for (const tab of ['today', 'recovery', 'review', 'me']) await test(`${tab}: a finger scrolls the page`, async () => {
     await go(tab); await page.evaluate(() => scrollTo(0, 0));
     const y0 = await page.evaluate(() => { const ok = y => { const e = document.elementFromPoint(200, y); return e?.closest('#view') && ![0, -12, 12].some(d => document.elementFromPoint(200, y + d)?.closest('.trio, [data-act="dayx"]')); };
-      for (let y = 620; y < 820; y += 10) if (ok(y)) return y; for (let y = 600; y > 250; y -= 10) if (ok(y)) return y; return 620; });
+      const lim = Math.min(820, (document.getElementById('tabs')?.getBoundingClientRect().top ?? innerHeight) - 40); // clear of the tab bar and the screen's edge, which belong to the phone
+      for (let y = 620; y < lim; y += 10) if (ok(y)) return y; for (let y = 600; y > 250; y -= 10) if (ok(y)) return y; return 620; });
     await drag(200, y0, 200, y0 - 400);
     assert.ok(await page.evaluate(() => scrollY >= Math.min(150, document.documentElement.scrollHeight - innerHeight - 2)), `scrolled ${await page.evaluate(() => scrollY)} px of ${await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)} from y ${y0} (${await page.evaluate(y => { const e = document.elementFromPoint(200, y); return e ? e.tagName + '.' + e.className : '-'; }, y0)})`);
   });
