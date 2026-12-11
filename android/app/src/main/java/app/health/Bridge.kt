@@ -83,6 +83,12 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun ogWrite(name: String, text: String) { a.og.write(name, text) }
     @JavascriptInterface fun openOpenGym() { a.og.open() }
     // Haptics (played straight away, from this thread), the private copy and the theme
+    // Late-evening phone use beside sleep (ScreenTime.kt): whether Usage access is allowed, its settings screen, a read.
+    private val screen by lazy { ScreenTime(a) }
+    @JavascriptInterface fun scrAllowed(): Boolean = screen.allowed()
+    @JavascriptInterface fun scrOpen() = a.main.post { screen.open() }
+    @JavascriptInterface fun scrRead(nights: Int) = screen.read(nights)
+
     @JavascriptInterface fun haptic(kind: String): Boolean { a.feel.haptic(kind); return true }
     // Reminders: the page's list of what is due, and the notification permission
     @JavascriptInterface fun remind(json: String) { Remind.plan(a, json) }
