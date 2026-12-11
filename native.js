@@ -279,6 +279,8 @@ function mergeSync(P, back = false) {
     if (x && !no('wx', k)) S.wx[k] = x;
     // The day's heart rate in 5-minute steps, for the 24-hour curve.
     if (Array.isArray(d.hd) && d.hd.length === 288 && !no('hrd', k)) { const h = d.hd.map(v => Math.round(num(v, 25, 230) || 0)); if (h.filter(Boolean).length >= 12) S.hrd[k] = h; }
+    // The watch's steps hour by hour, for the day's timeline.
+    if (Array.isArray(d.sh) && d.sh.length === 24 && !no('sth', k)) { const h = d.sh.map(v => Math.round(num(v, 0, 30000) || 0)); if (h.some(Boolean)) S.sth[k] = h; }
     if (any) { got.days++; if (k > last) last = k; }
   }
   // Workouts: the synced range is replaced as a whole, so a workout deleted in Zepp disappears here too. Reading back
@@ -304,6 +306,7 @@ function mergeSync(P, back = false) {
   S.meta.watch = last || null;
   // Only the last 45 days of 24-hour curves are kept: they are for looking at days, not for long trends.
   for (const k of Object.keys(S.hrd)) if (gapDays(k, today) > 45) delete S.hrd[k];
+  for (const k of Object.keys(S.sth)) if (gapDays(k, today) > 45) delete S.sth[k];
   return got;
 }
 

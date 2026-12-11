@@ -2022,3 +2022,34 @@ html.still .updcard.busy .updbar i { animation: none; }
 .fsum .fs-kv > div { flex-wrap: wrap; }
 .fsum .fs-kv .fsure { flex-basis: 100%; margin-top: -4px; font-size: 11px; }
 .mnum .fsure { font-size: 10.5px; margin-top: 2px; }
+
+/* ---------- the day's timeline (view-timeline.js) ---------- */
+.tlgo { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--ink2); background: var(--bg3); text-decoration: none; }
+.tlgo svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tlgo:active { transform: scale(.92); transition: transform var(--t-fast) var(--spring-light); }
+.tlnav { display: flex; gap: 6px; flex: none; }
+.tlnav .nav { width: 38px; height: 38px; }
+.tlnav .tlzoom.on { background: var(--ink); color: var(--bg); }
+.tlread { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 8px; height: 78px; overflow: hidden; contain: layout paint; }
+.tlread > div { min-width: 0; flex: 0 1 auto; }
+.tlread > div:first-child { flex: 1 0 100%; display: flex; align-items: baseline; gap: 10px; }
+.tlread b { font-size: 21px; white-space: nowrap; }
+.tlread > div:first-child b { font-size: 26px; }
+.tlread .sub { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tlread > div:first-child .sub { font-size: 14px; color: var(--ink2); }
+.tlchips .chip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tlwrap { position: relative; margin: 0 0 10px; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tlwrap canvas { display: block; width: 100%; }
+.tlwrap .tlcur { position: absolute; inset: 0; height: 100%; touch-action: pan-y; cursor: crosshair; outline: none; border-radius: 12px; }
+.tlwrap .tlcur:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.tlchips { padding-top: 0; }
+.tlins p { margin: 0; }
+.tlins p + p { margin-top: 4px; }
+@media (min-width: 900px) {
+  body.tlpage main { max-width: 1320px; }
+  .tlgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 30%); gap: 0 28px; align-items: start; }
+  .tlread { height: 84px; }
+  .tlread b { font-size: 24px; }
+  .tlread > div:first-child b { font-size: 30px; }
+  .tlside .chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 4px 0 12px; }
+}

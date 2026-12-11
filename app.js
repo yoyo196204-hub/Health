@@ -32,8 +32,8 @@ const TABS = ['today', 'food', 'recovery', 'review'];
 const ALIAS = { heart: 'recovery', trend: 'review', insights: 'review', train: 'today', training: 'today', diary: 'food' };
 const POPS = { fedit: p => vFoodEdit(p.i), portion: p => vPortion(p), cedit: p => vCustomEdit(p), plate: p => vPlateSave(p), exinfo: p => vExInfo(p.id), cardioadd: () => vCardioAdd(), cardioinfo: p => vCardioInfo(p), sess: p => vSession(p), next: () => vNext(), train: () => vTrain(),
   hrvinfo: p => vHrvInfo(p), labinfo: p => vLabInfo(p), person: p => vPersonEdit(p), recmark: p => vRecMark(p), recedit: p => vRecEdit(p), dayx: p => vDayDetail(p), log: p => vLog(p), weigh: p => vWeigh(p), ritual: p => vRitual(p) };
-const PAGES = ['add', 'why', 'set', 'lab', 'beats', 'scan', 'strap', 'rec', 'person', 'watch'];
-const FULL = ['set', 'lab', 'beats', 'scan', 'strap', 'rec', 'person', 'watch'];
+const PAGES = ['add', 'why', 'set', 'lab', 'beats', 'scan', 'strap', 'rec', 'person', 'watch', 'day'];
+const FULL = ['set', 'lab', 'beats', 'scan', 'strap', 'rec', 'person', 'watch', 'day'];
 const scrollMem = {};
 const BUILD = (document.querySelector('script[src^="app.js"]')?.getAttribute('src').split('v=')[1]) || 'dev';
 
@@ -100,7 +100,7 @@ function renderView() { viewOnly = true; render(); }
 let sheetOnly = false;
 function renderSheet() { sheetOnly = true; renderView(); }
 // The page a full-screen overlay opens, by its type; anything else is a tab.
-const PAGE_VIEWS = { lab: vLab, beats: vBeatsGone, strap: vStrap, rec: vRec, person: vPerson, watch: vWatch, scan: vScan };
+const PAGE_VIEWS = { lab: vLab, beats: vBeatsGone, strap: vStrap, rec: vRec, person: vPerson, watch: vWatch, scan: vScan, day: vDay };
 function pageView(base, adding, setting) {
   if (adding) return vAdd(base.key);
   const page = PAGE_VIEWS[base?.type];
@@ -163,7 +163,7 @@ function render() {
   $('#tabs').style.setProperty('--on', TABS.includes(tab) ? 1 : 0);
   $('#tabs').style.setProperty('--tc', TABC[tab] || 'var(--accent)');
   document.documentElement.classList.toggle('still', !motionOK());
-  wideAfter(); if (only && docked === document.body.classList.contains('docked')) fitNums($('#sheet')); else fitAfter(); sheetEntered(); sheetTakeAfter(); sheetLift(); settle(); ctxAfter(); depthAfter(); zonesAfter(); liveKick(); labKick(); bxKick();  stuKick(); toysAfter();
+  wideAfter(); if (only && docked === document.body.classList.contains('docked')) fitNums($('#sheet')); else fitAfter(); sheetEntered(); sheetTakeAfter(); sheetLift(); settle(); ctxAfter(); depthAfter(); zonesAfter(); liveKick(); labKick(); bxKick();  stuKick(); toysAfter(); tlAfter();
   warm();
   shellPush();
 }
@@ -443,7 +443,7 @@ document.addEventListener('click', e => {
   if (ACT[a]) return ACT[a](el);
   const ta = todayAct(a, el);
   if (ta === 'nav') { e.preventDefault(); return; }
-  if (ta || flowAct(a, el) || scanAct(a, el) || trainAct(a, el) || foodAct(a, el) || setAct(a, el) || ogAct(a, el) || devAct(a) || labAct(a, el) || stuAct(a, el) || recAct(a, el) || bxAct(a, el) || checkAct(a, el) || wvAct(a, el) || weekAct(a, el) || expAct(a, el)) return;
+  if (ta || flowAct(a, el) || scanAct(a, el) || trainAct(a, el) || foodAct(a, el) || setAct(a, el) || ogAct(a, el) || devAct(a) || labAct(a, el) || stuAct(a, el) || recAct(a, el) || bxAct(a, el) || checkAct(a, el) || wvAct(a, el) || weekAct(a, el) || expAct(a, el) || tlAct(a, el)) return;
   if (a.startsWith('hr')) return hrAct(a, el);
   if (a.startsWith('w')) return watchAct(a);
 });
