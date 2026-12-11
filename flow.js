@@ -292,7 +292,7 @@ FLING.hintok = () => { hintDone(); renderView(); };
 // the page. The edges of the screen are left to the phone's back gesture.
 const GESTURES = [
   ['Slide along the tab bar', 'Scrub between the tabs; the pages follow', 'Tap a tab, or keys 1 to 4'],
-  ['Swipe the title at the top', 'The next or previous tab; on Food, the day; on a page, back', 'The tab bar, the arrow keys, the day strip, or Back'],
+  ['Swipe the title at the top', 'The next or previous tab; on Food and the timeline, the day; on a page, back', 'The tab bar, the arrow keys, the day strip, or Back'],
   ['Swipe a row', 'Left removes it, right adds it again', 'Tap the row: Remove is inside'],
   ['Hold a card', 'Peek at what it opens; slide up to keep it open, let go to close', 'Tap the card'],
   ['Hold a number', 'What it means', 'The Why link on its card'],
@@ -300,6 +300,8 @@ const GESTURES = [
   ['Hold the + button', 'Your three usual foods for this meal', 'Tap + for everything'],
   ['Spin the dial when weighing in', 'A tick every 0.1 kg and a firmer one each kilo', 'Tap the number to type, or the arrow keys'],
   ['Pinch a logged food', 'Its portion snaps to ½, 1, 1½ or 2, with the kcal and protein as you go', 'Open the food and tap a portion; or + and - on the row'],
+  ['Drag along a day\'s timeline', 'A cursor that stops at each event and says what was so then', 'Focus the chart: ← and → step, Page Up and Down the days'],
+  ['Spread a day\'s timeline', 'From the whole day to two hours, and back', 'The zoom button, a double tap, or + and -'],
   ...(NATIVE ? [['Shake the phone', 'Undo the last change, after one tap (when turned on below)', 'Ctrl+Z, or Undo on the toast']] : []),
 ];
 function feelGestures() {

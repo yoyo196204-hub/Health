@@ -80,6 +80,8 @@ function bandAt(t) {
 }
 // What lies to each side, as { kind, prev, next }; each side { key, html(), go(), y } or null.
 function pagerSides() {
+  // The day's timeline turns the days, as Food does; Back is its button and the phone's own gesture.
+  if (overlay?.type === 'day') return tlSides();
   if (overlay || tab === 'me') {
     const U = UNDER[pagerKey()];
     return { kind: 'back', prev: { key: 'back', y: U ? scrollMem[U.tab] || 0 : 0, html: () => U ? ghostOf(U.tab) : '', go: () => goBack() }, next: null };
@@ -142,6 +144,8 @@ function ghostShow(s) {
   s.el.style.display = '';
   // Its figures are fitted in the frame that lays it out anyway, not by a layout forced here.
   if (typeof fitNums === 'function') requestAnimationFrame(() => { if (s.el.isConnected) fitNums(s.el); });
+  // A day's timeline has its lanes drawn on a canvas, which markup alone leaves blank.
+  if (s.el.querySelector('canvas.tlcur')) requestAnimationFrame(() => { if (s.el.isConnected) tlGhost(s.el); });
 }
 // Lays out the strip for a gesture: the sides drawn, the sizes read (once, here, never while the finger moves).
 function pagerPrep() {
