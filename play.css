@@ -63,8 +63,7 @@
 .chart.rd:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
 .chart .cur { stroke: var(--c, var(--accent)); stroke-width: 1.4; opacity: .35; transition: transform .22s var(--spring); }
 .chart.rd.on .cur { opacity: .9; transition: none; }
-.chart .rdout { font-size: 11px; font-weight: 600; fill: var(--ink); }
-@media (min-width: 900px) { .chart .rdout { font-size: calc(11px * var(--k, 1)); } }
+.chart .rdout { font-weight: 600; fill: var(--ink); }
 .chart.tm { --c: var(--sleep); }
 .chart.tm .b { opacity: .75; }
 .chart.tm .b.off { fill: var(--warn, var(--heart)); opacity: .7; }
