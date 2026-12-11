@@ -77,7 +77,7 @@ function foodSummary(T, t) {
 // Find or type in a food from the top of Food, for the meal of the hour; and a day like yesterday in one tap.
 function foodFind(t) {
   const y = shift(day, -1), yt = totals(y), m = nextMeal(), canCopy = !t.n && yt.n && day <= todayKey();
-  return `<div class="ffind"><button class="ffbox" data-act="addto" data-m="${m}" data-k="${day}" data-c="find">${ic('search')}<span>Find a food for ${mealName(m).toLowerCase()}</span></button>
+  return `<div class="ffind"><button class="ffbox" data-act="addto" data-m="${m}" data-k="${day}" data-c="find">${ic('search')}<span>Find ${mealName(m).toLowerCase()}</span></button>
     <button class="ffq" data-act="addto" data-m="${m}" data-k="${day}" data-c="quick" aria-label="Quick add: just the calories and protein">${ic('plus')}<span>kcal</span></button></div>
     ${canCopy ? `<div class="chips ffcopy"><button data-act="copyday">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Same as yesterday · ${fmt(yt.k)} kcal</button></div>` : ''}`;
 }
