@@ -180,7 +180,7 @@ fun rememberTilt(on: Boolean): State<Float> {
             override fun onSensorChanged(e: SensorEvent) { target.floatValue = (-e.values[0] / SensorManager.GRAVITY_EARTH).coerceIn(-0.7f, 0.7f) }
             override fun onAccuracyChanged(s: Sensor?, a: Int) {}
         }
-        if (on && s != null) sm.registerListener(l, s, SensorManager.SENSOR_DELAY_UI)
+        if (on && sm != null && s != null) sm.registerListener(l, s, SensorManager.SENSOR_DELAY_UI)
         onDispose { sm?.unregisterListener(l); target.floatValue = 0f }
     }
     return animateFloatAsState(target.floatValue, spring(dampingRatio = 0.3f, stiffness = 40f), label = "tilt")
