@@ -47,9 +47,11 @@ class TodayWidget : AppWidgetProvider() {
             val today = LocalDate.now().toString()
             val sl = data.optJSONObject("days")?.optJSONObject(today)?.optJSONObject("sl") ?: return
             val min = sl.optDouble("d", 0.0) + sl.optDouble("l", 0.0) + sl.optDouble("r", 0.0)
-            if (min < 30 || min > 1440) return
+            if (min < 90 || min > 840) return // the app's own sane range for a night, 1.5 to 14 hours
             val prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val old = try { prefs.getString("today", null)?.let { JSONObject(it) } } catch (e: Exception) { null }
+            // A night typed in by hand wins in the app, so the watch's read must not replace it here.
+            if (old?.optString("day") == today && old.optJSONObject("sleep")?.optBoolean("manual") == true) return
             val need = old?.optJSONObject("sleep")?.optDouble("need", 8.0)?.takeIf { !it.isNaN() && it > 3 } ?: 8.0
             val h = min / 60.0
             val d = if (old?.optString("day") == today) old else JSONObject().put("day", today).put("line", "Open Health for recovery and food")
