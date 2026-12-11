@@ -57,3 +57,16 @@
   .pblocks i.new { animation: none; }
   .pline.glow::after { animation: none; }
 }
+
+/* A chart you can read by touch (ui.js chart with read, feel.js): a cursor that follows the finger, the day on top. */
+.chart.rd { touch-action: pan-y; cursor: ew-resize; -webkit-user-select: none; user-select: none; }
+.chart.rd:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.chart .cur { stroke: var(--c, var(--accent)); stroke-width: 1.4; opacity: .35; transition: transform .22s var(--spring); }
+.chart.rd.on .cur { opacity: .9; transition: none; }
+.chart .rdout { font-size: 11px; font-weight: 600; fill: var(--ink); }
+.chart.tm { --c: var(--sleep); }
+.chart.tm .b { opacity: .75; }
+.chart.tm .b.off { fill: var(--warn, var(--heart)); opacity: .7; }
+.key .k.goal { height: 0; border-top: 2px dashed var(--soft); border-radius: 0; }
+.key .k.b { background: var(--sleep); opacity: .75; }
+.key .k.b.off { background: var(--warn, var(--heart)); }
