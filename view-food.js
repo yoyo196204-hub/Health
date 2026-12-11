@@ -45,7 +45,7 @@ function dayStrip() {
 // The day's summary folds to one row on a phone, so the meals are on screen without scrolling. A tap opens the whole
 // card (ring, macros, burn); the choice is kept. On a wide screen it starts open.
 const FSUM_KEY = 'health.fsum';
-function fsumOpen() { try { const v = localStorage.getItem(FSUM_KEY); return v ? v === 'open' : matchMedia('(min-width: 700px)').matches; } catch (e) { return true; } }
+function fsumOpen() { try { const v = localStorage.getItem(FSUM_KEY); return v !== 'shut'; } catch (e) { return true; } }
 function foodMini(T, t) {
   const left = T.kcal - t.k, over = left < 0, pf = T.protein ? clamp(t.p / T.protein * 100, 0, 100) : 0;
   return `<section class="card fsum mini" id="fuel">

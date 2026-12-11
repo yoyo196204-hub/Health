@@ -885,7 +885,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     try {
       await go('food');
       assert.ok(await page.evaluate(() => !!document.querySelector('.ffind [data-act="addto"][data-c="find"]')), 'a find box at the top');
-      assert.ok(await page.evaluate(() => !!document.querySelector('.fsum.mini .fsmini')), 'folded on a phone');
+      assert.ok(await page.evaluate(() => !!document.querySelector('.fsum:not(.mini) .macs')), 'the whole day shows until you fold it');
       const y = await page.evaluate(() => (S.food[shift(todayKey(), -1)] || []).length);
       if (y) {
         await page.tap('[data-act="copyday"]'); await page.waitForTimeout(300);
@@ -893,10 +893,10 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
         await page.tap('#toast button'); await page.waitForTimeout(300);
         assert.strictEqual(await page.evaluate(() => (S.food[todayKey()] || []).length), 0, 'undone');
       }
-      await page.tap('.fsmini'); await page.waitForTimeout(300);
-      assert.ok(await page.evaluate(() => !!document.querySelector('.fsum:not(.mini) .macs')), 'opens to the whole day');
       await page.tap('.fsfold [data-act="fsumtog"]'); await page.waitForTimeout(300);
-      assert.ok(await page.evaluate(() => !!document.querySelector('.fsum.mini')), 'and folds again');
+      assert.ok(await page.evaluate(() => !!document.querySelector('.fsum.mini .fsmini')), 'folds to one row');
+      await page.tap('.fsmini'); await page.waitForTimeout(300);
+      assert.ok(await page.evaluate(() => !!document.querySelector('.fsum:not(.mini) .macs')), 'and opens to the whole day again');
     } finally {
       await page.evaluate(w => { if (w) S.food[todayKey()] = w; save(); render(); }, was);
       await go('today');

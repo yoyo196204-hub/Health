@@ -68,10 +68,12 @@
 .ffcopy { padding-top: 6px; padding-bottom: 2px; }
 .fsum.mini { padding: 10px 12px 12px; }
 .fsmini { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; border: 0; background: none; color: inherit; padding: 0; text-align: left; font: inherit; }
-.fsmini .fsk { display: grid; min-width: 0; }
+.fsmini .fsk { display: grid; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.fsmini .fsk .num { white-space: nowrap; }
 .fsmini .fsk .num { font-size: 24px; line-height: 1.05; }
 .fsmini .fsk .sub, .fsmini .fsp i { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fsmini .fsp { display: grid; gap: 4px; flex: none; width: 92px; }
+.fsmini .fsp { display: grid; gap: 4px; flex: 0 1 92px; min-width: 64px; overflow: hidden; }
+.fsmini .fsp .num { white-space: nowrap; }
 .fsmini .fsp .num { font-size: 15px; }
 .fsmini .fsp i { font-style: normal; font-size: 11px; color: var(--soft); }
 .fsmini .fsp .pmeter { width: 100%; }
