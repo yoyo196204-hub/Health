@@ -19,7 +19,7 @@ function meNumbers(T, H) {
   return `<section class="card mnums"><div class="mnumg">
     ${t('kcal', 'Calories', `${fact('kcal')}<i>kcal</i>`, 'hi', 'kcal')}${t('protein', 'Protein', `${fact('protein')}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
     ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fact('stepTarget'), '', 'stepTarget')}${t('burn', B.label, `${fact('burnUsed')}<i>kcal</i>`, '', 'burnUsed')}
-    ${t('zones', 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight wide')}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
+    ${t('zones', H.restDefault || H.maxSrc === 'formula' ? 'HR zones, est.' : 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight wide')}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
   </div>${note ? `<p class="sub small">${note}. ${why('burn', 'Why')}</p>` : ''}</section>`;
 }
 function vMe() {
