@@ -1241,6 +1241,9 @@ test('no two things the app says on one day disagree, over 300 generated days', 
   // It does catch one: a strap read that says train as planned beside a day that says keep it easy.
   assert.strictEqual(clashes([{ src: 'a', subj: 'train', stance: 'go', text: 'Train as planned' }, { src: 'b', subj: 'train', stance: 'easy', text: 'Keep today easy' }]).length, 1);
 });
+test('the Kotlin engine\'s parity fixtures still hold what the web engine works out (node test/parity.js rewrites them)', () => {
+  assert.deepStrictEqual(require('./parity.js').check(), []);
+});
 test('how sure a figure is: one thin bar everywhere, no ±/95% text, no confidence pill, the exact interval in its label', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
   for (const f of ['ui.js', 'view-watch.js', 'view-review.js', 'week.js', 'view-food.js', 'view-recovery.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
@@ -2570,7 +2573,7 @@ test('the Android side: no internet permission, every new receiver private, and 
   for (const m of ['snapAdd', 'snapList', 'snapGet', 'actPeek', 'actAck', 'notifyNow', 'devStatus', 'devScan', 'devTake', 'remind'])
     assert.match(bridge, new RegExp(`@JavascriptInterface fun ${m}\\(`), m);
   // Kotlin allows one val per declaration: "val a = 1, b = 2" does not build.
-  for (const f of fs.readdirSync(path.join(root, 'android/app/src/main/java/app/health')))
+  for (const f of fs.readdirSync(path.join(root, 'android/app/src/main/java/app/health'), { recursive: true }).filter(f => f.endsWith('.kt')))
     fs.readFileSync(path.join(root, 'android/app/src/main/java/app/health', f), 'utf8').split('\n').forEach((l, i) => assert.doesNotMatch(l, /^\s*(val|var) \w+(: [\w<>?]+)? = [^,()]+, \w+ =/, `${f}:${i + 1}`));
 });
 
