@@ -1,9 +1,14 @@
 # Builds the Android app on GitHub, so no computer is ever needed.
-# Every push: engine tests, then the APK. On the default branch it is signed with the app's permanent key
-# (android/release.p12 + the secret HEALTH_KEYSTORE_PASSWORD) and published on the Releases page, where
+# Every push runs three jobs side by side, so a push takes as long as the slowest one (about 8 minutes), not the sum:
+#   checks   engine, contradictions, word budget, impossible data, layout, speed (fast ones first, and every one runs
+#            even after another fails, so one push shows every failure)
+#   screens  the screen tests in a real browser (the longest job)
+#   apk      the Kotlin engine's tests and the APK itself, so a Kotlin or Gradle error shows in a few minutes
+# On the default branch a fourth job, publish, waits for all three, checks the APK is signed with the app's permanent key
+# (android/release.p12 + the secret HEALTH_KEYSTORE_PASSWORD) and puts it on the Releases page, where
 # https://github.com/yoyo196204-hub/Health/releases/latest/download/health.apk always points at the newest.
-# On other branches it is a check only. To rebuild by hand: Actions › Android app › Run workflow, or open the
-# last run and tap Re-run jobs.
+# On other branches the APK is a check only. To rebuild by hand: Actions › Android app › Run workflow, or open the
+# last run and tap Re-run jobs (Re-run failed jobs repeats only the job that failed).
 name: Android app
 
 on:
@@ -13,6 +18,7 @@ on:
 permissions:
   contents: write
 
+# A newer push to the same branch cancels the run it makes out of date.
 concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
@@ -22,7 +28,63 @@ env:
   CERT_SHA256: 7d9dfafd9fdd0be3d8713a9730657676c9ce219d145b72a0abc0deba682c6650
 
 jobs:
-  build:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Browser for the checks
+        run: |
+          npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core
+          echo "CHROME=$(command -v google-chrome || command -v chromium-browser || command -v chromium)" >> "$GITHUB_ENV"
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+
+      - name: Engine tests
+        run: node test/run.js
+
+      # Every verdict and piece of advice for 300 generated days (ill week, short nights, travel, binge weekend, …):
+      # any two that disagree on the same day fail the build.
+      - name: Contradictions
+        if: ${{ !cancelled() }}
+        run: node test/contradict.js
+
+      # The word budget: every card's visible words against test/copy-baseline.json. A card that grows past it fails.
+      - name: Copy budget
+        if: ${{ !cancelled() }}
+        run: node test/copy.js
+
+      # Impossible data (a 248 kg weigh-in, 98,765 steps, a 47,000 kcal plate) is held back, never believed, and a fresh
+      # install claims nothing from data it does not have.
+      - name: Impossible data
+        if: ${{ !cancelled() }}
+        run: node test/robust.js
+
+      # Every screen and sheet at 320, 360 and 412 px, with the phone's text at 1.3x, a phone on its side and the Pad both
+      # ways up: nothing cut off with "…", clipped or past the edge, and no wide card or column left mostly empty.
+      - name: Layout at every size
+        if: ${{ !cancelled() }}
+        run: node test/fit.js
+
+      # Speed: with the processor slowed 4x, a year of data, at phone and Pad sizes, every screen draws within its budget
+      # and no gesture has a frame over 50 ms that draws nothing (test/profile.js, the budgets at overBudget).
+      - name: Speed budget
+        if: ${{ !cancelled() }}
+        run: BUDGET=1 node test/profile.js
+
+  # The screens in a real browser: a page that cannot be scrolled or a bar in the wrong place fails the build.
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Screen tests
+        run: |
+          npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core
+          CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/browser.js
+
+  apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -35,47 +97,15 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # Caches Gradle's downloads and build outputs; the default branch writes the cache and every branch reads it.
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
-
-      - name: Engine tests
-        run: node test/run.js
-
-      # Every verdict and piece of advice for 300 generated days (ill week, short nights, travel, binge weekend, …):
-      # any two that disagree on the same day fail the build.
-      - name: Contradictions
-        run: node test/contradict.js
 
       # The maths moving to Kotlin (android/app/src/main/java/app/health/engine) must give the web engine's figures on
       # the same data: test/parity.js writes what the web engine works out, ParityTest.kt checks the Kotlin against it.
       - name: Kotlin engine matches
         run: gradle -p android testReleaseUnitTest --no-daemon
-
-      # The screens in a real browser: a page that cannot be scrolled or a bar in the wrong place fails the build.
-      - name: Screen tests
-        run: |
-          npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core
-          CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/browser.js
-
-      # Impossible data (a 248 kg weigh-in, 98,765 steps, a 47,000 kcal plate) is held back, never believed, and a fresh
-      # install claims nothing from data it does not have.
-      - name: Impossible data
-        run: CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/robust.js
-
-      # Every screen and sheet at 320, 360 and 412 px, with the phone's text at 1.3x, a phone on its side and the Pad both
-      # ways up: nothing cut off with "…", clipped or past the edge, and no wide card or column left mostly empty.
-      - name: Layout at every size
-        run: CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/fit.js
-
-      # The word budget: every card's visible words against test/copy-baseline.json. A card that grows past it fails.
-      - name: Copy budget
-        run: CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/copy.js
-
-      # Speed: with the processor slowed 4x, a year of data, at phone and Pad sizes, every screen draws within its budget
-      # and no gesture has a frame over 50 ms that draws nothing (test/profile.js, the budgets at overBudget).
-      - name: Speed budget
-        run: BUDGET=1 CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/profile.js
 
       # The app carries its own number, build date and what changed since the last release, shown under You › Updates
       # and once after each update. A commit's "Notes:" trailer is what users read when it has one; otherwise its
@@ -121,23 +151,34 @@ jobs:
           fi
           cp android/app/build/outputs/apk/release/app-release.apk health.apk
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: health-apk
+          path: |
+            health.apk
+            notes.md
+          retention-days: 14
+
+  # Only on the default branch, and only when every check, the screen tests and the APK all passed.
+  publish:
+    if: github.ref_name == github.event.repository.default_branch
+    needs: [checks, screens, apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: health-apk
+
       - name: Check the signature
-        if: github.ref_name == github.event.repository.default_branch
         run: |
           signer="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
           "$signer" verify --print-certs health.apk | tee cert.txt
           grep -q "SHA-256 digest: $CERT_SHA256" cert.txt || { echo "::error title=Wrong signature::The APK is not signed with the app's permanent key; not publishing it."; exit 1; }
 
       - name: Publish on the Releases page
-        if: github.ref_name == github.event.repository.default_branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v3.${GITHUB_RUN_NUMBER}" health.apk --target "$GITHUB_SHA" --latest \
+          gh release create "v3.${GITHUB_RUN_NUMBER}" health.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "Health 3.${GITHUB_RUN_NUMBER}" --notes-file notes.md
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: health-apk
-          path: health.apk
-          retention-days: 14
