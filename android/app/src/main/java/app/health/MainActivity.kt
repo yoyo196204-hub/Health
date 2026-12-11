@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -16,13 +15,11 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.health.connect.client.PermissionController
 import androidx.webkit.WebViewAssetLoader
@@ -30,9 +27,11 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 
 /**
- * The whole app is the web app in assets/www, shown in a WebView. Native code adds what a browser
- * cannot do: read Health Connect, talk to the H9 over the phone's own Bluetooth, and write files.
- * The app has no internet permission, so the page can only ever reach its own bundled files.
+ * The app is moving to native screens one at a time. The frame (tab bar, Today, log button, toasts) is drawn in
+ * Compose (Shell.kt); the other screens are still the web app in assets/www, in a WebView underneath, which also
+ * works out every figure the native screens show. Native code adds what a browser cannot do: read Health Connect,
+ * talk to the H9 over the phone's own Bluetooth, and write files. The app has no internet permission, so the page
+ * can only ever reach its own bundled files.
  */
 class MainActivity : ComponentActivity() {
     lateinit var web: WebView
@@ -45,7 +44,8 @@ class MainActivity : ComponentActivity() {
     lateinit var devsync: DeviceSync
     lateinit var vault: Vault
     lateinit var updater: Updater
-    private lateinit var root: FrameLayout
+    /** What the native frame shows: the page's tab, whether it has something up, and Today's figures. */
+    val shell = ShellState { Crash.note(this, it) }
 
     private var ready = false
     private val queued = ArrayList<String>()
@@ -90,16 +90,12 @@ class MainActivity : ComponentActivity() {
         // Draw edge to edge, and pad the page by the system bars and the keyboard so nothing hides behind them.
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        root = FrameLayout(this).apply { setBackgroundColor(if (night) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt()) }
+        shell.dark = night
         web = WebView(this)
-        root.addView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
-            v.setPadding(b.left, b.top, b.right, b.bottom)
-            WindowInsetsCompat.CONSUMED
-        }
-        setContentView(root)
-        WindowInsetsControllerCompat(window, root).apply { isAppearanceLightStatusBars = !night; isAppearanceLightNavigationBars = !night }
+        web.setBackgroundColor(if (night) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
+        // The frame pads the page by the system bars and the keyboard, so nothing hides behind them (Shell.kt).
+        setContent { Shell(this, shell, web) }
+        WindowInsetsControllerCompat(window, window.decorView).apply { isAppearanceLightStatusBars = !night; isAppearanceLightNavigationBars = !night }
 
         val assets = WebViewAssetLoader.Builder().addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.settings.apply {
@@ -244,9 +240,9 @@ class MainActivity : ComponentActivity() {
 
     /** The page chose light or dark: match the status bar icons and the background behind the page. */
     fun setTheme(dark: Boolean) = main.post {
-        root.setBackgroundColor(if (dark) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
+        shell.dark = dark
         web.setBackgroundColor(if (dark) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
-        WindowInsetsControllerCompat(window, root).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
+        WindowInsetsControllerCompat(window, window.decorView).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
     }
 
     override fun onDestroy() {
@@ -262,6 +258,15 @@ class MainActivity : ComponentActivity() {
         val js = "window.__fromNative&&window.__fromNative(${JSONObject.quote(event)},$json)"
         main.post { if (ready) web.evaluateJavascript(js, null) else queued.add(js) }
     }
+
+    // ---------- the native frame (Shell.kt) ----------
+    /** Where the page is and Today's figures, after each drawing. */
+    fun shellTake(json: String) = main.post { shell.take(json) }
+    fun shellToast(json: String) = main.post { shell.takeToast(json) }
+    /** A tap in the frame, sent to the page as its own act or link. */
+    fun go(g: Go) = emit("act", g.json())
+    fun goTab(id: String) { if (Regex("^[a-z]{1,20}$").matches(id)) emit("goto", JSONObject().put("hash", id).toString()) }
+    fun toastAct() = emit("toastAct", "{}")
 
     fun keepAwake(on: Boolean) = main.post {
         if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

@@ -165,6 +165,7 @@ function render() {
   document.documentElement.classList.toggle('still', !motionOK());
   wideAfter(); if (only && docked === document.body.classList.contains('docked')) fitNums($('#sheet')); else fitAfter(); sheetEntered(); sheetTakeAfter(); sheetLift(); settle(); ctxAfter(); depthAfter(); zonesAfter(); liveKick(); labKick(); bxKick();  stuKick(); toysAfter();
   warm();
+  shellPush();
 }
 // The other tabs, worked out ahead in the phone's idle moments after a screen is drawn: their figures land in the
 // cache, so moving to them later is a redraw, not a recalculation. One part per idle moment, and only while the
