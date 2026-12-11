@@ -41,9 +41,12 @@ class ScreenTime(private val a: MainActivity) {
         val out = JSONObject()
         if (!allowed()) { a.emit("screen", out.put("allowed", false).toString()); return@Thread }
         try {
-            val zone = ZoneId.systemDefault(), today = LocalDate.now(zone), n = nights.coerceIn(1, 14)
+            val zone = ZoneId.systemDefault()
+            val today = LocalDate.now(zone)
+            val n = nights.coerceIn(1, 14)
             val first = today.minusDays(n.toLong())
-            val from = first.atTime(20, 0).atZone(zone).toInstant().toEpochMilli(), to = System.currentTimeMillis()
+            val from = first.atTime(20, 0).atZone(zone).toInstant().toEpochMilli()
+            val to = System.currentTimeMillis()
             val um = a.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
             val home = a.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)?.activityInfo?.packageName
             val skip = setOf(a.packageName, "com.android.systemui", home)
@@ -53,8 +56,10 @@ class ScreenTime(private val a: MainActivity) {
                 if (e <= s || pkg in skip) return
                 var d = first.plusDays(1)
                 while (!d.isAfter(today)) {
-                    val n0 = d.minusDays(1).atTime(20, 0).atZone(zone).toInstant().toEpochMilli(), n1 = n0 + 8 * 3_600_000L
-                    val cs = maxOf(s, n0), ce = minOf(e, n1)
+                    val n0 = d.minusDays(1).atTime(20, 0).atZone(zone).toInstant().toEpochMilli()
+                    val n1 = n0 + 8 * 3_600_000L
+                    val cs = maxOf(s, n0)
+                    val ce = minOf(e, n1)
                     if (ce > cs) {
                         val b = bins.getOrPut(d) { IntArray(32) }
                         var t = cs
