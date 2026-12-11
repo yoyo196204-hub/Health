@@ -50,8 +50,9 @@ const FACTS = {
   // The weight trend: the model's filtered weight, from the current stretch of weigh-ins only (no gap bridged).
   weight() {
     const T = targets(), M = T.model, G = weightGaps().slice(-1)[0];
-    const v = M.W ?? T.wt;
-    return { value: v, lo: M.sdW ? v - 1.96 * M.sdW : null, hi: M.sdW ? v + 1.96 * M.sdW : null, n: M.nW || 0, sources: ['weigh-ins'],
+    // No weigh-ins: no value. The profile's start weight is a starting point, never a reading.
+    const v = M.W ?? (series().length ? T.wt : null);
+    return { value: v, lo: M.sdW && v != null ? v - 1.96 * M.sdW : null, hi: M.sdW && v != null ? v + 1.96 * M.sdW : null, n: M.nW || 0, sources: ['weigh-ins'],
       confidence: M.nW >= 6 ? 'good' : M.nW ? 'low' : 'none', word: M.rate != null ? `${sign(M.rate, 2)} kg a week` : 'trend', since: G ? G.to : null };
   },
   // What is left of today's protein, and the three foods that would close it at the next meal (proteinClose, model.js).

@@ -40,10 +40,14 @@ class HrvWidget : AppWidgetProvider() {
 
         private fun views(c: Context): RemoteViews {
             val raw = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("hrv", null)
-            val d = try { raw?.let { JSONObject(it) } } catch (e: Exception) { null }
+            val parsed = try { raw?.let { JSONObject(it) } } catch (e: Exception) { null }
+            // Figures written more than a day ago are not shown as current: the app has not been opened since.
+            val today = java.time.LocalDate.now()
+            val fresh = parsed?.optString("day")?.let { s -> runCatching { java.time.LocalDate.parse(s) }.getOrNull() }?.let { !it.isBefore(today.minusDays(1)) } ?: false
+            val d = if (fresh) parsed else null
             val v = RemoteViews(c.packageName, R.layout.widget_today)
             v.setImageViewBitmap(R.id.widget_rings, draw(c, d))
-            v.setTextViewText(R.id.widget_line, d?.optString("line")?.ifBlank { null } ?: "Open Health after a morning check")
+            v.setTextViewText(R.id.widget_line, d?.optString("line")?.ifBlank { null } ?: if (parsed != null) "Open Health to update" else "Open Health after a morning check")
             v.setViewVisibility(R.id.widget_line2, android.view.View.GONE)
             val open = Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("hash", "strap-trends")
             v.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(c, 7002, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
@@ -56,7 +60,7 @@ class HrvWidget : AppWidgetProvider() {
             val soft = if (night) 0xFF9A968C.toInt() else 0xFF6B675F.toInt()
             val accent = if (night) 0xFFA194FF.toInt() else 0xFF6A57DC.toInt()
             val band = if (night) 0x33A194FF else 0x266A57DC
-            val col = when (d?.optString("state")) { "low" -> if (night) 0xFFFF615A.toInt() else 0xFFD9413A.toInt(); "high" -> if (night) 0xFFEFC04A.toInt() else 0xFFBF8E00.toInt(); else -> if (night) 0xFF3DCF7F.toInt() else 0xFF15994F.toInt() }
+            val col = when (d?.optString("state")) { "low" -> if (night) 0xFFFF615A.toInt() else 0xFFD9413A.toInt(); "high" -> if (night) 0xFFEFC04A.toInt() else 0xFFBF8E00.toInt(); "normal" -> if (night) 0xFF3DCF7F.toInt() else 0xFF15994F.toInt(); else -> soft }
             val w = 900; val h = 330
             val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val cv = Canvas(b)

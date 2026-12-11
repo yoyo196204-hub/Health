@@ -199,7 +199,7 @@ function startCard() {
 }
 // The body and movement side by side: the weight trend with its rate, and today's steps against the goal.
 function bodyMove() {
-  const k = todayKey(), T = targets(), M = T.model, st = S.steps[k] || 0, A = activityWeek(), goal = factOf('stepTarget').value;
+  const k = todayKey(), T = targets(), M = T.model, stRaw = S.steps[k], st = stRaw || 0, A = activityWeek(), goal = factOf('stepTarget').value;
   const ser = series().filter(x => gapDays(x.k, k) < 30), w = S.weights[k];
   let spark = '';
   if (ser.length >= 2) {
@@ -214,8 +214,8 @@ function bodyMove() {
       <div class="dualrow"><span class="kpi"><b class="num">${w != null ? r1(w) : fact('weight')}<i>kg</i></b><span class="sub">${rate != null ? `${sign(rate, 2)} kg a week` : 'trend after a week'}${w != null ? `<br>trend ${fact('weight')} kg` : ''}${sureOf('weight')}</span></span>${spark}</div></button>
     <section class="card tap mvcard" data-why="steps"><a class="mvlink" href="#review-long">
       <span class="eyebrow">Move</span>
-      <div class="dualrow">${ring('t-steps', st / goal, { c: 'var(--move)', size: 46, stroke: 8, cls: 'mvring', inner: `<b class="num">${Math.round(Math.min(999, st / goal * 100))}<i>%</i></b>` })}<span class="kpi">` +
-        `<b class="num">${fmt(st)}</b><span class="sub">of ${fact('stepTarget')} steps<br>${Math.round(A.who)}/150 weekly active min</span>` +
+      <div class="dualrow">${ring('t-steps', st / goal, { c: 'var(--move)', size: 46, stroke: 8, cls: 'mvring', inner: stRaw == null ? `<b class="num">${DASH}</b>` : `<b class="num">${Math.round(Math.min(999, st / goal * 100))}<i>%</i></b>` })}<span class="kpi">` +
+        `<b class="num">${stRaw == null ? DASH : fmt(st)}</b><span class="sub">of ${fact('stepTarget')} steps${A.n ? `<br>${Math.round(A.who)}/150 active min/wk` : ''}</span>` +
         `</span></div></a><p class="sub small mvwhy">${why('steps', sureOf('stepTarget'))}</p></section></div>`;
 }
 // Last night: length, stages, heart rate asleep, and how regular the week's sleep has been.

@@ -737,7 +737,10 @@ test('the long game: every marker is graded from 0 to 2 or not yet read, on full
   c.raw = seedV3(); run(c, 'S = sanitize(raw); memo.clear()');
   for (const st of [run(c, 'markers().map(m => m.st)'), (run(c, 'S = sanitize({}); memo.clear()'), run(c, 'markers().map(m => m.st)'))])
     for (const v of st) assert.ok(v === null || [0, 1, 2].includes(v), String(v));
-  assert.ok(run(c, 'markers().length') >= 3, 'the ones that need no history still show');
+  // With no data at all nothing is graded: no lifting log, no heart-rate session and no tape reading is never a red zero.
+  assert.deepStrictEqual(run(c, 'markers().map(m => m.id)').filter(id => ['str', 'aer', 'whtr'].includes(id)), [], 'nothing graded from no records');
+  run(c, 'S = sanitize(raw); memo.clear()');
+  assert.ok(run(c, 'markers().length') >= 3, 'on real data the markers show');
 });
 atest('a Zepp zip, unlocked: each kind is recognised by its columns, and the profile and workouts are left aside', async c => {
   const fx = zipBox(c), r = await zipKinds(c, fx('zepp-plain.zip'), null);
@@ -1875,7 +1878,10 @@ test('native shell: Today handed over as plain values, with a card\'s link or ac
 test('widget: a second line with protein left, steps and the last HRV (a figure not there yet is left out), and each ring opens its own screen', c => {
   const k = run(c, 'todayKey()'), T = run(c, 'targets()');
   run(c, `S.food['${k}'] = [{ id: 'a', n: 'Dal', u: '1', k: 400, p: 20, m: 'lunch', q: 1 }]; S.steps['${k}'] = 4210; S.hrv['${run(c, `shift('${k}', -1)`)}'] = { rmssd: 52.4, hr: 60 }; memo.clear()`);
-  assert.strictEqual(run(c, 'widgetData().line2'), `Protein ${T.protein - 20} g left · 4,210 steps · HRV 52`);
+  assert.strictEqual(run(c, 'widgetData().line2'), `Protein ${T.protein - 20} g left · 4,210 steps · HRV 52 yesterday`);
+  // A morning check older than two days is not shown as if it were current.
+  run(c, `S.hrv['${run(c, `shift('${k}', -5)`)}'] = S.hrv['${run(c, `shift('${k}', -1)`)}']; delete S.hrv['${run(c, `shift('${k}', -1)`)}']; memo.clear()`);
+  assert.strictEqual(run(c, 'widgetData().line2'), `Protein ${T.protein - 20} g left · 4,210 steps`);
   run(c, `delete S.steps['${k}']; for (const d of Object.keys(S.hrv)) delete S.hrv[d]; S.food['${k}'][0].p = ${T.protein + 5}; memo.clear()`);
   assert.strictEqual(run(c, 'widgetData().line2'), 'Protein done');
   assert.ok(JSON.stringify(run(c, 'widgetData()')).length < 4000);
@@ -2070,9 +2076,10 @@ test('standing up: heart rate rises, and the 30:15 ratio reads the pause around 
   assert.ok(pm[4].hr > pm[0].hr + 12 && pm[4].rmssd < pm[0].rmssd / 2, 'standing: faster and less variable');
 });
 test('a recording read against the same person\'s own: the smallest worthwhile change is half an SD', c => {
-  const O = run(c, 'ownRef(Math.log(40), [3.9, 4.0, 4.1, 4.0, 3.95, 4.05])');
-  assert.ok(Math.abs(O.swc - 0.5 * O.s) < 1e-9 && O.word === 'below' && O.n === 6, JSON.stringify(O));
-  assert.strictEqual(run(c, 'ownRef(4, [4, 4.1]).m'), undefined, 'under 5 earlier ones there is no usual');
+  const O = run(c, 'ownRef(Math.log(40), [3.9, 4.0, 4.1, 4.0, 3.95, 4.05, 4.0])');
+  assert.ok(Math.abs(O.swc - 0.5 * O.s) < 1e-9 && O.word === 'below' && O.n === 7, JSON.stringify(O));
+  // The same 7 earlier mornings Recovery needs to set your usual range (hrvState), so the two never disagree.
+  assert.strictEqual(run(c, 'ownRef(4, [4, 4.1, 4, 4.1, 4, 4.1]).m'), undefined, 'under 7 earlier ones there is no usual');
 });
 test('what a recording may hold: hostile or broken input is cut down to known, bounded fields', c => {
   c.bad = Object.assign(strapSynth('morning', T0), { id: 'r1763700000000', kind: 'evil', who: '<script>', ru: [500, 'x', 1e9, 1100].concat(Array(30).fill(1000)), __proto__: { x: 1 },
