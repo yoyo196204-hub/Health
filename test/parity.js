@@ -1,0 +1,114 @@
+// Parity fixtures: node test/parity.js writes them, node test/parity.js --check fails if they no longer match the web
+// engine. Each fixture is a state the app could hold and what the web engine works out from it, on a fixed day. The
+// Kotlin engine (android/app/src/main/java/app/health/engine) reads the same files in ParityTest.kt and must give the
+// same figures, so the two can never drift apart while screens move to Kotlin one at a time. Write and check them where
+// the clock has no summer time (India, or GitHub's UTC): the web engine reads days from local noon, which shifts an hour there.
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const { seedV3 } = require('./seed.js');
+const root = path.join(__dirname, '..'), OUT = path.join(root, 'android/app/src/test/resources/parity');
+const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js'];
+const SCRIPTS = ENGINE.map(f => new vm.Script(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+
+// The engine on a page without a browser, whose clock reads noon on `today`.
+function engine(today) {
+  const store = new Map(), T = +new Date(today + 'T12:00');
+  class D extends Date { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } }
+  const ctx = {
+    console, Date: D, Math, JSON, Number, String, Object, Array, Set, Map, Intl, setTimeout, clearTimeout,
+    localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
+    toast: () => {}, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} },
+  };
+  ctx.self = ctx; ctx.window = ctx;
+  vm.createContext(ctx);
+  for (const s of SCRIPTS) s.runInContext(ctx);
+  return ctx;
+}
+
+// ---------- the states ----------
+const TODAY = '2026-11-20';
+const days = (end, n) => { const d = new Date(end + 'T12:00'); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function rng(seed) { let r = seed; return () => (r = (r * 16807) % 2147483647) / 2147483647; }
+const SCENES = {
+  // The test seed: 44 days of daily weigh-ins, falling.
+  seed: () => seedV3(new Date(TODAY + 'T12:00')),
+  // Nothing weighed yet.
+  none: () => ({ profile: { sex: 'f', dob: '1990-03-02', h: 164, w0: 70 }, weights: {} }),
+  // Four weigh-ins: a trend, but too few for a slope.
+  sparse: () => ({ profile: { sex: 'm', dob: '1995-01-01', h: 175, w0: 80 }, weights: { [days(TODAY, 9)]: 80.4, [days(TODAY, 6)]: 80.1, [days(TODAY, 3)]: 79.9, [days(TODAY, 1)]: 80.2 } }),
+  // A stretch, 50 days with no scale, then a new stretch: the trend restarts and the slope reads only the new one.
+  gap: () => {
+    const W = {}, R = rng(11);
+    for (let n = 120; n >= 70; n -= 2) W[days(TODAY, n)] = Math.round((88 - (120 - n) * 0.05 + (R() - 0.5)) * 10) / 10;
+    for (let n = 19; n >= 0; n--) W[days(TODAY, n)] = Math.round((84 + (19 - n) * 0.04 + (R() - 0.5) * 1.4) * 10) / 10;
+    return { profile: { sex: 'm', dob: '1988-06-10', h: 178, w0: 88 }, weights: W };
+  },
+  // Half a year of irregular weigh-ins, gaining then losing, with values no body can have mixed in.
+  long: () => {
+    const W = {}, R = rng(29);
+    for (let n = 180; n >= 0; n--) {
+      if (R() < 0.45) continue;
+      const base = n > 90 ? 72 + (180 - n) * 0.02 : 73.8 - (90 - n) * 0.03;
+      W[days(TODAY, n)] = Math.round((base + (R() - 0.5) * 1.6) * 10) / 10;
+    }
+    W[days(TODAY, 40)] = 7.3; W[days(TODAY, 12)] = 730;
+    return { profile: { sex: 'f', dob: '1997-09-21', h: 160, w0: 72 }, weights: W };
+  },
+  // Two weigh-ins on the same stretch, days apart: the slope's spread is under 10 days.
+  short: () => {
+    const W = {};
+    for (let n = 8; n >= 0; n--) W[days(TODAY, n)] = 66 + n * 0.1;
+    return { profile: { sex: 'f', dob: '2000-01-01', h: 158, w0: 66 }, weights: W };
+  },
+};
+
+// What the web engine works out from one state.
+function expected(raw) {
+  const c = engine(TODAY);
+  c.raw = raw;
+  vm.runInContext('var S = sanitize(raw); var day = todayKey();', c);
+  const get = code => JSON.parse(JSON.stringify(vm.runInContext(code, c) ?? null));
+  const ser = get('series()'), ks = ser.map(s => s.k);
+  // Days to read the trend on: before the first, on and between weigh-ins, and today.
+  const probe = [days(TODAY, 400), ...ks.filter((_, i) => i % 5 === 0), ...ks.map(k => days(k, 1)).filter((_, i) => i % 7 === 3), TODAY];
+  // Weigh-ins to check against the trend: near it, far above, far below, after a long gap.
+  const checks = [[TODAY, ser.length ? ser[ser.length - 1].t + 0.4 : 70], [TODAY, ser.length ? ser[ser.length - 1].t + 4 : 70], [TODAY, ser.length ? ser[ser.length - 1].t - 3.1 : 70], [days(TODAY, -45), 80]];
+  return {
+    today: TODAY,
+    weights: get('S.weights'),
+    expect: {
+      gaps: get('weightGaps()'),
+      segStart: get('segStart()'),
+      series: ser,
+      trendOn: probe.map(k => [k, get(`trendOn(${JSON.stringify(k)})`)]),
+      slope: get('slope()'),
+      slopeCI: get('slopeCI()'),
+      check: checks.map(([k, v]) => [k, v, get(`weighCheck(${JSON.stringify(k)}, ${v})`)]),
+    },
+  };
+}
+
+function all() { return Object.fromEntries(Object.entries(SCENES).map(([n, f]) => [n, expected(f())])); }
+const file = n => path.join(OUT, `weight-${n}.json`);
+
+function check() {
+  const bad = [];
+  for (const [n, fx] of Object.entries(all())) {
+    const now = fs.existsSync(file(n)) ? fs.readFileSync(file(n), 'utf8') : null;
+    if (now !== JSON.stringify(fx, null, 1) + '\n') bad.push(n);
+  }
+  return bad;
+}
+module.exports = { check };
+
+if (require.main === module) {
+  if (process.argv.includes('--check')) {
+    const bad = check();
+    if (bad.length) { console.log(`Parity fixtures out of date (${bad.join(', ')}): run node test/parity.js and the Kotlin tests.`); process.exit(1); }
+    console.log('ok    parity fixtures match the web engine');
+  } else {
+    fs.mkdirSync(OUT, { recursive: true });
+    for (const [n, fx] of Object.entries(all())) fs.writeFileSync(file(n), JSON.stringify(fx, null, 1) + '\n');
+    console.log(`Wrote ${Object.keys(SCENES).length} weight fixtures to ${path.relative(root, OUT)}.`);
+  }
+}
