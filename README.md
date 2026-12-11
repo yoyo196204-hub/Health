@@ -26,6 +26,13 @@ cardio and the strap lab.
 - **Food**: the day's diary, the week as rings, and each meal one tap from adding (search, plates, barcode, quick kcal).
   Swipe a logged food right to log it again (from a past day, for today) or left to remove it, each with Undo.
 - **Heart**: recovery and its four signals, sleep, and cardio with the strap.
+- **The day as a timeline** (the wave icon at the top of Today and Food, or Timeline on a night's sheet): one day on one
+  axis of real time, from waking to sleep: meals as dots sized by their kcal (the protein share inside; hollow when the
+  time was not logged), sessions as blocks, heart rate as a line, steps an hour as bars, and the nights either side. A
+  finger along it moves a cursor that is drawn onto each event with a detent, and the readout says what was so then;
+  two fingers (or a double tap, or the zoom button) open a 2-hour window. The header band, the arrows and Page Up/Down
+  turn the days. One sentence says what the day shows (the longest stretch without protein, or the stillest hours),
+  against your own usual and how sure, only when there is something to see. A day the clocks change is 23 or 25 hours.
 - **Insights**: the last four weeks as Do more / Cut down / Keep, the burn learned from your data, the body trend, the
   long game against the cohort studies, and the links that hold in your own data. **Tests** tries one change (protein at
   breakfast, last caffeine by 2 pm, a step target, bed 30 minutes earlier, dinner by 8 pm) for 14, 21 or 28 days and

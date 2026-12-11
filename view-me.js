@@ -286,7 +286,7 @@ function vSetData() {
   const binRecs = VH && V?.binN ? (() => { try { return JSON.parse(VH.recBin()).filter(x => x && !RSTORE.map.has(x.id)); } catch (e) { logError(e, 'me:deleted recordings', true); return []; } })() : [];
   const fmtN = n => Object.entries(n).filter(([, c]) => c).map(([k, c]) => `${c} ${({ food: 'food days', full: 'day flags',
       weights: 'weigh-ins', waist: 'waist readings', steps: 'step days', sleep: 'nights', sleepx: 'sleep details',
-      rhr: 'resting HR days', wx: 'watch extras', ex: 'watch workout days', hrv: 'morning checks', hrd: 'heart-rate days',
+      rhr: 'resting HR days', wx: 'watch extras', ex: 'watch workout days', hrv: 'morning checks', hrd: 'heart-rate days', sth: 'hourly step days',
       lab: 'lab sessions', lifts: 'lifting sessions', cardio: 'cardio days', prehab: 'warm-ups', swaps: 'swaps' })[k]
       || k}`).join(', ');
   return jumpSecs([

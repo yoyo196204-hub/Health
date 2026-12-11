@@ -3,7 +3,7 @@
 // Needs Playwright (npm i playwright-core) and a Chrome: CHROME=/path/to/chrome, or Playwright's own.
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
-const { seedV3 } = require('./seed.js');
+const { seedV3, seedDays } = require('./seed.js');
 const { trustState } = require('./trust-fixture.js');
 const root = path.join(__dirname, '..');
 let pw; try { pw = require('playwright'); } catch (e) { try { pw = require('playwright-core'); } catch (e2) { console.log('Playwright is not installed: screen tests skipped.'); process.exit(process.env.CI ? 1 : 0); } }
@@ -2306,6 +2306,134 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await p.evaluate(() => { applyEvening(); }); await p.waitForTimeout(90);
     const mid = await bg(); await p.waitForTimeout(1500); const z = await bg();
     assert.ok(a !== mid && mid !== z && a !== z, `${a} → ${mid} → ${z}: in between, then settled`);
+    await c.close();
+  });
+  // ---------- the day's timeline (view-timeline.js) ----------
+  // Ten detailed days (seedDays: the watch's curve and hourly steps, timed meals, a session and a walk), on a phone or the Pad.
+  const openDay = async ({ w = 412, h = 915, motion = false, dark = false, hash = null, mutate } = {}) => {
+    const [c, p] = await openAt({ w, h, time: [21, 30], motion, dark, mutate: st => { seedDays(st, new Date(new Date().setHours(21, 30, 0, 0))); if (motion) st.settings.motion = 'full'; if (mutate) mutate(st); } });
+    await p.evaluate(() => { window.__buzz = []; const b = buzz; window.buzz = k => { window.__buzz.push(k); return b(k); }; });
+    if (hash) { await p.evaluate(x => { location.hash = x; }, hash); await p.waitForTimeout(600); }
+    return [c, p];
+  };
+  const yest = () => { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+  const tl = p => p.evaluate(() => ({ k: TLV.k, cur: TLV.cur, z: TLV.z, span: TLV.vb - TLV.va, whole: TLV.D && TLV.D.b - TLV.D.a, read: document.querySelector('.tlread')?.innerText.replace(/\s+/g, ' ').trim(),
+    lanes: TLV.lanes && Object.keys(TLV.lanes.L), hash: location.hash, buzz: window.__buzz.slice(), type: overlay?.type }));
+  const touches = async (p, frames) => {
+    const s = await p.context().newCDPSession(p);
+    await s.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: frames[0].map(([x, y], id) => ({ x, y, id })) });
+    for (const f of frames.slice(1)) { await s.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: f.map(([x, y], id) => ({ x, y, id })) }); await p.waitForTimeout(16); }
+    await s.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await p.waitForTimeout(400);
+  };
+  await test('timeline: Today\'s header opens the day as a timeline, every layer the day has drawn, its own words kept few', async () => {
+    const [c, p] = await openDay();
+    await p.click('#view .tlgo'); await p.waitForTimeout(600);
+    const T = await tl(p);
+    assert.strictEqual(T.type, 'day'); assert.match(T.hash, /^#day-\d{8}$/);
+    assert.deepStrictEqual(T.lanes, ['ev', 'blk', 'hr', 'st', 'ax'], 'meals, sessions, heart rate, steps and the clock');
+    assert.match(T.read, /woke .*bpm .*steps .*kcal/);
+    // The chart is drawn (pixels on the base canvas) and nothing scrolls sideways.
+    assert.ok(await p.evaluate(() => { const c = document.querySelector('canvas.tlcv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n > 2000 && document.documentElement.scrollWidth <= innerWidth + 1; }));
+    // From the night sheet, and from Food on an earlier day, too.
+    await p.evaluate(() => { location.hash = 'food'; }); await p.waitForTimeout(400);
+    assert.ok(await p.$('#view .tlgo'));
+    await c.close();
+  });
+  await test('timeline: a finger along the chart moves the cursor, the readout follows, and each event it reaches gives a detent', async () => {
+    const [c, p] = await openDay({ hash: 'day-' + yest() });
+    const r = await p.locator('canvas.tlcur').boundingBox();
+    const y = r.y + r.height / 2, frames = Array.from({ length: 40 }, (_, i) => [[r.x + 4 + (r.width - 8) * i / 39, y]]);
+    const before = (await tl(p)).read;
+    await touches(p, frames.slice(0, 20));
+    const A = await tl(p);
+    assert.ok(A.cur > 0 && A.read !== before && /^\d\d:\d\d /.test(A.read), A.read);
+    await touches(p, frames.slice(20));
+    const B = await tl(p);
+    assert.ok(B.cur > A.cur, 'further along');
+    assert.ok(B.buzz.filter(x => x === 'detent').length >= 3, `detents: ${B.buzz}`);
+    // The cursor is drawn onto the event, not left beside it: it sits exactly on one of the day's moments.
+    const snapped = await p.evaluate(() => { const D = TLV.D, x = tlX(D.ev.find(e => e.kind === 'meal' && e.t > D.wake + 36e5).t) + 5; tlCursorAt(x); return TLV.snap && TLV.cur === TLV.snap.t; });
+    assert.ok(snapped);
+    // Vertical: the page scrolls, as it would anywhere (touch-action pan-y).
+    assert.strictEqual(await p.evaluate(() => getComputedStyle(document.querySelector('canvas.tlcur')).touchAction), 'pan-y');
+    await c.close();
+  });
+  await test('timeline: zoom to two hours and back, by the button, the keys and two fingers (past 45% it goes, short of it it returns)', async () => {
+    const [c, p] = await openDay({ hash: 'day-' + yest() });
+    const W = (await tl(p)).whole;
+    await p.click('#view .tlzoom'); await p.waitForTimeout(100);
+    let T = await tl(p);
+    assert.strictEqual(T.z, 1); assert.ok(Math.abs(T.span - 2 * 36e5) < 1000, `span ${T.span}`);
+    assert.strictEqual(await p.getAttribute('#view .tlzoom', 'aria-pressed'), 'true');
+    await p.focus('canvas.tlcur'); await p.keyboard.press('-'); await p.waitForTimeout(100);
+    T = await tl(p); assert.strictEqual(T.z, 0); assert.ok(Math.abs(T.span - W) < 1000);
+    const r = await p.locator('canvas.tlcur').boundingBox(), cx = r.x + r.width / 2, y = r.y + r.height / 2;
+    const pinch = (d0, d1) => Array.from({ length: 12 }, (_, i) => { const d = d0 + (d1 - d0) * i / 11; return [[cx - d / 2, y], [cx + d / 2, y]]; });
+    // A small spread: under 45% of the way, let go slowly: back to the whole day.
+    const slow = pinch(60, 80); slow.push(...Array(8).fill(slow[slow.length - 1]));
+    await touches(p, slow); await p.waitForTimeout(200);
+    assert.strictEqual((await tl(p)).z, 0);
+    // A wide spread: past the line, to the two hours.
+    await touches(p, pinch(40, 360)); await p.waitForTimeout(200);
+    assert.strictEqual((await tl(p)).z, 1);
+    await c.close();
+  });
+  await test('timeline: the days turn with the arrows, the header band and Page Up, never past today', async () => {
+    const [c, p] = await openDay({ hash: 'day-' + yest() });
+    const k0 = (await tl(p)).k;
+    await p.click('#view [data-act="tlday"][aria-label="Previous day"]'); await p.waitForTimeout(500);
+    let T = await tl(p);
+    assert.strictEqual(T.k, await p.evaluate(k => shift(k, -1), k0)); assert.strictEqual(T.hash, '#day-' + T.k.replace(/-/g, ''));
+    // The header band: a swipe to the left brings the next day.
+    const hb = await p.locator('#view > header.top').boundingBox();
+    await touches(p, Array.from({ length: 12 }, (_, i) => [[hb.x + hb.width * 0.85 - i * hb.width * 0.06, hb.y + hb.height / 2]]));
+    await p.waitForTimeout(500);
+    assert.strictEqual((await tl(p)).k, k0, 'the header band turned to the next day');
+    await p.focus('canvas.tlcur'); await p.keyboard.press('PageDown'); await p.waitForTimeout(400);
+    T = await tl(p);
+    assert.strictEqual(T.k, await p.evaluate(() => todayKey()));
+    assert.ok(await p.$eval('#view [aria-label="Next day"]', b => b.disabled), 'no day after today');
+    await p.keyboard.press('PageUp'); await p.waitForTimeout(400);
+    assert.strictEqual((await tl(p)).k, k0);
+    // ← and → on the focused chart step from event to event.
+    await p.focus('canvas.tlcur'); await p.keyboard.press('ArrowRight');
+    const a = await tl(p); await p.keyboard.press('ArrowRight'); const b = await tl(p);
+    assert.ok(a.cur && b.cur > a.cur && b.buzz.includes('detent'));
+    // Back leaves the timeline.
+    await p.click('#view [data-act="close"]'); await p.waitForTimeout(500);
+    assert.notStrictEqual((await tl(p)).type, 'day');
+    await c.close();
+  });
+  await test('timeline: with motion on the zoom springs, with motion reduced it is there at once', async () => {
+    const [c, p] = await openDay({ hash: 'day-' + yest(), motion: true });
+    await p.evaluate(() => tlZoomTo(1)); await p.waitForTimeout(70);
+    const mid = (await tl(p)).z; await p.waitForTimeout(900); const end = (await tl(p)).z;
+    assert.ok(mid > 0 && mid < 1 && end === 1, `${mid} → ${end}`);
+    // At rest nothing is asked to draw.
+    await p.waitForTimeout(200);
+    assert.strictEqual(await p.evaluate(() => TLV.raf), 0);
+    await c.close();
+    const [c2, p2] = await openDay({ hash: 'day-' + yest() });
+    assert.strictEqual(await p2.evaluate(() => { tlZoomTo(1); return TLV.z; }), 1);
+    await c2.close();
+  });
+  await test('timeline: a day with nothing timed says so; a layer the day lacks is not drawn at all', async () => {
+    const [c, p] = await openDay({ hash: 'day-' + yest(), mutate: st => { const kk = yest().replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'); for (const s of ['hrd', 'sth', 'cardio', 'lifts']) delete st[s][kk]; } });
+    const T = await tl(p);
+    assert.deepStrictEqual(T.lanes, ['ev', 'ax'], 'meals and the clock only');
+    assert.doesNotMatch(T.read, /bpm|steps/);
+    await p.evaluate(() => { location.hash = 'day-20200101'; }); await p.waitForTimeout(500);
+    assert.ok(await p.$('#view .tlnone') && !(await p.$('#view canvas')));
+    await c.close();
+  });
+  for (const [w, h, dark] of [[320, 700, false], [412, 915, true], [1413, 1000, false], [800, 1280, true]]) await test(`timeline at ${w} × ${h}${dark ? ', dark' : ''}: fits, nothing sideways, the chart as wide as its column`, async () => {
+    const [c, p] = await openDay({ w, h, dark, hash: 'day-' + yest() });
+    const r = await p.evaluate(() => { const cv = document.querySelector('canvas.tlcv'), m = cv.closest('.tlmain').getBoundingClientRect(), b = cv.getBoundingClientRect(), hd = document.querySelector('#view > header').getBoundingClientRect();
+      return { side: document.documentElement.scrollWidth <= innerWidth + 1, w: Math.abs(b.width - m.width) < 2, px: Math.abs(cv.width - b.width * Math.min(3, devicePixelRatio)) <= Math.min(3, devicePixelRatio), head: hd.right <= innerWidth + 1, wide: b.width, cw: cv.width };
+    });
+    assert.ok(r.side && r.w && r.px && r.head, JSON.stringify(r));
+    if (w >= 900) assert.ok(r.wide > 800, `the Pad uses its width: ${r.wide}`);
     await c.close();
   });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {

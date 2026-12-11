@@ -292,7 +292,7 @@ function liveCard() {
 }
 function vToday() {
   const h = new Date().getHours(), greet = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-  return `${appbar(greet, dateLabel(todayKey(), { weekday: 'long', day: 'numeric', month: 'long' }), syncPill())}
+  return `${appbar(greet, dateLabel(todayKey(), { weekday: 'long', day: 'numeric', month: 'long' }), syncPill() + tlLink(todayKey()))}
     ${devChip()}${storeDot()}${welcome()}${needsSyncLine() ? syncLine() : ''}${evening() ? '' : part(hintCard)}
     ${evening() ? `${part(targetNote)}${part(illCard)}${part(o2Card)}<div class="hero">${part(nextCard)}${part(trio)}</div>${part(closeCard)}${part(fuelCard)}` : `${part(targetNote)}${part(illCard)}${part(o2Card)}<div class="hero">${part(nextCard)}${part(weekDue)}${part(trio)}</div>${part(liveCard)}${part(updCard)}${part(nowList)}${weekDue() ? '' : part(dataDays() < DATA_MIN ? startCard : insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`}`;
 }
