@@ -215,7 +215,7 @@ function bodyMove() {
     <section class="card tap mvcard" data-why="steps"><a class="mvlink" href="#review-long">
       <span class="eyebrow">Move</span>
       <div class="dualrow">${ring('t-steps', st / goal, { c: 'var(--move)', size: 46, stroke: 8, cls: 'mvring', inner: stRaw == null ? `<b class="num">${DASH}</b>` : `<b class="num">${Math.round(Math.min(999, st / goal * 100))}<i>%</i></b>` })}<span class="kpi">` +
-        `<b class="num">${stRaw == null ? DASH : fmt(st)}</b><span class="sub">of ${fact('stepTarget')} steps${A.n ? `<br>${Math.round(A.who)}/150 active min, from heart rate` : ''}</span>` +
+        `<b class="num">${stRaw == null ? DASH : fmt(st)}</b><span class="sub">of ${fact('stepTarget')} steps${A.n ? `<br>${Math.round(A.who)}/150 active min/wk` : ''}</span>` +
         `</span></div></a><p class="sub small mvwhy">${why('steps', sureOf('stepTarget'))}</p></section></div>`;
 }
 // Last night: length, stages, heart rate asleep, and how regular the week's sleep has been.
