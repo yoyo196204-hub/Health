@@ -63,7 +63,7 @@
 .ffbox, .ffq { display: flex; align-items: center; gap: 8px; min-height: 46px; border: 0; border-radius: 16px; background: var(--bg2); box-shadow: var(--shadow), var(--hi); color: var(--soft); font: 500 15px var(--sans); padding: 0 14px; }
 .ffbox { flex: 1; min-width: 0; text-align: left; }
 .ffbox span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ffq { flex: none; color: var(--ink); font-weight: 650; padding: 0 12px; }
+.ffq { flex: none; color: var(--ink); font-weight: 650; padding: 0 12px; min-width: 46px; justify-content: center; }
 .ffbox svg, .ffq svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .ffcopy { padding-top: 6px; padding-bottom: 2px; }
 .fsum.mini { padding: 10px 12px 12px; }
@@ -83,4 +83,6 @@
 .fsfold { display: flex; align-items: flex-end; gap: 8px; }
 .fsfold .coach { flex: 1; min-width: 0; }
 .fsfold .mini { flex: none; }
+.fsfold .fsfoldb { min-width: 44px; min-height: 36px; display: grid; place-items: center; }
+.fsfold .fsfoldb svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; transform: rotate(-90deg); }
 @media (max-width: 360px) { .fsmini .fsp { width: 74px; } .fsmini { gap: 9px; } }

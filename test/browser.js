@@ -884,7 +884,9 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     const was = await page.evaluate(() => { const k = todayKey(), w = S.food[k]; delete S.food[k]; save(); try { localStorage.removeItem('health.fsum'); } catch (e) {} return w || null; });
     try {
       await go('food');
-      assert.ok(await page.evaluate(() => !!document.querySelector('.ffind [data-act="addto"][data-c="find"]')), 'a find box at the top');
+      // One way in at the top: the find box, or, while a meal is due, the due card's button for that meal (never both).
+      const way = await page.evaluate(() => ({ find: !!document.querySelector('.ffind [data-act="addto"][data-c="find"]'), due: !!document.querySelector('#view .nextcard [data-act="addto"]') }));
+      assert.ok(way.find !== way.due, 'one way to find a food at the top: ' + JSON.stringify(way));
       assert.ok(await page.evaluate(() => !!document.querySelector('.fsum:not(.mini) .macs')), 'the whole day shows until you fold it');
       const y = await page.evaluate(() => (S.food[shift(todayKey(), -1)] || []).length);
       if (y) {

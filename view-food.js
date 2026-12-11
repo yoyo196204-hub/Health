@@ -72,13 +72,15 @@ function foodSummary(T, t) {
     <div class="macs">${mac('Protein', 'var(--pro)', t.p, T.protein, 'g')}${mac('Carbs', 'var(--carb)', t.c, null, 'g', carbRef)}${mac('Fat', 'var(--fat)', t.ft, null, 'g', fatRef)}${mac('Fibre', 'var(--fibre)', t.fb, T.fibre, 'g')}</div>
     ${proteinBlocks(t.p, T.protein, `Protein ${Math.round(t.p)} of ${T.protein} g`)}
     ${t.n && t.kn < t.k * 0.97 ? `<p class="sub small" style="margin:6px 0 0">Carbs and fat known for ${Math.round(t.kn / t.k * 100)}% of the day's energy.</p>` : ''}
-    <div class="fsfold"><p class="coach">${coach(T, t)}</p><button class="mini" data-act="fsumtog" aria-expanded="true">Fold</button></div></section>`;
+    <div class="fsfold"><p class="coach">${coach(T, t)}</p><button class="mini fsfoldb" data-act="fsumtog" aria-expanded="true" aria-label="Fold the day to one row">${ic('fwd')}</button></div></section>`;
 }
 // Find or type in a food from the top of Food, for the meal of the hour; and a day like yesterday in one tap.
 function foodFind(t) {
   const y = shift(day, -1), yt = totals(y), m = nextMeal(), canCopy = !t.n && yt.n && day <= todayKey();
-  return `<div class="ffind"><button class="ffbox" data-act="addto" data-m="${m}" data-k="${day}" data-c="find">${ic('search')}<span>Find ${mealName(m).toLowerCase()}</span></button>
-    <button class="ffq" data-act="addto" data-m="${m}" data-k="${day}" data-c="quick" aria-label="Quick add: just the calories and protein">${ic('plus')}<span>kcal</span></button></div>
+  // When the card above already says this meal is not logged, its button opens the same search: one way in, not two.
+  const due = typeof DUE !== 'undefined' && DUE.food(), dupe = due && due.id === 'meal' && due.m === m;
+  return `${dupe ? '' : `<div class="ffind"><button class="ffbox" data-act="addto" data-m="${m}" data-k="${day}" data-c="find">${ic('search')}<span>Find ${mealName(m).toLowerCase()}</span></button>
+    <button class="ffq" data-act="addto" data-m="${m}" data-k="${day}" data-c="quick" aria-label="Quick add: just the calories and protein">${ic('plus')}</button></div>`}
     ${canCopy ? `<div class="chips ffcopy"><button data-act="copyday">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Same as yesterday · ${fmt(yt.k)} kcal</button></div>` : ''}`;
 }
 // The foods you log most at a meal, for one tap from the diary.
