@@ -15,7 +15,7 @@ const HEAD = 6, BODY = 25;
 const DAY = [2026, 11, 8];
 const RUNS = [
   ['07:30', ['today', 'food', 'recovery-rec', 'recovery-sleep', 'recovery-cardio', 'review-brief', 'review-energy', 'review-week', 'review-body', 'review-long', 'review-links', 'review-tests', 'me',
-    'set-goal', 'set-train', 'set-profile', 'set-sources', 'set-data', 'set-remind', 'set-feel', 'set-records', 'set-update', 'set-checks',
+    'set-goal', 'set-train', 'set-profile', 'set-sources', 'set-data', 'set-app', 'set-records', 'set-checks',
     'strap-live', 'strap-sessions', 'strap-trends', 'strap-cal', 'strap-people', 'lab-breathe', 'lab-rf', 'lab-ortho', 'watch']],
   ['13:00', ['today']],
   ['21:00', ['today']],
