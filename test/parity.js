@@ -88,8 +88,79 @@ function expected(raw) {
   };
 }
 
-function all() { return Object.fromEntries(Object.entries(SCENES).map(([n, f]) => [n, expected(f())])); }
-const file = n => path.join(OUT, `weight-${n}.json`);
+// ---------- the burn (energy.js) ----------
+// A logged day as the app stores it: one entry of that many kcal, marked complete.
+const meal = k => [{ id: 'x', n: 'Meal', u: '1 plate', k: Math.round(k), p: 90, fb: 20, cat: 'roti', q: 1, m: 'lunch' }];
+function daily(n, f) { const o = {}; for (let i = n; i >= 0; i--) { const v = f(i, days(TODAY, i)); if (v != null) o[days(TODAY, i)] = v; } return o; }
+function logged(n, chance, kcal, seed) {
+  const R = rng(seed), food = {}, full = {};
+  for (let i = n; i >= 1; i--) if (R() < chance) { const k = days(TODAY, i); food[k] = meal(kcal(i, R)); full[k] = true; }
+  return { food, full };
+}
+const ESCENES = {
+  // The test seed: falling weight, 30 days of food judged complete by their meals, steps and lifting.
+  seed: SCENES.seed,
+  // Nothing weighed: the formula alone.
+  none: SCENES.none,
+  // 100 days of steady loss, most days weighed and logged, a waist for body fat.
+  steady: () => {
+    const R = rng(5);
+    return {
+      profile: { sex: 'm', dob: '1994-04-12', h: 176, w0: 82, waist0: 92, days: 3 },
+      weights: daily(100, i => (R() < 0.85 ? Math.round((82 - (100 - i) * 0.04 + (R() - 0.5) * 1.2) * 10) / 10 : null)),
+      steps: daily(100, () => Math.round(7000 + (R() - 0.5) * 4000)),
+      ...logged(100, 0.7, (i, r) => 2150 + (r() - 0.5) * 500, 6),
+    };
+  },
+  // Gaining, with a waist RFM can't use (so body fat comes from BMI), weighed every other day, food on a few days, steps on some.
+  nowaist: () => {
+    const R = rng(17);
+    return {
+      profile: { sex: 'f', dob: '2001-08-30', h: 162, w0: 58, waist0: 40, days: 2 },
+      weights: daily(60, i => (i % 2 ? null : Math.round((58 + (60 - i) * 0.03 + (R() - 0.5)) * 10) / 10)),
+      steps: daily(60, () => (R() < 0.6 ? Math.round(5000 + R() * 5000) : null)),
+      ...logged(60, 0.4, (i, r) => 2300 + (r() - 0.5) * 400, 18),
+    };
+  },
+  // A log far under what the scale shows: a burn no body runs at, so nothing is shown.
+  unclean: () => ({
+    profile: { sex: 'm', dob: '1990-01-01', h: 180, w0: 80, waist0: 90, days: 3 },
+    weights: daily(70, i => Math.round((80 + Math.sin(i) * 0.3) * 10) / 10),
+    ...logged(70, 1, () => 400, 3),
+  }),
+  // The weight gap scene with food on the new stretch: the filter starts after the gap.
+  gap: () => ({ ...SCENES.gap(), ...logged(19, 0.8, (i, r) => 2400 + (r() - 0.5) * 600, 12) }),
+};
+
+function expectedEnergy(raw) {
+  const c = engine(TODAY);
+  c.raw = raw;
+  vm.runInContext('var S = sanitize(raw); var day = todayKey(); var M = energyModel();', c);
+  const get = code => JSON.parse(JSON.stringify(vm.runInContext(code, c) ?? null));
+  const M = get('M');
+  const keep = ['formula', 'bmr', 'E', 'conf', 'unclean', 'sd', 'lo', 'hi', 'W', 'sdW', 'noise', 'gap', 'rate', 'week', 'nW', 'nI', 'days', 'rho', 'fatShare', 'fm'];
+  return {
+    today: TODAY,
+    input: {
+      profile: get('({ sex: S.profile.sex, h: S.profile.h, w0: S.profile.w0, waist0: S.profile.waist0 || null, age: ageYears() })'),
+      weights: get('S.weights'),
+      waist: get('S.waist'),
+      intake: get('Object.fromEntries(Object.keys(S.food).filter(k => S.food[k] && isComplete(k)).sort().map(k => [k, totals(k).k]))'),
+      steps: get('Object.fromEntries(Object.keys(S.steps).sort().map(k => [k, stepsOn(k)]).filter(e => e[1] != null))'),
+      stepMean: M.stepMean,
+      perWk: M.perWk,
+    },
+    expect: { ...Object.fromEntries(keep.map(f => [f, M[f] ?? null])), unclean: !!M.unclean, bf: M.bf ? { pct: M.bf.pct, src: M.bf.src } : null, hist: M.hist },
+  };
+}
+
+function all() {
+  return {
+    ...Object.fromEntries(Object.entries(SCENES).map(([n, f]) => [`weight-${n}`, expected(f())])),
+    ...Object.fromEntries(Object.entries(ESCENES).map(([n, f]) => [`energy-${n}`, expectedEnergy(f())])),
+  };
+}
+const file = n => path.join(OUT, `${n}.json`);
 
 function check() {
   const bad = [];
@@ -109,6 +180,6 @@ if (require.main === module) {
   } else {
     fs.mkdirSync(OUT, { recursive: true });
     for (const [n, fx] of Object.entries(all())) fs.writeFileSync(file(n), JSON.stringify(fx, null, 1) + '\n');
-    console.log(`Wrote ${Object.keys(SCENES).length} weight fixtures to ${path.relative(root, OUT)}.`);
+    console.log(`Wrote ${Object.keys(SCENES).length + Object.keys(ESCENES).length} fixtures to ${path.relative(root, OUT)}.`);
   }
 }

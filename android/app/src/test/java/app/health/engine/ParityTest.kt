@@ -54,4 +54,39 @@ class ParityTest {
             for (c in e["check"] as List<List<Any?>>) near("$name check ${c[0]} ${c[1]}", c[2], W.check(c[0] as String, c[1] as Double))
         }
     }
+
+    @Test fun energy() {
+        for ((name, fx) in fixtures("energy-")) {
+            val i = fx["input"] as Map<String, Any?>
+            val pr = i["profile"] as Map<String, Any?>
+            val M = Energy(Energy.Input(
+                Energy.Profile(pr["sex"] as String, pr["h"] as Double, pr["w0"] as Double, pr["waist0"] as Double?, pr["age"] as Double),
+                Json.numbers(i["weights"]), Json.numbers(i["waist"]), Json.numbers(i["intake"]), Json.numbers(i["steps"]),
+                i["stepMean"] as Double, i["perWk"] as Double, fx["today"] as String,
+            )).result
+            val e = fx["expect"] as Map<String, Any?>
+            near("$name formula", e["formula"], M.formula); near("$name bmr", e["bmr"], M.bmr)
+            near("$name burn", e["E"], M.e); assertEquals("$name conf", e["conf"], M.conf); assertEquals("$name unclean", e["unclean"], M.unclean)
+            for ((f, v) in listOf("sd" to M.sd, "lo" to M.lo, "hi" to M.hi, "W" to M.w, "sdW" to M.sdW, "noise" to M.noise, "gap" to M.gap,
+                "rate" to M.rate, "rho" to M.rho, "fatShare" to M.fatShare, "fm" to M.fm)) near("$name $f", e[f], v)
+            assertEquals("$name weigh-ins", (e["nW"] as Double).toInt(), M.nW)
+            assertEquals("$name complete days", (e["nI"] as Double).toInt(), M.nI)
+            assertEquals("$name days", (e["days"] as Double).toInt(), M.days)
+            val wk = e["week"] as Map<String, Any?>?
+            if (wk == null) assertNull("$name week", M.week)
+            else {
+                val got = M.week ?: return fail("$name week: expected one, got null")
+                assertEquals("$name week n", (wk["n"] as Double).toInt(), got.n); near("$name week intake", wk["intake"], got.intake); near("$name week bal", wk["bal"], got.bal)
+            }
+            val bf = e["bf"] as Map<String, Any?>?
+            if (bf == null) assertNull("$name bf", M.bf) else { near("$name bf", bf["pct"], M.bf?.pct); assertEquals("$name bf src", bf["src"], M.bf?.src) }
+            val h = e["hist"] as List<Map<String, Any?>>
+            assertEquals("$name hist length", h.size, M.hist.size)
+            h.zip(M.hist).forEach { (x, d) ->
+                assertEquals("$name hist day", x["k"], d.k)
+                near("$name W ${d.k}", x["W"], d.w); near("$name E ${d.k}", x["E"], d.e)
+                near("$name sdE ${d.k}", x["sdE"], d.sdE); near("$name sdW ${d.k}", x["sdW"], d.sdW)
+            }
+        }
+    }
 }
