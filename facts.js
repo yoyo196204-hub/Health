@@ -11,7 +11,7 @@ const FACTS = {
   // figure from inputs that look wrong is not shown at all.
   burn() {
     const M = energyModel(), own = M.E != null && M.conf !== 'calibrating' && !M.unclean;
-    const value = M.unclean ? null : own ? M.E : M.formula;
+    const value = M.unclean ? null : own ? M.E : targets().formula; // the textbook figure the target and the burn card use
     return {
       value, lo: own ? M.lo : value * 0.85, hi: own ? M.hi : value * 1.15, n: M.nI || 0,
       sources: own ? ['food log', 'weigh-ins'] : ['formula'], confidence: M.unclean ? 'none' : own ? (M.conf === 'tight' || M.conf === 'good' ? 'good' : 'some') : 'formula',
