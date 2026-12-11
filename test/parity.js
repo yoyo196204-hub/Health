@@ -154,10 +154,56 @@ function expectedEnergy(raw) {
   };
 }
 
+// ---------- HRV against your own range (model.js hrvState, nightly) ----------
+const P0 = { sex: 'm', dob: '1992-05-05', h: 176, w0: 75 };
+const morning = (n, seed, f) => { const R = rng(seed); return daily(n, i => { const r = R(), h = R(); return f(i, r) ? { rmssd: Math.round(f(i, r) * 10) / 10, hr: 56 + Math.round(h * 6) } : null; }); };
+const HSCENES = {
+  // The test seed: morning checks on about two days in three, no watch.
+  seed: () => seedV3(new Date(TODAY + 'T12:00')),
+  // Five checks: too few for a range.
+  few: () => ({ profile: P0, hrv: morning(4, 3, () => 45) }),
+  // Twelve days of checks only: the range is read from all of them and marked provisional.
+  provisional: () => ({ profile: P0, hrv: morning(11, 5, (i, r) => 40 + (r - 0.5) * 10) }),
+  // Seven weeks of steady checks, then a week well down with heart rate up.
+  low: () => ({ profile: P0, hrv: Object.fromEntries(Object.entries(morning(50, 7, (i, r) => (i < 6 ? 30 : 48) + (r - 0.5) * 8)).map(([k, v]) => [k, gapDays(k) < 6 ? { ...v, hr: v.hr + 6 } : v])) }),
+  // A week well up, and checks with gaps and a reading no body gives.
+  high: () => {
+    const H = morning(55, 9, (i, r) => (r < 0.3 ? null : (i < 7 ? 70 : 50) + (r - 0.5) * 12));
+    H[days(TODAY, 20)] = { rmssd: 260, hr: 60 };
+    return { profile: P0, hrv: H };
+  },
+  // The watch only: overnight HRV and breathing rate, the last week down and breathing up last night.
+  watch: () => {
+    const R = rng(13);
+    return { profile: P0, wx: daily(44, i => ({ hv: Math.round(((i < 7 ? 34 : 44) + (R() - 0.5) * 9) * 10) / 10, br: Math.round(((i === 0 ? 17.5 : 14.2) + (R() - 0.5) * 1.2) * 10) / 10 })) };
+  },
+  // The watch with gaps: too few nights for breathing, HRV only some nights.
+  watchsparse: () => { const R = rng(17); return { profile: P0, wx: daily(40, i => (R() < 0.5 ? { hv: 40 + R() * 6 } : i % 9 === 0 ? { br: 15 } : null)) }; },
+};
+function gapDays(k) { return Math.round((new Date(TODAY + 'T12:00') - new Date(k + 'T12:00')) / 864e5); }
+
+function expectedHrv(raw) {
+  const c = engine(TODAY);
+  c.raw = raw;
+  vm.runInContext('var S = sanitize(raw); var day = todayKey();', c);
+  const get = code => JSON.parse(JSON.stringify(vm.runInContext(code, c) ?? null));
+  const probe = [TODAY, days(TODAY, 1), days(TODAY, 6), days(TODAY, 15), days(TODAY, 40)];
+  return {
+    today: TODAY,
+    hrv: get('S.hrv'),
+    wx: get('Object.fromEntries(Object.entries(S.wx).map(([k, v]) => [k, { hv: v.hv, br: v.br }]))'),
+    expect: probe.map(k => {
+      const q = JSON.stringify(k);
+      return { k, state: get(`hrvState(${q})`), hv: get(`nightly('hv', ${q}, true)`), br: get(`nightly('br', ${q})`) };
+    }),
+  };
+}
+
 function all() {
   return {
     ...Object.fromEntries(Object.entries(SCENES).map(([n, f]) => [`weight-${n}`, expected(f())])),
     ...Object.fromEntries(Object.entries(ESCENES).map(([n, f]) => [`energy-${n}`, expectedEnergy(f())])),
+    ...Object.fromEntries(Object.entries(HSCENES).map(([n, f]) => [`hrv-${n}`, expectedHrv(f())])),
   };
 }
 const file = n => path.join(OUT, `${n}.json`);
@@ -180,6 +226,6 @@ if (require.main === module) {
   } else {
     fs.mkdirSync(OUT, { recursive: true });
     for (const [n, fx] of Object.entries(all())) fs.writeFileSync(file(n), JSON.stringify(fx, null, 1) + '\n');
-    console.log(`Wrote ${Object.keys(SCENES).length + Object.keys(ESCENES).length} fixtures to ${path.relative(root, OUT)}.`);
+    console.log(`Wrote ${Object.keys(all()).length} fixtures to ${path.relative(root, OUT)}.`);
   }
 }

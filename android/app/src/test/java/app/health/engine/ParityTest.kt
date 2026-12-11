@@ -89,4 +89,34 @@ class ParityTest {
             }
         }
     }
+
+    @Test fun hrv() {
+        for ((name, fx) in fixtures("hrv-")) {
+            val checks = (fx["hrv"] as Map<String, Map<String, Any?>>).mapValues { (_, v) -> Hrv.Check(v["rmssd"] as Double, v["hr"] as Double) }
+            val nights = (fx["wx"] as Map<String, Map<String, Any?>>).mapValues { (_, v) -> v.filterValues { it != null }.mapValues { it.value as Double } }
+            val H = Hrv(checks, nights)
+            for (p in fx["expect"] as List<Map<String, Any?>>) {
+                val k = p["k"] as String
+                val e = p["state"] as Map<String, Any?>
+                val g = H.state(k)
+                val now = e["now"] as Map<String, Any?>?
+                if (now == null) assertNull("$name $k now", g.now) else { near("$name $k now", now["rmssd"], g.now?.rmssd); near("$name $k now hr", now["hr"], g.now?.hr) }
+                assertEquals("$name $k n", (e["n"] as Double).toInt(), g.n)
+                assertEquals("$name $k week", (e["week"] as Double).toInt(), g.week)
+                assertEquals("$name $k need", (e["need"] as Double?)?.toInt(), g.need)
+                assertEquals("$name $k provisional", e["provisional"], g.provisional)
+                for ((f, v) in listOf("base" to g.base, "lo" to g.lo, "hi" to g.hi, "baseCv" to g.baseCv, "roll" to g.roll, "cv" to g.cv, "hrDelta" to g.hrDelta)) near("$name $k $f", e[f], v)
+                assertEquals("$name $k day", e["day"], g.day)
+                assertEquals("$name $k state", e["state"], g.state)
+                for ((field, log) in listOf("hv" to true, "br" to false)) {
+                    val w = p[field] as Map<String, Any?>
+                    val n = H.nightly(field, k, log)
+                    assertEquals("$name $k $field n", (w["n"] as Double).toInt(), n.n)
+                    assertEquals("$name $k $field need", (w["need"] as Double?)?.toInt(), n.need)
+                    for ((f, v) in listOf("now" to n.now, "base" to n.base, "sd" to n.sd, "lo" to n.lo, "hi" to n.hi, "roll" to n.roll, "z" to n.z)) near("$name $k $field $f", w[f], v)
+                    assertEquals("$name $k $field state", w["state"], n.state)
+                }
+            }
+        }
+    }
 }
