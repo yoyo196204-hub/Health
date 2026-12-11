@@ -878,7 +878,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     const h = await page.evaluate(() => document.documentElement.scrollHeight);
     assert.ok(h <= 915, `You is ${h} px tall; the Nord CE 5's screen is 915`);
     assert.strictEqual(await page.$$eval('.mgrid .mtile', t => t.length), 10);
-    assert.deepStrictEqual(await page.$$eval('.mgrp > .eyebrow', t => t.map(x => x.textContent)), ['Plan', 'Data', 'App']);
+    assert.deepStrictEqual(await page.$$eval('.mgrp > .eyebrow', t => t.map(x => x.textContent)), ['Plan', 'Watch and data', 'App']);
     await go('today');
   });
   // A tap twice on the same chip is one food, every add can be undone, and a likely slip is said.
