@@ -36,11 +36,11 @@ function vMe() {
       ${mtile('#set-goal', 'Goal', `${PACE[S.settings.pace][0]}${PACE[S.settings.pace][1] ? ` · ${PACE[S.settings.pace][1]}%/wk` : ''}`, ICON.goal)}
       ${mtile('#set-train', 'Training', ogPlanStale() ? 'Send to openGym' : ogOn() ? `${esc(P.short)} · ${p.equip === 'home' ? 'home' : 'gym'}` : 'openGym off', ICON.lift, ogPlanStale())}
       ${mtile('#set-profile', 'Profile', `From ${p.w0} kg`, ICON.person)}</div></div>
-      <div class="mgrp"><h2 class="eyebrow">Watch and data</h2><div class="mrow">
+      <div class="mgrp"><h2 class="eyebrow">Data</h2><div class="mrow">
       ${mtile('#set-sources', 'Sources', NATIVE ? (SYNC.status?.granted?.length ? `Synced ${S.meta.sync ? ago(S.meta.sync) : 'not yet'}` : 'Not connected') : 'Files, H9', ICON.link, NATIVE && !SYNC.status?.granted?.length)}
       ${mtile('#watch', 'Watch history', 'By week, month', `<svg viewBox="0 0 24 24">${IC.watch}</svg>`)}
       ${mtile('#set-checks', 'Data checks', fact('checks'), ICON.check, checkSummary().bad > 0)}
-      ${mtile('#set-records', 'All data', 'See or change', ICON.list)}
+      ${mtile('#set-records', 'All data', 'See, edit', ICON.list)}
       ${mtile('#set-data', 'Backup', bk, ICON.box, stale || (!NATIVE && !S.meta.exported))}</div></div>
       <div class="mgrp"><h2 class="eyebrow">App</h2><div class="mrow">
       ${mtile('#set-app', 'Settings', NATIVE ? `Reminders ${remindOn() ? 'on' : 'off'}` : 'Feel, updates', ICON.gear, buildAge() >= 21 || !!UPD.up)}
