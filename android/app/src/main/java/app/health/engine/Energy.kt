@@ -61,7 +61,7 @@ class Energy(private val inp: Input) {
     /** Body fat %: Relative Fat Mass from the waist (Woolcott 2018), or the BMI equation without one. */
     fun bodyFat(k: String): BodyFat = bfMemo.getOrPut(k) {
         val wk = inp.waist.keys.filter { it <= k }.maxOrNull()
-        val waist = if (wk != null) inp.waist[wk] else p.waist0
+        val waist = if (wk != null) inp.waist[wk] else null // a tape reading only, never the profile figure
         if (waist != null && waist != 0.0) {
             val v = 64 - 20 * p.h / waist + if (p.sex == "f") 12 else 0
             if (v > 3 && v < 65) return@getOrPut BodyFat(v, "rfm")
