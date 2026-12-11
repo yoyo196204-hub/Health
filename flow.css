@@ -45,6 +45,14 @@ body.dash #view > .callout.hint { column-span: all; }
 .mrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
 .mrow .mtile { min-width: 0; }
 .mrow .mtile b, .mrow .mtile .sub { overflow-wrap: anywhere; }
+/* Grouped tiles on a phone stay as short as the old single grid: a smaller icon and less padding pay for the group names. */
+@media (max-width: 759px) {
+  .mgrid { gap: 6px; }
+  .mgrp > .eyebrow { margin-bottom: 3px; }
+  .mrow .mtile { padding: 6px 4px 5px; gap: 2px; }
+  .mrow .mtile .mi { width: 26px; height: 26px; border-radius: 9px; }
+  .mrow .mtile .mi svg { width: 15px; height: 15px; }
+}
 /* A wide screen: the three groups side by side, the plan and the app narrower than the data. */
 @media (min-width: 760px) {
   .mgrid { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 2fr); gap: 14px; align-items: start; }
