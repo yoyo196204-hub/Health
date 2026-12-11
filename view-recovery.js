@@ -165,7 +165,7 @@ function vRecovery() {
   const body = on === 'sleep' ? part(sleepSection) + part(nightSection)
     : on === 'cardio' ? part(cardioHeart) + part(calRow)
     : `${amFirst ? '' : part(recoveryHero)}${amCardDue() ? sec('Morning check', strapBlock('morning') + strapMsg(), { why: ['hrv', 'Why mornings'] }) : ''}${amFirst ? part(recoveryHero) : ''}${part(trendSection)}${part(illLine)}`;
-  return `${appbar('Heart', `Resting ${H.rest} · max ${H.max} bpm`, `${strapPill()}${NATIVE ? syncPill() : ''}`)}${part(ctxLine)}${nav}${part(dueCard, 'recovery')}${body}${watchRow()}`;
+  return `${appbar('Heart', `Resting ${H.restDefault ? '~' : ''}${H.rest} · max ${H.maxSrc === 'formula' ? '~' : ''}${H.max} bpm${H.restDefault || H.maxSrc === 'formula' ? ' (est.)' : ''}`, `${strapPill()}${NATIVE ? syncPill() : ''}`)}${part(ctxLine)}${nav}${part(dueCard, 'recovery')}${body}${watchRow()}`;
 }
 // The watch's own page, next to the strap's.
 function watchRow() {

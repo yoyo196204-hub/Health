@@ -38,9 +38,13 @@ function bodyCard() {
   const T = targets(), M = T.model, p = S.profile, St = strength(), P = projection();
   // After a gap of a month or more, "since the start" is since the first weigh-in of this stretch, and the gap is named.
   const G = weightGaps().slice(-1)[0], w0 = G ? S.weights[G.to] : p.w0;
-  const waist = P.waistNow, cut = P.cut, dW = (M.W ?? T.wt) - w0, dWaist = waist - (G ? S.waist[Object.keys(S.waist).sort().find(k => k >= G.to)] ?? p.waist0 : p.waist0), hasWaist = Object.keys(S.waist).length > 0;
+  const weighed = M.W != null || series().length > 0, dW = weighed ? (M.W ?? T.wt) - w0 : 0;
+  // Waist change only between two tape readings of this stretch: the profile's start waist is not a measurement.
+  const wks = Object.keys(S.waist).sort().filter(k => !G || k >= G.to), waist = P.waistNow, cut = P.cut, hasWaist = wks.length > 0;
+  const dWaist = wks.length >= 2 ? S.waist[wks[wks.length - 1]] - S.waist[wks[0]] : null;
+  const since = [weighed ? `${sign(dW, 1)} kg` : 'no weigh-ins yet', ...(dWaist != null ? [`${sign(dWaist, 1)} cm waist`] : [])].join(', ');
   const read = dW > -0.5 ? 'Too early to read' : !St || !hasWaist ? 'Needs a waist measurement and two sessions per lift to read'
-    : St.pct >= -2 && dWaist < 0 ? 'Consistent with fat loss, muscle held' : St.pct < -5 ? 'Weight is falling with strength: muscle at risk' : 'Mixed signals; give it two more weeks';
+    : St.pct >= -2 && dWaist != null && dWaist < 0 ? 'Consistent with fat loss, muscle held' : St.pct < -5 ? 'Weight is falling with strength: muscle at risk' : 'Mixed signals; give it two more weeks';
   const hist = M.hist || [], days = hist.slice(-120).map(h => h.k);
   const wchart = days.length >= 7 ? chart({ days, dots: Object.fromEntries(days.filter(k => S.weights[k] != null).map(k => [k, S.weights[k]])), line: Object.fromEntries(hist.slice(-120).map(h => [h.k, h.W])), c: 'var(--body)', now: true }) : '';
   const bf = bodyFat();
@@ -50,7 +54,7 @@ function bodyCard() {
     ${stats([[`${fact('weight')}<i>kg</i>`, `${M.rate != null ? `trend, ${sign(M.rate, 2)} kg a week` : 'trend'}${sureOf('weight')}`],
         [`${r1(bf.pct)}<i>%</i>`, bf.src === 'rfm' ? 'body fat, from waist' : 'body fat, from BMI'],
         [St ? `${sign(St.pct, 0)}<i>%</i>` : DASH, St ? `strength, ${plural(St.n, 'lift')}` : 'strength']])}
-    ${para(`${read}. ${G ? `Since ${dateLabel(G.to)}` : 'Since the start'}: ${sign(dW, 1)} kg, ${sign(dWaist, 1)} cm waist. ${why('waist', `Waist ÷ height ${(waist / p.h).toFixed(2)}${waist > cut ? `, ${r1(waist - cut)} cm above ${cut}` : ''}`)}`, read.includes('risk') ? 'flag' : 'sub')}
+    ${para(`${read}. ${G ? `Since ${dateLabel(G.to)}` : 'Since the start'}: ${since}. ${waist != null ? why('waist', `Waist ÷ height ${(waist / p.h).toFixed(2)}${waist > cut ? `, ${r1(waist - cut)} cm above ${cut}` : ''}`) : why('waist', 'Waist not measured yet')}`, read.includes('risk') ? 'flag' : 'sub')}
     ${P.items.length ? `<table class="ahead">${P.items.map(i => trow(`${i.label} <i>${r1(i.togo)} kg to go</i>`, i.date
         ? `≈ ${dateLabel(i.date, { month: 'short', year: 'numeric' })}<i class="ci">${i.early && (i.late || i.open) ? monthSpan(i.early, i.late) : ''}</i>` : DASH)).join('')}</table>
       ${para(`${P.rate != null && P.rate < -0.05 ? `At ${r1(-P.rate)} kg a week.` : 'Dates appear once the trend is falling.'} ${why('project', 'How projected')}`, 'sub small')}` : ''}

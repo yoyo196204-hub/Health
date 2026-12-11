@@ -324,7 +324,7 @@ function widgetData(k = todayKey()) {
 // does not exist yet (no steps read, no morning check) is left out, never shown as zero.
 function widgetExtra(k = todayKey()) {
   const T = targets(), left = Math.round(T.protein - totals(k).p), st = S.steps[k], hk = Object.keys(S.hrv).sort().pop(), hv = hk ? S.hrv[hk]?.rmssd : null;
-  return [left > 0 ? `Protein ${left} g left` : 'Protein done', st ? `${fmt(st)} steps` : '', hv ? `HRV ${Math.round(hv)}` : ''].filter(Boolean).join(' · ');
+  return [left > 0 ? `Protein ${left} g left` : 'Protein done', st ? `${fmt(st)} steps` : '', hv && gapDays(hk, k) <= 2 ? `HRV ${Math.round(hv)}${hk === k ? '' : gapDays(hk, k) === 1 ? ' yesterday' : ' 2 days ago'}` : ''].filter(Boolean).join(' · ');
 }
 
 // ---------- how you eat ----------

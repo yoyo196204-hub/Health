@@ -287,7 +287,7 @@ function a1Cross(pts, level) {
 // worthwhile change (half an SD: Plews 2012, Buchheit 2014) and where today falls.
 function ownRef(v, hist) {
   const h = (hist || []).filter(Number.isFinite);
-  if (v == null || h.length < 5) return { n: h.length };
+  if (v == null || h.length < 7) return { n: h.length };
   const m = mean(h), s = sd(h) || 0, swc = 0.5 * s, z = s ? (v - m) / s : 0;
   return { n: h.length, m, s, swc, z, lo: m - swc, hi: m + swc, word: v < m - swc ? 'below' : v > m + swc ? 'above' : 'within', cv: s / Math.abs(m) * 100 };
 }

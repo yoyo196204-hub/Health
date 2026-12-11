@@ -70,9 +70,10 @@ function wvBins(days, get, rangeKey) {
 }
 function wvVals(days, get) { const out = []; for (const k of days) { const v = get(k); if (v != null && Number.isFinite(v)) out.push(v); } return out; }
 // Difference of two means with its 95% interval (Welch), and its size in the earlier period's spread.
-function wvCompare(a, b, z = 1.96) {
+function wvCompare(a, b, z) {
   if (a.length < 3 || b.length < 3) return null;
-  const ma = mean(a), mb = mean(b), sa = sd(a), sb = sd(b), se = Math.sqrt(sa * sa / a.length + sb * sb / b.length);
+  const ma = mean(a), mb = mean(b), sa = sd(a), sb = sd(b), va = sa * sa / a.length, vb = sb * sb / b.length, se = Math.sqrt(va + vb);
+  z ??= t975((va + vb) ** 2 / ((va * va) / (a.length - 1) + (vb * vb) / (b.length - 1)));
   const d = ma - mb, es = sb > 0 ? d / sb : null;
   return { d, lo: d - z * se, hi: d + z * se, es, clear: d - z * se > 0 || d + z * se < 0 };
 }
