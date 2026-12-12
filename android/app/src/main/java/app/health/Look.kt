@@ -1,0 +1,229 @@
+package app.health
+
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.os.SystemClock
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * How the native screens look and move: the page's colours (styles.css), its icons (ui.js) and its spring weights
+ * (motion.js), so the parts drawn natively and the parts still drawn by the page are one app.
+ */
+class Palette(
+    val bg: Color, val bg2: Color, val bg3: Color, val bar: Color, val ink: Color, val ink2: Color, val soft: Color,
+    val faint: Color, val line: Color, val accent: Color, val onAccent: Color, val good: Color, val mid: Color,
+    val bad: Color, val fuel: Color, val pro: Color, val heart: Color, val sleep: Color, val move: Color, val body: Color,
+    val dark: Boolean,
+) {
+    /** A colour by the page's name for it (--fuel, --heart…). */
+    fun named(n: String?): Color = when (n) {
+        "fuel" -> fuel; "pro" -> pro; "heart" -> heart; "sleep" -> sleep; "move" -> move; "body" -> body
+        "good" -> good; "mid" -> mid; "bad" -> bad; "soft" -> soft; else -> accent
+    }
+    /** The recovery zone's colour: go, care, easy, or not known yet. */
+    fun zone(z: String?): Color = when (z) { "go" -> good; "care" -> mid; "easy" -> bad; else -> soft }
+
+    companion object {
+        val light = Palette(
+            bg = Color(0xFFF6F5F2), bg2 = Color(0xFFFFFFFF), bg3 = Color(0xFFEFEDE8), bar = Color(0xFFFAF9F6),
+            ink = Color(0xFF191814), ink2 = Color(0xFF3B3934), soft = Color(0xFF6B675F), faint = Color(0xFFA39E93),
+            line = Color(0x14191814), accent = Color(0xFFD97A06), onAccent = Color(0xFF1A1204), good = Color(0xFF15994F),
+            mid = Color(0xFFBF8E00), bad = Color(0xFFD9413A), fuel = Color(0xFFD97A06), pro = Color(0xFF1D84D4),
+            heart = Color(0xFFE0464D), sleep = Color(0xFF6A57DC), move = Color(0xFF0C9584), body = Color(0xFF8A6A3F), dark = false,
+        )
+        val dark = Palette(
+            bg = Color(0xFF0C0C0B), bg2 = Color(0xFF171715), bg3 = Color(0xFF20201D), bar = Color(0xFF121211),
+            ink = Color(0xFFF3F1EC), ink2 = Color(0xFFD6D3CB), soft = Color(0xFF9A968C), faint = Color(0xFF615E57),
+            line = Color(0x13FFFFFF), accent = Color(0xFFF7A53A), onAccent = Color(0xFF1D1302), good = Color(0xFF3DCF7F),
+            mid = Color(0xFFEFC04A), bad = Color(0xFFFF615A), fuel = Color(0xFFF7A53A), pro = Color(0xFF62BDF7),
+            heart = Color(0xFFFF6672), sleep = Color(0xFFA194FF), move = Color(0xFF44D8BE), body = Color(0xFFD8B27E), dark = true,
+        )
+    }
+}
+
+val LocalPalette = compositionLocalOf { Palette.light }
+val LocalFeel = compositionLocalOf<Feelings> { Feelings.None }
+/** Whether things move: the app's own Motion setting, with the phone's "remove animations" as its default. */
+val LocalMotion = compositionLocalOf { true }
+
+/**
+ * Springs with the page's weights (motion.js SPRING: stiffness k, damping c, mass 1, so the damping ratio is
+ * c / 2√k), and two livelier ones for things that should feel alive under the finger.
+ */
+object Springs {
+    fun <T> light(): SpringSpec<T> = spring(dampingRatio = 0.70f, stiffness = 900f)
+    fun <T> medium(): SpringSpec<T> = spring(dampingRatio = 0.80f, stiffness = 450f)
+    fun <T> heavy(): SpringSpec<T> = spring(dampingRatio = 0.96f, stiffness = 260f)
+    /** Lets go with an overshoot: a released press, an icon landing. */
+    fun <T> bouncy(): SpringSpec<T> = spring(dampingRatio = 0.45f, stiffness = 420f)
+    /** Slow and loose: a ring filling, liquid settling. */
+    fun <T> fill(): SpringSpec<T> = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessVeryLow + 70f)
+}
+
+/**
+ * Haptics through the phone's own engine (Feel.kt), with the app's switch (Me › Feel: full, subtle, off) and the
+ * page's rule that one touch is one buzz: a lesser kind within 90 ms of another is dropped.
+ */
+open class Feelings(private val feel: Feel?, private val mode: () -> String) {
+    private var last = 0L; private var lastRank = -1
+    operator fun invoke(kind: String) {
+        val f = feel ?: return
+        val m = mode()
+        if (m == "off" || (m == "subtle" && kind in setOf("tick", "press", "detent"))) return
+        val now = SystemClock.uptimeMillis(); val r = RANK[kind] ?: 1
+        if (now - last < 90 && r <= lastRank) return
+        last = now; lastRank = r
+        f.haptic(kind)
+    }
+    object None : Feelings(null, { "off" })
+    companion object { private val RANK = mapOf("press" to 0, "detent" to 0, "tick" to 1, "swipe" to 2, "ok" to 3, "warn" to 3, "done" to 4, "heavy" to 4) }
+}
+
+/**
+ * The press every tappable thing has: it sinks under the finger and tips toward where it was touched, then springs
+ * back past its rest and settles, with a light tap of haptics as it lands. Without motion it only answers the tap.
+ */
+fun Modifier.squish(label: String? = null, sink: Float = 0.95f, tilt: Float = 5f, haptic: String = "press", onClick: () -> Unit): Modifier = composed {
+    val feel = LocalFeel.current; val moving = LocalMotion.current
+    val scale = remember { Animatable(1f) }; val rx = remember { Animatable(0f) }; val ry = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    this
+        .onSizeChanged { size = it }
+        .graphicsLayer { scaleX = scale.value; scaleY = scale.value; rotationX = rx.value; rotationY = ry.value; cameraDistance = 14f * density }
+        .pointerInput(onClick) {
+            detectTapGestures(
+                onPress = { p ->
+                    feel(haptic)
+                    if (moving && size.width > 0 && size.height > 0) {
+                        val nx = (p.x / size.width - 0.5f) * 2f; val ny = (p.y / size.height - 0.5f) * 2f
+                        // Large things tip less: a card leans, a button sinks.
+                        val t = tilt * (120f / maxOf(120f, size.width / density)).coerceIn(0.3f, 1f)
+                        scope.launch { scale.animateTo(sink, Springs.light()) }
+                        scope.launch { rx.animateTo(-ny * t, Springs.light()) }
+                        scope.launch { ry.animateTo(nx * t, Springs.light()) }
+                    }
+                    val lifted = tryAwaitRelease()
+                    if (moving) {
+                        scope.launch { scale.animateTo(1f, Springs.bouncy(), initialVelocity = if (lifted) 1.6f else 0f) }
+                        scope.launch { rx.animateTo(0f, Springs.bouncy()) }
+                        scope.launch { ry.animateTo(0f, Springs.bouncy()) }
+                    }
+                },
+                onTap = { onClick() },
+            )
+        }
+        .semantics { role = Role.Button; if (label != null) contentDescription = label; onClick(label) { onClick(); true } }
+}
+
+/** A card arriving: it rises into place on a spring, each a beat after the one above. */
+fun Modifier.arrive(index: Int): Modifier = composed {
+    val moving = LocalMotion.current
+    val p = remember { Animatable(if (moving) 0f else 1f) }
+    LaunchedEffect(Unit) { if (p.value < 1f) { delay(40L * index); p.animateTo(1f, Springs.heavy()) } }
+    graphicsLayer { alpha = p.value.coerceIn(0f, 1f); translationY = (1f - p.value) * 28f * density; scaleX = 0.97f + 0.03f * p.value; scaleY = scaleX }
+}
+
+/** Which way the phone leans, as -1…1 (left edge down … right edge down), settling on a loose spring. */
+@Composable
+fun rememberTilt(on: Boolean): State<Float> {
+    val ctx = LocalContext.current
+    val target = remember { mutableFloatStateOf(0f) }
+    DisposableEffect(on) {
+        val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager?
+        val s = sm?.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        val l = object : SensorEventListener {
+            override fun onSensorChanged(e: SensorEvent) { target.floatValue = (-e.values[0] / SensorManager.GRAVITY_EARTH).coerceIn(-0.7f, 0.7f) }
+            override fun onAccuracyChanged(s: Sensor?, a: Int) {}
+        }
+        if (on && sm != null && s != null) sm.registerListener(l, s, SensorManager.SENSOR_DELAY_UI)
+        onDispose { sm?.unregisterListener(l); target.floatValue = 0f }
+    }
+    return animateFloatAsState(target.floatValue, spring(dampingRatio = 0.3f, stiffness = 40f), label = "tilt")
+}
+
+/** The page's line icons (ui.js IC), 24-unit grid, stroked. Circles and rectangles are written as paths. */
+object Ic {
+    private fun circle(cx: Float, cy: Float, r: Float) = "M${cx - r},${cy}a$r,$r 0 1,0 ${2 * r},0a$r,$r 0 1,0 ${-2 * r},0"
+    private fun rect(x: Float, y: Float, w: Float, h: Float, r: Float) =
+        "M${x + r},${y}h${w - 2 * r}a$r,$r 0 0 1 $r,$r v${h - 2 * r}a$r,$r 0 0 1 ${-r},$r h${-(w - 2 * r)}a$r,$r 0 0 1 ${-r},${-r}v${-(h - 2 * r)}a$r,$r 0 0 1 $r,${-r}z"
+    val paths: Map<String, String> = mapOf(
+        "today" to "M4 17a8 8 0 0 1 16 0M12 17l4-5",
+        "food" to "M7 3v8a2 2 0 0 0 4 0V3M9 11v10M16 3c-2 2-2 6 0 8v10",
+        "heart" to "M3 12h4l2-5 3 10 2.5-7 1.5 2H21",
+        "insight" to "M4 19l5-6 4 3 7-9M15 7h5v5",
+        "sleep" to "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",
+        "move" to circle(15f, 4.5f, 2f) + "M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4h3",
+        "body" to rect(4f, 5f, 16f, 15f, 3f) + "M9 9a3 3 0 0 1 6 0M12 9l1.5-1.5",
+        "train" to "M3 12h18M6 8v8M18 8v8M3.5 10v4M20.5 10v4",
+        "spark" to "M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2" + circle(12f, 12f, 2.5f),
+        "plus" to "M12 5v14M5 12h14",
+        "check" to "M4 12.5l4.5 4.5L20 5.5",
+        "bolt" to "M13 3L5 14h6l-1 7 8-11h-6z",
+        "fwd" to "M9 5l7 7-7 7",
+        "sunrise" to "M4 18h16M7 18a5 5 0 0 1 10 0M12 4v5M5.5 9.5l2 2M18.5 9.5l-2 2",
+        "sun" to circle(12f, 12f, 4f) + "M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8",
+        "cup" to "M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3c-.8 1 .8 2 0 3M12 3c-.8 1 .8 2 0 3",
+        "moon" to "M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z",
+        "tape" to circle(9f, 12f, 6f) + circle(9f, 12f, 1.5f) + "M15 12h6v4h-6",
+    )
+
+    fun vector(name: String, color: Color, width: Float = 1.8f): ImageVector {
+        val d = paths[name] ?: paths.getValue("spark")
+        return ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).addPath(
+            pathData = addPathNodes(d), fill = null, stroke = SolidColor(color),
+            strokeLineWidth = width, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
+        ).build()
+    }
+}
+
+/** One of the page's icons, in a colour. */
+@Composable
+fun Icon(name: String, color: Color, size: Dp = 22.dp, width: Float = 1.8f, modifier: Modifier = Modifier) {
+    val v = remember(name, color, width) { Ic.vector(name, color, width) }
+    Image(rememberVectorPainter(v), contentDescription = null, modifier = modifier.size(size))
+}
