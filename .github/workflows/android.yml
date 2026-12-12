@@ -105,7 +105,12 @@ jobs:
       # The maths moving to Kotlin (android/app/src/main/java/app/health/engine) must give the web engine's figures on
       # the same data: test/parity.js writes what the web engine works out, ParityTest.kt checks the Kotlin against it.
       - name: Kotlin engine matches
-        run: gradle -p android testReleaseUnitTest --no-daemon
+        # Maven Central sometimes answers a burst of downloads with 429 Too Many Requests: then wait and try once more.
+        # A real compile or test error fails without that message and is not retried.
+        run: |
+          if gradle -p android testReleaseUnitTest --no-daemon 2>&1 | tee gradle.log; then exit 0; fi
+          grep -qE 'status code 429|Could not resolve' gradle.log || exit 1
+          sleep 60; gradle -p android testReleaseUnitTest --no-daemon
 
       # The app carries its own number, build date and what changed since the last release, shown under You › Updates
       # and once after each update. A commit's "Notes:" trailer is what users read when it has one; otherwise its
@@ -132,6 +137,9 @@ jobs:
           KS_RAW: ${{ secrets.HEALTH_KEYSTORE_PASSWORD }}
           DEFAULT: ${{ github.event.repository.default_branch }}
         run: |
+          # As above: one retry, only when Maven Central turned the downloads away.
+          gradle() { if command gradle "$@" 2>&1 | tee gradle.log; then return 0; fi
+            grep -qE 'status code 429|Could not resolve' gradle.log || return 1; sleep 60; command gradle "$@"; }
           code=$((100 + GITHUB_RUN_NUMBER)); name="3.${GITHUB_RUN_NUMBER}"
           # Copying on a phone often adds a line break or spaces around the password. The password itself
           # never contains any, so all of them are dropped.
