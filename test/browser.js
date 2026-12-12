@@ -726,14 +726,15 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     for (const [act, d, kind] of [['log', {}, 'log'], ['weigh', { s: 'weights' }, 'weigh'], ['addto', { m: 'breakfast' }, null]]) {
       await p2.evaluate(([a, x]) => __fromNative('act', { act: a, d: x }), [act, d]); await p2.waitForTimeout(450);
       assert.strictEqual(await cover(), true, `${act}: the sheet covers the shell's Today`);
-      assert.ok(await p2.evaluate(() => !!document.querySelector('#sheet .sheet')), `${act}: a sheet is up`);
-      if (kind) assert.strictEqual(await p2.evaluate(() => pop?.kind), kind);
+      // A meal's + opens that meal's add page; the others open a sheet.
+      if (kind) { assert.ok(await p2.evaluate(() => !!document.querySelector('#sheet .sheet')), `${act}: a sheet is up`); assert.strictEqual(await p2.evaluate(() => pop?.kind), kind); }
+      else assert.strictEqual(await p2.evaluate(() => overlay), 'add-breakfast');
       if (act === 'weigh') {
         const v0 = await p2.evaluate(() => +document.querySelector('#wgin').value);
         await p2.tap('#sheet .step[data-d="1"]'); await p2.waitForTimeout(150);
         assert.ok(await p2.evaluate(() => +document.querySelector('#wgin').value) > v0, 'the + step takes a tap');
       }
-      await shut();
+      if (kind) await shut(); else { await p2.evaluate(() => history.back()); await p2.waitForFunction(() => !overlay, null, { timeout: 3000 }); await p2.waitForTimeout(80); }
       assert.strictEqual(await cover(), false, `${act}: Today and the tab bar come back once the sheet has gone`);
     }
     assert.deepStrictEqual(errs, []);
