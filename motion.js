@@ -203,6 +203,8 @@ function leaveEnd(sh) {
   box.innerHTML = ''; box.classList.remove('leaving'); popKey = '';
   document.body.classList.remove('sheet-open', 'lifting'); document.documentElement.classList.remove('sheet-up');
   liftTo(0, false);
+  // The phone's own Today and tab bar wait under a sheet: they come back only once the shell hears it has gone.
+  if (typeof shellPush === 'function') shellPush();
 }
 // A sheet opened while another is still leaving starts from where that one is (and its speed), so nothing jumps.
 let sheetTake = null;

@@ -709,6 +709,36 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.strictEqual(await page.evaluate(() => day), first);
     await page.evaluate(() => { day = todayKey(); render(); });
   });
+  await test('phone shell: the weigh-in, the + button and a meal\'s + open, take taps, and hand Today back when they close', async () => {
+    // Its own context, as the Android app: the shell draws Today and the tab bar and hides them while a sheet is up.
+    const c2 = await browser.newContext({ ...pw.devices['Pixel 7'] }), p2 = await c2.newPage(), errs = [];
+    p2.on('pageerror', e => errs.push(e.message));
+    await p2.addInitScript(s => {
+      if (!localStorage.getItem('health.v1')) { localStorage.setItem('health.v1', s); localStorage.setItem('health.gesthint2', '1'); }
+      window.__sh = [];
+      window.HealthNative = { info: () => '{"version":"t"}', haptic: () => true, shell: m => window.__sh.push(JSON.parse(m)) };
+    }, JSON.stringify(seedV3()));
+    await p2.goto(page.url().replace(/#.*$/, '') + '#today'); await p2.waitForSelector('#view header');
+    const cover = () => p2.evaluate(() => window.__sh.length ? window.__sh[window.__sh.length - 1].cover : null);
+    const shut = async () => { await p2.evaluate(() => closePop()); await p2.waitForFunction(() => !document.querySelector('#sheet').innerHTML.trim(), null, { timeout: 3000 }); await p2.waitForTimeout(80); };
+    await p2.waitForTimeout(300);
+    assert.strictEqual(await cover(), false, 'Today is the shell\'s at the start');
+    for (const [act, d, kind] of [['log', {}, 'log'], ['weigh', { s: 'weights' }, 'weigh'], ['addto', { m: 'breakfast' }, null]]) {
+      await p2.evaluate(([a, x]) => __fromNative('act', { act: a, d: x }), [act, d]); await p2.waitForTimeout(450);
+      assert.strictEqual(await cover(), true, `${act}: the sheet covers the shell's Today`);
+      assert.ok(await p2.evaluate(() => !!document.querySelector('#sheet .sheet')), `${act}: a sheet is up`);
+      if (kind) assert.strictEqual(await p2.evaluate(() => pop?.kind), kind);
+      if (act === 'weigh') {
+        const v0 = await p2.evaluate(() => +document.querySelector('#wgin').value);
+        await p2.tap('#sheet .step[data-d="1"]'); await p2.waitForTimeout(150);
+        assert.ok(await p2.evaluate(() => +document.querySelector('#wgin').value) > v0, 'the + step takes a tap');
+      }
+      await shut();
+      assert.strictEqual(await cover(), false, `${act}: Today and the tab bar come back once the sheet has gone`);
+    }
+    assert.deepStrictEqual(errs, []);
+    await c2.close();
+  });
   await test('weigh in: steppers, a reading kept, a typo caught and undone', async () => {
     await go('today');
     await page.evaluate(() => { delete S.weights[todayKey()]; save(); render(); });
