@@ -250,7 +250,14 @@ function watchLagging() {
   return !!W && h >= 8 && h < 23 && Date.now() - W.w > 3 * 36e5;
 }
 // Update the sync line in place, so a sync never steals focus from a field being typed in.
-function paintSync() { const el = $('#syncline'); if (el) el.outerHTML = syncLine(); }
+// The pill's state, shared with the native Today (shellToday below) and the page's pill (view-today.js syncPill) so both say the same.
+function syncState() {
+  const st = SYNC.status, W = watchWrote(), lag = watchLagging();
+  const cls = SYNC.busy ? 'busy' : SYNC.err || (st && st.sdk !== 'ok') ? 'err' : lag ? 'lag' : '';
+  const txt = SYNC.busy ? 'Syncing' : !S.meta.sync ? 'Not synced' : W ? ago(W.w).replace(/ ago$/, '') : ago(S.meta.sync).replace(/ ago$/, '');
+  return { cls, txt, busy: !!SYNC.busy };
+}
+function paintSync() { const el = $('#syncline'); if (el) el.outerHTML = syncLine(); if (SHELL.on) shellPush(); } // the native Today's pill too
 
 // One merge for every outside source: Health Connect, a Zepp export, or the old sync app.
 // Days you typed by hand are never overwritten; clearing your entry hands the day back to the watch.
@@ -573,6 +580,7 @@ function shellToday() {
     steps: { v: S.steps[k] ?? null, goal: factOf('stepTarget').value, active: A.n ? Math.round(A.who) : null },
     insights: H.map(x => ({ t: plainText(x.t), c: colourOf({ food: '--fuel', heart: '--heart', sleep: '--sleep', body: '--body', move: '--move', train: '--move' }[x.dom]), href: x.href })),
     start: early ? { left: DATA_MIN - dataDays(), strap: strapInUse() } : null,
+    sync: syncState(),
   };
 }
 // Called after each drawing, and when the quick log opens or closes: where the page is, and Today's figures.

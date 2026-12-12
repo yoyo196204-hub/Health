@@ -62,9 +62,7 @@ function dueList() {
 // about it) appears under the title only when something needs you.
 function syncPill() {
   if (!NATIVE) return '';
-  const st = SYNC.status, W = watchWrote(), lag = watchLagging();
-  const cls = SYNC.busy ? 'busy' : SYNC.err || (st && st.sdk !== 'ok') ? 'err' : lag ? 'lag' : '';
-  const txt = SYNC.busy ? 'Syncing' : !S.meta.sync ? 'Not synced' : W ? ago(W.w).replace(/ ago$/, '') : ago(S.meta.sync).replace(/ ago$/, '');
+  const { cls, txt } = syncState();
   return `<button class="syncdot ${cls}" data-act="sync" aria-label="${esc(txt)}: read Health Connect now"><i></i>${esc(txt)}</button>`;
 }
 function needsSyncLine() {

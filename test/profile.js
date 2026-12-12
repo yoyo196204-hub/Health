@@ -357,15 +357,15 @@ function overBudget(all) {
   // BUDGET=1: the speed budgets (overBudget, above).
   if (process.env.BUDGET) {
     let bad = overBudget(all);
-    // Noise on a busy machine only ever adds time, so a size with anything over budget is measured once more and each
-    // number judged on the better of the two runs: something that is really slow is slow both times.
-    for (const size of new Set(bad.map(x => x.size))) {
-      console.log(`\n${size}: over budget once, measuring again`);
+    // Noise on a busy machine only ever adds time, so a size with anything over budget is measured up to twice more and
+    // each number judged on the best run: something that is really slow is slow every time. (One retry was not enough on
+    // GitHub's shared machines: the tablet's Tap + for Log ranged from 17 to 133 ms on the same code.)
+    for (let pass = 1; pass <= 2 && bad.length; pass++, bad = overBudget(all)) for (const size of new Set(bad.map(x => x.size))) {
+      console.log(`\n${size}: over budget, measuring again (${pass} of 2)`);
       const again = await run(browser, size, seed, url);
       for (const x of all[size].screens) { const y = again.screens.find(z => z.screen === x.screen); if (y && y.renderMs < x.renderMs) x.renderMs = y.renderMs; }
       for (const g of all[size].gestures) { const y = again.gestures.find(z => z.gesture === g.gesture); if (y) { g.freeWorst = Math.min(g.freeWorst, y.freeWorst); g.drawWorst = Math.min(g.drawWorst, y.drawWorst); } }
     }
-    bad = overBudget(all);
     if (bad.length) { console.log('\nSpeed budget failed:\n  ' + bad.map(x => x.msg).join('\n  ')); process.exitCode = 1; } else console.log('\nSpeed budget: every screen and gesture within budget.');
   }
   await browser.close(); srv.close();

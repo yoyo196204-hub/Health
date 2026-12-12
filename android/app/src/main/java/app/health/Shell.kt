@@ -120,12 +120,14 @@ data class RingV(val f: Float, val v: String, val u: String, val l: String, val 
 data class NextV(val id: String, val c: String, val icon: String, val t: String, val s: String, val b: String, val go: Go?)
 data class MealV(val m: String, val l: String, val n: Int, val k: Int, val p: Int, val due: Boolean, val icon: String)
 data class InsightV(val t: String, val c: String, val href: String)
+/** How fresh the watch data is, as the page's pill says it: its words, and busy, err or lag. */
+data class SyncV(val txt: String, val cls: String, val busy: Boolean)
 
 class TodayData(
     val greet: String, val date: String, val next: NextV, val rec: RingV, val fuel: RingV, val eaten: Int, val target: Int,
     val sleep: RingV, val line2: String, val meals: List<MealV>, val weightToday: Double?, val weightTrend: String,
     val weightRate: String?, val spark: List<Pair<Float, Float>>, val span: Int, val steps: Int?, val stepGoal: Int, val active: Int?,
-    val insights: List<InsightV>, val startLeft: Int?, val startStrap: Boolean,
+    val insights: List<InsightV>, val startLeft: Int?, val startStrap: Boolean, val sync: SyncV?,
 ) {
     companion object {
         private fun ring(o: JSONObject?) = RingV(
@@ -151,6 +153,7 @@ class TodayData(
                 steps = s.intOrNull("v"), stepGoal = s.optInt("goal", 0), active = s.intOrNull("active"),
                 insights = t.optJSONArray("insights").list { InsightV(it.optString("t"), it.optString("c"), it.optString("href")) },
                 startLeft = start?.optInt("left"), startStrap = start?.optBoolean("strap") ?: false,
+                sync = t.optJSONObject("sync")?.let { SyncV(it.optString("txt"), it.optString("cls"), it.optBoolean("busy")) },
             )
         }
     }

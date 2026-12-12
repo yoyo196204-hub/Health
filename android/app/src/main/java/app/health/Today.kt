@@ -30,6 +30,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -78,15 +82,28 @@ import kotlin.math.sin
  * rings that fill on a spring, water in the food ring that sways with the phone, a deck of findings flung away with the
  * finger, and a press on everything.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodayScreen(d: TodayData, again: Int, go: (Go) -> Unit) {
     val scroll = rememberScrollState()
     LaunchedEffect(again) { if (again > 0) scroll.animateScrollTo(0, Springs.heavy()) }
+    val P = LocalPalette.current
+    val pull = rememberPullToRefreshState()
+    // Pull down to read Health Connect now: the same act as the pill, and the page's own sync runs it.
+    PullToRefreshBox(
+        isRefreshing = d.sync?.busy == true, onRefresh = { go(Go.act("sync")) }, state = pull,
+        indicator = {
+            PullToRefreshDefaults.Indicator(
+                state = pull, isRefreshing = d.sync?.busy == true, modifier = Modifier.align(Alignment.TopCenter),
+                containerColor = P.bg2, color = P.accent,
+            )
+        },
+    ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 14.dp, bottom = 64.dp + 100.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Header(d, Modifier.arrive(0))
+        Header(d, go, Modifier.arrive(0))
         NextCard(d.next, go, Modifier.arrive(1))
         Trio(d, go, Modifier.arrive(2))
         Meals(d.meals, go, Modifier.arrive(3))
@@ -98,6 +115,7 @@ fun TodayScreen(d: TodayData, again: Int, go: (Go) -> Unit) {
             WeightCard(d, go, Modifier.weight(1f))
             MoveCard(d, go, Modifier.weight(1f))
         }
+    }
     }
 }
 
@@ -135,11 +153,32 @@ private fun Chip(icon: String, c: Color, waiting: Boolean = false, size: Dp = 42
 }
 
 @Composable
-private fun Header(d: TodayData, modifier: Modifier) {
+private fun Header(d: TodayData, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current
-    Column(modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp)) {
-        Txt(d.greet, 29.sp, P.ink, FontWeight.Bold, spacing = (-0.4).sp)
-        Txt(d.date, 14.sp, P.soft, FontWeight.Medium)
+    Row(modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.Top) {
+        Column(Modifier.weight(1f)) {
+            Txt(d.greet, 29.sp, P.ink, FontWeight.Bold, spacing = (-0.4).sp)
+            Txt(d.date, 14.sp, P.soft, FontWeight.Medium)
+        }
+        d.sync?.let { SyncPill(it) { go(Go.act("sync")) } }
+    }
+}
+
+/** How fresh the watch data is; a tap reads Health Connect now. The dot pulses while it reads. */
+@Composable
+private fun SyncPill(s: SyncV, tap: () -> Unit) {
+    val P = LocalPalette.current
+    val c = when (s.cls) { "err" -> P.bad; "lag" -> P.mid; "busy" -> P.accent; else -> P.good }
+    val moving = LocalMotion.current
+    val a = if (s.busy && moving) rememberInfiniteTransition(label = "sync")
+        .animateFloat(0.35f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "a") else remember { mutableFloatStateOf(1f) }
+    Row(
+        Modifier.padding(top = 8.dp).squish("${s.txt}: read Health Connect now", onClick = tap)
+            .background(P.bg2, RoundedCornerShape(50)).padding(horizontal = 11.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(Modifier.size(7.dp).graphicsLayer { alpha = a.value }.background(c, CircleShape))
+        Txt(s.txt, 12.sp, P.ink2, FontWeight.Medium, lines = 1)
     }
 }
 
