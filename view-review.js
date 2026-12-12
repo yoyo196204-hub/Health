@@ -24,7 +24,7 @@ function burnCard() {
   return `<section class="card" id="in-burn">${cardHead('Your energy', 'bolt', 'var(--fuel)', why('burn', 'how'))}
     <div class="burnkpi"><span class="kpi"><b class="num">${fact('burn')}<i>kcal a day</i></b>${burnSure(M)}${sureOf('burn')}</span></div>
     ${c}${c ? legend([['line c-fuel', 'your burn'], ['band c-fuel', '95% interval'], ['bar c-fuel', 'days eaten'], ['goal', 'target']]) : ''}
-    ${stats([[fmt(M.formula), 'textbook burn'], [`${sign(M.gap)}<i>%</i>`, 'yours vs textbook'], [fmt(M.rho), 'kcal in 1 kg of change']])}
+    ${stats([[fmt(T.formula), 'textbook burn'], [`${sign((M.E - T.formula) / T.formula * 100)}<i>%</i>`, 'yours vs textbook'], [fmt(M.rho), 'kcal in 1 kg of change']])}
     ${wk ? para(`Last 7 days: a ${wk.bal < 0 ? 'deficit' : 'surplus'} of <b>${fmt(Math.abs(wk.bal))}</b> kcal a day, about ${r1(Math.abs(fatWk))} kg a week.`) : ''}
     <details class="inner"><summary>The ledger, 21 days</summary>${table([
       trow(`Eaten, ${plural(E.n, 'complete day')}`, E.intake == null ? DASH : `${fmt(E.intake)} kcal`),
