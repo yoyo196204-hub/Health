@@ -1855,6 +1855,29 @@ test('widget: the same three numbers as Today, as plain values, with kcal left o
   assert.ok(fs.readFileSync(path.join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8').includes('android:name=".TodayWidget"'));
 });
 
+test('native shell: Today handed over as plain values, with a card\'s link or act as data the shell sends back', c => {
+  const k = run(c, 'todayKey()');
+  // Today's own pieces (view-today.js, ui.js) are not loaded here: stand-ins with their shape.
+  run(c, `var nextMeal = () => 'lunch', MEAL_IC = { breakfast: 'sunrise', lunch: 'sun', snack: 'cup', dinner: 'moon' }; function nextAction() { return { id: 'meal', c: 'var(--fuel)', icon: 'sun', t: 'Lunch not logged', s: '<b>x</b>', b: 'Log lunch', at: 'data-act="addto" data-m="lunch"' }; }`);
+  assert.deepStrictEqual(run(c, `shellGo('data-act="addto" data-m="lunch"')`), { act: 'addto', d: { m: 'lunch' } });
+  assert.deepStrictEqual(run(c, `shellGo('href="#review-brief"')`), { href: '#review-brief' });
+  assert.strictEqual(run(c, `shellGo('')`), null);
+  // An empty day: nothing measured is shown as a figure.
+  const E = run(c, 'shellToday()');
+  assert.deepStrictEqual([E.steps.v, E.weight.today, E.weight.spark.length, E.meals.length], [null, null, 0, 4]);
+  assert.ok(E.meals.every(m => m.n === 0 && m.k === 0));
+  assert.ok(E.next.t && E.next.b && (E.next.go.act || E.next.go.href));
+  // A logged lunch and steps reach it as they are.
+  run(c, `S.food['${k}'] = [{ id: 'a', n: 'Rice', u: '1', k: 600, p: 12, m: 'lunch', q: 1 }]; S.steps['${k}'] = 4210; memo.clear()`);
+  const D = run(c, 'shellToday()');
+  assert.deepStrictEqual(D.meals.find(m => m.m === 'lunch'), { m: 'lunch', l: 'Lunch', n: 1, k: 600, p: 12, due: D.meals.find(m => m.m === 'lunch').due, icon: 'sun' });
+  assert.strictEqual(D.steps.v, 4210); assert.strictEqual(D.fuel.eaten, 600);
+  assert.ok(!/[<>]/.test(JSON.stringify(D)), 'no markup reaches the shell');
+  // Every act the shell can send is one the page answers.
+  const nat = fs.readFileSync(path.join(root, 'native.js'), 'utf8'), app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  assert.ok(/NEV\.act = /.test(nat) && /shellPush\(\);\n\}/.test(app));
+});
+
 test('widget: a second line with protein left, steps and the last HRV (a figure not there yet is left out), and each ring opens its own screen', c => {
   const k = run(c, 'todayKey()'), T = run(c, 'targets()');
   run(c, `S.food['${k}'] = [{ id: 'a', n: 'Dal', u: '1', k: 400, p: 20, m: 'lunch', q: 1 }]; S.steps['${k}'] = 4210; S.hrv['${run(c, `shift('${k}', -1)`)}'] = { rmssd: 52.4, hr: 60 }; memo.clear()`);

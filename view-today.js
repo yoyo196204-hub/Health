@@ -387,14 +387,14 @@ function quickOpen() {
   L.style.left = rail ? `${Math.round(r.right + 12)}px` : `${Math.round(clamp(r.left + r.width / 2 - 140, 12, innerWidth - 292))}px`;
   L.style.top = rail ? `${Math.round(r.top)}px` : '';
   L.style.bottom = rail ? '' : `${Math.round(innerHeight - r.top + 12)}px`;
-  QUICK.on = true; QUICK.hot = null;
+  QUICK.on = true; QUICK.hot = null; shellPush();
   document.body.classList.add('quick');
   void el.offsetWidth; el.classList.add('on');
   history.pushState({ quick: 1 }, '');
 }
 function quickClose(back = true) {
   if (!QUICK.on) return;
-  QUICK.on = false; QUICK.hot = null;
+  QUICK.on = false; QUICK.hot = null; shellPush();
   document.body.classList.remove('quick');
   const el = $('#quick');
   el?.classList.remove('on');

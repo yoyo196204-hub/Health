@@ -541,5 +541,75 @@ function countDays(days) {
   for (const d of Object.values(days)) { if (d.st != null) c.steps++; if (d.sl) c.sleep++; if (d.rp != null || d.rh != null) c.hr++; }
   return c;
 }
+// ---------- the native shell ----------
+// The Android app draws the tab bar and Today itself, in Compose (android/app/src/main/java/app/health/Shell.kt). The
+// page still works every figure out and hands the shell plain values after each drawing, ready to show: the shell does
+// no sums of its own until the engine moves to Kotlin. A tap there comes back as an act, run here exactly as the same
+// tap on the page would run, so there is one way each thing is done.
+const SHELL = { on: !!(NATIVE && typeof NATIVE.shell === 'function'), last: '', queued: false, wrapped: false, toastFn: null };
+if (SHELL.on) document.documentElement.classList.add('nshell');
+const plainText = s => String(s ?? '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+// A card's link or act ('href="#x"', 'data-act="addto" data-m="lunch"') as data the shell can send back.
+function shellGo(at) {
+  const o = {};
+  String(at || '').replace(/([a-z-]+)="([^"]*)"/g, (_, a, v) => { o[a] = v; return ''; });
+  if (o.href) return { href: o.href };
+  const d = {};
+  for (const [a, v] of Object.entries(o)) if (a.startsWith('data-') && a !== 'data-act') d[a.slice(5)] = v;
+  return o['data-act'] ? { act: o['data-act'], d } : null;
+}
+const colourOf = c => String(c || '').match(/--([a-z]+)/)?.[1] || 'accent';
+function shellToday() {
+  const k = todayKey(), h = new Date().getHours(), W = widgetData(k), T = targets(), N = nextAction(), M = T.model;
+  const ser = series().filter(x => gapDays(x.k, k) < 30), w = S.weights[k], rate = M.rate ?? (T.slope != null ? T.slope * 7 : null);
+  const A = activityWeek(), early = dataDays() < DATA_MIN, H = early ? [] : headline(), due = nextMeal();
+  return {
+    greet: h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening',
+    date: dateLabel(k, { weekday: 'long', day: 'numeric', month: 'long' }),
+    next: { id: N.id, c: colourOf(N.c), icon: N.icon, t: plainText(N.t), s: plainText(N.s), b: plainText(N.b), go: shellGo(N.at) },
+    rec: W.rec, fuel: { ...W.fuel, eaten: Math.round(totals(k).k), target: T.kcal }, sleep: W.sleep, line2: W.line2,
+    meals: MEALS.map(([m, l]) => { const t = totals(k, m); return { m, l, n: t.n || 0, k: Math.round(t.k), p: Math.round(t.p), due: m === due, icon: MEAL_IC[m] }; }),
+    weight: { today: w != null ? r1(w) : null, trend: plainText(factText('weight')), rate: rate != null ? `${sign(rate, 2)} kg a week` : null, spark: ser.map(x => [gapDays(ser[0].k, x.k), Math.round(x.t * 100) / 100]), span: ser.length ? Math.max(1, gapDays(ser[0].k, k)) : 1 },
+    steps: { v: S.steps[k] ?? null, goal: factOf('stepTarget').value, active: A.n ? Math.round(A.who) : null },
+    insights: H.map(x => ({ t: plainText(x.t), c: colourOf({ food: '--fuel', heart: '--heart', sleep: '--sleep', body: '--body', move: '--move', train: '--move' }[x.dom]), href: x.href })),
+    start: early ? { left: DATA_MIN - dataDays(), strap: strapInUse() } : null,
+  };
+}
+// Called after each drawing, and when the quick log opens or closes: where the page is, and Today's figures.
+function shellPush() {
+  if (!SHELL.on || SHELL.queued) return;
+  if (!SHELL.wrapped && typeof toast === 'function') {
+    // A toast raised while the shell's Today is on top would be hidden under it: the shell shows it instead.
+    const was = toast;
+    // eslint-disable-next-line no-global-assign
+    toast = function (msg, ms, action) { const r = was.apply(this, arguments); shellToast(msg, ms, action); return r; };
+    SHELL.wrapped = true;
+  }
+  SHELL.queued = true;
+  Promise.resolve().then(() => {
+    SHELL.queued = false;
+    const cover = !!overlay || QUICK.on || !!pop || document.body.classList.contains('sheet-open');
+    let today = null;
+    if (tab === 'today' && !overlay) try { today = shellToday(); } catch (e) { logError(e); }
+    const msg = JSON.stringify({ tab, cover, today, haptics: S.settings.haptics || 'full', motion: motionOK() });
+    if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
+  });
+}
+function shellToast(msg, ms, action) {
+  if (!SHELL.on || tab !== 'today' || overlay || QUICK.on || typeof NATIVE.shellToast !== 'function') return;
+  SHELL.toastFn = action && typeof action.fn === 'function' ? action.fn : null;
+  nat('shellToast', JSON.stringify({ msg: plainText(msg), ms: ms || 2400, label: SHELL.toastFn ? plainText(action.label) : '' }));
+}
+// A tap in the shell: the same act as the page's own button, or a link.
+NEV.act = r => {
+  if (r?.act && /^[a-z]{1,20}$/.test(r.act)) {
+    const el = document.createElement('button');
+    el.dataset.act = r.act;
+    for (const [a, v] of Object.entries(r.d || {})) if (/^[a-z]{1,12}$/.test(a)) el.dataset[a] = String(v).slice(0, 60);
+    el.hidden = true; document.body.appendChild(el); el.click(); el.remove();
+  }
+  if (r?.href && /^#[a-z-]{1,30}$/.test(r.href)) location.hash = r.href;
+};
+NEV.toastAct = () => { const f = SHELL.toastFn; SHELL.toastFn = null; if (f) f(); };
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('native.js');
