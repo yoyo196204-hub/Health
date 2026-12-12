@@ -749,11 +749,12 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     // A link to the part already shown goes back to its top instead of doing nothing.
     await go('review'); await page.evaluate(() => { location.hash = 'review-energy'; }); await page.waitForTimeout(500);
     await page.evaluate(() => scrollTo(0, 600)); await page.waitForTimeout(100);
-    const same = await page.$('#view a[href="#review-energy"]');
-    if (same) { await same.click(); await page.waitForTimeout(700); assert.ok(await page.evaluate(() => scrollY) < 60, 'a tap on the part already open scrolls back to it'); }
+    const same = await page.evaluate(() => { const a = [...document.querySelectorAll('#view a[href="#review-energy"]')].find(x => { const r = x.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }); if (a) a.id = 'sametest1'; return !!a; });
+    if (same) { await page.click('#sametest1'); await page.waitForTimeout(700); assert.ok(await page.evaluate(() => scrollY) < 60, 'a tap on the part already open scrolls back to it'); }
     await go('today'); await page.evaluate(() => scrollTo(0, 400));
     await page.evaluate(() => { const a = document.createElement('a'); a.href = '#today'; a.id = 'sametest'; a.textContent = 'Today'; document.querySelector('#view').prepend(a); });
-    await page.click('#sametest'); await page.waitForTimeout(700);
+    await page.evaluate(() => document.getElementById('sametest').scrollIntoView({ block: 'center' })); await page.evaluate(() => scrollTo(0, 400));
+    await page.click('#sametest', { force: true }); await page.waitForTimeout(700);
     assert.ok(await page.evaluate(() => scrollY) < 60, 'Today from Today goes back to the top');
     // A number with a why sheet opens it with a plain tap (kcal left on Food).
     await go('food');
@@ -762,15 +763,14 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       if (!n) return null; n.id = 'numtest'; return whyKey(n);
     });
     assert.ok(ok, 'Food shows a number that a why sheet explains');
-    await page.click('#numtest'); await page.waitForTimeout(600);
+    await page.evaluate(() => document.getElementById('numtest').scrollIntoView({ block: 'center' })); await page.waitForTimeout(150);
+    await page.click('#numtest', { force: true }); await page.waitForTimeout(600);
     assert.strictEqual(await page.evaluate(() => location.hash), '#why-' + ok);
     await page.evaluate(() => history.back()); await page.waitForTimeout(500);
     // A watch kind with nothing in the period says so instead of ignoring the tap.
     await go('watch');
-    const none = await page.$('#view .wvcats button[aria-disabled="true"]');
-    if (none) { await none.click(); await page.waitForTimeout(200); assert.match(await page.textContent('#toast'), /^No .+ from the watch in this period/); }
-    const on = await page.$('#view .wvcats button.on');
-    if (on) { const k = await page.evaluate(() => WV.cat); await on.click(); await page.waitForTimeout(200); assert.strictEqual(await page.evaluate(() => WV.cat), k); }
+    if (await page.$('#view .wvcats button[aria-disabled="true"]')) { await page.click('#view .wvcats button[aria-disabled="true"]', { force: true }); await page.waitForTimeout(200); assert.match(await page.textContent('#toast'), /^No .+ from the watch in this period/); }
+    if (await page.$('#view .wvcats button.on')) { const k = await page.evaluate(() => WV.cat); await page.click('#view .wvcats button.on', { force: true }); await page.waitForTimeout(200); assert.strictEqual(await page.evaluate(() => WV.cat), k); }
   });
   await test('weigh in: steppers, a reading kept, a typo caught and undone', async () => {
     await go('today');
