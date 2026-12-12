@@ -123,8 +123,8 @@ function keyAct(e) {
     e.preventDefault();
     if (pop) pop = null;
     // Already beside the diary: straight into the search.
-    if (paneMeal() && $('#q')) { $('#q').focus(); return; }
-    if (overlay?.type === 'add') { $('#q')?.focus(); return; }
+    if (paneMeal() && $('#q')) { typeIn($('#q')); return; }
+    if (overlay?.type === 'add') { typeIn($('#q')); return; }
     addNext = 'find';
     location.hash = `add-${PANE.m && WIDE.matches ? PANE.m : nextMeal()}`;
   }

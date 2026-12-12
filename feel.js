@@ -123,6 +123,12 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true });
 // Work a touch asks for (a save, a redraw) runs after the next frame has been drawn, so what the finger did shows
 // first and the work never sits inside the touch handler.
+// Focus a field from a script and bring up the keyboard with it (the app asks Android for it: Bridge.kt keyboard).
+function typeIn(el) {
+  if (!el) return;
+  try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  if (document.activeElement === el && typeof nat === 'function') nat('keyboard');
+}
 function afterFrame(fn) { requestAnimationFrame(() => setTimeout(fn, 0)); }
 // Whether something on screen is moving: a spring or a number counting (they mark MOVE.t on each frame) or a CSS
 // transition or animation that ends. Work that can wait (the other tabs worked out ahead, the save's write) waits

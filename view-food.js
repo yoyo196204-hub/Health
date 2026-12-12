@@ -587,9 +587,9 @@ function foodAct(a, el) {
     else if (m && paneMeal() && m !== PANE.m) { PANE.m = m; ADDORDER.meal = null; buzz('tick'); render(); }
     return true;
   }
-  if (a === 'qweigh') { const i = document.querySelector('input[data-log="weights"]'); if (i) { i.scrollIntoView({ block: 'center', behavior: motionOK() ? 'smooth' : 'auto' }); setTimeout(() => i.focus(), motionOK() ? 350 : 0); } return true; }
+  if (a === 'qweigh') { const i = document.querySelector('input[data-log="weights"]'); if (i) { i.scrollIntoView({ block: 'center', behavior: motionOK() ? 'smooth' : 'auto' }); setTimeout(() => typeIn(i), motionOK() ? 350 : 0); } return true; }
   if (a === 'fedit') { openPop({ kind: 'fedit', i: +el.dataset.i }); return true; }
-  if (a === 'qclear') { query = ''; const q = $('#q'); if (q) { q.value = ''; q.focus(); } el.hidden = true; $('#rows').innerHTML = addRows(addMeal()); $$('#chips button').forEach(b => b.classList.toggle('on', b.dataset.c === cat)); buzz('tick'); return true; }
+  if (a === 'qclear') { query = ''; const q = $('#q'); if (q) { q.value = ''; typeIn(q); } el.hidden = true; $('#rows').innerHTML = addRows(addMeal()); $$('#chips button').forEach(b => b.classList.toggle('on', b.dataset.c === cat)); buzz('tick'); return true; }
   if (a === 'cedit') { openPop({ kind: 'cedit', id: el.dataset.id }); return true; }
   if (a === 'psaveopen') { openPop({ kind: 'plate', m: el.dataset.m }); return true; }
   if (a === 'csave') {

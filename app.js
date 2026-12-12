@@ -260,7 +260,7 @@ function route() {
     renderView();
     if (top) scrollTo(0, 0);
     else if (dir === 'pop') scrollTo(0, scrollMem[tab] || 0);
-    if (addNext === 'find' && addMeal()) setTimeout(() => $('#q')?.focus(), 60);
+    if (addNext === 'find' && addMeal()) setTimeout(() => typeIn($('#q')), 60);
     addNext = null;
     if (landing) pagerLanded();
   };
