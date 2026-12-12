@@ -288,7 +288,7 @@ function cleanSettings(v) {
   r.stepFixed = num(v.stepFixed, 1000, 30000) != null ? Math.round(v.stepFixed / 100) * 100 : null;
   return r;
 }
-const GONE = ['steps', 'sleep', 'rhr', 'weights', 'wx', 'sleepx', 'hrd', 'ex'];
+const GONE = ['steps', 'sleep', 'rhr', 'weights', 'wx', 'sleepx', 'hrd', 'sth', 'ex'];
 function gone(v) {
   const r = {};
   for (const s of GONE) {
@@ -369,6 +369,8 @@ function sanitize(raw) {
     lab: dated(raw.lab, a => { const x = list(a, 30, cleanLab); return x.length ? x : null; }),
     // The watch's heart rate through each day, in 5-minute steps (288 a day, 0 where there was none); kept for a year, for the Watch page’s day curves and HR baselines.
     hrd: dated(raw.hrd, a => Array.isArray(a) && a.length === 288 ? a.map(x => Math.round(num(x, 25, 230) || 0)) : null, 366),
+    // The watch's steps in each hour of the day by the clock (24, 0 where there were none), for the day's timeline (timeline.js).
+    sth: dated(raw.sth, a => Array.isArray(a) && a.length === 24 && a.some(x => num(x, 1, 30000) != null) ? a.map(x => Math.round(num(x, 0, 30000) || 0)) : null, 366),
     // Data you deleted that came from the watch or a scale: a later sync must not bring it back.
     gone: gone(raw.gone),
     cardio: dated(raw.cardio, a => { const x = list(a, 10, cleanCardio); return x.length ? x : null; }),
@@ -696,7 +698,7 @@ function restoreSnapshot(id) {
 const STREAMS = {
   food: ['Food log', ['food', 'full', 'skip']],
   body: ['Weigh-ins and waist', ['weights', 'waist']],
-  activity: ['Watch and recovery', ['steps', 'stb', 'sleep', 'sleepx', 'rhr', 'wx', 'ex', 'hrv', 'hrd', 'lab', 'scr']],
+  activity: ['Watch and recovery', ['steps', 'stb', 'sleep', 'sleepx', 'rhr', 'wx', 'ex', 'hrv', 'hrd', 'sth', 'lab', 'scr']],
   training: ['Training', ['lifts', 'cardio', 'prehab', 'swaps']],
 };
 function usage() {
