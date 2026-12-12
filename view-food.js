@@ -26,7 +26,7 @@ function coach(T, t, k = day) {
 function nextMeal() { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 18 ? 'snack' : 'dinner'; }
 const mealName = m => MEALS.find(x => x[0] === m)?.[1] || m;
 // The colour a day earns: green within 10% of the target, red more than 10% over, saffron under.
-function dayColor(k, T = targets()) { const t = totals(k), f = t.k / T.kcal; return !t.n ? 'var(--track)' : f > 1 + OK.kcal ? 'var(--bad)' : f >= 1 - OK.kcal ? 'var(--good)' : 'var(--fuel)'; }
+function dayColor(k, T = targets()) { const t = totals(k), f = t.k / T.kcal; return !t.n ? 'var(--track)' : f > 1 + OK.kcal ? 'var(--mid)' : f >= 1 - OK.kcal ? 'var(--good)' : 'var(--fuel)'; }
 
 // ---------- the diary ----------
 // The week the day sits in, Monday first: each day a ring of its calories against the target. Tap one to go to it;
@@ -42,7 +42,22 @@ function dayStrip() {
   }).join('')}</nav>`;
 }
 // The day at a glance: what is left as a ring, eaten / target / burn beside it, the four macros, and one suggestion.
+// The day's summary folds to one row on a phone, so the meals are on screen without scrolling. A tap opens the whole
+// card (ring, macros, burn); the choice is kept. On a wide screen it starts open.
+const FSUM_KEY = 'health.fsum';
+function fsumOpen() { try { const v = localStorage.getItem(FSUM_KEY); return v !== 'shut'; } catch (e) { return true; } }
+function foodMini(T, t) {
+  const left = T.kcal - t.k, over = left < 0, pf = T.protein ? clamp(t.p / T.protein * 100, 0, 100) : 0;
+  return `<section class="card fsum mini" id="fuel">
+    <button class="fsmini" data-act="fsumtog" aria-expanded="false" aria-label="${fmt(Math.abs(left))} kcal ${over ? 'over' : 'left'}, protein ${Math.round(t.p)} of ${T.protein} g. Show the whole day">
+      ${ring('fuelmini' + day, t.k / T.kcal, { c: over ? 'var(--mid)' : 'var(--fuel)', size: 46, stroke: 11, over: t.k > T.kcal })}
+      <span class="grow fsk"><b class="num">${fmt(Math.abs(left))}</b><span class="sub">kcal ${over ? 'over' : 'left'} · ${fmt(t.k)} of ${fact('kcal')}</span></span>
+      <span class="fsp"><b class="num">${Math.round(t.p)}<i> / ${T.protein} g</i></b><span class="pmeter"><i style="width:${pf.toFixed(0)}%;background:var(--pro)"></i></span></span>
+      <span class="chev" aria-hidden="true">${ic('fwd')}</span></button>
+    <p class="coach">${coach(T, t)}</p></section>`;
+}
 function foodSummary(T, t) {
+  if (!fsumOpen()) return foodMini(T, t);
   const left = T.kcal - t.k, over = left < 0, M = T.model, lastLeft = foodSummary.last?.[day];
   (foodSummary.last ||= {})[day] = Math.abs(Math.round(left));
   const carbRef = Math.max(50, (T.kcal - 4 * T.protein - 0.3 * T.kcal) / 4), fatRef = 0.3 * T.kcal / 9;
@@ -51,13 +66,22 @@ function foodSummary(T, t) {
     return `<div class="mac" style="--c:${c}"><span class="ml">${label}</span><b class="num"><span data-from="${was}" data-to="${now}" data-fmt="int">${now}</span><i>${of ? ` / ${of}` : ''} ${unit}</i></b>${meter2(v / (tick || of), c, null, false, 'mac' + key)}</div>`; };
   const burn = `${fact('burn')}${burnSure(M, T.formula)}`;
   return `<section class="card fsum" id="fuel">
-    <div class="fs-top">${ring('fuel' + day, t.k / T.kcal, { c: over ? 'var(--bad)' : 'var(--fuel)', size: 118, stroke: 9, over: t.k > T.kcal, glow: true,
+    <div class="fs-top">${ring('fuel' + day, t.k / T.kcal, { c: over ? 'var(--mid)' : 'var(--fuel)', size: 118, stroke: 9, over: t.k > T.kcal, glow: true,
       inner: `<b class="num" data-from="${lastLeft ?? Math.abs(Math.round(left))}" data-to="${Math.abs(Math.round(left))}" data-fmt="int">${fmt(Math.abs(left))}</b><span>kcal ${over ? 'over' : 'left'}</span>` })}
       <div class="fs-kv"><div><span>Eaten</span><b class="num">${fmt(t.k)}</b></div><div><span>Target ${info('kcal', 'Why this target')}</span><b class="num">${fact('kcal')}</b>${sureOf('kcal')}</div><div><span>You burn ${info('burn', 'How your burn is worked out')}</span><b class="num">${burn}</b>${sureOf('burn')}</div></div></div>
     <div class="macs">${mac('Protein', 'var(--pro)', t.p, T.protein, 'g')}${mac('Carbs', 'var(--carb)', t.c, null, 'g', carbRef)}${mac('Fat', 'var(--fat)', t.ft, null, 'g', fatRef)}${mac('Fibre', 'var(--fibre)', t.fb, T.fibre, 'g')}</div>
     ${proteinBlocks(t.p, T.protein, `Protein ${Math.round(t.p)} of ${T.protein} g`)}
     ${t.n && t.kn < t.k * 0.97 ? `<p class="sub small" style="margin:6px 0 0">Carbs and fat known for ${Math.round(t.kn / t.k * 100)}% of the day's energy.</p>` : ''}
-    <p class="coach">${coach(T, t)}</p></section>`;
+    <div class="fsfold"><p class="coach">${coach(T, t)}</p><button class="mini fsfoldb" data-act="fsumtog" aria-expanded="true" aria-label="Fold the day to one row">${ic('fwd')}</button></div></section>`;
+}
+// Find or type in a food from the top of Food, for the meal of the hour; and a day like yesterday in one tap.
+function foodFind(t) {
+  const y = shift(day, -1), yt = totals(y), m = nextMeal(), canCopy = !t.n && yt.n && day <= todayKey();
+  // When the card above already says this meal is not logged, its button opens the same search: one way in, not two.
+  const due = typeof DUE !== 'undefined' && DUE.food(), dupe = due && due.id === 'meal' && due.m === m;
+  return `${dupe ? '' : `<div class="ffind"><button class="ffbox" data-act="addto" data-m="${m}" data-k="${day}" data-c="find">${ic('search')}<span>Find ${mealName(m).toLowerCase()}</span></button>
+    <button class="ffq" data-act="addto" data-m="${m}" data-k="${day}" data-c="quick" aria-label="Quick add: just the calories and protein">${ic('plus')}</button></div>`}
+    ${canCopy ? `<div class="chips ffcopy"><button data-act="copyday">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Same as yesterday · ${fmt(yt.k)} kcal</button></div>` : ''}`;
 }
 // The foods you log most at a meal, for one tap from the diary.
 function usualFor(m, n = 3) {
@@ -135,7 +159,7 @@ function vFood() {
     ${foodLines()}`, pm = paneMeal();
   // On a tablet the diary and adding sit side by side: nothing to open, nothing to close.
   return `${appbar(title, `Food · ${dateLabel(day, { day: 'numeric', month: 'long' })}`, right + tlLink(day))}
-    ${dayStrip()}${part(dueCard, 'food')}
+    ${dayStrip()}${part(dueCard, 'food')}${pm ? '' : part(foodFind, t)}
     ${pm ? `<div class="fsplit"><div class="fdiary">${diary}</div>${part(addPane, pm)}</div>` : diary}`;
 }
 // What 14 days of eating and your mornings say, as two rows of one card under the day.
@@ -547,6 +571,15 @@ SWIPE.fagain = el => {
   addedToast(`${e.n} again · ${k === was ? whereTo(e.m, k) : `${mealName(e.m).toLowerCase()}, today`}`, sn, e.k * e.q, e.q);
 };
 function foodAct(a, el) {
+  if (a === 'fsumtog') { try { localStorage.setItem(FSUM_KEY, fsumOpen() ? 'shut' : 'open'); } catch (e) { /* kept for this session only */ } buzz('tick'); render(); return true; }
+  if (a === 'copyday') {
+    const y = shift(day, -1), k = day;
+    if ((S.food[k] || []).length || !(S.food[y] || []).length) return true;
+    const added = S.food[y].map(x => ({ ...x }));
+    S.food[k] = added; save(); render();
+    doneToast(`${plural(added.length, 'food')} copied from yesterday`, () => { if (S.food[k] === added) delete S.food[k]; });
+    return true;
+  }
   if (a === 'gday') { const k = el.dataset.k; if (!k || k > todayKey()) return true; if (tab !== 'food') { day = k; location.hash = 'food'; return true; } if (k === day) return true; transition(k < day ? 'back' : 'fwd', () => { day = k; buzz('tick'); render(); }); return true; }
   if (a === 'addmeal') {
     const m = el.dataset.v;
