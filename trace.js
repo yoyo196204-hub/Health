@@ -5,6 +5,10 @@
 // (the ripple). Also each screen opened, each Health Connect read and what it brought, how many taps and seconds the
 // everyday jobs take, and warnings when something stops keeping up: the watch app gone quiet, the background read not
 // running, newer data in Health Connect than in the app, a figure that fails or is slow to work out.
+// Each touch also keeps how long the screen took to answer it (touch to the next frame drawn), the frames dropped
+// while it answered and the longest one, where the redraw's time went (each step of drawing, timed), and the scripts
+// behind a long frame where the phone says. Each sheet and page keeps how long it took to show, whether it showed at
+// all (and was not left hidden under the phone's own Today), how it was closed, and whether it really went.
 // Events go to IndexedDB, one record per day, kept 30 days; the per-figure totals go to localStorage. Neither is part
 // of your data or its backups. Me › Usage shows it, with Copy for Claude (a summary), Export file and Copy log (the raw
 // events); the summary is also written each day as a file (below, 'the log as a file').
@@ -13,6 +17,7 @@ const TR = {
   on: typeof indexedDB !== 'undefined' && typeof document !== 'undefined',
   DAYS: 30, AGG: 'health.trace.agg', ev: [], agg: null, db: null, cur: null, job: null, fig: null, quiet: 0,
   down: null, screen: '', screenT: 0, health: 0, warned: {}, hrRes: null,
+  fi: 16.7, ui: {}, last: null, back: 0,
 };
 // A figure's cache key without its dates and numbers: 'R2026-12-08' and 'R2026-12-07' are the same calculation.
 const TR_NAMES = { R: 'readiness verdict', RS: 'recovery score', V: 'HRV range (strap)', H: 'heart rate zones', rhrMode: 'resting HR source',
@@ -44,7 +49,9 @@ function trAgg() {
   try { TR.agg = JSON.parse(localStorage.getItem(TR.AGG) || '{}') || {}; } catch (e) { TR.agg = {}; }
   return TR.agg;
 }
-function trAggDay() { const A = trAgg(), k = trDay(); return (A[k] ||= { calc: {}, g: {}, renders: 0, saves: 0, renderMs: 0 }); }
+function trAggDay() { const A = trAgg(), k = trDay(), d = (A[k] ||= { calc: {}, g: {}, renders: 0, saves: 0, renderMs: 0 }); d.ph ||= {}; d.lo ||= {}; return d; }
+// [runs, total ms, max ms] under a name, for a day's totals.
+function trAdd(m, name, ms) { const c = (m[name] ||= [0, 0, 0]); c[0]++; c[1] = Math.round((c[1] + ms) * 10) / 10; c[2] = Math.max(c[2], Math.round(ms * 10) / 10); }
 function trCalc(name, ms) {
   const d = trAggDay(), c = (d.calc[name] ||= [0, 0, 0]);
   c[0]++; c[1] = Math.round((c[1] + ms) * 10) / 10; c[2] = Math.max(c[2], Math.round(ms * 10) / 10);
@@ -155,11 +162,21 @@ function trDead(el) {
   const c = el?.closest?.('section,li,.card,header') || el;
   return `${(el?.tagName || '?').toLowerCase()}${el?.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''} in "${(c?.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30)}"`;
 }
-function trBegin(g, el) {
+// The words on what was touched (its label or text), so the log reads "Save" and not only its act.
+function trLabel(el) {
+  const t = el?.closest?.('[data-act],[data-hold],[data-press],[data-swipe],[data-scrub],a,button,[role=button]');
+  return t ? (t.getAttribute('aria-label') || t.title || t.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24) : '';
+}
+function trBegin(g, el, at) {
   trEnd();
-  const a = trDesc(el), s = trScreen();
-  TR.cur = { t: Date.now(), t0: trNow(), g, a: a || 'dead touch', s, fx: {}, c: {}, dead: a ? undefined : trDead(el) };
+  const a = trDesc(el), s = trScreen(), lb = a ? trLabel(el) : '';
+  // From the moment the finger lifted (the event's own time, so a busy page's delay in handling it counts too).
+  const now = trNow(), t0 = at > 0 && at <= now && now - at < 2000 ? at : now;
+  TR.cur = { t: Date.now(), t0, g, a: a || 'dead touch', s, fx: {}, c: {}, p: {}, lo: [], rn: 0, rms: 0, fr: 0, drop: 0, lf: 0, dead: a ? undefined : trDead(el) };
+  if (lb && !a.includes(lb)) TR.cur.lb = lb;
+  if (now - t0 > 50) TR.cur.wait = Math.round(now - t0);
   TR.cur.timer = setTimeout(trEnd, 900);
+  trFrames(TR.cur);
   trAggDay().g[g] = (trAggDay().g[g] || 0) + 1;
   trJobTap(a);
 }
@@ -171,7 +188,17 @@ function trEnd() {
   const fx = Object.keys(A.fx), calcs = Object.entries(A.c).sort((a, b) => b[1][1] - a[1][1]);
   const e = { k: 'tap', g: A.g, a: A.a, s: A.s, ok: fx.length ? 1 : 0, fx: fx.join(' ') };
   if (A.dead) e.dead = A.dead;
+  if (A.lb) e.lb = A.lb;
   if (A.done) e.ms = Math.round(A.done - A.t0);
+  // How it felt: touch to the frame that showed the answer, frames dropped while answering, the longest frame.
+  if (A.lat != null) e.lat = A.lat;
+  if (A.wait) e.wait = A.wait;
+  if (A.fr) { e.fr = A.fr; if (A.drop) e.drop = A.drop; e.lf = Math.round(A.lf); }
+  if (A.rn) { e.rn = A.rn; e.rms = Math.round(A.rms); }
+  const ph = Object.entries(A.p).filter(x => x[1] >= 1).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  if (ph.length) e.p = ph.map(([n, ms]) => [n, Math.round(ms)]);
+  if (A.lo.length) e.lo = A.lo.sort((a, b) => b[1] - a[1]).slice(0, 3);
+  TR.last = { a: A.a, t: Date.now() };
   if (calcs.length) {
     e.n = calcs.reduce((s, x) => s + x[1][0], 0);
     e.cms = Math.round(calcs.reduce((s, x) => s + x[1][1], 0));
@@ -183,6 +210,116 @@ function trEnd() {
   (self.requestIdleCallback || setTimeout)(() => { const r = trRipple(); if (r.length) e.r = r; trPush(e); }, { timeout: 3000 });
 }
 function trFx(kind) { if (TR.cur) { TR.cur.fx[kind] = 1; if (kind === 'render') TR.cur.done = trNow(); } }
+
+// ---------- frames: how smoothly the screen answered a touch ----------
+// Each frame while a touch is being answered is timed. The phone's frame time is the shortest gap seen (8 ms at
+// 120 Hz, 16.7 at 60), and a longer gap counts the frames it swallowed. The first frame after the touch had an
+// effect is when the answer reached the screen.
+function trFrames(A) {
+  if (typeof requestAnimationFrame !== 'function') return;
+  let last = 0;
+  const step = t => {
+    if (TR.cur !== A) return;
+    if (last) {
+      const gap = t - last;
+      if (gap > 4) TR.fi = Math.min(Math.max(TR.fi, 6), Math.max(gap, 6.5));
+      A.fr++; A.lf = Math.max(A.lf, gap);
+      const lost = Math.round(gap / TR.fi) - 1;
+      if (lost > 0) A.drop += lost;
+    }
+    last = t;
+    if (A.lat == null && Object.keys(A.fx).length) A.lat = Math.max(0, Math.round(t - A.t0));
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+// A long frame (over 50 ms) and the scripts in it, where the phone's WebView says (Chrome 123 and later).
+function trLongFrames() {
+  if (typeof PerformanceObserver !== 'function') return;
+  const types = PerformanceObserver.supportedEntryTypes || [];
+  const take = list => {
+    for (const f of list.getEntries()) {
+      const scripts = (f.scripts || []).filter(x => x.duration >= 5).sort((a, b) => b.duration - a.duration);
+      const by = scripts.length ? String(scripts[0].sourceFunctionName || scripts[0].invoker || scripts[0].sourceURL?.split('/').pop() || 'script').slice(0, 40) : f.entryType === 'longtask' ? 'task' : 'drawing';
+      trAdd(trAggDay().lo, by, f.duration);
+      if (TR.cur) TR.cur.lo.push([by, Math.round(f.duration)]);
+    }
+  };
+  try {
+    if (types.includes('long-animation-frame')) new PerformanceObserver(take).observe({ type: 'long-animation-frame' });
+    else if (types.includes('longtask')) new PerformanceObserver(take).observe({ type: 'longtask' });
+  } catch (e) { /* the phone does not say: frames are still timed above */ }
+}
+
+// ---------- where a redraw's time goes: each step of drawing, timed ----------
+const TR_PHASES = ['pageView', 'sheetView', 'paint', 'morphKids', 'flipRead', 'flipPlay', 'colsOne', 'wideAfter', 'fitAfter', 'fitNums',
+  'sheetEntered', 'sheetTakeBefore', 'sheetTakeAfter', 'sheetLift', 'settle', 'ctxAfter', 'depthAfter', 'zonesAfter', 'liveKick', 'labKick',
+  'bxKick', 'stuKick', 'toysAfter', 'tlAfter', 'settleTargets', 'refreshAdd', 'renderSheet', 'paintSync'];
+function trPhase(name, ms) {
+  if (TR.quiet) return;
+  trAdd(trAggDay().ph, name, ms);
+  if (TR.cur) TR.cur.p[name] = (TR.cur.p[name] || 0) + ms;
+  if (ms > 120) trWarn('draw-slow', `${name} took ${Math.round(ms)} ms on ${trScreen()}`, name);
+}
+function trTime(name) {
+  const f = self[name];
+  if (typeof f !== 'function' || f.timed) return;
+  // Nested steps (paint inside a redraw) are each counted under their own name.
+  const w = function (...a) { const t0 = trNow(); try { return f.apply(this, a); } finally { trPhase(name, trNow() - t0); } };
+  w.timed = true;
+  self[name] = w;
+}
+
+// ---------- sheets and pages: did each one show, how fast, how it was closed, and did it go ----------
+function trUiName(kind) {
+  if (kind === 'sheet') {
+    if (typeof pending !== 'undefined' && pending) return `import:${pending.type || ''}`;
+    if (typeof pop !== 'undefined' && pop) return String(pop.kind || 'sheet');
+    if (typeof QUICK !== 'undefined' && QUICK.on) return 'quick add';
+    return overlay?.type === 'why' ? `why:${overlay.key}` : '';
+  }
+  return overlay && overlay.type !== 'why' ? `${overlay.type}-${overlay.key}` : '';
+}
+// On screen, and not hidden under the phone's own Today (the shell shows its Today unless told something covers it).
+const trUiSel = (kind, name) => kind === 'page' ? '#view > *' : name === 'quick add' ? '#quick.on .qk-list' : '#sheet .sheet:not(.leaving)';
+function trUiShown(kind, name) {
+  const el = document.querySelector(trUiSel(kind, name));
+  if (!el || !el.getClientRects().length || el.getBoundingClientRect().height < 2) return false;
+  try { if (typeof SHELL !== 'undefined' && SHELL.on && tab === 'today' && SHELL.last && !JSON.parse(SHELL.last).cover) return false; } catch (e) { /* no shell state */ }
+  return true;
+}
+function trUiBy() {
+  if (TR.cur) return TR.cur.a;
+  if (trNow() - TR.back < 600) return 'back gesture';
+  if (TR.last && Date.now() - TR.last.t < 1500) return TR.last.a;
+  return 'the app';
+}
+function trUi() {
+  for (const kind of ['sheet', 'page']) {
+    const name = trUiName(kind), was = TR.ui[kind];
+    if ((was?.n || '') === name) continue;
+    const by = trUiBy();
+    if (was) {
+      trPush({ k: kind, e: 'close', n: was.n, sec: Math.round((Date.now() - was.t) / 100) / 10, by });
+      // Still on screen a second later (past its leaving animation) with nothing else open: stuck.
+      setTimeout(() => { if (!TR.ui[kind] && kind === 'sheet' && (document.querySelector(trUiSel(kind, was.n)) || (was.n !== 'quick add' && document.body.classList.contains('sheet-open')))) trWarn('sheet-stuck', `${was.n} stayed on screen after ${by}`, was.n); }, 1200);
+    }
+    TR.ui[kind] = name ? { n: name, t: Date.now() } : null;
+    if (name) trUiWatch(kind, name, by, TR.cur ? TR.cur.t0 : trNow());
+  }
+}
+// Frame by frame until it shows, for up to a second: how long it took, or that it never did.
+function trUiWatch(kind, name, by, t0) {
+  const end = trNow() + 1000, raf = self.requestAnimationFrame || (f => setTimeout(() => f(trNow()), 16));
+  const look = () => {
+    if (TR.ui[kind]?.n !== name) return;
+    if (trUiShown(kind, name)) return trPush({ k: kind, e: 'open', n: name, by, ms: Math.round(trNow() - t0), ok: 1 });
+    if (trNow() < end) return raf(look);
+    trPush({ k: kind, e: 'open', n: name, by, ok: 0 });
+    trWarn(`${kind}-not-shown`, `${name} did not show after ${by}`, name);
+  };
+  raf(look);
+}
 
 // ---------- everyday jobs: taps and seconds from the first tap to the save ----------
 const TR_JOBS = { addto: 'log food', scango: 'log food', copy: 'log food', q: 'log food', weigh: 'weigh in', cardioadd: 'log cardio', amstart: 'morning check' };
@@ -246,9 +383,15 @@ function trInstall() {
   trWrap('save', () => { trAggDay().saves++; trFx('save'); if (TR.job && !(TR.job.j === 'morning check' && !(HR?.result?.type === 'morning' && HR.result.ok))) trJobEnd(true); });
   let rt = 0;
   trWrap('render', () => { rt = trNow(); }, () => {
-    const d = trAggDay(); d.renders++; d.renderMs = Math.round(d.renderMs + trNow() - rt);
-    trFx('render'); trSeen();
+    const d = trAggDay(), ms = trNow() - rt; d.renders++; d.renderMs = Math.round(d.renderMs + ms);
+    if (TR.cur) { TR.cur.rn++; TR.cur.rms += ms; }
+    trFx('render'); trSeen(); trUi();
   });
+  for (const n of TR_PHASES) trTime(n);
+  trWrap('quickClose', null, () => trUi());
+  trWrap('shellPush', null, () => trUi());
+  addEventListener('popstate', () => { TR.back = trNow(); }, true);
+  trLongFrames();
   trWrap('openPop', () => trFx('pop'));
   trWrap('toast', () => trFx('toast'));
   // A tap that puts the cursor in a field (the keyboard comes up) or opens another app has answered, though nothing redraws.
@@ -256,15 +399,22 @@ function trInstall() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) { trFx('left'); trEnd(); } });
   trWrap('navTo', () => trFx('nav'));
   trWrap('logError', (err, o) => trPush({ k: 'err', m: String(err?.message ?? err).slice(0, 160), at: typeof o === 'string' ? o : o?.at || '' }));
-  trWrap('syncNow', () => { TR.sync = trNow(); });
+  trWrap('syncNow', () => {
+    TR.sync = trNow(); clearTimeout(TR.syncWait);
+    // A read that never answers is the worst kind: nothing says it failed.
+    TR.syncWait = setTimeout(() => { if (TR.sync) trWarn('read-no-answer', 'a Health Connect read asked for had no answer after 60 s', 'read'); }, 60000);
+  });
   // A foreground read, a background one picked up, and what each brought.
   if (typeof NEV !== 'undefined' && NEV['hc-data'] && !NEV['hc-data'].traced) {
     const f = NEV['hc-data'];
     NEV['hc-data'] = P => {
       const before = TR.fig || trFigs(); TR.fig = before;
       const hist = P && !P.error && DATE.test(P.to) && P.to < todayKey();
+      const t1 = trNow();
       f(P);
-      const e = { k: 'sync', src: hist ? 'history' : 'app', ms: TR.sync ? Math.round(trNow() - TR.sync) : null };
+      // ms: from asking to the answer arriving (the phone reading Health Connect); apply: taking it in and redrawing.
+      const e = { k: 'sync', src: hist ? 'history' : 'app', ms: TR.sync ? Math.round(t1 - TR.sync) : null, apply: Math.round(trNow() - t1) };
+      clearTimeout(TR.syncWait);
       if (!P || P.error) e.err = String(SYNC.err).slice(0, 160);
       else if (SYNC.got) { e.got = SYNC.got; const r = trRipple(); if (r.length) e.r = r; }
       if (Array.isArray(P?.errors) && P.errors.length) e.kinds = P.errors.slice(0, 5).join('; ');
@@ -273,7 +423,8 @@ function trInstall() {
     };
     NEV['hc-data'].traced = true;
   }
-  trWrap('hcBgIn', null, n => { if (n) { trPush({ k: 'sync', src: 'background', n, r: trRipple() }); } });
+  let bt = 0;
+  trWrap('hcBgIn', () => { bt = trNow(); }, n => { if (n) { trPush({ k: 'sync', src: 'background', n, apply: Math.round(trNow() - bt), r: trRipple() }); } });
   // Touches. Capture phase, so every one is seen before the app's own handlers, and none is changed or stopped.
   addEventListener('pointerdown', e => { TR.down = { x: e.clientX, y: e.clientY, t: trNow(), el: e.target, mx: 0, my: 0 }; }, true);
   addEventListener('pointermove', e => { const D = TR.down; if (D) { D.mx = Math.max(D.mx, Math.abs(e.clientX - D.x)); D.my = Math.max(D.my, Math.abs(e.clientY - D.y)); } }, { capture: true, passive: true });
@@ -283,10 +434,10 @@ function trInstall() {
     const dt = trNow() - D.t, scrub = D.el?.closest?.('[data-scrub]');
     const g = scrub && D.mx > 8 ? 'drag' : D.mx > 40 && D.mx > D.my * 1.5 ? 'swipe' : D.my > 12 ? 'scroll' : dt >= 450 ? 'hold' : 'tap';
     if (g === 'scroll') { trAggDay().g.scroll = (trAggDay().g.scroll || 0) + 1; return; }
-    trBegin(g, D.el);
+    trBegin(g, D.el, e.timeStamp);
   }, true);
   // A click with no pointer before it: the keyboard, or voice control.
-  addEventListener('click', e => { if (!e.detail && !TR.cur && e.isTrusted) trBegin('key', e.target); }, true);
+  addEventListener('click', e => { if (!e.detail && !TR.cur && e.isTrusted) trBegin('key', e.target, e.timeStamp); }, true);
   if (typeof MutationObserver === 'function') new MutationObserver(() => trFx('screen changed')).observe(document.body, { childList: true, subtree: true, characterData: true });
   addEventListener('hashchange', () => trFx('nav'));
   document.addEventListener('visibilitychange', () => {
@@ -303,6 +454,7 @@ if (TR.on) { if (document.readyState === 'loading') document.addEventListener('D
 
 // ---------- what the log comes to ----------
 const med = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const trPct = (a, q) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
 function trCount(list, f) { const m = {}; for (const x of list) { const k = f(x); if (k != null) m[k] = (m[k] || 0) + 1; } return Object.entries(m).sort((a, b) => b[1] - a[1]); }
 function trSummary(E, days) {
   const from = shift(trDay(), -(days - 1)), ev = E.filter(e => dk(new Date(e.t)) >= from), A = trAgg();
@@ -327,15 +479,38 @@ function trSummary(E, days) {
   });
   const ripples = trCount(taps.concat(syncs).flatMap(t => (t.r || []).map(r => `${t.a || 'sync ' + t.src} → ${r[0]}`)), x => x).slice(0, 12);
   const screens = trCount(of('screen'), s => s.s).slice(0, 15).map(([s, n]) => ({ s, n, sec: med(of('screen').filter(x => x.s === s).map(x => x.sec)) }));
+  // How it felt: touch to answer on screen, and the actions slowest to answer with where their time went.
+  const timed = taps.filter(t => t.lat != null), lat = timed.map(t => t.lat);
+  const slow = trCount(timed, t => t.a).map(([a]) => {
+    const T = timed.filter(t => t.a === a), ph = {}, lo = {};
+    for (const t of T) { for (const [n, ms] of t.p || []) ph[n] = (ph[n] || 0) + ms; for (const [n, ms] of t.lo || []) lo[n] = (lo[n] || 0) + ms; }
+    const top = m => Object.entries(m).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([n, ms]) => [n, Math.round(ms / T.length)]);
+    return { a, n: T.length, lat: med(T.map(t => t.lat)), p90: trPct(T.map(t => t.lat), 0.9), drop: med(T.map(t => t.drop || 0)), draw: med(T.map(t => t.rms || 0)), wait: med(T.map(t => t.wait || 0)), ph: top(ph), lo: top(lo) };
+  }).sort((x, y) => y.lat - x.lat).slice(0, 10);
+  const jank = trCount(taps.filter(t => t.drop), t => t.a).map(([a]) => { const T = taps.filter(t => t.a === a && t.fr); return { a, n: T.length, drop: T.reduce((s, t) => s + (t.drop || 0), 0), fr: T.reduce((s, t) => s + (t.fr || 0), 0), lf: Math.max(...T.map(t => t.lf || 0)) }; })
+    .sort((x, y) => y.drop - x.drop).slice(0, 8);
+  // Sheets and pages: opened, shown (and how fast), never shown, and how each was closed.
+  const ui = ['sheet', 'page'].flatMap(kind => {
+    const E = of(kind);
+    return trCount(E.filter(e => e.e === 'open'), e => e.n).slice(0, 12).map(([n, c]) => {
+      const O = E.filter(e => e.e === 'open' && e.n === n), C = E.filter(e => e.e === 'close' && e.n === n), ok = O.filter(e => e.ok);
+      return { kind, n, opens: c, shown: ok.length, ms: med(ok.map(e => e.ms)), p90: trPct(ok.map(e => e.ms), 0.9), by: trCount(O, e => e.by).slice(0, 2).map(x => x[0]), closed: trCount(C, e => e.by).slice(0, 3), sec: med(C.map(e => e.sec)) };
+    });
+  });
+  const sumAgg = key => { const m = {}; for (const [k, d] of Object.entries(A)) if (k >= from) for (const [n, [c, ms, mx]] of Object.entries(d[key] || {})) { const x = (m[n] ||= [0, 0, 0]); x[0] += c; x[1] += ms; x[2] = Math.max(x[2], mx); } return Object.entries(m).sort((a, b) => b[1][1] - a[1][1]).map(([n, [c, ms, mx]]) => ({ n, c, ms: Math.round(ms), avg: Math.round(ms / c * 10) / 10, max: mx })); };
   return {
     days: nd, from, opens: ev.filter(e => e.k === 'life' && e.e !== 'hide').length, minutes: Math.round(inApp / 6e4),
-    taps: taps.length, gest, none: trCount(taps.filter(t => !t.ok && t.a !== 'dead touch'), t => `${t.a} on ${t.s}`).slice(0, 10),
+    taps: taps.length, gest,
+    resp: { n: lat.length, med: med(lat), p90: trPct(lat, 0.9), over100: lat.filter(x => x > 100).length, over250: lat.filter(x => x > 250).length, hz: Math.round(1000 / TR.fi),
+      drop: taps.reduce((s, t) => s + (t.drop || 0), 0), frames: taps.reduce((s, t) => s + (t.fr || 0), 0) },
+    slow, jank, ui, phases: sumAgg('ph').slice(0, 14), long: sumAgg('lo').slice(0, 8), none: trCount(taps.filter(t => !t.ok && t.a !== 'dead touch'), t => `${t.a} on ${t.s}`).slice(0, 10),
     dead: trCount(taps.filter(t => t.dead), t => `${t.dead} on ${t.s}`).slice(0, 10),
     acts, jobs: jobOut, ripples, screens,
     calc: Object.entries(calc).sort((a, b) => b[1][1] - a[1][1]).slice(0, 15).map(([n, [c, ms, mx]]) => ({ n, c, ms: Math.round(ms), avg: Math.round(ms / c * 10) / 10, max: mx })),
     renders: aggSum(d => d.renders), renderMs: aggSum(d => d.renderMs), saves: aggSum(d => d.saves),
     sync: { app: syncs.filter(s => s.src === 'app').length, bg: syncs.filter(s => s.src === 'background').length, failed: syncs.filter(s => s.err).length,
-      ms: med(syncs.map(s => s.ms).filter(x => x != null)), errs: syncs.filter(s => s.err || s.kinds).slice(-5).map(s => `${dateLabel(dk(new Date(s.t)))} ${s.err || s.kinds}`) },
+      ms: med(syncs.map(s => s.ms).filter(x => x != null)), apply: med(syncs.filter(s => s.src !== 'background').map(s => s.apply).filter(x => x != null)),
+      bgApply: med(syncs.filter(s => s.src === 'background').map(s => s.apply).filter(x => x != null)), errs: syncs.filter(s => s.err || s.kinds).slice(-5).map(s => `${dateLabel(dk(new Date(s.t)))} ${s.err || s.kinds}`) },
     warns: trCount(warns, w => w.w).map(([w, n]) => ({ w, n, last: warns.filter(x => x.w === w).pop() })),
     errs: of('err').slice(-8),
   };
@@ -346,9 +521,23 @@ function trText(U) {
   L.push(`Health app usage log, last ${U.days} day(s) with data, from ${U.from}. App ${errVersion()}. Kept on the phone only.`,
     'How to read it: "taps" are touches; "did nothing" means no save, screen change, sheet or redraw followed within 0.9 s; "dead" is a touch on something that does not respond.',
     '"recalc" is the figures the app worked out again after a touch (name, times, ms); "ripple" is which figures on screen changed because of it.',
+    '"answer" is the time from the finger lifting to the first frame that showed what the touch did; "dropped" counts frames the screen missed while answering; "draw" is time spent redrawing, split into its steps; "long frame" names the script behind a frame over 50 ms where the phone says.',
     `Strap in use: ${strapInUse() ? 'yes' : 'no'}. Watch app: ${typeof watchApp === 'function' ? watchApp() : '?'}. Kinds Health Connect gave on the last read: ${Object.keys(S.meta.fresh?.k || {}).join(', ') || 'none'}.`, '');
   L.push(`USE: ${U.opens} opens, ${U.minutes} min in the app, ${U.taps} touches (${Object.entries(U.gest).map(([g, n]) => `${g} ${n}`).join(', ')}).`);
-  L.push(`DRAWING: ${U.renders} screen draws, ${U.renderMs} ms in total; ${U.saves} saves.`, '');
+  L.push(`DRAWING: ${U.renders} screen draws, ${U.renderMs} ms in total; ${U.saves} saves.`);
+  const R = U.resp;
+  L.push(`ANSWER: ${R.n} timed touches, median ${R.med ?? '-'} ms, 90% within ${R.p90 ?? '-'} ms; ${R.over100} over 100 ms, ${R.over250} over 250 ms. Screen about ${R.hz} Hz; ${R.drop} frames dropped of ${R.frames + R.drop} while answering.`, '');
+  L.push('SLOWEST TO ANSWER (touches, median and 90% answer ms, median dropped frames, median draw ms, waited before handling, slowest steps avg ms, long-frame scripts):');
+  for (const a of U.slow) L.push(`- ${a.a}: ${a.n}×, ${a.lat} / ${a.p90} ms, dropped ${a.drop}, draw ${a.draw} ms${a.wait ? `, waited ${a.wait} ms` : ''}; ${a.ph.map(([n, ms]) => `${n} ${ms}`).join(', ') || '-'}${a.lo.length ? `; long: ${a.lo.map(([n, ms]) => `${n} ${ms}`).join(', ')}` : ''}`);
+  L.push('', 'DROPPED FRAMES (action, touches, dropped of all frames, longest frame ms):');
+  for (const j of U.jank) L.push(`- ${j.a}: ${j.n}×, ${j.drop} of ${j.fr + j.drop}, longest ${Math.round(j.lf)} ms`);
+  L.push('', 'SHEETS AND PAGES (opened, shown, median and 90% ms to show, opened by, closed by, median seconds open):');
+  for (const u of U.ui) L.push(`- ${u.kind} ${u.n}: ${u.opens}, shown ${u.shown}, ${u.ms ?? '-'} / ${u.p90 ?? '-'} ms; by ${u.by.join(', ')}; closed ${u.closed.map(([b, n]) => `${b} ${n}`).join(', ') || '-'}; ${u.sec ?? '-'} s`);
+  L.push('', 'WHERE DRAWING TIME GOES (step, runs, total ms, average, max):');
+  for (const p of U.phases) L.push(`- ${p.n}: ${p.c}, ${p.ms} ms, ${p.avg}, ${p.max}`);
+  L.push('', 'LONG FRAMES BY SCRIPT (script, frames, total ms, average, max):');
+  for (const p of U.long) L.push(`- ${p.n}: ${p.c}, ${p.ms} ms, ${p.avg}, ${p.max}`);
+  L.push('');
   L.push('JOBS (median taps / seconds, done of started):');
   for (const j of U.jobs) L.push(`- ${j.j}: ${j.taps ?? '-'} taps, ${j.sec ?? '-'} s, ${j.done}/${j.n}`);
   L.push('', 'ACTIONS (count, did nothing, median figures recalculated and ms, median ms to redraw, figures most often recalculated):');
@@ -360,7 +549,7 @@ function trText(U) {
   L.push('', 'DID NOTHING:'); for (const [x, n] of U.none) L.push(`- ${x}: ${n}`);
   L.push('', 'DEAD TOUCHES:'); for (const [x, n] of U.dead) L.push(`- ${x}: ${n}`);
   L.push('', 'SCREENS (opens, median seconds):'); for (const s of U.screens) L.push(`- ${s.s}: ${s.n}, ${s.sec ?? '-'} s`);
-  L.push('', `HEALTH CONNECT READS: ${U.sync.app} in the app, ${U.sync.bg} background picked up, ${U.sync.failed} failed, median ${U.sync.ms ?? '-'} ms.`);
+  L.push('', `HEALTH CONNECT READS: ${U.sync.app} in the app, ${U.sync.bg} background picked up, ${U.sync.failed} failed; median ${U.sync.ms ?? '-'} ms to answer, ${U.sync.apply ?? '-'} ms to take in and redraw (background ${U.sync.bgApply ?? '-'} ms).`);
   for (const e of U.sync.errs) L.push(`- ${e}`);
   L.push('', 'WARNINGS (kind, times, latest):'); for (const w of U.warns) L.push(`- ${w.w}: ${w.n}, ${w.last.d}`);
   L.push('', 'ERRORS:'); for (const e of U.errs) L.push(`- ${new Date(e.t).toISOString()} ${e.at} ${e.m}`);
@@ -387,12 +576,16 @@ function vUsage() {
     <div class="rowb"><button class="solid" data-act="trcopy">Copy for Claude</button><button class="ghost" data-act="trexport">Export file</button><button class="ghost" data-act="trraw">Copy log</button><button class="ghost" data-hold="trclear">Hold to clear</button></div>
     ${trFileLine()}
     ${sec('Everyday jobs', list(U.jobs, j => row(esc(j.j), `${j.taps ?? DASH} taps · ${j.sec ?? DASH} s`)))}
+    ${sec('How fast it answers', para(`Median ${U.resp.med ?? DASH} ms from touch to screen, 90% within ${U.resp.p90 ?? DASH} ms; ${U.resp.over250} touches took over a quarter of a second. ${U.resp.drop} frames dropped while answering.`)
+      + list(U.slow.slice(0, 6), a => row(`${esc(a.a)}<span class="sub">${a.ph.map(([n, ms]) => `${esc(n)} ${ms} ms`).join(' · ') || 'no redraw'}${a.drop ? ` · ${a.drop} frames dropped` : ''}</span>`, `${a.lat} ms`)))}
+    ${sec('Sheets and pages', list(U.ui.slice(0, 8), u => row(`${esc(u.n)}<span class="sub">${u.shown < u.opens ? `<b>${u.opens - u.shown} did not show</b> · ` : ''}closed by ${esc(u.closed.map(x => x[0]).join(', ') || DASH)}</span>`, `${u.ms ?? DASH} ms`)))}
+    ${sec('Where drawing time goes', list(U.phases.slice(0, 6), p => row(esc(p.n), `${p.avg} ms · max ${p.max}`)))}
     ${sec('Touches that did nothing', list(U.none, ([x, n]) => row(esc(x), n)))}
     ${sec('Touches on nothing', list(U.dead, ([x, n]) => row(esc(x), n)))}
     ${sec('Most used', list(U.acts.slice(0, 8), a => row(`${esc(a.a)}<span class="sub">recalculates ${a.calcs ?? 0} figures in ${a.ms ?? 0} ms</span>`, `${a.n}×`)))}
     ${sec('What changed what', list(U.ripples, ([x, n]) => row(esc(x), n)))}
     ${sec('Slowest figures', list(U.calc.slice(0, 8), c => row(esc(c.n), `${c.avg} ms · max ${c.max}`)))}
-    ${sec('Health Connect reads', para(`${U.sync.app} in the app, ${U.sync.bg} in the background, ${U.sync.failed} failed.`) + list(U.sync.errs, e => `<li class="sub">${esc(e)}</li>`))}
+    ${sec('Health Connect reads', para(`${U.sync.app} in the app, ${U.sync.bg} in the background, ${U.sync.failed} failed. Median ${U.sync.ms ?? DASH} ms to answer, ${U.sync.apply ?? DASH} ms to take in.`) + list(U.sync.errs, e => `<li class="sub">${esc(e)}</li>`))}
     ${sec('Not keeping up', list(U.warns, w => row(`${esc(w.w)}<span class="sub">${esc(w.last.d)}</span>`, `${w.n}×`)))}`;
 }
 // ---------- the log as a file ----------

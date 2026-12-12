@@ -785,6 +785,24 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await page.tap('#toast button'); await page.waitForTimeout(300);
     assert.strictEqual(await page.evaluate(() => S.weights[todayKey()]), Math.round((base + 0.2) * 10) / 10, 'undo puts the reading back');
   });
+  await test('the usage log keeps how fast each touch answered, its dropped frames and drawing steps, and each sheet shown and closed', async () => {
+    await go('today'); await page.evaluate(() => { trEnd(); scrollTo(0, 0); }); await page.waitForTimeout(200);
+    await page.tap('.duo .card.tap[data-act="weigh"]'); await page.waitForTimeout(1300);
+    await page.evaluate(() => closePop()); await page.waitForTimeout(1600);
+    const r = await page.evaluate(() => trRead(1).then(E => {
+      const tap = E.filter(e => e.k === 'tap' && /^weigh/.test(e.a)).pop(), sh = E.filter(e => e.k === 'sheet' && e.n === 'weigh');
+      const U = trSummary(E, 1);
+      return { tap, open: sh.find(e => e.e === 'open'), close: sh.find(e => e.e === 'close'), text: trText(U), ui: U.ui.find(u => u.n === 'weigh'), stuck: E.some(e => e.k === 'warn' && /sheet-(stuck|not-shown)/.test(e.w) && /weigh/.test(e.d)) };
+    }));
+    if (process.env.DEBUG) console.log(JSON.stringify(r.tap), r.open, r.close);
+    assert.ok(r.tap && r.tap.lat >= 0 && r.tap.fr > 0, `the tap keeps its answer time and frames: ${JSON.stringify(r.tap)}`);
+    assert.ok(Array.isArray(r.tap.p) && r.tap.p.some(([n]) => /^(renderSheet|sheetView|paint|sheetEntered|morphKids)$/.test(n)), `and where its drawing time went (a sheet draws through renderSheet, not paint): ${JSON.stringify(r.tap.p)}`);
+    assert.ok(r.open && r.open.ok === 1 && r.open.ms >= 0 && /^weigh/.test(r.open.by), `the sheet's showing: ${JSON.stringify(r.open)}`);
+    assert.ok(r.close && r.close.by && r.close.sec > 0, `and its closing: ${JSON.stringify(r.close)}`);
+    assert.ok(!r.stuck, 'neither stuck nor unshown');
+    assert.strictEqual(r.ui.shown, r.ui.opens);
+    for (const h of ['ANSWER:', 'SLOWEST TO ANSWER', 'DROPPED FRAMES', 'SHEETS AND PAGES', 'WHERE DRAWING TIME GOES', 'LONG FRAMES BY SCRIPT']) assert.ok(r.text.includes(h), h);
+  });
   await test('protein reaching its target is felt and said, once', async () => {
     await go('food');
     await page.evaluate(() => { day = todayKey(); delete S.food[todayKey()]; save(); render(); });
