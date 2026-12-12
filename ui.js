@@ -70,7 +70,7 @@ function pill(lv) { return `<span class="pill lv${lv}">${LEVEL[lv]}</span>`; }
 
 // One chart for everything: dots, a line, bars, a shaded usual range and a goal line over a run of days.
 // Values are { day: number } or { day: { v, hollow } }.
-function chart({ days, dots = {}, line = {}, bars = {}, band = null, goal = null, fy = r1, h = 150, zero = false, ci = null, c = null, now = false }) {
+function chart({ days, dots = {}, line = {}, bars = {}, band = null, goal = null, fy = r1, h = 150, zero = false, ci = null, c = null, now = false, read = null }) {
   const val = x => typeof x === 'object' && x ? x.v : x;
   const vals = [dots, line, bars].flatMap(o => Object.values(o).map(val)).filter(Number.isFinite);
   if (vals.length < 2) return '';
@@ -80,14 +80,16 @@ function chart({ days, dots = {}, line = {}, bars = {}, band = null, goal = null
   let y0 = Math.min(...vals), y1 = Math.max(...vals);
   const pad = (y1 - y0) * 0.12 || Math.abs(y1) * 0.05 || 1;
   y0 = zero ? 0 : y0 - pad; y1 += pad;
-  const W = 340, H = h, L = 34, R = 6, T = 8, B = 20, n = days.length, idx = Object.fromEntries(days.map((k, i) => [k, i]));
+  const W = 340, H = h, L = 34, R = 6, T = read ? 20 : 8, B = 20, n = days.length, idx = Object.fromEntries(days.map((k, i) => [k, i]));
   const X = i => L + (n > 1 ? i / (n - 1) : 0.5) * (W - L - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
   const bw = Math.max(2, (W - L - R) / n * 0.62), ticks = niceTicks(y0, y1);
   // A name for screen readers and voice control: the span, and where the main series starts, ends, and its range.
   const main = [line, dots, bars].find(o => Object.values(o).map(val).some(Number.isFinite)) || {};
   const pts = days.map(k => val(main[k])).filter(Number.isFinite);
   const name = `Chart, ${dateLabel(days[0])} to ${dateLabel(days[n - 1])}: ${fy(pts[0])} to ${fy(pts[pts.length - 1])}, lowest ${fy(Math.min(...pts))}, highest ${fy(Math.max(...pts))}`;
-  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)}" ${c ? `style="--c:${c}"` : ''}>`;
+  // read(day) gives the words for one day: the chart can then be touched or dragged to read any day (readChart, feel.js).
+  const rd0 = read ? days.map(k => read(k) || '') : null, rd = rd0 && rd0.map((t, i) => t || `${dateLabel(days[i])}: ${DASH}`);
+  let s = `<svg class="chart${rd ? ' rd' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)}" ${c ? `style="--c:${c}"` : ''}${rd ? ` data-read="${esc(JSON.stringify(rd))}" data-x="${L},${W - R},${W}" data-i="${rd0.findLastIndex(Boolean)}" tabindex="0"` : ''}>`;
   s += ticks.map(v => `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="0" y="${(Y(v) + 3.5).toFixed(1)}">${fy(v)}</text>`).join('');
   if (band) s += `<rect class="band" x="${L}" width="${W - L - R}" y="${Y(band[1]).toFixed(1)}" height="${Math.max(1, Y(band[0]) - Y(band[1])).toFixed(1)}"/>`;
   if (ci) {
@@ -102,6 +104,10 @@ function chart({ days, dots = {}, line = {}, bars = {}, band = null, goal = null
   for (const [k, x] of Object.entries(dots)) if (idx[k] != null && Number.isFinite(val(x))) s += `<circle class="${x.hollow ? 'hollow' : ''}" cx="${X(idx[k]).toFixed(1)}" cy="${Y(val(x)).toFixed(1)}" r="${n > 60 ? 2 : 2.8}"/>`;
   const ix = [0, Math.floor((n - 1) / 2), n - 1];
   s += ix.map((i, j) => `<text class="x" x="${X(i).toFixed(1)}" y="${H - 4}" text-anchor="${['start', 'middle', 'end'][j]}">${dateLabel(days[i])}</text>`).join('');
+  if (rd) {
+    const i = rd0.findLastIndex(Boolean);
+    s += `<line class="cur" x1="0" x2="0" y1="${T - 2}" y2="${H - B}" style="transform:translateX(${X(Math.max(0, i)).toFixed(1)}px)"/><text class="rdout" x="${W - R}" y="11" text-anchor="end">${i < 0 ? '' : esc(rd[i])}</text>`;
+  }
   return s + '</svg>';
 }
 // Gridlines on round numbers: steps of 1, 2, 2.5 or 5 times a power of ten, three or four of them.

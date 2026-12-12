@@ -388,6 +388,40 @@ function scrubTo(kind, v) {
   });
 })();
 
+// ---------- reading a chart ----------
+// A chart drawn with read (ui.js chart) can be touched or dragged: a cursor follows the finger from day to day, ticks
+// on each one, and the top line reads that day. Arrow keys step it.
+(() => {
+  let g = null;
+  const at = (el, i) => {
+    const R = JSON.parse(el.dataset.read), [l, r] = el.dataset.x.split(',').map(Number), n = R.length;
+    i = clamp(i, 0, n - 1);
+    if (i === +el.dataset.i) return;
+    el.dataset.i = i;
+    el.querySelector('.cur').style.transform = `translateX(${(l + (n > 1 ? i / (n - 1) : 0.5) * (r - l)).toFixed(1)}px)`;
+    el.querySelector('.rdout').textContent = R[i]; buzz('detent');
+  };
+  const fromX = (el, x) => {
+    const b = el.getBoundingClientRect(), [l, r, w] = el.dataset.x.split(',').map(Number), n = JSON.parse(el.dataset.read).length;
+    return Math.round(((x - b.left) / b.width * w - l) / (r - l) * (n - 1));
+  };
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest?.('svg.rd');
+    if (!el) return;
+    g = { el, id: e.pointerId }; el.classList.add('on');
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
+    at(el, fromX(el, e.clientX));
+  });
+  document.addEventListener('pointermove', e => { if (g && e.pointerId === g.id) at(g.el, fromX(g.el, e.clientX)); });
+  const end = e => { if (g && e.pointerId === g.id) { g.el.classList.remove('on'); g = null; } };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('keydown', e => {
+    const el = e.target.closest?.('svg.rd');
+    if (!el || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault(); at(el, +el.dataset.i + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+})();
+
 // ---------- pull to refresh ----------
 // From the top of any tab, pull down: the page stretches after the finger on a rubber band, a ring fills as it nears
 // the line and ticks when it crosses it, and letting go there fetches everything at once while the page holds open
@@ -397,7 +431,7 @@ const PTR_AT = 64;
   let y0 = null, x0 = 0, armed = false, active = false, pull = 0;
   const el = () => $('#ptr');
   const blocked = t => document.body.classList.contains('sheet-open') || document.body.classList.contains('adding') || document.body.classList.contains('setting')
-    || t.closest('input, textarea, select, [data-fling], .callout, .banner, #toast, .chips, .jumps, .seg, .sheet, .wave, .trace, .cards, .todo, [data-swipe], .orb, .bx, .scrub, .dial, canvas.liq, #fab, #quick');
+    || t.closest('input, textarea, select, [data-fling], .callout, .banner, #toast, .chips, .jumps, .seg, .sheet, .wave, .trace, .cards, .todo, [data-swipe], .orb, .bx, .scrub, svg.rd, .dial, canvas.liq, #fab, #quick');
   document.addEventListener('touchstart', e => {
     y0 = null;
     if (scrollY > 2 || e.touches.length > 1 || blocked(e.target) || REFRESH.on || pagerBusy()) return;
