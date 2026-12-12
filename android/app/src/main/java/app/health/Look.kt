@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -113,14 +114,16 @@ open class Feelings(private val feel: Feel?, private val mode: () -> String) {
     operator fun invoke(kind: String) {
         val f = feel ?: return
         val m = mode()
-        if (m == "off" || (m == "subtle" && kind in setOf("tick", "press", "detent"))) return
+        // Taps and choice changes are seen, not felt (feel.js buzz): only outcomes, and on Full a dial's detent.
+        if (kind == "press" || kind == "tick" || kind == "hold" || kind.isEmpty()) return
+        if (m == "off" || (m == "subtle" && kind !in OUTCOME)) return
         val now = SystemClock.uptimeMillis(); val r = RANK[kind] ?: 1
         if (now - last < 90 && r <= lastRank) return
         last = now; lastRank = r
         f.haptic(kind)
     }
     object None : Feelings(null, { "off" })
-    companion object { private val RANK = mapOf("press" to 0, "detent" to 0, "tick" to 1, "swipe" to 2, "ok" to 3, "warn" to 3, "done" to 4, "heavy" to 4) }
+    companion object { private val OUTCOME = setOf("ok", "done", "warn", "heavy", "inhale", "exhale"); private val RANK =mapOf("press" to 0, "detent" to 0, "tick" to 1, "swipe" to 2, "ok" to 3, "warn" to 3, "done" to 4, "heavy" to 4) }
 }
 
 /**
@@ -132,10 +135,13 @@ fun Modifier.squish(label: String? = null, sink: Float = 0.95f, tilt: Float = 5f
     val scale = remember { Animatable(1f) }; val rx = remember { Animatable(0f) }; val ry = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     var size by remember { mutableStateOf(IntSize.Zero) }
+    // The detector is started once and calls the latest onClick. Keyed on the lambda, it was restarted every time the
+    // screen redrew (a new lambda each time), which cancelled a press in progress: the tap was lost.
+    val click by rememberUpdatedState(onClick)
     this
         .onSizeChanged { size = it }
         .graphicsLayer { scaleX = scale.value; scaleY = scale.value; rotationX = rx.value; rotationY = ry.value; cameraDistance = 14f * density }
-        .pointerInput(onClick) {
+        .pointerInput(Unit) {
             detectTapGestures(
                 onPress = { p ->
                     feel(haptic)
@@ -147,17 +153,19 @@ fun Modifier.squish(label: String? = null, sink: Float = 0.95f, tilt: Float = 5f
                         scope.launch { rx.animateTo(-ny * t, Springs.light()) }
                         scope.launch { ry.animateTo(nx * t, Springs.light()) }
                     }
-                    val lifted = tryAwaitRelease()
-                    if (moving) {
-                        scope.launch { scale.animateTo(1f, Springs.bouncy(), initialVelocity = if (lifted) 1.6f else 0f) }
+                    var lifted = false
+                    // In finally: however the press ends, cancelled included, the button springs back up and is
+                    // never left sunk.
+                    try { lifted = tryAwaitRelease() } finally {
+                        scope.launch { scale.animateTo(1f, Springs.bouncy(), initialVelocity = if (lifted && moving) 1.6f else 0f) }
                         scope.launch { rx.animateTo(0f, Springs.bouncy()) }
                         scope.launch { ry.animateTo(0f, Springs.bouncy()) }
                     }
                 },
-                onTap = { onClick() },
+                onTap = { click() },
             )
         }
-        .semantics { role = Role.Button; if (label != null) contentDescription = label; onClick(label) { onClick(); true } }
+        .semantics { role = Role.Button; if (label != null) contentDescription = label; onClick(label) { click(); true } }
 }
 
 /** A card arriving: it rises into place on a spring, each a beat after the one above. */

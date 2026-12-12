@@ -85,8 +85,13 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
         cover = o.optBoolean("cover", false)
         haptics = o.optString("haptics", "full")
         motion = o.optBoolean("motion", true)
-        o.optJSONObject("today")?.let { t -> try { today = TodayData.of(t) } catch (e: Exception) { onError(e) /* the last good Today stays */ } }
+        // Only a Today whose figures changed is taken: a new object each time redrew the whole screen on every message.
+        o.optJSONObject("today")?.let { t ->
+            val raw = t.toString()
+            if (raw != lastToday) try { today = TodayData.of(t); lastToday = raw } catch (e: Exception) { onError(e) /* the last good Today stays */ }
+        }
     }
+    private var lastToday = ""
 
     fun takeToast(json: String) {
         val o = try { JSONObject(json) } catch (e: Exception) { return }
