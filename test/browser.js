@@ -753,8 +753,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     if (same) { await page.click('#sametest1'); await page.waitForTimeout(700); assert.ok(await page.evaluate(() => scrollY) < 60, 'a tap on the part already open scrolls back to it'); }
     await go('today'); await page.evaluate(() => scrollTo(0, 400));
     await page.evaluate(() => { const a = document.createElement('a'); a.href = '#today'; a.id = 'sametest'; a.textContent = 'Today'; document.querySelector('#view').prepend(a); });
-    await page.evaluate(() => document.getElementById('sametest').scrollIntoView({ block: 'center' })); await page.evaluate(() => scrollTo(0, 400));
-    await page.click('#sametest', { force: true }); await page.waitForTimeout(700);
+    await page.evaluate(() => document.getElementById('sametest').click()); await page.waitForTimeout(700);
     assert.ok(await page.evaluate(() => scrollY) < 60, 'Today from Today goes back to the top');
     // A number with a why sheet opens it with a plain tap (kcal left on Food).
     await go('food');
