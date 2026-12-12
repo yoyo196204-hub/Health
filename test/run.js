@@ -2196,7 +2196,10 @@ test('the usage log: touches, jobs, ripples and warnings come to a summary, a Us
   const c = screens(seedV3());
   const r = run(c, `TR.on = true; const n = Date.now(), E = [{ k: 'life', e: 'open', t: n - 6e5 }, { k: 'tap', g: 'tap', a: 'q:lunch', s: 'today', ok: 1, fx: 'save', n: 9, cms: 20, c: [['readiness verdict', 1, 4]], r: [['kcal eaten', 100, 400]], t: n - 5e5 },
     { k: 'tap', g: 'tap', a: 'dead touch', s: 'food', ok: 0, fx: '', dead: 'div.card in "Lunch"', t: n - 4e5 }, { k: 'job', j: 'log food', taps: 2, sec: 6, ok: 1, t: n - 3e5 },
-    { k: 'warn', w: 'watch-quiet', d: 'Zepp last wrote 4 h ago', t: n - 2e5 }, { k: 'life', e: 'hide', t: n }];
+    { k: 'warn', w: 'watch-quiet', d: 'Zepp last wrote 4 h ago', t: n - 2e5 },
+    { k: 'tap', g: 'tap', a: 'q:dinner', s: 'add', ok: 1, fx: 'render', lat: 280, fr: 20, drop: 9, lf: 120, rn: 1, rms: 260, p: [['paint', 180], ['fitAfter', 50]], lo: [['refreshAdd', 240]], t: n - 1.5e5 },
+    { k: 'sheet', e: 'open', n: 'weigh', by: 'weigh', ms: 90, ok: 1, t: n - 1.4e5 }, { k: 'sheet', e: 'close', n: 'weigh', by: 'back gesture', sec: 4, t: n - 1.3e5 },
+    { k: 'sheet', e: 'open', n: 'log', by: 'log', ok: 0, t: n - 1.2e5 }, { k: 'life', e: 'hide', t: n }];
     TRV.U = trSummary(E, 7); ({ text: trText(TRV.U), page: vUsage(), figs: trFigs(), U: TRV.U })`);
   assert.strictEqual(r.U.minutes, 10);
   assert.deepStrictEqual(r.U.jobs[0], { j: 'log food', n: 1, done: 1, taps: 2, sec: 6 });
@@ -2205,6 +2208,11 @@ test('the usage log: touches, jobs, ripples and warnings come to a summary, a Us
   assert.match(r.page, /Copy for Claude/);
   assert.match(r.page, /div\.card in &quot;Lunch&quot; on food/);
   assert.ok(r.figs['kcal target'] > 0 && 'verdict' in r.figs);
+  // How it felt: the slow quick-add with where its time went, the sheet that showed and the one that did not.
+  assert.match(r.text, /- q:dinner: 1×, 280 \/ 280 ms, dropped 9, draw 260 ms; paint 180, fitAfter 50; long: refreshAdd 240/);
+  assert.match(r.text, /- sheet weigh: 1, shown 1, 90 \/ 90 ms; by weigh; closed back gesture 1; 4 s/);
+  assert.match(r.text, /- sheet log: 1, shown 0/);
+  assert.match(r.page, /1 did not show/);
 });
 test('the week: a change is called real only when its 95% interval is clear of zero', () => {
   const c = screens(seedV3());
