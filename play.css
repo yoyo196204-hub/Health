@@ -86,3 +86,16 @@
 .fsfold .fsfoldb { min-width: 44px; min-height: 36px; display: grid; place-items: center; }
 .fsfold .fsfoldb svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; transform: rotate(-90deg); }
 @media (max-width: 360px) { .fsmini .fsp { width: 74px; } .fsmini { gap: 9px; } }
+
+/* A chart you can read by touch (ui.js chart with read, feel.js): a cursor that follows the finger, the day on top. */
+.chart.rd { touch-action: pan-y; cursor: ew-resize; -webkit-user-select: none; user-select: none; }
+.chart.rd:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.chart .cur { stroke: var(--c, var(--accent)); stroke-width: 1.4; opacity: .35; transition: transform .22s var(--spring); }
+.chart.rd.on .cur { opacity: .9; transition: none; }
+.chart .rdout { font-weight: 600; fill: var(--ink); }
+.chart.tm { --c: var(--sleep); }
+.chart.tm .b { opacity: .75; }
+.chart.tm .b.off { fill: var(--warn, var(--heart)); opacity: .7; }
+.key .k.goal { height: 0; border-top: 2px dashed var(--soft); border-radius: 0; }
+.key .k.b { background: var(--sleep); opacity: .75; }
+.key .k.b.off { background: var(--warn, var(--heart)); }

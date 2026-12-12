@@ -154,7 +154,7 @@ function cardioList() {
     <span class="sub">${dateLabel(s.k, { weekday: 'short', day: 'numeric', month: 'short' })}${s.t
         ? ` · ${hm(new Date(s.t).getHours() * 60 + new Date(s.t).getMinutes())}` : ''} · ${dur(s.dur / 60)}${s.avg
         ? ` · avg ${Math.round(s.avg)}, max ${Math.round(s.max)} bpm`
-        : ''}${s.noHr ? ' · no heart rate, counted as moderate' : ''}</span>` +
+        : ''}${s.noHr ? ' · no heart rate, counted as moderate' : ''}</span>${!s.noHr && s.z.some(Boolean) ? `<span class="zbar thin" aria-hidden="true">${s.z.map((x, i) => x ? `<i class="z${i}" style="flex:${x}"></i>` : '').join('')}</span>` : ''}` +
       `</span>
     <b class="num side">${Math.round((s.z[1] + 2 * (s.z[2] + s.z[3])) / 60)}<i>min</i></b></button></li>`).join('')}</ul>`;
 }

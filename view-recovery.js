@@ -46,7 +46,8 @@ function hrvSection(bare) {
     if (S.hrv[k]) dots[k] = S.hrv[k].rmssd;
     const W = hrvState(k); if (W.roll && W.week >= 3) line[k] = W.roll;
   }
-  const c = chart({ days, dots, line, band: V.lo ? [V.lo, V.hi] : null, fy: v => Math.round(v), h: 120 });
+  const c = chart({ days, dots, line, band: V.lo ? [V.lo, V.hi] : null, fy: v => Math.round(v), h: 130, now: true,
+    read: k => dots[k] != null || line[k] ? `${dateLabel(k)}${dots[k] != null ? ` · ${r1(dots[k])} ms` : ''}${line[k] ? ` · 7-day ${r1(line[k])}` : ''}` : '' });
   const status = !V.lo ? `${plural(V.n, 'reading')} so far. ${V.need} more and ${RANGE} appears.`
     : !V.state ? `${upper1(RANGE)} is ${fact('hrvRange')} ms${V.provisional ? ' (provisional until 2 weeks of readings)' : ''}. Three readings this week give a 7-day average to compare with it.`
     : `7-day average ${r1(V.roll)} ms is ${V.state === 'low' ? 'below'
@@ -66,7 +67,8 @@ function rhrSection(bare) {
   const days = range(30), dots = {}, R = rhrTrend(), C = calibration();
   for (const k of days) { const r = restingHR(k, true); if (r) dots[k] = { v: r.v, hollow: r.src === 'watch' || r.odd }; }
   const sleepHr = {}; for (const k of days) if (S.sleepx[k]?.hr) sleepHr[k] = S.sleepx[k].hr;
-  const c = chart({ days, dots, line: sleepHr, fy: v => Math.round(v), h: 120 });
+  const c = chart({ days, dots, line: sleepHr, fy: v => Math.round(v), h: 130,
+    read: k => dots[k] || sleepHr[k] ? `${dateLabel(k)}${dots[k] ? ` · resting ${Math.round(dots[k].v)}` : ''}${sleepHr[k] ? ` · asleep ${Math.round(sleepHr[k])}` : ''} bpm` : '' });
   const mode = rhrMode(), note = mode === 'both' ? `Strap mornings are used as they are; watch days are shifted by ${sign(-C.rest.bias, 1)} bpm to match the strap.`
     : mode === 'watch' ? 'From the watch alone until 5 mornings have both a morning check and a watch reading; mixing them earlier would show the change of device as a change in you.'
     : 'From morning checks with the strap.';
@@ -77,7 +79,7 @@ function rhrSection(bare) {
 function sleepSection() {
   const L = sleepStats(14), days = range(14), bars = {};
   for (const k of days) if (S.sleep[k] != null) bars[k] = { v: S.sleep[k], cls: S.sleep[k] < OK.sleepLow ? 'low' : S.sleep[k] >= OK.sleep ? 'ok' : '' };
-  const c = chart({ days, bars, goal: 7, zero: true, fy: v => r1(v), h: 130 });
+  const c = chart({ days, bars, goal: 7, zero: true, fy: v => r1(v), h: 140, read: k => bars[k] ? `${dateLabel(k, { weekday: 'short', day: 'numeric', month: 'short' })} · ${r1(bars[k].v)} h` : '' });
   const Q = sri(), J = socialJetlag();
   // One line: how long, how regular, and the one thing to change if there is one.
   const reg = Q.v != null ? `regularity ${Math.round(Q.v)} (${{ high: 'more regular than most', typical: 'typical', low: 'less regular than most', verylow: 'among the least regular' }[Q.band]})`
@@ -95,9 +97,36 @@ function sleepSection() {
   }).join('');
   const list = nights ? `<ul class="list nights">${nights}</ul>` : '';
   // On a tablet the nights are a card of their own, so they sit in the next column beside the chart.
-  if (WIDE.matches && list) return sec('Sleep, 14 nights', `${c}${para(line)}`, { why: ['regular', 'Timing'], id: 'rc-sleep' }) + sec('Night by night', list, { id: 'rc-nights' });
-  return sec('Sleep, 14 nights', `${c}${para(line)}
+  const tm = sleepTiming();
+  if (WIDE.matches && list) return sec('Sleep, 14 nights', `${c}${para(line)}${tm}`, { why: ['regular', 'Timing'], id: 'rc-sleep' }) + sec('Night by night', list, { id: 'rc-nights' });
+  return sec('Sleep, 14 nights', `${c}${para(line)}${tm}
     ${list ? `<h3>Night by night</h3>${list}` : ''}`, { why: ['regular', 'Timing'], id: 'rc-sleep' });
+}
+// When each of the last 30 nights began and ended, as a bar from falling asleep to waking, with your usual times as
+// dashed lines: how regular the nights are shows at a glance. Touch or drag to read a night.
+function sleepTiming() {
+  const days = range(30), N = {};
+  for (const k of days) {
+    const x = S.sleepx[k]; if (x?.on == null) continue;
+    const a = x.on; let b = x.off ?? a + (x.bed || x.d + x.l + x.r + x.w);
+    while (b <= a) b += 1440;
+    if (b - a >= 60 && b - a <= 960) N[k] = [a, b];
+  }
+  const ks = Object.keys(N); if (ks.length < 5) return '';
+  const on = median(ks.map(k => N[k][0])), off = median(ks.map(k => N[k][1]));
+  const y0 = Math.floor(Math.min(...ks.map(k => N[k][0])) / 60) * 60, y1 = Math.ceil(Math.max(...ks.map(k => N[k][1])) / 60) * 60;
+  const W = 340, H = 150, L = 34, R = 6, T = 20, B = 20, n = days.length, X = i => L + i / (n - 1) * (W - L - R), Y = v => T + (v - y0) / (y1 - y0) * (H - T - B);
+  const bw = Math.max(3, (W - L - R) / n * 0.6), step = y1 - y0 > 600 ? 180 : 120;
+  const rd = days.map(k => N[k] ? `${dateLabel(k, { weekday: 'short', day: 'numeric', month: 'short' })} · ${hm(N[k][0])}–${hm(N[k][1])}` : `${dateLabel(k)}: ${DASH}`);
+  const last = days.findLastIndex(k => N[k]);
+  let s = `<svg class="chart rd tm" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Asleep and awake times, 30 nights: usually ${hm(on)} to ${hm(off)}`)}" data-read="${esc(JSON.stringify(rd))}" data-x="${L},${W - R},${W}" data-i="${last}" tabindex="0">`;
+  for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step) s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="0" y="${(Y(v) + 3.5).toFixed(1)}">${hm(v)}</text>`;
+  days.forEach((k, i) => { if (N[k]) s += `<rect class="b${Math.abs(N[k][0] - on) > 60 ? ' off' : ''}" x="${(X(i) - bw / 2).toFixed(1)}" y="${Y(N[k][0]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(N[k][1]) - Y(N[k][0])).toFixed(1)}" rx="${(bw / 2).toFixed(1)}"/>`; });
+  for (const v of [on, off]) s += `<line class="goal" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>`;
+  const ix = [0, Math.floor((n - 1) / 2), n - 1];
+  s += ix.map((i, j) => `<text class="x" x="${X(i).toFixed(1)}" y="${H - 4}" text-anchor="${['start', 'middle', 'end'][j]}">${dateLabel(days[i])}</text>`).join('');
+  s += `<line class="cur" x1="0" x2="0" y1="${T - 2}" y2="${H - B}" style="transform:translateX(${X(last).toFixed(1)}px)"/><text class="rdout" x="${W - R}" y="11" text-anchor="end">${esc(rd[last])}</text>`;
+  return `${s}</svg>${legend([['goal', `usual ${hm(on)}–${hm(off)}`], ['b off', 'over an hour off']])}`;
 }
 // What the Bip measures while you sleep, each against its own normal: overnight HRV, breathing rate, blood oxygen in
 // sleep (read only for repeated low nights), and for interest the VO2max estimate.
@@ -106,8 +135,8 @@ function nightSection() {
   for (const k of days) { const x = S.wx[k]; if (x?.hv) hv[k] = x.hv; if (x?.br) br[k] = x.br; if (x?.o2) o2[k] = x.o2; }
   if (Object.keys(hv).length + Object.keys(br).length + Object.keys(o2).length < 2 && !O.nights.length && !O.left.length) return '';
   const vo = Object.keys(S.wx).sort().reverse().find(k => S.wx[k].vo);
-  const c1 = chart({ days, dots: hv, band: WH.lo ? [WH.lo, WH.hi] : null, fy: v => Math.round(v) });
-  const c2 = chart({ days, dots: br, band: BR.base != null ? [BR.base - Math.max(1, 2 * BR.sd), BR.base + Math.max(1, 2 * BR.sd)] : null, fy: v => r1(v), h: 110 });
+  const c1 = chart({ days, dots: hv, band: WH.lo ? [WH.lo, WH.hi] : null, fy: v => Math.round(v), read: k => hv[k] ? `${dateLabel(k)} · ${Math.round(hv[k])} ms` : '' });
+  const c2 = chart({ days, dots: br, band: BR.base != null ? [BR.base - Math.max(1, 2 * BR.sd), BR.base + Math.max(1, 2 * BR.sd)] : null, fy: v => r1(v), h: 120, read: k => br[k] ? `${dateLabel(k)} · ${r1(br[k])} a minute` : '' });
   const o2v = Object.values(o2);
   const lastK = Object.keys(S.wx).sort().pop(), prev = lastK ? range(28, shift(lastK, -1)) : [];
   const word = (f, v) => { const V = versus(v, prev.map(d => S.wx[d]?.[f])); return V.word ? ` Last night: <b>${V.word}</b> for you (z ${sign(V.z, 1)}).` : ''; };
@@ -173,7 +202,7 @@ function watchRow() {
   return `<section class="card wvnav"><a class="navrow strapnav watchnav" href="#watch">` +
     `<span class="ic" style="--c:var(--move)">${ic('watch')}</span><span class="grow">` +
     `<span class="nm">Everything the watch recorded</span>` +
-    `<span class="sub">${n ? `${plural(n, 'day')} · by week, month and year` : 'Every figure by week, month and year, once the watch syncs'}</span>` +
+    `<span class="sub">${n ? plural(n, 'day') : 'Once the watch syncs'}</span>` +
     `</span><span class="chev">›</span></a></section>`;
 }
 // The strap at the top of Heart: its state at a glance, and the way into its own page.
