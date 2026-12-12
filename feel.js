@@ -179,7 +179,9 @@ let pop = null, popKey = '';
 // A sheet opened while one is up (the next night, beside the list on a tablet) takes its place in history.
 function openPop(p) { if (pop && history.state?.pop) history.replaceState({ pop: 1 }, ''); else history.pushState({ pop: 1 }, ''); pop = p; buzz('tick'); if (!(typeof morphRun === 'function' && morphRun(renderSheet))) renderSheet(); }
 function closePop() { if (!pop) return; if (history.state?.pop) history.back(); else { pop = null; render(); } }
-addEventListener('popstate', () => { if (pop) { pop = null; render(); } });
+// Closing a sheet changes no figure (a sheet that saved something has already cleared them, in save()): the page is
+// drawn again from the figures it already had, not worked out afresh.
+addEventListener('popstate', () => { if (pop) { pop = null; renderView(); } });
 // The sheet slides in only when it first appears, not on every re-render while it is open.
 function sheetEntered() {
   const sh = $('#sheet .sheet'), key = sh ? (sh.dataset.key || sh.getAttribute('aria-label')) : '';

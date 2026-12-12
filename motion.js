@@ -385,19 +385,77 @@ FLING.deck = () => { deckI = (deckI ?? 0) + 1; buzz('tick'); renderView(); };
 FLING.deck.stay = true;
 
 // ---------- pressing ----------
-// A card that does something when tapped sinks a little under the finger and rises back on a spring when let go.
-// Once the finger travels it is a drag or a fling, not a press: the card lets go, so it can move with the finger.
+// Every tappable thing is a soft key: it sinks under the finger and tips toward where it was touched (as the native
+// squish in Look.kt does), sinks a little further the longer it is held, and when let go springs back past its rest
+// and wobbles to a stop. Small things sink deeper and wobble more; a big card leans a little. It runs on the
+// compositor (Web Animations on transform), so the bounce stays smooth while the tap's work redraws the page.
+// Held for a moment, letting go clicks back like a real switch. Once the finger travels it is a scroll, a drag or a
+// fling, not a press: the key lets go, and anything that moves with the finger is left to its own gesture.
+const SQUISH_SEL = 'a[href], button:not(:disabled), [data-act], [data-press], .tile, label.toggle, label.check, .card.tap, .ds, .duo > .card, .meal.card, summary, [role=button], tr.tapr, .chip, .mtile, .stile';
+const SQUISH_NOT = 'input, select, textarea, canvas, [data-hold], [data-repeat], [data-scrub], [data-fling], [data-nosquish], .clr, .meal .plus, #fab, .qk-list button, .dial, svg.rd, .sheet .amount, .flinging, .swiping';
+// The release spring as a CSS easing, and the time it takes to settle: zeta is its damping, period its natural swing (s).
+const SQUISH = { cache: new Map() };
+function squishEase(zeta, period) {
+  const k = zeta + '|' + period;
+  if (!SQUISH.cache.has(k)) {
+    const w = 2 * Math.PI / period, wd = w * Math.sqrt(1 - zeta * zeta), T = 4.6 / (zeta * w), pts = [];
+    for (let i = 0; i <= 40; i++) { const t = i / 40 * T; pts.push(1 - Math.exp(-zeta * w * t) * (Math.cos(wd * t) + zeta * w / wd * Math.sin(wd * t))); }
+    pts[40] = 1;
+    SQUISH.cache.set(k, { easing: `linear(${pts.map(p => +p.toFixed(4)).join(', ')})`, ms: Math.round(T * 1000) });
+  }
+  return SQUISH.cache.get(k);
+}
 (() => {
-  let el = null, x0 = 0, y0 = 0;
-  const off = () => { if (!el) return; el.classList.remove('pressed'); el = null; };
+  if (typeof Element === 'undefined' || !('animate' in Element.prototype)) return;
+  let g = null;
+  const pose = (s, ax, ay, deg) => `perspective(700px) rotate3d(${ax.toFixed(3)}, ${ay.toFixed(3)}, 0, ${deg.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+  const REST = 'perspective(700px) rotate3d(0, 1, 0, 0deg) scale(1)';
+  // Let go: from wherever it is now, a spring to rest that carries on past it. snap: no bounce (a drag took it over).
+  const release = (snap) => {
+    if (!g) return;
+    const { el, a, t0, small } = g; g = null;
+    if (!el.isConnected) { a?.cancel(); return; }
+    const now = getComputedStyle(el).transform;
+    a?.cancel();
+    if (snap || now === 'none') return;
+    const held = performance.now() - t0;
+    if (held > 180) buzz('detent');
+    const sp = squishEase(small ? 0.32 : 0.45, small ? 0.3 : 0.38);
+    const b = el.animate([{ transform: now }, { transform: REST }], { duration: sp.ms, easing: sp.easing });
+    el._sq = b;
+    b.onfinish = b.oncancel = () => { if (el._sq === b) el._sq = null; };
+  };
   document.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' || !motionOK()) return;
-    const c = e.target.closest('.card.tap, .tile, .ds, .duo > .card, .meal.card');
-    if (!c || e.target.closest('button, input, [data-swipe], [data-press]')) return;
-    el = c; x0 = e.clientX; y0 = e.clientY; c.classList.add('pressed');
+    if (e.button > 0 || g || !motionOK()) return;
+    const el = e.target.closest?.(SQUISH_SEL);
+    if (!el || e.target.closest(SQUISH_NOT) || el.style.transform) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8 || r.width > innerWidth * 1.05) return;
+    // Something placed with its own transform (centred, rotated) keeps it: only a plain scale (a CSS press) is replaced.
+    const m = getComputedStyle(el).transform.match(/^matrix\(([^)]+)\)$/);
+    if (m) { const [A, B, C, D, E, F] = m[1].split(',').map(Number); if (Math.abs(B) > 1e-3 || Math.abs(C) > 1e-3 || Math.abs(E) > 0.5 || Math.abs(F) > 0.5 || Math.abs(A - D) > 1e-3) return; }
+    else if (getComputedStyle(el).transform !== 'none') return;
+    el._sq?.cancel();
+    const nx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1), ny = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1);
+    const big = Math.max(r.width, r.height), small = big < 72;
+    const sink = small ? 0.9 : big < 200 ? 0.95 : 0.975;
+    // Tip toward the finger: about an axis at right angles to where it landed, less for something large.
+    const tilt = 6 * clamp(120 / r.width, 0.25, 1) * Math.hypot(nx, ny);
+    const len = Math.hypot(nx, ny) || 1, ax = -ny / len, ay = nx / len;
+    const down = pose(sink, ax, ay, tilt), deep = pose(sink - (small ? 0.03 : 0.015), ax, ay, tilt * 1.25);
+    // Sinks fast, then keeps sinking slowly while held, as a squishy key does.
+    const a = el.animate([{ transform: REST, offset: 0 }, { transform: down, offset: 0.12 }, { transform: deep, offset: 1 }],
+      { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+    g = { el, a, t0: performance.now(), x0: e.clientX, y0: e.clientY, id: e.pointerId, small };
   }, { passive: true });
-  document.addEventListener('pointermove', e => { if (el && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) off(); }, { passive: true });
-  ['pointerup', 'pointercancel', 'scroll'].forEach(t => document.addEventListener(t, off, { capture: true, passive: true }));
+  document.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id || Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 9) return;
+    // A drag that moves the thing itself (a swipe row, a fling card) owns its transform: let go at once.
+    release(!!g.el.closest('[data-swipe], [data-fling], .swiping, .flinging, .deck'));
+  }, { passive: true });
+  addEventListener('pointerup', e => { if (g && e.pointerId === g.id) release(false); }, { capture: true, passive: true });
+  addEventListener('pointercancel', () => release(!!g?.el.closest('[data-swipe], [data-fling], .swiping, .flinging, .deck')), { capture: true, passive: true });
+  addEventListener('scroll', () => { if (g) release(false); }, { capture: true, passive: true });
 })();
 
 // ---------- scrolling ----------
