@@ -146,8 +146,8 @@ function vSetFeel() {
   const s = S.settings;
   return `${sec('Haptics', seg('haptics', [['full', 'Full'], ['subtle', 'Subtle'], ['off', 'Off']],
       s.haptics) + para(s.haptics === 'off' ? 'No vibration at all.' : s.haptics === 'subtle'
-      ? 'Only for finished sets, saves and warnings.' : 'A tick for changes, a click for saves.') +
-      `<div class="rowb tight">${['tick', 'ok', 'done', 'warn'].map(k => `<button class="mini" data-act="trybuzz" data-v="${k}">${{ tick: 'Tick', ok: 'Saved', done: 'Finished', warn: 'Refused' }[k]}</button>`).join('')}</div>`)}
+      ? 'Only for saves, finished sets, removals and warnings.' : 'Saves, finishes and warnings, plus a detent as a dial turns. Taps never vibrate.') +
+      `<div class="rowb tight">${['detent', 'ok', 'done', 'warn'].map(k => `<button class="mini" data-act="trybuzz" data-v="${k}">${{ detent: 'Dial', ok: 'Saved', done: 'Finished', warn: 'Refused' }[k]}</button>`).join('')}</div>`)}
     ${sec('Sound', seg('sound', [['key', 'Key moments'], ['all', 'Every touch'], ['off', 'Off']], s.sound) + para(s.sound === 'off' ? 'No sounds.' : s.sound === 'all' ? 'A sound with every haptic.' : 'Saves, finishes, the strap and the pacer. Taps stay silent.') +
       (s.sound === 'off' ? '' : `<h3>Loudness</h3>${seg('sndVol', [['soft', 'Soft'], ['normal', 'Normal'], ['loud', 'Loud']],
           s.sndVol)}${NATIVE ? `<h3>Phone on vibrate or silent</h3>${seg('sndRing', [['follow', 'Stay quiet'], ['always', 'Play anyway']],

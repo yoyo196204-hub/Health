@@ -14,6 +14,7 @@ const SWIPE = {};      // what a committed swipe on [data-swipe] does, filled in
 const HAPTIC = { press: [5], detent: [4], notch: [15], tick: [9], swipe: [8, 30, 12], ok: [18], done: [16, 60, 16, 60, 40], warn: [34, 50, 34], heavy: [40],
   inhale: [8, 40, 12, 40, 16, 40, 22], exhale: [22, 40, 16, 40, 10], hold: [6] };
 const HAPTIC_RANK = { press: 0, hold: 0, detent: 1, tick: 1, notch: 2, swipe: 2, inhale: 2, exhale: 2, ok: 3, warn: 4, heavy: 4, done: 5 };
+const HAPTIC_OUTCOME = new Set(['ok', 'done', 'warn', 'heavy', 'inhale', 'exhale']);
 let lastBuzz = { t: 0, r: -1 };
 function buzz(kind) {
   const mode = S?.settings?.haptics || 'full';
@@ -23,7 +24,11 @@ function buzz(kind) {
   if (kind === 'tick' && lastBuzz.r === 0 && now - lastBuzz.t < 320) return;
   lastBuzz = { t: now, r };
   sfx(kind);
-  if (mode === 'off' || (mode === 'subtle' && (kind === 'tick' || kind === 'press' || kind === 'detent'))) return;
+  // A buzz is kept for something that happened (saved, finished, refused, removed) and for a dial passing a step under
+  // the finger. A finger landing on a button and a choice changing are seen, not felt: buzzing for them made every
+  // touch vibrate. Subtle keeps only the outcomes.
+  if (kind === 'press' || kind === 'tick' || kind === 'hold') return;
+  if (mode === 'off' || (mode === 'subtle' && !HAPTIC_OUTCOME.has(kind))) return;
   if (NATIVE && nat('haptic', kind) === true) return;
   try { navigator.vibrate?.(HAPTIC[kind] || 8); } catch (e) { /* no vibration here */ }
 }
@@ -115,12 +120,6 @@ function audioUnlock() {
 // Done in the first idle moment after the tap, not inside it: Chromium lets a page start sound at any time after a tap (sticky
 // activation), and making the audio context is a long task that would delay what the tap shows.
 for (const t of ['pointerup', 'touchend', 'keydown', 'click']) document.addEventListener(t, () => { if (!(actx && actx.state === 'running') && !audioUnlock.q) { audioUnlock.q = true; (self.requestIdleCallback || setTimeout)(() => { audioUnlock.q = false; audioUnlock(); }, { timeout: 500 }); } }, { capture: true, passive: true });
-// A light press under the finger the moment it lands on anything that navigates or acts, before the click.
-document.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'mouse') return;
-  const el = e.target.closest('a[href], button:not(:disabled), [data-act], .tile, label.toggle, label.check');
-  if (el && !el.closest('[data-hold], [data-repeat], input')) buzz('press');
-}, { passive: true });
 // Work a touch asks for (a save, a redraw) runs after the next frame has been drawn, so what the finger did shows
 // first and the work never sits inside the touch handler.
 // Focus a field from a script and bring up the keyboard with it (the app asks Android for it: Bridge.kt keyboard).
