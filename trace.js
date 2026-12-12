@@ -17,7 +17,7 @@ const TR = {
   on: typeof indexedDB !== 'undefined' && typeof document !== 'undefined',
   DAYS: 30, AGG: 'health.trace.agg', ev: [], agg: null, db: null, cur: null, job: null, fig: null, quiet: 0,
   down: null, screen: '', screenT: 0, health: 0, warned: {}, hrRes: null,
-  fi: 16.7, ui: {}, last: null, back: 0,
+  fi: 16.7, ui: {}, last: null, back: -1e9, backT: 0,
 };
 // A figure's cache key without its dates and numbers: 'R2026-12-08' and 'R2026-12-07' are the same calculation.
 const TR_NAMES = { R: 'readiness verdict', RS: 'recovery score', V: 'HRV range (strap)', H: 'heart rate zones', rhrMode: 'resting HR source',
@@ -290,8 +290,10 @@ function trUiShown(kind, name) {
 }
 function trUiBy() {
   if (TR.cur) return TR.cur.a;
-  if (trNow() - TR.back < 600) return 'back gesture';
-  if (TR.last && Date.now() - TR.last.t < 1500) return TR.last.a;
+  // A touch that came after the back gesture is what opened or closed it.
+  const tap = TR.last && Date.now() - TR.last.t < 1500 ? TR.last : null;
+  if (trNow() - TR.back < 600 && !(tap && tap.t > TR.backT)) return 'back gesture';
+  if (tap) return tap.a;
   return 'the app';
 }
 function trUi() {
@@ -390,7 +392,7 @@ function trInstall() {
   for (const n of TR_PHASES) trTime(n);
   trWrap('quickClose', null, () => trUi());
   trWrap('shellPush', null, () => trUi());
-  addEventListener('popstate', () => { TR.back = trNow(); }, true);
+  addEventListener('popstate', () => { TR.back = trNow(); TR.backT = Date.now(); }, true);
   trLongFrames();
   trWrap('openPop', () => trFx('pop'));
   trWrap('toast', () => trFx('toast'));
