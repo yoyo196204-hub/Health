@@ -40,7 +40,7 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun widgetHrv(json: String) { HrvWidget.push(a, json) }
 
     // The native frame (Shell.kt): where the page is and Today's figures, and a toast to show over Today
-    @JavascriptInterface fun shell(json: String) { if (json.length < 60_000) a.shellTake(json) }
+    @JavascriptInterface fun shell(json: String) { if (json.length < 400_000) a.shellTake(json) }
     @JavascriptInterface fun shellToast(json: String) { if (json.length < 2_000) a.shellToast(json) }
 
     // Updates from a folder (Updater.kt): look, pick the folder, allow installing, install

@@ -77,3 +77,24 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     testImplementation("junit:junit:4.13.2")
 }
+
+// Pictures of the native screens, drawn on the computer with no phone (Robolectric's native graphics, Roborazzi):
+// gradle -p android testDebugUnitTest -Pshots --tests '*Shots*'. Only with -Pshots, so ordinary builds and the
+// GitHub build neither download nor run any of it. The pictures land in android/app/build/shots.
+if (providers.gradleProperty("shots").isPresent) {
+    android.sourceSets.getByName("test").java.srcDir("src/shots/java")
+    android.testOptions.unitTests.isIncludeAndroidResources = true
+    android.testOptions.unitTests.all { it.systemProperty("robolectric.graphicsMode", "NATIVE"); it.systemProperty("roborazzi.test.record", "true"); it.maxHeapSize = "3g"
+        it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")
+        // Robolectric fetches its Android once, over the machine's proxy when it has one.
+        System.getenv("HTTPS_PROXY")?.substringAfter("://")?.substringAfter("@")?.trimEnd('/')?.split(":")?.takeIf { p -> p.size == 2 }
+            ?.let { (h, port) -> it.systemProperty("https.proxyHost", h); it.systemProperty("https.proxyPort", port) }
+    }
+    dependencies {
+        testImplementation("org.robolectric:robolectric:4.14.1")
+        testImplementation("io.github.takahirom.roborazzi:roborazzi:1.40.1")
+        testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.40.1")
+        testImplementation("androidx.compose.ui:ui-test-junit4")
+        add("debugImplementation", "androidx.compose.ui:ui-test-manifest")
+    }
+}

@@ -104,7 +104,7 @@ fun TodayScreen(d: TodayData, again: Int, go: (Go) -> Unit) {
 // ---------- pieces ----------
 
 @Composable
-private fun Txt(
+internal fun Txt(
     s: String, size: TextUnit, color: Color, weight: FontWeight = FontWeight.Normal, modifier: Modifier = Modifier,
     lines: Int = Int.MAX_VALUE, tnum: Boolean = false, spacing: TextUnit = TextUnit.Unspecified,
 ) = BasicText(
@@ -113,18 +113,18 @@ private fun Txt(
 )
 
 @Composable
-private fun Modifier.card(): Modifier {
+internal fun Modifier.card(): Modifier {
     val P = LocalPalette.current
     val shape = RoundedCornerShape(22.dp)
     return this.background(P.bg2, shape).then(if (P.dark) Modifier else Modifier.border(1.dp, P.line, shape))
 }
 
 @Composable
-private fun Eyebrow(s: String) = Txt(s.uppercase(), 11.sp, LocalPalette.current.soft, FontWeight.SemiBold, spacing = 0.8.sp)
+internal fun Eyebrow(s: String) = Txt(s.uppercase(), 11.sp, LocalPalette.current.soft, FontWeight.SemiBold, spacing = 0.8.sp)
 
 /** An icon on a soft disc of its colour; it breathes while it is waiting for you. */
 @Composable
-private fun Chip(icon: String, c: Color, waiting: Boolean = false, size: Dp = 42.dp) {
+internal fun Chip(icon: String, c: Color, waiting: Boolean = false, size: Dp = 42.dp) {
     val moving = LocalMotion.current
     val b = if (waiting && moving) rememberInfiniteTransition(label = "breathe")
         .animateFloat(1f, 1.08f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "b") else remember { mutableFloatStateOf(1f) }
@@ -244,7 +244,7 @@ fun Ring(f: Float, color: Color, size: Dp, stroke: Dp, modifier: Modifier = Modi
  * phone leans, and a tap sets it sloshing. With motion off it is still water, only still.
  */
 @Composable
-private fun Liquid(level: Float, color: Color, slosh: Animatable<Float, *>, modifier: Modifier) {
+internal fun Liquid(level: Float, color: Color, slosh: Animatable<Float, *>, modifier: Modifier) {
     val moving = LocalMotion.current
     val tilt = rememberTilt(moving)
     val phase: State<Float> = if (moving) rememberInfiniteTransition(label = "wave")
@@ -438,4 +438,4 @@ private fun MoveCard(d: TodayData, go: (Go) -> Unit, modifier: Modifier) {
     }
 }
 
-private fun fmt(n: Int): String = NumberFormat.getIntegerInstance().format(n)
+internal fun fmt(n: Int): String = NumberFormat.getIntegerInstance().format(n)

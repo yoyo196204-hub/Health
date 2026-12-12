@@ -1,7 +1,11 @@
 package app.health
 
 import android.webkit.WebView
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -62,7 +66,7 @@ import org.json.JSONObject
 import kotlin.math.abs
 
 /**
- * The app's frame, drawn natively: the tab bar, Today, the log button and the toasts. The page is still there
+ * The app's frame, drawn natively: the tab bar, Today, Food (Food.kt), the log button and the toasts. The page is still there
  * underneath, full size, for the screens not yet drawn natively and for every sheet and form; it works out every
  * figure and hands Today over (native.js shellToday), so the two can never disagree. A tap here is sent back as the
  * page's own act, so each thing is done one way. The shell keeps no data of its own.
@@ -72,6 +76,8 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     /** The page has something up over its tab (a sheet, a page, the quick log): it is shown, not the native screen. */
     var cover by mutableStateOf(false)
     var today by mutableStateOf<TodayData?>(null)
+    /** Food's figures, while Food is the tab and the page hands them over (on a wide screen it keeps its own Food). */
+    var food by mutableStateOf<FoodData?>(null)
     var haptics by mutableStateOf("full")
     var motion by mutableStateOf(true)
     var dark by mutableStateOf(false)
@@ -90,8 +96,14 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
             val raw = t.toString()
             if (raw != lastToday) try { today = TodayData.of(t); lastToday = raw } catch (e: Exception) { onError(e) /* the last good Today stays */ }
         }
+        if (tab == "food") {
+            val f = o.optJSONObject("food")
+            if (f == null) { food = null; lastFood = "" }
+            else { val raw = f.toString(); if (raw != lastFood) try { food = FoodData.of(f); lastFood = raw } catch (e: Exception) { onError(e); food = null; lastFood = "" } }
+        }
     }
     private var lastToday = ""
+    private var lastFood = ""
 
     fun takeToast(json: String) {
         val o = try { JSONObject(json) } catch (e: Exception) { return }
@@ -176,17 +188,39 @@ fun Shell(a: MainActivity, s: ShellState, web: WebView) {
             val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
             AndroidView(factory = { web }, modifier = Modifier.fillMaxSize().windowInsetsPadding(bars.union(WindowInsets.ime)))
 
-            val today = s.today
-            val native = s.tab == "today" && !s.cover && today != null
+            val today = s.today; val food = s.food
+            // Which screen the frame draws itself: Today and Food. Any other tab, and anything the page has up over a
+            // tab (a sheet, a page, adding food), is the page's.
+            val which = when {
+                s.cover -> null
+                s.tab == "today" && today != null -> "today"
+                s.tab == "food" && food != null -> "food"
+                else -> null
+            }
             AnimatedVisibility(
-                visible = native,
+                visible = which != null,
                 enter = fadeIn(spring(stiffness = 700f)) + scaleIn(Springs.medium(), initialScale = 0.98f),
                 exit = fadeOut(tween(110)) + scaleOut(tween(110), targetScale = 0.985f),
             ) {
                 // Over the page: it takes every touch, so none reaches the page drawn underneath.
                 Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
                     .windowInsetsPadding(bars)) {
-                    if (today != null) TodayScreen(today, s.again, go = { a.go(it) })
+                    val shown = remember { mutableStateOf("today") }
+                    if (which != null) shown.value = which
+                    // From one native tab to the other, the new one slides in from the side its tab is on.
+                    AnimatedContent(
+                        targetState = shown.value, label = "tab",
+                        transitionSpec = {
+                            val dir = if (TABS.indexOfFirst { it.id == targetState } > TABS.indexOfFirst { it.id == initialState }) 1 else -1
+                            (slideInHorizontally(Springs.medium()) { dir * it / 5 } + fadeIn(tween(160))) togetherWith
+                                (slideOutHorizontally(Springs.medium()) { -dir * it / 6 } + fadeOut(tween(110)))
+                        },
+                    ) { w ->
+                        when (w) {
+                            "food" -> s.food?.let { FoodScreen(it, s.again, a.foodActs) }
+                            else -> s.today?.let { TodayScreen(it, s.again, go = { g -> a.go(g) }) }
+                        }
+                    }
                     Fab(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 64.dp + 16.dp)) { a.go(Go.act("log")) }
                 }
             }
@@ -202,7 +236,7 @@ fun Shell(a: MainActivity, s: ShellState, web: WebView) {
                 }
             }
 
-            ToastHost(s, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = 64.dp + 18.dp)) { a.toastAct() }
+            ToastHost(s, which != null, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = 64.dp + 18.dp)) { a.toastAct() }
         }
     }
 }
@@ -265,7 +299,7 @@ private fun Fab(modifier: Modifier, tap: () -> Unit) {
 
 /** A toast in the shell, for what the page said while Today is up: it rises on a spring, and Undo is one tap. */
 @Composable
-private fun ToastHost(s: ShellState, modifier: Modifier, act: () -> Unit) {
+private fun ToastHost(s: ShellState, native: Boolean, modifier: Modifier, act: () -> Unit) {
     val P = LocalPalette.current
     val t = s.toast
     var shown by remember { mutableStateOf<Toast?>(null) }
@@ -274,7 +308,7 @@ private fun ToastHost(s: ShellState, modifier: Modifier, act: () -> Unit) {
         shown = t; delay(t.ms); if (s.toast?.id == t.id) s.toast = null
     }
     AnimatedVisibility(
-        visible = t != null && s.tab == "today" && !s.cover, modifier = modifier,
+        visible = t != null && native, modifier = modifier,
         enter = slideInVertically(Springs.bouncy()) { it / 2 } + fadeIn() + scaleIn(Springs.bouncy(), initialScale = 0.9f),
         exit = fadeOut(tween(160)) + scaleOut(tween(160), targetScale = 0.96f),
     ) {

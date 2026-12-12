@@ -63,7 +63,12 @@ class Palette(
     /** A colour by the page's name for it (--fuel, --heart…). */
     fun named(n: String?): Color = when (n) {
         "fuel" -> fuel; "pro" -> pro; "heart" -> heart; "sleep" -> sleep; "move" -> move; "body" -> body
-        "good" -> good; "mid" -> mid; "bad" -> bad; "soft" -> soft; else -> accent
+        "good" -> good; "mid" -> mid; "bad" -> bad; "soft" -> soft
+        "carb" -> if (dark) Color(0xFFF0BF4C) else Color(0xFFC98D06)
+        "fat" -> if (dark) Color(0xFFF681A3) else Color(0xFFD94F77)
+        "fibre" -> if (dark) Color(0xFFA2D863) else Color(0xFF4F9A22)
+        "track" -> if (dark) Color(0x12FFFFFF) else Color(0x12191814)
+        else -> accent
     }
     /** The recovery zone's colour: go, care, easy, or not known yet. */
     fun zone(z: String?): Color = when (z) { "go" -> good; "care" -> mid; "easy" -> bad; else -> soft }
@@ -217,6 +222,13 @@ object Ic {
         "sun" to circle(12f, 12f, 4f) + "M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8",
         "cup" to "M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3c-.8 1 .8 2 0 3M12 3c-.8 1 .8 2 0 3",
         "moon" to "M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z",
+        "wave" to "M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0M4 20v-3M9 20v-5M14 20v-7M19 20v-4",
+        "search" to circle(11f, 11f, 6.5f) + "M20 20l-4-4",
+        "back" to "M15 5l-7 7 7 7",
+        "bowl" to "M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5",
+        "copy" to rect(8f, 8f, 12f, 12f, 2.5f) + "M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2",
+        "trash" to "M4.5 7h15M10 7V4.5h4V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5",
+        "again" to "M4 12a8 8 0 0 1 13.7-5.6M18 3v4h-4M20 12a8 8 0 0 1-13.7 5.6M6 21v-4h4",
         "tape" to circle(9f, 12f, 6f) + circle(9f, 12f, 1.5f) + "M15 12h6v4h-6",
     )
 

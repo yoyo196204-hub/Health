@@ -575,6 +575,86 @@ function shellToday() {
     start: early ? { left: DATA_MIN - dataDays(), strap: strapInUse() } : null,
   };
 }
+// Food, drawn by the shell (android/app/src/main/java/app/health/Food.kt): the diary of the day being shown, as plain
+// values. Every word and figure is the one the page's own Food would show (view-food.js), so the two never disagree.
+// On a wide screen the page's Food (diary and adding side by side) stays.
+const dcol = c => String(c).match(/--([a-z]+)/)?.[1] || 'track';
+function shellFood() {
+  if (typeof paneMeal === 'function' && paneMeal()) return null;
+  const T = targets(), t = totals(day), now = todayKey(), isToday = day === now, y = shift(day, -1), ws = weekStart(day);
+  const left = T.kcal - t.k, M = T.model;
+  const carbRef = Math.max(50, (T.kcal - 4 * T.protein - 0.3 * T.kcal) / 4), fatRef = 0.3 * T.kcal / 9;
+  const B = blockPlan(t.p, T.protein);
+  // The card at the top: what is due, or what was just done (flow.js keeps the same state for the page's card).
+  const N = DUE.food?.(), D = FLOW.show.food, done = D && D.until > Date.now() ? D.N : null, w = done && DONE_WORDS[done.id];
+  const picks = N?.picks && isToday ? N.picks.map(x => ({ t: `+ ${x.n}${x.q === 1 ? '' : ` ×${qtxt(x.q)}`}`, s: `${x.p} g`, go: { act: 'q', d: { m: N.m, id: x.id, d: String(x.q) } } })) : [];
+  const ym = nextMeal(), dupe = N && N.id === 'meal' && N.m === ym, yt = totals(y);
+  return {
+    k: day, isToday,
+    title: isToday ? 'Today' : day === shift(now, -1) ? 'Yesterday' : dateLabel(day, { weekday: 'long' }),
+    sub: `Food · ${dateLabel(day, { day: 'numeric', month: 'long' })}`, tl: `#day-${tlCompact(day)}`,
+    prev: shift(day, -1), next: day < now ? shift(day, 1) : null,
+    week: range(7, shift(ws, 6)).map(k => { const x = totals(k); return { k, w: weekday(k), n: +k.slice(8), f: x.n ? Math.min(1, x.k / T.kcal) : 0, c: dcol(dayColor(k, T)), on: k === day, today: k === now, fut: k > now, full: !!(S.food[k] && isComplete(k)) }; }),
+    sum: {
+      left: Math.abs(Math.round(left)), over: left < 0, eaten: Math.round(t.k), target: T.kcal, f: t.k / T.kcal,
+      targetTxt: plainText(fact('kcal')), targetSure: plainText(sureOf('kcal')), burn: plainText(fact('burn') + burnSure(M, T.formula)), burnSure: plainText(sureOf('burn')),
+      macs: [['Protein', 'pro', t.p, T.protein, T.protein], ['Carbs', 'carb', t.c, null, carbRef], ['Fat', 'fat', t.ft, null, fatRef], ['Fibre', 'fibre', t.fb, T.fibre, T.fibre]]
+        .map(([l, c, v, of, ref]) => ({ l, c, v: Math.round(v), of, f: ref ? v / ref : 0 })),
+      known: t.n && t.kn < t.k * 0.97 ? `Carbs and fat known for ${Math.round(t.kn / t.k * 100)}% of the day's energy.` : '',
+      coach: plainText(coach(T, t)), open: fsumOpen(),
+    },
+    blocks: { slots: B.slots, full: B.full, part: B.part, at: B.at, crossed: B.crossed, p: Math.round(t.p), target: T.protein },
+    due: done ? { done: true, c: dcol(done.c), t: typeof w === 'function' ? w(done.m) : w || 'Done', undo: !!FLOW.undo }
+      : N ? { done: false, id: N.id, c: dcol(N.c), icon: N.icon, t: plainText(N.t), s: plainText(N.s || ''), b: plainText(N.b), go: shellGo(N.at), picks } : null,
+    find: dupe ? null : { m: ym, l: `Find ${mealName(ym).toLowerCase()}` },
+    copy: !t.n && yt.n && day <= now ? Math.round(yt.k) : null,
+    meals: MEALS.map(([m, l]) => {
+      const mt = totals(day, m), main = m !== 'snack', list = S.food[day] || [], my = totals(y, m), sk = main && !mt.n && mealSkipped(day, m);
+      const chips = [];
+      if (!sk) {
+        if (!mt.n && my.n) chips.push({ t: 'Yesterday’s', s: fmt(my.k), icon: 'copy', go: { act: 'copy', d: { m } } });
+        for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push({ t: `+ ${f.n.replace(/ \(.*| \/.*/, '')}`, s: fmt(f.k), go: { act: 'q', d: { m, id: f.id, d: '1' } } });
+        chips.splice(3);
+      }
+      if (main && !mt.n && day <= now) chips.push({ t: sk ? '✓ Skipped' : 'Skipped', s: '', on: sk, go: { act: 'skip', d: { m } } });
+      return {
+        m, l, icon: MEAL_IC[m], k: Math.round(mt.k), p: Math.round(mt.p), per: main ? T.perMeal : 0, pOk: main && mt.p >= T.perMeal * PM_OK, n: mt.n || 0,
+        rows: list.map((e, i) => [e, i]).filter(([e]) => e.m === m).map(([e, i]) => ({ i, id: e.id, n: e.n, s: `${portion(e)} · ${r1(e.p * e.q)} g protein`, kc: Math.round(e.k * e.q), k1: e.k, p1: e.p, q: e.q, u: e.u })),
+        chips, plate: list.filter(e => e.m === m).length >= 2,
+      };
+    }),
+    again: day < now ? 'Add today' : 'Again',
+    full: S.food[day] ? { done: isComplete(day), t: isComplete(day) ? 'Counts toward learning your burn.' : isToday && mealsMissing(day).length ? 'Still going: left out of your burn until each meal is logged or skipped.' : 'Looks incomplete, so it is left out of learning your burn.' } : null,
+    split: t.n ? {
+      per: T.perMeal,
+      pbars: MEALS.filter(([m]) => m !== 'snack').map(([m, l]) => { const p = totals(day, m).p; return { l, p: Math.round(p), f: p / T.perMeal }; }),
+      kcal: MEALS.filter(([m]) => totals(day, m).n).map(([m, l]) => ({ l, k: Math.round(totals(day, m).k), pct: Math.round(totals(day, m).k / t.k * 100) })),
+    } : null,
+    lines: shellFoodLines(),
+  };
+}
+// The two rows under the day (protein at each meal over 14 days, food and your mornings), as plain text.
+function shellFoodLines() {
+  const out = [];
+  try {
+    const pl = proteinLine(); if (pl) { const d = document.createElement('div'); d.innerHTML = pl; out.push({ t: plainText(d.querySelector('.nm')?.textContent), s: plainText(d.querySelector('.sub')?.textContent).replace(/\s*why$/, ''), href: '', icon: 'bolt', c: 'pro' }); }
+    const hl = foodHrvLine(); if (hl) { const d = document.createElement('div'); d.innerHTML = hl; out.push({ t: plainText(d.querySelector('.nm')?.textContent), s: plainText(d.querySelector('.sub')?.textContent), href: '#review-links', icon: 'heart', c: 'heart' }); }
+  } catch (e) { logError(e); }
+  return out;
+}
+// A row swiped in the shell: the same as the page's own swipe (view-food.js SWIPE), on the same entry.
+NEV.swipe = r => {
+  if (!r || !/^(fdelrow|fagain)$/.test(r.s) || !Number.isInteger(r.i) || !SWIPE[r.s]) return;
+  const e = (S.food[day] || [])[r.i];
+  if (!e || (r.id && e.id !== r.id)) { render(); return; }
+  SWIPE[r.s]({ dataset: { i: String(r.i) } });
+};
+// A row pinched in the shell: its portion, committed with Undo exactly as the page's own pinch (toys.js).
+NEV.portion = r => {
+  const list = S.food[day] || [], i = r?.i, e = Number.isInteger(i) ? list[i] : null, q = +r?.q;
+  if (!e || (r.id && e.id !== r.id) || !PORTIONS.includes(q)) return;
+  if (portionCommit(e, q, list, i)) buzz('notch');
+};
 // Called after each drawing, and when the quick log opens or closes: where the page is, and Today's figures.
 function shellPush() {
   if (!SHELL.on || SHELL.queued) return;
@@ -589,14 +669,15 @@ function shellPush() {
   Promise.resolve().then(() => {
     SHELL.queued = false;
     const cover = !!overlay || QUICK.on || !!pop || document.body.classList.contains('sheet-open');
-    let today = null;
+    let today = null, food = null;
     if (tab === 'today' && !overlay) try { today = shellToday(); } catch (e) { logError(e); }
-    const msg = JSON.stringify({ tab, cover, today, haptics: S.settings.haptics || 'full', motion: motionOK() });
+    if (tab === 'food' && !overlay) try { food = shellFood(); } catch (e) { logError(e); }
+    const msg = JSON.stringify({ tab, cover, today, food, haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
   });
 }
 function shellToast(msg, ms, action) {
-  if (!SHELL.on || tab !== 'today' || overlay || QUICK.on || typeof NATIVE.shellToast !== 'function') return;
+  if (!SHELL.on || !(tab === 'today' || (tab === 'food' && !(typeof paneMeal === 'function' && paneMeal()))) || overlay || QUICK.on || typeof NATIVE.shellToast !== 'function') return;
   SHELL.toastFn = action && typeof action.fn === 'function' ? action.fn : null;
   nat('shellToast', JSON.stringify({ msg: plainText(msg), ms: ms || 2400, label: SHELL.toastFn ? plainText(action.label) : '' }));
 }
