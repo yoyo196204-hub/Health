@@ -340,7 +340,7 @@ function vLab(kind) {
   const L = LABS[kind];
   if (!L) return vRecovery();
   const res = HR.result && HR.result.type === kind ? HR.result : null, running = HR.mode === kind, s = S.settings;
-  const strapLine = HR.conn === 'on' && HR.bpm != null ? '' : L.strap ? strapIdle('lab') || '' : HR.conn === 'on' ? '' : `<div class="callout lite2"><span class="sub">Works without the strap; with it, your heart rate follows each breath.</span>${strapSupported() ? `<button class="ghost" data-act="hrconnect">${HR.conn === 'connecting' ? 'Connecting…' : 'Connect the strap'}</button>` : ''}</div>`;
+  const strapLine = HR.conn === 'on' && HR.bpm != null ? '' : L.strap ? strapIdle('lab') || '' : HR.conn === 'on' ? '' : `<div class="callout lite2"><span class="sub">Optional strap: with it, your heart rate follows each breath.</span>${strapSupported() ? `<button class="ghost" data-act="hrconnect">${HR.conn === 'connecting' ? 'Connecting…' : 'Connect the strap'}</button>` : ''}</div>`;
   let body = '';
   if (res) body = `<div data-swipe="hrresdone">${res.ok ? (res.who && res.who !== 'me' ? recResultCard(res) : labResult(kind, S.lab[res.k][res.i])) : `<div class="result bad"><b>Not saved</b><p class="sub">${esc(res.why)}</p><button class="solid wide" data-act="hrresdone">Done</button></div>`}</div>`;
   else if (kind === 'breathe' || kind === 'rf') {
@@ -353,7 +353,7 @@ function vLab(kind) {
         <h3>How long</h3>${seg('brmin', [2, 3, 5, 10, 15, 20].map(m => [m, `${m} min`]), s.brMin, 'tight')}
         <h3>Feel each breath</h3>${seg('brhap', [['on', 'Vibrate'], ['off', 'Silent']], s.brHaptic, 'tight')}
         <button class="solid wide" data-act="labgo" data-k="breathe">Start · ${s.brMin} min</button>`
-      : `${para('Lie still with the strap on and follow the circle: five rates, two minutes each.')}
+      : `${para('Lie still, strap on, and follow the circle: five rates, two minutes each.')}
         <button class="solid wide" data-act="labgo" data-k="rf" ${HR.conn === 'on' ? '' : 'disabled'}>Start · 10 min</button>`}`;
   } else if (kind === 'ortho') {
     body = running ? `<div class="strap st-live">${liveHead()}<p class="eyebrow center" id="labclock"></p><p class="sub center big" id="labstage"></p><button class="ghost wide" data-act="labstop">Cancel</button></div>`

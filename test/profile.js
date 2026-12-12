@@ -10,7 +10,7 @@
 // action's time goes.
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
-const { seedV3 } = require('./seed.js');
+const { seedV3, seedDays } = require('./seed.js');
 const root = path.join(__dirname, '..');
 let pw; try { pw = require('playwright'); } catch (e) { pw = require('playwright-core'); }
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
@@ -32,6 +32,8 @@ function heavySeed() {
     if (n < 150 && !S.food[k] && n % 4) S.food[k] = S.food[dk(2)] || S.food[dk(4)];
     if (n < 200 && n % 9 === 0) S.weights[k] ??= Math.round((97 - n * 0.015 + rnd()) * 10) / 10;
   }
+  // The last ten days in full detail, for the day's timeline.
+  seedDays(S, now);
   return S;
 }
 
@@ -40,7 +42,8 @@ const SIZES = { phone: { width: 412, height: 915 }, tablet: { width: 1413, heigh
 if (process.env.W) { for (const k in SIZES) delete SIZES[k]; SIZES.custom = { width: +process.env.W, height: +(process.env.H || 915) }; }
 const SCREENS = [['today', 'Today'], ['food', 'Food'], ['recovery-rec', 'Heart · Recovery'], ['recovery-sleep', 'Heart · Sleep'], ['recovery-cardio', 'Heart · Cardio'],
   ['review-energy', 'Insights · Energy'], ['review-body', 'Insights · Body'], ['review-long', 'Insights · Long game'], ['review-links', 'Insights · Links'],
-  ['strap-live', 'Strap · Live'], ['strap-sessions', 'Strap · Sessions'], ['strap-trends', 'Strap · Trends'], ['strap-cal', 'Strap · Calibrate'], ['watch', 'Watch']];
+  ['strap-live', 'Strap · Live'], ['strap-sessions', 'Strap · Sessions'], ['strap-trends', 'Strap · Trends'], ['strap-cal', 'Strap · Calibrate'], ['watch', 'Watch'],
+  ['day-' + (() => { const y = new Date(); y.setDate(y.getDate() - 1); return `${y.getFullYear()}${String(y.getMonth() + 1).padStart(2, '0')}${String(y.getDate()).padStart(2, '0')}`; })(), 'Day timeline']];
 
 // Frame gaps, as the page's own frames saw them, from start() to stop().
 const FRAMES = () => {
@@ -258,6 +261,21 @@ async function run(browser, size, seed, url) {
   {
     const a = await at('#tabs a[href="#today"]'), b = await at('#tabs a[href="#recovery"]');
     if (a && b) gest.push(await measure('Slide along the tab bar', () => touch(line(a.x + a.w / 2, a.y + 20, b.x + b.w / 2, b.y + 20, 30)), 1100, true));
+  }
+  // The day's timeline: a finger along the chart (the cursor, its readout and a detent at each event), then two
+  // fingers spreading it to the two-hour window and letting go.
+  await home(SCREENS[SCREENS.length - 1][0]);
+  {
+    const r = await at('#view canvas.tlcur');
+    if (r) {
+      gest.push(await measure('Scrub the day timeline', () => touch(line(r.x + 6, r.y + r.h / 2, r.x + r.w - 6, r.y + r.h / 2 + 3, 40))));
+      const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      gest.push(await measure('Pinch the day timeline', async () => {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx - 20, y: cy, id: 0 }, { x: cx + 20, y: cy, id: 1 }] });
+        for (let i = 1; i <= 16; i++) { const d = 20 + i * 9; await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx - d, y: cy, id: 0 }, { x: cx + d, y: cy, id: 1 }] }); await page.waitForTimeout(16); }
+        await lift();
+      }, 900));
+    }
   }
   // A night held until its sheet peeks, then slid up to keep it.
   await home('recovery-sleep');

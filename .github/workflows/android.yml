@@ -47,6 +47,11 @@ jobs:
       - name: Contradictions
         run: node test/contradict.js
 
+      # The maths moving to Kotlin (android/app/src/main/java/app/health/engine) must give the web engine's figures on
+      # the same data: test/parity.js writes what the web engine works out, ParityTest.kt checks the Kotlin against it.
+      - name: Kotlin engine matches
+        run: gradle -p android testReleaseUnitTest --no-daemon
+
       # The screens in a real browser: a page that cannot be scrolled or a bar in the wrong place fails the build.
       - name: Screen tests
         run: |
