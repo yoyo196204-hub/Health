@@ -19,16 +19,19 @@ function loadScript(src) {
 // The product list, read once into an index by barcode and a search list by name and brand.
 function offLoad() {
   if (OFF) return Promise.resolve(OFF);
+  // Indexed in slices between frames (feel.js sliced): read in one go it held the screen still for a third of a
+  // second on a mid-range phone, right as Add food slid in.
   return offLoad.p ||= loadScript('products.js').then(() => {
-    const map = new Map(), rows = [];
-    for (const line of (self.OFFDB || '').split('\n')) {
+    const map = new Map(), rows = [], lines = (self.OFFDB || '').split('\n');
+    self.OFFDB = '';
+    return sliced(lines, line => {
       const i = line.indexOf('|');
-      if (i < 8) continue;
+      if (i < 8) return;
       const code = line.slice(0, i), [, n, b] = line.split('|', 3);
       map.set(code, line); rows.push([fnorm(`${n} ${b}`), code]);
-    }
-    self.OFFDB = '';
-    OFF = { map, rows };
+    }).then(() => ({ map, rows }));
+  }).then(o => {
+    OFF = o;
     if (addMeal() && (query || cat === 'kirana')) refreshAdd();
     return OFF;
   });
@@ -131,9 +134,12 @@ function wholeLoad() {
   if (WHOLE) return Promise.resolve(WHOLE);
   // Indian recipes from INDB come with it, in their own list, searched first.
   return wholeLoad.p ||= Promise.all([loadScript('whole.js'), loadScript('indb.js')]).then(() => {
-    const read = s => { const map = new Map(), rows = []; for (const line of (s || '').split('\n')) { const id = line.slice(0, line.indexOf('|')); map.set(id, line); rows.push([fnorm(line.split('|', 2)[1]), id]); } return { map, rows }; };
-    WHOLE = read(self.ONDB); WHOLE.indb = read(self.INDBD);
+    const read = s => { const map = new Map(), rows = []; return sliced((s || '').split('\n'), line => { const id = line.slice(0, line.indexOf('|')); map.set(id, line); rows.push([fnorm(line.split('|', 2)[1]), id]); }).then(() => ({ map, rows })); };
+    const on = self.ONDB, ind = self.INDBD;
     self.ONDB = ''; self.INDBD = '';
+    return Promise.all([read(on), read(ind)]);
+  }).then(([w, ind]) => {
+    WHOLE = w; WHOLE.indb = ind;
     if (addMeal() && query) refreshAdd();
     return WHOLE;
   });

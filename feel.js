@@ -117,9 +117,9 @@ function audioUnlock() {
     src.buffer = b; src.connect(actx.destination); src.start(0);
   } catch (e) { /* no audio here */ }
 }
-// Done in the first idle moment after the tap, not inside it: Chromium lets a page start sound at any time after a tap (sticky
+// Done once the tap's movement has settled and the phone is idle, not inside it or during the movement: Chromium lets a page start sound at any time after a tap (sticky
 // activation), and making the audio context is a long task that would delay what the tap shows.
-for (const t of ['pointerup', 'touchend', 'keydown', 'click']) document.addEventListener(t, () => { if (!(actx && actx.state === 'running') && !audioUnlock.q) { audioUnlock.q = true; (self.requestIdleCallback || setTimeout)(() => { audioUnlock.q = false; audioUnlock(); }, { timeout: 500 }); } }, { capture: true, passive: true });
+for (const t of ['pointerup', 'touchend', 'keydown', 'click']) document.addEventListener(t, () => { if (!(actx && actx.state === 'running') && !audioUnlock.q) { audioUnlock.q = true; whenStill(() => { audioUnlock.q = false; audioUnlock(); }); } }, { capture: true, passive: true });
 // Work a touch asks for (a save, a redraw) runs after the next frame has been drawn, so what the finger did shows
 // first and the work never sits inside the touch handler.
 // Focus a field from a script and bring up the keyboard with it (the app asks Android for it: Bridge.kt keyboard).
@@ -134,8 +134,32 @@ function afterFrame(fn) { requestAnimationFrame(() => setTimeout(fn, 0)); }
 // for it, since a long task in the middle of a movement is a visible stutter.
 const MOVE = { t: 0 };
 function moving() {
-  if (performance.now() - MOVE.t < 120) return true;
-  try { return document.getAnimations().some(a => a.playState === 'running' && a.effect?.getComputedTiming?.().iterations !== Infinity); } catch (e) { return false; }
+  const now = performance.now();
+  if (now - MOVE.t < 120) return true;
+  // Asking the page for its animations walks every element: the answer is kept for 100 ms.
+  if (now - (MOVE.askedAt || 0) < 100) return MOVE.css;
+  MOVE.askedAt = now;
+  try { MOVE.css = document.getAnimations().some(a => a.playState === 'running' && a.effect?.getComputedTiming?.().iterations !== Infinity); } catch (e) { MOVE.css = false; }
+  return MOVE.css;
+}
+// Work that can wait, done once nothing is moving and the phone is idle (at most `most` ms later).
+function whenStill(fn, most = 2000) {
+  const t0 = performance.now(), idle = self.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 50));
+  const go = () => idle(() => { if (moving() && performance.now() - t0 < most) go(); else fn(); }, { timeout: 400 });
+  go();
+}
+// A long list worked through in slices of a few milliseconds, each in an idle moment with nothing moving, so building
+// an index of thousands of foods never holds up a frame. Resolves when every item is done.
+function sliced(items, each, ms = 6) {
+  return new Promise(ok => {
+    let i = 0;
+    const step = () => {
+      const end = performance.now() + ms;
+      while (i < items.length && performance.now() < end) each(items[i++]);
+      if (i < items.length) whenStill(step, 600); else ok();
+    };
+    whenStill(step, 600);
+  });
 }
 function motionOK() {
   const m = S?.settings?.motion || 'system';
