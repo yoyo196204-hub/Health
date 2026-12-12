@@ -792,7 +792,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     const r = await page.evaluate(() => trRead(1).then(E => {
       const tap = E.filter(e => e.k === 'tap' && /^weigh/.test(e.a)).pop(), sh = E.filter(e => e.k === 'sheet' && e.n === 'weigh');
       const U = trSummary(E, 1);
-      return { tap, open: sh.find(e => e.e === 'open'), close: sh.find(e => e.e === 'close'), text: trText(U), ui: U.ui.find(u => u.n === 'weigh'), stuck: E.some(e => e.k === 'warn' && /sheet-(stuck|not-shown)/.test(e.w) && /weigh/.test(e.d)) };
+      return { tap, open: sh.filter(e => e.e === 'open').pop(), close: sh.filter(e => e.e === 'close').pop(), text: trText(U), ui: U.ui.find(u => u.n === 'weigh'), stuck: E.some(e => e.k === 'warn' && /sheet-(stuck|not-shown)/.test(e.w) && /weigh/.test(e.d)) };
     }));
     if (process.env.DEBUG) console.log(JSON.stringify(r.tap), r.open, r.close);
     assert.ok(r.tap && r.tap.lat >= 0 && r.tap.fr > 0, `the tap keeps its answer time and frames: ${JSON.stringify(r.tap)}`);
