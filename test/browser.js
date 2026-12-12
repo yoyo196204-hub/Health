@@ -737,8 +737,39 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       if (kind) await shut(); else { await p2.evaluate(() => history.back()); await p2.waitForFunction(() => !overlay, null, { timeout: 3000 }); await p2.waitForTimeout(80); }
       assert.strictEqual(await cover(), false, `${act}: Today and the tab bar come back once the sheet has gone`);
     }
+    // Sync now on the sources screen: the button changes at once, and a tap during a read says one is running.
+    await p2.evaluate(() => { SYNC.busy = false; ACT.sync(); }); await p2.waitForTimeout(100);
+    assert.strictEqual(await p2.evaluate(() => SYNC.busy), true, 'a read starts');
+    await p2.evaluate(() => ACT.sync()); await p2.waitForTimeout(100);
+    assert.match(await p2.textContent('#toast'), /Already reading Health Connect/);
     assert.deepStrictEqual(errs, []);
     await c2.close();
+  });
+  await test('taps the usage log found doing nothing now answer', async () => {
+    // A link to the part already shown goes back to its top instead of doing nothing.
+    await go('review'); await page.evaluate(() => { location.hash = 'review-energy'; }); await page.waitForTimeout(500);
+    await page.evaluate(() => scrollTo(0, 600)); await page.waitForTimeout(100);
+    const same = await page.evaluate(() => { const a = [...document.querySelectorAll('#view a[href="#review-energy"]')].find(x => { const r = x.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }); if (a) a.id = 'sametest1'; return !!a; });
+    if (same) { await page.click('#sametest1'); await page.waitForTimeout(700); assert.ok(await page.evaluate(() => scrollY) < 60, 'a tap on the part already open scrolls back to it'); }
+    await go('today'); await page.evaluate(() => scrollTo(0, 400));
+    await page.evaluate(() => { const a = document.createElement('a'); a.href = '#today'; a.id = 'sametest'; a.textContent = 'Today'; document.querySelector('#view').prepend(a); });
+    await page.evaluate(() => document.getElementById('sametest').click()); await page.waitForTimeout(700);
+    assert.ok(await page.evaluate(() => scrollY) < 60, 'Today from Today goes back to the top');
+    // A number with a why sheet opens it with a plain tap (kcal left on Food).
+    await go('food');
+    const ok = await page.evaluate(() => {
+      const n = [...document.querySelectorAll('#view .num, #view [data-why]')].find(x => !x.closest('a, button, [data-act], [data-press], [data-hold], [data-scrub], [data-swipe]') && whyKey(x) && x.getBoundingClientRect().height > 0);
+      if (!n) return null; n.id = 'numtest'; return whyKey(n);
+    });
+    assert.ok(ok, 'Food shows a number that a why sheet explains');
+    await page.evaluate(() => document.getElementById('numtest').scrollIntoView({ block: 'center' })); await page.waitForTimeout(150);
+    await page.click('#numtest', { force: true }); await page.waitForTimeout(600);
+    assert.strictEqual(await page.evaluate(() => location.hash), '#why-' + ok);
+    await page.evaluate(() => history.back()); await page.waitForTimeout(500);
+    // A watch kind with nothing in the period says so instead of ignoring the tap.
+    await go('watch');
+    if (await page.$('#view .wvcats button[aria-disabled="true"]')) { await page.click('#view .wvcats button[aria-disabled="true"]', { force: true }); await page.waitForTimeout(200); assert.match(await page.textContent('#toast'), /^No .+ from the watch in this period/); }
+    if (await page.$('#view .wvcats button.on')) { const k = await page.evaluate(() => WV.cat); await page.click('#view .wvcats button.on', { force: true }); await page.waitForTimeout(200); assert.strictEqual(await page.evaluate(() => WV.cat), k); }
   });
   await test('weigh in: steppers, a reading kept, a typo caught and undone', async () => {
     await go('today');

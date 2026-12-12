@@ -263,6 +263,14 @@ let whyPressed = false;
   document.addEventListener('pointerup', () => { if (whyPressed) setTimeout(() => { whyPressed = false; }, 350); }, true);
   document.addEventListener('click', e => { if (whyPressed) { whyPressed = false; e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('contextmenu', e => { if (e.target.closest?.('.num, [data-why]') && whyKey(e.target.closest('.num, [data-why]'))) e.preventDefault(); });
+  // A tap on a number that sits on nothing else to press (kcal left on Food, say) opens its why sheet too.
+  document.addEventListener('click', e => {
+    const n = e.target.closest?.('.num, [data-why]');
+    if (!n || e.defaultPrevented || e.target.closest('a, button, [data-act], [data-press], [data-hold], [data-scrub], [data-swipe], input, select, textarea, label, .sheet .amount') || peekable(e.target)) return;
+    const key = whyKey(n);
+    if (!key) return;
+    buzz('tick'); hintDone('why'); navTo('why-' + key);
+  });
 })();
 function whyKey(n) {
   const own = n.closest('[data-why]')?.dataset.why;

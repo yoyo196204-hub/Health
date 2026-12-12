@@ -401,7 +401,7 @@ function ogFile(f) {
 function vOpenGym(P) {
   const C = P.C, g = ogMerge(C, true), n = o => Object.keys(o).length;
   const others = C.other.slice(0, 8).map(esc).join(', ') + (C.other.length > 8 ? ` and ${C.other.length - 8} more` : '');
-  return `<div class="scrim"></div><aside class="sheet" role="dialog" aria-label="Bring in openGym" data-key="opengym"><div class="grab"></div>
+  return `<div class="scrim" data-act="importno"></div><aside class="sheet" role="dialog" aria-label="Bring in openGym" data-key="opengym"><div class="grab"></div>
     <div class="eyebrow">From ${esc(P.from || 'openGym')}</div><h1>Bring in openGym?</h1>
     ${table([trow('Lifting sessions in the file', fmt(n(C.lifts))), trow('New here', fmt(g.added), 'strong'), g.updated ? trow('Updated from openGym', fmt(g.updated)) : '',
       g.removed ? trow('No longer in openGym, removed', fmt(g.removed)) : '', g.kept ? trow('Logged in Health that day, kept', fmt(g.kept), 'muted') : '',
