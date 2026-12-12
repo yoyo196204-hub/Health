@@ -128,6 +128,42 @@ function sleepTiming() {
   s += `<line class="cur" x1="0" x2="0" y1="${T - 2}" y2="${H - B}" style="transform:translateX(${X(last).toFixed(1)}px)"/><text class="rdout" x="${W - R}" y="11" text-anchor="end">${esc(rd[last])}</text>`;
   return `${s}</svg>${legend([['goal', `usual ${hm(on)}–${hm(off)}`], ['b off', 'over an hour off']])}`;
 }
+// Phone use late in the evening beside that night's sleep and the Bip's overnight HRV (ScreenTime.kt reads it, on
+// the phone only, once Usage access is allowed in Android settings). A night is keyed by the morning it ends on.
+const SCR = { at: 0 };
+function scrAsk() { if (Date.now() - SCR.at < 30 * 60e3) return; SCR.at = Date.now(); nat('scrRead', 10); }
+if (typeof NEV !== 'undefined') NEV.screen = r => {
+  if (!r?.nights) return;
+  for (const [k, v] of Object.entries(r.nights)) { const x = cleanScr(v); if (DATE.test(k) && x) S.scr[k] = x; }
+  save();
+  if (tab === 'recovery' && SUB.recovery === 'sleep') renderView();
+};
+// Minutes on the phone after 10 pm (steps 8 to 31 of the 20:00 to 04:00 night).
+const scrLate = k => S.scr[k].b.slice(8).reduce((a, b) => a + b, 0);
+// Nights with more and less phone after 10 pm, split at your median: when you fell asleep, and overnight HRV.
+function scrLink() {
+  const ks = Object.keys(S.scr).filter(k => S.sleepx[k]?.on != null);
+  if (ks.length < 14) return { n: ks.length };
+  const med = median(ks.map(scrLate)), hi = ks.filter(k => scrLate(k) > med), lo = ks.filter(k => scrLate(k) <= med);
+  const hv = a => a.map(k => S.wx[k]?.hv).filter(Number.isFinite);
+  return { n: ks.length, hi: hi.length, lo: lo.length, on: wvCompare(hi.map(k => S.sleepx[k].on), lo.map(k => S.sleepx[k].on)), hv: wvCompare(hv(hi), hv(lo)) };
+}
+function screenSection() {
+  if (typeof NATIVE?.scrAllowed !== 'function') return '';
+  const opt = { why: ['screen', 'The evidence'], id: 'rc-screen' };
+  if (nat('scrAllowed') !== true) return sec('Phone after 10 pm', `${para('See late phone use beside that night’s sleep and next-morning HRV. Allow Usage access for Health in Android settings; it stays on the phone.')}<div class="rowb"><button class="solid" data-act="scrallow">Open Usage access</button></div>`, opt);
+  scrAsk();
+  const days = range(30), bars = {};
+  for (const k of days) if (S.scr[k]) bars[k] = scrLate(k);
+  const c = chart({ days, bars, zero: true, fy: v => Math.round(v), h: 120, c: 'var(--sleep)', read: k => S.scr[k] ? `${dateLabel(k, { weekday: 'short', day: 'numeric', month: 'short' })} · ${scrLate(k)} min${Object.keys(S.scr[k].a)[0] ? ` · ${Object.keys(S.scr[k].a)[0]}` : ''}` : '' });
+  if (!c) return sec('Phone after 10 pm', para('Allowed. Nights show here from tomorrow; Android keeps about a week of detail, so the app saves each night as it reads it.'), opt);
+  const L = scrLink(), side = (C, u, more, less) => !C ? '' : C.clear
+    ? `${Math.round(Math.abs(C.d))} ${u} ${C.d > 0 ? more : less} (95% interval ${Math.round(C.lo)} to ${Math.round(C.hi)})`
+    : `no clear difference (${Math.round(C.lo)} to ${Math.round(C.hi)} ${u})`;
+  const line = L.n < 14 ? `${L.n} of 14 nights with sleep so far; then your heavier and lighter phone nights are compared.`
+    : `On your ${L.hi} heavier phone nights against ${L.lo} lighter: asleep ${side(L.on, 'min', 'later', 'earlier')}${L.hv ? `; overnight HRV ${side(L.hv, 'ms', 'higher', 'lower')}` : ''}. A link, not a cause.`;
+  return sec('Phone after 10 pm', `${c}${para(line)}`, opt);
+}
 // What the Bip measures while you sleep, each against its own normal: overnight HRV, breathing rate, blood oxygen in
 // sleep (read only for repeated low nights), and for interest the VO2max estimate.
 function nightSection() {
@@ -191,7 +227,7 @@ function vRecovery() {
   const H = hrProfile(), nav = subnav('recovery', [['rec', 'Recovery'], ['sleep', 'Sleep'], ['cardio', 'Cardio']]), on = SUB.recovery;
   // Until this morning's check is done (or a session is running), it comes first: it is what the day's number waits for.
   const amFirst = !S.hrv[todayKey()] && (new Date().getHours() < 12 || HR.mode === 'morning') && strapInUse();
-  const body = on === 'sleep' ? part(sleepSection) + part(nightSection)
+  const body = on === 'sleep' ? part(sleepSection) + part(screenSection) + part(nightSection)
     : on === 'cardio' ? part(cardioHeart) + part(calRow)
     : `${amFirst ? '' : part(recoveryHero)}${amCardDue() ? sec('Morning check', strapBlock('morning') + strapMsg(), { why: ['hrv', 'Why mornings'] }) : ''}${amFirst ? part(recoveryHero) : ''}${part(trendSection)}${part(illLine)}`;
   return `${appbar('Heart', `Resting ${H.restDefault ? '~' : ''}${H.rest} · max ${H.maxSrc === 'formula' ? '~' : ''}${H.max} bpm${H.restDefault || H.maxSrc === 'formula' ? ' (est.)' : ''}`, `${strapPill()}${NATIVE ? syncPill() : ''}`)}${part(ctxLine)}${nav}${part(dueCard, 'recovery')}${body}${watchRow()}`;

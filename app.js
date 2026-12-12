@@ -408,6 +408,7 @@ const ACT = {
   fullsync: () => syncNow(90),
   hcask: () => hcAsk(),
   zepp: () => openZepp(),
+  scrallow: () => { buzz('tick'); nat('scrOpen'); },
   htr: el => { if (HT.k === el.dataset.v) return; HT.k = el.dataset.v; buzz('tick'); renderView(); },
   jump: el => {
     const id = el.dataset.to, owner = SUBOF[id];

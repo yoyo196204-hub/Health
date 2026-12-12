@@ -253,6 +253,13 @@ function cleanFresh(v) {
   if (Array.isArray(v.err)) r.err = v.err.slice(0, 8).map(x => str(x, 160)).filter(Boolean);
   return r;
 }
+// One night of phone use: minutes in each 15-minute step from 20:00 to 04:00, and the five apps used most.
+function cleanScr(v) {
+  if (!obj(v) || !Array.isArray(v.b) || v.b.length !== 32) return null;
+  const a = {};
+  if (obj(v.a)) for (const n of Object.keys(v.a).slice(0, 5)) { const m = num(v.a[n], 0, 480); if (m != null && str(n, 30).trim()) a[str(n, 30).trim()] = Math.round(m); }
+  return { b: v.b.map(x => Math.round(num(x, 0, 15) || 0)), a };
+}
 function cleanWx(v) {
   if (!obj(v)) return null;
   const r = {};
@@ -345,6 +352,8 @@ function sanitize(raw) {
     steps: dated(raw.steps, reading), sleep: dated(raw.sleep, reading),
     rhr: dated(raw.rhr, reading), sleepx: dated(raw.sleepx, cleanSleepx), manual,
     wx: dated(raw.wx, cleanWx),
+    // Phone use from 20:00 to 04:00, keyed by the morning it ends on (view-recovery.js screenSection), kept a year.
+    scr: dated(raw.scr, cleanScr, 366),
     ex: dated(raw.ex, a => { const x = list(a, 20, cleanEx); return x.length ? x : null; }),
     food: dated(raw.food, a => { const x = list(a, 80, e => cleanFood(e, true)); return x.length ? x : null; }),
     full: dated(raw.full, v => v === false || v === true ? v : null),
@@ -689,7 +698,7 @@ function restoreSnapshot(id) {
 const STREAMS = {
   food: ['Food log', ['food', 'full', 'skip']],
   body: ['Weigh-ins and waist', ['weights', 'waist']],
-  activity: ['Watch and recovery', ['steps', 'stb', 'sleep', 'sleepx', 'rhr', 'wx', 'ex', 'hrv', 'hrd', 'sth', 'lab']],
+  activity: ['Watch and recovery', ['steps', 'stb', 'sleep', 'sleepx', 'rhr', 'wx', 'ex', 'hrv', 'hrd', 'sth', 'lab', 'scr']],
   training: ['Training', ['lifts', 'cardio', 'prehab', 'swaps']],
 };
 function usage() {

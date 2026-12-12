@@ -665,6 +665,21 @@ test('sleep regularity index: identical nights score 100, shifted nights score l
   const v = run(c, 'sri().v');
   assert.ok(Math.abs(v - (-100 + 200 * (1440 - 240) / 1440)) < 1, `SRI ${v}`);
 });
+test('late phone use: a night is cleaned to 32 steps, and heavier nights are compared with lighter ones only from 14', c => {
+  run(c, 'S = sanitize({}); var SCRUB = {}, PRESS = {}, SWIPE = {};');
+  for (const f of ['ui.js', 'view-watch.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  if (!run(c, 'typeof scrLink')?.startsWith('f')) vm.runInContext(fs.readFileSync(path.join(root, 'view-recovery.js'), 'utf8'), c, { filename: 'view-recovery.js' });
+  assert.strictEqual(run(c, 'cleanScr({ b: [1, 2] })'), null);
+  assert.strictEqual(run(c, 'JSON.stringify(cleanScr({ b: Array(32).fill(12.4), a: { Instagram: 40.4, x: -3 } }))'), JSON.stringify({ b: Array(32).fill(12), a: { Instagram: 40 } }));
+  // 20 nights: on heavy nights (an hour on the phone after 10) sleep starts 45 minutes later.
+  run(c, `for (let n = 1; n <= 20; n++) { const k = shift(todayKey(), -n), heavy = n % 2; S.scr[k] = cleanScr({ b: Array(32).fill(0).map((_, i) => i >= 8 && i < 12 && heavy ? 15 : 0), a: {} }); S.sleepx[k] = { d: 80, l: 250, r: 100, w: 20, on: (heavy ? 15 : -30) + (n % 3) }; }`);
+  const L = run(c, 'scrLink()');
+  assert.deepStrictEqual([L.n, L.hi, L.lo], [20, 10, 10]);
+  assert.ok(L.on.clear && Math.abs(L.on.d - 45) < 3, `later by ${L.on.d}`);
+  assert.strictEqual(L.hv, null, 'no overnight HRV, no comparison');
+  run(c, `for (const k of Object.keys(S.scr).slice(0, 8)) delete S.scr[k];`);
+  assert.strictEqual(run(c, 'scrLink()').on, undefined, 'under 14 nights: no comparison');
+});
 test('recovery number sits inside the zone the verdict chose', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); memo.clear()');
   const R = run(c, 'recoveryScore(shift(todayKey(), -1))'), lv = R.level;

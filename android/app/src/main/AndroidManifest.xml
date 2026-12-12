@@ -31,6 +31,9 @@
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
 
     <!-- Haptics come from the phone's vibration engine. -->
+    <!-- Usage access, which you allow yourself in Android settings: late-evening phone use is set beside that night's
+         sleep, read and kept on the phone only. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Asking once to be left out of battery optimisation, so OxygenOS does not stop a strap session or a reminder. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
