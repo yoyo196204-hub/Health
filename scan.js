@@ -224,7 +224,7 @@ function vScan(meal) {
     <div class="scanman big"><input id="scancode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="14" placeholder="The number under the bars" aria-label="Barcode number" autocomplete="off" value="${esc(SCAN.hit || SCAN.miss ? SCAN.code : '')}"><button class="ghost" data-act="scantype">Look up</button></div>
     ${card || `<p class="hint">13 digits on most packs, 8 on small ones. It looks up as soon as the number is whole. Searching by name on Add food finds packs too.</p>`}`;
 }
-FLING.scanagain = () => { SCAN.hit = SCAN.miss = null; renderView(); setTimeout(() => { const i = $('#scancode'); if (i) { i.value = ''; i.focus(); } }, 0); };
+FLING.scanagain = () => { SCAN.hit = SCAN.miss = null; renderView(); setTimeout(() => { const i = $('#scancode'); if (i) { i.value = ''; typeIn(i); } }, 0); };
 // Typing: a whole, valid barcode looks itself up.
 function scanTyped(el) {
   const c = el.value.replace(/\D/g, '');
@@ -232,8 +232,8 @@ function scanTyped(el) {
   if ((c.length === 8 || c.length === 12 || c.length === 13) && eanOK(c) && c !== SCAN.code) { el.blur(); scanFound(c); }
 }
 function scanAct(a, el) {
-  if (a === 'scango') { day = el.dataset.k || todayKey(); SCAN.hit = SCAN.miss = null; SCAN.code = ''; navTo(`scan-${el.dataset.m || nextMeal()}`); offLoad().catch(e => logError(e, 'scan:products')); setTimeout(() => $('#scancode')?.focus(), 350); return true; }
-  if (a === 'scanagain') { SCAN.hit = SCAN.miss = null; SCAN.code = ''; buzz('tick'); render(); const i = $('#scancode'); if (i) { i.value = ''; i.focus(); } return true; }
+  if (a === 'scango') { day = el.dataset.k || todayKey(); SCAN.hit = SCAN.miss = null; SCAN.code = ''; navTo(`scan-${el.dataset.m || nextMeal()}`); offLoad().catch(e => logError(e, 'scan:products')); setTimeout(() => typeIn($('#scancode')), 350); return true; }
+  if (a === 'scanagain') { SCAN.hit = SCAN.miss = null; SCAN.code = ''; buzz('tick'); render(); const i = $('#scancode'); if (i) { i.value = ''; typeIn(i); } return true; }
   if (a === 'scantype') {
     const c = ($('#scancode')?.value || '').replace(/\D/g, '');
     if (!eanOK(c)) { buzz('warn'); toast('That is not a whole barcode: check the digits'); return true; }

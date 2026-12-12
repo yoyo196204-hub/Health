@@ -23,6 +23,13 @@ class Bridge(private val a: MainActivity) {
 
     // The error log: a crash from the last run, once, and Copy
     @JavascriptInterface fun crashTake(): String? = Crash.take(a)
+    // A field the page focused by itself (Find on the add page, a scan code) gets the keyboard: Android shows it
+    // for a tap on the field, not for focus() from a script, so the page asks for it here.
+    @JavascriptInterface fun keyboard() = a.main.post {
+        if (!a.web.hasFocus()) a.web.requestFocus()
+        (a.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+            .showSoftInput(a.web, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+    }
     @JavascriptInterface fun copy(text: String) = a.main.post {
         val cm = a.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
         cm.setPrimaryClip(android.content.ClipData.newPlainText("Health errors", text))
