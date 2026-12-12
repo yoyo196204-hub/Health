@@ -59,6 +59,17 @@
   .sheet { background: var(--glassbg); -webkit-backdrop-filter: blur(28px) saturate(1.5); backdrop-filter: blur(28px) saturate(1.5);
     box-shadow: 0 -1px 0 var(--glassline), 0 -20px 50px -24px rgba(0, 0, 0, .5), var(--lit), 0 220px 0 0 var(--glassbg); }
 }
+/* On a phone, solid instead of blurred. A blur behind something that moves (a sheet sliding, a bar the page scrolls
+   under) is worked out again on every frame, and a mid-range phone's graphics drop frames doing it. The surfaces were
+   nearly opaque already, so solid looks the same; tablets and computers keep the glass. */
+@media (pointer: coarse) and (max-width: 899px) {
+  #tabs, .sheet, .addhead, .addfoot, #ptr { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .sheet { background: var(--bg2); box-shadow: 0 -1px 0 var(--glassline), 0 -20px 50px -24px rgba(0, 0, 0, .5), var(--lit), 0 220px 0 0 var(--bg2); }
+  #tabs { background: var(--bar); }
+  .addhead { background: var(--bg); }
+  .addfoot { background: var(--bg2); }
+  .scrim { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 
 /* ---------- the ambient tint ----------
    The recovery colour (depth.js ambient), very faint, at the top of every screen. Body isolates its own layering so
