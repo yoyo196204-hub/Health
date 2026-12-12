@@ -728,7 +728,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       assert.strictEqual(await cover(), true, `${act}: the sheet covers the shell's Today`);
       // A meal's + opens that meal's add page; the others open a sheet.
       if (kind) { assert.ok(await p2.evaluate(() => !!document.querySelector('#sheet .sheet')), `${act}: a sheet is up`); assert.strictEqual(await p2.evaluate(() => pop?.kind), kind); }
-      else assert.strictEqual(await p2.evaluate(() => overlay), 'add-breakfast');
+      else assert.deepStrictEqual(await p2.evaluate(() => [overlay?.type, overlay?.key]), ['add', 'breakfast']);
       if (act === 'weigh') {
         const v0 = await p2.evaluate(() => +document.querySelector('#wgin').value);
         await p2.tap('#sheet .step[data-d="1"]'); await p2.waitForTimeout(150);
