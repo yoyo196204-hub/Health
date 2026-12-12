@@ -369,7 +369,7 @@ function hrProfile() {
     }
     rest = Math.round(rest);
     const max = useSeen ? seen : est;
-    return { est, max, maxSrc: useSeen ? 'seen' : 'formula', rest, restSrc, zones: [0.4, 0.6, 0.9].map(f => Math.round(rest + f * (max - rest))) };
+    return { est, max, maxSrc: useSeen ? 'seen' : 'formula', rest, restSrc, restDefault: restSrc.startsWith('a default'), zones: [0.4, 0.6, 0.9].map(f => Math.round(rest + f * (max - rest))) };
   });
 }
 function zoneOf(bpm, H = hrProfile()) { return bpm < H.zones[0] ? 0 : bpm < H.zones[1] ? 1 : bpm < H.zones[2] ? 2 : 3; }
@@ -467,7 +467,7 @@ function readiness(k = todayKey()) {
     // Skin temperature in sleep raised above your own usual: like breathing rate, a nudge only (Smarr 2020).
     const SK = skinDev(k);
     if (SK?.up) why.push([1, `Skin temperature in sleep ${sign(SK.dev, 1)} °C from your usual`, 'night']);
-    const score = why.reduce((a, w) => a + w[0], 0), known = V.state || WH.state || R.delta != null || sl != null;
+    const score = why.reduce((a, w) => a + w[0], 0), known = !!(V.state || WH.state || R.delta != null); // a heart signal; sleep alone is no verdict
     const level = !known ? 'unknown' : score >= 3 ? 'easy' : score >= 1 ? 'care' : 'go';
     const src = { strap: !!V.now, week: !!V.state, night: sl != null || !!sx || !!S.wx[k] };
     return { level, why: why.sort((a, b) => b[0] - a[0]), V, R, WH, BR, src };
@@ -826,10 +826,10 @@ function projection() {
     const pts = [[p.w0, p.waist0], ...Object.keys(S.waist).sort().map(k => [trendOn(k), S.waist[k]]).filter(x => x[0] != null)];
     const spread = Math.max(...pts.map(x => x[0])) - Math.min(...pts.map(x => x[0]));
     const fit = pts.length >= 3 && spread >= 2 ? linfit(pts) : null, perKg = fit && fit.m > 0.2 && fit.m < 3 ? fit.m : null;
-    const waistNow = S.waist[Object.keys(S.waist).sort().pop()] ?? p.waist0, rate = T.slope == null ? null : T.slope * 7;
+    const waistNow = S.waist[Object.keys(S.waist).sort().pop()] ?? null, rate = T.slope == null ? null : T.slope * 7;
     const h2 = (p.h / 100) ** 2, goals = [];
     const next = Math.floor(T.wt / 5) * 5; if (T.wt - next >= 0.5) goals.push([`${next} kg`, next]);
-    if (perKg && waistNow > cut) goals.push([`Waist ${cut} cm`, T.wt - (waistNow - cut) / perKg]);
+    if (perKg && waistNow != null && waistNow > cut) goals.push([`Waist ${cut} cm`, T.wt - (waistNow - cut) / perKg]);
     for (const b of [25, 23]) if (T.bmi > b) goals.push([`BMI ${b}`, b * h2]);
     const items = goals.filter(g => g[1] < T.wt).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([label, kg]) => {
       const weeks = rate != null && rate < -0.05 ? (T.wt - kg) / -rate : null, CI = slopeCI();

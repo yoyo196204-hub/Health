@@ -30,7 +30,7 @@ function weekRows(end) {
       row('kcal', 'Calories', k => full(k) ? totals(k).k : null, { unit: 'kcal', target: T.kcal, d: 0, better: 'near', why: 'logging' }),
       row('protein', 'Protein', k => full(k) ? totals(k).p : null, { unit: 'g', target: T.protein, d: 0, better: 'up', why: 'protein' }),
       row('fibre', 'Fibre', k => full(k) ? totals(k).fb : null, { unit: 'g', target: T.fibre, d: 0, better: 'up', why: 'fibre' }),
-      row('steps', 'Steps', k => S.steps[k] ?? null, { unit: '', target: T.stepGoal, d: 0, better: 'up', why: 'steps' }),
+      row('steps', 'Steps', k => stepsOn(k), { unit: '', target: T.stepGoal, d: 0, better: 'up', why: 'steps' }),
       row('sleep', 'Sleep', sleepOn, { unit: 'h', target: OK.sleep, d: 1, better: 'up', why: 'sleepdur' }),
       row('rhr', 'Resting heart rate', k => restingHR(k)?.v ?? null, { unit: 'bpm', d: 0, better: 'down', why: 'rhr' }),
       row('hrv', 'Morning HRV', k => S.hrv[k] ? Math.log(S.hrv[k].rmssd) : null, { unit: 'ms', d: 0, better: 'up', why: 'hrv', need: 3, ln: true }),

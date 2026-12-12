@@ -37,7 +37,8 @@ const SIZES = [
 const SCREENS = ['today', 'food', 'recovery', 'recovery-rec', 'recovery-sleep', 'recovery-cardio',
   'review', 'review-brief', 'review-energy', 'review-week', 'review-body', 'review-long', 'review-links', 'review-tests',
   'me', 'strap', 'strap-live', 'strap-sessions', 'strap-trends', 'strap-cal', 'strap-people', 'watch', 'lab', 'add-breakfast', 'add-lunch',
-  'set-goal', 'set-train', 'set-profile', 'set-sources', 'set-records', 'set-checks', 'set-data', 'set-feel', 'set-evid', 'set-usage', 'set-app'];
+  'set-goal', 'set-train', 'set-profile', 'set-sources', 'set-records', 'set-checks', 'set-data', 'set-feel', 'set-evid', 'set-usage', 'set-app',
+  'day', 'day-yesterday'];
 const SHEETS = [['log', "openPop({kind:'log'})"], ['weigh', "openPop({kind:'weigh', w:'w'})"]];
 
 async function audit(page) {
@@ -174,7 +175,9 @@ async function audit(page) {
     const check = async label => { const bad = await audit(p); if (bad.length) lines.push(`\n${size.name} · ${when} · ${label}`, ...bad.map(x => '    ' + x)); return bad.length; };
     let n = 0;
     for (const s of eve ? ['today'] : SCREENS) {
-      await p.evaluate(x => { location.hash = x; }, s); await p.waitForTimeout(400);
+      // The day's timeline: today, and yesterday (the six weeks of data end there), by its date.
+      const hash = s === 'day-yesterday' ? 'day-' + (() => { const y = new Date(d); y.setDate(y.getDate() - 1); return `${y.getFullYear()}${String(y.getMonth() + 1).padStart(2, '0')}${String(y.getDate()).padStart(2, '0')}`; })() : s;
+      await p.evaluate(x => { location.hash = x; }, hash); await p.waitForTimeout(400);
       n += await check('#' + s);
     }
     for (const [nm, code] of eve ? [] : SHEETS) {
