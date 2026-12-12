@@ -38,6 +38,15 @@ function test(name, fn) {
   catch (e) { failed++; console.log('  FAIL', name, '\n       ', e.message); }
 }
 
+test('every sheet closes from a tap on its dim background', () => {
+  const open = [];
+  for (const f of fs.readdirSync(root).filter(f => f.endsWith('.js'))) {
+    const src = fs.readFileSync(path.join(root, f), 'utf8');
+    for (const m of src.matchAll(/<div class="scrim"(?![^>]*data-act=)[^>]*>/g)) open.push(`${f}: ${m[0]}`);
+  }
+  assert.deepStrictEqual(open, []);
+});
+
 test('old lifts stored by name migrate to library ids, with nothing lost', c => {
   c.raw = seedV3();
   run(c, 'S = sanitize(raw)');

@@ -251,6 +251,9 @@ function trInstall() {
   });
   trWrap('openPop', () => trFx('pop'));
   trWrap('toast', () => trFx('toast'));
+  // A tap that puts the cursor in a field (the keyboard comes up) or opens another app has answered, though nothing redraws.
+  addEventListener('focusin', e => { if (e.target?.matches?.('input, select, textarea')) trFx('focus'); }, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { trFx('left'); trEnd(); } });
   trWrap('navTo', () => trFx('nav'));
   trWrap('logError', (err, o) => trPush({ k: 'err', m: String(err?.message ?? err).slice(0, 160), at: typeof o === 'string' ? o : o?.at || '' }));
   trWrap('syncNow', () => { TR.sync = trNow(); });

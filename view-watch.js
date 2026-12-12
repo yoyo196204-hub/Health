@@ -157,7 +157,7 @@ function vWatch(key) {
   const have = cats.filter(x => x[4]);
   if (!have.some(x => x[0] === WV.cat)) WV.cat = have[0]?.[0] || 'move';
   const on = cats.find(x => x[0] === WV.cat);
-  const chips = cats.map(([id, n, icn, c, rows]) => `<button class="${id === WV.cat ? 'on' : ''} ${rows ? '' : 'none'}" data-act="wvcat" data-v="${id}" style="--c:${c}" ${rows ? '' : 'disabled'}>${ic(icn)}${n}</button>`).join('');
+  const chips = cats.map(([id, n, icn, c, rows]) => `<button class="${id === WV.cat ? 'on' : ''} ${rows ? '' : 'none'}" data-act="wvcat" data-v="${id}" data-n="${esc(n)}" style="--c:${c}" ${rows ? '' : 'aria-disabled="true"'}>${ic(icn)}${n}</button>`).join('');
   const body = on?.[4] ? `<section class="card wvlist" style="--c:${on[3]}">${cardHead(on[1], on[2], on[3])}<ul class="list">${on[4]}</ul></section>`
     : `<section class="card">${para('Nothing from the watch in this period.')}<div class="rowb">${NATIVE ? '<button class="solid" data-act="sync">Sync now</button>' : ''}<a class="ghost link" href="#set-sources">Bring in history</a></div></section>`;
   return `${masthead('Watch', 'Every day the watch and scale recorded', { before: back, after: why('night', 'What it measures') })}
@@ -244,7 +244,11 @@ document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' ||
 
 function wvAct(a, el) {
   if (a === 'wvrange') { if (WV.range !== el.dataset.v) { WV.range = el.dataset.v; buzz('tick'); renderView(); } return true; }
-  if (a === 'wvcat') { if (WV.cat !== el.dataset.v) { WV.cat = el.dataset.v; buzz('tick'); renderView(); } return true; }
+  if (a === 'wvcat') {
+    if (el.getAttribute('aria-disabled') === 'true') { buzz('warn'); toast(`No ${String(el.dataset.n || '').toLowerCase()} from the watch in this period`); return true; }
+    buzz('tick'); if (WV.cat !== el.dataset.v) { WV.cat = el.dataset.v; renderView(); } else el.animate?.([{ transform: 'scale(.94)' }, { transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+    return true;
+  }
   return false;
 }
 // Loaded: this file ran to the end.

@@ -402,7 +402,8 @@ const ACT = {
   },
   importno: () => { pending = null; render(); },
   move: () => moveToApp(),
-  sync: () => { buzz('tick'); syncNow(); },
+  // The button turns to Syncing… at once (the read itself takes a few seconds); a tap while one runs says so.
+  sync: () => { buzz('tick'); if (NATIVE && SYNC.busy) return toast('Already reading Health Connect'); syncNow(); if (NATIVE) renderSoft(); },
   stepsrc: el => { S.settings.stepSrc = el.dataset.v; const n = stepsRepick(); save(); buzz('ok'); render(); if (n) toast(`Steps taken again for ${plural(n, 'day')}`); },
   hcwrite: el => { S.settings.hcWrite = el.dataset.v; save(); buzz('ok'); render(); if (el.dataset.v === 'on') hcwPush(); },
   fullsync: () => syncNow(90),
@@ -435,6 +436,15 @@ const ACT = {
 };
 
 SWIPE.rmread = el => ACT.rmread(el);
+// A link to the address already open fires no hashchange: it goes back to the top of that screen or part, so a tap
+// on Today from Today, or on a review tile that names the part already shown, still answers.
+document.addEventListener('click', e => {
+  const l = e.target.closest?.('a[href^="#"]');
+  if (!l || e.defaultPrevented || l.closest('[data-act]') || l.getAttribute('href') !== (location.hash || '#today')) return;
+  e.preventDefault(); buzz('tick');
+  scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' });
+  route();
+});
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el || el.tagName === 'INPUT') return;

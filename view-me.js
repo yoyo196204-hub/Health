@@ -332,7 +332,7 @@ function vSetData() {
 }
 function vHalftone(P) {
   const pr = P.profiles[P.pick], c = pr.conv;
-  return `<div class="scrim"></div><aside class="sheet" role="dialog" aria-label="Bring in Halftone" data-key="halftone"><div class="grab"></div>
+  return `<div class="scrim" data-act="importno"></div><aside class="sheet" role="dialog" aria-label="Bring in Halftone" data-key="halftone"><div class="grab"></div>
     <div class="eyebrow">From ${esc(P.from)}</div><h1>Bring in Halftone?</h1>
     ${P.profiles.length > 1 ? `<h3>Whose training</h3>${seg('htpick2', P.profiles.map((x, i) => [i, esc(x.name)]), P.pick)}` : ''}
     ${table([trow('Lifting sessions', fmt(c.days)), trow('Sets', fmt(c.sets)), trow('Bodyweight readings', fmt(Object.keys(c.weights).length)), trow('Cardio days', fmt(Object.keys(c.cardio).length)), c.seeded ? trow('Demonstration sessions left out', c.seeded, 'muted') : ''])}
@@ -346,7 +346,7 @@ function vWhy(key) {
     <ol class="refs">${e.s.map(s => `<li>${s}</li>`).join('')}</ol></aside>`;
 }
 function vImport(P) {
-  return `<div class="scrim"></div><aside class="sheet" role="dialog" aria-label="Bring in data" data-key="import"><div class="grab"></div>
+  return `<div class="scrim" data-act="importno"></div><aside class="sheet" role="dialog" aria-label="Bring in data" data-key="import"><div class="grab"></div>
     <div class="eyebrow">From ${esc(P.from)}</div><h1>Replace with this backup?</h1>
     <p>${importSummary(P.data)}. This replaces what is in the app now; watch data refills on the next sync. A copy of what is here now is kept first, so this can be undone.</p>
     <div class="rowb"><button class="solid" data-act="importok">Replace</button><button class="ghost" data-act="importno">Cancel</button></div></aside>`;
