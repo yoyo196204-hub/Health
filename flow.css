@@ -37,3 +37,42 @@
 
 /* The gesture hint is a full-width note on a wide screen, like the banners: it is not one of the columns the cards flow into. */
 body.dash #view > .callout.hint { column-span: all; }
+
+/* ---------- You: the settings in three groups (view-me.js) ---------- */
+.mgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.mgrp { min-width: 0; }
+.mgrp > .eyebrow { margin: 0 2px 5px; font-size: 11px; line-height: 1.2; }
+.mrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.mrow .mtile { min-width: 0; }
+.mrow .mtile b, .mrow .mtile .sub { overflow-wrap: anywhere; }
+/* Grouped tiles on a phone stay as short as the old single grid: a smaller icon and less padding pay for the group names. */
+@media (max-width: 759px) {
+  .mgrid { gap: 6px; }
+  .mgrp > .eyebrow { margin-bottom: 3px; }
+  .mrow .mtile { padding: 6px 4px 5px; gap: 2px; }
+  .mrow .mtile .mi { width: 26px; height: 26px; border-radius: 9px; }
+  .mrow .mtile .mi svg { width: 15px; height: 15px; }
+}
+/* A wide screen: the three groups side by side, the plan and the app narrower than the data. */
+@media (min-width: 760px) {
+  .mgrid { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 2fr); gap: 14px; align-items: start; }
+  .mgrp:nth-child(1) .mrow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mgrp:nth-child(2) .mrow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .mgrp:nth-child(3) .mrow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 760px) and (max-width: 1099px) {
+  .mgrid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .mgrp:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Reminders, feel and updates on one page, each under its own heading. */
+.setgrp { margin: 8px 0 18px; scroll-margin-top: 72px; }
+.setgrp > .grph { font: 650 20px/1.2 var(--sans); margin: 18px 0 2px; letter-spacing: -.01em; }
+/* A page of settings on a wide screen: two columns, a section never split between them. */
+@media (min-width: 900px) {
+  body.setting main:has(.setpage.cols) { max-width: 1240px; }
+  .setpage.cols { columns: 2 360px; column-gap: 26px; }
+  .setpage.cols > :is(.block, .setgrp > .block, .note, p), .setpage.cols .setgrp > * { break-inside: avoid; }
+  .setpage.cols > .jumps { column-span: all; }
+  .setpage.cols .setgrp > .grph { break-after: avoid; }
+}

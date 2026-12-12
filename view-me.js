@@ -5,7 +5,7 @@
 const SETPAGES = {
   goal: ['Goal and targets', () => vSetGoal()], train: ['Training', () => vSetTrain()], profile: ['Profile', () => vSetProfile()],
   sources: ['Data sources', () => sourcesSection()], data: ['Backup and data', () => vSetData()], remind: ['Reminders', () => vSetRemind()], feel: ['Feel', () => vSetFeel()],
-  records: ['All your data', () => vRecords()], update: ['Updates', () => vSetUpdate()],
+  records: ['All your data', () => vRecords()], update: ['Updates', () => vSetUpdate()], app: ['App settings', () => vSetApp()],
   evid: ['The evidence', () => `<ul class="list evid">${Object.entries(EVID).map(([k, e]) => `<li><a href="#why-${k}"><span class="nm">${e.t} ${pill(e.lv)}</span><span class="sub">${e.g}</span></a></li>`).join('')}</ul>`],
 };
 // You, on one screen: the numbers as tiles (each opens its reasoning), then every setting as a tile with its state in
@@ -23,6 +23,7 @@ function meNumbers(T, H) {
   </div>${note ? `<p class="sub small">${note}. ${why('burn', 'Why')}</p>` : ''}</section>`;
 }
 function vMe() {
+  setJumped = '';
   const p = S.profile, T = targets(), H = hrProfile(), P = prog();
   const standalone = NATIVE || matchMedia('(display-mode: standalone)').matches;
   const bk = !NATIVE ? (S.meta.exported ? `Exported ${dateLabel(S.meta.exported, { day: 'numeric', month: 'short' })}` : 'Never exported') : BACKUP.folder ? (S.meta.backup ? `Daily · ${dateLabel(S.meta.backup, { day: 'numeric', month: 'short' })}` : 'Daily') : 'No folder yet';
@@ -31,26 +32,41 @@ function vMe() {
     ${stale ? `<p class="flag banner">No backup since ${dateLabel(S.meta.backup)}. <a href="#set-data">Choose the folder again ›</a></p>` : ''}
     ${meNumbers(T, H)}
     <nav class="mgrid" aria-label="Your plan and your data">
+      <div class="mgrp"><h2 class="eyebrow">Plan</h2><div class="mrow">
       ${mtile('#set-goal', 'Goal', `${PACE[S.settings.pace][0]}${PACE[S.settings.pace][1] ? ` · ${PACE[S.settings.pace][1]}%/wk` : ''}`, ICON.goal)}
       ${mtile('#set-train', 'Training', ogPlanStale() ? 'Send to openGym' : ogOn() ? `${esc(P.short)} · ${p.equip === 'home' ? 'home' : 'gym'}` : 'openGym off', ICON.lift, ogPlanStale())}
-      ${mtile('#set-profile', 'Profile', `From ${p.w0} kg`, ICON.person)}
+      ${mtile('#set-profile', 'Profile', `From ${p.w0} kg`, ICON.person)}</div></div>
+      <div class="mgrp"><h2 class="eyebrow">Watch and data</h2><div class="mrow">
       ${mtile('#set-sources', 'Sources', NATIVE ? (SYNC.status?.granted?.length ? `Synced ${S.meta.sync ? ago(S.meta.sync) : 'not yet'}` : 'Not connected') : 'Files, H9', ICON.link, NATIVE && !SYNC.status?.granted?.length)}
       ${mtile('#watch', 'Watch history', 'By week, month', `<svg viewBox="0 0 24 24">${IC.watch}</svg>`)}
-      ${mtile('#set-records', 'All data', 'See or change', ICON.list)}
       ${mtile('#set-checks', 'Data checks', fact('checks'), ICON.check, checkSummary().bad > 0)}
-      ${mtile('#set-data', 'Backup', bk, ICON.box, stale || (!NATIVE && !S.meta.exported))}
-      ${mtile('#set-remind', 'Reminders', !NATIVE ? 'Android app' : remindOn() ? 'On' : 'Off', ICON.bell)}
-      ${mtile('#set-feel', 'Feel', `Haptics ${S.settings.haptics}`, ICON.hand)}
-      ${mtile('#set-update', 'Updates', (NATIVE ? APP.version : RELEASE?.name) ? `v${esc(NATIVE ? APP.version : RELEASE.name).replace(/^v/i, '')}` : 'This version', ICON.update, buildAge() >= 21 || !!UPD.up)}
-      ${mtile('#set-evid', 'Evidence', `${Object.keys(EVID).length} topics`, ICON.book)}
+      ${mtile('#set-records', 'All data', 'See or change', ICON.list)}
+      ${mtile('#set-data', 'Backup', bk, ICON.box, stale || (!NATIVE && !S.meta.exported))}</div></div>
+      <div class="mgrp"><h2 class="eyebrow">App</h2><div class="mrow">
+      ${mtile('#set-app', 'Settings', NATIVE ? `Reminders ${remindOn() ? 'on' : 'off'}` : 'Feel, updates', ICON.gear, buildAge() >= 21 || !!UPD.up)}
+      ${mtile('#set-evid', 'Evidence', `${Object.keys(EVID).length} topics`, ICON.book)}</div></div>
     </nav>
     ${standalone ? '' : installEvt ? '<div class="rowb"><button class="solid" data-act="install">Install as an app</button></div>' : '<p class="note">To install: Chrome ⋮ › <b>Add to Home screen</b>.</p>'}
     <p class="note buildno">${NATIVE ? `Health ${esc(APP.version || '')}, build ${esc(BUILD)}. No internet permission: nothing leaves this phone.` : `Build ${esc(BUILD)}. Everything stays on this device.`}</p>`;
 }
+// Reminders, feel and updates are short, so they share one page. Their old addresses still open it, at their part.
+const SETJOIN = { remind: 's-remind', feel: 's-feel', update: 's-update' };
+// Pages of settings, as against lists of records, flow into two columns where the screen is wide enough.
+const SETCOLS = ['goal', 'train', 'profile', 'sources', 'data', 'app', 'remind', 'feel', 'update'];
+let setJumped = '';
+function vSetApp() {
+  const grp = (id, t, body) => `<section class="setgrp" id="${id}"><h2 class="grph">${t}</h2>${body}</section>`;
+  return `<nav class="jumps" aria-label="Sections">${[['s-remind', 'Reminders'], ['s-feel', 'Feel'], ['s-update', 'Updates']].map(([id, n]) => `<button class="chip" data-act="dsjump" data-v="${id}">${n}</button>`).join('')}</nav>
+    ${grp('s-remind', 'Reminders', part(vSetRemind))}${grp('s-feel', 'Feel', part(vSetFeel))}${grp('s-update', 'Updates', part(vSetUpdate))}`;
+}
 function vSet(key) {
-  const P = SETPAGES[key];
+  const P = SETPAGES[SETJOIN[key] ? 'app' : key];
   if (!P) return vMe();
-  return `${masthead(P[0], 'You', { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>` })}<div class="setpage">${part(P[1])}</div>`;
+  if (SETJOIN[key] && setJumped !== key) {
+    setJumped = key;
+    requestAnimationFrame(() => document.getElementById(SETJOIN[key])?.scrollIntoView({ block: 'start' }));
+  }
+  return `${masthead(P[0], 'You', { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>` })}<div class="setpage ${SETCOLS.includes(key) ? 'cols' : ''}">${part(P[1])}</div>`;
 }
 
 // ---------- goal ----------
@@ -113,7 +129,7 @@ function vSetProfile() {
 // ---------- reminders ----------
 function vSetRemind() {
   const s = S.settings;
-  if (!NATIVE) return para('Reminders need the Android app. Here, Today lists what is due.');
+  if (!NATIVE) return para('Reminders need the Android app.');
   const off = REMIND.allowed === false;
   const times = (k, list) => seg(k, [['off', 'Off'], ...list.map(t => [t, t])], s[k], 'scroll');
   return `${para('Each reminder is only sent if the thing is still undone: a morning check already done, or a waist measured this week, is not reminded about. Today also lists everything due.')}

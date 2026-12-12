@@ -891,8 +891,33 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await go('me');
     const h = await page.evaluate(() => document.documentElement.scrollHeight);
     assert.ok(h <= 915, `You is ${h} px tall; the Nord CE 5's screen is 915`);
-    assert.strictEqual(await page.$$eval('.mgrid .mtile', t => t.length), 12);
+    assert.strictEqual(await page.$$eval('.mgrid .mtile', t => t.length), 10);
+    assert.deepStrictEqual(await page.$$eval('.mgrp > .eyebrow', t => t.map(x => x.textContent)), ['Plan', 'Watch and data', 'App']);
     await go('today');
+  });
+  await test('food: find first, a day like yesterday in one tap and undone, the summary folds and opens', async () => {
+    const was = await page.evaluate(() => { const k = todayKey(), w = S.food[k]; delete S.food[k]; save(); try { localStorage.removeItem('health.fsum'); } catch (e) {} return w || null; });
+    try {
+      await go('food');
+      // One way in at the top: the find box, or, while a meal is due, the due card's button for that meal (never both).
+      const way = await page.evaluate(() => ({ find: !!document.querySelector('.ffind [data-act="addto"][data-c="find"]'), due: !!document.querySelector('#view .nextcard [data-act="addto"]') }));
+      assert.ok(way.find !== way.due, 'one way to find a food at the top: ' + JSON.stringify(way));
+      assert.ok(await page.evaluate(() => !!document.querySelector('.fsum:not(.mini) .macs')), 'the whole day shows until you fold it');
+      const y = await page.evaluate(() => (S.food[shift(todayKey(), -1)] || []).length);
+      if (y) {
+        await page.tap('[data-act="copyday"]'); await page.waitForTimeout(300);
+        assert.strictEqual(await page.evaluate(() => (S.food[todayKey()] || []).length), y, 'every food of yesterday');
+        await page.tap('#toast button'); await page.waitForTimeout(300);
+        assert.strictEqual(await page.evaluate(() => (S.food[todayKey()] || []).length), 0, 'undone');
+      }
+      await page.tap('.fsfold [data-act="fsumtog"]'); await page.waitForTimeout(300);
+      assert.ok(await page.evaluate(() => !!document.querySelector('.fsum.mini .fsmini')), 'folds to one row');
+      await page.tap('.fsmini'); await page.waitForTimeout(300);
+      assert.ok(await page.evaluate(() => !!document.querySelector('.fsum:not(.mini) .macs')), 'and opens to the whole day again');
+    } finally {
+      await page.evaluate(w => { if (w) S.food[todayKey()] = w; save(); render(); }, was);
+      await go('today');
+    }
   });
   // A tap twice on the same chip is one food, every add can be undone, and a likely slip is said.
   await test('food failsafes: a double tap adds once, an add is undone, a large entry is flagged', async () => {
