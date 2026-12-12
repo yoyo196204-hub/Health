@@ -19,7 +19,7 @@ function meNumbers(T, H) {
   return `<section class="card mnums"><div class="mnumg">
     ${t('kcal', 'Calories', `${fact('kcal')}<i>kcal</i>`, 'hi', 'kcal')}${t('protein', 'Protein', `${fact('protein')}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
     ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fact('stepTarget'), '', 'stepTarget')}${t('burn', B.label, `${fact('burnUsed')}<i>kcal</i>`, '', 'burnUsed')}
-    ${t('zones', 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight wide')}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
+    ${t('zones', H.restDefault || H.maxSrc === 'formula' ? 'HR zones, est.' : 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight wide')}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
   </div>${note ? `<p class="sub small">${note}. ${why('burn', 'Why')}</p>` : ''}</section>`;
 }
 function vMe() {
@@ -286,7 +286,7 @@ function vSetData() {
   const binRecs = VH && V?.binN ? (() => { try { return JSON.parse(VH.recBin()).filter(x => x && !RSTORE.map.has(x.id)); } catch (e) { logError(e, 'me:deleted recordings', true); return []; } })() : [];
   const fmtN = n => Object.entries(n).filter(([, c]) => c).map(([k, c]) => `${c} ${({ food: 'food days', full: 'day flags',
       weights: 'weigh-ins', waist: 'waist readings', steps: 'step days', sleep: 'nights', sleepx: 'sleep details',
-      rhr: 'resting HR days', wx: 'watch extras', ex: 'watch workout days', hrv: 'morning checks', hrd: 'heart-rate days',
+      rhr: 'resting HR days', wx: 'watch extras', ex: 'watch workout days', hrv: 'morning checks', hrd: 'heart-rate days', sth: 'hourly step days',
       lab: 'lab sessions', lifts: 'lifting sessions', cardio: 'cardio days', prehab: 'warm-ups', swaps: 'swaps' })[k]
       || k}`).join(', ');
   return jumpSecs([

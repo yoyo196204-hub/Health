@@ -30,7 +30,7 @@ function devInst() {
 }
 
 // The records, by section: dated maps (one record a day or a moment), maps of maps, and sections kept whole.
-const DEV_DATED = ['weights', 'waist', 'steps', 'sleep', 'rhr', 'sleepx', 'wx', 'ex', 'food', 'full', 'skip', 'lifts', 'prehab', 'swaps', 'hrv', 'tags', 'lab', 'hrd', 'cardio', 'pairs', 'calr', 'wmin', 'stb', 'exps', 'reviews'];
+const DEV_DATED = ['weights', 'waist', 'steps', 'sleep', 'rhr', 'sleepx', 'wx', 'ex', 'food', 'full', 'skip', 'lifts', 'prehab', 'swaps', 'hrv', 'tags', 'lab', 'hrd', 'sth', 'cardio', 'pairs', 'calr', 'wmin', 'stb', 'exps', 'reviews'];
 const DEV_NESTED = ['manual', 'held', 'ok', 'gone'];
 const DEV_WHOLE = ['profile', 'settings', 'cleared', 'custom', 'plates', 'people', 'freq'];
 function devUnits(st) {

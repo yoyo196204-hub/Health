@@ -25,7 +25,7 @@ const RHO_FAT = 9440, RHO_LEAN = 1816, FORBES_C = 10.4;
 function bodyFat(k = todayKey()) {
   return cached('BF' + k, () => {
     const p = S.profile, wk = Object.keys(S.waist).filter(d => d <= k).sort().pop();
-    const waist = wk ? S.waist[wk] : p.waist0;
+    const waist = wk ? S.waist[wk] : null;
     if (waist) {
       const v = 64 - 20 * p.h / waist + (p.sex === 'f' ? 12 : 0);
       if (v > 3 && v < 65) return { pct: v, src: 'rfm', waist, at: wk || null };

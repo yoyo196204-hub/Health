@@ -235,7 +235,7 @@ function vDayDetail(p) {
   const nav = d => { const to = shift(k, d); return to > todayKey() ? '<span></span>' : `<button class="mini" data-act="dayx" data-k="${to}">${d < 0 ? '‹ ' : ''}${dateLabel(to, { weekday: 'short', day: 'numeric' })}${d > 0 ? ' ›' : ''}</button>`; };
   const curve = dayCurve(k), hyp = hypnogram(sx);
   return `${sheetTop('A day in detail', dateLabel(k, { weekday: 'long', day: 'numeric', month: 'long' }), `dayx-${k}`)}
-    <div class="rowb spread">${nav(-1)}${nav(1)}</div>
+    <div class="rowb spread">${nav(-1)}<a class="mini" href="#day-${tlCompact(k)}">${ic('wave')}Timeline</a>${nav(1)}</div>
     ${curve ? `<h3>Heart rate, 24 hours</h3>${curve}` : ''}
     ${hyp ? `<h3>Last night${sx.on != null ? `, ${hm(sx.on)} to ${hm(sx.off ?? sx.on + (sx.bed || sx.d + sx.l + sx.r + sx.w))}` : ''}</h3>${hyp}` : sx ? `<h3>Last night</h3>${stageBar(sx)}` : ''}
     ${rows ? `<h3>Against your previous four weeks</h3>` +

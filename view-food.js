@@ -158,7 +158,7 @@ function vFood() {
     ${part(nutritionCard, T, t)}
     ${foodLines()}`, pm = paneMeal();
   // On a tablet the diary and adding sit side by side: nothing to open, nothing to close.
-  return `${appbar(title, `Food · ${dateLabel(day, { day: 'numeric', month: 'long' })}`, right)}
+  return `${appbar(title, `Food · ${dateLabel(day, { day: 'numeric', month: 'long' })}`, right + tlLink(day))}
     ${dayStrip()}${part(dueCard, 'food')}${pm ? '' : part(foodFind, t)}
     ${pm ? `<div class="fsplit"><div class="fdiary">${diary}</div>${part(addPane, pm)}</div>` : diary}`;
 }

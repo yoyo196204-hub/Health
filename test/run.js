@@ -16,7 +16,7 @@ function sandbox() {
   };
   ctx.self = ctx;
   vm.createContext(ctx);
-  for (const f of ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'facts.js', 'experiments.js', 'play.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
+  for (const f of ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'facts.js', 'timeline.js', 'experiments.js', 'play.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   // What native.js would define outside the app, then the openGym link, which uses it.
   ctx.window = ctx; ctx.location = { origin: 'https://x', pathname: '/' };
@@ -737,7 +737,10 @@ test('the long game: every marker is graded from 0 to 2 or not yet read, on full
   c.raw = seedV3(); run(c, 'S = sanitize(raw); memo.clear()');
   for (const st of [run(c, 'markers().map(m => m.st)'), (run(c, 'S = sanitize({}); memo.clear()'), run(c, 'markers().map(m => m.st)'))])
     for (const v of st) assert.ok(v === null || [0, 1, 2].includes(v), String(v));
-  assert.ok(run(c, 'markers().length') >= 3, 'the ones that need no history still show');
+  // With no data at all nothing is graded: no lifting log, no heart-rate session and no tape reading is never a red zero.
+  assert.deepStrictEqual(run(c, 'markers().map(m => m.id)').filter(id => ['str', 'aer', 'whtr'].includes(id)), [], 'nothing graded from no records');
+  run(c, 'S = sanitize(raw); memo.clear()');
+  assert.ok(run(c, 'markers().length') >= 3, 'on real data the markers show');
 });
 atest('a Zepp zip, unlocked: each kind is recognised by its columns, and the profile and workouts are left aside', async c => {
   const fx = zipBox(c), r = await zipKinds(c, fx('zepp-plain.zip'), null);
@@ -1237,6 +1240,9 @@ test('no two things the app says on one day disagree, over 300 generated days', 
   assert.deepStrictEqual(bad.slice(0, 5), []);
   // It does catch one: a strap read that says train as planned beside a day that says keep it easy.
   assert.strictEqual(clashes([{ src: 'a', subj: 'train', stance: 'go', text: 'Train as planned' }, { src: 'b', subj: 'train', stance: 'easy', text: 'Keep today easy' }]).length, 1);
+});
+test('the Kotlin engine\'s parity fixtures still hold what the web engine works out (node test/parity.js rewrites them)', () => {
+  assert.deepStrictEqual(require('./parity.js').check(), []);
 });
 test('how sure a figure is: one thin bar everywhere, no ±/95% text, no confidence pill, the exact interval in its label', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
@@ -1852,7 +1858,10 @@ test('widget: the same three numbers as Today, as plain values, with kcal left o
 test('widget: a second line with protein left, steps and the last HRV (a figure not there yet is left out), and each ring opens its own screen', c => {
   const k = run(c, 'todayKey()'), T = run(c, 'targets()');
   run(c, `S.food['${k}'] = [{ id: 'a', n: 'Dal', u: '1', k: 400, p: 20, m: 'lunch', q: 1 }]; S.steps['${k}'] = 4210; S.hrv['${run(c, `shift('${k}', -1)`)}'] = { rmssd: 52.4, hr: 60 }; memo.clear()`);
-  assert.strictEqual(run(c, 'widgetData().line2'), `Protein ${T.protein - 20} g left · 4,210 steps · HRV 52`);
+  assert.strictEqual(run(c, 'widgetData().line2'), `Protein ${T.protein - 20} g left · 4,210 steps · HRV 52 yesterday`);
+  // A morning check older than two days is not shown as if it were current.
+  run(c, `S.hrv['${run(c, `shift('${k}', -5)`)}'] = S.hrv['${run(c, `shift('${k}', -1)`)}']; delete S.hrv['${run(c, `shift('${k}', -1)`)}']; memo.clear()`);
+  assert.strictEqual(run(c, 'widgetData().line2'), `Protein ${T.protein - 20} g left · 4,210 steps`);
   run(c, `delete S.steps['${k}']; for (const d of Object.keys(S.hrv)) delete S.hrv[d]; S.food['${k}'][0].p = ${T.protein + 5}; memo.clear()`);
   assert.strictEqual(run(c, 'widgetData().line2'), 'Protein done');
   assert.ok(JSON.stringify(run(c, 'widgetData()')).length < 4000);
@@ -2047,9 +2056,10 @@ test('standing up: heart rate rises, and the 30:15 ratio reads the pause around 
   assert.ok(pm[4].hr > pm[0].hr + 12 && pm[4].rmssd < pm[0].rmssd / 2, 'standing: faster and less variable');
 });
 test('a recording read against the same person\'s own: the smallest worthwhile change is half an SD', c => {
-  const O = run(c, 'ownRef(Math.log(40), [3.9, 4.0, 4.1, 4.0, 3.95, 4.05])');
-  assert.ok(Math.abs(O.swc - 0.5 * O.s) < 1e-9 && O.word === 'below' && O.n === 6, JSON.stringify(O));
-  assert.strictEqual(run(c, 'ownRef(4, [4, 4.1]).m'), undefined, 'under 5 earlier ones there is no usual');
+  const O = run(c, 'ownRef(Math.log(40), [3.9, 4.0, 4.1, 4.0, 3.95, 4.05, 4.0])');
+  assert.ok(Math.abs(O.swc - 0.5 * O.s) < 1e-9 && O.word === 'below' && O.n === 7, JSON.stringify(O));
+  // The same 7 earlier mornings Recovery needs to set your usual range (hrvState), so the two never disagree.
+  assert.strictEqual(run(c, 'ownRef(4, [4, 4.1, 4, 4.1, 4, 4.1]).m'), undefined, 'under 7 earlier ones there is no usual');
 });
 test('what a recording may hold: hostile or broken input is cut down to known, bounded fields', c => {
   c.bad = Object.assign(strapSynth('morning', T0), { id: 'r1763700000000', kind: 'evil', who: '<script>', ru: [500, 'x', 1e9, 1100].concat(Array(30).fill(1000)), __proto__: { x: 1 },
@@ -2131,7 +2141,7 @@ function screens(raw, native) {
 }
 const PARTS = ['vToday()', 'vFood()', "(SUB.recovery = 'rec', vRecovery())", "(SUB.recovery = 'sleep', vRecovery())", "(SUB.recovery = 'cardio', vRecovery())",
   "(SUB.review = 'energy', vReview())", "(SUB.review = 'week', vReview())", "(SUB.review = 'body', vReview())", "(SUB.review = 'long', vReview())", "(SUB.review = 'links', vReview())",
-  'vMe()', 'vLog()', "vStrap('live')", "vStrap('sessions')", "vStrap('trends')", "vStrap('cal')", 'vWatch()', 'vSetFeel()'];
+  'vMe()', 'vLog()', 'vDay()', 'vDay(tlCompact(shift(todayKey(), -1)))', "vStrap('live')", "vStrap('sessions')", "vStrap('trends')", "vStrap('cal')", 'vWatch()', 'vSetFeel()'];
 const drawAll = c => { for (const code of PARTS) { const h = vm.runInContext(code, c); assert.ok(typeof h === 'string' && h.length > 200, `${code} drew nothing`); assert.ok(!/could not be shown/.test(h), `${code}: ${(h.match(/could not be shown \([^)]*\)/) || [''])[0]}`); } };
 test('every tab and every part of it draws on six weeks of data, with nothing falling back to "could not be shown"', () => drawAll(screens(seedV3())));
 test('every tab and part draws on a first day with no data at all', () => drawAll(screens({})));
@@ -2563,7 +2573,7 @@ test('the Android side: no internet permission, every new receiver private, and 
   for (const m of ['snapAdd', 'snapList', 'snapGet', 'actPeek', 'actAck', 'notifyNow', 'devStatus', 'devScan', 'devTake', 'remind'])
     assert.match(bridge, new RegExp(`@JavascriptInterface fun ${m}\\(`), m);
   // Kotlin allows one val per declaration: "val a = 1, b = 2" does not build.
-  for (const f of fs.readdirSync(path.join(root, 'android/app/src/main/java/app/health')))
+  for (const f of fs.readdirSync(path.join(root, 'android/app/src/main/java/app/health'), { recursive: true }).filter(f => f.endsWith('.kt')))
     fs.readFileSync(path.join(root, 'android/app/src/main/java/app/health', f), 'utf8').split('\n').forEach((l, i) => assert.doesNotMatch(l, /^\s*(val|var) \w+(: [\w<>?]+)? = [^,()]+, \w+ =/, `${f}:${i + 1}`));
 });
 
@@ -3146,6 +3156,130 @@ test('the weekly review: what moved, the days logged of seven, one thing to keep
   assert.match(run(c, 'vRitual({ end: weekEnd() })'), /Save again/);
   // A week with nothing saved offers the review.
   assert.match(run(c, 'reviewSaved(shift(weekEnd(), -7))'), /data-act="ritual"/);
+});
+
+// ---------- the day's timeline (timeline.js) ----------
+// A day built by hand: woke 06:30, a timed breakfast, lunch and dinner, a strap session, hourly steps and the 5-minute curve.
+function tlSeed(c, k) {
+  run(c, `S = sanitize({}); memo.clear(); var TK = ${JSON.stringify(k)};
+    var at = (d, h, m) => tlAt(d, h * 60 + m);
+    S.sleepx[TK] = { d: 80, l: 250, r: 90, w: 20, on: -60, off: 390 };
+    S.sleepx[shift(TK, 1)] = { d: 80, l: 250, r: 90, w: 20, on: -45 };
+    S.food[TK] = [{ id: 'poha', n: 'Pohe', u: '1 plate', k: 270, p: 6, fb: 3, cat: 'x', q: 1, m: 'breakfast', t: at(TK, 7, 40) },
+      { id: 'whey', n: 'Whey', u: '1 scoop', k: 120, p: 24, fb: 0, cat: 'x', q: 1, m: 'breakfast', t: at(TK, 7, 55) },
+      { id: 'dal', n: 'Dal', u: '1 katori', k: 150, p: 16, fb: 3, cat: 'x', q: 1, m: 'lunch', t: at(TK, 13, 10) },
+      { id: 'paneer', n: 'Paneer', u: '100 g', k: 290, p: 18, fb: 0, cat: 'x', q: 1, m: 'dinner', t: at(TK, 20, 30) },
+      { id: 'chai', n: 'Chai', u: '1 cup', k: 90, p: 2, fb: 0, cat: 'x', q: 1, m: 'snack' }];
+    S.hrd[TK] = Array.from({ length: 288 }, (_, i) => i < 78 ? 55 : 70 + (i % 7));
+    S.sth[TK] = Array.from({ length: 24 }, (_, i) => i < 7 ? 0 : i === 18 ? 2400 : 300);
+    S.cardio[TK] = [{ t: at(TK, 18, 0), dur: 1800, avg: 128, max: 151, z: [0, 1200, 600, 0], tr: Array.from({ length: 360 }, (_, i) => 100 + (i === 200 ? 51 : i % 20)) }];
+    S.tags[TK] = ['caf'];`);
+}
+test('timeline: an empty day is nothing at all, not an empty chart', c => {
+  assert.strictEqual(run(c, `tlDay(todayKey())`), null);
+  // Only a day tag, with no time: still nothing to put on an axis.
+  run(c, `S.tags[todayKey()] = ['alc']`);
+  assert.strictEqual(run(c, `tlDay(todayKey())`), null);
+});
+test('timeline: events in time order, meals grouped, untimed food marked approximate, tags kept off the axis', c => {
+  const k = run(c, 'shift(todayKey(), -3)'); tlSeed(c, k);
+  const D = run(c, `tlDay(TK)`);
+  const ts = D.ev.map(e => e.t);
+  assert.deepStrictEqual(ts, ts.slice().sort((a, b) => a - b), 'sorted');
+  assert.deepStrictEqual(D.ev.map(e => e.kind).filter(x => x !== 'meal'), ['night', 'wake', 'cardio', 'bed']);
+  const meals = D.ev.filter(e => e.kind === 'meal');
+  assert.strictEqual(meals.length, 4, 'breakfast (two foods in 15 min) is one meal, plus lunch, the chai and dinner');
+  assert.deepStrictEqual(meals.map(m => [m.kcal, m.p]), [[390, 30], [150, 16], [90, 2], [290, 18]]);
+  assert.ok(meals[2].approx && !meals[0].approx, 'the untimed chai is approximate, at the usual snack time');
+  assert.deepStrictEqual(D.untimed, [{ kind: 'tag', tag: 'caf' }]);
+  assert.ok(D.a < D.wake && D.wake - D.a === 30 * 60000, 'the axis starts half an hour before waking');
+  assert.ok(D.steps.length > 10 && D.steps.every(s => s.v > 0), 'hours with no steps are not bars');
+});
+test('timeline: a day that runs past midnight keeps its night, its late session and the curve after twelve', c => {
+  const k = run(c, 'shift(todayKey(), -3)'); tlSeed(c, k);
+  run(c, `S.sleepx[shift(TK, 1)].on = 75; S.hrd[shift(TK, 1)] = Array.from({ length: 288 }, () => 61);
+    S.lifts[TK] = { prog: 'hfb', day: 'A', ex: { legpress: [[100, 9]] }, t0: at(TK, 23, 20), t1: at(shift(TK, 1), 0, 25) }; S.lifts[TK] = sanitize({ lifts: S.lifts }).lifts[TK] || S.lifts[TK]; memo.clear()`);
+  const D = run(c, `tlDay(TK)`);
+  assert.ok(D.bed > D.t1, 'going to sleep at 01:15 is after this day ends');
+  assert.ok(D.b >= D.bed + 30 * 60000, 'the axis reaches past it');
+  const lift = D.ev.find(e => e.kind === 'lift');
+  assert.ok(lift && lift.end > D.t1 && lift.t < D.t1, 'the session spans midnight as one block');
+  assert.ok(D.raw.t.some(t => t > D.t1 && t < D.bed), 'heart rate after midnight comes from the next day\'s curve');
+  assert.ok(D.raw.t.every((t, i, a) => !i || t > a[i - 1]), 'one line in time order');
+});
+test('timeline: a 23-hour and a 25-hour day are drawn to their real length', c => {
+  const was = process.env.TZ;
+  process.env.TZ = 'Europe/London';
+  try {
+    for (const [k, hours, skipped] of [['2026-03-29', 23, 12], ['2026-10-25', 25, 0]]) {
+      run(c, `S = sanitize({}); memo.clear(); S.hrd['${k}'] = Array.from({ length: 288 }, (_, i) => 60 + i % 30); S.sth['${k}'] = Array.from({ length: 24 }, () => 500);`);
+      const B = run(c, `tlBounds('${k}')`);
+      assert.strictEqual(B.hours, hours, k);
+      const D = run(c, `tlDay('${k}')`);
+      const all = run(c, `(() => { const t = [], v = []; tlHrd('${k}', -Infinity, Infinity, S, t, v); return t; })()`);
+      assert.strictEqual(all.length, 288 - skipped, `${k}: the bins the clock skipped have no moment`);
+      assert.ok(all.every((t, i, a) => !i || t > a[i - 1]), `${k}: no moment twice`);
+      assert.ok(D.raw.t.every((t, i, a) => !i || t > a[i - 1]), `${k}: the drawn line in time order`);
+      const hrs = run(c, `[...Array(24).keys()].filter(h => tlAt('${k}', h * 60) != null).length`);
+      assert.strictEqual(hrs, hours === 23 ? 23 : 24, `${k}: hourly steps by the clock`);
+      assert.ok(D.steps.every(s => s.t + 36e5 > D.a && s.t < D.b));
+      if (hours === 25) assert.ok(all.some((t, i, a) => i && t - a[i - 1] > 50 * 60000), 'the hour that happens twice shows once, then a gap');
+      assert.strictEqual(run(c, `tlAt('${k}', 90)`) === null, hours === 23, '01:30 does not exist the day the clocks go forward');
+    }
+  } finally { if (was === undefined) delete process.env.TZ; else process.env.TZ = was; }
+});
+test('timeline: a dense day is kept to a few hundred points with every peak and trough', c => {
+  const k = run(c, 'shift(todayKey(), -3)'); tlSeed(c, k);
+  run(c, `S.cardio[TK].push({ t: at(TK, 10, 0), dur: 7200, avg: 120, max: 187, z: [0, 0, 0, 0], tr: Array.from({ length: 1440 }, (_, i) => i === 777 ? 187 : i === 900 ? 41 : 110 + (i * 37) % 23) });
+    S.lab[TK] = [{ kind: 'live', t: at(TK, 15, 0), dur: 3600, rmssd: 40, hr: 70, ser: Array.from({ length: 720 }, (_, i) => [i * 5, 65 + i % 9]) }];`);
+  const D = run(c, `tlDay(TK)`);
+  assert.ok(D.raw.t.length > 2400, `raw ${D.raw.t.length}`);
+  assert.ok(D.hr.t.length <= 2 * 360, `kept ${D.hr.t.length}`);
+  assert.strictEqual(Math.max(...D.hr.v), Math.max(...D.raw.v), 'the highest beat survives');
+  assert.strictEqual(Math.min(...D.hr.v), Math.min(...D.raw.v), 'and the lowest');
+  assert.strictEqual(Math.max(...D.hr.v), 187);
+  assert.ok(D.hr.t.every((t, i, a) => !i || t >= a[i - 1]), 'still in time order');
+  // The 5-minute curve gives way to the strap inside its session, never both at once.
+  const s = run(c, 'at(TK, 10, 0)'), e = s + 7195000;
+  assert.ok(!D.raw.t.some((t, i) => t > s && t < e && (t - s) % 5000 !== 0), 'no watch points inside the strap session');
+  // tlDown on its own: a single spike in 100,000 points.
+  const r = run(c, `(() => { const t = [], v = []; for (let i = 0; i < 100000; i++) { t.push(i * 1000); v.push(i === 54321 ? 222 : i === 7 ? 1 : 60 + (i % 13)); } const o = tlDown(t, v, 300); return { n: o.t.length, max: Math.max(...o.v), min: Math.min(...o.v), at: o.t[o.v.indexOf(222)] }; })()`);
+  assert.ok(r.n <= 600 && r.max === 222 && r.min === 1 && r.at === 54321000, JSON.stringify(r));
+});
+test('timeline: the readout says what was so at a moment, and the cursor is drawn to events', c => {
+  const k = run(c, 'shift(todayKey(), -3)'); tlSeed(c, k);
+  const R = run(c, `tlRead(tlDay(TK), at(TK, 18, 10))`);
+  assert.strictEqual(R.steps.v, 2400);
+  assert.ok(R.hr && R.hr.v >= 100, 'the strap trace inside the session');
+  assert.deepStrictEqual(R.on.map(e => e.kind), ['cardio']);
+  assert.strictEqual(R.kcal, 390 + 150 + 90, 'what was eaten so far, the approximate chai at its usual time included');
+  const before = run(c, `tlRead(tlDay(TK), at(TK, 6, 0))`);
+  assert.strictEqual(before.kcal, 0); assert.strictEqual(before.steps, null);
+  assert.strictEqual(run(c, `tlSnap(tlDay(TK), at(TK, 13, 0), 20 * 60000).e.kind`), 'meal');
+  assert.strictEqual(run(c, `tlSnap(tlDay(TK), at(TK, 11, 0), 20 * 60000)`), null, 'nothing near: no detent');
+});
+test('timeline: the one sentence needs a real gap, and says how sure only against a week of your own days', c => {
+  const k = run(c, 'shift(todayKey(), -3)'); tlSeed(c, k);
+  const I = run(c, `tlDay(TK).insight`);
+  assert.strictEqual(I.kind, 'protein');
+  assert.match(I.text, /^Longest stretch without protein: 7 h 20, from 13:10\.$/);
+  assert.strictEqual(I.usual, null, 'no usual from a single day');
+  // Two weeks of days with the same meals: now it is said against them, with how sure.
+  run(c, `for (let i = 1; i <= 14; i++) { const d = shift(TK, -i), o = tlAt(d, 0) - tlAt(TK, 0); S.food[d] = S.food[TK].map(f => f.t ? Object.assign({}, f, { t: f.t + o }) : f); S.sleepx[d] = S.sleepx[TK]; } memo.clear()`);
+  assert.match(run(c, `tlDay(TK).insight.usual`), /^Usually 7 h 20 · 14 days · fairly sure$/);
+  // A day with a protein meal every few hours: nothing worth saying about protein (the still hours come next).
+  run(c, `for (const [h, m] of [[10, 30], [17, 0]]) S.food[TK].push({ id: 'dahi', n: 'Dahi', u: '1 katori', k: 100, p: 12, fb: 0, cat: 'x', q: 1, m: 'snack', t: at(TK, h, m) }); S.sth[TK] = S.sth[TK].map(() => 900); memo.clear()`);
+  assert.strictEqual(run(c, `tlDay(TK).insight`), null);
+  // Three still afternoon hours.
+  run(c, `S.sth[TK][14] = S.sth[TK][15] = S.sth[TK][16] = 120; memo.clear()`);
+  assert.match(run(c, `tlDay(TK).insight.text`), /^3 hours under 250 steps, from 14:00\.$/);
+});
+test('timeline: hourly steps are stored, cleaned and deletable like the curve', c => {
+  const k = run(c, 'todayKey()');
+  const S2 = run(c, `sanitize({ sth: { '${k}': Array.from({ length: 24 }, (_, i) => i === 3 ? -5 : i === 4 ? 99999 : i * 10), 'x': [1], '2026-01-01': [1, 2] } })`);
+  assert.deepStrictEqual(Object.keys(S2.sth), [k]);
+  assert.strictEqual(S2.sth[k][3], 0); assert.strictEqual(S2.sth[k][4], 0); assert.strictEqual(S2.sth[k][23], 230);
+  assert.ok('sth' in S2.gone, 'a deleted day is remembered so a sync cannot bring it back');
 });
 
 (async () => {
