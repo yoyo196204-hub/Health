@@ -796,7 +796,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     }));
     if (process.env.DEBUG) console.log(JSON.stringify(r.tap), r.open, r.close);
     assert.ok(r.tap && r.tap.lat >= 0 && r.tap.fr > 0, `the tap keeps its answer time and frames: ${JSON.stringify(r.tap)}`);
-    assert.ok(Array.isArray(r.tap.p) && r.tap.p.some(([n]) => n === 'paint'), 'and where its drawing time went');
+    assert.ok(Array.isArray(r.tap.p) && r.tap.p.some(([n]) => /^(renderSheet|sheetView|paint|sheetEntered|morphKids)$/.test(n)), `and where its drawing time went (a sheet draws through renderSheet, not paint): ${JSON.stringify(r.tap.p)}`);
     assert.ok(r.open && r.open.ok === 1 && r.open.ms >= 0 && /^weigh/.test(r.open.by), `the sheet's showing: ${JSON.stringify(r.open)}`);
     assert.ok(r.close && r.close.by && r.close.sec > 0, `and its closing: ${JSON.stringify(r.close)}`);
     assert.ok(!r.stuck, 'neither stuck nor unshown');
