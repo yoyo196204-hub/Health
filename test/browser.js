@@ -117,6 +117,20 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(xs.every(x => x === 0), `the page moved: ${xs.join(',')}`);
     assert.deepStrictEqual(await page.evaluate(() => [tab, !!document.getElementById('ghosts')]), ['today', false]);
   });
+  await test('heart charts read by touch: a finger dragged across the sleep chart reads each night and never turns the page', async () => {
+    await go('recovery-sleep'); await page.evaluate(() => { scrollTo(0, 0); document.querySelector('#view svg.rd').scrollIntoView({ block: 'center' }); });
+    const b = await page.evaluate(() => { const r = document.querySelector('#view svg.rd').getBoundingClientRect(); return { x: r.left, y: r.top + r.height / 2, w: r.width }; });
+    const was = await page.evaluate(() => document.querySelector('#view svg.rd .rdout').textContent);
+    await T('touchStart', b.x + b.w * 0.95, b.y);
+    const seen = new Set(), xs = [];
+    for (let i = 1; i <= 10; i++) { await T('touchMove', b.x + b.w * (0.95 - i * 0.08), b.y); await page.waitForTimeout(16); seen.add(await page.evaluate(() => document.querySelector('#view svg.rd .rdout').textContent)); xs.push(await viewX()); }
+    await T('touchEnd'); await rest();
+    assert.ok(seen.size >= 5, `the readout followed the finger: ${[...seen].join(' | ')}`);
+    assert.ok(![...seen].every(t => t === was), 'it changed from the latest night');
+    assert.ok(xs.every(x => x === 0), `the page moved: ${xs.join(',')}`);
+    assert.strictEqual(await page.evaluate(() => tab), 'recovery');
+    assert.ok(await page.evaluate(() => !!document.querySelector('#view svg.tm')), 'the bed and wake chart is drawn');
+  });
   await test('touches that start at the screen edges belong to the phone: neither the band nor a row moves', async () => {
     await go('today'); await page.evaluate(() => scrollTo(0, 0));
     const y = await bandY(), w = await page.evaluate(() => innerWidth);

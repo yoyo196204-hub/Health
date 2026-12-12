@@ -224,7 +224,7 @@ function sheetTakeAfter() {
 addEventListener('resize', () => { const sh = document.querySelector('#sheet .sheet'); if (sh && !sh._anim) sh._h = 0; });
 (() => {
   let g = null;
-  const NOT = 'input, textarea, select, [data-scrub], .chips, .seg.scroll, .wave, .trace, .bx, .orb, .scrub, .dial, canvas';
+  const NOT = 'input, textarea, select, [data-scrub], svg.rd, .chips, .seg.scroll, .wave, .trace, .bx, .orb, .scrub, .dial, canvas';
   document.addEventListener('touchstart', e => {
     g = null;
     const sh = e.target.closest('#sheet .sheet');
@@ -302,7 +302,7 @@ const FLING = {};      // what a fling on [data-fling] does, filled in by each s
 (() => {
   let g = null;
   const SEL = '[data-fling], .callout:has(> .x), .banner:has([data-dismiss]), #toast.show';
-  const NOT = 'input, textarea, select, [data-scrub], .chips, .seg, .wave, .trace, .bx, .dial';
+  const NOT = 'input, textarea, select, [data-scrub], svg.rd, .chips, .seg, .wave, .trace, .bx, .dial';
   // w: the card's width, read once when the finger lands, so moving it never asks the browser to lay out the page.
   const place = (el, x, y = 0, w = el._w || 300) => {
     el._x = x; el._y = y;
