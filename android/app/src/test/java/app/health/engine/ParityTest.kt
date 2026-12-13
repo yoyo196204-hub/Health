@@ -236,6 +236,42 @@ class ParityTest {
             .map { o("n" to n(it.n), "need" to n(it.need), "ok" to it.ok, "watch" to it.watch) })
         close("$name exp bed", ex["bed"], X.changes["bed"]!!.x!!())
         close("$name exp now", ex["now"], X.now()?.verdict)
+
+        facts(name, X, e)
+    }
+
+    // Every figure on more than one screen, its one wording and how sure it is (facts.js); the long game (markers.js) and
+    // the headline findings (insights.js headline).
+    private fun facts(name: String, X: Experiments, e: Map<String, Any?>) {
+        val Fc = Facts(X); val K = Fc.K; val today = X.I.M.today
+        val fx = e["facts"] as Map<String, Any?>
+        close("$name facts", fx["facts"], Facts.KEYS.map { k -> val F = Fc.factOf(k)
+            listOf(k, o("value" to F.value, "lo" to F.lo, "hi" to F.hi, "n" to n(F.n), "sources" to F.sources, "confidence" to F.confidence, "word" to F.word) + F.x, Fc.factText(k)) })
+        close("$name sure", fx["sure"], Facts.SURE_KEYS.map { listOf(it, Fc.sureText(it)) })
+        close("$name burnWords", fx["burnWords"], Fc.burnWords(X.I.M.energy.result))
+
+        val lg = e["long"] as Map<String, Any?>
+        val mk = { m: Markers.Marker -> o("id" to m.id, "t" to m.t, "v" to m.v, "u" to m.u, "st" to m.st?.let(::n), "at" to m.at, "ci" to m.ci, "raw" to m.raw, "s" to m.s, "ev" to m.ev) }
+        close("$name markers", lg["markers"], K.markers().map(mk))
+        val pa = { P: Markers.PA -> o("pa" to P.pa, "f" to P.f, "i" to P.i, "d" to P.d, "perWk" to P.perWk, "min" to P.min, "n" to n(P.n), "est" to P.est) }
+        val F = K.fitness()
+        close("$name fitness", lg["fit"], o("v" to F.v, "lo" to F.lo, "hi" to F.hi, "see" to F.see, "mets" to F.mets, "band" to F.band?.let(::n), "rhr" to F.rhr, "nR" to F.nR?.let(::n),
+            "waist" to F.waist, "age" to F.age, "was" to F.was, "dv" to F.dv, "need" to F.need, "P" to pa(F.P),
+            "levers" to F.levers.map { o("k" to it.k, "t" to it.t, "dv" to it.dv, "how" to it.how, "rr" to it.rr) }))
+        val k8 = Days.shift(today, -56)
+        close("$name paIndex", lg["pa"], listOf(pa(K.paIndex()), pa(K.paIndex(k8))))
+        val J = K.socialJetlag()
+        close("$name jetlag", lg["sjl"], if (J.v == null) o("v" to null, "nf" to n(J.nf), "nw" to n(J.nw))
+            else o("v" to J.v, "later" to J.later, "msf" to J.msf, "msw" to J.msw, "nf" to n(J.nf), "nw" to n(J.nw)))
+        val SM = K.strengthMin()
+        close("$name strength", lg["sm"], o("perWk" to SM.perWk, "days" to SM.days, "est" to SM.est))
+        close("$name waistOn", lg["waist"], listOf(K.waistOn(today), K.waistOn(k8)))
+        close("$name rhr28", lg["rhr28"], listOf(K.rhr28(), K.rhr28(k8)).map { r -> r?.let { o("v" to it.v, "n" to n(it.n)) } })
+        close("$name stepsHR", lg["hr"], listOf(0, 2000, 3553, 4000, 5801, 7000, 7842, 9000, 10901, 15000).map { Markers.stepsHR(it.toDouble()) })
+        close("$name lever", lg["lever"], listOf(listOf(), listOf("steps"), listOf("steps", "str"), listOf("steps", "str", "sleep"), listOf("steps", "str", "sleep", "sjl"))
+            .map { x -> K.bestLever(K.markers().filter { it.id !in x })?.let { o("w" to it.w, "t" to it.t, "s" to it.s) } })
+        close("$name effText", lg["eff"], X.I.allLinks().map(Fc::effText))
+        close("$name headline", lg["head"], Fc.headline().map { o("dom" to it.dom, "t" to it.t, "s" to it.s, "href" to it.href) })
     }
 
     // The food database: the same foods by id from the same shipped files.

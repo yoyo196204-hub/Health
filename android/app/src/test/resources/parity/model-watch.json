@@ -14144,6 +14144,474 @@
    "bed": null,
    "now": null
   },
+  "facts": {
+   "facts": [
+    [
+     "burn",
+     {
+      "value": 1735.7979812115573,
+      "lo": 1454.0850770636557,
+      "hi": 2017.5108853594588,
+      "n": 8,
+      "sources": [
+       "food log",
+       "weigh-ins"
+      ],
+      "confidence": "good",
+      "word": "Within ±282 kcal (95%), from 25 weigh-ins and 8 complete days of food."
+     },
+     "1,736"
+    ],
+    [
+     "burnUsed",
+     {
+      "value": 2089.148430457102,
+      "lo": null,
+      "hi": null,
+      "n": 8,
+      "sources": [
+       "formula"
+      ],
+      "confidence": "formula",
+      "word": "Burn, formula"
+     },
+     "2,089"
+    ],
+    [
+     "kcal",
+     {
+      "value": 1550,
+      "lo": null,
+      "hi": null,
+      "n": 6,
+      "sources": [
+       "burn",
+       "pace"
+      ],
+      "confidence": "good",
+      "word": "kcal a day"
+     },
+     "1,550"
+    ],
+    [
+     "protein",
+     {
+      "value": 140,
+      "lo": null,
+      "hi": null,
+      "n": 1,
+      "sources": [
+       "weight",
+       "height"
+      ],
+      "confidence": "good",
+      "word": "g a day"
+     },
+     "140"
+    ],
+    [
+     "recovery",
+     {
+      "value": 19,
+      "lo": null,
+      "hi": null,
+      "n": 2,
+      "sources": [
+       "Resting HR",
+       "Sleep"
+      ],
+      "confidence": "some",
+      "word": "Take it easy",
+      "note": "",
+      "strap": {
+       "owned": true,
+       "last": "2026-11-20",
+       "stale": false
+      }
+     },
+     "19"
+    ],
+    [
+     "verdict",
+     {
+      "value": "easy",
+      "lo": null,
+      "hi": null,
+      "n": 1,
+      "sources": [
+       "strap",
+       "week",
+       "night"
+      ],
+      "confidence": "some",
+      "word": "Take it easy"
+     },
+     "Take it easy"
+    ],
+    [
+     "hrvRange",
+     {
+      "value": 40.28134975147646,
+      "lo": 43.29437237348402,
+      "hi": 49.66134969986446,
+      "n": 8,
+      "sources": [
+       "strap"
+      ],
+      "confidence": "low",
+      "word": "your usual range"
+     },
+     "43–50"
+    ],
+    [
+     "sleep",
+     {
+      "value": 6.7,
+      "lo": null,
+      "hi": null,
+      "n": 1,
+      "sources": [
+       "watch"
+      ],
+      "confidence": "good",
+      "word": "A little short",
+      "need": 7.003703703703705
+     },
+     "6:42"
+    ],
+    [
+     "weight",
+     {
+      "value": 69.6342748109884,
+      "lo": 69.27002339917478,
+      "hi": 69.99852622280203,
+      "n": 25,
+      "sources": [
+       "weigh-ins"
+      ],
+      "confidence": "good",
+      "word": "−0.42 kg a week",
+      "since": null
+     },
+     "69.6"
+    ],
+    [
+     "proteinGap",
+     {
+      "value": 124,
+      "lo": null,
+      "hi": null,
+      "n": 3,
+      "sources": [
+       "food log",
+       "weight"
+      ],
+      "confidence": "good",
+      "word": "124 g short of 140. Whey protein, Egg-white omelette, Soya chunks at lunch would add 113 g."
+     },
+     "124"
+    ],
+    [
+     "stepTarget",
+     {
+      "value": 9000,
+      "lo": null,
+      "hi": null,
+      "n": 23,
+      "sources": [
+       "steps"
+      ],
+      "confidence": "good",
+      "word": "Fixed by you.",
+      "long": "Fixed by you.",
+      "mode": "fixed",
+      "base": 8100,
+      "median": 8137,
+      "next": null
+     },
+     "9,000"
+    ],
+    [
+     "morningCheck",
+     {
+      "value": 0,
+      "lo": null,
+      "hi": null,
+      "n": 8,
+      "sources": [
+       "strap"
+      ],
+      "confidence": "good",
+      "word": "Morning check done.",
+      "owned": true,
+      "done": true,
+      "lapsed": false
+     },
+     "0"
+    ],
+    [
+     "kcalNote",
+     {
+      "value": null,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [
+       "formula"
+      ],
+      "confidence": "none",
+      "word": "",
+      "on": false,
+      "seen": false
+     },
+     ""
+    ],
+    [
+     "experiment",
+     {
+      "value": null,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [],
+      "confidence": "none",
+      "word": "",
+      "nB": null
+     },
+     "–"
+    ]
+   ],
+   "sure": [
+    [
+     "burn",
+     "8 complete days · sure"
+    ],
+    [
+     "burnUsed",
+     "Textbook formula · 8 complete days so far"
+    ],
+    [
+     "kcal",
+     "6 complete days · sure"
+    ],
+    [
+     "weight",
+     "25 weigh-ins · sure"
+    ],
+    [
+     "stepTarget",
+     "Fixed by you"
+    ],
+    [
+     "recovery",
+     "2 of 4 signals · fairly sure"
+    ],
+    [
+     "verdict",
+     "2 of 4 signals · fairly sure"
+    ],
+    [
+     "hrvRange",
+     "8 morning checks · a rough guide"
+    ],
+    [
+     "experiment",
+     "No data yet"
+    ]
+   ],
+   "burnWords": "Within ±282 kcal (95%), from 25 weigh-ins and 8 complete days of food."
+  },
+  "long": {
+   "markers": [
+    {
+     "id": "fit",
+     "t": "Fitness, estimated",
+     "v": null,
+     "u": null,
+     "st": null,
+     "at": null,
+     "ci": null,
+     "raw": null,
+     "s": "Needs a waist measurement.",
+     "ev": "fitness"
+    },
+    {
+     "id": "steps",
+     "t": "Steps a day",
+     "v": "7,630",
+     "u": "4-week median",
+     "st": 1,
+     "at": 7630,
+     "ci": null,
+     "raw": 7630,
+     "s": "Cohorts at this level: 44% lower mortality than at 3,500. The curve flattens at 8,000–10,000, 370 a day away. 5 days left out: watch worn under 10 h.",
+     "ev": "steps"
+    },
+    {
+     "id": "rhr",
+     "t": "Resting heart rate",
+     "v": 59,
+     "u": "bpm",
+     "st": 2,
+     "at": 58.75,
+     "ci": null,
+     "raw": null,
+     "s": "Each 10 bpm higher went with 9% higher mortality in 1.2 million adults. Below 60: the lowest band.",
+     "ev": "rhrrisk"
+    },
+    {
+     "id": "sleep",
+     "t": "Sleep a night",
+     "v": "6:59",
+     "u": "h, 4 weeks",
+     "st": 1,
+     "at": 6.985185185185186,
+     "ci": null,
+     "raw": null,
+     "s": "Under 7 hours: 12% higher mortality in pooled cohorts of 1.4 million. 1 minutes a night short. 1 night left out: watch off during it.",
+     "ev": "sleepdur"
+    },
+    {
+     "id": "str",
+     "t": "Strength training",
+     "v": 13,
+     "u": "min a week",
+     "st": 1,
+     "at": 12.5,
+     "ci": null,
+     "raw": null,
+     "s": "Most of the benefit came by 30–60 minutes a week (10–20% lower mortality); 18 more minutes reach it.",
+     "ev": "msa"
+    },
+    {
+     "id": "aer",
+     "t": "Active minutes",
+     "v": 186,
+     "u": "a week, 4-week avg",
+     "st": 2,
+     "at": 186.25,
+     "ci": null,
+     "raw": null,
+     "s": "Meets the WHO 150–300 (vigorous counting double).",
+     "ev": "zones"
+    }
+   ],
+   "fit": {
+    "v": null,
+    "lo": null,
+    "hi": null,
+    "see": null,
+    "mets": null,
+    "band": null,
+    "rhr": null,
+    "nR": null,
+    "waist": null,
+    "age": null,
+    "was": null,
+    "dv": null,
+    "need": "waist",
+    "P": {
+     "pa": 18.75,
+     "f": 5,
+     "i": 5,
+     "d": 0.75,
+     "perWk": 3.5,
+     "min": 40,
+     "n": 14,
+     "est": false
+    },
+    "levers": []
+   },
+   "pa": [
+    {
+     "pa": 18.75,
+     "f": 5,
+     "i": 5,
+     "d": 0.75,
+     "perWk": 3.5,
+     "min": 40,
+     "n": 14,
+     "est": false
+    },
+    {
+     "pa": 0,
+     "f": 0,
+     "i": 1,
+     "d": 0.1,
+     "perWk": 0,
+     "min": 0,
+     "n": 0,
+     "est": false
+    }
+   ],
+   "sjl": {
+    "v": null,
+    "nf": 0,
+    "nw": 2
+   },
+   "sm": {
+    "perWk": 12.5,
+    "days": 0.25,
+    "est": false
+   },
+   "waist": [
+    null,
+    null
+   ],
+   "rhr28": [
+    {
+     "v": 58.75,
+     "n": 26
+    },
+    null
+   ],
+   "hr": [
+    1,
+    1,
+    1,
+    0.9204626334519573,
+    0.6,
+    0.5706271435570799,
+    0.55,
+    0.519715593331154,
+    0.47,
+    0.47
+   ],
+   "lever": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "eff": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "+4 min",
+    "+535 steps"
+   ],
+   "head": [
+    {
+     "dom": "food",
+     "t": "You burn about 1,736 kcal a day",
+     "s": "−17% from the textbook 2,089, learned from your scale and your log. Within ±282 kcal (95%), from 25 weigh-ins and 8 complete days of food.",
+     "href": "#review-energy"
+    },
+    {
+     "dom": "food",
+     "t": "0 of 22 main meals reached 30 g protein",
+     "s": "Spreading protein across meals (about 0.4 g/kg each) supports muscle better than one large serving.",
+     "href": "#food"
+    }
+   ]
+  },
   "backfill": [
    31,
    [

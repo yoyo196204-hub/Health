@@ -575,6 +575,9 @@ class Ref private constructor(m: J) {
     val usualWord = m["usualWord"] as String
     val verdictWord = (m["verdictWord"] as J).mapValues { it.value as String }
     val strapDays = m["strapDays"] as Double
+    /** What each meal is called (data.js MEALS), and what a figure from inputs that look wrong shows instead (words.js NO_CLEAN). */
+    val mealNames = (m["mealNames"] as J).mapValues { it.value as String }
+    val noClean = m["noClean"] as String
 
     companion object {
         val get: Ref by lazy {
