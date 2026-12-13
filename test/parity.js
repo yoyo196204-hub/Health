@@ -7,10 +7,16 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { seedV3, seedDays } = require('./seed.js');
 const root = path.join(__dirname, '..'), OUT = path.join(root, 'android/app/src/test/resources/parity');
-const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'foods.js', 'energy.js', 'insights.js', 'experiments.js', 'facts.js', 'markers.js', 'opengym.js', 'strap-read.js', 'strap-trends.js', 'timeline.js'];
+const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'foods.js', 'energy.js', 'insights.js', 'experiments.js', 'facts.js', 'markers.js', 'opengym.js', 'strap-read.js', 'strap-trends.js', 'timeline.js', 'train.js', 'week.js'];
 const SCRIPTS = ENGINE.map(f => new vm.Script(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 // facts.js names a meal the way the food screen does (view-food.js mealName): that one line, read from the screen's file.
 SCRIPTS.push(new vm.Script(fs.readFileSync(path.join(root, 'view-food.js'), 'utf8').match(/^const mealName = .*$/m)[0], { filename: 'view-food.js' }));
+
+// The week compares two periods the way the watch screen does (view-watch.js wvCompare), and its review keeps from the
+// four-week brief (view-review.js briefData and briefNum): those pieces, read from the screens' files.
+const piece = (f, re) => SCRIPTS.push(new vm.Script(fs.readFileSync(path.join(root, f), 'utf8').match(re)[0], { filename: f }));
+piece('view-watch.js', /^function wvCompare[\s\S]*?\n}\n/m);
+piece('view-review.js', /^const BRIEF_MAX[\s\S]*?(?=\n\/\/ What changed)/m);
 
 // The engine on a page without a browser, whose clock reads noon on `today`.
 function engine(today) {
@@ -992,6 +998,13 @@ const MSCENES = {
   // The same months with an experiment that ended last week on a few missed mornings, weigh-ins that swing two kilos, food
   // logged for the last three weeks only (a burn of your own blended with the formula), the strap back in use, a waist far
   // over half the height, a resting rate in the 90s, and weekend nights two hours late.
+  // For the week in review: protein at 95% of the target over four weeks (kept in the brief, short of the focus's bar
+  // only at meals), and the last week's steps just under the focus bar while four weeks still keep them.
+  week: () => [seedV3(new Date(TODAY + 'T12:00')), `memo.clear();
+    const T0 = targets(), full = range(28).filter(k => S.food[k] && isComplete(k)), f = T0.protein * 0.95 / mean(full.map(k => totals(k).p));
+    for (const l of Object.values(S.food)) for (const e of l) if (e.p != null) e.p = Math.round(e.p * f * 10) / 10;
+    for (let n = 0; n < 7; n++) { const k = shift(weekEnd(), -n); if (S.steps[k] != null) S.steps[k] = Math.round(T0.stepGoal * 0.78); }
+    memo.clear();`],
   ended: () => {
     const [S, prep] = MSCENES.lapsed(), R = rng(3);
     S.exps = { [days(TODAY, 24)]: { c: 'dinner', o: 'rhr', n: 14 } };
@@ -1105,6 +1118,41 @@ function expectedModel(raw, prep = '') {
           rhr28: [rhr28(), rhr28(shift(t, -56))], hr: [0, 2000, 3553, 4000, 5801, 7000, 7842, 9000, 10901, 15000].map(stepsHR),
           // The biggest lever, then the next with each winner taken away in turn, so every kind of lever is read.
           lever: [[], ['steps'], ['steps', 'str'], ['steps', 'str', 'sleep'], ['steps', 'str', 'sleep', 'sjl']].map(x => bestLever(markers().filter(m => !x.includes(m.id)))).map(b => b && Object.assign(b, { w: p12(b.w) })), eff: allLinks().map(l => effText(l, false)), head: headline(),
+        };
+      })()`),
+      // The week in review (week.js) and the four-week brief it keeps from, for this week and three before it.
+      week: get(`(() => {
+        const nul = x => x ?? null, C = c => c && { d: c.d, lo: c.lo, hi: c.hi, es: nul(c.es), clear: c.clear };
+        const line = x => ({ w: x.w, t: x.t, v: x.v, ev: x.ev, n: nul(x.n) });
+        const br = B => ({ more: B.more.map(line), cut: B.cut.map(line), keep: B.keep.map(line), nMore: B.nMore, nCut: B.nCut, nKeep: B.nKeep, read: B.read, all: Object.values(B.all).map(line) });
+        const item = x => ({ t: x.t, good: nul(x.good) });
+        const e0 = weekEnd(), ends = [e0, shift(e0, -7), shift(e0, -14), shift(e0, -28)];
+        return {
+          end: e0,
+          ends: ['2026-11-22T17:00', '2026-11-22T16:59', '2026-11-23T08:00', '2026-11-22T00:00', '2026-11-28T23:00', '2026-11-29T18:30'].map(s => weekEnd(new Date(s))),
+          weeks: ends.map(e => {
+            const R = weekRows(e), M = weekMoves(e), V = weekRitual(e);
+            return {
+              end: e, foodDays: R.foodDays, focus: weekFocus(R), text: weekText(e),
+              rows: R.rows.map(r => ({ key: r.key, now: r.now, was: r.was, n: r.n, need: r.need, C: C(r.C) })),
+              W: { n: R.W.n, now: R.W.now, was: nul(R.W.was), change: nul(R.W.change), pct: nul(R.W.pct) },
+              L: { lifts: R.L.lifts, liftsB: R.L.liftsB, per: R.L.per, who: R.L.who, whoB: R.L.whoB },
+              moved: M.moved.map(item), held: M.held.map(item),
+              rit: { moved: V.moved.map(item), logged: V.logged.map(x => ({ id: x.id, label: x.label, days: x.days, n: x.n })), keep: V.keep && { t: V.keep.t, ev: nul(V.keep.ev) }, change: V.change, exp: V.exp },
+              brief: br(briefData(e)),
+            };
+          }),
+          brief: [br(briefData()), br(briefData(shift(todayKey(), -7)))],
+          // Every branch of the focus: this week's rows with figures set to each case in turn.
+          focus: (() => {
+            const T = targets(), R = weekRows(e0), ok = { protein: T.protein, sleep: 8, kcal: T.kcal, steps: T.stepGoal };
+            const set = o => weekFocus({ ...R, foodDays: 7, rows: R.rows.map(r => ({ ...r, now: r.key in o ? o[r.key] : r.now })), L: { ...R.L, ...(o.L || {}) } });
+            return [set({}), set({ protein: T.protein * 0.5 }), set({ ...ok, sleep: 6 }), set({ ...ok, kcal: T.kcal * 1.3 }), set({ ...ok, steps: T.stepGoal * 0.5 }),
+              set({ ...ok, sleep: OK.sleepAvg }), set({ ...ok, sleep: OK.sleepAvg - 0.01 }), set({ ...ok, kcal: T.kcal * (1 + OK.kcal) }), set({ ...ok, kcal: T.kcal * 1.01 }),
+              set({ ...ok, steps: T.stepGoal * OK.steps }), set({ ...ok, steps: T.stepGoal * 0.99 }), set({ ...ok, L: { per: 4, lifts: 2 } }), set({ ...ok, L: { per: 4, lifts: 4 } }), set({ ...ok, L: { per: null } }), set({ protein: null, sleep: null, kcal: null, steps: null, L: { per: null } })];
+          })(),
+          cmp: [[[1, 2, 3], [2, 3, 4]], [[5, 6, 9, 7], [1, 2, 2]], [[1, 2, 3], [5, 5, 5]], [[3, 1, 4, 1, 5, 9, 2], [6, 5, 3, 5]], [[1, 2], [1, 2, 3]]].map(([a, b]) => C(wvCompare(a, b))),
+          num: ['3/12 meals at 30 g', '1,840 · target 2,000 (+160)', 'HRV −4% after x (95% −8 to −1)', 'SRI 76 · median 81', '7.1 h a night', 'no number', '+5 g', '<b>66</b> g', '0/0 meals', '5/0 x', '.5 h', '3/, x'].map(v => { const n = briefNum(v); return n && { v: n.v, s: n.s, a: n.a, d: n.d }; }),
         };
       })()`),
       // Last, as they change the state: entries filled in from their food, then steps taken again from the chosen source.

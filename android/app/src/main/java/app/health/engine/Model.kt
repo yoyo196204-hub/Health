@@ -21,7 +21,7 @@ import kotlin.math.sqrt
  */
 @Suppress("UNCHECKED_CAST")
 class Model(
-    val S: MJ, val today: String, val nowMs: Long, private val minute: Int,
+    val S: MJ, val today: String, val nowMs: Long, val minute: Int,
     /** The food database: the built-in library alone until the pack and whole-food lists are given. */
     val foods: Foods = Foods(),
     /** Whether the strap is connected now (h9.js HR.conn). */

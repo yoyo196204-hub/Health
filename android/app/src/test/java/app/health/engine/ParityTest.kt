@@ -272,6 +272,50 @@ class ParityTest {
             .map { x -> K.bestLever(K.markers().filter { it.id !in x })?.let { o("w" to it.w, "t" to it.t, "s" to it.s) } })
         close("$name effText", lg["eff"], X.I.allLinks().map(Fc::effText))
         close("$name headline", lg["head"], Fc.headline().map { o("dom" to it.dom, "t" to it.t, "s" to it.s, "href" to it.href) })
+        week(name, Week(Fc), e["week"] as Map<String, Any?>)
+    }
+
+    // The week in review (week.js) and the four-week brief it keeps from (view-review.js briefData).
+    private fun week(name: String, Wk: Week, w: Map<String, Any?>) {
+        val M = Wk.F.I.M
+        // JSON writes NaN (no spread on either side) as null.
+        val nn = { x: Double? -> x?.takeIf { !it.isNaN() } }
+        val C = { c: Week.Cmp? -> c?.let { o("d" to nn(it.d), "lo" to nn(it.lo), "hi" to nn(it.hi), "es" to nn(it.es), "clear" to it.clear) } }
+        val line = { x: Week.Line -> o("w" to x.w, "t" to x.t, "v" to x.v, "ev" to x.ev, "n" to x.n?.let { o("v" to it.v, "s" to it.s, "a" to it.a, "d" to it.d) }) }
+        val br = { B: Week.Brief -> o("more" to B.more.map(line), "cut" to B.cut.map(line), "keep" to B.keep.map(line), "nMore" to n(B.nMore), "nCut" to n(B.nCut), "nKeep" to n(B.nKeep),
+            "read" to B.read.map { listOf(it.first, n(it.second)) }, "all" to B.all.values.map(line)) }
+        val item = { x: Week.Item -> o("t" to x.t, "good" to x.good) }
+        val focus = { F: Week.Focus -> o("t" to F.t, "b" to F.b, "why" to F.why) }
+        val e0 = Wk.weekEnd()
+        close("$name weekEnd", w["end"], e0)
+        close("$name weekEnds", w["ends"], listOf("2026-11-22T17:00", "2026-11-22T16:59", "2026-11-23T08:00", "2026-11-22T00:00", "2026-11-28T23:00", "2026-11-29T18:30")
+            .map { Week.weekEnd(java.time.LocalDateTime.parse(it)) })
+        val ends = listOf(e0, Days.shift(e0, -7), Days.shift(e0, -14), Days.shift(e0, -28))
+        close("$name weeks", w["weeks"], ends.map { e ->
+            val R = Wk.rows(e); val Mv = Wk.moves(e); val V = Wk.ritual(e)
+            o("end" to e, "foodDays" to n(R.foodDays), "focus" to focus(Wk.focus(R)), "text" to Wk.text(e),
+                "rows" to R.rows.map { r -> o("key" to r.key, "now" to r.now, "was" to r.was, "n" to n(r.n), "need" to n(r.need), "C" to C(r.C)) },
+                "W" to o("n" to n(R.W.n), "now" to R.W.now, "was" to R.W.was, "change" to R.W.change, "pct" to R.W.pct),
+                "L" to o("lifts" to n(R.L.lifts), "liftsB" to n(R.L.liftsB), "per" to R.L.per, "who" to R.L.who, "whoB" to R.L.whoB),
+                "moved" to Mv.moved.map(item), "held" to Mv.held.map(item),
+                "rit" to o("moved" to V.moved.map(item), "logged" to V.logged.map { o("id" to it.id, "label" to it.label, "days" to it.days, "n" to n(it.n)) },
+                    "keep" to V.keep?.let { o("t" to it.t, "ev" to it.ev) }, "change" to o("t" to V.change.t, "ev" to V.change.ev), "exp" to V.exp),
+                "brief" to br(Wk.brief(e)))
+        })
+        close("$name brief", w["brief"], listOf(br(Wk.brief()), br(Wk.brief(Days.shift(M.today, -7)))))
+        val T = M.targets(); val R = Wk.rows(e0); val ok = Ref.get.ok
+        val okRows = mapOf("protein" to T.protein, "sleep" to 8.0, "kcal" to T.kcal, "steps" to T.live.stepGoal)
+        fun set(o: Map<String, Double?>, per: Double? = R.L.per, lifts: Int = R.L.lifts) = Wk.focus(R.copy(foodDays = 7,
+            rows = R.rows.map { r -> if (r.key in o) r.copy(now = o[r.key]) else r }, L = R.L.copy(per = per, lifts = lifts)))
+        close("$name focus", w["focus"], listOf(set(emptyMap()), set(mapOf("protein" to T.protein * 0.5)), set(okRows + ("sleep" to 6.0)), set(okRows + ("kcal" to T.kcal * 1.3)),
+            set(okRows + ("steps" to T.live.stepGoal * 0.5)),
+            set(okRows + ("sleep" to ok["sleepAvg"]!!)), set(okRows + ("sleep" to ok["sleepAvg"]!! - 0.01)), set(okRows + ("kcal" to T.kcal * (1 + ok["kcal"]!!))), set(okRows + ("kcal" to T.kcal * 1.01)),
+            set(okRows + ("steps" to T.live.stepGoal * ok["steps"]!!)), set(okRows + ("steps" to T.live.stepGoal * 0.99)), set(okRows, 4.0, 2), set(okRows, 4.0, 4), set(okRows, null),
+            set(mapOf("protein" to null, "sleep" to null, "kcal" to null, "steps" to null), null)).map(focus))
+        close("$name compare", w["cmp"], listOf(listOf(1, 2, 3) to listOf(2, 3, 4), listOf(5, 6, 9, 7) to listOf(1, 2, 2), listOf(1, 2, 3) to listOf(5, 5, 5),
+            listOf(3, 1, 4, 1, 5, 9, 2) to listOf(6, 5, 3, 5), listOf(1, 2) to listOf(1, 2, 3)).map { (a, b) -> C(Week.compare(a.map(Int::toDouble), b.map(Int::toDouble))) })
+        close("$name briefNum", w["num"], listOf("3/12 meals at 30 g", "1,840 · target 2,000 (+160)", "HRV −4% after x (95% −8 to −1)", "SRI 76 · median 81", "7.1 h a night", "no number",
+            "+5 g", "<b>66</b> g", "0/0 meals", "5/0 x", ".5 h", "3/, x").map { v -> Week.briefNum(v)?.let { o("v" to it.v, "s" to it.s, "a" to it.a, "d" to nn(it.d)) } })
     }
 
     // The food database: the same foods by id from the same shipped files.

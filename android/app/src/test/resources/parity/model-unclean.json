@@ -17292,6 +17292,2602 @@
     }
    ]
   },
+  "week": {
+   "end": "2026-11-15",
+   "ends": [
+    "2026-11-22",
+    "2026-11-15",
+    "2026-11-22",
+    "2026-11-15",
+    "2026-11-22",
+    "2026-11-29"
+   ],
+   "weeks": [
+    {
+     "end": "2026-11-15",
+     "foodDays": 7,
+     "focus": {
+      "t": "Protein to 125 g",
+      "b": "You averaged 61 g. About 30 g at each main meal gets there.",
+      "why": "protein"
+     },
+     "text": "Week 9 Nov – 15 Nov\nCalories: 524 kcal\nProtein: 61 g\nFibre: 23 g\nSteps: 4045\nSleep: 9.4 h\nResting heart rate: 72 bpm\nMorning HRV: not enough days (0)\nLifting 0 of 3 · active minutes 100\nNext week: Protein to 125 g",
+     "rows": [
+      {
+       "key": "kcal",
+       "now": 524.1428571428571,
+       "was": 535.2857142857143,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -11.142857142857224,
+        "lo": -132.90123021169012,
+        "hi": 110.61551592597567,
+        "es": -0.09830353629095888,
+        "clear": false
+       }
+      },
+      {
+       "key": "protein",
+       "now": 61,
+       "was": 61.57142857142857,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -0.5714285714285694,
+        "lo": -7.05180150665488,
+        "hi": 5.908944363797741,
+        "es": -0.09358165417914587,
+        "clear": false
+       }
+      },
+      {
+       "key": "fibre",
+       "now": 22.857142857142858,
+       "was": 23.142857142857142,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -0.2857142857142847,
+        "lo": -3.697291136347107,
+        "hi": 3.1258625649185374,
+        "es": -0.08827348295047464,
+        "clear": false
+       }
+      },
+      {
+       "key": "steps",
+       "now": 4045.1428571428573,
+       "was": 3430,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": 615.1428571428573,
+        "lo": 17.892583094060228,
+        "hi": 1212.3931311916544,
+        "es": 1.2919254520523875,
+        "clear": true
+       }
+      },
+      {
+       "key": "sleep",
+       "now": 9.4,
+       "was": 9.4,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": 0,
+        "lo": null,
+        "hi": null,
+        "es": null,
+        "clear": false
+       }
+      },
+      {
+       "key": "rhr",
+       "now": 72.28571428571429,
+       "was": 71,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": 1.2857142857142918,
+        "lo": -0.20124795821214847,
+        "hi": 2.772676529640732,
+        "es": 1.1134612334371408,
+        "clear": false
+       }
+      },
+      {
+       "key": "hrv",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 3,
+       "C": null
+      }
+     ],
+     "W": {
+      "n": 1,
+      "now": null,
+      "was": 93.559049,
+      "change": null,
+      "pct": null
+     },
+     "L": {
+      "lifts": 0,
+      "liftsB": 0,
+      "per": 3,
+      "who": 100,
+      "whoB": 100
+     },
+     "moved": [
+      {
+       "t": "Steps +615",
+       "good": true
+      }
+     ],
+     "held": [
+      {
+       "t": "Calories 524 kcal",
+       "good": null
+      },
+      {
+       "t": "Protein 61 g",
+       "good": null
+      },
+      {
+       "t": "Fibre 23 g",
+       "good": null
+      },
+      {
+       "t": "Sleep 9.4 h",
+       "good": null
+      },
+      {
+       "t": "Resting HR 72 bpm",
+       "good": null
+      }
+     ],
+     "rit": {
+      "moved": [
+       {
+        "t": "Steps +615",
+        "good": true
+       }
+      ],
+      "logged": [
+       {
+        "id": "food",
+        "label": "Food",
+        "days": [
+         true,
+         true,
+         true,
+         true,
+         true,
+         true,
+         true
+        ],
+        "n": 7
+       },
+       {
+        "id": "wt",
+        "label": "Weigh-ins",
+        "days": [
+         false,
+         false,
+         true,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 1
+       },
+       {
+        "id": "sl",
+        "label": "Nights",
+        "days": [
+         true,
+         true,
+         true,
+         true,
+         true,
+         true,
+         true
+        ],
+        "n": 7
+       },
+       {
+        "id": "st",
+        "label": "Steps",
+        "days": [
+         true,
+         true,
+         true,
+         true,
+         true,
+         true,
+         true
+        ],
+        "n": 7
+       },
+       {
+        "id": "hrv",
+        "label": "Strap",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       }
+      ],
+      "keep": {
+       "t": "Sleep regularity",
+       "ev": "regular"
+      },
+      "change": {
+       "t": "Protein to 125 g",
+       "ev": "protein"
+      },
+      "exp": "Bed 30 minutes earlier: day 1 of 14"
+     },
+     "brief": {
+      "more": [
+       {
+        "w": 0.4,
+        "t": "Steps",
+        "v": "3,707 · aim 8,000",
+        "ev": "steps",
+        "n": {
+         "v": 3707,
+         "s": "3,707",
+         "a": "3,707",
+         "d": null
+        }
+       },
+       {
+        "w": 0.15,
+        "t": "Strength training",
+        "v": "0 min a week · aim 30–60",
+        "ev": "msa",
+        "n": {
+         "v": 0,
+         "s": "0 min",
+         "a": "0",
+         "d": null
+        }
+       },
+       {
+        "w": 0.13,
+        "t": "Protein",
+        "v": "61 g · target 125",
+        "ev": "protein",
+        "n": {
+         "v": 61,
+         "s": "61 g",
+         "a": "61",
+         "d": null
+        }
+       }
+      ],
+      "cut": [
+       {
+        "w": 0.1,
+        "t": "Weekend eating",
+        "v": "+208 kcal a day (95% 185 to 230)",
+        "ev": "logging",
+        "n": {
+         "v": 208,
+         "s": "+208 kcal",
+         "a": "+208",
+         "d": null
+        }
+       },
+       {
+        "w": 0.05,
+        "t": "Time asleep",
+        "v": "9:24 h · over 9",
+        "ev": "sleepdur",
+        "n": {
+         "v": 9,
+         "s": "9",
+         "a": "9",
+         "d": null
+        }
+       },
+       {
+        "w": 0.04,
+        "t": "Weekend clock shift",
+        "v": "1.5 h · keep under 1",
+        "ev": "sjl",
+        "n": {
+         "v": 1.5,
+         "s": "1.5 h",
+         "a": "1.5",
+         "d": null
+        }
+       }
+      ],
+      "keep": [
+       {
+        "w": 0,
+        "t": "Sleep regularity",
+        "v": "SRI 90",
+        "ev": "regular",
+        "n": {
+         "v": 90,
+         "s": "90",
+         "a": "90",
+         "d": null
+        }
+       }
+      ],
+      "nMore": 6,
+      "nCut": 3,
+      "nKeep": 1,
+      "read": [
+       [
+        "food days",
+        28
+       ],
+       [
+        "weigh-ins",
+        3
+       ],
+       [
+        "waists",
+        1
+       ],
+       [
+        "strap checks",
+        0
+       ],
+       [
+        "watch nights",
+        28
+       ],
+       [
+        "step days",
+        28
+       ],
+       [
+        "sessions",
+        7
+       ]
+      ],
+      "all": [
+       {
+        "w": 0.4,
+        "t": "Steps",
+        "v": "3,707 · aim 8,000",
+        "ev": "steps",
+        "n": {
+         "v": 3707,
+         "s": "3,707",
+         "a": "3,707",
+         "d": null
+        }
+       },
+       {
+        "w": 0.15,
+        "t": "Strength training",
+        "v": "0 min a week · aim 30–60",
+        "ev": "msa",
+        "n": {
+         "v": 0,
+         "s": "0 min",
+         "a": "0",
+         "d": null
+        }
+       },
+       {
+        "w": 0.07,
+        "t": "Active minutes",
+        "v": "88/150 a week",
+        "ev": "zones",
+        "n": {
+         "v": 0.5866666666666667,
+         "s": "88/150",
+         "a": "88",
+         "d": 150
+        }
+       },
+       {
+        "w": 0.13,
+        "t": "Protein",
+        "v": "61 g · target 125",
+        "ev": "protein",
+        "n": {
+         "v": 61,
+         "s": "61 g",
+         "a": "61",
+         "d": null
+        }
+       },
+       {
+        "w": 0.09,
+        "t": "Protein at each meal",
+        "v": "14/42 meals at 30 g",
+        "ev": "spread",
+        "n": {
+         "v": 0.3333333333333333,
+         "s": "14/42",
+         "a": "14",
+         "d": 42
+        }
+       },
+       {
+        "w": 0.06,
+        "t": "Fibre",
+        "v": "23 g · target 30",
+        "ev": "fibre",
+        "n": {
+         "v": 23,
+         "s": "23 g",
+         "a": "23",
+         "d": null
+        }
+       },
+       {
+        "w": 0.05,
+        "t": "Time asleep",
+        "v": "9:24 h · over 9",
+        "ev": "sleepdur",
+        "n": {
+         "v": 9,
+         "s": "9",
+         "a": "9",
+         "d": null
+        }
+       },
+       {
+        "w": 0.04,
+        "t": "Weekend clock shift",
+        "v": "1.5 h · keep under 1",
+        "ev": "sjl",
+        "n": {
+         "v": 1.5,
+         "s": "1.5 h",
+         "a": "1.5",
+         "d": null
+        }
+       },
+       {
+        "w": 0.1,
+        "t": "Weekend eating",
+        "v": "+208 kcal a day (95% 185 to 230)",
+        "ev": "logging",
+        "n": {
+         "v": 208,
+         "s": "+208 kcal",
+         "a": "+208",
+         "d": null
+        }
+       },
+       {
+        "w": 0,
+        "t": "Sleep regularity",
+        "v": "SRI 90",
+        "ev": "regular",
+        "n": {
+         "v": 90,
+         "s": "90",
+         "a": "90",
+         "d": null
+        }
+       }
+      ]
+     }
+    },
+    {
+     "end": "2026-11-08",
+     "foodDays": 7,
+     "focus": {
+      "t": "Protein to 125 g",
+      "b": "You averaged 62 g. About 30 g at each main meal gets there.",
+      "why": "protein"
+     },
+     "text": "Week 2 Nov – 8 Nov\nCalories: 535 kcal\nProtein: 62 g\nFibre: 23 g\nSteps: 3430\nSleep: 9.4 h\nResting heart rate: 71 bpm\nMorning HRV: not enough days (0)\nLifting 0 of 3 · active minutes 100\nNext week: Protein to 125 g",
+     "rows": [
+      {
+       "key": "kcal",
+       "now": 535.2857142857143,
+       "was": 545.5714285714286,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -10.28571428571422,
+        "lo": -136.9919138356457,
+        "hi": 116.42048526421726,
+        "es": -0.09903723261853069,
+        "clear": false
+       }
+      },
+      {
+       "key": "protein",
+       "now": 61.57142857142857,
+       "was": 63.142857142857146,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -1.5714285714285765,
+        "lo": -8.532628707549819,
+        "hi": 5.3897715646926665,
+        "es": -0.2689333827834954,
+        "clear": false
+       }
+      },
+      {
+       "key": "fibre",
+       "now": 23.142857142857142,
+       "was": 24.285714285714285,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -1.1428571428571423,
+        "lo": -4.8608200482931885,
+        "hi": 2.5751057625789042,
+        "es": -0.36313651960128124,
+        "clear": false
+       }
+      },
+      {
+       "key": "steps",
+       "now": 3430,
+       "was": 3636.8571428571427,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -206.85714285714266,
+        "lo": -777.0564592087608,
+        "hi": 363.34217349447545,
+        "es": -0.41171751403584295,
+        "clear": false
+       }
+      },
+      {
+       "key": "sleep",
+       "now": 9.4,
+       "was": 9.4,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": 0,
+        "lo": null,
+        "hi": null,
+        "es": null,
+        "clear": false
+       }
+      },
+      {
+       "key": "rhr",
+       "now": 71,
+       "was": 73.42857142857143,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -2.4285714285714306,
+        "lo": -3.761302733505755,
+        "hi": -1.0958401236371063,
+        "es": -2.1417986803856226,
+        "clear": true
+       }
+      },
+      {
+       "key": "hrv",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 3,
+       "C": null
+      }
+     ],
+     "W": {
+      "n": 1,
+      "now": null,
+      "was": 93.6,
+      "change": null,
+      "pct": null
+     },
+     "L": {
+      "lifts": 0,
+      "liftsB": 0,
+      "per": 3,
+      "who": 100,
+      "whoB": 100
+     },
+     "moved": [
+      {
+       "t": "Resting HR −2 bpm",
+       "good": true
+      }
+     ],
+     "held": [
+      {
+       "t": "Calories 535 kcal",
+       "good": null
+      },
+      {
+       "t": "Protein 62 g",
+       "good": null
+      },
+      {
+       "t": "Fibre 23 g",
+       "good": null
+      },
+      {
+       "t": "Steps 3,430",
+       "good": null
+      },
+      {
+       "t": "Sleep 9.4 h",
+       "good": null
+      }
+     ],
+     "rit": {
+      "moved": [
+       {
+        "t": "Resting HR −2 bpm",
+        "good": true
+       }
+      ],
+      "logged": [
+       {
+        "id": "food",
+        "label": "Food",
+        "days": [
+         true,
+         true,
+         true,
+         true,
+         true,
+         true,
+         true
+        ],
+        "n": 7
+       },
+       {
+        "id": "wt",
+        "label": "Weigh-ins",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         true,
+         false,
+         false
+        ],
+        "n": 1
+       },
+       {
+        "id": "sl",
+        "label": "Nights",
+        "days": [
+         true,
+         true,
+         true,
+         true,
+         true,
+         true,
+         true
+        ],
+        "n": 7
+       },
+       {
+        "id": "st",
+        "label": "Steps",
+        "days": [
+         true,
+         true,
+         true,
+         true,
+         true,
+         true,
+         true
+        ],
+        "n": 7
+       },
+       {
+        "id": "hrv",
+        "label": "Strap",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       }
+      ],
+      "keep": {
+       "t": "Sleep regularity",
+       "ev": "regular"
+      },
+      "change": {
+       "t": "Protein to 125 g",
+       "ev": "protein"
+      },
+      "exp": null
+     },
+     "brief": {
+      "more": [
+       {
+        "w": 0.4,
+        "t": "Steps",
+        "v": "3,690 · aim 8,000",
+        "ev": "steps",
+        "n": {
+         "v": 3690,
+         "s": "3,690",
+         "a": "3,690",
+         "d": null
+        }
+       },
+       {
+        "w": 0.15,
+        "t": "Strength training",
+        "v": "0 min a week · aim 30–60",
+        "ev": "msa",
+        "n": {
+         "v": 0,
+         "s": "0 min",
+         "a": "0",
+         "d": null
+        }
+       },
+       {
+        "w": 0.14,
+        "t": "Active minutes",
+        "v": "63/150 a week",
+        "ev": "zones",
+        "n": {
+         "v": 0.42,
+         "s": "63/150",
+         "a": "63",
+         "d": 150
+        }
+       }
+      ],
+      "cut": [
+       {
+        "w": 0.1,
+        "t": "Weekend eating",
+        "v": "+211 kcal a day (95% 186 to 235)",
+        "ev": "logging",
+        "n": {
+         "v": 211,
+         "s": "+211 kcal",
+         "a": "+211",
+         "d": null
+        }
+       },
+       {
+        "w": 0.05,
+        "t": "Time asleep",
+        "v": "9:24 h · over 9",
+        "ev": "sleepdur",
+        "n": {
+         "v": 9,
+         "s": "9",
+         "a": "9",
+         "d": null
+        }
+       },
+       {
+        "w": 0.04,
+        "t": "Weekend clock shift",
+        "v": "1.5 h · keep under 1",
+        "ev": "sjl",
+        "n": {
+         "v": 1.5,
+         "s": "1.5 h",
+         "a": "1.5",
+         "d": null
+        }
+       }
+      ],
+      "keep": [
+       {
+        "w": 0,
+        "t": "Sleep regularity",
+        "v": "SRI 91",
+        "ev": "regular",
+        "n": {
+         "v": 91,
+         "s": "91",
+         "a": "91",
+         "d": null
+        }
+       }
+      ],
+      "nMore": 6,
+      "nCut": 3,
+      "nKeep": 1,
+      "read": [
+       [
+        "food days",
+        28
+       ],
+       [
+        "weigh-ins",
+        2
+       ],
+       [
+        "waists",
+        1
+       ],
+       [
+        "strap checks",
+        0
+       ],
+       [
+        "watch nights",
+        28
+       ],
+       [
+        "step days",
+        28
+       ],
+       [
+        "sessions",
+        5
+       ]
+      ],
+      "all": [
+       {
+        "w": 0.4,
+        "t": "Steps",
+        "v": "3,690 · aim 8,000",
+        "ev": "steps",
+        "n": {
+         "v": 3690,
+         "s": "3,690",
+         "a": "3,690",
+         "d": null
+        }
+       },
+       {
+        "w": 0.15,
+        "t": "Strength training",
+        "v": "0 min a week · aim 30–60",
+        "ev": "msa",
+        "n": {
+         "v": 0,
+         "s": "0 min",
+         "a": "0",
+         "d": null
+        }
+       },
+       {
+        "w": 0.14,
+        "t": "Active minutes",
+        "v": "63/150 a week",
+        "ev": "zones",
+        "n": {
+         "v": 0.42,
+         "s": "63/150",
+         "a": "63",
+         "d": 150
+        }
+       },
+       {
+        "w": 0.13,
+        "t": "Protein",
+        "v": "62 g · target 125",
+        "ev": "protein",
+        "n": {
+         "v": 62,
+         "s": "62 g",
+         "a": "62",
+         "d": null
+        }
+       },
+       {
+        "w": 0.09,
+        "t": "Protein at each meal",
+        "v": "15/42 meals at 30 g",
+        "ev": "spread",
+        "n": {
+         "v": 0.35714285714285715,
+         "s": "15/42",
+         "a": "15",
+         "d": 42
+        }
+       },
+       {
+        "w": 0.06,
+        "t": "Fibre",
+        "v": "24 g · target 30",
+        "ev": "fibre",
+        "n": {
+         "v": 24,
+         "s": "24 g",
+         "a": "24",
+         "d": null
+        }
+       },
+       {
+        "w": 0.05,
+        "t": "Time asleep",
+        "v": "9:24 h · over 9",
+        "ev": "sleepdur",
+        "n": {
+         "v": 9,
+         "s": "9",
+         "a": "9",
+         "d": null
+        }
+       },
+       {
+        "w": 0.04,
+        "t": "Weekend clock shift",
+        "v": "1.5 h · keep under 1",
+        "ev": "sjl",
+        "n": {
+         "v": 1.5,
+         "s": "1.5 h",
+         "a": "1.5",
+         "d": null
+        }
+       },
+       {
+        "w": 0.1,
+        "t": "Weekend eating",
+        "v": "+211 kcal a day (95% 186 to 235)",
+        "ev": "logging",
+        "n": {
+         "v": 211,
+         "s": "+211 kcal",
+         "a": "+211",
+         "d": null
+        }
+       },
+       {
+        "w": 0,
+        "t": "Sleep regularity",
+        "v": "SRI 91",
+        "ev": "regular",
+        "n": {
+         "v": 91,
+         "s": "91",
+         "a": "91",
+         "d": null
+        }
+       }
+      ]
+     }
+    },
+    {
+     "end": "2026-11-01",
+     "foodDays": 7,
+     "focus": {
+      "t": "Protein to 125 g",
+      "b": "You averaged 63 g. About 30 g at each main meal gets there.",
+      "why": "protein"
+     },
+     "text": "Week 26 Oct – 1 Nov\nCalories: 546 kcal\nProtein: 63 g\nFibre: 24 g\nSteps: 3637\nSleep: 9.4 h\nResting heart rate: 73 bpm\nMorning HRV: not enough days (0)\nLifting 0 of 3 · active minutes 100\nNext week: Protein to 125 g",
+     "rows": [
+      {
+       "key": "kcal",
+       "now": 545.5714285714286,
+       "was": 552.4285714285714,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -6.85714285714289,
+        "lo": -137.4443376720578,
+        "hi": 123.73005195777202,
+        "es": -0.057434185638210594,
+        "clear": false
+       }
+      },
+      {
+       "key": "protein",
+       "now": 63.142857142857146,
+       "was": 63.285714285714285,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -0.1428571428571388,
+        "lo": -7.315961957095255,
+        "hi": 7.030247671380978,
+        "es": -0.02215666980146576,
+        "clear": false
+       }
+      },
+      {
+       "key": "fibre",
+       "now": 24.285714285714285,
+       "was": 24.285714285714285,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": 0,
+        "lo": -3.7881588364181358,
+        "hi": 3.7881588364181358,
+        "es": 0,
+        "clear": false
+       }
+      },
+      {
+       "key": "steps",
+       "now": 3636.8571428571427,
+       "was": 3819.1428571428573,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -182.28571428571468,
+        "lo": -660.799505645406,
+        "hi": 296.22807707397664,
+        "es": -0.7740377510129133,
+        "clear": false
+       }
+      },
+      {
+       "key": "sleep",
+       "now": 9.4,
+       "was": 9.4,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": 0,
+        "lo": null,
+        "hi": null,
+        "es": null,
+        "clear": false
+       }
+      },
+      {
+       "key": "rhr",
+       "now": 73.42857142857143,
+       "was": 72,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": 1.4285714285714306,
+        "lo": 0.09584012363710626,
+        "hi": 2.761302733505755,
+        "es": 1.2371791482634855,
+        "clear": true
+       }
+      },
+      {
+       "key": "hrv",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 3,
+       "C": null
+      }
+     ],
+     "W": {
+      "n": 1,
+      "now": null,
+      "was": 94.23,
+      "change": null,
+      "pct": null
+     },
+     "L": {
+      "lifts": 0,
+      "liftsB": 0,
+      "per": 3,
+      "who": 100,
+      "whoB": 50
+     },
+     "moved": [
+      {
+       "t": "Resting HR +1 bpm",
+       "good": false
+      }
+     ],
+     "held": [
+      {
+       "t": "Calories 546 kcal",
+       "good": null
+      },
+      {
+       "t": "Protein 63 g",
+       "good": null
+      },
+      {
+       "t": "Fibre 24 g",
+       "good": null
+      },
+      {
+       "t": "Steps 3,637",
+       "good": null
+      },
+      {
+       "t": "Sleep 9.4 h",
+       "good": null
+      }
+     ],
+     "rit": {
+      "moved": [
+       {
+        "t": "Resting HR +1 bpm",
+        "good": false
+       }
+      ],
+      "logged": [
+       {
+        "id": "food",
+        "label": "Food",
+        "days": [
+         true,
+         true,
+         true,
+         true,
+         true,
+         true,
+         true
+        ],
+        "n": 7
+       },
+       {
+        "id": "wt",
+        "label": "Weigh-ins",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         true
+        ],
+        "n": 1
+       },
+       {
+        "id": "sl",
+        "label": "Nights",
+        "days": [
+         true,
+         true,
+         true,
+         true,
+         true,
+         true,
+         true
+        ],
+        "n": 7
+       },
+       {
+        "id": "st",
+        "label": "Steps",
+        "days": [
+         true,
+         true,
+         true,
+         true,
+         true,
+         true,
+         true
+        ],
+        "n": 7
+       },
+       {
+        "id": "hrv",
+        "label": "Strap",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       }
+      ],
+      "keep": {
+       "t": "Sleep regularity",
+       "ev": "regular"
+      },
+      "change": {
+       "t": "Protein to 125 g",
+       "ev": "protein"
+      },
+      "exp": null
+     },
+     "brief": {
+      "more": [
+       {
+        "w": 0.4,
+        "t": "Steps",
+        "v": "3,746 · aim 8,000",
+        "ev": "steps",
+        "n": {
+         "v": 3746,
+         "s": "3,746",
+         "a": "3,746",
+         "d": null
+        }
+       },
+       {
+        "w": 0.15,
+        "t": "Strength training",
+        "v": "0 min a week · aim 30–60",
+        "ev": "msa",
+        "n": {
+         "v": 0,
+         "s": "0 min",
+         "a": "0",
+         "d": null
+        }
+       },
+       {
+        "w": 0.14,
+        "t": "Active minutes",
+        "v": "38/150 a week",
+        "ev": "zones",
+        "n": {
+         "v": 0.25333333333333335,
+         "s": "38/150",
+         "a": "38",
+         "d": 150
+        }
+       }
+      ],
+      "cut": [
+       {
+        "w": 0.1,
+        "t": "Weekend eating",
+        "v": "+208 kcal a day (95% 180 to 236)",
+        "ev": "logging",
+        "n": {
+         "v": 208,
+         "s": "+208 kcal",
+         "a": "+208",
+         "d": null
+        }
+       },
+       {
+        "w": 0.05,
+        "t": "Time asleep",
+        "v": "9:24 h · over 9",
+        "ev": "sleepdur",
+        "n": {
+         "v": 9,
+         "s": "9",
+         "a": "9",
+         "d": null
+        }
+       },
+       {
+        "w": 0.04,
+        "t": "Weekend clock shift",
+        "v": "1.5 h · keep under 1",
+        "ev": "sjl",
+        "n": {
+         "v": 1.5,
+         "s": "1.5 h",
+         "a": "1.5",
+         "d": null
+        }
+       }
+      ],
+      "keep": [
+       {
+        "w": 0,
+        "t": "Sleep regularity",
+        "v": "SRI 91",
+        "ev": "regular",
+        "n": {
+         "v": 91,
+         "s": "91",
+         "a": "91",
+         "d": null
+        }
+       }
+      ],
+      "nMore": 6,
+      "nCut": 3,
+      "nKeep": 1,
+      "read": [
+       [
+        "food days",
+        28
+       ],
+       [
+        "weigh-ins",
+        1
+       ],
+       [
+        "waists",
+        1
+       ],
+       [
+        "strap checks",
+        0
+       ],
+       [
+        "watch nights",
+        28
+       ],
+       [
+        "step days",
+        28
+       ],
+       [
+        "sessions",
+        3
+       ]
+      ],
+      "all": [
+       {
+        "w": 0.4,
+        "t": "Steps",
+        "v": "3,746 · aim 8,000",
+        "ev": "steps",
+        "n": {
+         "v": 3746,
+         "s": "3,746",
+         "a": "3,746",
+         "d": null
+        }
+       },
+       {
+        "w": 0.15,
+        "t": "Strength training",
+        "v": "0 min a week · aim 30–60",
+        "ev": "msa",
+        "n": {
+         "v": 0,
+         "s": "0 min",
+         "a": "0",
+         "d": null
+        }
+       },
+       {
+        "w": 0.14,
+        "t": "Active minutes",
+        "v": "38/150 a week",
+        "ev": "zones",
+        "n": {
+         "v": 0.25333333333333335,
+         "s": "38/150",
+         "a": "38",
+         "d": 150
+        }
+       },
+       {
+        "w": 0.13,
+        "t": "Protein",
+        "v": "63 g · target 125",
+        "ev": "protein",
+        "n": {
+         "v": 63,
+         "s": "63 g",
+         "a": "63",
+         "d": null
+        }
+       },
+       {
+        "w": 0.09,
+        "t": "Protein at each meal",
+        "v": "16/42 meals at 30 g",
+        "ev": "spread",
+        "n": {
+         "v": 0.38095238095238093,
+         "s": "16/42",
+         "a": "16",
+         "d": 42
+        }
+       },
+       {
+        "w": 0.06,
+        "t": "Fibre",
+        "v": "24 g · target 30",
+        "ev": "fibre",
+        "n": {
+         "v": 24,
+         "s": "24 g",
+         "a": "24",
+         "d": null
+        }
+       },
+       {
+        "w": 0.05,
+        "t": "Time asleep",
+        "v": "9:24 h · over 9",
+        "ev": "sleepdur",
+        "n": {
+         "v": 9,
+         "s": "9",
+         "a": "9",
+         "d": null
+        }
+       },
+       {
+        "w": 0.04,
+        "t": "Weekend clock shift",
+        "v": "1.5 h · keep under 1",
+        "ev": "sjl",
+        "n": {
+         "v": 1.5,
+         "s": "1.5 h",
+         "a": "1.5",
+         "d": null
+        }
+       },
+       {
+        "w": 0.1,
+        "t": "Weekend eating",
+        "v": "+208 kcal a day (95% 180 to 236)",
+        "ev": "logging",
+        "n": {
+         "v": 208,
+         "s": "+208 kcal",
+         "a": "+208",
+         "d": null
+        }
+       },
+       {
+        "w": 0,
+        "t": "Sleep regularity",
+        "v": "SRI 91",
+        "ev": "regular",
+        "n": {
+         "v": 91,
+         "s": "91",
+         "a": "91",
+         "d": null
+        }
+       }
+      ]
+     }
+    },
+    {
+     "end": "2026-10-18",
+     "foodDays": 7,
+     "focus": {
+      "t": "Protein to 125 g",
+      "b": "You averaged 61 g. About 30 g at each main meal gets there.",
+      "why": "protein"
+     },
+     "text": "Week 12 Oct – 18 Oct\nCalories: 520 kcal\nProtein: 61 g\nFibre: 23 g\nSteps: 3585\nSleep: 9.4 h\nResting heart rate: 71 bpm\nMorning HRV: not enough days (0)\nLifting 0 of 3 · active minutes 0\nNext week: Protein to 125 g",
+     "rows": [
+      {
+       "key": "kcal",
+       "now": 519.8571428571429,
+       "was": 524.1428571428571,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -4.285714285714221,
+        "lo": -122.68084689090432,
+        "hi": 114.10941831947588,
+        "es": -0.04051583607585557,
+        "clear": false
+       }
+      },
+      {
+       "key": "protein",
+       "now": 60.57142857142857,
+       "was": 61,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -0.4285714285714306,
+        "lo": -6.993359366087555,
+        "hi": 6.136216508944694,
+        "es": -0.07142857142857177,
+        "clear": false
+       }
+      },
+      {
+       "key": "fibre",
+       "now": 22.571428571428573,
+       "was": 22.857142857142858,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -0.2857142857142847,
+        "lo": -3.7983875776762095,
+        "hi": 3.22695900624764,
+        "es": -0.08827348295047464,
+        "clear": false
+       }
+      },
+      {
+       "key": "steps",
+       "now": 3584.714285714286,
+       "was": 4087.285714285714,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -502.57142857142844,
+        "lo": -1063.6932946580407,
+        "hi": 58.55043751518383,
+        "es": -1.367992179775697,
+        "clear": false
+       }
+      },
+      {
+       "key": "sleep",
+       "now": 9.4,
+       "was": 9.4,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": 0,
+        "lo": null,
+        "hi": null,
+        "es": null,
+        "clear": false
+       }
+      },
+      {
+       "key": "rhr",
+       "now": 71.42857142857143,
+       "was": 71.85714285714286,
+       "n": 7,
+       "need": 4,
+       "C": {
+        "d": -0.4285714285714306,
+        "lo": -2.001740003653773,
+        "hi": 1.1445971465109117,
+        "es": -0.47633051162246903,
+        "clear": false
+       }
+      },
+      {
+       "key": "hrv",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 3,
+       "C": null
+      }
+     ],
+     "W": {
+      "n": 0,
+      "now": null,
+      "was": 94.23,
+      "change": null,
+      "pct": null
+     },
+     "L": {
+      "lifts": 0,
+      "liftsB": 0,
+      "per": 3,
+      "who": 0,
+      "whoB": 0
+     },
+     "moved": [],
+     "held": [
+      {
+       "t": "Calories 520 kcal",
+       "good": null
+      },
+      {
+       "t": "Protein 61 g",
+       "good": null
+      },
+      {
+       "t": "Fibre 23 g",
+       "good": null
+      },
+      {
+       "t": "Steps 3,585",
+       "good": null
+      },
+      {
+       "t": "Sleep 9.4 h",
+       "good": null
+      },
+      {
+       "t": "Resting HR 71 bpm",
+       "good": null
+      }
+     ],
+     "rit": {
+      "moved": [],
+      "logged": [
+       {
+        "id": "food",
+        "label": "Food",
+        "days": [
+         true,
+         true,
+         true,
+         true,
+         true,
+         true,
+         true
+        ],
+        "n": 7
+       },
+       {
+        "id": "wt",
+        "label": "Weigh-ins",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       },
+       {
+        "id": "sl",
+        "label": "Nights",
+        "days": [
+         true,
+         true,
+         true,
+         true,
+         true,
+         true,
+         true
+        ],
+        "n": 7
+       },
+       {
+        "id": "st",
+        "label": "Steps",
+        "days": [
+         true,
+         true,
+         true,
+         true,
+         true,
+         true,
+         true
+        ],
+        "n": 7
+       },
+       {
+        "id": "hrv",
+        "label": "Strap",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       }
+      ],
+      "keep": {
+       "t": "Sleep regularity",
+       "ev": "regular"
+      },
+      "change": {
+       "t": "Protein to 125 g",
+       "ev": "protein"
+      },
+      "exp": null
+     },
+     "brief": {
+      "more": [
+       {
+        "w": 0.4,
+        "t": "Steps",
+        "v": "3,686 · aim 8,000",
+        "ev": "steps",
+        "n": {
+         "v": 3686,
+         "s": "3,686",
+         "a": "3,686",
+         "d": null
+        }
+       },
+       {
+        "w": 0.13,
+        "t": "Protein",
+        "v": "61 g · target 125",
+        "ev": "protein",
+        "n": {
+         "v": 61,
+         "s": "61 g",
+         "a": "61",
+         "d": null
+        }
+       },
+       {
+        "w": 0.09,
+        "t": "Protein at each meal",
+        "v": "14/42 meals at 30 g",
+        "ev": "spread",
+        "n": {
+         "v": 0.3333333333333333,
+         "s": "14/42",
+         "a": "14",
+         "d": 42
+        }
+       }
+      ],
+      "cut": [
+       {
+        "w": 0.1,
+        "t": "Weekend eating",
+        "v": "+204 kcal a day (95% 173 to 235)",
+        "ev": "logging",
+        "n": {
+         "v": 204,
+         "s": "+204 kcal",
+         "a": "+204",
+         "d": null
+        }
+       },
+       {
+        "w": 0.05,
+        "t": "Time asleep",
+        "v": "9:24 h · over 9",
+        "ev": "sleepdur",
+        "n": {
+         "v": 9,
+         "s": "9",
+         "a": "9",
+         "d": null
+        }
+       },
+       {
+        "w": 0.04,
+        "t": "Weekend clock shift",
+        "v": "1.5 h · keep under 1",
+        "ev": "sjl",
+        "n": {
+         "v": 1.5,
+         "s": "1.5 h",
+         "a": "1.5",
+         "d": null
+        }
+       }
+      ],
+      "keep": [
+       {
+        "w": 0,
+        "t": "Sleep regularity",
+        "v": "SRI 90",
+        "ev": "regular",
+        "n": {
+         "v": 90,
+         "s": "90",
+         "a": "90",
+         "d": null
+        }
+       }
+      ],
+      "nMore": 5,
+      "nCut": 3,
+      "nKeep": 1,
+      "read": [
+       [
+        "food days",
+        24
+       ],
+       [
+        "weigh-ins",
+        2
+       ],
+       [
+        "waists",
+        1
+       ],
+       [
+        "strap checks",
+        0
+       ],
+       [
+        "watch nights",
+        28
+       ],
+       [
+        "step days",
+        28
+       ],
+       [
+        "sessions",
+        1
+       ]
+      ],
+      "all": [
+       {
+        "w": 0.4,
+        "t": "Steps",
+        "v": "3,686 · aim 8,000",
+        "ev": "steps",
+        "n": {
+         "v": 3686,
+         "s": "3,686",
+         "a": "3,686",
+         "d": null
+        }
+       },
+       {
+        "w": 0.08,
+        "t": "Strength training",
+        "v": "2 min a week · aim 30–60",
+        "ev": "msa",
+        "n": {
+         "v": 2,
+         "s": "2 min",
+         "a": "2",
+         "d": null
+        }
+       },
+       {
+        "w": 0.13,
+        "t": "Protein",
+        "v": "61 g · target 125",
+        "ev": "protein",
+        "n": {
+         "v": 61,
+         "s": "61 g",
+         "a": "61",
+         "d": null
+        }
+       },
+       {
+        "w": 0.09,
+        "t": "Protein at each meal",
+        "v": "14/42 meals at 30 g",
+        "ev": "spread",
+        "n": {
+         "v": 0.3333333333333333,
+         "s": "14/42",
+         "a": "14",
+         "d": 42
+        }
+       },
+       {
+        "w": 0.06,
+        "t": "Fibre",
+        "v": "23 g · target 30",
+        "ev": "fibre",
+        "n": {
+         "v": 23,
+         "s": "23 g",
+         "a": "23",
+         "d": null
+        }
+       },
+       {
+        "w": 0.05,
+        "t": "Time asleep",
+        "v": "9:24 h · over 9",
+        "ev": "sleepdur",
+        "n": {
+         "v": 9,
+         "s": "9",
+         "a": "9",
+         "d": null
+        }
+       },
+       {
+        "w": 0.04,
+        "t": "Weekend clock shift",
+        "v": "1.5 h · keep under 1",
+        "ev": "sjl",
+        "n": {
+         "v": 1.5,
+         "s": "1.5 h",
+         "a": "1.5",
+         "d": null
+        }
+       },
+       {
+        "w": 0.1,
+        "t": "Weekend eating",
+        "v": "+204 kcal a day (95% 173 to 235)",
+        "ev": "logging",
+        "n": {
+         "v": 204,
+         "s": "+204 kcal",
+         "a": "+204",
+         "d": null
+        }
+       },
+       {
+        "w": 0,
+        "t": "Sleep regularity",
+        "v": "SRI 90",
+        "ev": "regular",
+        "n": {
+         "v": 90,
+         "s": "90",
+         "a": "90",
+         "d": null
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "brief": [
+    {
+     "more": [
+      {
+       "w": 0.4,
+       "t": "Steps",
+       "v": "3,591 · aim 8,000",
+       "ev": "steps",
+       "n": {
+        "v": 3591,
+        "s": "3,591",
+        "a": "3,591",
+        "d": null
+       }
+      },
+      {
+       "w": 0.15,
+       "t": "Strength training",
+       "v": "0 min a week · aim 30–60",
+       "ev": "msa",
+       "n": {
+        "v": 0,
+        "s": "0 min",
+        "a": "0",
+        "d": null
+       }
+      },
+      {
+       "w": 0.13,
+       "t": "Protein",
+       "v": "62 g · target 125",
+       "ev": "protein",
+       "n": {
+        "v": 62,
+        "s": "62 g",
+        "a": "62",
+        "d": null
+       }
+      }
+     ],
+     "cut": [
+      {
+       "w": 0.1,
+       "t": "Weekend eating",
+       "v": "+206 kcal a day (95% 183 to 228)",
+       "ev": "logging",
+       "n": {
+        "v": 206,
+        "s": "+206 kcal",
+        "a": "+206",
+        "d": null
+       }
+      },
+      {
+       "w": 0.05,
+       "t": "Time asleep",
+       "v": "9:24 h · over 9",
+       "ev": "sleepdur",
+       "n": {
+        "v": 9,
+        "s": "9",
+        "a": "9",
+        "d": null
+       }
+      },
+      {
+       "w": 0.04,
+       "t": "Weekend clock shift",
+       "v": "1.5 h · keep under 1",
+       "ev": "sjl",
+       "n": {
+        "v": 1.5,
+        "s": "1.5 h",
+        "a": "1.5",
+        "d": null
+       }
+      }
+     ],
+     "keep": [
+      {
+       "w": 0,
+       "t": "Sleep regularity",
+       "v": "SRI 90",
+       "ev": "regular",
+       "n": {
+        "v": 90,
+        "s": "90",
+        "a": "90",
+        "d": null
+       }
+      }
+     ],
+     "nMore": 6,
+     "nCut": 3,
+     "nKeep": 1,
+     "read": [
+      [
+       "food days",
+       28
+      ],
+      [
+       "weigh-ins",
+       5
+      ],
+      [
+       "waists",
+       2
+      ],
+      [
+       "strap checks",
+       0
+      ],
+      [
+       "watch nights",
+       28
+      ],
+      [
+       "step days",
+       28
+      ],
+      [
+       "sessions",
+       8
+      ]
+     ],
+     "all": [
+      {
+       "w": 0.4,
+       "t": "Steps",
+       "v": "3,591 · aim 8,000",
+       "ev": "steps",
+       "n": {
+        "v": 3591,
+        "s": "3,591",
+        "a": "3,591",
+        "d": null
+       }
+      },
+      {
+       "w": 0.15,
+       "t": "Strength training",
+       "v": "0 min a week · aim 30–60",
+       "ev": "msa",
+       "n": {
+        "v": 0,
+        "s": "0 min",
+        "a": "0",
+        "d": null
+       }
+      },
+      {
+       "w": 0.07,
+       "t": "Active minutes",
+       "v": "100/150 a week",
+       "ev": "zones",
+       "n": {
+        "v": 0.6666666666666666,
+        "s": "100/150",
+        "a": "100",
+        "d": 150
+       }
+      },
+      {
+       "w": 0.13,
+       "t": "Protein",
+       "v": "62 g · target 125",
+       "ev": "protein",
+       "n": {
+        "v": 62,
+        "s": "62 g",
+        "a": "62",
+        "d": null
+       }
+      },
+      {
+       "w": 0.09,
+       "t": "Protein at each meal",
+       "v": "14/42 meals at 30 g",
+       "ev": "spread",
+       "n": {
+        "v": 0.3333333333333333,
+        "s": "14/42",
+        "a": "14",
+        "d": 42
+       }
+      },
+      {
+       "w": 0.06,
+       "t": "Fibre",
+       "v": "23 g · target 30",
+       "ev": "fibre",
+       "n": {
+        "v": 23,
+        "s": "23 g",
+        "a": "23",
+        "d": null
+       }
+      },
+      {
+       "w": 0.05,
+       "t": "Time asleep",
+       "v": "9:24 h · over 9",
+       "ev": "sleepdur",
+       "n": {
+        "v": 9,
+        "s": "9",
+        "a": "9",
+        "d": null
+       }
+      },
+      {
+       "w": 0.04,
+       "t": "Weekend clock shift",
+       "v": "1.5 h · keep under 1",
+       "ev": "sjl",
+       "n": {
+        "v": 1.5,
+        "s": "1.5 h",
+        "a": "1.5",
+        "d": null
+       }
+      },
+      {
+       "w": 0.1,
+       "t": "Weekend eating",
+       "v": "+206 kcal a day (95% 183 to 228)",
+       "ev": "logging",
+       "n": {
+        "v": 206,
+        "s": "+206 kcal",
+        "a": "+206",
+        "d": null
+       }
+      },
+      {
+       "w": 0,
+       "t": "Sleep regularity",
+       "v": "SRI 90",
+       "ev": "regular",
+       "n": {
+        "v": 90,
+        "s": "90",
+        "a": "90",
+        "d": null
+       }
+      }
+     ]
+    },
+    {
+     "more": [
+      {
+       "w": 0.4,
+       "t": "Steps",
+       "v": "3,690 · aim 8,000",
+       "ev": "steps",
+       "n": {
+        "v": 3690,
+        "s": "3,690",
+        "a": "3,690",
+        "d": null
+       }
+      },
+      {
+       "w": 0.15,
+       "t": "Strength training",
+       "v": "0 min a week · aim 30–60",
+       "ev": "msa",
+       "n": {
+        "v": 0,
+        "s": "0 min",
+        "a": "0",
+        "d": null
+       }
+      },
+      {
+       "w": 0.13,
+       "t": "Protein",
+       "v": "62 g · target 125",
+       "ev": "protein",
+       "n": {
+        "v": 62,
+        "s": "62 g",
+        "a": "62",
+        "d": null
+       }
+      }
+     ],
+     "cut": [
+      {
+       "w": 0.1,
+       "t": "Weekend eating",
+       "v": "+211 kcal a day (95% 186 to 235)",
+       "ev": "logging",
+       "n": {
+        "v": 211,
+        "s": "+211 kcal",
+        "a": "+211",
+        "d": null
+       }
+      },
+      {
+       "w": 0.05,
+       "t": "Time asleep",
+       "v": "9:24 h · over 9",
+       "ev": "sleepdur",
+       "n": {
+        "v": 9,
+        "s": "9",
+        "a": "9",
+        "d": null
+       }
+      },
+      {
+       "w": 0.04,
+       "t": "Weekend clock shift",
+       "v": "1.5 h · keep under 1",
+       "ev": "sjl",
+       "n": {
+        "v": 1.5,
+        "s": "1.5 h",
+        "a": "1.5",
+        "d": null
+       }
+      }
+     ],
+     "keep": [
+      {
+       "w": 0,
+       "t": "Sleep regularity",
+       "v": "SRI 91",
+       "ev": "regular",
+       "n": {
+        "v": 91,
+        "s": "91",
+        "a": "91",
+        "d": null
+       }
+      }
+     ],
+     "nMore": 6,
+     "nCut": 3,
+     "nKeep": 1,
+     "read": [
+      [
+       "food days",
+       28
+      ],
+      [
+       "weigh-ins",
+       3
+      ],
+      [
+       "waists",
+       1
+      ],
+      [
+       "strap checks",
+       0
+      ],
+      [
+       "watch nights",
+       28
+      ],
+      [
+       "step days",
+       28
+      ],
+      [
+       "sessions",
+       6
+      ]
+     ],
+     "all": [
+      {
+       "w": 0.4,
+       "t": "Steps",
+       "v": "3,690 · aim 8,000",
+       "ev": "steps",
+       "n": {
+        "v": 3690,
+        "s": "3,690",
+        "a": "3,690",
+        "d": null
+       }
+      },
+      {
+       "w": 0.15,
+       "t": "Strength training",
+       "v": "0 min a week · aim 30–60",
+       "ev": "msa",
+       "n": {
+        "v": 0,
+        "s": "0 min",
+        "a": "0",
+        "d": null
+       }
+      },
+      {
+       "w": 0.07,
+       "t": "Active minutes",
+       "v": "75/150 a week",
+       "ev": "zones",
+       "n": {
+        "v": 0.5,
+        "s": "75/150",
+        "a": "75",
+        "d": 150
+       }
+      },
+      {
+       "w": 0.13,
+       "t": "Protein",
+       "v": "62 g · target 125",
+       "ev": "protein",
+       "n": {
+        "v": 62,
+        "s": "62 g",
+        "a": "62",
+        "d": null
+       }
+      },
+      {
+       "w": 0.09,
+       "t": "Protein at each meal",
+       "v": "15/42 meals at 30 g",
+       "ev": "spread",
+       "n": {
+        "v": 0.35714285714285715,
+        "s": "15/42",
+        "a": "15",
+        "d": 42
+       }
+      },
+      {
+       "w": 0.06,
+       "t": "Fibre",
+       "v": "23 g · target 30",
+       "ev": "fibre",
+       "n": {
+        "v": 23,
+        "s": "23 g",
+        "a": "23",
+        "d": null
+       }
+      },
+      {
+       "w": 0.05,
+       "t": "Time asleep",
+       "v": "9:24 h · over 9",
+       "ev": "sleepdur",
+       "n": {
+        "v": 9,
+        "s": "9",
+        "a": "9",
+        "d": null
+       }
+      },
+      {
+       "w": 0.04,
+       "t": "Weekend clock shift",
+       "v": "1.5 h · keep under 1",
+       "ev": "sjl",
+       "n": {
+        "v": 1.5,
+        "s": "1.5 h",
+        "a": "1.5",
+        "d": null
+       }
+      },
+      {
+       "w": 0.1,
+       "t": "Weekend eating",
+       "v": "+211 kcal a day (95% 186 to 235)",
+       "ev": "logging",
+       "n": {
+        "v": 211,
+        "s": "+211 kcal",
+        "a": "+211",
+        "d": null
+       }
+      },
+      {
+       "w": 0,
+       "t": "Sleep regularity",
+       "v": "SRI 91",
+       "ev": "regular",
+       "n": {
+        "v": 91,
+        "s": "91",
+        "a": "91",
+        "d": null
+       }
+      }
+     ]
+    }
+   ],
+   "focus": [
+    {
+     "t": "Protein to 125 g",
+     "b": "You averaged 61 g. About 30 g at each main meal gets there.",
+     "why": "protein"
+    },
+    {
+     "t": "Protein to 125 g",
+     "b": "You averaged 63 g. About 30 g at each main meal gets there.",
+     "why": "protein"
+    },
+    {
+     "t": "30 g protein at breakfast",
+     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
+     "why": "spread"
+    },
+    {
+     "t": "30 g protein at breakfast",
+     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
+     "why": "spread"
+    },
+    {
+     "t": "30 g protein at breakfast",
+     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
+     "why": "spread"
+    },
+    {
+     "t": "30 g protein at breakfast",
+     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
+     "why": "spread"
+    },
+    {
+     "t": "30 g protein at breakfast",
+     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
+     "why": "spread"
+    },
+    {
+     "t": "30 g protein at breakfast",
+     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
+     "why": "spread"
+    },
+    {
+     "t": "30 g protein at breakfast",
+     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
+     "why": "spread"
+    },
+    {
+     "t": "30 g protein at breakfast",
+     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
+     "why": "spread"
+    },
+    {
+     "t": "30 g protein at breakfast",
+     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
+     "why": "spread"
+    },
+    {
+     "t": "30 g protein at breakfast",
+     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
+     "why": "spread"
+    },
+    {
+     "t": "30 g protein at breakfast",
+     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
+     "why": "spread"
+    },
+    {
+     "t": "30 g protein at breakfast",
+     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
+     "why": "spread"
+    },
+    {
+     "t": "30 g protein at breakfast",
+     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
+     "why": "spread"
+    }
+   ],
+   "cmp": [
+    {
+     "d": -1,
+     "lo": -3.261183701548824,
+     "hi": 1.2611837015488239,
+     "es": -1,
+     "clear": false
+    },
+    {
+     "d": 5.083333333333333,
+     "lo": 2.506227793185587,
+     "hi": 7.660438873481079,
+     "es": 8.804591605141793,
+     "clear": true
+    },
+    {
+     "d": -3,
+     "lo": -5.408246641121545,
+     "hi": -0.5917533588784543,
+     "es": null,
+     "clear": true
+    },
+    {
+     "d": -1.1785714285714284,
+     "lo": -3.9889031298883233,
+     "hi": 1.6317602727454665,
+     "es": -0.9366335953531381,
+     "clear": false
+    },
+    null
+   ],
+   "num": [
+    {
+     "v": 0.25,
+     "s": "3/12",
+     "a": "3",
+     "d": 12
+    },
+    {
+     "v": 1840,
+     "s": "1,840",
+     "a": "1,840",
+     "d": null
+    },
+    {
+     "v": -4,
+     "s": "−4",
+     "a": "−4",
+     "d": null
+    },
+    {
+     "v": 76,
+     "s": "76",
+     "a": "76",
+     "d": null
+    },
+    {
+     "v": 7.1,
+     "s": "7.1 h",
+     "a": "7.1",
+     "d": null
+    },
+    null,
+    {
+     "v": 5,
+     "s": "+5 g",
+     "a": "+5",
+     "d": null
+    },
+    {
+     "v": 66,
+     "s": "66 g",
+     "a": "66",
+     "d": null
+    },
+    {
+     "v": 0,
+     "s": "0/0",
+     "a": "0",
+     "d": 0
+    },
+    {
+     "v": 5,
+     "s": "5/0",
+     "a": "5",
+     "d": 0
+    },
+    {
+     "v": 0.5,
+     "s": ".5 h",
+     "a": ".5",
+     "d": null
+    },
+    {
+     "v": 3,
+     "s": "3/,",
+     "a": "3",
+     "d": null
+    }
+   ]
+  },
   "backfill": [
    0,
    [
