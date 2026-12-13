@@ -580,6 +580,12 @@ class Ref private constructor(m: J) {
     /** What each meal is called (data.js MEALS), and what a figure from inputs that look wrong shows instead (words.js NO_CLEAN). */
     val mealNames = (m["mealNames"] as J).mapValues { it.value as String }
     val noClean = m["noClean"] as String
+    /** The words of the data checks, of days that barely differ, of the day tags and of BMI's cut-offs (words.js). */
+    val checkWord = (m["checkWord"] as J).mapValues { it.value as String }
+    val tooFew = m["tooFew"] as String
+    val dayTagWords = (m["dayTagWords"] as List<List<String>>)
+    val dayTagAsk = m["dayTagAsk"] as String
+    val bmiCuts = m["bmiCuts"] as String
 
     companion object {
         val get: Ref by lazy {

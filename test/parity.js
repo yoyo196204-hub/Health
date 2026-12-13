@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { seedV3, seedDays } = require('./seed.js');
 const root = path.join(__dirname, '..'), OUT = path.join(root, 'android/app/src/test/resources/parity');
-const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'foods.js', 'energy.js', 'insights.js', 'experiments.js', 'facts.js', 'markers.js', 'opengym.js', 'strap-read.js', 'strap-trends.js'];
+const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'foods.js', 'energy.js', 'insights.js', 'experiments.js', 'facts.js', 'markers.js', 'opengym.js', 'strap-read.js', 'strap-trends.js', 'timeline.js'];
 const SCRIPTS = ENGINE.map(f => new vm.Script(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 // facts.js names a meal the way the food screen does (view-food.js mealName): that one line, read from the screen's file.
 SCRIPTS.push(new vm.Script(fs.readFileSync(path.join(root, 'view-food.js'), 'utf8').match(/^const mealName = .*$/m)[0], { filename: 'view-food.js' }));
@@ -387,8 +387,8 @@ function expectedRec({ r, stand = null, max = 190, only }) {
   const c = engine(TODAY);
   c.r = r; c.stand = stand; c.max = max;
   const get = code => deep12(JSON.parse(JSON.stringify(vm.runInContext(code, c) ?? null)));
-  vm.runInContext('var X = recSeries(r), TL = X && timeline(X);', c);
-  if (only) return { r, stand, max, timeline: get('TL') };
+  vm.runInContext('var X = recSeries(r), TLX = X && timeline(X);', c);
+  if (only) return { r, stand, max, timeline: get('TLX') };
   // Long series are written as every 7th beat; short ones whole.
   const ser = get(`X && (() => {
     const every = X.n > 600 ? 7 : 1, pick = a => Array.from(a).filter((_, i) => i % every === 0);
@@ -404,7 +404,7 @@ function expectedRec({ r, stand = null, max = 190, only }) {
     idx: get('X && [idxAt(X, 0, 60), idxAt(X, 59.5, 61), idxAt(X, X.dur - 10, X.dur + 5)]'),
     lb: get('X && [lowerBound(X.T, 0), lowerBound(X.T, 100), lowerBound(X.T, 1e9)]'),
     perMinute: get('X && perMinute(X)'),
-    timeline: get('TL'),
+    timeline: get('TLX'),
     quiet: get('X && timeline(X, { step: 10, win: 30, a1: false, br: false })'),
     load: get('X && hrLoad(X, max)'),
     // Standing read a few seconds early and late too, so each window's edges matter.
@@ -414,7 +414,7 @@ function expectedRec({ r, stand = null, max = 190, only }) {
     chop: get('X && X.n >= 16 ? [statsRuns(X.rr, [[0, 2], [3, 5], [6, 8], [9, 11], [12, 13], [14, 15]]), statsRuns(X.rr, [[0, 6], [7, 13]])] : null'),
     w245: get('X && analyse(X, ...idxAt(X, 0, 245), false)'),
     dfa: get('X && X.n >= 70 ? [dfaAlpha(X.rr.slice(0, 70), 4, 16), dfaAlpha(X.rr.slice(0, 63), 4, 15), dfaAlpha(X.rr.slice(0, 59), 4, 14)] : null'),
-    cross: get('TL && [a1Cross(TL, 0.75), a1Cross(TL, 0.5)]'),
+    cross: get('TLX && [a1Cross(TLX, 0.75), a1Cross(TLX, 0.5)]'),
   };
 }
 // a1Cross() on hand-built timelines, and ownRef() on histories: every way each can say no.
@@ -568,6 +568,112 @@ function expectedStrap(opts) {
 // Calibration checked 18 days ago with a watch reading a little high and few mornings, and one gone stale with a rougher
 // watch, harder sessions and recoveries from nearer heart rates.
 const TSCENES = { full: {}, hrvtoday: { hrvToday: true }, sparse: { sparse: true }, calok: { drift: 4, wOff: 3, noise: 2, few: true }, caldue: { drift: 0, shift: 30, noise: 14, hrStep: 2, avgBase: 148, vtStep: 0.5 } };
+// ---------- the day as one story (timeline.js) ----------
+// A month of days with every kind of event: nights (with and without their end, one with its stages), morning checks,
+// timed and untimed meals, lifting with and without its times, watch workouts, strap sessions with their traces, Lab
+// sessions, tags and weigh-ins, the watch's heart rate and steps; a day with nothing, and one with only the watch's curves.
+function tlState(today, seed) {
+  const R = rng(seed), S = { profile: P0, sleepx: {}, hrv: {}, food: {}, lifts: {}, ex: {}, cardio: {}, lab: {}, tags: {}, weights: {}, hrd: {}, sth: {} };
+  const food = (n, m, k, p, q, t) => Object.assign({ id: 'x' + n.length, n, u: '1 bowl', k, p, fb: 4, cat: 'dal', q, m }, t ? { t } : {});
+  for (let i = 0; i <= 40; i++) {
+    const k = days(today, i), at = (h, m = 0) => atK(k, h, m);
+    if (i === 17) continue;
+    if (i !== 16 && i !== 18) {
+      const on = -60 + Math.round((R() - 0.5) * 90), len = 420 + Math.round(R() * 90);
+      const sx = { on, d: 80, l: 250, r: 90, w: 20 };
+      if (i % 5 === 1) sx.bed = len; else if (i % 7 !== 2) sx.off = on + len;
+      if (i === 1) sx.seg = [[0, 30, 2], [30, 90, 3], [120, 200, 2], [320, 60, 4], [380, 20, 1]];
+      S.sleepx[k] = sx;
+      const F = [];
+      F.push(food('Poha', 'breakfast', 280, 8 + (i % 3) * 6, 1, i === 2 ? null : at(7, 40 + (i % 4) * 10)));
+      F.push(food('Dal rice', 'lunch', 450, 18, 1, at(13, 5)), food('Curd', 'lunch', 90, 6, 1.5, at(13, 20)));
+      if (i % 3 === 0) F.push(food('Paneer roti', 'dinner', 520, 24, 1, at(19, 30 + i % 3)));
+      else F.push(food('Khichdi', 'dinner', 400, 14, 1));
+      if (i % 4 === 2) F.push(food('Chai', 'snack', 90, 3, 1));
+      if (i === 2) F.splice(1, 2, food('Dal rice', 'lunch', 450, 18, 1));
+      if (i === 0) F.splice(3);
+      S.food[k] = F;
+    }
+    if (i % 2 === 0 && i !== 18) S.hrv[k] = { rmssd: 40 + Math.round(R() * 100) / 10, hr: 58 + Math.round(R() * 5), t: at(6, 50 + i % 7) };
+    if (i % 4 === 1) S.lifts[k] = Object.assign({ prog: 'hfb', day: 'A', ex: { 'leg-press': [[100, 10], [100, 9]], 'db-bench': [[20, 10]] } },
+      i === 9 ? {} : { t0: at(18) }, i === 5 || i === 9 ? {} : { t1: at(19, 5) });
+    if (i % 6 === 3) S.ex[k] = [Object.assign({ s: at(17), e: at(17, 45), k: 'Running', src: 'zepp', h: [] }, i === 9 ? {} : { kcal: 320 })];
+    if (i % 5 === 2) S.cardio[k] = [{ t: at(7, 15), kind: 'run', dur: 1800, avg: 132, max: 158, z: [0, 300, 1200, 300],
+      tr: Array.from({ length: 360 }, (_, n) => (n % 41 === 3 ? 0 : 120 + Math.round(24 * n / 360) + Math.round((R() - 0.5) * 6))) }, { m: 1, kind: 'walk', dur: 1200, eff: 'mod' }];
+    if (i === 3) S.lab[k] = [{ kind: 'live', t: at(10), dur: 600, rmssd: 40, hr: 62, ser: Array.from({ length: 120 }, (_, n) => [n * 5, n === 50 ? 0 : 62 + (n % 9), 40]) },
+      { kind: 'ortho', t: at(11), dur: 300, hrSup: 60, hrStd: 78, rmSup: 45, rmStd: 30 }, { kind: 'spot', t: at(12), rmssd: 44, hr: 61 }];
+    if (i % 4 === 0) S.tags[k] = ['alc']; else if (i === 6) S.tags[k] = ['none'];
+    if (i % 3 === 1) S.weights[k] = 75 + Math.round(R() * 20) / 10;
+    if (i <= 22 && i !== 16) {
+      S.hrd[k] = Array.from({ length: 288 }, (_, b) => (i === 0 && b > 140) || b % 23 === 7 ? 0 : Math.round((b < 78 || b > 270 ? 52 : 70) + (R() - 0.5) * 12 + (b === 200 ? 60 : 0)));
+      S.sth[k] = Array.from({ length: 24 }, (_, h) => (i === 0 && h > 11) || h < 7 || h > 22 ? 0 : i % 2 === 0 && h >= 13 && h <= 16 ? 80 + h : 300 + Math.round(R() * 900));
+    }
+  }
+  return S;
+}
+// The edges, one day each (back from today): a protein meal of exactly 10 g and going to sleep exactly now (0); a gap
+// of exactly four hours against exactly seven days that had one (1); two heart-rate points (2); a night with no length
+// of its own (3); going to sleep the moment you woke (4); five and a half hours of events (5); events far outside the
+// clock day (6); four foods half an hour apart beside a lift (7); 250 steps and two equal still runs (8).
+function tlEdges(today) {
+  const S = { profile: P0, sleepx: {}, hrv: {}, food: {}, lifts: {}, ex: {}, cardio: {}, lab: {}, tags: {}, weights: {}, hrd: {}, sth: {} };
+  const food = (n, m, p, t) => Object.assign({ id: 'e' + n.length, n, u: '1 bowl', k: 100 + p, p, fb: 4, cat: 'dal', q: 1, m }, t ? { t } : {});
+  const K = i => days(today, i), at = (i, h, m = 0) => atK(K(i), h, m);
+  S.sleepx[days(today, -1)] = { on: -720, d: 80, l: 250, r: 90, w: 20 };
+  S.sleepx[K(0)] = { on: -60, off: 390, d: 80, l: 250, r: 90, w: 20 };
+  S.food[K(0)] = [food('Egg', 'breakfast', 20, at(0, 6, 40)), food('Dal', 'lunch', 10, at(0, 9))];
+  S.sth[K(0)] = Array.from({ length: 24 }, (_, h) => (h === 5 ? 400 : h === 7 ? 120 : 0));
+  S.sleepx[K(1)] = { on: -360, off: 360, d: 80, l: 250, r: 90, w: 20 };
+  S.food[K(1)] = [food('Paneer', 'lunch', 20, at(1, 10)), food('Chana', 'lunch', 20, at(1, 14)), food('Tofu', 'lunch', 20, at(1, 18)), food('Milk', 'lunch', 20, at(1, 22))];
+  S.food[K(2)] = [food('Rajma', 'dinner', 8, at(2, 19)), food('Fruit', 'snack', 2, at(2, 15))];
+  S.hrd[K(2)] = Array.from({ length: 288 }, (_, b) => (b === 240 || b === 241 ? 66 : 0));
+  S.sleepx[K(3)] = { on: -240, off: -240, bed: 480, d: 80, l: 250, r: 90, w: 20 };
+  S.food[K(3)] = [food('Soup', 'dinner', 4, at(3, 19, 30)), food('Chikki', 'snack', 3, at(3, 16))];
+  S.sleepx[K(4)] = { on: 600, off: 1200, d: 80, l: 250, r: 90, w: 20 };
+  S.food[K(4)] = [food('Toast', 'dinner', 6, at(4, 29, 30)), food('Bhel', 'snack', 5, at(4, 17))];
+  S.lab[K(5)] = [{ kind: 'live', t: atK(K(5), 0) - 6.5 * 36e5, dur: 600, rmssd: 40, hr: 62 }];
+  S.hrv[K(6)] = { rmssd: 42, hr: 60, t: at(6, 9) };
+  S.ex[K(6)] = [{ s: at(6, 9), e: at(6, 14, 30), k: 'Hike', src: 'zepp', h: [] }];
+  S.food[K(7)] = [food('Rice', 'lunch', 8, at(7, 13)), food('Dal', 'lunch', 9, at(7, 13, 10)), food('Curd', 'lunch', 6, at(7, 13, 20)), food('Salad', 'lunch', 2, at(7, 13, 30)), food('Upma', 'breakfast', 7), food('Bhel', 'snack', 5)];
+  S.lifts[K(7)] = { prog: 'hfb', day: 'B', ex: { 'leg-press': [[100, 10]] }, t0: at(7, 13), t1: at(7, 14) };
+  S.sleepx[K(8)] = { on: -60, off: 360, d: 80, l: 250, r: 90, w: 20 };
+  S.sth[K(8)] = Array.from({ length: 24 }, (_, h) => (h < 6 || h > 21 ? 0 : h === 8 ? 250 : h >= 9 && h <= 11 ? 240 : h >= 13 && h <= 15 ? 100 : 400));
+  for (let i = 9; i <= 15; i++) {
+    S.sleepx[K(i)] = { on: -60, off: 400, d: 80, l: 250, r: 90, w: 20 };
+    S.food[K(i)] = [food('Oats', 'lunch', 15, at(i, 8 + i % 3)), food('Paneer', 'lunch', 25, at(i, 16))];
+  }
+  S.food[K(28)] = [food('Roti', 'dinner', 9, at(28, 18))];
+  return S;
+}
+const TLSCENES = { month: { today: TODAY, seed: 600 }, edges: { today: TODAY, edges: true }, spring: { today: '2026-03-30', seed: 601, zone: 'Europe/London' }, autumn: { today: '2026-10-26', seed: 602, zone: 'Europe/London' } };
+function expectedTimeline(name) {
+  const o = TLSCENES[name];
+  // A zone with clock changes is worked out by a second node with that zone, since the engine's clock is the process's.
+  if (o.zone && process.env.TZ !== o.zone)
+    return JSON.parse(require('child_process').execFileSync(process.execPath, [__filename, '--timeline', name], { env: { ...process.env, TZ: o.zone }, maxBuffer: 1 << 26 }).toString());
+  const c = engine(o.today), back = n => days(o.today, n);
+  c.raw = JSON.parse(JSON.stringify(o.edges ? tlEdges(o.today) : tlState(o.today, o.seed)));
+  vm.runInContext('var S = sanitize(raw)', c);
+  const get = code => deep12(JSON.parse(JSON.stringify(vm.runInContext(code, c) ?? null)));
+  const ks = (o.edges ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : [0, 1, 2, 3, 5, 9, 16, 17, 18, 25]).map(back).concat(o.zone ? [o.today === '2026-03-30' ? '2026-03-29' : '2026-10-25'] : []);
+  return {
+    today: o.today, zone: o.zone || 'UTC', now: get('Date.now()'), state: get('S'),
+    expect: {
+      at: get(`${JSON.stringify(ks.slice(0, 4).concat(ks.slice(-1)))}.map(k => [-90, 0, 59.6, 62.5, 1439, 1500, 2000].map(m => tlAt(k, m)))`),
+      bounds: get(`${JSON.stringify(ks)}.map(tlBounds)`),
+      mealAt: get(`MEALS.map(([m]) => tlMealAt(m, ${JSON.stringify(o.today)}))`),
+      days: get(`${JSON.stringify(ks)}.map(k => { const D = tlDay(k), L = tlDay(k, S, true); if (!D) return null;
+        const xs = [D.a, D.a + 1, D.wake, D.a + 3 * 36e5 + 1234, D.a + 7.5 * 36e5, D.b - 36e5, D.b].filter(x => x != null);
+        const { raw, ...rest } = D;
+        return { D: rest, rawN: raw.t.length, raw: k === ${JSON.stringify(back(3))} ? raw : null, lite: (({ raw, ...x }) => x)(L),
+          reads: xs.map(x => tlRead(D, x)), snaps: xs.map(x => tlSnap(D, x, 20 * 60000)), gap: tlProteinGap(D), still: tlStill(D),
+          at: D.ev.slice(0, 4).map(e => tlRead(D, e.t)), near: raw.t.slice(0, 3).flatMap(t => [t - 6e5, t + 6e5, t + 6e5 + 1].map(x => tlHrAt(D, x))) }; })`),
+      down: get(`[[1e5, 300], [500, 300], [600, 300], [601, 300], [700, 5], [9, 2]].map(([N, n]) => { const t = [], v = []; for (let i = 0; i < N; i++) { t.push(i * 1000 + (i % 3 === 0 ? 0 : 500)); v.push(i === 54321 ? 222 : i === 7 ? 1 : 60 + (i % 13) + (i % 7 === 0 ? 5 : 0)); } const D = tlDown(t, v, n); return [D.t.length, D.t.slice(0, 40), D.v.slice(0, 40), D.t.slice(-20), D.v.slice(-20), D.v.reduce((a, b) => a + b, 0), D.t.reduce((a, b) => a + b, 0)]; })`),
+      find: get('[[1, 2, 2, 3], [], [5]].flatMap(a => [0, 1, 2, 3, 4, 5, 6].map(x => tlFind(a, x)))'),
+      words: get(`[tlDur(0), tlDur(59 * 6e4), tlDur(4 * 36e5 + 5 * 6e4), tlDur(10 * 36e5), [0, 7, 14, 20, 21].map(tlSure)]`),
+    },
+  };
+}
 function all() {
   const models = Object.fromEntries(Object.entries(MSCENES).map(([n, f]) => [`model-${n}`, expectedModel(...[].concat(f()))]));
   return {
@@ -583,6 +689,12 @@ function all() {
     ...Object.fromEntries(Object.entries(RSCENES).map(([n, f]) => [`rec-${n}`, expectedRec(f())])),
     'reccases-all': expectedRecCases(),
     ...Object.fromEntries(Object.entries(TSCENES).map(([n, o]) => [`strap-${n}`, expectedStrap(o)])),
+    'words-cases': (() => { const c = engine(TODAY); return { expect: deep12(JSON.parse(JSON.stringify(vm.runInContext(`({
+      checks: [[5, 0, 0, 0], [5, 0, 0, 2], [3, 1, 0, 0], [3, 0, 2, 1], [0, 1, 1, 0], [4, 2, 1, 3]].map(([ok, bad, look, na]) => [checksLine({ ok, bad, look, na }), checksLine({ ok, bad, look, na }, true)]),
+      bmi: [17, 18.49, 18.5, 22.99, 23, 24.99, 25, 31.26].map(b => [bmiLabel(b), bmiNote(b)]),
+      upper: ['', 'a', 'your usual', 'Ready'].map(upper1),
+    })`, c)))) }; })(),
+    ...Object.fromEntries(Object.keys(TLSCENES).map(n => [`timeline-${n}`, expectedTimeline(n)])),
     ref: ref(),
     foodlib: foodLib(),
     'foods-db': foodsDb(),
@@ -685,6 +797,7 @@ function ref() {
     kirana: KIRANA.flatMap(([, items]) => items),
     closers: CLOSERS, mealOrder: MEAL_ORDER, pclose: PCLOSE, appNames: APP_NAMES, watchApps: WATCH_APPS, wornKinds: WORN_KINDS, ok: OK, range: RANGE, usualWord: USUAL_WORD, verdictWord: VERDICT_WORD, verdictDo: VERDICT_DO, strapDays: STRAP_DAYS,
     mealNames: Object.fromEntries(MEALS), noClean: NO_CLEAN,
+    checkWord: CHECK_WORD, tooFew: TOO_FEW, dayTagWords: DAYTAGS, dayTagAsk: DAYTAG_ASK, bmiCuts: BMI_CUTS,
     openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
   })`, c)));
 }
@@ -1012,7 +1125,8 @@ function check() {
 }
 module.exports = { check, all };
 
-if (require.main === module) {
+if (require.main === module && process.argv[2] === '--timeline') process.stdout.write(JSON.stringify(expectedTimeline(process.argv[3])));
+else if (require.main === module) {
   if (process.argv.includes('--check')) {
     const bad = check();
     if (bad.length) { console.log(`Parity fixtures out of date (${bad.join(', ')}): run node test/parity.js and the Kotlin tests.`); process.exit(1); }
