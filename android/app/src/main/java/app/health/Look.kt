@@ -232,6 +232,15 @@ object Ic {
         "tape" to circle(9f, 12f, 6f) + circle(9f, 12f, 1.5f) + "M15 12h6v4h-6",
         "watch" to rect(7f, 6f, 10f, 12f, 3f) + "M9 6l.7-3h4.6L15 6M9 18l.7 3h4.6L15 18M12 9.5V12l1.6 1.2",
         "strap" to "M2.5 13c3.5-2.6 15.5-2.6 19 0" + rect(8.5f, 9.5f, 7f, 6f, 2f) + "M11 12.5h2",
+        "goal" to circle(12f, 12f, 8f) + circle(12f, 12f, 4f) + circle(12f, 12f, 0.6f),
+        "lift" to "M3 12h18M6 8v8M18 8v8M3.5 10v4M20.5 10v4",
+        "person" to circle(12f, 8f, 3.5f) + "M5 20a7 7 0 0 1 14 0",
+        "link" to "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+        "checks" to "M4 12.5l4.5 4.5L20 5.5M4 20h16",
+        "list" to "M8 6h12M8 12h12M8 18h12" + circle(4f, 6f, 1f) + circle(4f, 12f, 1f) + circle(4f, 18f, 1f),
+        "box" to "M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10",
+        "gear" to "M4 7h9M17 7h3M4 17h3M11 17h9" + circle(15f, 7f, 2f) + circle(9f, 17f, 2f),
+        "book" to "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10",
         "sync" to "M20 11a8 8 0 0 0-14.3-4.9M4 4v3.5h3.5M4 13a8 8 0 0 0 14.3 4.9M20 20v-3.5h-3.5",
     )
 

@@ -265,6 +265,8 @@ private fun DayBand(d: FoodData, shift: Animatable<Float, *>, w: Float, onDay: (
                 Modifier.size(40.dp).squish("The day as a timeline", sink = 0.88f) { acts.go(Go.href(d.tl)) }.background(P.bg3, RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center,
             ) { Icon("wave", P.ink2, 21.dp, 1.9f) }
+            Spacer(Modifier.width(8.dp))
+            YouButton(acts.go)
         }
         WeekStrip(d.week, onDay)
     }

@@ -799,6 +799,26 @@ function shellInsights() {
     brief: shellBrief(), body: shellBody(),
   };
 }
+// You, drawn by the shell (android/app/src/main/java/app/health/You.kt): your targets and every setting, read out of the
+// page's own You (view-me.js vMe), so the two never disagree. Every setting's own page is still the page's.
+const YOU_IC = { 'set-goal': 'goal', 'set-train': 'lift', 'set-profile': 'person', 'set-sources': 'link', watch: 'watch', 'set-checks': 'checks', 'set-records': 'list', 'set-data': 'box', 'set-app': 'gear', 'set-evid': 'book' };
+function shellYou() {
+  if (WIDE.matches) return null;
+  const D = shellDom(part(vMe)), num = b => plainText([...(b?.childNodes || [])].map(n => n.nodeName === 'I' ? (n.textContent === '/' ? '/' : '') : n.textContent).join(''));
+  const banner = D.querySelector('.flag.banner');
+  return {
+    eyebrow: shellTxt(D, 'header .eyebrow'),
+    stale: banner ? { t: plainText([...banner.childNodes].filter(n => n.nodeName !== 'A').map(n => n.textContent).join('')), b: shellTxt(banner, 'a').replace(/\s*›$/, ''), href: banner.querySelector('a')?.getAttribute('href') || '#set-data' } : null,
+    nums: [...D.querySelectorAll('.mnum')].map(a => {
+      const b = a.querySelector('b.num'), is = [...(b?.querySelectorAll(':scope > i') || [])];
+      return { href: a.getAttribute('href'), l: shellTxt(a, ':scope > span'), v: num(b), u: is.length === 1 ? plainText(is[0].textContent) : '', hi: a.classList.contains('hi'), s: shellTxt(a, '.fsure') };
+    }),
+    note: shellTxt(D, '.mnums p.sub').replace(/\s*Why$/, ''),
+    groups: [...D.querySelectorAll('.mgrp')].map(g => ({ h: shellTxt(g, 'h2'), tiles: [...g.querySelectorAll('.mtile')].map(a => ({
+      href: a.getAttribute('href'), l: shellTxt(a, 'b'), s: shellTxt(a, '.sub'), warn: a.classList.contains('warn'), icon: YOU_IC[a.getAttribute('href').slice(1)] || 'spark' })) })),
+    build: shellTxt(D, '.buildno'),
+  };
+}
 // A row swiped in the shell: the same as the page's own swipe (view-food.js SWIPE), on the same entry.
 NEV.swipe = r => {
   if (!r || !/^(fdelrow|fagain)$/.test(r.s) || !Number.isInteger(r.i) || !SWIPE[r.s]) return;
@@ -826,13 +846,14 @@ function shellPush() {
   Promise.resolve().then(() => {
     SHELL.queued = false;
     const cover = !!overlay || QUICK.on || !!pop || document.body.classList.contains('sheet-open');
-    let today = null, food = null, heart = null, insights = null;
+    let today = null, food = null, heart = null, insights = null, you = null;
     if (tab === 'today' && !overlay) try { today = shellToday(); } catch (e) { logError(e); }
     if (tab === 'food' && !overlay) try { food = shellFood(); } catch (e) { logError(e); }
     if (tab === 'recovery' && !overlay) try { heart = shellHeart(); } catch (e) { logError(e); }
     if (tab === 'review' && !overlay) try { insights = shellInsights(); } catch (e) { logError(e); }
-    SHELL.drawn = !cover && !!(today && tab === 'today' || food || heart || insights);
-    const msg = JSON.stringify({ tab, cover, today, food, heart, insights, haptics: S.settings.haptics || 'full', motion: motionOK() });
+    if (tab === 'me' && !overlay) try { you = shellYou(); } catch (e) { logError(e); }
+    SHELL.drawn = !cover && !!(today && tab === 'today' || food || heart || insights || you);
+    const msg = JSON.stringify({ tab, cover, today, food, heart, insights, you, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
   });
 }

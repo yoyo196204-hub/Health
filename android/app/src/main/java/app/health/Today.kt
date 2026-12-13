@@ -86,7 +86,7 @@ fun TodayScreen(d: TodayData, again: Int, go: (Go) -> Unit) {
         Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 14.dp, bottom = 64.dp + 100.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Header(d, Modifier.arrive(0))
+        Header(d, go, Modifier.arrive(0))
         NextCard(d.next, go, Modifier.arrive(1))
         Trio(d, go, Modifier.arrive(2))
         Meals(d.meals, go, Modifier.arrive(3))
@@ -135,11 +135,14 @@ internal fun Chip(icon: String, c: Color, waiting: Boolean = false, size: Dp = 4
 }
 
 @Composable
-private fun Header(d: TodayData, modifier: Modifier) {
+private fun Header(d: TodayData, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current
-    Column(modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp)) {
-        Txt(d.greet, 29.sp, P.ink, FontWeight.Bold, spacing = (-0.4).sp)
-        Txt(d.date, 14.sp, P.soft, FontWeight.Medium)
+    Row(modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Txt(d.greet, 29.sp, P.ink, FontWeight.Bold, spacing = (-0.4).sp)
+            Txt(d.date, 14.sp, P.soft, FontWeight.Medium)
+        }
+        YouButton(go)
     }
 }
 

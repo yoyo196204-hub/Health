@@ -84,6 +84,16 @@ abstract class ShotsBase {
     @Test fun insBodyDark() = shootIns("ins-body-dark", "ins-body", dark = true)
     @Test fun insEmpty() = shootIns("ins-empty", "ins-empty")
     @Test fun insEmptyBody() = shootIns("ins-empty-body", "ins-empty-body")
+
+    protected fun shootYou(name: String, fixture: String, dark: Boolean = false) {
+        val d = YouData.of(JSONObject(File("src/shots/fixtures/$fixture.json").readText()))
+        rule.setContent { Frame(dark) { YouScreen(d, 0) {} } }
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("build/shots/${javaClass.simpleName}-$name.png")
+    }
+    @Test fun you() = shootYou("you", "you")
+    @Test fun youDark() = shootYou("you-dark", "you", dark = true)
+    @Test fun youStale() = shootYou("you-stale", "you-stale")
 }
 
 @Config(qualifiers = "w412dp-h2400dp-xxhdpi", sdk = [34]) class Shots412 : ShotsBase()
@@ -251,5 +261,58 @@ class InsightsGestures {
         desc("Sat, 12 Dec, 26").performTouchInput { swipeLeft(startX = right - 10f, endX = left + 10f, durationMillis = 250) }
         rule.mainClock.advanceTimeBy(2500); rule.waitForIdle()
         assert(sent.any { it.startsWith("go:rmread:") && it.contains("s=weights") && it.contains("k=2026-12-12") }) { sent.toString() }
+    }
+}
+
+/** The gestures on You, and the way in from every screen. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w412dp-h2400dp-xxhdpi", sdk = [34])
+class YouGestures {
+    @get:Rule val rule = createComposeRule()
+    private val sent = mutableListOf<String>()
+    private val go: (Go) -> Unit = { sent += "go:${it.act ?: it.href}:${it.d.entries.joinToString(",") { e -> "${e.key}=${e.value}" }}" }
+    private fun show(due: Boolean = false, content: @Composable () -> Unit) {
+        rule.setContent {
+            CompositionLocalProvider(LocalPalette provides Palette.light, LocalFeel provides Feelings.None, LocalMotion provides true, LocalYouDue provides due) {
+                Box(Modifier.fillMaxSize().background(Palette.light.bg)) { content() }
+            }
+        }
+        rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
+    }
+    private fun you() = YouData.of(JSONObject(File("src/shots/fixtures/you.json").readText()))
+    private fun desc(t: String) = rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(t, substring = true)).onFirst()
+
+    @Test fun backGoesBack() { val d = you(); show { YouScreen(d, 0, go) }; desc("Back").performClick(); rule.waitForIdle(); assert("go:meback:" in sent) { sent.toString() } }
+    @Test fun aTargetOpensItsReasoning() { val d = you(); show { YouScreen(d, 0, go) }; desc("Calories,").performClick(); rule.waitForIdle(); assert("go:#why-kcal:" in sent) { sent.toString() } }
+    @Test fun aSettingOpensItsPage() { val d = you(); show { YouScreen(d, 0, go) }; desc("Backup:").performClick(); rule.waitForIdle(); assert("go:#set-data:" in sent) { sent.toString() } }
+    @Test fun everyScreenHasTheWayIn() {
+        val today = TodayData.of(JSONObject(File("src/shots/fixtures/today.json").readText()))
+        show(due = true) { TodayScreen(today, 0, go) }
+        desc("You and your settings").performClick(); rule.waitForIdle()
+        assert("go:#me:" in sent) { sent.toString() }
+    }
+    @Test fun heartHasTheWayIn() {
+        val h = HeartData.of(JSONObject(File("src/shots/fixtures/heart-full.json").readText()))
+        show { HeartScreen(h, 0, go) }
+        desc("You and your settings").performClick(); rule.waitForIdle()
+        assert("go:#me:" in sent) { sent.toString() }
+    }
+    @Test fun insightsHasTheWayIn() {
+        val d = InsightsData.of(JSONObject(File("src/shots/fixtures/ins-brief.json").readText()))
+        show { InsightsScreen(d, 0, go) }
+        desc("You and your settings").performClick(); rule.waitForIdle()
+        assert("go:#me:" in sent) { sent.toString() }
+    }
+    @Test fun foodHasTheWayIn() {
+        val f = FoodData.of(JSONObject(File("src/shots/fixtures/day.json").readText()))
+        rule.setContent {
+            CompositionLocalProvider(LocalPalette provides Palette.light, LocalFeel provides Feelings.None, LocalMotion provides true) {
+                Box(Modifier.fillMaxSize().background(Palette.light.bg)) { FoodScreen(f, 0, FoodActs(go, { _, _, _ -> }, { _, _, _ -> })) }
+            }
+        }
+        rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
+        desc("You and your settings").performClick(); rule.waitForIdle()
+        assert("go:#me:" in sent) { sent.toString() }
     }
 }

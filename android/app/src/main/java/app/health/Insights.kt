@@ -144,9 +144,12 @@ fun InsightsScreen(d: InsightsData, again: Int, go: (Go) -> Unit) {
         Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 14.dp, bottom = 64.dp + 100.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.padding(horizontal = 2.dp).arrive(0)) {
-            Eyebrow("What your data says")
-            Txt("Insights", 30.sp, LocalPalette.current.ink, FontWeight.Bold, spacing = (-0.5).sp)
+        Row(Modifier.padding(horizontal = 2.dp).arrive(0), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Eyebrow("What your data says")
+                Txt("Insights", 30.sp, LocalPalette.current.ink, FontWeight.Bold, spacing = (-0.5).sp)
+            }
+            YouButton(go)
         }
         if (d.checksBad && sub == "brief") ChecksRow(d, go, Modifier.arrive(1))
         Seg(d.parts, sub, Modifier.arrive(1)) { pick(it) }
@@ -177,7 +180,7 @@ private val NUM = Regex("^([+−-]?)([\\d,]*\\.?\\d+)$")
 
 /** A figure that counts up to itself when it first shows and rolls to a new value after: "1,953", "92.1", "+58". Anything else is shown as it is. */
 @Composable
-private fun Tick(v: String, size: TextUnit, color: Color, weight: FontWeight = FontWeight.Bold) {
+internal fun Tick(v: String, size: TextUnit, color: Color, weight: FontWeight = FontWeight.Bold) {
     val m = NUM.find(v.trim()); val moving = LocalMotion.current
     if (m == null) { Txt(v, size, color, weight, tnum = true, lines = 1); return }
     val (sg, body) = m.destructured
