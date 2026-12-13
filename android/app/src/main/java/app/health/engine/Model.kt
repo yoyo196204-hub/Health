@@ -84,7 +84,7 @@ class Model(
 
     private val R get() = Ref.get
     private val memo = HashMap<String, Any?>()
-    private fun <T> cached(key: String, fn: () -> T): T {
+    internal fun <T> cached(key: String, fn: () -> T): T {
         if (memo.containsKey(key)) return memo[key] as T
         val v = fn(); memo[key] = v; return v
     }
@@ -92,7 +92,7 @@ class Model(
     fun changed() { Store.hold(S); memo.clear() }
 
     // ---------- reading the state ----------
-    private fun sec(name: String): J = (S[name] as? J) ?: emptyMap()
+    internal fun sec(name: String): J = (S[name] as? J) ?: emptyMap()
     private fun J.m(k: String): J = (this[k] as? J) ?: emptyMap()
     private fun J.d(k: String): Double? = this[k] as? Double
     private fun J.list(k: String): List<J> = (this[k] as? List<J>) ?: emptyList()
@@ -614,7 +614,7 @@ class Model(
 
     // ---------- resting heart rate ----------
     data class Rest(val v: Double, val src: String, val adj: Boolean = false, val odd: Boolean = false)
-    private fun saneHrv(x: J?) = x != null && Sane.ok("rmssd", x.d("rmssd")) && Sane.ok("hrvHr", x.d("hr"))
+    internal fun saneHrv(x: J?) = x != null && Sane.ok("rmssd", x.d("rmssd")) && Sane.ok("hrvHr", x.d("hr"))
     /** One resting heart rate for a day, from one consistent source; a value no resting rate can be is left out. */
     fun restingHR(k: String, show: Boolean = false): Rest? {
         val mode = rhrMode(); val C = calibration(); val h = sec("hrv")[k] as? J

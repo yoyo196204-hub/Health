@@ -173,12 +173,69 @@ class ParityTest {
         close("$name proj", e["proj"], o("perKg" to P.perKg, "n" to n(P.n), "rate" to P.rate, "waistNow" to P.waistNow, "cut" to P.cut, "items" to P.items.map {
             o("label" to it.label, "kg" to it.kg, "togo" to it.togo, "weeks" to it.weeks, "date" to it.date, "early" to it.early, "late" to it.late, "open" to it.open) }))
         close("$name atwater", e["atw"], listOf("egg", "dal", "paneer", "whey", "rice", "c_chilla").map { M.food(it) }.map { f -> f?.let { listOf(it["id"], M.atwater(it), M.atwaterOff(it)) } })
+        insights(name, M, e)
         val bf = M.backfillMacros()
         val rows = (S["food"] as Map<String, List<Map<String, Any?>>>).flatMap { (k, l) -> l.mapIndexed { i, x -> listOf(k, n(i), x["c"], x["ft"], x["g"], x["src"]) } }
         close("$name backfill", e["backfill"], listOf(n(bf), rows))
         (S["settings"] as MJ)["stepSrc"] = "Google Fit"; M.changed()
         val rp = M.stepsRepick()
         close("$name repick", e["repick"], listOf(n(rp), S["steps"]))
+    }
+
+    private fun assoc(A: Insights.Companion.Assoc?) = o("neff" to A?.neff, "r" to A?.r, "rlo" to A?.rlo, "rhi" to A?.rhi, "b" to A?.b, "lo" to A?.lo, "hi" to A?.hi, "sdx" to A?.sdx)
+    private fun part(p: Insights.Part) = o("id" to p.id, "label" to p.label, "w" to p.w, "z" to p.z, "val" to p.v, "n" to p.n, "u" to p.u,
+        "note" to p.note, "share" to p.share, "word" to p.word)
+    private fun sri(x: Insights.Sri) = if (x.need != null) o("n" to n(x.n), "need" to n(x.need)) else o("n" to n(x.n), "v" to x.v, "band" to x.band)
+    private fun row(r: Insights.MealRow) = o("m" to r.m, "label" to r.label, "cells" to r.cells, "logged" to n(r.logged), "hit" to n(r.hit), "gap" to r.gap)
+    private fun pm(P: Insights.ProteinMeals) = o("days" to P.days, "target" to P.target, "rows" to P.rows.map(::row), "tot" to n(P.tot), "hit" to n(P.hit), "pct" to P.pct,
+        "short" to P.short?.let(::row), "fix" to P.fix.map { o("id" to it.id, "n" to it.n, "u" to it.u, "p" to it.p, "k" to it.k) })
+
+    // What the data says and the experiments (insights.js, experiments.js), on the same state.
+    private fun insights(name: String, M: Model, e: Map<String, Any?>) {
+        val I = Insights(M, java.time.ZoneOffset.UTC); val today = M.today
+        val ins = e["ins"] as Map<String, Any?>
+        close("$name ins stats", ins["stats"], listOf(Insights.t975(3.0), Insights.t975(10.5), Insights.t975(40.0), Insights.phi(-1.3), Insights.phi(0.4), Insights.phi(0.0),
+            Insights.lnGamma(4.5), Insights.lnGamma(0.5), Insights.betaI(2.0, 3.0, 0.4), Insights.betaI(0.5, 7.0, 0.9), Insights.tP2(2.1, 9.0), Insights.tP2(0.3, 40.0),
+            Insights.bhAdjust(listOf(0.01, 0.04, 0.03, 0.2, 0.04))))
+        close("$name ins day", ins["day"], Days.range(30, today).map { k -> listOf(k, I.lastMealHour(k), I.onsetDev(k), I.setsOn(k), I.kcalOf(k), I.lnHrv(k),
+            I.sleepWindow(k)?.let { listOf(it.first, it.second) }) })
+        close("$name ins links", ins["links"], I.allLinks().map { l -> o("id" to l.L.id, "n" to n(l.n), "status" to l.status, "need" to l.need?.let(::n)) + assoc(l.A) +
+            o("eff" to l.eff, "elo" to l.elo, "ehi" to l.ehi, "agrees" to l.agrees) })
+        val D = I.hrvDrivers()
+        close("$name ins drivers", ins["drivers"], o("factors" to D.factors.map { f -> o("id" to f.F.id, "yes" to f.F.yes, "n1" to n(f.n1), "n0" to n(f.n0), "status" to f.status,
+            "d" to f.d, "df" to f.df, "se" to f.se, "p" to f.p, "eff" to f.eff, "lo" to f.lo, "hi" to f.hi, "q" to f.q, "holds" to f.holds) },
+            "tested" to n(D.tested), "mornings" to n(D.mornings), "r" to D.r))
+        close("$name ins sri", ins["sri"], listOf(sri(I.sri()), sri(I.sri(7)), sri(I.sri(28))))
+        close("$name ins rec", ins["rec"], listOf(0, 1, 2, 5).map { d -> val R = I.recoveryScore(Days.shift(today, -d))
+            o("level" to R.level, "parts" to R.parts.map(::part), "signals" to R.signals.map { o("label" to it.label, "on" to it.on) }, "score" to R.score, "Z" to R.Z, "only" to R.only?.id) })
+        close("$name ins widget", ins["widget"], I.widgetData())
+        close("$name ins extra", ins["extra"], listOf(I.widgetExtra(), I.widgetExtra(Days.shift(today, -1))))
+        val P = I.intakePatterns()
+        close("$name ins ip", ins["ip"], linkedMapOf<String, Any?>("days" to n(P.days), "logged" to n(P.logged), "full" to n(P.full), "avg" to P.avg, "sd" to P.sd, "flat" to P.flat,
+            "on" to n(P.on)).apply {
+            P.weekend?.let { w -> put("weekend", if (w.flat) o("flat" to true, "n" to n(w.n)) else o("d" to w.d, "lo" to w.lo, "hi" to w.hi, "n" to n(w.n))) }
+            put("byWd", P.byWd); put("protein", P.protein?.let { o("hit" to n(it.first), "tot" to n(it.second), "pct" to it.third) }); put("pAvg", P.pAvg)
+        })
+        close("$name ins pm", ins["pm"], listOf(pm(I.proteinMeals()), pm(I.proteinMeals(today, 28))))
+        close("$name ins dd", ins["dd"], n(I.dataDays()))
+
+        val X = Experiments(I); val ex = e["exp"] as Map<String, Any?>
+        val reads = ArrayList<Any?>()
+        for (c in X.changes.keys) for (oc in X.outcomes.keys) for ((s, len, end) in listOf(Triple(Days.shift(today, -10), 14, null), Triple(Days.shift(today, -40), 28, null),
+                Triple(Days.shift(today, -30), 21, Days.shift(today, -20)), Triple(today, 14, null))) {
+            val x = if (c == "bed") -30.0 else if (c == "steps") 8000.0 else null
+            val R = X.read(Experiments.Exp(s, c, oc, len, x, end))
+            val C = R.R
+            reads.add(listOf(c, oc, o("start" to R.start, "last" to R.last, "day" to n(R.day), "of" to n(R.of), "done" to R.done, "kept" to R.kept, "yes" to n(R.yes), "no" to n(R.no),
+                "told" to n(R.told), "nA" to n(R.nA), "nB" to n(R.nB), "need" to n(R.need), "watch" to R.watch, "keptShare" to R.keptShare, "lowKept" to R.lowKept, "verdict" to R.verdict,
+                "d" to C?.d, "lo" to C?.lo, "hi" to C?.hi, "es" to C?.es, "now" to C?.now, "was" to C?.was, "df" to C?.df, "good" to R.good, "size" to R.size),
+                X.words(R), X.effect(R, false), X.changes[c]!!.how(x)))
+        }
+        close("$name exp reads", ex["reads"], reads)
+        close("$name exp base", ex["base"], X.outcomes.keys.flatMap { oc -> listOf(X.baseline(oc), X.baseline(oc, Days.shift(today, -20))) }
+            .map { o("n" to n(it.n), "need" to n(it.need), "ok" to it.ok, "watch" to it.watch) })
+        close("$name exp bed", ex["bed"], X.changes["bed"]!!.x!!())
+        close("$name exp now", ex["now"], X.now()?.verdict)
     }
 
     // The food database: the same foods by id from the same shipped files.

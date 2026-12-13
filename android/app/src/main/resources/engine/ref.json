@@ -1320,6 +1320,14 @@
   "sleepAvg": 6.5
  },
  "range": "your usual range",
+ "usualWord": "your usual",
+ "verdictWord": {
+  "go": "Ready",
+  "care": "Go steady",
+  "easy": "Take it easy",
+  "unknown": "Learning"
+ },
+ "strapDays": 10,
  "openGym": [
   "0001",
   "0002",

@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { seedV3, seedDays } = require('./seed.js');
 const root = path.join(__dirname, '..'), OUT = path.join(root, 'android/app/src/test/resources/parity');
-const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'foods.js', 'energy.js', 'experiments.js', 'opengym.js'];
+const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'foods.js', 'energy.js', 'insights.js', 'experiments.js', 'opengym.js'];
 const SCRIPTS = ENGINE.map(f => new vm.Script(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 
 // The engine on a page without a browser, whose clock reads noon on `today`.
@@ -316,7 +316,7 @@ function ref() {
     held: HELD, limits: LIMITS, manual: MANUAL, foodSrc: FOOD_SRC,
     settings: Object.fromEntries(Object.entries(SETTINGS).map(([k, [a, d]]) => [k, { allowed: a, def: d }])),
     kirana: KIRANA.flatMap(([, items]) => items),
-    closers: CLOSERS, mealOrder: MEAL_ORDER, pclose: PCLOSE, appNames: APP_NAMES, watchApps: WATCH_APPS, wornKinds: WORN_KINDS, ok: OK, range: RANGE,
+    closers: CLOSERS, mealOrder: MEAL_ORDER, pclose: PCLOSE, appNames: APP_NAMES, watchApps: WATCH_APPS, wornKinds: WORN_KINDS, ok: OK, range: RANGE, usualWord: USUAL_WORD, verdictWord: VERDICT_WORD, strapDays: STRAP_DAYS,
     openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
   })`, c)));
 }
@@ -436,6 +436,22 @@ const MSCENES = {
   // The same nights with the watch alone: resting heart rate and overnight HRV each with a baseline of their own, both
   // off on the last two nights, so the early-illness pattern is on.
   ill: () => { const [S] = MSCENES.nights(); S.hrv = {}; S.meta.fresh.k.steps = { src: 'Mi Fitness' }; return S; },
+  // The same six weeks as a trial runs them: a strap check every morning, day tags answered, meals with their clock
+  // times (dinner late every other day), bedtimes all over the place, and resting heart rate clearly lower since an
+  // experiment started a month ago, so its verdict is a likely change.
+  trial: () => {
+    const [S] = MSCENES.nights(), R = rng(97);
+    S.tags = {}; S.exps = { [days(TODAY, 30)]: { c: 'dinner', o: 'rhr', n: 21, end: days(TODAY, 10) } };
+    for (let n = 44; n >= 0; n--) {
+      const k = days(TODAY, n), hot = n <= 1, low = n <= 30 ? 6 : 0;
+      S.rhr[k] = (hot ? 66 : 57 - low) + Math.round(R() * 2);
+      S.hrv[k] = { rmssd: Math.round((hot ? 26 : 40 + R() * 14 + (n % 4 === 1 ? -6 : 0)) * 10) / 10, hr: (hot ? 64 : 56 - low) + Math.round(R() * 2), q: 90 };
+      S.sleepx[k].on = -180 + Math.round(R() * 360); S.sleepx[k].off = S.sleepx[k].on + 360 + Math.round(R() * 180);
+      if (n % 5) S.tags[k] = n % 4 === 0 ? ['caf', 'str'] : n % 3 === 0 ? ['alc'] : [];
+      if (S.food[k]) S.food[k].forEach(e => { e.t = at(k, e.m === 'breakfast' ? 8 : e.m === 'lunch' ? 13 : n % 2 ? 22 : 19, 15); });
+    }
+    return S;
+  },
 };
 function expectedModel(raw, prep = '') {
   const c = engine(TODAY);
@@ -473,6 +489,37 @@ function expectedModel(raw, prep = '') {
       protein: get('[proteinClose(), proteinClose(todayKey(), 8), proteinClose(todayKey(), 20), proteinClose(shift(todayKey(), -1), 21)]'),
       proj: get('projection()'),
       atw: get(`['egg', 'dal', 'paneer', 'whey', 'rice', 'c_chilla'].map(id => food(id)).map(f => f && [f.id, atwater(f), atwaterOff(f)])`),
+      // What the data says (insights.js) and experiments (experiments.js), as plain values.
+      ins: get(`(() => {
+        const o = (x, ks) => Object.fromEntries(ks.map(k => [k, x[k] ?? null]));
+        const LK = ['id', 'n', 'status', 'need', 'neff', 'r', 'rlo', 'rhi', 'b', 'lo', 'hi', 'sdx', 'eff', 'elo', 'ehi', 'agrees'];
+        const DK = ['id', 'yes', 'n1', 'n0', 'status', 'd', 'df', 'se', 'p', 'eff', 'lo', 'hi', 'q', 'holds'];
+        const PK = ['id', 'label', 'w', 'z', 'val', 'n', 'u', 'note', 'share', 'word'];
+        const rec = k => { const R = recoveryScore(k); return { level: R.level, parts: R.parts.map(p => o(p, PK)), signals: R.signals, score: R.score ?? null, Z: R.Z ?? null, only: R.only ? R.only.id : null }; };
+        const D = hrvDrivers();
+        const days = range(30);
+        return {
+          stats: [t975(3), t975(10.5), t975(40), phi(-1.3), phi(0.4), phi(0), lnGamma(4.5), lnGamma(0.5), betaI(2, 3, 0.4), betaI(0.5, 7, 0.9), tP2(2.1, 9), tP2(0.3, 40), bhAdjust([0.01, 0.04, 0.03, 0.2, 0.04])],
+          day: days.map(k => [k, lastMealHour(k), onsetDev(k), setsOn(k), kcalOf(k), lnHrv(k), sleepWindow(k)]),
+          links: allLinks().map(l => o(l, LK)),
+          drivers: { factors: D.factors.map(f => o(f, DK)), tested: D.tested, mornings: D.mornings, r: D.r },
+          sri: [sri(), sri(7), sri(28)],
+          rec: [0, 1, 2, 5].map(n => rec(shift(todayKey(), -n))),
+          widget: (({ at, ...w }) => w)(widgetData()), extra: [widgetExtra(), widgetExtra(shift(todayKey(), -1))],
+          ip: intakePatterns(), pm: [proteinMeals(), proteinMeals(todayKey(), 28)], dd: dataDays(),
+        };
+      })()`),
+      exp: get(`(() => {
+        const RK = ['start', 'last', 'day', 'of', 'done', 'kept', 'yes', 'no', 'told', 'nA', 'nB', 'need', 'watch', 'keptShare', 'lowKept', 'verdict', 'd', 'lo', 'hi', 'es', 'now', 'was', 'df', 'good', 'size'];
+        const t = todayKey(), reads = [];
+        for (const c of Object.keys(EXP_CHANGES)) for (const o of Object.keys(EXP_OUT)) for (const [s, n, end] of [[shift(t, -10), 14, null], [shift(t, -40), 28, null], [shift(t, -30), 21, shift(t, -20)], [t, 14, null]]) {
+          const x = c === 'bed' ? -30 : c === 'steps' ? 8000 : null;
+          const E = Object.assign({ start: s, c, o, n }, x != null ? { x } : {}, end ? { end } : {});
+          const R = expRead(E);
+          reads.push([c, o, Object.fromEntries(RK.map(k => [k, R[k] ?? null])), expWords(R), expEffect(R, false), EXP_CHANGES[c].how(x)]);
+        }
+        return { reads, base: Object.keys(EXP_OUT).flatMap(o => [expBaseline(o), expBaseline(o, shift(t, -20))]), bed: EXP_CHANGES.bed.x(), now: expNow()?.verdict ?? null };
+      })()`),
       // Last, as they change the state: entries filled in from their food, then steps taken again from the chosen source.
       backfill: get('[backfillMacros(), Object.entries(S.food).flatMap(([k, l]) => l.map((e, i) => [k, i, e.c ?? null, e.ft ?? null, e.g ?? null, e.src ?? null]))]'),
       repick: get(`(() => { S.settings.stepSrc = 'Google Fit'; memo.clear(); const n = stepsRepick(); return [n, S.steps]; })()`),
