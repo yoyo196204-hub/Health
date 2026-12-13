@@ -586,6 +586,15 @@ class Ref private constructor(m: J) {
     val dayTagWords = (m["dayTagWords"] as List<List<String>>)
     val dayTagAsk = m["dayTagAsk"] as String
     val bmiCuts = m["bmiCuts"] as String
+    /** The programmes' days (exercises.js PROGRAMS), each lift [id, sets, lo, hi, note?]; the exercises' kit, shoulder
+     *  safety, demand and muscles (EXD); the home-kit and shoulder-care swaps; each meal's icon (ui.js MEAL_IC). */
+    class PlanDay(val n: String, val focus: String, val lifts: List<List<Any?>>)
+    class Ex(val n: String, val eq: String, val demand: Double, val sh: String, val hits: Map<String, Double>)
+    val progDays = (m["progDays"] as J).mapValues { (_, p) -> (p as J).mapValues { (_, d) -> (d as J).let { PlanDay(it["n"] as String, it["focus"] as String, it["lifts"] as List<List<Any?>>) } } }
+    val exd = (m["exd"] as J).mapValues { (_, e) -> (e as J).let { Ex(it["n"] as String, it["eq"] as String, it["demand"] as Double, it["sh"] as String, (it["hits"] as J).mapValues { h -> h.value as Double }) } }
+    val home = (m["home"] as J).mapValues { it.value as String }
+    val shoulderSub = (m["shoulderSub"] as J).mapValues { it.value as List<String> }
+    val mealIcon = (m["mealIcon"] as J).mapValues { it.value as String }
 
     companion object {
         val get: Ref by lazy {

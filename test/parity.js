@@ -17,10 +17,16 @@ SCRIPTS.push(new vm.Script(fs.readFileSync(path.join(root, 'view-food.js'), 'utf
 const piece = (f, re) => SCRIPTS.push(new vm.Script(fs.readFileSync(path.join(root, f), 'utf8').match(re)[0], { filename: f }));
 piece('view-watch.js', /^function wvCompare[\s\S]*?\n}\n/m);
 piece('view-review.js', /^const BRIEF_MAX[\s\S]*?(?=\n\/\/ What changed)/m);
+// Today as the shell draws it (native.js shellToday): the Next card (view-today.js nextAction, flow.js proteinDue) and the
+// meal icons (ui.js), taken from the page's own files.
+piece('ui.js', /^const MEAL_IC = .*$/m);
+piece('flow.js', /^function proteinDue\(\)[\s\S]*?\n}\n/m);
+piece('view-today.js', /^function nextAction\(\)[\s\S]*?\n}\n/m);
+piece('native.js', /^const plainText = [\s\S]*?(?=\n\/\/ Food, drawn by the shell)/m);
 
-// The engine on a page without a browser, whose clock reads noon on `today`.
-function engine(today) {
-  const store = new Map(), T = +new Date(today + 'T12:00');
+// The engine on a page without a browser, whose clock reads noon on `today` (or the time given).
+function engine(today, hm = '12:00') {
+  const store = new Map(), T = +new Date(`${today}T${hm}`);
   class D extends Date { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } }
   const ctx = {
     console, Date: D, Math, JSON, Number, String, Object, Array, Set, Map, Intl, setTimeout, clearTimeout,
@@ -804,6 +810,9 @@ function ref() {
     closers: CLOSERS, mealOrder: MEAL_ORDER, pclose: PCLOSE, appNames: APP_NAMES, watchApps: WATCH_APPS, wornKinds: WORN_KINDS, ok: OK, range: RANGE, usualWord: USUAL_WORD, verdictWord: VERDICT_WORD, verdictDo: VERDICT_DO, strapDays: STRAP_DAYS,
     mealNames: Object.fromEntries(MEALS), noClean: NO_CLEAN,
     checkWord: CHECK_WORD, tooFew: TOO_FEW, dayTagWords: DAYTAGS, dayTagAsk: DAYTAG_ASK, bmiCuts: BMI_CUTS,
+    progDays: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, p.days])),
+    exd: Object.fromEntries(Object.entries(EXD).map(([k, e]) => [k, { n: e.n, eq: e.eq, demand: e.demand, sh: e.sh, hits: e.hits }])),
+    home: HOME, shoulderSub: SHOULDER_SUB, mealIcon: MEAL_IC,
     openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
   })`, c)));
 }
@@ -1005,6 +1014,21 @@ const MSCENES = {
     for (const l of Object.values(S.food)) for (const e of l) if (e.p != null) e.p = Math.round(e.p * f * 10) / 10;
     for (let n = 0; n < 7; n++) { const k = shift(weekEnd(), -n); if (S.steps[k] != null) S.steps[k] = Math.round(T0.stepGoal * 0.78); }
     memo.clear();`],
+  // Training at home with a shoulder: two pain reports in a row retire one lift, one swaps another, a lift brought back
+  // after a report counts again, and a swap is set for today; the morning check, breakfast and today's session are
+  // done, so the morning's Next is the weigh-in.
+  plan: () => [seedV3(new Date(TODAY + 'T12:00')), `memo.clear();
+    S.profile.equip = 'home'; S.settings.og = 'on';
+    const ls = Object.keys(S.lifts).sort(), y = shift(day, -1);
+    S.lifts[ls[ls.length - 2]].sx = { 'incline-db-press': 'pain', 'split-squat': 'pain' };
+    S.lifts[ls[ls.length - 5]].sx = { 'incline-db-press': 'pain', 'split-squat': 'ok' };
+    S.lifts[ls[ls.length - 3]].sx = { 'db-bench': 'pain', 'face-pull': 'niggle' };
+    S.lifts[ls[ls.length - 6]].sx = { 'db-bench': 'pain' };
+    S.cleared = { 'db-bench': ls[ls.length - 3] };
+    S.swaps = { [day]: { 'rdl': 'hip-thrust', 'leg-press': 'goblet-squat' } };
+    S.hrv[day] = S.hrv[y]; S.food[day] = (S.food[y] || []).map(e => ({ ...e, m: 'breakfast' }));
+    S.lifts[day] = JSON.parse(JSON.stringify(S.lifts[ls[ls.length - 1]])); delete S.lifts[day].sx; delete S.weights[day];
+    memo.clear();`],
   ended: () => {
     const [S, prep] = MSCENES.lapsed(), R = rng(3);
     S.exps = { [days(TODAY, 24)]: { c: 'dinner', o: 'rhr', n: 14 } };
@@ -1023,6 +1047,14 @@ const MSCENES = {
     return [S, prep];
   },
 };
+// Today as the shell draws it, at times across the day: the greeting, the Next card and the meal that is due all turn on
+// the hour.
+const FRONT_AT = ['03:30', '07:15', '10:00', '13:00', '19:30', '22:45'];
+function frontAt(state, hm) {
+  const c = engine(TODAY, hm);
+  c.raw = JSON.parse(JSON.stringify(state));
+  return { hm, today: JSON.parse(JSON.stringify(vm.runInContext('var S = sanitize(raw); var day = todayKey(); shellToday()', c))) };
+}
 function expectedModel(raw, prep = '') {
   const c = engine(TODAY);
   c.raw = JSON.parse(JSON.stringify(raw));
@@ -1121,6 +1153,9 @@ function expectedModel(raw, prep = '') {
         };
       })()`),
       // The week in review (week.js) and the four-week brief it keeps from, for this week and three before it.
+      front: FRONT_AT.map(hm => frontAt(state, hm)),
+      plans: get(`[day, shift(day, 1)].flatMap(k => Object.keys(prog().days).map(d => sessionPlan(k, d)))`),
+      alts: get(`['leg-press', 'db-bench', 'cable-row', 'landmine-press', 'face-pull', 'plank'].map(id => [altPool(id), altPool(id, { free: true }), altPool(id, { safe: false })])`),
       week: get(`(() => {
         const nul = x => x ?? null, C = c => c && { d: c.d, lo: c.lo, hi: c.hi, es: nul(c.es), clear: c.clear };
         const line = x => ({ w: x.w, t: x.t, v: x.v, ev: x.ev, n: nul(x.n) });

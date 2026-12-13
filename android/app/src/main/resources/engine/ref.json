@@ -1389,6 +1389,1327 @@
  ],
  "dayTagAsk": "Yesterday, any of these?",
  "bmiCuts": "Asian cut-offs",
+ "progDays": {
+  "hfb": {
+   "A": {
+    "n": "Day A",
+    "focus": "Leg press, bench, row",
+    "lifts": [
+     [
+      "leg-press",
+      3,
+      8,
+      12
+     ],
+     [
+      "db-bench",
+      3,
+      8,
+      12,
+      "Elbows about 45° from the body"
+     ],
+     [
+      "cable-row",
+      3,
+      8,
+      12
+     ],
+     [
+      "rdl",
+      3,
+      8,
+      12
+     ],
+     [
+      "face-pull",
+      2,
+      12,
+      15
+     ],
+     [
+      "plank",
+      3,
+      30,
+      60
+     ]
+    ]
+   },
+   "B": {
+    "n": "Day B",
+    "focus": "Split squat, pulldown, incline",
+    "lifts": [
+     [
+      "split-squat",
+      3,
+      8,
+      12,
+      "Each side"
+     ],
+     [
+      "neutral-pulldown",
+      3,
+      8,
+      12,
+      "To the front only"
+     ],
+     [
+      "incline-db-press",
+      3,
+      8,
+      12
+     ],
+     [
+      "hip-thrust",
+      3,
+      10,
+      15
+     ],
+     [
+      "db-lateral",
+      2,
+      12,
+      15,
+      "Light; stop at shoulder height"
+     ],
+     [
+      "dead-bug",
+      3,
+      8,
+      10,
+      "Each side"
+     ]
+    ]
+   },
+   "C": {
+    "n": "Day C",
+    "focus": "Hack squat, landmine, row",
+    "lifts": [
+     [
+      "hack-squat",
+      3,
+      10,
+      15
+     ],
+     [
+      "landmine-press",
+      3,
+      8,
+      12,
+      "Up and slightly forward"
+     ],
+     [
+      "chest-supported-row",
+      3,
+      8,
+      12
+     ],
+     [
+      "leg-curl",
+      3,
+      10,
+      15
+     ],
+     [
+      "db-curl",
+      2,
+      10,
+      15
+     ],
+     [
+      "triceps-pushdown",
+      2,
+      10,
+      15
+     ]
+    ]
+   }
+  },
+  "fb3": {
+   "A": {
+    "n": "Full A",
+    "focus": "Squat and press",
+    "lifts": [
+     [
+      "goblet-squat",
+      3,
+      8,
+      12
+     ],
+     [
+      "incline-db-press",
+      3,
+      8,
+      12
+     ],
+     [
+      "neutral-pulldown",
+      3,
+      8,
+      12
+     ],
+     [
+      "leg-curl",
+      2,
+      10,
+      14
+     ],
+     [
+      "cable-lateral",
+      2,
+      12,
+      18
+     ],
+     [
+      "cable-crunch",
+      2,
+      10,
+      15
+     ]
+    ]
+   },
+   "B": {
+    "n": "Full B",
+    "focus": "Hinge and pull",
+    "lifts": [
+     [
+      "rdl",
+      3,
+      8,
+      12
+     ],
+     [
+      "chest-supported-row",
+      3,
+      8,
+      12
+     ],
+     [
+      "machine-chest-press",
+      3,
+      8,
+      12
+     ],
+     [
+      "leg-press",
+      2,
+      10,
+      14
+     ],
+     [
+      "ez-curl",
+      2,
+      10,
+      14
+     ],
+     [
+      "face-pull",
+      2,
+      12,
+      18
+     ]
+    ]
+   },
+   "C": {
+    "n": "Full C",
+    "focus": "Hips and arms",
+    "lifts": [
+     [
+      "hip-thrust",
+      3,
+      8,
+      12
+     ],
+     [
+      "db-row",
+      3,
+      8,
+      12
+     ],
+     [
+      "landmine-press",
+      3,
+      8,
+      12
+     ],
+     [
+      "hack-squat",
+      2,
+      10,
+      14
+     ],
+     [
+      "triceps-pushdown",
+      2,
+      10,
+      14
+     ],
+     [
+      "standing-calf",
+      2,
+      12,
+      18
+     ]
+    ]
+   }
+  },
+  "ul4": {
+   "UA": {
+    "n": "Upper A",
+    "focus": "Push emphasis",
+    "lifts": [
+     [
+      "incline-db-press",
+      3,
+      6,
+      10
+     ],
+     [
+      "neutral-pulldown",
+      3,
+      8,
+      12
+     ],
+     [
+      "landmine-press",
+      3,
+      8,
+      12
+     ],
+     [
+      "chest-supported-row",
+      3,
+      10,
+      14
+     ],
+     [
+      "cable-lateral",
+      2,
+      12,
+      18
+     ],
+     [
+      "face-pull",
+      2,
+      12,
+      18
+     ]
+    ]
+   },
+   "LA": {
+    "n": "Lower A",
+    "focus": "Quad emphasis",
+    "lifts": [
+     [
+      "hack-squat",
+      3,
+      6,
+      10
+     ],
+     [
+      "rdl",
+      3,
+      8,
+      12
+     ],
+     [
+      "leg-press",
+      3,
+      10,
+      14
+     ],
+     [
+      "leg-curl",
+      3,
+      10,
+      14
+     ],
+     [
+      "standing-calf",
+      3,
+      10,
+      15
+     ],
+     [
+      "cable-crunch",
+      2,
+      10,
+      15
+     ]
+    ]
+   },
+   "UB": {
+    "n": "Upper B",
+    "focus": "Pull emphasis",
+    "lifts": [
+     [
+      "db-row",
+      3,
+      8,
+      12
+     ],
+     [
+      "machine-chest-press",
+      3,
+      8,
+      12
+     ],
+     [
+      "neutral-pulldown",
+      3,
+      10,
+      14
+     ],
+     [
+      "ez-curl",
+      3,
+      8,
+      12
+     ],
+     [
+      "triceps-pushdown",
+      3,
+      10,
+      14
+     ],
+     [
+      "rear-delt-fly",
+      2,
+      12,
+      18
+     ]
+    ]
+   },
+   "LB": {
+    "n": "Lower B",
+    "focus": "Hip emphasis",
+    "lifts": [
+     [
+      "hip-thrust",
+      3,
+      8,
+      12
+     ],
+     [
+      "goblet-squat",
+      3,
+      8,
+      12
+     ],
+     [
+      "leg-curl",
+      3,
+      10,
+      14
+     ],
+     [
+      "back-extension",
+      3,
+      10,
+      15
+     ],
+     [
+      "seated-calf",
+      3,
+      12,
+      18
+     ],
+     [
+      "pallof-press",
+      2,
+      10,
+      12
+     ]
+    ]
+   }
+  },
+  "ppl3": {
+   "P": {
+    "n": "Push",
+    "focus": "Chest, delts, triceps",
+    "lifts": [
+     [
+      "incline-db-press",
+      3,
+      6,
+      10
+     ],
+     [
+      "machine-chest-press",
+      3,
+      8,
+      12
+     ],
+     [
+      "landmine-press",
+      3,
+      8,
+      12
+     ],
+     [
+      "cable-lateral",
+      3,
+      12,
+      18
+     ],
+     [
+      "triceps-pushdown",
+      3,
+      10,
+      14
+     ],
+     [
+      "cable-fly",
+      2,
+      12,
+      15
+     ]
+    ]
+   },
+   "U": {
+    "n": "Pull",
+    "focus": "Back, rear delts, biceps",
+    "lifts": [
+     [
+      "neutral-pulldown",
+      3,
+      6,
+      10
+     ],
+     [
+      "chest-supported-row",
+      3,
+      8,
+      12
+     ],
+     [
+      "db-row",
+      3,
+      8,
+      12
+     ],
+     [
+      "face-pull",
+      3,
+      12,
+      18
+     ],
+     [
+      "ez-curl",
+      3,
+      8,
+      12
+     ],
+     [
+      "hammer-curl",
+      2,
+      10,
+      14
+     ]
+    ]
+   },
+   "L": {
+    "n": "Legs",
+    "focus": "Quads, hamstrings, glutes",
+    "lifts": [
+     [
+      "hack-squat",
+      3,
+      6,
+      10
+     ],
+     [
+      "rdl",
+      3,
+      8,
+      12
+     ],
+     [
+      "leg-press",
+      3,
+      10,
+      14
+     ],
+     [
+      "leg-curl",
+      3,
+      10,
+      14
+     ],
+     [
+      "standing-calf",
+      3,
+      10,
+      15
+     ],
+     [
+      "cable-crunch",
+      2,
+      10,
+      15
+     ]
+    ]
+   }
+  },
+  "ppl6": {
+   "P": {
+    "n": "Push A",
+    "focus": "Chest, delts, triceps",
+    "lifts": [
+     [
+      "incline-db-press",
+      3,
+      6,
+      10
+     ],
+     [
+      "machine-chest-press",
+      3,
+      8,
+      12
+     ],
+     [
+      "landmine-press",
+      3,
+      8,
+      12
+     ],
+     [
+      "cable-lateral",
+      3,
+      12,
+      18
+     ],
+     [
+      "triceps-pushdown",
+      3,
+      10,
+      14
+     ],
+     [
+      "cable-fly",
+      2,
+      12,
+      15
+     ]
+    ]
+   },
+   "U": {
+    "n": "Pull A",
+    "focus": "Back, rear delts, biceps",
+    "lifts": [
+     [
+      "neutral-pulldown",
+      3,
+      6,
+      10
+     ],
+     [
+      "chest-supported-row",
+      3,
+      8,
+      12
+     ],
+     [
+      "db-row",
+      3,
+      8,
+      12
+     ],
+     [
+      "face-pull",
+      3,
+      12,
+      18
+     ],
+     [
+      "ez-curl",
+      3,
+      8,
+      12
+     ],
+     [
+      "hammer-curl",
+      2,
+      10,
+      14
+     ]
+    ]
+   },
+   "L": {
+    "n": "Legs A",
+    "focus": "Quad emphasis",
+    "lifts": [
+     [
+      "hack-squat",
+      3,
+      6,
+      10
+     ],
+     [
+      "rdl",
+      3,
+      8,
+      12
+     ],
+     [
+      "leg-press",
+      3,
+      10,
+      14
+     ],
+     [
+      "leg-curl",
+      3,
+      10,
+      14
+     ],
+     [
+      "standing-calf",
+      3,
+      10,
+      15
+     ],
+     [
+      "cable-crunch",
+      2,
+      10,
+      15
+     ]
+    ]
+   },
+   "P2": {
+    "n": "Push B",
+    "focus": "Chest, delts, triceps",
+    "lifts": [
+     [
+      "machine-chest-press",
+      3,
+      6,
+      10
+     ],
+     [
+      "landmine-press",
+      3,
+      8,
+      12
+     ],
+     [
+      "cable-fly",
+      3,
+      10,
+      14
+     ],
+     [
+      "cable-lateral",
+      3,
+      12,
+      18
+     ],
+     [
+      "skullcrusher",
+      3,
+      10,
+      14
+     ],
+     [
+      "pushup",
+      2,
+      10,
+      20
+     ]
+    ]
+   },
+   "U2": {
+    "n": "Pull B",
+    "focus": "Back, rear delts, biceps",
+    "lifts": [
+     [
+      "db-row",
+      3,
+      6,
+      10
+     ],
+     [
+      "neutral-pulldown",
+      3,
+      8,
+      12
+     ],
+     [
+      "rear-delt-fly",
+      3,
+      12,
+      18
+     ],
+     [
+      "shrug",
+      3,
+      10,
+      15
+     ],
+     [
+      "hammer-curl",
+      3,
+      8,
+      12
+     ],
+     [
+      "back-extension",
+      2,
+      10,
+      15
+     ]
+    ]
+   },
+   "L2": {
+    "n": "Legs B",
+    "focus": "Hip emphasis",
+    "lifts": [
+     [
+      "hip-thrust",
+      3,
+      8,
+      12
+     ],
+     [
+      "goblet-squat",
+      3,
+      8,
+      12
+     ],
+     [
+      "leg-curl",
+      3,
+      10,
+      14
+     ],
+     [
+      "adduction",
+      3,
+      12,
+      18
+     ],
+     [
+      "seated-calf",
+      3,
+      12,
+      18
+     ],
+     [
+      "pallof-press",
+      2,
+      10,
+      12
+     ]
+    ]
+   }
+  }
+ },
+ "exd": {
+  "incline-db-press": {
+   "n": "Incline dumbbell press",
+   "eq": "Dumbbells · bench",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "chest": 1,
+    "frontDelts": 1,
+    "triceps": 0.5
+   }
+  },
+  "machine-chest-press": {
+   "n": "Machine chest press",
+   "eq": "Machine",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "chest": 1,
+    "triceps": 0.5,
+    "frontDelts": 0.5
+   }
+  },
+  "cable-fly": {
+   "n": "Cable fly",
+   "eq": "Cable",
+   "demand": 1,
+   "sh": "caution",
+   "hits": {
+    "chest": 1,
+    "frontDelts": 0.5
+   }
+  },
+  "pushup": {
+   "n": "Push-up",
+   "eq": "Bodyweight",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "chest": 1,
+    "triceps": 0.5,
+    "frontDelts": 0.5,
+    "abs": 0.5
+   }
+  },
+  "landmine-press": {
+   "n": "Landmine press",
+   "eq": "Barbell · landmine",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "frontDelts": 1,
+    "triceps": 0.5,
+    "chest": 0.5,
+    "abs": 0.5
+   }
+  },
+  "db-shoulder-press": {
+   "n": "Dumbbell shoulder press",
+   "eq": "Dumbbells",
+   "demand": 1,
+   "sh": "caution",
+   "hits": {
+    "frontDelts": 1,
+    "triceps": 0.5,
+    "sideDelts": 0.5
+   }
+  },
+  "cable-lateral": {
+   "n": "Cable lateral raise",
+   "eq": "Cable",
+   "demand": 1,
+   "sh": "caution",
+   "hits": {
+    "sideDelts": 1
+   }
+  },
+  "face-pull": {
+   "n": "Face pull",
+   "eq": "Cable · rope · band at home",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "rearDelts": 1,
+    "upperBack": 0.5,
+    "traps": 0.5
+   }
+  },
+  "rear-delt-fly": {
+   "n": "Rear delt fly",
+   "eq": "Dumbbell · cable · machine",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "rearDelts": 1,
+    "upperBack": 0.5
+   }
+  },
+  "neutral-pulldown": {
+   "n": "Neutral-grip pulldown",
+   "eq": "Cable · machine",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "lats": 1,
+    "biceps": 0.5,
+    "upperBack": 0.5
+   }
+  },
+  "chest-supported-row": {
+   "n": "Chest-supported row",
+   "eq": "Machine · dumbbells",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "upperBack": 1,
+    "lats": 1,
+    "rearDelts": 0.5,
+    "biceps": 0.5
+   }
+  },
+  "db-row": {
+   "n": "Single-arm dumbbell row",
+   "eq": "Dumbbell · bench",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "lats": 1,
+    "upperBack": 1,
+    "biceps": 0.5,
+    "rearDelts": 0.5
+   }
+  },
+  "shrug": {
+   "n": "Shrug",
+   "eq": "Dumbbells · barbell",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "traps": 1,
+    "forearms": 0.5
+   }
+  },
+  "back-extension": {
+   "n": "Back extension",
+   "eq": "Bench · bodyweight",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "erectors": 1,
+    "glutes": 1,
+    "hamstrings": 0.5
+   }
+  },
+  "ez-curl": {
+   "n": "EZ-bar curl",
+   "eq": "EZ bar",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "biceps": 1,
+    "forearms": 0.5
+   }
+  },
+  "hammer-curl": {
+   "n": "Hammer curl",
+   "eq": "Dumbbells",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "biceps": 1,
+    "forearms": 1
+   }
+  },
+  "triceps-pushdown": {
+   "n": "Triceps pushdown",
+   "eq": "Cable",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "triceps": 1
+   }
+  },
+  "skullcrusher": {
+   "n": "Skullcrusher",
+   "eq": "EZ bar · dumbbells",
+   "demand": 2,
+   "sh": "safe",
+   "hits": {
+    "triceps": 1
+   }
+  },
+  "cable-crunch": {
+   "n": "Cable crunch",
+   "eq": "Cable",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "abs": 1
+   }
+  },
+  "pallof-press": {
+   "n": "Pallof press",
+   "eq": "Cable",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "obliques": 1,
+    "abs": 0.5
+   }
+  },
+  "hip-thrust": {
+   "n": "Barbell hip thrust",
+   "eq": "Barbell · bench",
+   "demand": 2,
+   "sh": "safe",
+   "hits": {
+    "glutes": 1,
+    "hamstrings": 0.5
+   }
+  },
+  "rdl": {
+   "n": "Romanian deadlift",
+   "eq": "Barbell · dumbbells",
+   "demand": 2,
+   "sh": "safe",
+   "hits": {
+    "hamstrings": 1,
+    "glutes": 1,
+    "erectors": 0.5,
+    "forearms": 0.5
+   }
+  },
+  "leg-curl": {
+   "n": "Seated leg curl",
+   "eq": "Machine",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "hamstrings": 1,
+    "calves": 0.5
+   }
+  },
+  "hack-squat": {
+   "n": "Hack squat",
+   "eq": "Machine",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "quads": 1,
+    "glutes": 0.5,
+    "adductors": 0.5
+   }
+  },
+  "leg-press": {
+   "n": "Leg press",
+   "eq": "Machine",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "quads": 1,
+    "glutes": 1,
+    "adductors": 0.5
+   }
+  },
+  "goblet-squat": {
+   "n": "Goblet squat",
+   "eq": "Dumbbell · kettlebell",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "quads": 1,
+    "glutes": 1,
+    "adductors": 0.5,
+    "abs": 0.5
+   }
+  },
+  "standing-calf": {
+   "n": "Standing calf raise",
+   "eq": "Machine · bodyweight",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "calves": 1
+   }
+  },
+  "seated-calf": {
+   "n": "Seated calf raise",
+   "eq": "Machine",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "calves": 1
+   }
+  },
+  "db-lateral": {
+   "n": "Dumbbell lateral raise",
+   "eq": "Dumbbells",
+   "demand": 1,
+   "sh": "caution",
+   "hits": {
+    "sideDelts": 1
+   }
+  },
+  "leg-raise": {
+   "n": "Lying leg raise",
+   "eq": "Bodyweight · bench",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "abs": 1,
+    "obliques": 0.5
+   }
+  },
+  "side-plank": {
+   "n": "Side plank",
+   "eq": "Bodyweight",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "obliques": 1,
+    "abs": 0.5
+   }
+  },
+  "cossack": {
+   "n": "Cossack squat",
+   "eq": "Bodyweight · dumbbell",
+   "demand": 2,
+   "sh": "safe",
+   "hits": {
+    "adductors": 1,
+    "quads": 0.5,
+    "glutes": 0.5
+   }
+  },
+  "adduction": {
+   "n": "Hip adduction",
+   "eq": "Machine · cable",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "adductors": 1
+   }
+  },
+  "db-bench": {
+   "n": "Dumbbell bench press, neutral grip",
+   "eq": "Dumbbells · bench",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "chest": 1,
+    "triceps": 0.5,
+    "frontDelts": 0.5
+   }
+  },
+  "db-floor-press": {
+   "n": "Dumbbell floor press, neutral grip",
+   "eq": "Dumbbells · floor",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "chest": 1,
+    "triceps": 1,
+    "frontDelts": 0.5
+   }
+  },
+  "cable-row": {
+   "n": "Seated cable row",
+   "eq": "Cable",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "upperBack": 1,
+    "lats": 1,
+    "biceps": 0.5,
+    "rearDelts": 0.5
+   }
+  },
+  "split-squat": {
+   "n": "Dumbbell split squat",
+   "eq": "Dumbbells",
+   "demand": 2,
+   "sh": "safe",
+   "hits": {
+    "quads": 1,
+    "glutes": 1,
+    "adductors": 0.5
+   }
+  },
+  "plank": {
+   "n": "Plank",
+   "eq": "Bodyweight",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "abs": 1,
+    "obliques": 0.5
+   }
+  },
+  "dead-bug": {
+   "n": "Dead bug",
+   "eq": "Bodyweight",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "abs": 1,
+    "obliques": 0.5
+   }
+  },
+  "db-curl": {
+   "n": "Dumbbell curl",
+   "eq": "Dumbbells",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "biceps": 1,
+    "forearms": 0.5
+   }
+  },
+  "band-pulldown": {
+   "n": "Band pulldown",
+   "eq": "Band",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "lats": 1,
+    "upperBack": 0.5,
+    "biceps": 0.5
+   }
+  },
+  "glute-bridge": {
+   "n": "Glute bridge with dumbbell",
+   "eq": "Dumbbell · floor",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "glutes": 1,
+    "hamstrings": 0.5
+   }
+  },
+  "half-kneeling-press": {
+   "n": "Half-kneeling one-arm dumbbell press",
+   "eq": "Dumbbell",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "frontDelts": 1,
+    "triceps": 0.5,
+    "abs": 0.5
+   }
+  },
+  "db-leg-curl": {
+   "n": "Dumbbell leg curl",
+   "eq": "Dumbbell · bench",
+   "demand": 2,
+   "sh": "safe",
+   "hits": {
+    "hamstrings": 1
+   }
+  },
+  "db-kickback": {
+   "n": "Dumbbell kickback",
+   "eq": "Dumbbell · bench",
+   "demand": 1,
+   "sh": "safe",
+   "hits": {
+    "triceps": 1
+   }
+  }
+ },
+ "home": {
+  "leg-press": "goblet-squat",
+  "db-bench": "db-floor-press",
+  "cable-row": "db-row",
+  "neutral-pulldown": "band-pulldown",
+  "incline-db-press": "pushup",
+  "hip-thrust": "glute-bridge",
+  "hack-squat": "goblet-squat",
+  "landmine-press": "half-kneeling-press",
+  "leg-curl": "db-leg-curl",
+  "triceps-pushdown": "db-kickback",
+  "machine-chest-press": "db-floor-press",
+  "cable-lateral": "db-lateral",
+  "cable-crunch": "dead-bug",
+  "chest-supported-row": "chest-supported-row",
+  "ez-curl": "db-curl"
+ },
+ "shoulderSub": {
+  "db-shoulder-press": [
+   "landmine-press",
+   "half-kneeling-press",
+   "machine-chest-press"
+  ],
+  "cable-fly": [
+   "machine-chest-press",
+   "incline-db-press",
+   "db-bench"
+  ]
+ },
+ "mealIcon": {
+  "breakfast": "sunrise",
+  "lunch": "sun",
+  "snack": "cup",
+  "dinner": "moon"
+ },
  "openGym": [
   "0001",
   "0002",
