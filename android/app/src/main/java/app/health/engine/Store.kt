@@ -572,6 +572,9 @@ class Ref private constructor(m: J) {
     /** The thresholds that count as on target (data.js OK), and the words for your own usual band (words.js RANGE). */
     val ok = (m["ok"] as J).mapValues { it.value as Double }
     val range = m["range"] as String
+    val usualWord = m["usualWord"] as String
+    val verdictWord = (m["verdictWord"] as J).mapValues { it.value as String }
+    val strapDays = m["strapDays"] as Double
 
     companion object {
         val get: Ref by lazy {
