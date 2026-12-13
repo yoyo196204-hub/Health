@@ -16370,6 +16370,1907 @@
     }
    ]
   },
+  "front": [
+   {
+    "hm": "03:30",
+    "today": {
+     "greet": "Late night",
+     "date": "Friday, 20 November",
+     "next": {
+      "id": "none",
+      "c": "good",
+      "icon": "check",
+      "t": "All done for now",
+      "s": "",
+      "b": "Your week",
+      "go": {
+       "href": "#review-brief"
+      }
+     },
+     "rec": {
+      "f": 0,
+      "v": "42",
+      "u": "ms HRV",
+      "l": "Ready",
+      "z": "go"
+     },
+     "fuel": {
+      "f": 0,
+      "v": "1,600",
+      "u": "left",
+      "over": false,
+      "eaten": 0,
+      "target": 1600
+     },
+     "sleep": {
+      "f": 0,
+      "v": "–",
+      "u": "no night",
+      "l": "Not synced",
+      "need": 7.1571428571428575,
+      "manual": false
+     },
+     "line2": "Protein 135 g left · HRV 47 yesterday",
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": true,
+       "icon": "sunrise"
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "sun"
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "cup"
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "moon"
+      }
+     ],
+     "weight": {
+      "today": null,
+      "trend": "90.9",
+      "rate": "−0.60 kg a week",
+      "spark": [
+       [
+        0,
+        93.51
+       ],
+       [
+        1,
+        93.48
+       ],
+       [
+        2,
+        93.45
+       ],
+       [
+        3,
+        93.35
+       ],
+       [
+        4,
+        93.31
+       ],
+       [
+        5,
+        93.31
+       ],
+       [
+        6,
+        93.25
+       ],
+       [
+        7,
+        93.19
+       ],
+       [
+        8,
+        93.12
+       ],
+       [
+        9,
+        93.09
+       ],
+       [
+        10,
+        93.06
+       ],
+       [
+        11,
+        93
+       ],
+       [
+        12,
+        92.91
+       ],
+       [
+        13,
+        92.87
+       ],
+       [
+        14,
+        92.79
+       ],
+       [
+        15,
+        92.69
+       ],
+       [
+        16,
+        92.66
+       ],
+       [
+        17,
+        92.55
+       ],
+       [
+        18,
+        92.52
+       ],
+       [
+        19,
+        92.42
+       ],
+       [
+        20,
+        92.31
+       ],
+       [
+        21,
+        92.27
+       ],
+       [
+        22,
+        92.15
+       ],
+       [
+        23,
+        92.04
+       ],
+       [
+        24,
+        91.93
+       ],
+       [
+        25,
+        91.9
+       ],
+       [
+        26,
+        91.86
+       ],
+       [
+        27,
+        91.75
+       ],
+       [
+        28,
+        91.67
+       ]
+      ],
+      "span": 29
+     },
+     "steps": {
+      "v": null,
+      "goal": 8900,
+      "active": 25
+     },
+     "insights": [
+      {
+       "t": "You burn about 1,953 kcal a day",
+       "c": "fuel",
+       "href": "#review-energy"
+      },
+      {
+       "t": "0 of 27 main meals reached 35 g protein",
+       "c": "fuel",
+       "href": "#food"
+      }
+     ],
+     "start": null
+    }
+   },
+   {
+    "hm": "07:15",
+    "today": {
+     "greet": "Good morning",
+     "date": "Friday, 20 November",
+     "next": {
+      "id": "hrv",
+      "c": "heart",
+      "icon": "heart",
+      "t": "Morning check not done",
+      "s": "",
+      "b": "Start morning check",
+      "go": {
+       "act": "amstart",
+       "d": {}
+      }
+     },
+     "rec": {
+      "f": 0,
+      "v": "42",
+      "u": "ms HRV",
+      "l": "Ready",
+      "z": "go"
+     },
+     "fuel": {
+      "f": 0,
+      "v": "1,600",
+      "u": "left",
+      "over": false,
+      "eaten": 0,
+      "target": 1600
+     },
+     "sleep": {
+      "f": 0,
+      "v": "–",
+      "u": "no night",
+      "l": "Not synced",
+      "need": 7.1571428571428575,
+      "manual": false
+     },
+     "line2": "Protein 135 g left · HRV 47 yesterday",
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": true,
+       "icon": "sunrise"
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "sun"
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "cup"
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "moon"
+      }
+     ],
+     "weight": {
+      "today": null,
+      "trend": "90.9",
+      "rate": "−0.60 kg a week",
+      "spark": [
+       [
+        0,
+        93.51
+       ],
+       [
+        1,
+        93.48
+       ],
+       [
+        2,
+        93.45
+       ],
+       [
+        3,
+        93.35
+       ],
+       [
+        4,
+        93.31
+       ],
+       [
+        5,
+        93.31
+       ],
+       [
+        6,
+        93.25
+       ],
+       [
+        7,
+        93.19
+       ],
+       [
+        8,
+        93.12
+       ],
+       [
+        9,
+        93.09
+       ],
+       [
+        10,
+        93.06
+       ],
+       [
+        11,
+        93
+       ],
+       [
+        12,
+        92.91
+       ],
+       [
+        13,
+        92.87
+       ],
+       [
+        14,
+        92.79
+       ],
+       [
+        15,
+        92.69
+       ],
+       [
+        16,
+        92.66
+       ],
+       [
+        17,
+        92.55
+       ],
+       [
+        18,
+        92.52
+       ],
+       [
+        19,
+        92.42
+       ],
+       [
+        20,
+        92.31
+       ],
+       [
+        21,
+        92.27
+       ],
+       [
+        22,
+        92.15
+       ],
+       [
+        23,
+        92.04
+       ],
+       [
+        24,
+        91.93
+       ],
+       [
+        25,
+        91.9
+       ],
+       [
+        26,
+        91.86
+       ],
+       [
+        27,
+        91.75
+       ],
+       [
+        28,
+        91.67
+       ]
+      ],
+      "span": 29
+     },
+     "steps": {
+      "v": null,
+      "goal": 8900,
+      "active": 25
+     },
+     "insights": [
+      {
+       "t": "You burn about 1,953 kcal a day",
+       "c": "fuel",
+       "href": "#review-energy"
+      },
+      {
+       "t": "0 of 27 main meals reached 35 g protein",
+       "c": "fuel",
+       "href": "#food"
+      }
+     ],
+     "start": null
+    }
+   },
+   {
+    "hm": "10:00",
+    "today": {
+     "greet": "Good morning",
+     "date": "Friday, 20 November",
+     "next": {
+      "id": "hrv",
+      "c": "heart",
+      "icon": "heart",
+      "t": "Morning check not done",
+      "s": "",
+      "b": "Start morning check",
+      "go": {
+       "act": "amstart",
+       "d": {}
+      }
+     },
+     "rec": {
+      "f": 0,
+      "v": "42",
+      "u": "ms HRV",
+      "l": "Ready",
+      "z": "go"
+     },
+     "fuel": {
+      "f": 0,
+      "v": "1,600",
+      "u": "left",
+      "over": false,
+      "eaten": 0,
+      "target": 1600
+     },
+     "sleep": {
+      "f": 0,
+      "v": "–",
+      "u": "no night",
+      "l": "Not synced",
+      "need": 7.1571428571428575,
+      "manual": false
+     },
+     "line2": "Protein 135 g left · HRV 47 yesterday",
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": true,
+       "icon": "sunrise"
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "sun"
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "cup"
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "moon"
+      }
+     ],
+     "weight": {
+      "today": null,
+      "trend": "90.9",
+      "rate": "−0.60 kg a week",
+      "spark": [
+       [
+        0,
+        93.51
+       ],
+       [
+        1,
+        93.48
+       ],
+       [
+        2,
+        93.45
+       ],
+       [
+        3,
+        93.35
+       ],
+       [
+        4,
+        93.31
+       ],
+       [
+        5,
+        93.31
+       ],
+       [
+        6,
+        93.25
+       ],
+       [
+        7,
+        93.19
+       ],
+       [
+        8,
+        93.12
+       ],
+       [
+        9,
+        93.09
+       ],
+       [
+        10,
+        93.06
+       ],
+       [
+        11,
+        93
+       ],
+       [
+        12,
+        92.91
+       ],
+       [
+        13,
+        92.87
+       ],
+       [
+        14,
+        92.79
+       ],
+       [
+        15,
+        92.69
+       ],
+       [
+        16,
+        92.66
+       ],
+       [
+        17,
+        92.55
+       ],
+       [
+        18,
+        92.52
+       ],
+       [
+        19,
+        92.42
+       ],
+       [
+        20,
+        92.31
+       ],
+       [
+        21,
+        92.27
+       ],
+       [
+        22,
+        92.15
+       ],
+       [
+        23,
+        92.04
+       ],
+       [
+        24,
+        91.93
+       ],
+       [
+        25,
+        91.9
+       ],
+       [
+        26,
+        91.86
+       ],
+       [
+        27,
+        91.75
+       ],
+       [
+        28,
+        91.67
+       ]
+      ],
+      "span": 29
+     },
+     "steps": {
+      "v": null,
+      "goal": 8900,
+      "active": 25
+     },
+     "insights": [
+      {
+       "t": "You burn about 1,953 kcal a day",
+       "c": "fuel",
+       "href": "#review-energy"
+      },
+      {
+       "t": "0 of 27 main meals reached 35 g protein",
+       "c": "fuel",
+       "href": "#food"
+      }
+     ],
+     "start": null
+    }
+   },
+   {
+    "hm": "13:00",
+    "today": {
+     "greet": "Good afternoon",
+     "date": "Friday, 20 November",
+     "next": {
+      "id": "meal",
+      "c": "fuel",
+      "icon": "sun",
+      "t": "Lunch not logged",
+      "s": "",
+      "b": "Log lunch",
+      "go": {
+       "act": "addto",
+       "d": {
+        "m": "lunch"
+       }
+      }
+     },
+     "rec": {
+      "f": 0,
+      "v": "42",
+      "u": "ms HRV",
+      "l": "Ready",
+      "z": "go"
+     },
+     "fuel": {
+      "f": 0,
+      "v": "1,600",
+      "u": "left",
+      "over": false,
+      "eaten": 0,
+      "target": 1600
+     },
+     "sleep": {
+      "f": 0,
+      "v": "–",
+      "u": "no night",
+      "l": "Not synced",
+      "need": 7.1571428571428575,
+      "manual": false
+     },
+     "line2": "Protein 135 g left · HRV 47 yesterday",
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "sunrise"
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": true,
+       "icon": "sun"
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "cup"
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "moon"
+      }
+     ],
+     "weight": {
+      "today": null,
+      "trend": "90.9",
+      "rate": "−0.60 kg a week",
+      "spark": [
+       [
+        0,
+        93.51
+       ],
+       [
+        1,
+        93.48
+       ],
+       [
+        2,
+        93.45
+       ],
+       [
+        3,
+        93.35
+       ],
+       [
+        4,
+        93.31
+       ],
+       [
+        5,
+        93.31
+       ],
+       [
+        6,
+        93.25
+       ],
+       [
+        7,
+        93.19
+       ],
+       [
+        8,
+        93.12
+       ],
+       [
+        9,
+        93.09
+       ],
+       [
+        10,
+        93.06
+       ],
+       [
+        11,
+        93
+       ],
+       [
+        12,
+        92.91
+       ],
+       [
+        13,
+        92.87
+       ],
+       [
+        14,
+        92.79
+       ],
+       [
+        15,
+        92.69
+       ],
+       [
+        16,
+        92.66
+       ],
+       [
+        17,
+        92.55
+       ],
+       [
+        18,
+        92.52
+       ],
+       [
+        19,
+        92.42
+       ],
+       [
+        20,
+        92.31
+       ],
+       [
+        21,
+        92.27
+       ],
+       [
+        22,
+        92.15
+       ],
+       [
+        23,
+        92.04
+       ],
+       [
+        24,
+        91.93
+       ],
+       [
+        25,
+        91.9
+       ],
+       [
+        26,
+        91.86
+       ],
+       [
+        27,
+        91.75
+       ],
+       [
+        28,
+        91.67
+       ]
+      ],
+      "span": 29
+     },
+     "steps": {
+      "v": null,
+      "goal": 8900,
+      "active": 25
+     },
+     "insights": [
+      {
+       "t": "You burn about 1,953 kcal a day",
+       "c": "fuel",
+       "href": "#review-energy"
+      },
+      {
+       "t": "0 of 27 main meals reached 35 g protein",
+       "c": "fuel",
+       "href": "#food"
+      }
+     ],
+     "start": null
+    }
+   },
+   {
+    "hm": "19:30",
+    "today": {
+     "greet": "Good evening",
+     "date": "Friday, 20 November",
+     "next": {
+      "id": "meal",
+      "c": "fuel",
+      "icon": "moon",
+      "t": "Dinner not logged",
+      "s": "",
+      "b": "Log dinner",
+      "go": {
+       "act": "addto",
+       "d": {
+        "m": "dinner"
+       }
+      }
+     },
+     "rec": {
+      "f": 0,
+      "v": "42",
+      "u": "ms HRV",
+      "l": "Ready",
+      "z": "go"
+     },
+     "fuel": {
+      "f": 0,
+      "v": "1,600",
+      "u": "left",
+      "over": false,
+      "eaten": 0,
+      "target": 1600
+     },
+     "sleep": {
+      "f": 0,
+      "v": "–",
+      "u": "no night",
+      "l": "Not synced",
+      "need": 7.1571428571428575,
+      "manual": false
+     },
+     "line2": "Protein 135 g left · HRV 47 yesterday",
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "sunrise"
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "sun"
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "cup"
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": true,
+       "icon": "moon"
+      }
+     ],
+     "weight": {
+      "today": null,
+      "trend": "90.9",
+      "rate": "−0.60 kg a week",
+      "spark": [
+       [
+        0,
+        93.51
+       ],
+       [
+        1,
+        93.48
+       ],
+       [
+        2,
+        93.45
+       ],
+       [
+        3,
+        93.35
+       ],
+       [
+        4,
+        93.31
+       ],
+       [
+        5,
+        93.31
+       ],
+       [
+        6,
+        93.25
+       ],
+       [
+        7,
+        93.19
+       ],
+       [
+        8,
+        93.12
+       ],
+       [
+        9,
+        93.09
+       ],
+       [
+        10,
+        93.06
+       ],
+       [
+        11,
+        93
+       ],
+       [
+        12,
+        92.91
+       ],
+       [
+        13,
+        92.87
+       ],
+       [
+        14,
+        92.79
+       ],
+       [
+        15,
+        92.69
+       ],
+       [
+        16,
+        92.66
+       ],
+       [
+        17,
+        92.55
+       ],
+       [
+        18,
+        92.52
+       ],
+       [
+        19,
+        92.42
+       ],
+       [
+        20,
+        92.31
+       ],
+       [
+        21,
+        92.27
+       ],
+       [
+        22,
+        92.15
+       ],
+       [
+        23,
+        92.04
+       ],
+       [
+        24,
+        91.93
+       ],
+       [
+        25,
+        91.9
+       ],
+       [
+        26,
+        91.86
+       ],
+       [
+        27,
+        91.75
+       ],
+       [
+        28,
+        91.67
+       ]
+      ],
+      "span": 29
+     },
+     "steps": {
+      "v": null,
+      "goal": 8900,
+      "active": 25
+     },
+     "insights": [
+      {
+       "t": "You burn about 1,953 kcal a day",
+       "c": "fuel",
+       "href": "#review-energy"
+      },
+      {
+       "t": "0 of 27 main meals reached 35 g protein",
+       "c": "fuel",
+       "href": "#food"
+      }
+     ],
+     "start": null
+    }
+   },
+   {
+    "hm": "22:45",
+    "today": {
+     "greet": "Good evening",
+     "date": "Friday, 20 November",
+     "next": {
+      "id": "meal",
+      "c": "fuel",
+      "icon": "moon",
+      "t": "Dinner not logged",
+      "s": "",
+      "b": "Log dinner",
+      "go": {
+       "act": "addto",
+       "d": {
+        "m": "dinner"
+       }
+      }
+     },
+     "rec": {
+      "f": 0,
+      "v": "42",
+      "u": "ms HRV",
+      "l": "Ready",
+      "z": "go"
+     },
+     "fuel": {
+      "f": 0,
+      "v": "1,600",
+      "u": "left",
+      "over": false,
+      "eaten": 0,
+      "target": 1600
+     },
+     "sleep": {
+      "f": 0,
+      "v": "–",
+      "u": "no night",
+      "l": "Not synced",
+      "need": 7.1571428571428575,
+      "manual": false
+     },
+     "line2": "Protein 135 g left · HRV 47 yesterday",
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "sunrise"
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "sun"
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "cup"
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": true,
+       "icon": "moon"
+      }
+     ],
+     "weight": {
+      "today": null,
+      "trend": "90.9",
+      "rate": "−0.60 kg a week",
+      "spark": [
+       [
+        0,
+        93.51
+       ],
+       [
+        1,
+        93.48
+       ],
+       [
+        2,
+        93.45
+       ],
+       [
+        3,
+        93.35
+       ],
+       [
+        4,
+        93.31
+       ],
+       [
+        5,
+        93.31
+       ],
+       [
+        6,
+        93.25
+       ],
+       [
+        7,
+        93.19
+       ],
+       [
+        8,
+        93.12
+       ],
+       [
+        9,
+        93.09
+       ],
+       [
+        10,
+        93.06
+       ],
+       [
+        11,
+        93
+       ],
+       [
+        12,
+        92.91
+       ],
+       [
+        13,
+        92.87
+       ],
+       [
+        14,
+        92.79
+       ],
+       [
+        15,
+        92.69
+       ],
+       [
+        16,
+        92.66
+       ],
+       [
+        17,
+        92.55
+       ],
+       [
+        18,
+        92.52
+       ],
+       [
+        19,
+        92.42
+       ],
+       [
+        20,
+        92.31
+       ],
+       [
+        21,
+        92.27
+       ],
+       [
+        22,
+        92.15
+       ],
+       [
+        23,
+        92.04
+       ],
+       [
+        24,
+        91.93
+       ],
+       [
+        25,
+        91.9
+       ],
+       [
+        26,
+        91.86
+       ],
+       [
+        27,
+        91.75
+       ],
+       [
+        28,
+        91.67
+       ]
+      ],
+      "span": 29
+     },
+     "steps": {
+      "v": null,
+      "goal": 8900,
+      "active": 25
+     },
+     "insights": [
+      {
+       "t": "You burn about 1,953 kcal a day",
+       "c": "fuel",
+       "href": "#review-energy"
+      },
+      {
+       "t": "0 of 27 main meals reached 35 g protein",
+       "c": "fuel",
+       "href": "#food"
+      }
+     ],
+     "start": null
+    }
+   }
+  ],
+  "plans": [
+   {
+    "day": "A",
+    "name": "Day A",
+    "focus": "Leg press, bench, row",
+    "lifts": [
+     {
+      "id": "leg-press",
+      "base": "leg-press",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "db-bench",
+      "base": "db-bench",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "Elbows about 45° from the body",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "cable-row",
+      "base": "cable-row",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "rdl",
+      "base": "rdl",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "face-pull",
+      "base": "face-pull",
+      "sets": 2,
+      "lo": 12,
+      "hi": 15,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "plank",
+      "base": "plank",
+      "sets": 3,
+      "lo": 30,
+      "hi": 60,
+      "note": "",
+      "from": null,
+      "why": ""
+     }
+    ],
+    "retired": []
+   },
+   {
+    "day": "B",
+    "name": "Day B",
+    "focus": "Split squat, pulldown, incline",
+    "lifts": [
+     {
+      "id": "split-squat",
+      "base": "split-squat",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "Each side",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "neutral-pulldown",
+      "base": "neutral-pulldown",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "To the front only",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "incline-db-press",
+      "base": "incline-db-press",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "hip-thrust",
+      "base": "hip-thrust",
+      "sets": 3,
+      "lo": 10,
+      "hi": 15,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "db-lateral",
+      "base": "db-lateral",
+      "sets": 2,
+      "lo": 12,
+      "hi": 15,
+      "note": "Light; stop at shoulder height",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "dead-bug",
+      "base": "dead-bug",
+      "sets": 3,
+      "lo": 8,
+      "hi": 10,
+      "note": "Each side",
+      "from": null,
+      "why": ""
+     }
+    ],
+    "retired": []
+   },
+   {
+    "day": "C",
+    "name": "Day C",
+    "focus": "Hack squat, landmine, row",
+    "lifts": [
+     {
+      "id": "hack-squat",
+      "base": "hack-squat",
+      "sets": 3,
+      "lo": 10,
+      "hi": 15,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "landmine-press",
+      "base": "landmine-press",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "Up and slightly forward",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "chest-supported-row",
+      "base": "chest-supported-row",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "leg-curl",
+      "base": "leg-curl",
+      "sets": 3,
+      "lo": 10,
+      "hi": 15,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "db-curl",
+      "base": "db-curl",
+      "sets": 2,
+      "lo": 10,
+      "hi": 15,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "triceps-pushdown",
+      "base": "triceps-pushdown",
+      "sets": 2,
+      "lo": 10,
+      "hi": 15,
+      "note": "",
+      "from": null,
+      "why": ""
+     }
+    ],
+    "retired": []
+   },
+   {
+    "day": "A",
+    "name": "Day A",
+    "focus": "Leg press, bench, row",
+    "lifts": [
+     {
+      "id": "leg-press",
+      "base": "leg-press",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "db-bench",
+      "base": "db-bench",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "Elbows about 45° from the body",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "cable-row",
+      "base": "cable-row",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "rdl",
+      "base": "rdl",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "face-pull",
+      "base": "face-pull",
+      "sets": 2,
+      "lo": 12,
+      "hi": 15,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "plank",
+      "base": "plank",
+      "sets": 3,
+      "lo": 30,
+      "hi": 60,
+      "note": "",
+      "from": null,
+      "why": ""
+     }
+    ],
+    "retired": []
+   },
+   {
+    "day": "B",
+    "name": "Day B",
+    "focus": "Split squat, pulldown, incline",
+    "lifts": [
+     {
+      "id": "split-squat",
+      "base": "split-squat",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "Each side",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "neutral-pulldown",
+      "base": "neutral-pulldown",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "To the front only",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "incline-db-press",
+      "base": "incline-db-press",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "hip-thrust",
+      "base": "hip-thrust",
+      "sets": 3,
+      "lo": 10,
+      "hi": 15,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "db-lateral",
+      "base": "db-lateral",
+      "sets": 2,
+      "lo": 12,
+      "hi": 15,
+      "note": "Light; stop at shoulder height",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "dead-bug",
+      "base": "dead-bug",
+      "sets": 3,
+      "lo": 8,
+      "hi": 10,
+      "note": "Each side",
+      "from": null,
+      "why": ""
+     }
+    ],
+    "retired": []
+   },
+   {
+    "day": "C",
+    "name": "Day C",
+    "focus": "Hack squat, landmine, row",
+    "lifts": [
+     {
+      "id": "hack-squat",
+      "base": "hack-squat",
+      "sets": 3,
+      "lo": 10,
+      "hi": 15,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "landmine-press",
+      "base": "landmine-press",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "Up and slightly forward",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "chest-supported-row",
+      "base": "chest-supported-row",
+      "sets": 3,
+      "lo": 8,
+      "hi": 12,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "leg-curl",
+      "base": "leg-curl",
+      "sets": 3,
+      "lo": 10,
+      "hi": 15,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "db-curl",
+      "base": "db-curl",
+      "sets": 2,
+      "lo": 10,
+      "hi": 15,
+      "note": "",
+      "from": null,
+      "why": ""
+     },
+     {
+      "id": "triceps-pushdown",
+      "base": "triceps-pushdown",
+      "sets": 2,
+      "lo": 10,
+      "hi": 15,
+      "note": "",
+      "from": null,
+      "why": ""
+     }
+    ],
+    "retired": []
+   }
+  ],
+  "alts": [
+   [
+    [
+     "goblet-squat",
+     "split-squat",
+     "hack-squat",
+     "cossack"
+    ],
+    [
+     "goblet-squat",
+     "split-squat",
+     "cossack"
+    ],
+    [
+     "goblet-squat",
+     "split-squat",
+     "hack-squat",
+     "cossack"
+    ]
+   ],
+   [
+    [
+     "incline-db-press",
+     "pushup",
+     "db-floor-press",
+     "machine-chest-press",
+     "landmine-press"
+    ],
+    [
+     "incline-db-press",
+     "pushup",
+     "db-floor-press"
+    ],
+    [
+     "incline-db-press",
+     "pushup",
+     "db-floor-press",
+     "machine-chest-press",
+     "cable-fly",
+     "landmine-press"
+    ]
+   ],
+   [
+    [
+     "chest-supported-row",
+     "db-row",
+     "face-pull",
+     "rear-delt-fly",
+     "band-pulldown",
+     "neutral-pulldown"
+    ],
+    [
+     "chest-supported-row",
+     "db-row",
+     "face-pull",
+     "rear-delt-fly",
+     "band-pulldown"
+    ],
+    [
+     "chest-supported-row",
+     "db-row",
+     "face-pull",
+     "rear-delt-fly",
+     "band-pulldown",
+     "neutral-pulldown"
+    ]
+   ],
+   [
+    [
+     "incline-db-press",
+     "half-kneeling-press",
+     "pushup",
+     "db-bench",
+     "db-floor-press",
+     "machine-chest-press"
+    ],
+    [
+     "incline-db-press",
+     "half-kneeling-press",
+     "pushup",
+     "db-bench",
+     "db-floor-press"
+    ],
+    [
+     "incline-db-press",
+     "db-shoulder-press",
+     "half-kneeling-press",
+     "pushup",
+     "db-bench",
+     "db-floor-press",
+     "machine-chest-press",
+     "cable-fly"
+    ]
+   ],
+   [
+    [
+     "rear-delt-fly",
+     "chest-supported-row",
+     "db-row",
+     "cable-row"
+    ],
+    [
+     "rear-delt-fly",
+     "chest-supported-row",
+     "db-row"
+    ],
+    [
+     "rear-delt-fly",
+     "chest-supported-row",
+     "db-row",
+     "cable-row"
+    ]
+   ],
+   [
+    [
+     "leg-raise",
+     "dead-bug",
+     "cable-crunch",
+     "pushup",
+     "goblet-squat",
+     "side-plank",
+     "half-kneeling-press",
+     "landmine-press",
+     "pallof-press"
+    ],
+    [
+     "leg-raise",
+     "dead-bug",
+     "pushup",
+     "goblet-squat",
+     "side-plank",
+     "half-kneeling-press"
+    ],
+    [
+     "leg-raise",
+     "dead-bug",
+     "cable-crunch",
+     "pushup",
+     "goblet-squat",
+     "side-plank",
+     "half-kneeling-press",
+     "landmine-press",
+     "pallof-press"
+    ]
+   ]
+  ],
   "week": {
    "end": "2026-11-15",
    "ends": [

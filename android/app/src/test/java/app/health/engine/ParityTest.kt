@@ -70,6 +70,38 @@ class ParityTest {
     // ---------- the day's model, as plain JSON values the way the web engine gives them ----------
     private fun o(vararg p: Pair<String, Any?>): Map<String, Any?> = linkedMapOf(*p)
     private fun n(i: Int) = i.toDouble()
+    /** Plain JSON numbers, as the web engine's are: every Int and Long as a Double, through maps and lists. */
+    private fun jv(v: Any?): Any? = when (v) {
+        is Int -> v.toDouble(); is Long -> v.toDouble()
+        is Map<*, *> -> v.entries.associate { it.key to jv(it.value) }
+        is List<*> -> v.map(::jv)
+        else -> v
+    }
+
+    // The day's session plan for today and tomorrow, every programme day, and the swap lists behind it.
+    @Suppress("UNCHECKED_CAST")
+    private fun train(name: String, M: Model, e: Map<String, Any?>) {
+        val Tr = Train(M); val days = Tr.prog().keys.toList()
+        val got = listOf(M.today, java.time.LocalDate.parse(M.today).plusDays(1).toString()).flatMap { k -> days.map { d ->
+            val p = Tr.sessionPlan(k, d)
+            o("day" to p.day, "name" to p.name, "focus" to p.focus, "retired" to p.retired, "lifts" to p.lifts.map {
+                o("id" to it.id, "base" to it.base, "sets" to it.sets, "lo" to it.lo, "hi" to it.hi, "note" to it.note, "from" to it.from, "why" to it.why) })
+        } }
+        close("$name plans", e["plans"], got)
+        close("$name alts", e["alts"], listOf("leg-press", "db-bench", "cable-row", "landmine-press", "face-pull", "plank").map { id ->
+            listOf(Tr.altPool(id), Tr.altPool(id, free = true), Tr.altPool(id, safe = false)) })
+    }
+
+    // Today as the shell draws it (native.js shellToday), at times across the day: the same state, a clock at each time.
+    private fun front(name: String, state: Any?, today: String, want: List<Map<String, Any?>>) {
+        for (f in want) {
+            val hm = f["hm"] as String; val min = hm.take(2).toInt() * 60 + hm.takeLast(2).toInt()
+            val ms = java.time.LocalDate.parse(today).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() + min * 60_000L
+            val M = Model(Store.sanitize(state), today, ms, min)
+            val Fc = Facts(Experiments(Insights(M, java.time.ZoneOffset.UTC)))
+            close("$name front $hm", f["today"], jv(Front(Fc).today()))
+        }
+    }
     private fun tot(t: Model.Tot) = o("k" to t.k, "p" to t.p, "fb" to t.fb, "c" to t.c, "ft" to t.ft, "kn" to t.kn, "n" to n(t.n))
     private fun wear(w: Model.Wear?) = w?.let { o("min" to it.min, "src" to it.src, "today" to it.today) }
     private fun load(l: Model.Load) = if (l.noLoad != null) o("load" to l.load, "noLoad" to l.noLoad) else o("load" to l.load, "ez" to l.ez)
@@ -127,6 +159,8 @@ class ParityTest {
             close("$name burn", e["burn"], o("v" to B.v, "label" to B.label, "note" to B.note))
             close("$name sleep", e["sleep"], listOf(sleep(M.sleepStats()), sleep(M.sleepStats(7))))
             later(name, M, S, e)
+            front(name, fx["state"], today, e["front"] as List<Map<String, Any?>>)
+            train(name, M, e)
         }
     }
 
