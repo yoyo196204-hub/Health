@@ -6982,6 +6982,1036 @@
    ],
    "head": []
   },
+  "week": {
+   "end": "2026-11-15",
+   "ends": [
+    "2026-11-22",
+    "2026-11-15",
+    "2026-11-22",
+    "2026-11-15",
+    "2026-11-22",
+    "2026-11-29"
+   ],
+   "weeks": [
+    {
+     "end": "2026-11-15",
+     "foodDays": 0,
+     "focus": {
+      "t": "Log four complete days",
+      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "why": "logging"
+     },
+     "text": "Week 9 Nov – 15 Nov\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: not enough days (0)\nSleep: not enough days (0)\nResting heart rate: not enough days (0)\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 0\nNext week: Log four complete days",
+     "rows": [
+      {
+       "key": "kcal",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "protein",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "fibre",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "steps",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "sleep",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "rhr",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "hrv",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 3,
+       "C": null
+      }
+     ],
+     "W": {
+      "n": 0,
+      "now": null,
+      "was": null,
+      "change": null,
+      "pct": null
+     },
+     "L": {
+      "lifts": 0,
+      "liftsB": 0,
+      "per": null,
+      "who": 0,
+      "whoB": 0
+     },
+     "moved": [],
+     "held": [],
+     "rit": {
+      "moved": [],
+      "logged": [
+       {
+        "id": "food",
+        "label": "Food",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       },
+       {
+        "id": "wt",
+        "label": "Weigh-ins",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       },
+       {
+        "id": "sl",
+        "label": "Nights",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       },
+       {
+        "id": "st",
+        "label": "Steps",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       }
+      ],
+      "keep": null,
+      "change": {
+       "t": "Log four complete days",
+       "ev": "logging"
+      },
+      "exp": null
+     },
+     "brief": {
+      "more": [],
+      "cut": [],
+      "keep": [],
+      "nMore": 0,
+      "nCut": 0,
+      "nKeep": 0,
+      "read": [
+       [
+        "food days",
+        0
+       ],
+       [
+        "weigh-ins",
+        0
+       ],
+       [
+        "waists",
+        0
+       ],
+       [
+        "strap checks",
+        0
+       ],
+       [
+        "watch nights",
+        0
+       ],
+       [
+        "step days",
+        0
+       ],
+       [
+        "sessions",
+        0
+       ]
+      ],
+      "all": []
+     }
+    },
+    {
+     "end": "2026-11-08",
+     "foodDays": 0,
+     "focus": {
+      "t": "Log four complete days",
+      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "why": "logging"
+     },
+     "text": "Week 2 Nov – 8 Nov\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: not enough days (0)\nSleep: not enough days (0)\nResting heart rate: not enough days (0)\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 0\nNext week: Log four complete days",
+     "rows": [
+      {
+       "key": "kcal",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "protein",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "fibre",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "steps",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "sleep",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "rhr",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "hrv",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 3,
+       "C": null
+      }
+     ],
+     "W": {
+      "n": 0,
+      "now": null,
+      "was": null,
+      "change": null,
+      "pct": null
+     },
+     "L": {
+      "lifts": 0,
+      "liftsB": 0,
+      "per": null,
+      "who": 0,
+      "whoB": 0
+     },
+     "moved": [],
+     "held": [],
+     "rit": {
+      "moved": [],
+      "logged": [
+       {
+        "id": "food",
+        "label": "Food",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       },
+       {
+        "id": "wt",
+        "label": "Weigh-ins",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       },
+       {
+        "id": "sl",
+        "label": "Nights",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       },
+       {
+        "id": "st",
+        "label": "Steps",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       }
+      ],
+      "keep": null,
+      "change": {
+       "t": "Log four complete days",
+       "ev": "logging"
+      },
+      "exp": null
+     },
+     "brief": {
+      "more": [],
+      "cut": [],
+      "keep": [],
+      "nMore": 0,
+      "nCut": 0,
+      "nKeep": 0,
+      "read": [
+       [
+        "food days",
+        0
+       ],
+       [
+        "weigh-ins",
+        0
+       ],
+       [
+        "waists",
+        0
+       ],
+       [
+        "strap checks",
+        0
+       ],
+       [
+        "watch nights",
+        0
+       ],
+       [
+        "step days",
+        0
+       ],
+       [
+        "sessions",
+        0
+       ]
+      ],
+      "all": []
+     }
+    },
+    {
+     "end": "2026-11-01",
+     "foodDays": 0,
+     "focus": {
+      "t": "Log four complete days",
+      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "why": "logging"
+     },
+     "text": "Week 26 Oct – 1 Nov\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: not enough days (0)\nSleep: not enough days (0)\nResting heart rate: not enough days (0)\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 0\nNext week: Log four complete days",
+     "rows": [
+      {
+       "key": "kcal",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "protein",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "fibre",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "steps",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "sleep",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "rhr",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "hrv",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 3,
+       "C": null
+      }
+     ],
+     "W": {
+      "n": 0,
+      "now": null,
+      "was": null,
+      "change": null,
+      "pct": null
+     },
+     "L": {
+      "lifts": 0,
+      "liftsB": 0,
+      "per": null,
+      "who": 0,
+      "whoB": 0
+     },
+     "moved": [],
+     "held": [],
+     "rit": {
+      "moved": [],
+      "logged": [
+       {
+        "id": "food",
+        "label": "Food",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       },
+       {
+        "id": "wt",
+        "label": "Weigh-ins",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       },
+       {
+        "id": "sl",
+        "label": "Nights",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       },
+       {
+        "id": "st",
+        "label": "Steps",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       }
+      ],
+      "keep": null,
+      "change": {
+       "t": "Log four complete days",
+       "ev": "logging"
+      },
+      "exp": null
+     },
+     "brief": {
+      "more": [],
+      "cut": [],
+      "keep": [],
+      "nMore": 0,
+      "nCut": 0,
+      "nKeep": 0,
+      "read": [
+       [
+        "food days",
+        0
+       ],
+       [
+        "weigh-ins",
+        0
+       ],
+       [
+        "waists",
+        0
+       ],
+       [
+        "strap checks",
+        0
+       ],
+       [
+        "watch nights",
+        0
+       ],
+       [
+        "step days",
+        0
+       ],
+       [
+        "sessions",
+        0
+       ]
+      ],
+      "all": []
+     }
+    },
+    {
+     "end": "2026-10-18",
+     "foodDays": 0,
+     "focus": {
+      "t": "Log four complete days",
+      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "why": "logging"
+     },
+     "text": "Week 12 Oct – 18 Oct\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: not enough days (0)\nSleep: not enough days (0)\nResting heart rate: not enough days (0)\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 0\nNext week: Log four complete days",
+     "rows": [
+      {
+       "key": "kcal",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "protein",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "fibre",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "steps",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "sleep",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "rhr",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 4,
+       "C": null
+      },
+      {
+       "key": "hrv",
+       "now": null,
+       "was": null,
+       "n": 0,
+       "need": 3,
+       "C": null
+      }
+     ],
+     "W": {
+      "n": 0,
+      "now": null,
+      "was": null,
+      "change": null,
+      "pct": null
+     },
+     "L": {
+      "lifts": 0,
+      "liftsB": 0,
+      "per": null,
+      "who": 0,
+      "whoB": 0
+     },
+     "moved": [],
+     "held": [],
+     "rit": {
+      "moved": [],
+      "logged": [
+       {
+        "id": "food",
+        "label": "Food",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       },
+       {
+        "id": "wt",
+        "label": "Weigh-ins",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       },
+       {
+        "id": "sl",
+        "label": "Nights",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       },
+       {
+        "id": "st",
+        "label": "Steps",
+        "days": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ],
+        "n": 0
+       }
+      ],
+      "keep": null,
+      "change": {
+       "t": "Log four complete days",
+       "ev": "logging"
+      },
+      "exp": null
+     },
+     "brief": {
+      "more": [],
+      "cut": [],
+      "keep": [],
+      "nMore": 0,
+      "nCut": 0,
+      "nKeep": 0,
+      "read": [
+       [
+        "food days",
+        0
+       ],
+       [
+        "weigh-ins",
+        0
+       ],
+       [
+        "waists",
+        0
+       ],
+       [
+        "strap checks",
+        0
+       ],
+       [
+        "watch nights",
+        0
+       ],
+       [
+        "step days",
+        0
+       ],
+       [
+        "sessions",
+        0
+       ]
+      ],
+      "all": []
+     }
+    }
+   ],
+   "brief": [
+    {
+     "more": [],
+     "cut": [],
+     "keep": [],
+     "nMore": 0,
+     "nCut": 0,
+     "nKeep": 0,
+     "read": [
+      [
+       "food days",
+       0
+      ],
+      [
+       "weigh-ins",
+       0
+      ],
+      [
+       "waists",
+       0
+      ],
+      [
+       "strap checks",
+       0
+      ],
+      [
+       "watch nights",
+       0
+      ],
+      [
+       "step days",
+       0
+      ],
+      [
+       "sessions",
+       0
+      ]
+     ],
+     "all": []
+    },
+    {
+     "more": [],
+     "cut": [],
+     "keep": [],
+     "nMore": 0,
+     "nCut": 0,
+     "nKeep": 0,
+     "read": [
+      [
+       "food days",
+       0
+      ],
+      [
+       "weigh-ins",
+       0
+      ],
+      [
+       "waists",
+       0
+      ],
+      [
+       "strap checks",
+       0
+      ],
+      [
+       "watch nights",
+       0
+      ],
+      [
+       "step days",
+       0
+      ],
+      [
+       "sessions",
+       0
+      ]
+     ],
+     "all": []
+    }
+   ],
+   "focus": [
+    {
+     "t": "Keep it as it is",
+     "b": "Every target was met or close. Change nothing for a week.",
+     "why": "rate"
+    },
+    {
+     "t": "Protein to 140 g",
+     "b": "You averaged 70 g. About 35 g at each main meal gets there.",
+     "why": "protein"
+    },
+    {
+     "t": "Sleep at least 7 hours",
+     "b": "You averaged 6 h.",
+     "why": "sleep"
+    },
+    {
+     "t": "Calories to 1,950",
+     "b": "You averaged 2,535 kcal on complete days, 585 over.",
+     "why": "kcal"
+    },
+    {
+     "t": "Steps to 3,000",
+     "b": "You averaged 1,500.",
+     "why": "steps"
+    },
+    {
+     "t": "Keep it as it is",
+     "b": "Every target was met or close. Change nothing for a week.",
+     "why": "rate"
+    },
+    {
+     "t": "Sleep at least 7 hours",
+     "b": "You averaged 6.5 h.",
+     "why": "sleep"
+    },
+    {
+     "t": "Keep it as it is",
+     "b": "Every target was met or close. Change nothing for a week.",
+     "why": "rate"
+    },
+    {
+     "t": "Keep it as it is",
+     "b": "Every target was met or close. Change nothing for a week.",
+     "why": "rate"
+    },
+    {
+     "t": "Keep it as it is",
+     "b": "Every target was met or close. Change nothing for a week.",
+     "why": "rate"
+    },
+    {
+     "t": "Keep it as it is",
+     "b": "Every target was met or close. Change nothing for a week.",
+     "why": "rate"
+    },
+    {
+     "t": "All 4 sessions",
+     "b": "2 of 4 done.",
+     "why": "lift"
+    },
+    {
+     "t": "Keep it as it is",
+     "b": "Every target was met or close. Change nothing for a week.",
+     "why": "rate"
+    },
+    {
+     "t": "Keep it as it is",
+     "b": "Every target was met or close. Change nothing for a week.",
+     "why": "rate"
+    },
+    {
+     "t": "Keep it as it is",
+     "b": "Every target was met or close. Change nothing for a week.",
+     "why": "rate"
+    }
+   ],
+   "cmp": [
+    {
+     "d": -1,
+     "lo": -3.261183701548824,
+     "hi": 1.2611837015488239,
+     "es": -1,
+     "clear": false
+    },
+    {
+     "d": 5.083333333333333,
+     "lo": 2.506227793185587,
+     "hi": 7.660438873481079,
+     "es": 8.804591605141793,
+     "clear": true
+    },
+    {
+     "d": -3,
+     "lo": -5.408246641121545,
+     "hi": -0.5917533588784543,
+     "es": null,
+     "clear": true
+    },
+    {
+     "d": -1.1785714285714284,
+     "lo": -3.9889031298883233,
+     "hi": 1.6317602727454665,
+     "es": -0.9366335953531381,
+     "clear": false
+    },
+    null
+   ],
+   "num": [
+    {
+     "v": 0.25,
+     "s": "3/12",
+     "a": "3",
+     "d": 12
+    },
+    {
+     "v": 1840,
+     "s": "1,840",
+     "a": "1,840",
+     "d": null
+    },
+    {
+     "v": -4,
+     "s": "−4",
+     "a": "−4",
+     "d": null
+    },
+    {
+     "v": 76,
+     "s": "76",
+     "a": "76",
+     "d": null
+    },
+    {
+     "v": 7.1,
+     "s": "7.1 h",
+     "a": "7.1",
+     "d": null
+    },
+    null,
+    {
+     "v": 5,
+     "s": "+5 g",
+     "a": "+5",
+     "d": null
+    },
+    {
+     "v": 66,
+     "s": "66 g",
+     "a": "66",
+     "d": null
+    },
+    {
+     "v": 0,
+     "s": "0/0",
+     "a": "0",
+     "d": 0
+    },
+    {
+     "v": 5,
+     "s": "5/0",
+     "a": "5",
+     "d": 0
+    },
+    {
+     "v": 0.5,
+     "s": ".5 h",
+     "a": ".5",
+     "d": null
+    },
+    {
+     "v": 3,
+     "s": "3/,",
+     "a": "3",
+     "d": null
+    }
+   ]
+  },
   "backfill": [
    0,
    []
