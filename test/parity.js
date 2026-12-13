@@ -199,13 +199,23 @@ function expectedHrv(raw) {
   };
 }
 
+// The native handover (engine/Handover.kt): the saved text exactly as the vault holds it, and this engine's reading of
+// it as the page hands it over. Hostile and odd texts, and the saved states of the model scenes.
+function expectedHandover(text) {
+  const c = engine(TODAY);
+  c.text = text;
+  return { raw: text, web: vm.runInContext('JSON.stringify(sanitize(JSON.parse(text)))', c) };
+}
 function all() {
+  const models = Object.fromEntries(Object.entries(MSCENES).map(([n, f]) => [`model-${n}`, expectedModel(...[].concat(f()))]));
   return {
+    ...models,
+    ...Object.fromEntries(Object.entries(SSCENES).map(([n, f]) => [`handover-${n}`, expectedHandover(JSON.stringify(f()))])),
+    ...Object.fromEntries(Object.entries(models).map(([n, m]) => [`handover-${n}`, expectedHandover(JSON.stringify(m.state))])),
     ...Object.fromEntries(Object.entries(SCENES).map(([n, f]) => [`weight-${n}`, expected(f())])),
     ...Object.fromEntries(Object.entries(ESCENES).map(([n, f]) => [`energy-${n}`, expectedEnergy(f())])),
     ...Object.fromEntries(Object.entries(HSCENES).map(([n, f]) => [`hrv-${n}`, expectedHrv(f())])),
     ...Object.fromEntries(Object.entries(SSCENES).map(([n, f]) => [`store-${n}`, expectedStore(f())])),
-    ...Object.fromEntries(Object.entries(MSCENES).map(([n, f]) => [`model-${n}`, expectedModel(...[].concat(f()))])),
     ref: ref(),
     foodlib: foodLib(),
     'foods-db': foodsDb(),
