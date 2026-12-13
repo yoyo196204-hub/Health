@@ -547,6 +547,9 @@ class Ref private constructor(m: J) {
     val oldNames = (m["oldNames"] as J).mapValues { it.value as String }
     val sx = (m["sx"] as List<String>).toHashSet()
     val kinds = m["kinds"] as List<String>
+    val kindNames = m["kindNames"] as List<String>
+    val paceRate = (m["paceRate"] as J).mapValues { it.value as Double }
+    val programPer = (m["programPer"] as J).mapValues { it.value as Double }
     val dayTags = m["dayTags"] as List<String>
     val liveTags = (m["liveTags"] as List<String>).toHashSet()
     val expChanges = (m["expChanges"] as List<String>).toHashSet()

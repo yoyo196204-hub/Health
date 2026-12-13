@@ -46,6 +46,89 @@ class ParityTest {
         }
     }
 
+    // As same(), with numbers to 1e-9 (relative): sums the two engines add in the same order still round alike, but
+    // figures that pass through the burn model's matrices are allowed the last few bits.
+    private fun close(path: String, want: Any?, got: Any?) {
+        when (want) {
+            is Map<*, *> -> {
+                if (got !is Map<*, *>) fail("$path: expected an object, got $got")
+                got as Map<*, *>
+                if (want.keys != got.keys) fail("$path: keys differ, missing ${want.keys - got.keys}, extra ${got.keys - want.keys}")
+                for (k in want.keys) close("$path.$k", want[k], got[k])
+            }
+            is List<*> -> {
+                if (got !is List<*>) fail("$path: expected a list, got $got")
+                got as List<*>
+                if (want.size != got.size) fail("$path: ${want.size} items expected, ${got.size} given: $got")
+                want.indices.forEach { close("$path[$it]", want[it], got[it]) }
+            }
+            is Double -> if (got !is Double || Math.abs(want - got) > 1e-9 * maxOf(1.0, Math.abs(want))) fail("$path: expected $want, got $got")
+            else -> assertEquals(path, want, got)
+        }
+    }
+
+    // ---------- the day's model, as plain JSON values the way the web engine gives them ----------
+    private fun o(vararg p: Pair<String, Any?>): Map<String, Any?> = linkedMapOf(*p)
+    private fun n(i: Int) = i.toDouble()
+    private fun tot(t: Model.Tot) = o("k" to t.k, "p" to t.p, "fb" to t.fb, "c" to t.c, "ft" to t.ft, "kn" to t.kn, "n" to n(t.n))
+    private fun wear(w: Model.Wear?) = w?.let { o("min" to it.min, "src" to it.src, "today" to it.today) }
+    private fun load(l: Model.Load) = if (l.noLoad != null) o("load" to l.load, "noLoad" to l.noLoad) else o("load" to l.load, "ez" to l.ez)
+    private fun sess(s: Model.Session): Map<String, Any?> = if (s.src != "watch") linkedMapOf<String, Any?>().apply {
+        put("src", s.src); put("i", n(s.i!!)); put("kind", s.kind); if (s.t != null) put("t", s.t); put("dur", s.dur); put("avg", s.avg); put("max", s.max); put("z", s.z)
+        if (s.eff != null) put("eff", s.eff); putAll(load(s.load))
+    } else o("src" to s.src, "kind" to s.kind, "app" to s.app, "og" to s.og, "t" to s.t, "dur" to s.dur, "avg" to s.avg, "max" to s.max, "z" to s.z,
+        "noHr" to s.noHr, "corrected" to s.corrected, "strength" to s.strength) + load(s.load)
+    private fun agree(a: Model.Agree) = if (a.bias == null) o("n" to n(a.n)) else o("n" to n(a.n), "bias" to a.bias, "sd" to a.sd, "lo" to a.lo, "hi" to a.hi, "mape" to a.mape)
+    private fun line(l: Model.Line) = if (l.m == null) o("n" to n(l.n), "span" to l.span) else o("n" to n(l.n), "span" to l.span, "m" to l.m, "b" to l.b, "se" to l.se, "on" to l.on)
+    private fun run(r: Model.Run) = o("vals" to r.vals, "out" to r.out, "valid" to n(r.valid))
+    private fun plan(p: Model.StepPlan) = linkedMapOf<String, Any?>("mode" to p.mode, "t" to p.t, "base" to p.base, "med" to p.med).apply { if (p.hasLast) { put("at", p.at); put("next", p.next); put("last", p.last) } }
+    private fun sleep(x: Model.SleepStats) = o("n" to n(x.n), "avg" to x.avg, "out" to n(x.out), "mid" to x.mid, "midSd" to x.midSd, "onSd" to x.onSd, "hr" to x.hr)
+
+    @Test fun model() {
+        for ((name, fx) in fixtures("model-")) {
+            val today = fx["today"] as String
+            val S = Store.sanitize(fx["state"])
+            val M = Model(S, today, java.time.LocalDate.parse(today).atTime(12, 0).toInstant(java.time.ZoneOffset.UTC).toEpochMilli(), 720)
+            val e = fx["expect"] as Map<String, Any?>
+            close("$name settled", e["settled"], listOf(M.settleSteps(), M.settleTargets()))
+            val meta = S["meta"] as Map<String, Any?>
+            close("$name meta", e["meta"], o("tgt" to meta["tgt"], "tnote" to meta["tnote"], "stp" to meta["stp"]))
+            for (d in e["days"] as List<Map<String, Any?>>) {
+                val k = d["k"] as String
+                close("$name day $k", d, o("k" to k, "tot" to tot(M.totals(k)), "meals" to Ref.get.meals.associateWith { tot(M.totals(k, it)) }, "full" to M.isComplete(k),
+                    "miss" to M.mealsMissing(k), "usual" to M.usualMeals(k), "steps" to M.stepsOn(k), "valid" to M.validDay(k), "wear" to wear(M.wear(k)), "low" to M.stepsLow(k),
+                    "sleep" to M.sleepOn(k), "worn" to M.nightWorn(k), "sess" to M.sessions(k).map(::sess), "lifted" to M.liftedOn(k),
+                    "portions" to (((S["food"] as Map<String, Any?>)[k] as List<Map<String, Any?>>?) ?: emptyList()).map(M::portion)))
+            }
+            close("$name qtxt", e["qtxt"], listOf(0.25, 0.5, 0.75, 1.0, 1.5, 2.25, 2.75, 3.33, 9.5, 12.5, 0.1, 0.01).map(Model::qtxt))
+            close("$name trainDays", e["trainDays"], M.trainDays()); close("$name ogOn", e["og"], M.ogOn())
+            val H = M.hrProfile()
+            close("$name hr", e["hr"], o("est" to H.est, "max" to H.max, "maxSrc" to H.maxSrc, "rest" to H.rest, "restSrc" to H.restSrc, "restDefault" to H.restDefault, "zones" to H.zones))
+            val C = M.calibration()
+            close("$name cal", e["cal"], o("rest" to agree(C.rest), "ex" to agree(C.ex), "line" to line(C.line), "restOn" to C.restOn, "exOn" to C.exOn, "lineOn" to C.lineOn))
+            close("$name rhrMode", e["rhrMode"], M.rhrMode())
+            val A = M.activityWeek()
+            close("$name act", e["act"], o("mod" to A.mod, "vig" to A.vig, "who" to A.who, "n" to n(A.n), "strengthDays" to n(A.strengthDays)))
+            val TL = M.trainingLoad()
+            close("$name load", e["load"], o("week" to TL.week, "usual" to TL.usual, "n7" to n(TL.n7), "mono" to TL.mono, "span" to TL.span.toDouble(), "daily" to TL.daily,
+                "out" to TL.out.map { o("k" to it.k, "why" to it.why, "kind" to it.kind) }, "out28" to n(TL.out28)))
+            close("$name runs", e["runs"], listOf(run(M.stepRun(Days.range(7, today))), run(M.stepRun(Days.range(28, today)))))
+            val L = M.liveTargets()
+            close("$name live", e["live"], o("wt" to L.wt, "bmr" to L.bmr, "formula" to L.formula, "tdee" to L.tdee, "perWk" to L.perWk, "measured" to L.measured, "trust" to L.trust,
+                "held" to L.held, "follow" to L.follow, "reliable" to L.reliable, "complete" to n(L.complete), "intake" to L.intake, "deficit" to L.deficit, "live" to L.live,
+                "adj" to L.adj, "slope" to L.slope, "steps" to L.steps, "pf" to L.pf, "rho" to L.rho, "liveProtein" to L.liveProtein, "perMeal" to L.perMeal,
+                "stepGoal" to L.stepGoal, "bmi" to L.bmi))
+            // With nothing weighed the web engine gives no spread at all, not an empty one.
+            close("$name model", e["M"], o("E" to L.model.e, "conf" to L.model.conf, "sd" to L.model.sd, "nI" to n(L.model.nI), "formula" to L.model.formula).filter { it.key != "sd" || L.model.sd != null })
+            close("$name plan", e["plan"], plan(L.stepPlan))
+            val T = M.targets()
+            close("$name targets", e["T"], o("kcal" to T.kcal, "protein" to T.protein, "locked" to T.locked, "next" to T.next, "fibre" to T.fibre))
+            val B = M.burnUsed()
+            close("$name burn", e["burn"], o("v" to B.v, "label" to B.label, "note" to B.note))
+            close("$name sleep", e["sleep"], listOf(sleep(M.sleepStats()), sleep(M.sleepStats(7))))
+        }
+    }
+
     @Test fun store() {
         for ((name, fx) in fixtures("store-")) same(name, fx["expect"], Store.sanitize(fx["raw"]))
     }

@@ -2977,6 +2977,8 @@ test('the calorie target follows the measured burn once reliable, by at most 150
 });
 test('the step target starts at your own median without broken days, grows about an eighth a fortnight when met, never below its start', c => {
   burn(c);
+  // Every draw settles the plan (app.js render), before the week's targets: without that the target never grows.
+  assert.match(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), /settleSteps\(\);\s*settleTargets\(\);/, 'render settles the step plan');
   const k = d => run(c, `shift(todayKey(), -${d})`);
   // 28 days around 2,600; the last three read 114–599 on days with long walks (broken), and one day the watch was off.
   run(c, "for (let n = 1; n <= 28; n++) { const d = shift(todayKey(), -n); S.steps[d] = 2400 + (n % 5) * 100; S.stb[d] = { Gadgetbridge: S.steps[d] }; }");

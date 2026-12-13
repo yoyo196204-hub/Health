@@ -152,6 +152,28 @@
   "sport",
   "cardio"
  ],
+ "kindNames": [
+  "Walk",
+  "Run",
+  "Cycle",
+  "Incline walk",
+  "Rower",
+  "Sport",
+  "Other"
+ ],
+ "paceRate": {
+  "maintain": 0,
+  "slow": 0.4,
+  "steady": 0.6,
+  "faster": 0.8
+ },
+ "programPer": {
+  "hfb": 3,
+  "fb3": 3,
+  "ul4": 4,
+  "ppl3": 3,
+  "ppl6": 6
+ },
  "dayTags": [
   "alc",
   "caf",
