@@ -565,6 +565,8 @@ recInit().catch(e => { logError(e); RSTORE.ready = true; });
 // Opened on Today: the morning check or the meal that is due may come first (flow.js).
 ctxOpen();
 route();
+// Once the first screen is up and the phone is idle: the native engine's check of your data (store.js).
+if (NATIVE) setTimeout(() => (self.requestIdleCallback || setTimeout)(vaultHandover, { timeout: 8000 }), 3000);
 fresh('fwd');
 if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 // Loaded: this file ran to the end.

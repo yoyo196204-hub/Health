@@ -254,6 +254,12 @@ function storageChecks(out) {
         ? `The last write failed: ${esc(VAULT.err)}. The app keeps retrying.`
         : `Last saved ${V.saved ? ago(V.saved) : 'not yet'}, ${bytes(V.state || 0)}, read back after writing.`, [],
         'Each save goes to a new file that is forced to the disk and then swapped in, so a crash keeps the last whole copy. The size on the disk is compared with what was sent.'));
+    // The phone's own engine reading your data the same way as this one (store.js vaultHandover).
+    const H = V.handover, HR = H?.result;
+    if (H !== undefined) out.push(chk('s-native', 'Storage', 'The app’s own engine reads your data the same way', !HR ? 'na' : HR.ok ? 'ok' : 'look', !HR
+        ? 'Checked a few seconds after the app opens.' : HR.ok ? `Every value matched ${ago(H.at)}; a copy was kept first.`
+        : `${plural((HR.diffs || []).length, 'difference')} found ${ago(H.at)}. Nothing was changed, and the check runs again at the next start.`, (HR?.diffs || []).map(d => ({ t: esc(d) })),
+        'The app is moving from a web page to a fully native app. Before the native engine may use your data, it reads the saved file itself, and every value must match what this engine reads.'));
     const pts = vaultPoints();
     out.push(chk('s-points', 'Storage', 'Restore points are being kept', pts.length ? 'ok' : 'na', pts.length
         ? `${plural(pts.filter(x => x.kind === 'day').length, 'daily point')}, ${plural(pts.filter(x => x.kind === 'month').length,

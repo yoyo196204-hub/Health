@@ -583,6 +583,20 @@ function vaultSettle() {
     localStorage.setItem(KEY + '.vault', '1');
   } catch (e) { logError(e, 'store:vault settle'); }
 }
+// The phone's own engine reads your data too (android engine/Handover.kt). Once per app version, a few seconds after
+// the start, it is handed the saved text and this engine's reading of it, keeps a copy, and compares value by value.
+// Nothing is changed either way; a difference only means the web side stays in charge, and is logged to be fixed.
+function vaultHandover() {
+  if (!VH || typeof VH.vaultHandover !== 'function') return null;
+  try {
+    if (!VH.vaultHandoverDue()) return null;
+    const raw = vaultText();
+    if (!raw || raw.length < 2) return null;
+    const r = JSON.parse(VH.vaultHandover(raw, JSON.stringify(sanitize(JSON.parse(raw)))));
+    if (!r.ok) logError(new Error(`The native engine read the data differently (${r.step}): ${(r.diffs || []).slice(0, 3).join('; ')}`), 'store:handover', true);
+    return r;
+  } catch (e) { logError(e, 'store:handover', true); return null; }
+}
 function vaultStats() { try { return VH ? JSON.parse(VH.vaultStats()) : null; } catch (e) { logError(e, 'store:vault stats'); return null; } }
 function vaultPoints() { try { return VH ? JSON.parse(VH.vaultPoints()) : []; } catch (e) { logError(e, 'store:restore points', true); return []; } }
 // A restore point, read and checked before anything is replaced.

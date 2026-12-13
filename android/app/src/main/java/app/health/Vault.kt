@@ -44,6 +44,16 @@ class Vault(private val ctx: Context, private val emit: (String, String) -> Unit
         if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw IllegalStateException("rename failed") }
     }
 
+    // ---------- the native side taking over (engine/Handover.kt) ----------
+    private val takeover = app.health.engine.Handover(dir)
+    private val version = "${BuildConfig.VERSION_NAME}+${BuildConfig.VERSION_CODE}"
+    fun handoverDue(): Boolean = try { takeover.due(version) } catch (e: Exception) { true }
+    /** The web side's reading of [raw] is compared with the native one; the answer is a small JSON line. */
+    fun handover(raw: String, web: String): String = synchronized(lock) {
+        try { takeover.run(raw, web, version, System.currentTimeMillis()).json() }
+        catch (e: Exception) { app.health.engine.Handover.Result(false, "error", listOf(e.message ?: "failed")).json() }
+    }
+
     // ---------- the state ----------
     /** The newest state, or, the first time, the private copy earlier versions kept (filesDir/state.json). */
     fun read(): String? = synchronized(lock) {
@@ -193,6 +203,7 @@ class Vault(private val ctx: Context, private val emit: (String, String) -> Unit
             .put("free", ctx.filesDir.usableSpace)
             .put("seq", lastSeq)
             .put("saved", if (state.exists()) state.lastModified() else 0)
+            .put("handover", takeover.last()?.let { try { JSONObject(it) } catch (e: Exception) { null } } ?: JSONObject.NULL)
             .toString()
     }
 }

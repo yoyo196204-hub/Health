@@ -121,6 +121,9 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun vaultPoints(): String = a.vault.points()
     @JavascriptInterface fun vaultPoint(kind: String, name: String): String? = a.vault.point(kind, name)
     @JavascriptInterface fun vaultStats(): String = a.vault.stats()
+    // The native engine's read of your data, checked against the web engine's (engine/Handover.kt)
+    @JavascriptInterface fun vaultHandoverDue(): Boolean = a.vault.handoverDue()
+    @JavascriptInterface fun vaultHandover(raw: String, web: String): String = a.vault.handover(raw, web)
     // Copies kept before a sync, an import or a clean-up, several at once, so an undo never wipes an older one
     @JavascriptInterface fun snapAdd(json: String, sync: Boolean): String? = a.vault.snapAdd(json, sync)
     @JavascriptInterface fun snapList(): String = a.vault.snapList()

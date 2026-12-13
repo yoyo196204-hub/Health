@@ -1274,6 +1274,40 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.deepStrictEqual(errs, []);
     await p2.close();
   });
+  await test('the native engine’s check of your data: called once when idle with the saved text and this engine’s reading, and shown in Data checks', async () => {
+    // Its own browser context: the difference it plays is logged, and must not reach the main page's error log.
+    const c2 = await browser.newContext({ ...pw.devices['Pixel 7'] }), p2 = await c2.newPage(), errs = [];
+    p2.on('pageerror', e => errs.push(e.message));
+    await p2.addInitScript(state => {
+      const st = { state, calls: [], result: null };
+      window.HealthNative = { info: () => '{"version":"t"}', vaultRead: () => st.state, vaultWrite: (j, q) => { st.state = j; setTimeout(() => window.__fromNative('vault', { ok: true, seq: q, bytes: j.length, at: Date.now() }), 5); },
+        vaultFlush: () => {}, vaultPoints: () => '[]', vaultPoint: () => null,
+        vaultStats: () => JSON.stringify({ state: st.state.length, saved: Date.now(), handover: st.result }),
+        vaultHandoverDue: () => !st.result?.result.ok,
+        vaultHandover: (raw, web) => { st.calls.push([raw, web]); st.result = { at: Date.now(), version: 't', result: st.next }; return JSON.stringify(st.next); },
+        snapAdd: () => null, snapGet: () => null, snapList: () => '[]', recPut: () => {}, recDel: () => {}, recAll: () => '[]', recBin: () => '[]',
+        backupStatus: () => '{"folder":null}', haptic: () => true, hcStatus: () => {}, remindAllowed: () => false, remind: () => {}, ogStatus: () => '{}', widget: () => {}, crashTake: () => null, ringer: () => 'silent', batteryFree: () => true };
+      st.next = { ok: false, step: 'compare', diffs: ['$.profile.h: 181.0 against 180.0', '$.meta.x: extra'], bytes: 1, sha: 'x' };
+      window.__ho = st;
+    }, JSON.stringify(seedV3()));
+    await p2.goto(page.url().replace(/#.*$/, '') + '#today'); await p2.waitForSelector('#view header');
+    // Not during the start: a few seconds later, when the phone is idle.
+    assert.strictEqual(await p2.evaluate(() => window.__ho.calls.length), 0);
+    await p2.waitForFunction(() => window.__ho.calls.length === 1, null, { timeout: 15000 });
+    const ok = await p2.evaluate(() => { const [raw, web] = window.__ho.calls[0]; return JSON.parse(raw).profile != null && web === JSON.stringify(sanitize(JSON.parse(raw))); });
+    assert.ok(ok, 'the web reading handed over is this engine’s cleaning of exactly the text handed over');
+    // A difference is shown as such, with its paths, and nothing else changes.
+    await p2.evaluate(() => { location.hash = 'set-checks'; }); await p2.waitForTimeout(600);
+    const row = await p2.evaluate(() => [...document.querySelectorAll('#view *')].find(e => e.children.length < 40 && /reads your data the same way/.test(e.textContent) && e.querySelector?.('ul.ckitems'))?.textContent || '');
+    assert.ok(/2 differences/.test(row) && row.includes('$.profile.h'), row.slice(0, 300));
+    // Once it passes it is not asked again, and the row says so.
+    await p2.evaluate(() => { window.__ho.next = { ok: true, step: 'done', diffs: [], bytes: 1, sha: 'x' }; vaultHandover(); vaultHandover(); location.hash = 'today'; location.hash = 'set-checks'; });
+    await p2.waitForTimeout(600);
+    assert.strictEqual(await p2.evaluate(() => window.__ho.calls.length), 2);
+    assert.ok(await p2.evaluate(() => /reads your data the same way/.test(document.querySelector('#view').textContent)));
+    assert.deepStrictEqual(errs, []);
+    await c2.close();
+  });
   await test('the app with a sync folder: a weight typed into the reminder lands once, the chip says who synced, and restore points list and undo', async () => {
     // Its own browser context: the sync failure it plays must not reach the main page's error log.
     const c2 = await browser.newContext({ ...pw.devices['Pixel 7'] }), p2 = await c2.newPage(), errs = [];
