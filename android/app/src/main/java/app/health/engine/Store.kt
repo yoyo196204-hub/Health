@@ -574,6 +574,8 @@ class Ref private constructor(m: J) {
     val range = m["range"] as String
     val usualWord = m["usualWord"] as String
     val verdictWord = (m["verdictWord"] as J).mapValues { it.value as String }
+    /** What to do on each verdict, in the words every screen uses (words.js VERDICT_DO): the first is the short one. */
+    val verdictDo = (m["verdictDo"] as J).mapValues { (it.value as List<String>) }
     val strapDays = m["strapDays"] as Double
     /** What each meal is called (data.js MEALS), and what a figure from inputs that look wrong shows instead (words.js NO_CLEAN). */
     val mealNames = (m["mealNames"] as J).mapValues { it.value as String }

@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { seedV3, seedDays } = require('./seed.js');
 const root = path.join(__dirname, '..'), OUT = path.join(root, 'android/app/src/test/resources/parity');
-const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'foods.js', 'energy.js', 'insights.js', 'experiments.js', 'facts.js', 'markers.js', 'opengym.js'];
+const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'foods.js', 'energy.js', 'insights.js', 'experiments.js', 'facts.js', 'markers.js', 'opengym.js', 'strap-read.js', 'strap-trends.js'];
 const SCRIPTS = ENGINE.map(f => new vm.Script(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 // facts.js names a meal the way the food screen does (view-food.js mealName): that one line, read from the screen's file.
 SCRIPTS.push(new vm.Script(fs.readFileSync(path.join(root, 'view-food.js'), 'utf8').match(/^const mealName = .*$/m)[0], { filename: 'view-food.js' }));
@@ -336,10 +336,10 @@ function exerciseBeats(seed) {
   return out;
 }
 // Lying three minutes, then standing: the heart speeds up to about the 15th beat and slows to about the 30th.
-function standBeats(seed) {
+function standBeats(seed, settle = 12) {
   const lie = beatSeries(seed, { n: 180, hr: 60, rsa: 3 }), R = rng(seed + 1), up = [];
   for (let k = 0; k < 150; k++) {
-    const hr = k <= 15 ? 60 + 35 * k / 15 : k <= 30 ? 95 - 23 * (k - 15) / 15 : 72 + 3 * Math.min(1, (k - 30) / 20);
+    const hr = k <= 15 ? 60 + 35 * k / 15 : k <= 30 ? 95 - (35 - settle) * (k - 15) / 15 : 60 + settle + 3 * Math.min(1, (k - 30) / 20);
     up.push(Math.round(60000 / hr + (R() - 0.5) * 10));
   }
   return { beats: [...lie, ...up], stand: lie.reduce((a, b) => a + b, 0) / 1000 };
@@ -446,6 +446,128 @@ function expectedRecCases() {
     norms: vm.runInContext('NORMS', c),
   })));
 }
+// ---------- strap recordings, read (rec.js, strap-read.js, strap-trends.js) ----------
+// A state with the strap used for months and recordings of every kind: what one recording means, the newest resting
+// reading, the trends, and the watch's calibration against the strap. Recordings are built from beats as in rec-*.
+const atK = (k, h, m = 0) => +new Date(`${k}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+let RID = 0;
+function recAt(k, h, m, kind, rest) { const t0 = atK(k, h, m) + (RID++ % 7) * 1000; return { id: `r${t0}`, t0, kind, ...rest }; }
+const rest = (seed, o = {}) => recOf(seed, beatSeries(seed + 1, { n: 300, hr: 60, ...o }));
+function strapRecs() {
+  RID = 0;
+  const R = [], me = (i, h, kind, x) => R.push(recAt(days(TODAY, i), h, 0, kind, { who: 'me', ...x }));
+  // Twelve ordinary mornings, lying, then the ones built to read high, low and strained against them.
+  for (let i = 16; i >= 5; i--) me(i, 7, 'morning', { pos: 'lying', ...rest(200 + i, { rsa: 3.6 + (i % 5) * 0.2 }), ref: { s: 'hrv', k: days(TODAY, i) } });
+  me(4, 7, 'morning', { pos: 'lying', ...rest(230, { rsa: 9, noise: 30 }) });
+  me(3, 7, 'morning', { pos: 'lying', ...rest(231, { rsa: 9, noise: 30, hr: 70 }) });
+  me(2, 7, 'morning', { pos: 'lying', ...rest(232, { hr: 69 }), ref: { s: 'hrv', k: days(TODAY, 2) } });
+  me(1, 7, 'morning', { pos: 'lying', ...rest(233, { rsa: 1.2, noise: 5 }), ref: { s: 'hrv', k: days(TODAY, 1) } });
+  me(0, 7, 'morning', { pos: 'lying', ...rest(234, { rsa: 1.2, noise: 5, hr: 71 }), ref: { s: 'hrv', k: TODAY } });
+  // Not counted (incomplete), a morning too short to read, one breathing slowly, sitting ones, and spot checks.
+  me(0, 6, 'morning', { pos: 'lying', inc: true, ...rest(235) });
+  me(6, 8, 'morning', { pos: 'lying', rr: [900, 950, 910] });
+  me(9, 6, 'morning', { pos: 'sitting', ...rest(236, { fb: 0.12, rsa: 6 }) });
+  for (let i = 1; i <= 3; i++) me(i * 2, 13, 'spot', { pos: 'sitting', ...rest(240 + i, { hr: 72 }) });
+  // A morning with lost beats (read loosely) and your edits; one whose only trim is the one the session set itself.
+  { const b = beatSeries(250, { n: 320 }); for (let i = 20; i < 300; i += 9) b[i] = Math.round(b[i] * 1.7);
+    me(11, 6, 'morning', { pos: 'standing', ...recOf(251, b), edits: { ex: [[30, 40.5]], beat: { 12: 'drop' } } }); }
+  me(12, 6, 'morning', { pos: 'standing', ...rest(252), edits: { trim: [5, 200] }, x: { trim0: [5, 200] } });
+  // Cardio: four with beats (the last read against the three before), one with only the strap's 5-second heart rate.
+  [[40, { vt1: 138, hrr: 24, hr0: 160 }], [30, { vt1: 141, hrr: 15, hr0: 158 }], [20, { hrr: 9, hr0: 165 }], [8, { vt1: 143, hrr: 18, hr0: 161, avg: 141, max: 168 }]]
+    .forEach(([i, x], j) => me(i, 18, 'cardio', { rr: exerciseBeats(300 + j).slice(0, 1400), x }));
+  // A harder, longer one (well above the usual load) and one too short to split into zones.
+  me(6, 18, 'cardio', { rr: exerciseBeats(305).slice(0, 2200).map(x => Math.round(x * 0.9)) });
+  me(6, 19, 'cardio', { rr: exerciseBeats(306).slice(0, 150) });
+  me(7, 18, 'cardio', { tr: Array.from({ length: 360 }, (_, i) => 110 + Math.round(20 * Math.sin(i / 40))), x: { avg: 118, max: 141 } });
+  // The stand-up test, with and without its mark; the breathing tools; recovery; free recordings.
+  { const s = standBeats(310); me(5, 9, 'ortho', { ...recOf(311, s.beats), marks: [[s.stand, 'Stand up']] }); me(15, 9, 'ortho', { ...recOf(312, s.beats) }); }
+  { const s = standBeats(313, 35); me(13, 9, 'ortho', { ...recOf(314, s.beats), marks: [[s.stand, 'Stand up']] }); }
+  me(4, 21, 'rf', { ...rest(320, { fb: 0.1 }), x: { best: 6 } });
+  me(3, 21, 'breathe', { ...rest(321, { fb: 0.1, rsa: 9 }), x: { rsa: 12.34, share: 41.6 } });
+  me(2, 21, 'breathe', { ...rest(322), x: { rsa: 5.5 } });
+  me(9, 19, 'hrr', { rr: exerciseBeats(323).slice(-200), x: { hrr: 10, hr0: 150 } });
+  me(10, 19, 'hrr', { rr: exerciseBeats(324).slice(-200), x: { hrr: 31 } });
+  me(11, 19, 'hrr', { rr: exerciseBeats(325).slice(-200), x: { hrr: 18, hr0: 145 } });
+  me(1, 15, 'raw', { ...rest(330, { hr: 80 }), marks: [[20, 'Desk'], [140, 'Walk']], title: 'Afternoon' });
+  me(1, 16, 'live', { live: true, ...rest(331) });
+  me(1, 17, 'raw', { tr: [90, 91, 0, 92] });
+  // Two other people: one with a year of birth and three mornings, one without, with a cardio session.
+  const pa = (i, h, kind, x) => R.push(recAt(days(TODAY, i), h, 30, kind, { who: 'pasha1', ...x }));
+  for (let i = 3; i >= 1; i--) pa(i, 7, 'morning', { pos: 'lying', ...rest(400 + i, { hr: 66, rsa: 2 }) });
+  pa(2, 18, 'cardio', { rr: exerciseBeats(410).slice(0, 1400), x: { vt1: 132 } });
+  R.push(recAt(days(TODAY, 2), 18, 45, 'cardio', { who: 'pravi22', tr: Array.from({ length: 200 }, (_, i) => 120 + (i % 9)), x: { avg: 124 } }));
+  R.push(recAt(days(TODAY, 1), 7, 45, 'morning', { who: 'pgone99', pos: 'lying', ...rest(420) }));
+  return R;
+}
+// The rest of the state: a profile, months of morning checks and watch resting heart rate, cardio sessions with the
+// watch's average and minutes (the last three drifting), and resting pairs taken on purpose.
+function strapState({ hrvToday = false, sparse = false, drift: off = 9, shift = 0, noise = 6, hrStep = 6, few = false, wOff = 2, avgBase = 128, vtStep = 1 } = {}) {
+  const R = rng(500), S = { profile: P0, people: [{ id: 'pasha1', n: 'Asha', by: 1980, sex: 'f' }, { id: 'pravi22', n: 'Ravi' }],
+    hrv: {}, rhr: {}, cardio: {}, pairs: {}, calr: {}, wmin: {} };
+  if (sparse) return { ...S, hrv: morning(10, 3, (i, r) => (i % 3 ? null : 44 + r * 4)) };
+  S.hrv = morning(70, 501, (i, r) => (r < 0.15 || i === 0 || (few && i > 3 && i % 6) ? null : (i < 6 ? 36 : 45) + (r - 0.5) * 10));
+  // Older than every window: a morning with its resting heart rate 200 days back, a session and a resting check over a year back.
+  S.hrv[days(TODAY, 200)] = { rmssd: 50, hr: 57 };
+  for (let i = 200; i <= 214; i++) S.rhr[days(TODAY, i)] = 57;
+  if (hrvToday) S.hrv[TODAY] = { rmssd: 31.2, hr: 66, t: atK(TODAY, 7, 30) };
+  for (let i = 1; i <= 90; i++) if (R() < 0.8) S.rhr[days(TODAY, i)] = 58 + Math.round(R() * 5);
+  for (let j = 0; j < 14; j++) {
+    const i = 330 + shift - j * 24, k = days(TODAY, i), t = atK(k, 18), avg = avgBase + Math.round(R() * 20), drift = j >= 11 ? off : 0;
+    const tr = Array.from({ length: 360 }, (_, n) => (n % 37 === 5 ? 0 : avg - 12 + Math.round(24 * n / 360) + Math.round((R() - 0.5) * 6)));
+    S.cardio[k] = [{ t, kind: 'run', dur: 1800, avg, max: avg + 25, z: [0, 300, 1200, 300], tr, ...(j % 3 ? { vt1: 136 + j * vtStep } : {}), ...(j % 2 ? { hrr: 14 + (j % 5) * 3, hr0: 150 + (j % 4) * hrStep } : {}) }];
+    S.pairs[t] = { a: avg + 2 + drift + Math.round((R() - 0.5) * 4), n: 30 };
+    if (j >= 8) S.wmin[t] = Array.from({ length: 30 }, (_, n) => (n === 7 ? null : avg - 11 + Math.round(24 * n / 30) + wOff + drift + Math.round((R() - 0.5) * noise)));
+  }
+  S.cardio[days(TODAY, 3)] = [{ m: 1, kind: 'walk', dur: 1800, eff: 'mod' }];
+  S.cardio[days(TODAY, 400)] = [{ t: atK(days(TODAY, 400), 18), kind: 'run', dur: 1800, avg: 140, vt1: 120, hrr: 40, hr0: 155 }];
+  S.calr[atK(days(TODAY, 400), 8)] = { s: 60, d: 180, w: 75 };
+  for (let i = 1; i <= 6; i++) { const t = atK(days(TODAY, i * 9), 8), s = 58 + Math.round(R() * 6); S.calr[t] = i % 2 ? { s, d: 180, h: { a: s + 1.4, n: 3 } } : i === 4 ? { s, d: 180 } : { s, d: 180, w: s + 2 }; }
+  return S;
+}
+// Recordings as an import might bring them: every way each field can be wrong.
+const RBAD = [
+  { id: 'r1763600000000', t0: 1763600000000, kind: 'nope', who: 'bad id', rr: [900, 100, 'x', 2700, 950.4, null], pk: [[0, 50, 70, 1], [5, 1, 1], [1, -6000, 70, 1], 'x', [1, 120, 300, 7]], tr: [0, 0] },
+  { id: 'r1763600000001ab', t0: '1763600000001', ru: [1000, 0, 70000, 1024.6], marks: [[30, ' Stand '], [10, 'a'], [9e4, 'late'], [5, '  '], [6, 7]], pos: 'upside', note: '  hi  ', title: 'x'.repeat(70), dev: '', inc: 1, live: true, rcv: true,
+    edits: { trim: [10, 5], ex: [[1, 2], [5, 4], 'x'], beat: { 3: 'keep', a: 'drop', 1234567: 'drop', 4: 'maybe' } }, ref: { s: 'hrv', k: '2026-11-19', t: 'no' }, at: 1763600009999 },
+  { id: 'r1763600000002', t0: 1763600000002, kind: 'cardio', tr: Array.from({ length: 10 }, (_, i) => (i % 2 ? 300 : 140.6)), x: { a: [1, 'b', { c: { d: { e: 1 } } }], __proto__x: 1, toolongkeyname_more_than24: 2, n: Infinity, s: 'y'.repeat(300) }, ref: { s: 'lab', k: '2026-11-1' } },
+  { id: 'r1763600000003', t0: 1763600000003, rr: [] },
+  { id: 'x1763600000004', t0: 1763600000004, rr: [900] },
+  { id: 'r1763600000005', t0: 5, rr: [900] },
+  { id: 'r1763600000006', t0: 1763600000006, who: 'pabcd', rr: [800, 810], edits: { trim: [0, 5], beat: {} }, ref: { s: 'cardio', k: '2026-11-18', t: 1763600000000 }, x: [1, 2] },
+  null, 'r', [1],
+];
+function expectedStrap(opts) {
+  const c = engine(TODAY);
+  // The calibration scenes need no recordings. Only your mornings where the newest reading is a day's check, not a recording: the rest add nothing there.
+  const recs = opts.sparse || opts.drift != null ? [] : strapRecs().filter(r => !opts.hrvToday || (r.who === 'me' && r.kind === 'morning'));
+  c.raw = JSON.parse(JSON.stringify(strapState(opts))); c.recs = JSON.parse(JSON.stringify(recs)); c.bad = JSON.parse(JSON.stringify(RBAD));
+  vm.runInContext('var S = sanitize(raw); for (const v of recs) { const r = cleanRec(v); RSTORE.map.set(r.id, r); }', c);
+  const get = code => deep12(JSON.parse(JSON.stringify(vm.runInContext(code, c) ?? null)));
+  const lat = who => `(L => L && { r: L.r ? L.r.id : null, day: L.day ?? null, title: L.title, when: L.when, rmssd: L.A.rmssd, ln: L.A.ln, hr: L.A.hr,
+    ref: L.ref, hrRef: L.hrRef, prev: L.prev && { rmssd: L.prev.rmssd, hr: L.prev.hr }, n: L.n, word: latestWord(L) })(latestData(${JSON.stringify(who)}))`;
+  return {
+    // The recordings as kept (cleanRec's own rules are checked on the ones an import might bring).
+    today: TODAY, now: get('Date.now()'), state: get('S'), recs: get('recAll()'), bad: c.bad,
+    expect: {
+      clean: get('bad.map(cleanRec)'),
+      people: get(`['me', 'pasha1', 'pravi22', 'pgone99'].map(w => [w, personName(w), personName(w, 'Me'), personAge(w), hrMaxOf(w)])`),
+      lists: get(`[recList(), recList({ who: 'me' }), recList({ kind: 'morning' }), recList({ who: 'pasha1', kind: 'cardio' })].map(l => l.map(r => r.id))`),
+      each: get(`recList().map(r => { const R = recRead(r); return { id: r.id, peers: recPeers(r).map(p => p.id), peers20: recPeers(r, 20).map(p => p.id), edited: recEdited(r), title: recTitle(r),
+        dur: R.dur, q: R.A ? R.A.q : null, take: recTakeaway(r, R) }; })`),
+      latest: get(`['me', 'pasha1', 'pravi22'].map(w => ${lat('W').replace('"W"', 'w')})`),
+      hrv: get('(({ d60, ...H }) => H)(hrvTrend())'),
+      cardio: get('cardioTrend()'),
+      pairs: get('calPairs()'),
+      cal: get('(({ C, P, ...K }) => K)(calState())'),
+      bands: get('calBands()'),
+      nudge: get('calNudgeText()'),
+      minutes: get('[strapMinutes([]), strapMinutes(Array(11).fill(100)), strapMinutes([...Array(12).fill(100), ...Array(3).fill(0), ...Array(9).fill(120), 1, 2])]'),
+    },
+  };
+}
+// Calibration checked 18 days ago with a watch reading a little high and few mornings, and one gone stale with a rougher
+// watch, harder sessions and recoveries from nearer heart rates.
+const TSCENES = { full: {}, hrvtoday: { hrvToday: true }, sparse: { sparse: true }, calok: { drift: 4, wOff: 3, noise: 2, few: true }, caldue: { drift: 0, shift: 30, noise: 14, hrStep: 2, avgBase: 148, vtStep: 0.5 } };
 function all() {
   const models = Object.fromEntries(Object.entries(MSCENES).map(([n, f]) => [`model-${n}`, expectedModel(...[].concat(f()))]));
   return {
@@ -460,6 +582,7 @@ function all() {
     'versus-cases': expectedVersus(),
     ...Object.fromEntries(Object.entries(RSCENES).map(([n, f]) => [`rec-${n}`, expectedRec(f())])),
     'reccases-all': expectedRecCases(),
+    ...Object.fromEntries(Object.entries(TSCENES).map(([n, o]) => [`strap-${n}`, expectedStrap(o)])),
     ref: ref(),
     foodlib: foodLib(),
     'foods-db': foodsDb(),
@@ -560,7 +683,7 @@ function ref() {
     held: HELD, limits: LIMITS, manual: MANUAL, foodSrc: FOOD_SRC,
     settings: Object.fromEntries(Object.entries(SETTINGS).map(([k, [a, d]]) => [k, { allowed: a, def: d }])),
     kirana: KIRANA.flatMap(([, items]) => items),
-    closers: CLOSERS, mealOrder: MEAL_ORDER, pclose: PCLOSE, appNames: APP_NAMES, watchApps: WATCH_APPS, wornKinds: WORN_KINDS, ok: OK, range: RANGE, usualWord: USUAL_WORD, verdictWord: VERDICT_WORD, strapDays: STRAP_DAYS,
+    closers: CLOSERS, mealOrder: MEAL_ORDER, pclose: PCLOSE, appNames: APP_NAMES, watchApps: WATCH_APPS, wornKinds: WORN_KINDS, ok: OK, range: RANGE, usualWord: USUAL_WORD, verdictWord: VERDICT_WORD, verdictDo: VERDICT_DO, strapDays: STRAP_DAYS,
     mealNames: Object.fromEntries(MEALS), noClean: NO_CLEAN,
     openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
   })`, c)));
