@@ -201,8 +201,8 @@ function hcBgIn() {
   if (n) save();
   return n;
 }
-NEV.resume = () => { batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); autoBackup(); ogAuto(); devInfo(); devScan(); actIn(); renderSoft(); };
-NEV.pause = () => { remindPlan(); flushMirror(); widgetPush(); devWrite(); };
+NEV.resume = () => { sheetSettle(); batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); autoBackup(); ogAuto(); devInfo(); devScan(); actIn(); renderSoft(); };
+NEV.pause = () => { if (QUICK.on) quickClose(); PEEK.cancel?.(); remindPlan(); flushMirror(); widgetPush(); devWrite(); };
 // The home-screen widget (TodayWidget.kt) shows today's three rings and the kcal left. The page hands it plain
 // values when the app goes to the background and after each sync; the widget does no sums of its own.
 // The HRV widget (HrvWidget.kt): 28 mornings, the 7-day average under each, and the usual range. Only real

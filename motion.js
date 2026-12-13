@@ -224,6 +224,32 @@ function sheetTakeAfter() {
 }
 // Turning the phone: what was measured for a sheet is measured again the next time it is needed.
 addEventListener('resize', () => { const sh = document.querySelector('#sheet .sheet'); if (sh && !sh._anim) sh._h = 0; });
+// The window changed under the page (turned, split, made a pop-up window) or the app went away and came back: a gesture
+// can have lost its finger's end there, and an animation its frames. Whatever was left part way is put where it
+// belongs: a peek goes back down, a sheet stopped part way returns to rest, one that was leaving is taken out, and
+// the page comes forward when no sheet is left over it.
+function sheetSettle() {
+  if (typeof PEEK !== 'undefined') PEEK.cancel?.();
+  const sh = document.querySelector('#sheet .sheet');
+  if (!sh) {
+    document.body.classList.remove('sheet-open', 'lifting'); document.documentElement.classList.remove('sheet-up');
+    liftTo(0, false);
+    return;
+  }
+  sh._h = 0;
+  if (sh._leaving) { if (!sh._anim) leaveEnd(sh); return; }
+  if (sh._anim || sh._gone) return;
+  sh.classList.remove('peek');
+  if (Math.abs(sh._off || 0) > 1) sheetHome(sh); else document.body.classList.remove('lifting');
+}
+let settleW = innerWidth, settleT = 0;
+addEventListener('resize', () => {
+  // The keyboard changes only the height; a width that changes is a new window.
+  if (Math.abs(innerWidth - settleW) < 40) return;
+  settleW = innerWidth; clearTimeout(settleT); settleT = setTimeout(sheetSettle, 120);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (typeof PEEK !== 'undefined') PEEK.cancel?.(); } else sheetSettle(); });
+addEventListener('pageshow', sheetSettle);
 (() => {
   let g = null;
   const NOT = 'input, textarea, select, [data-scrub], svg.rd, .chips, .seg.scroll, .wave, .trace, .bx, .orb, .scrub, .dial, canvas';

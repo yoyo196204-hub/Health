@@ -537,7 +537,9 @@ document.addEventListener('change', e => {
 addEventListener('hashchange', route);
 // Turning a tablet (or resizing a window) across 900 px swaps the bottom bar for the rail: draw the columns again.
 // The add page open as the window widens becomes Food's pane.
-WIDE.addEventListener?.('change', () => overlay?.type === 'add' && WIDE.matches ? route() : renderSoft());
+// Across the line between a phone's layout and a tablet's (a pop-up or split window can cross it), the + button moves
+// from the tab bar to the rail: the quick log held open beside its old place closes, and any sheet is settled.
+WIDE.addEventListener?.('change', () => { if (QUICK.on) quickClose(); sheetSettle(); overlay?.type === 'add' && WIDE.matches ? route() : renderSoft(); });
 // Closing the page or the app: anything save() queued is written now.
 addEventListener('pagehide', () => { recDraftNow(); flushMirror(); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab === 'me' && !overlay) render(); });
