@@ -66,7 +66,7 @@ import org.json.JSONObject
 import kotlin.math.abs
 
 /**
- * The app's frame, drawn natively: the tab bar, Today, Food (Food.kt), Heart (Heart.kt), Insights (Insights.kt), the log button and the toasts. The page is still there
+ * The app's frame, drawn natively: the tab bar, Today, Food (Food.kt), Heart (Heart.kt), Insights (Insights.kt), You (You.kt), the log button and the toasts. The page is still there
  * underneath, full size, for the screens not yet drawn natively and for every sheet and form; it works out every
  * figure and hands Today over (native.js shellToday), so the two can never disagree. A tap here is sent back as the
  * page's own act, so each thing is done one way. The shell keeps no data of its own.
@@ -82,6 +82,10 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     var heart by mutableStateOf<HeartData?>(null)
     /** Insights' Brief and Body, while Insights is the tab and the page hands them over (Long run and Links are the page's). */
     var insights by mutableStateOf<InsightsData?>(null)
+    /** You: the targets and every setting, while You is open (each setting's own page is the page's). */
+    var you by mutableStateOf<YouData?>(null)
+    /** The backup needs you: a dot on the face at the top of each screen. */
+    var youDue by mutableStateOf(false)
     var haptics by mutableStateOf("full")
     var motion by mutableStateOf(true)
     var dark by mutableStateOf(false)
@@ -94,6 +98,7 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
         tab = o.optString("tab", tab)
         cover = o.optBoolean("cover", false)
         haptics = o.optString("haptics", "full")
+        youDue = o.optBoolean("youDue", false)
         motion = o.optBoolean("motion", true)
         // Only a Today whose figures changed is taken: a new object each time redrew the whole screen on every message.
         o.optJSONObject("today")?.let { t ->
@@ -115,8 +120,14 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
             if (h == null) { insights = null; lastInsights = "" }
             else { val raw = h.toString(); if (raw != lastInsights) try { insights = InsightsData.of(h); lastInsights = raw } catch (e: Exception) { onError(e); insights = null; lastInsights = "" } }
         }
+        if (tab == "me") {
+            val h = o.optJSONObject("you")
+            if (h == null) { you = null; lastYou = "" }
+            else { val raw = h.toString(); if (raw != lastYou) try { you = YouData.of(h); lastYou = raw } catch (e: Exception) { onError(e); you = null; lastYou = "" } }
+        }
     }
     private var lastInsights = ""
+    private var lastYou = ""
     private var lastHeart = ""
     private var lastToday = ""
     private var lastFood = ""
@@ -199,7 +210,7 @@ private val TABS = listOf(
 fun Shell(a: MainActivity, s: ShellState, web: WebView) {
     val P = if (s.dark) Palette.dark else Palette.light
     val feel = remember(a) { Feelings(a.feel) { s.haptics } }
-    CompositionLocalProvider(LocalPalette provides P, LocalFeel provides feel, LocalMotion provides s.motion) {
+    CompositionLocalProvider(LocalPalette provides P, LocalFeel provides feel, LocalMotion provides s.motion, LocalYouDue provides s.youDue) {
         Box(Modifier.fillMaxSize().background(P.bg)) {
             val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
             AndroidView(factory = { web }, modifier = Modifier.fillMaxSize().windowInsetsPadding(bars.union(WindowInsets.ime)))
@@ -213,6 +224,7 @@ fun Shell(a: MainActivity, s: ShellState, web: WebView) {
                 s.tab == "food" && food != null -> "food"
                 s.tab == "recovery" && s.heart != null -> "recovery"
                 s.tab == "review" && s.insights != null -> "review"
+                s.tab == "me" && s.you != null -> "me"
                 else -> null
             }
             AnimatedVisibility(
@@ -229,7 +241,9 @@ fun Shell(a: MainActivity, s: ShellState, web: WebView) {
                     AnimatedContent(
                         targetState = shown.value, label = "tab",
                         transitionSpec = {
-                            val dir = if (TABS.indexOfFirst { it.id == targetState } > TABS.indexOfFirst { it.id == initialState }) 1 else -1
+                            // You, opened from the face at the top right, comes in from the right; going back, it leaves that way.
+                            val ord = { id: String -> if (id == "me") TABS.size else TABS.indexOfFirst { it.id == id } }
+                            val dir = if (ord(targetState) > ord(initialState)) 1 else -1
                             (slideInHorizontally(Springs.medium()) { dir * it / 5 } + fadeIn(tween(160))) togetherWith
                                 (slideOutHorizontally(Springs.medium()) { -dir * it / 6 } + fadeOut(tween(110)))
                         },
@@ -238,6 +252,7 @@ fun Shell(a: MainActivity, s: ShellState, web: WebView) {
                             "food" -> s.food?.let { FoodScreen(it, s.again, a.foodActs) }
                             "recovery" -> s.heart?.let { HeartScreen(it, s.again) { g -> a.go(g) } }
                             "review" -> s.insights?.let { InsightsScreen(it, s.again) { g -> a.go(g) } }
+                            "me" -> s.you?.let { YouScreen(it, s.again) { g -> a.go(g) } }
                             else -> s.today?.let { TodayScreen(it, s.again, go = { g -> a.go(g) }) }
                         }
                     }

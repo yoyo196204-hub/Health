@@ -294,18 +294,24 @@ fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
 @Composable
 private fun HeartHeader(d: HeartData, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current
-    Row(modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+    // The resting and maximum rates on a line of their own; on a narrow phone the strap shows only its icon (or its
+    // rate, once on), so the title never has to wrap.
+    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
+        val narrow = maxWidth < 350.dp
+        Column {
             Eyebrow(d.eyebrow)
-            Txt("Heart", 30.sp, P.ink, FontWeight.Bold, spacing = (-0.5).sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Txt("Heart", 30.sp, P.ink, FontWeight.Bold, spacing = (-0.5).sp, lines = 1, modifier = Modifier.weight(1f))
+                StrapPill(d, go, narrow)
+                d.sync?.let { Spacer(Modifier.width(8.dp)); SyncPill(it, go) }
+                Spacer(Modifier.width(8.dp)); YouButton(go)
+            }
         }
-        StrapPill(d, go)
-        d.sync?.let { Spacer(Modifier.width(8.dp)); SyncPill(it, go) }
     }
 }
 
 @Composable
-private fun StrapPill(d: HeartData, go: (Go) -> Unit) {
+private fun StrapPill(d: HeartData, go: (Go) -> Unit, narrow: Boolean = false) {
     val P = LocalPalette.current; val moving = LocalMotion.current
     // On: the icon beats at the strap's own heart rate.
     val beat = if (d.strapOn && moving) {
@@ -318,8 +324,8 @@ private fun StrapPill(d: HeartData, go: (Go) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon("strap", if (d.strapOn) P.heart else P.soft, 17.dp, 2f, Modifier.graphicsLayer { scaleX = beat.value; scaleY = beat.value })
-        Spacer(Modifier.width(5.dp))
-        Txt(if (d.strapOn) "${d.bpm ?: "–"}" else "Strap", 13.sp, if (d.strapOn) P.heart else P.ink2, FontWeight.Bold, tnum = true, lines = 1)
+        if (d.strapOn || !narrow) Spacer(Modifier.width(5.dp))
+        if (d.strapOn || !narrow) Txt(if (d.strapOn) "${d.bpm ?: "–"}" else "Strap", 13.sp, if (d.strapOn) P.heart else P.ink2, FontWeight.Bold, tnum = true, lines = 1)
         if (d.strapRec) { Spacer(Modifier.width(5.dp)); Box(Modifier.size(6.dp).background(P.bad, CircleShape)) }
     }
 }
