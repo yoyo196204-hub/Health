@@ -314,7 +314,7 @@ private fun WeekStrip(week: List<WeekDayV>, onDay: (String, Int) -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DueCardF(due: DueV, acts: FoodActs, modifier: Modifier) {
+internal fun DueCardF(due: DueV, acts: FoodActs, modifier: Modifier) {
     val P = LocalPalette.current; val c = P.named(due.c); val moving = LocalMotion.current
     // Done: squashed once, as something soft is pressed, and settled.
     val sq = remember { Animatable(1f) }

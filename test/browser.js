@@ -1463,17 +1463,23 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(await page.$('#in-hrvd') && await page.$('#in-links'), 'the links part opens');
     await go('review-brief');
   });
+  // Last week's card is put away on a Sunday before 17:00, and this week's comes at 17:00 (week.js weekDue): on a
+  // Sunday morning the clock is moved to that evening for the tests of the card, so they run on any day.
+  const weekClock = async () => { const d = new Date(); if (d.getDay() !== 0 || d.getHours() >= 17) return false; d.setHours(18, 0, 0, 0); await page.clock.setSystemTime(d); return true; };
   await test('the week in review: one compact card under the Next card, the focus a tap from the week, Review a tap from the review, put away with one tap', async () => {
-    await page.evaluate(() => { delete S.meta.wk; save(); }); await go('today');
-    const r = await page.evaluate(() => { const cards = [...document.querySelectorAll('#view .card')], w = document.querySelector('.wkrv');
-      return { first: cards[0]?.classList.contains('nextcard'), second: cards[1] === w, rows: [...w.querySelectorAll('dt')].map(d => d.textContent), h: w.getBoundingClientRect().height,
-        focus: w.querySelector('.wkrv-focus dd').textContent, want: weekFocus(weekRows(weekEnd())).t }; });
-    assert.deepStrictEqual([r.first, r.second, r.rows], [true, true, ['Moved', 'Next week']]);
-    assert.ok(await page.$('.wkrv button.wkrv-go[data-act="ritual"]'), 'Review opens the weekly review');
-    assert.ok(r.h < 170, `compact: ${r.h}px`);
-    assert.strictEqual(r.focus, r.want + ' ›');
-    await page.click('.wkrv-x'); await page.waitForTimeout(400);
-    assert.strictEqual(await page.$('.wkrv'), null);
+    const moved = await weekClock();
+    try {
+      await page.evaluate(() => { delete S.meta.wk; save(); }); await go('today');
+      const r = await page.evaluate(() => { const cards = [...document.querySelectorAll('#view .card')], w = document.querySelector('.wkrv');
+        return { first: cards[0]?.classList.contains('nextcard'), second: cards[1] === w, rows: [...w.querySelectorAll('dt')].map(d => d.textContent), h: w.getBoundingClientRect().height,
+          focus: w.querySelector('.wkrv-focus dd').textContent, want: weekFocus(weekRows(weekEnd())).t }; });
+      assert.deepStrictEqual([r.first, r.second, r.rows], [true, true, ['Moved', 'Next week']]);
+      assert.ok(await page.$('.wkrv button.wkrv-go[data-act="ritual"]'), 'Review opens the weekly review');
+      assert.ok(r.h < 170, `compact: ${r.h}px`);
+      assert.strictEqual(r.focus, r.want + ' ›');
+      await page.click('.wkrv-x'); await page.waitForTimeout(400);
+      assert.strictEqual(await page.$('.wkrv'), null);
+    } finally { if (moved) await page.clock.setSystemTime(new Date()); }
   });
   await test('Today opens with one Next card: one line, one action, and nothing asked twice', async () => {
     // One action of its own; a meal that is due may add one-tap chips for yesterday's or your usual (from noon on in the seed).
@@ -2169,27 +2175,30 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await page.evaluate(() => { S.exps = {}; save(); });
   });
   await test('the weekly review: a calm sheet of moved, logged, keep and change; Done saves it with the done haptic and Week keeps it', async () => {
-    await page.evaluate(() => { delete S.meta.wk; delete S.reviews[weekEnd()]; save(); }); await go('today');
-    await page.tap('.wkrv-go'); await page.waitForTimeout(500);
-    const R = await page.evaluate(() => ({ h: [...document.querySelectorAll('#sheet .ritual h3')].map(x => x.textContent), rows: [...document.querySelectorAll('#sheet .rvrow')].map(r => [r.querySelector('span').textContent, r.querySelectorAll('.rvdots i').length, r.querySelectorAll('.rvdots i.on').length, r.querySelector('.num').textContent]),
-      keep: document.querySelector('#sheet .rvone.keep')?.textContent, change: document.querySelector('#sheet .rvone.change b')?.textContent, want: weekFocus(weekRows(weekEnd())).t }));
-    assert.deepStrictEqual(R.h, ['Moved', 'Logged']);
-    assert.ok(R.rows.length >= 4);
-    for (const [l, n, on, txt] of R.rows) { assert.strictEqual(n, 7, l); assert.strictEqual(txt, `${on}/7`, l); }
-    assert.strictEqual(R.change, R.want, 'change is the week focus');
-    assert.ok(R.keep && !R.keep.includes(R.want));
-    await spy(); await page.tap('[data-act="ritualdone"]'); await page.waitForTimeout(600);
-    assert.ok((await buzzes()).includes('16-60-16-60-40'), 'the done haptic');
-    assert.deepStrictEqual(await page.evaluate(() => [!!S.reviews[weekEnd()], S.meta.wk === weekEnd(), !!document.querySelector('#sheet .sheet'), !!document.querySelector('.wkrv')]), [true, true, false, false]);
-    await go('review-week');
-    assert.ok((await page.textContent('.rvsaved')).includes(R.want), 'Insights › Week shows the saved review');
-    // A week without one offers it; the card on Today goes with a fling, like any other.
-    await page.tap('[data-act="wkprev"]'); await page.waitForTimeout(300);
-    assert.ok(await page.$('.rvsaved.none [data-act="ritual"]'));
-    await page.evaluate(() => { delete S.meta.wk; delete S.reviews[weekEnd()]; save(); }); await go('today'); await page.evaluate(() => scrollTo(0, 0));
-    const y = await page.evaluate(() => { const r = document.querySelector('.wkrv dl').getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
-    await drag(80, y, 380, y + 4); await page.waitForTimeout(700);
-    assert.deepStrictEqual(await page.evaluate(() => [S.meta.wk === weekEnd(), !!document.querySelector('.wkrv'), !!S.reviews[weekEnd()]]), [true, false, false], 'flung away: read, not reviewed');
+    const moved = await weekClock();
+    try {
+      await page.evaluate(() => { delete S.meta.wk; delete S.reviews[weekEnd()]; save(); }); await go('today');
+      await page.tap('.wkrv-go'); await page.waitForTimeout(500);
+      const R = await page.evaluate(() => ({ h: [...document.querySelectorAll('#sheet .ritual h3')].map(x => x.textContent), rows: [...document.querySelectorAll('#sheet .rvrow')].map(r => [r.querySelector('span').textContent, r.querySelectorAll('.rvdots i').length, r.querySelectorAll('.rvdots i.on').length, r.querySelector('.num').textContent]),
+        keep: document.querySelector('#sheet .rvone.keep')?.textContent, change: document.querySelector('#sheet .rvone.change b')?.textContent, want: weekFocus(weekRows(weekEnd())).t }));
+      assert.deepStrictEqual(R.h, ['Moved', 'Logged']);
+      assert.ok(R.rows.length >= 4);
+      for (const [l, n, on, txt] of R.rows) { assert.strictEqual(n, 7, l); assert.strictEqual(txt, `${on}/7`, l); }
+      assert.strictEqual(R.change, R.want, 'change is the week focus');
+      assert.ok(R.keep && !R.keep.includes(R.want));
+      await spy(); await page.tap('[data-act="ritualdone"]'); await page.waitForTimeout(600);
+      assert.ok((await buzzes()).includes('16-60-16-60-40'), 'the done haptic');
+      assert.deepStrictEqual(await page.evaluate(() => [!!S.reviews[weekEnd()], S.meta.wk === weekEnd(), !!document.querySelector('#sheet .sheet'), !!document.querySelector('.wkrv')]), [true, true, false, false]);
+      await go('review-week');
+      assert.ok((await page.textContent('.rvsaved')).includes(R.want), 'Insights › Week shows the saved review');
+      // A week without one offers it; the card on Today goes with a fling, like any other.
+      await page.tap('[data-act="wkprev"]'); await page.waitForTimeout(300);
+      assert.ok(await page.$('.rvsaved.none [data-act="ritual"]'));
+      await page.evaluate(() => { delete S.meta.wk; delete S.reviews[weekEnd()]; save(); }); await go('today'); await page.evaluate(() => scrollTo(0, 0));
+      const y = await page.evaluate(() => { const r = document.querySelector('.wkrv dl').getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
+      await drag(80, y, 380, y + 4); await page.waitForTimeout(700);
+      assert.deepStrictEqual(await page.evaluate(() => [S.meta.wk === weekEnd(), !!document.querySelector('.wkrv'), !!S.reviews[weekEnd()]]), [true, false, false], 'flung away: read, not reviewed');
+    } finally { if (moved) await page.clock.setSystemTime(new Date()); }
   });
   // ---------- one physical system (motion.js): leaving, catching, thresholds, lists, reduced motion ----------
   const sheetRect = () => page.evaluate(() => { const r = document.querySelector('#sheet .sheet')?.getBoundingClientRect(); return r ? { top: r.top, left: r.left, w: r.width, h: r.height } : null; });

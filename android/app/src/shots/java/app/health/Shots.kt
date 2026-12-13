@@ -13,6 +13,9 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onFirst
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.json.JSONObject
 import org.junit.Rule
@@ -54,6 +57,20 @@ abstract class ShotsBase {
     @Test fun empty() = shoot("empty", "empty")
     @Test fun past() = shoot("past", "past")
     @Test fun mini() = shoot("mini", "mini")
+
+    protected fun shootHeart(name: String, fixture: String, dark: Boolean = false) {
+        val d = HeartData.of(JSONObject(File("src/shots/fixtures/$fixture.json").readText()))
+        rule.setContent { Frame(dark) { HeartScreen(d, 0) {} } }
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("build/shots/${javaClass.simpleName}-$name.png")
+    }
+    @Test fun heart() = shootHeart("heart", "heart-rec")
+    @Test fun heartFull() = shootHeart("heart-full", "heart-full")
+    @Test fun heartFullDark() = shootHeart("heart-full-dark", "heart-full", dark = true)
+    @Test fun heartRhr() = shootHeart("heart-rhr", "heart-rhr")
+    @Test fun heartSleep() = shootHeart("heart-sleep", "heart-sleep")
+    @Test fun heartSleepDark() = shootHeart("heart-sleep-dark", "heart-sleep", dark = true)
+    @Test fun heartEmpty() = shootHeart("heart-empty", "heart-empty")
 }
 
 @Config(qualifiers = "w412dp-h2400dp-xxhdpi", sdk = [34]) class Shots412 : ShotsBase()
@@ -113,5 +130,62 @@ class FoodGestures {
         show(); rule.onNode(androidx.compose.ui.test.hasText("Food · 12 December", substring = true)).performTouchInput { swipeRight(startX = left + 5f, endX = left + 400f, durationMillis = 250) }
         rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
         assert(sent.any { it.startsWith("go:gday:k=") }) { sent.toString() }
+    }
+}
+
+/** The gestures on Heart: what each sends back to the page, and what it does in place. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w412dp-h2400dp-xxhdpi", sdk = [34])
+class HeartGestures {
+    @get:Rule val rule = createComposeRule()
+    private val sent = mutableListOf<String>()
+    private fun show(f: String = "heart-full") {
+        val d = HeartData.of(JSONObject(File("src/shots/fixtures/$f.json").readText()))
+        rule.setContent {
+            CompositionLocalProvider(LocalPalette provides Palette.light, LocalFeel provides Feelings.None, LocalMotion provides true) {
+                Box(Modifier.fillMaxSize().background(Palette.light.bg)) { HeartScreen(d, 0) { sent += "go:${it.act ?: it.href}:${it.d.entries.joinToString(",") { e -> "${e.key}=${e.value}" }}" } }
+            }
+        }
+        rule.mainClock.advanceTimeBy(3000); rule.waitForIdle()
+    }
+    private fun desc(s: String) = rule.onNode(androidx.compose.ui.test.hasContentDescription(s, substring = true))
+
+    @Test fun sleepTabSwitchesAndTellsThePage() {
+        show(); rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Sleep")).onFirst().performClick()
+        rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
+        assert(sent.any { it == "go:sub:t=recovery,v=sleep" }) { sent.toString() }
+        rule.onNode(androidx.compose.ui.test.hasText("Night by night")).assertExists()
+    }
+    @Test fun aPartTakesYouToItsSection() {
+        show(); desc("Resting HR, 55 bpm").performClick()
+        rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
+        assert(sent.any { it == "go:htr:v=rhr" }) { sent.toString() }
+    }
+    @Test fun scrubbingReadsAnotherDay() {
+        show()
+        val before = rule.onAllNodes(androidx.compose.ui.test.hasText("13 Dec", substring = true)).fetchSemanticsNodes().size
+        rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("13 Dec", substring = true)).onFirst()
+            .performTouchInput { swipeRight(startX = left + 40f, endX = left + 120f, durationMillis = 300) }
+        rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
+        assert(rule.onAllNodes(androidx.compose.ui.test.hasText("13 Dec", substring = true)).fetchSemanticsNodes().size < before || before == 0) { "the readout moved off today" }
+        assert(sent.isEmpty()) { "reading a chart sends nothing: $sent" }
+    }
+    @Test fun pullingDownSyncs() {
+        show(); rule.onRoot().performTouchInput { swipeDown(startY = top + 200f, endY = top + 1400f, durationMillis = 400) }
+        rule.mainClock.advanceTimeBy(300); rule.waitForIdle()
+        assert(sent.any { it.startsWith("go:refresh") }) { sent.toString() }
+    }
+    @Test fun aShortPullDoesNot() {
+        show(); rule.onRoot().performTouchInput { swipeDown(startY = top + 200f, endY = top + 260f, durationMillis = 400) }
+        rule.mainClock.advanceTimeBy(300); rule.waitForIdle()
+        assert(sent.none { it.startsWith("go:refresh") }) { sent.toString() }
+    }
+    @Test fun theMorningChecksOpenAndOneOpens() {
+        show(); rule.onNode(androidx.compose.ui.test.hasContentDescription("Every morning check", substring = true)).performClick()
+        rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
+        rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Sun, 13 Dec, 26", substring = true)).onFirst().performClick()
+        rule.waitForIdle()
+        assert(sent.any { it.startsWith("go:hrinfo:k=") }) { sent.toString() }
     }
 }
