@@ -570,4 +570,67 @@ class ParityTest {
             same("$name minutes", e["minutes"], listOf(emptyList(), List(11) { 100.0 }, List(12) { 100.0 } + List(3) { 0.0 } + List(9) { 120.0 } + listOf(1.0, 2.0)).map { Strap.strapMinutes(it) })
         }
     }
+
+    // ---------- timeline.js ----------
+    private fun ev(e: Timeline.Ev): Map<String, Any?> = linkedMapOf<String, Any?>("kind" to e.kind, "t" to e.t).apply {
+        fun opt(k: String, v: Any?) { if (v != null) put(k, v) }
+        when (e.kind) {
+            "night" -> { put("end", e.end); put("h", e.h); put("seg", e.seg) }
+            "check" -> { put("rmssd", e.rmssd); put("hr", e.hr) }
+            "meal" -> { put("m", e.m); put("kcal", e.kcal); put("p", e.p); put("n", n(e.n!!)); put("names", e.names); put("approx", e.approx) }
+            "lift" -> { put("end", e.end); opt("day", e.day); put("sets", n(e.sets!!)); put("approx", e.approx) }
+            "workout" -> { put("end", e.end); put("k", e.k); put("kcal", e.kcal) }
+            "cardio" -> { put("end", e.end); put("ck", e.ck); put("avg", e.avg); put("max", e.max) }
+            "lab" -> { put("end", e.end); opt("lk", e.lk) }
+        }
+    }
+    private fun read(r: Timeline.Read) = o("t" to r.t, "hr" to r.hr?.let { o("t" to it.t, "v" to it.v) }, "steps" to r.steps?.let { o("t" to it.t, "v" to it.v) },
+        "on" to r.on.map(::ev), "kcal" to r.kcal, "p" to r.p, "meals" to n(r.meals))
+    private fun line(l: Timeline.Companion.Line?) = l?.let { o("t" to it.t, "v" to it.v) }
+    private fun tlDay(D: Timeline.Day) = o("k" to D.k, "t0" to D.t0, "t1" to D.t1, "hours" to n(D.hours), "a" to D.a, "b" to D.b, "wake" to D.wake, "bed" to D.bed,
+        "ev" to D.ev.map(::ev), "untimed" to D.untimed.map { u -> linkedMapOf<String, Any?>("kind" to u.kind).apply { when (u.kind) { "lift" -> { if (u.day != null) put("day", u.day) }; "tag" -> put("tag", u.tag); else -> put("v", u.v) } } },
+        "hr" to line(D.hr), "steps" to D.steps?.map { o("t" to it.t, "v" to it.v) },
+        "insight" to D.insight?.let { o("kind" to it.kind, "t" to it.t, "end" to it.end, "text" to it.text, "usual" to it.usual) })
+
+    @Test fun timeline() {
+        for ((name, fx) in fixtures("timeline-")) {
+            val today = fx["today"] as String; val zone = java.time.ZoneId.of(fx["zone"] as String)
+            val M = Model(Store.sanitize(fx["state"]), today, (fx["now"] as Double).toLong(), 720)
+            val TL = Timeline(M, zone)
+            val e = fx["expect"] as Map<String, Any?>
+            val back = { i: Int -> Days.shift(today, -i) }
+            val ks = (if (name.contains("edges")) (0..9).toList() else listOf(0, 1, 2, 3, 5, 9, 16, 17, 18, 25)).map(back) + when (today) { "2026-03-30" -> listOf("2026-03-29"); "2026-10-25", "2026-10-26" -> listOf("2026-10-25"); else -> emptyList() }
+            close("$name at", e["at"], (ks.take(4) + ks.takeLast(1)).map { k -> listOf(-90.0, 0.0, 59.6, 62.5, 1439.0, 1500.0, 2000.0).map { TL.at(k, it) } })
+            close("$name bounds", e["bounds"], ks.map { TL.bounds(it).let { B -> o("t0" to B.t0, "t1" to B.t1, "hours" to n(B.hours)) } })
+            close("$name mealAt", e["mealAt"], Timeline.MEALS.map { TL.mealAt(it, today) })
+            val days = e["days"] as List<Any?>
+            for ((i, k) in ks.withIndex()) {
+                val D = TL.day(k); val L = TL.day(k, true)
+                if (D == null) { assertNull("$name $k", days[i]); continue }
+                val xs = listOfNotNull(D.a, D.a + 1, D.wake, D.a + 3 * 36e5 + 1234, D.a + 7.5 * 36e5, D.b - 36e5, D.b)
+                close("$name $k", days[i], o("D" to tlDay(D), "rawN" to n(D.raw.t.size), "raw" to (if (k == back(3)) line(D.raw) else null), "lite" to tlDay(L!!),
+                    "reads" to xs.map { read(TL.read(D, it)) },
+                    "snaps" to xs.map { x -> TL.snap(D, x, 20 * 60000.0)?.let { o("t" to it.t, "e" to ev(it.e)) } },
+                    "gap" to TL.proteinGap(D)?.let { o("len" to it.len, "t" to it.t) }, "still" to TL.still(D)?.let { o("t" to it.t, "last" to it.last, "n" to n(it.n)) },
+                    "at" to D.ev.take(4).map { read(TL.read(D, it.t)) },
+                    "near" to D.raw.t.take(3).flatMap { t -> listOf(t - 6e5, t + 6e5, t + 6e5 + 1).map { x -> TL.hrAt(D, x)?.let { o("t" to it.t, "v" to it.v) } } }))
+            }
+            close("$name down", e["down"], listOf(100000 to 300, 500 to 300, 600 to 300, 601 to 300, 700 to 5, 9 to 2).map { (N, k) ->
+                val t = List(N) { i -> i * 1000.0 + (if (i % 3 == 0) 0 else 500) }
+                val v = List(N) { i -> if (i == 54321) 222.0 else if (i == 7) 1.0 else 60.0 + i % 13 + (if (i % 7 == 0) 5 else 0) }
+                val D = Timeline.down(t, v, k)
+                listOf(n(D.t.size), D.t.take(40), D.v.take(40), D.t.takeLast(20), D.v.takeLast(20), D.v.sum(), D.t.sum())
+            })
+            same("$name find", e["find"], listOf(listOf(1.0, 2.0, 2.0, 3.0), emptyList(), listOf(5.0)).flatMap { a -> (0..6).map { x -> n(Timeline.find(a, x.toDouble())) } })
+            same("$name words", e["words"], listOf(Timeline.dur(0.0), Timeline.dur(59 * 6e4), Timeline.dur(4 * 36e5 + 5 * 6e4), Timeline.dur(10 * 36e5), listOf(0, 7, 14, 20, 21).map(Timeline::sure)))
+        }
+    }
+
+    @Test fun words() {
+        val e = fixtures("words-")[0].second["expect"] as Map<String, Any?>
+        same("words checks", e["checks"], listOf(listOf(5, 0, 0, 0), listOf(5, 0, 0, 2), listOf(3, 1, 0, 0), listOf(3, 0, 2, 1), listOf(0, 1, 1, 0), listOf(4, 2, 1, 3))
+            .map { (ok, bad, look, na) -> listOf(Words.checksLine(ok, bad, look, na), Words.checksLine(ok, bad, look, na, true)) })
+        same("words bmi", e["bmi"], listOf(17.0, 18.49, 18.5, 22.99, 23.0, 24.99, 25.0, 31.26).map { listOf(Words.bmiLabel(it), Words.bmiNote(it)) })
+        same("words upper", e["upper"], listOf("", "a", "your usual", "Ready").map(Words::upper1))
+    }
 }

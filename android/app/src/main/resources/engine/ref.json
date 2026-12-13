@@ -1353,6 +1353,42 @@
   "dinner": "Dinner"
  },
  "noClean": "Not enough clean data yet",
+ "checkWord": {
+  "ok": "Passed",
+  "look": "Worth a look",
+  "bad": "Off",
+  "na": "Not enough data"
+ },
+ "tooFew": "too few different days to tell",
+ "dayTagWords": [
+  [
+   "alc",
+   "Alcohol",
+   "Any alcohol"
+  ],
+  [
+   "caf",
+   "Late caffeine",
+   "Caffeine after 2 pm"
+  ],
+  [
+   "ill",
+   "Felt ill",
+   "Felt ill or run down"
+  ],
+  [
+   "str",
+   "Stressed",
+   "A stressful day"
+  ],
+  [
+   "none",
+   "None of these",
+   "None of these"
+  ]
+ ],
+ "dayTagAsk": "Yesterday, any of these?",
+ "bmiCuts": "Asian cut-offs",
  "openGym": [
   "0001",
   "0002",
