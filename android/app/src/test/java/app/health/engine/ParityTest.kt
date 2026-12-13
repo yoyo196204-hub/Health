@@ -523,4 +523,51 @@ class ParityTest {
             close("$name norms", fx["norms"], Analysis.NORMS.mapValues { listOf(it.value.first, it.value.second) })
         }
     }
+
+    // ---------- strap reading (rec.js read side, strap-read.js, strap-trends.js) ----------
+    private fun own(r: Analysis.Own) = if (r.word == null) o("n" to n(r.n))
+        else o("n" to n(r.n), "m" to r.m, "s" to r.s, "swc" to r.swc, "z" to r.z, "lo" to r.lo, "hi" to r.hi, "word" to r.word, "cv" to r.cv)
+    private fun take(t: Strap.Take?) = t?.let { o("tone" to it.tone, "head" to it.head, "why" to it.why, "act" to it.act) }
+    private fun dir(d: Strap.Dir) = if (d.m == null) o("n" to n(d.n)) else o("n" to n(d.n), "m" to d.m, "lo" to d.lo, "hi" to d.hi, "clear" to d.clear)
+    private fun pts(l: List<Pair<String, Double>>) = l.map { listOf(it.first, it.second) }
+    private fun pair(p: Strap.CalPair) = linkedMapOf<String, Any?>("k" to p.k).apply { if (p.t != null) put("t", p.t); put("w", p.w); put("s", p.s); if (p.src != null) put("src", p.src); if (p.n != null) put("n", p.n) }
+    private fun agreeOf(a: Model.Agree) = linkedMapOf<String, Any?>("n" to n(a.n)).apply { a.bias?.let { put("bias", it) }; a.sd?.let { put("sd", it) }; a.lo?.let { put("lo", it) }; a.hi?.let { put("hi", it) }; a.mape?.let { put("mape", it) } }
+
+    @Test fun strap() {
+        for ((name, fx) in fixtures("strap-")) {
+            val today = fx["today"] as String; val now = (fx["now"] as Double).toLong()
+            val M = Model(Store.sanitize(fx["state"]), today, java.time.LocalDate.parse(today).atTime(12, 0).toInstant(java.time.ZoneOffset.UTC).toEpochMilli(), 720)
+            val recs = fx["recs"] as List<Map<String, Any?>>
+            val St = Strap(M, recs, java.time.ZoneOffset.UTC)
+            val e = fx["expect"] as Map<String, Any?>
+            same("$name clean", e["clean"], (fx["bad"] as List<Any?>).map { Strap.cleanRec(it, now) })
+            same("$name kept", recs, recs.map { Strap.cleanRec(it, now) })
+            close("$name people", e["people"], listOf("me", "pasha1", "pravi22", "pgone99").map { w -> listOf(w, St.personName(w), St.personName(w, "Me"), St.personAge(w), St.hrMaxOf(w)) })
+            same("$name lists", e["lists"], listOf(St.recList(), St.recList("me"), St.recList(kind = "morning"), St.recList("pasha1", "cardio")).map { l -> l.map { it["id"] } })
+            close("$name each", e["each"], St.recList().map { r ->
+                val R = St.recRead(r)!!
+                o("id" to r["id"], "peers" to St.recPeers(r).map { it["id"] }, "peers20" to St.recPeers(r, 20).map { it["id"] }, "edited" to St.recEdited(r), "title" to St.recTitle(r),
+                    "dur" to R.dur, "q" to R.A?.q?.toDouble(), "take" to take(St.takeaway(r, R)))
+            })
+            close("$name latest", e["latest"], listOf("me", "pasha1", "pravi22").map { w -> St.latestData(w)?.let { L ->
+                val W = St.latestWord(L)
+                o("r" to L.r?.get("id"), "day" to L.day, "title" to L.title, "when" to L.whenMs, "rmssd" to L.rmssd, "ln" to L.ln, "hr" to L.hr, "ref" to own(L.ref), "hrRef" to own(L.hrRef),
+                    "prev" to (if (L.prevRmssd == null && L.prevHr == null) null else o("rmssd" to L.prevRmssd, "hr" to L.prevHr)), "n" to n(L.n), "word" to listOf(W.head, W.tone, W.act))
+            } })
+            val H = St.hrvTrend()
+            close("$name hrv", e["hrv"], if (H.got < 7) o("got" to n(H.got)) else o("got" to n(H.got), "lo" to H.lo, "hi" to H.hi, "roll" to H.roll, "cvs" to H.cvs, "dots" to H.dots,
+                "last7" to n(H.last7), "wk" to H.wk, "cvNow" to H.cvNow, "cvUsual" to H.cvUsual, "where" to H.where, "T" to H.take?.let { listOf(it.tone, it.head, it.why[0], it.act) }))
+            val C = St.cardioTrend()
+            close("$name cardio", e["cardio"], o("since" to C.since, "vt" to pts(C.vt), "mid" to C.mid, "hrr" to pts(C.hrr), "vtDir" to dir(C.vtDir), "hrrDir" to dir(C.hrrDir)))
+            val P = St.calPairs
+            close("$name pairs", e["pairs"], o("rest" to P.rest.map(::pair), "ex" to P.ex.map(::pair), "same" to P.same.map(::pair)))
+            val K = St.calState
+            close("$name cal", e["cal"], o("lastEx" to K.lastEx, "lastRest" to K.lastRest, "age" to K.age?.toDouble(),
+                "drift" to K.drift?.let { o("off" to it.off, "lim" to it.lim, "meanLim" to it.meanLim, "beyond" to n(it.beyond), "out" to it.out) }, "due" to K.due))
+            close("$name bands", e["bands"], St.calBands.map { b -> linkedMapOf<String, Any?>("id" to b.id, "label" to b.label).apply { if (b.pct != null) put("pct", b.pct)
+                put("range", b.range); put("n", n(b.n)); put("sessions", n(b.sessions)); put("A", agreeOf(b.A)); put("enough", b.enough); put("verdict", b.verdict); put("blo", b.blo); put("bhi", b.bhi) } })
+            same("$name nudge", e["nudge"], St.calNudge())
+            same("$name minutes", e["minutes"], listOf(emptyList(), List(11) { 100.0 }, List(12) { 100.0 } + List(3) { 0.0 } + List(9) { 120.0 } + listOf(1.0, 2.0)).map { Strap.strapMinutes(it) })
+        }
+    }
 }

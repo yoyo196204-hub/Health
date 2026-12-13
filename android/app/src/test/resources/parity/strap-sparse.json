@@ -1,0 +1,676 @@
+{
+ "today": "2026-11-20",
+ "now": 1795176000000,
+ "state": {
+  "v": 4,
+  "profile": {
+   "sex": "m",
+   "dob": "1992-05-05",
+   "h": 176,
+   "w0": 75,
+   "waist0": 110,
+   "days": 3,
+   "equip": "gym",
+   "shoulder": true
+  },
+  "settings": {
+   "pace": "steady",
+   "protein": "std",
+   "prog": "hfb",
+   "rest": 0,
+   "dbStep": 2.5,
+   "remAm": "off",
+   "remWk": "off",
+   "remPm": "off",
+   "strapAuto": "on",
+   "amAuto": "on",
+   "hcWrite": "on",
+   "amPace": "off",
+   "hrvDur": 60,
+   "hrvPos": "lying",
+   "brPat": "rf",
+   "brRate": 6,
+   "brMin": 5,
+   "brHaptic": "on",
+   "spDur": 120,
+   "spPos": "sitting",
+   "haptics": "full",
+   "sound": "key",
+   "sndRing": "follow",
+   "sndVol": "normal",
+   "motion": "system",
+   "theme": "system",
+   "evening": "21",
+   "shakeUndo": "off",
+   "amOpen": "on",
+   "mealOpen": "on",
+   "og": "auto",
+   "followBurn": "on",
+   "stepMode": "auto",
+   "stepSrc": "auto",
+   "stepFixed": null
+  },
+  "weights": {},
+  "waist": {},
+  "steps": {},
+  "sleep": {},
+  "rhr": {},
+  "sleepx": {},
+  "manual": {
+   "weights": {},
+   "steps": {},
+   "sleep": {}
+  },
+  "wx": {},
+  "scr": {},
+  "ex": {},
+  "food": {},
+  "full": {},
+  "skip": {},
+  "lifts": {},
+  "prehab": {},
+  "swaps": {},
+  "cleared": {},
+  "hrv": {
+   "2026-11-11": {
+    "rmssd": 45.1,
+    "hr": 58
+   },
+   "2026-11-14": {
+    "rmssd": 44.2,
+    "hr": 61
+   },
+   "2026-11-17": {
+    "rmssd": 44.6,
+    "hr": 60
+   },
+   "2026-11-20": {
+    "rmssd": 45,
+    "hr": 56
+   }
+  },
+  "tags": {},
+  "exps": {},
+  "reviews": {},
+  "lab": {},
+  "hrd": {},
+  "sth": {},
+  "gone": {
+   "steps": {},
+   "sleep": {},
+   "rhr": {},
+   "weights": {},
+   "wx": {},
+   "sleepx": {},
+   "hrd": {},
+   "sth": {},
+   "ex": {}
+  },
+  "cardio": {},
+  "pairs": {},
+  "calr": {},
+  "wmin": {},
+  "stb": {},
+  "custom": [],
+  "freq": {
+   "breakfast": {},
+   "lunch": {},
+   "snack": {},
+   "dinner": {}
+  },
+  "plates": [],
+  "people": [
+   {
+    "id": "pasha1",
+    "n": "Asha",
+    "sex": "f",
+    "by": 1980
+   },
+   {
+    "id": "pravi22",
+    "n": "Ravi"
+   }
+  ],
+  "meta": {
+   "exported": null,
+   "watch": null,
+   "sync": null,
+   "fresh": null,
+   "backup": null,
+   "bkv": null,
+   "h9": null,
+   "tgt": null,
+   "tnote": null,
+   "stp": null,
+   "edit": null,
+   "welcomed": false,
+   "seq": 0,
+   "ver": null,
+   "wk": null,
+   "imported": null,
+   "back": null,
+   "og": null,
+   "rf": null,
+   "ogplan": null,
+   "acts": {},
+   "hcw": {}
+  },
+  "held": {
+   "weights": {},
+   "waist": {},
+   "steps": {},
+   "sleep": {},
+   "rhr": {},
+   "hrv": {},
+   "food": {}
+  },
+  "ok": {
+   "weights": {},
+   "waist": {},
+   "steps": {},
+   "sleep": {},
+   "rhr": {},
+   "hrv": {},
+   "food": {}
+  }
+ },
+ "recs": [],
+ "bad": [
+  {
+   "id": "r1763600000000",
+   "t0": 1763600000000,
+   "kind": "nope",
+   "who": "bad id",
+   "rr": [
+    900,
+    100,
+    "x",
+    2700,
+    950.4,
+    null
+   ],
+   "pk": [
+    [
+     0,
+     50,
+     70,
+     1
+    ],
+    [
+     5,
+     1,
+     1
+    ],
+    [
+     1,
+     -6000,
+     70,
+     1
+    ],
+    "x",
+    [
+     1,
+     120,
+     300,
+     7
+    ]
+   ],
+   "tr": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "r1763600000001ab",
+   "t0": "1763600000001",
+   "ru": [
+    1000,
+    0,
+    70000,
+    1024.6
+   ],
+   "marks": [
+    [
+     30,
+     " Stand "
+    ],
+    [
+     10,
+     "a"
+    ],
+    [
+     90000,
+     "late"
+    ],
+    [
+     5,
+     "  "
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "pos": "upside",
+   "note": "  hi  ",
+   "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "dev": "",
+   "inc": 1,
+   "live": true,
+   "rcv": true,
+   "edits": {
+    "trim": [
+     10,
+     5
+    ],
+    "ex": [
+     [
+      1,
+      2
+     ],
+     [
+      5,
+      4
+     ],
+     "x"
+    ],
+    "beat": {
+     "3": "keep",
+     "4": "maybe",
+     "1234567": "drop",
+     "a": "drop"
+    }
+   },
+   "ref": {
+    "s": "hrv",
+    "k": "2026-11-19",
+    "t": "no"
+   },
+   "at": 1763600009999
+  },
+  {
+   "id": "r1763600000002",
+   "t0": 1763600000002,
+   "kind": "cardio",
+   "tr": [
+    140.6,
+    300,
+    140.6,
+    300,
+    140.6,
+    300,
+    140.6,
+    300,
+    140.6,
+    300
+   ],
+   "x": {
+    "a": [
+     1,
+     "b",
+     {
+      "c": {
+       "d": {
+        "e": 1
+       }
+      }
+     }
+    ],
+    "__proto__x": 1,
+    "toolongkeyname_more_than24": 2,
+    "n": null,
+    "s": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+   },
+   "ref": {
+    "s": "lab",
+    "k": "2026-11-1"
+   }
+  },
+  {
+   "id": "r1763600000003",
+   "t0": 1763600000003,
+   "rr": []
+  },
+  {
+   "id": "x1763600000004",
+   "t0": 1763600000004,
+   "rr": [
+    900
+   ]
+  },
+  {
+   "id": "r1763600000005",
+   "t0": 5,
+   "rr": [
+    900
+   ]
+  },
+  {
+   "id": "r1763600000006",
+   "t0": 1763600000006,
+   "who": "pabcd",
+   "rr": [
+    800,
+    810
+   ],
+   "edits": {
+    "trim": [
+     0,
+     5
+    ],
+    "beat": {}
+   },
+   "ref": {
+    "s": "cardio",
+    "k": "2026-11-18",
+    "t": 1763600000000
+   },
+   "x": [
+    1,
+    2
+   ]
+  },
+  null,
+  "r",
+  [
+   1
+  ]
+ ],
+ "expect": {
+  "clean": [
+   {
+    "id": "r1763600000000",
+    "v": 1,
+    "kind": "raw",
+    "who": "me",
+    "t0": 1763600000000,
+    "rr": [
+     900,
+     950
+    ],
+    "pk": [
+     [
+      0,
+      50,
+      70,
+      1
+     ],
+     [
+      1,
+      120,
+      0,
+      2
+     ]
+    ],
+    "at": 1795176000000
+   },
+   {
+    "id": "r1763600000001ab",
+    "v": 1,
+    "kind": "raw",
+    "who": "me",
+    "t0": 1763600000001,
+    "ru": [
+     1000,
+     1025
+    ],
+    "marks": [
+     [
+      10,
+      "a"
+     ],
+     [
+      30,
+      "Stand"
+     ]
+    ],
+    "edits": {
+     "ex": [
+      [
+       1,
+       2
+      ]
+     ],
+     "beat": {
+      "3": "keep"
+     }
+    },
+    "note": "hi",
+    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "live": true,
+    "rcv": true,
+    "ref": {
+     "s": "hrv",
+     "k": "2026-11-19"
+    },
+    "at": 1763600009999
+   },
+   {
+    "id": "r1763600000002",
+    "v": 1,
+    "kind": "cardio",
+    "who": "me",
+    "t0": 1763600000002,
+    "tr": [
+     141,
+     0,
+     141,
+     0,
+     141,
+     0,
+     141,
+     0,
+     141,
+     0
+    ],
+    "x": {
+     "a": [
+      1,
+      "b",
+      {
+       "c": {
+        "d": null
+       }
+      }
+     ],
+     "__proto__x": 1,
+     "n": null,
+     "s": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+    },
+    "at": 1795176000000
+   },
+   null,
+   null,
+   null,
+   {
+    "id": "r1763600000006",
+    "v": 1,
+    "kind": "raw",
+    "who": "pabcd",
+    "t0": 1763600000006,
+    "rr": [
+     800,
+     810
+    ],
+    "edits": {
+     "trim": [
+      0,
+      5
+     ]
+    },
+    "ref": {
+     "s": "cardio",
+     "k": "2026-11-18",
+     "t": 1763600000000
+    },
+    "at": 1795176000000
+   },
+   null,
+   null,
+   null
+  ],
+  "people": [
+   [
+    "me",
+    "You",
+    "Me",
+    34,
+    184
+   ],
+   [
+    "pasha1",
+    "Asha",
+    "Asha",
+    46,
+    176
+   ],
+   [
+    "pravi22",
+    "Ravi",
+    "Ravi",
+    null,
+    null
+   ],
+   [
+    "pgone99",
+    "Someone removed",
+    "Someone removed",
+    null,
+    null
+   ]
+  ],
+  "lists": [
+   [],
+   [],
+   [],
+   []
+  ],
+  "each": [],
+  "latest": [
+   {
+    "r": null,
+    "day": "2026-11-20",
+    "title": "Morning check",
+    "when": 1795158000000,
+    "rmssd": 45,
+    "ln": 3.80666248977,
+    "hr": 56,
+    "ref": {
+     "n": 3
+    },
+    "hrRef": {
+     "n": 3
+    },
+    "prev": {
+     "rmssd": 44.6,
+     "hr": 60
+    },
+    "n": 3,
+    "word": [
+     "Learning your usual",
+     "",
+     "3 earlier of this kind; a band appears from 7"
+    ]
+   },
+   null,
+   null
+  ],
+  "hrv": {
+   "got": 4
+  },
+  "cardio": {
+   "since": null,
+   "vt": [],
+   "mid": null,
+   "hrr": [],
+   "vtDir": {
+    "n": 0
+   },
+   "hrrDir": {
+    "n": 0
+   }
+  },
+  "pairs": {
+   "rest": [],
+   "ex": [],
+   "same": []
+  },
+  "cal": {
+   "lastEx": null,
+   "lastRest": null,
+   "age": null,
+   "drift": null,
+   "due": "never"
+  },
+  "bands": [
+   {
+    "id": "rest",
+    "label": "Rest",
+    "range": "",
+    "n": 0,
+    "sessions": 0,
+    "A": {
+     "n": 0
+    },
+    "enough": false,
+    "verdict": "need",
+    "blo": null,
+    "bhi": null
+   },
+   {
+    "id": "easy",
+    "label": "Easy",
+    "pct": "< 60%",
+    "range": "under 134",
+    "n": 0,
+    "sessions": 0,
+    "A": {
+     "n": 0
+    },
+    "enough": false,
+    "verdict": "need",
+    "blo": null,
+    "bhi": null
+   },
+   {
+    "id": "mod",
+    "label": "Moderate",
+    "pct": "60–80%",
+    "range": "134–159",
+    "n": 0,
+    "sessions": 0,
+    "A": {
+     "n": 0
+    },
+    "enough": false,
+    "verdict": "need",
+    "blo": null,
+    "bhi": null
+   },
+   {
+    "id": "hard",
+    "label": "Hard",
+    "pct": "> 80%",
+    "range": "over 159",
+    "n": 0,
+    "sessions": 0,
+    "A": {
+     "n": 0
+    },
+    "enough": false,
+    "verdict": "need",
+    "blo": null,
+    "bhi": null
+   }
+  ],
+  "nudge": null,
+  "minutes": [
+   [],
+   [],
+   [
+    100,
+    120
+   ]
+  ]
+ }
+}
