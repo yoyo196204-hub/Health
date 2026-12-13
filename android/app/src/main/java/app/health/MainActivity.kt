@@ -267,6 +267,12 @@ class MainActivity : ComponentActivity() {
     fun go(g: Go) = emit("act", g.json())
     fun goTab(id: String) { if (Regex("^[a-z]{1,20}$").matches(id)) emit("goto", JSONObject().put("hash", id).toString()) }
     fun toastAct() = emit("toastAct", "{}")
+    /** What the native Food sends back. */
+    val foodActs by lazy { FoodActs(go = { go(it) }, swipe = { k, i, id -> swipe(k, i, id) }, portion = { i, id, q -> portion(i, id, q) }) }
+    /** A food row swiped away (fdelrow) or again (fagain) in the native Food, as the page's own swipe. */
+    fun swipe(kind: String, i: Int, id: String) = emit("swipe", JSONObject().put("s", kind).put("i", i).put("id", id).toString())
+    /** A food row pinched to a new portion in the native Food. */
+    fun portion(i: Int, id: String, q: Double) = emit("portion", JSONObject().put("i", i).put("id", id).put("q", q).toString())
 
     fun keepAwake(on: Boolean) = main.post {
         if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
