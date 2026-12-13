@@ -35,7 +35,7 @@ function seedV3(today = new Date()) {
     }
   }
   S.waist[day(30)] = 108; S.waist[day(10)] = 106.5;
-  S.cardio[day(5)] = [{ t: Date.now() - 5 * 864e5, kind: 'walk', dur: 1800, avg: 118, max: 131, z: [300, 1500, 0, 0] }];
+  S.cardio[day(5)] = [{ t: today.getTime() - 5 * 864e5, kind: 'walk', dur: 1800, avg: 118, max: 131, z: [300, 1500, 0, 0] }];
   return S;
 }
 

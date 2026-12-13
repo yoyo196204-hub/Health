@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { seedV3 } = require('./seed.js');
 const root = path.join(__dirname, '..'), OUT = path.join(root, 'android/app/src/test/resources/parity');
-const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js'];
+const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'experiments.js'];
 const SCRIPTS = ENGINE.map(f => new vm.Script(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 
 // The engine on a page without a browser, whose clock reads noon on `today`.
@@ -204,9 +204,80 @@ function all() {
     ...Object.fromEntries(Object.entries(SCENES).map(([n, f]) => [`weight-${n}`, expected(f())])),
     ...Object.fromEntries(Object.entries(ESCENES).map(([n, f]) => [`energy-${n}`, expectedEnergy(f())])),
     ...Object.fromEntries(Object.entries(HSCENES).map(([n, f]) => [`hrv-${n}`, expectedHrv(f())])),
+    ...Object.fromEntries(Object.entries(SSCENES).map(([n, f]) => [`store-${n}`, expectedStore(f())])),
+    ref: ref(),
   };
 }
-const file = n => path.join(OUT, `${n}.json`);
+// ---------- storage: what sanitize() keeps of a state, from a clean one to one built to break it ----------
+const SSCENES = {
+  seed: () => seedV3(new Date(TODAY + 'T12:00')),
+  empty: () => ({}),
+  notobject: () => [1, 2, 3],
+  // Everything typed wrong, out of range, too long or not a known id: the walls the store keeps.
+  hostile: () => ({
+    profile: { sex: 'x', dob: ['2026-01-01'], h: '183', w0: true, waist0: 999, days: '4', equip: 'pool', shoulder: 'yes' },
+    settings: { pace: 'faster', rest: '90', dbStep: 2.5, haptics: 'loud', stepSrc: '  Zepp  ', stepFixed: '7449', theme: ['dark'] },
+    weights: { [days(TODAY, 3)]: '91.2', [days(TODAY, 2)]: 0, [days(TODAY, 1)]: -4, [TODAY]: 'abc', 'not-a-day': 90, '2026-02-31': 90.5 },
+    waist: { [TODAY]: 1e9 }, steps: { [TODAY]: '0x10', [days(TODAY, 1)]: ' 12000 ', [days(TODAY, 2)]: '' },
+    sleep: { [TODAY]: 30 }, rhr: { [TODAY]: 20, [days(TODAY, 1)]: 120 },
+    food: {
+      [TODAY]: [
+        { id: 'egg', n: '  Egg  ', k: 78, p: 6, q: 2, m: 'breakfast', c: 1, src: 'usda', bc: '12345678', t: 1.7e12 },
+        { id: 'x', n: 'Half pair', k: 100, c: 20, q: 1, m: 'tea' }, { id: '__proto__', n: 'Bad', k: 1, q: 1 }, { id: 'big', n: 'Feast', k: 4000, q: 2 },
+        { id: 'many', n: 'Many', k: 10, q: 30 }, { id: 'noq', n: 'No amount', k: 10 }, 'string', null,
+      ],
+      [days(TODAY, 1)]: [{ id: 'huge', n: 'All held', k: 5000, q: 5 }],
+    },
+    lifts: { [TODAY]: { prog: 'toString', day: 'constructor', ex: { toString: [[50, 5]], 'Leg press': [[100, 8], 'x', [null, null]], 'og:3785': [[20, 10]], 'og:999999': [[1, 1]], '': [[1, 1]], 'x:\nodd': [[1, 1]] }, sx: { toString: 'x' }, t0: 1.7e12, t1: 1.6e12, src: 'og', ow: ['a', 5, ''] } },
+    cardio: { [TODAY]: [{ dur: 600, m: 1, eff: 'vig', kind: 'run' }, { dur: 1200, z: ['60', 300], avg: 140, max: 170, tr: [0, 0], a1: [[0, 0.75123, 140.4], [1, 9, 1]], vt1: 150.6, hr0: 160, hrr: 30.4 }, { dur: 0 }] },
+    hrv: { [TODAY]: { rmssd: '45', hr: 55, q: 99, pos: 'upside', rr: Array(25).fill(900), pnn: 200 }, [days(TODAY, 1)]: { rmssd: 250, hr: 60 }, [days(TODAY, 2)]: { rmssd: 4, hr: 60 } },
+    lab: { [TODAY]: [{ kind: 'live', t: 1.7e12, rmssd: 40, hr: 60, dur: 300, ser: [[1.4, 60.6, 40.04], [2, 300]], seg: [['rest', 0, 60, 60, 40, 6, 99, 0.9], ['toString', 0, 60], [['rest'], 0, 60]] }, { kind: 'rf', t: 1.7e12, best: 6, seg: [[5, 1, 2], [6, 2, 3]] }, { kind: 'nope', t: 1.7e12 }] },
+    sleepx: { [TODAY]: { d: 60, l: 200, r: 90, w: 'x', on: -30, seg: [[0, 30, 2], [30, 20, '3'], [50, 0, 4]] } },
+    wx: { [TODAY]: { sa: 5000, o2: 50, rp: 1 }, [days(TODAY, 1)]: { nothing: 1 } },
+    scr: { [TODAY]: { b: Array(32).fill(16), a: { '  YouTube ': 45.6, '': 3, x: 999 } } },
+    ex: { [TODAY]: [{ s: 1.7e12, e: 1.7e12 + 36e5, h: [[120, 60], [10, 5], 'x'], kcal: 300, og: true, ti: '  Push  ' }, { s: 1.7e12, e: 1.7e12 }] },
+    tags: { [TODAY]: ['none', 'alc'], [days(TODAY, 1)]: ['none'], [days(TODAY, 2)]: 'alc' },
+    exps: { [TODAY]: { c: 'toString', o: 'x', n: 14 } },
+    swaps: { [TODAY]: { 'leg-press': 'toString', toString: 'leg-press' } },
+    cleared: { 'leg-press': ['2026-01-01'], toString: TODAY },
+    gone: { steps: { [TODAY]: 1, [days(TODAY, 1)]: 2 }, ex: { '1700000000000': 1, '17': 1 } },
+    pairs: { '1700000000000': { a: '80', n: 3 }, 'abc': { a: 80, n: 3 } },
+    calr: { '1700000000000': { s: 61.25, q: 'x', w: 60.6, hn: 1.6 }, '1700000000001': { s: 61, h: { a: 60.04, n: 12.4 } } },
+    wmin: { '1700000000000': [70, 'x', null, 300], '1700000000001': [] },
+    stb: { [TODAY]: { '  Zepp ': 1200.6, '': 5, a: 'x' } },
+    freq: { breakfast: { egg: 3, toString: 1, ['__proto__']: 2, zero: 0 }, nope: { a: 1 } },
+    manual: { weights: { [TODAY]: true, [days(TODAY, 1)]: 2 } },
+    skip: { [TODAY]: ['lunch', 'lunch', 'snack', 3] }, full: { [TODAY]: 'yes', [days(TODAY, 1)]: false },
+    people: [{ id: ['pabcd'], n: 'List id' }, { id: 'pabcd1', n: '  Asha ', sex: 'f', by: 1990.4, note: '' }, { id: 'p1', n: 'Short id' }],
+    plates: [{ n: ' Plate ', items: [{ id: 'egg', n: 'Egg', k: 78, q: 2 }] }, { n: 'Empty', items: [] }],
+    custom: [{ id: 'mine', n: 'Mine', k: 100, cat: 'a-very-long-category-name', q: 9 }],
+    meta: { exported: [TODAY], watch: TODAY, sync: '1700000000000', tgt: { k: 2000, at: TODAY, p: 10, d: 2600 }, h9: { id: 'AA:BB', name: 'Polar', t: 1 }, seq: -1, ver: 'v'.repeat(20), acts: { a: 1.7e12, b: 1.8e12, 'bad key!': 1.7e12 }, hcw: { [TODAY]: 90.4, x: 90 }, stp: { t: 8000, base: 7000, at: TODAY, last: { at: TODAY, from: 7000, hit: 'x' } }, back: { to: TODAY, empty: 120 } },
+    held: { weights: { [days(TODAY, 9)]: 400 }, food: { [days(TODAY, 9)]: [{ id: 'h', n: 'Held', k: 9000, q: 1 }] } },
+    ok: { rhr: { [days(TODAY, 1)]: 120 }, food: { [days(TODAY, 1)]: 3 } },
+  }),
+};
+function expectedStore(raw) {
+  const c = engine(TODAY);
+  c.raw = JSON.parse(JSON.stringify(raw));
+  return { raw: c.raw, expect: JSON.parse(JSON.stringify(vm.runInContext('sanitize(raw)', c))) };
+}
+
+// The engine's reference tables, for the Kotlin engine to read (engine/Ref.kt): the same lists the web engine checks
+// stored data against, written from the web engine itself so the two can never hold different ones.
+const REF = path.join(root, 'android/app/src/main/resources/engine/ref.json');
+function ref() {
+  const c = engine(TODAY);
+  return JSON.parse(JSON.stringify(vm.runInContext(`({
+    version: VERSION, me: ME, meals: MEALS.map(m => m[0]), mainMeals: MAIN_MEALS, pace: Object.keys(PACE),
+    programs: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, Object.keys(p.days)])),
+    exercises: Object.keys(EXD), oldNames: OLDNAMES, sx: Object.keys(SX), kinds: KINDS.map(k => k[0]),
+    dayTags: DAYTAGS.map(t => t[0]), liveTags: Object.keys(LIVETAGS), expChanges: Object.keys(EXP_CHANGES), expOut: Object.keys(EXP_OUT),
+    held: HELD, limits: LIMITS, manual: MANUAL, foodSrc: FOOD_SRC,
+    settings: Object.fromEntries(Object.entries(SETTINGS).map(([k, [a, d]]) => [k, { allowed: a, def: d }])),
+    openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
+  })`, c)));
+}
+const file = n => n === 'ref' ? REF : path.join(OUT, `${n}.json`);
 
 function check() {
   const bad = [];
@@ -224,7 +295,7 @@ if (require.main === module) {
     if (bad.length) { console.log(`Parity fixtures out of date (${bad.join(', ')}): run node test/parity.js and the Kotlin tests.`); process.exit(1); }
     console.log('ok    parity fixtures match the web engine');
   } else {
-    fs.mkdirSync(OUT, { recursive: true });
+    fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(path.dirname(REF), { recursive: true });
     for (const [n, fx] of Object.entries(all())) fs.writeFileSync(file(n), JSON.stringify(fx, null, 1) + '\n');
     console.log(`Wrote ${Object.keys(all()).length} fixtures to ${path.relative(root, OUT)}.`);
   }

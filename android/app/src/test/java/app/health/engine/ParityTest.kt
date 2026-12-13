@@ -26,6 +26,30 @@ class ParityTest {
         assertEquals(what, w, got!!, 1e-9 * maxOf(1.0, Math.abs(w)))
     }
 
+    // The same JSON value: maps by key whatever their order, lists in order, numbers exactly (0 and -0 alike).
+    private fun same(path: String, want: Any?, got: Any?) {
+        when (want) {
+            is Map<*, *> -> {
+                if (got !is Map<*, *>) fail("$path: expected an object, got $got")
+                got as Map<*, *>
+                if (want.keys != got.keys) fail("$path: keys differ, missing ${want.keys - got.keys}, extra ${got.keys - want.keys}")
+                for (k in want.keys) same("$path.$k", want[k], got[k])
+            }
+            is List<*> -> {
+                if (got !is List<*>) fail("$path: expected a list, got $got")
+                got as List<*>
+                if (want.size != got.size) fail("$path: ${want.size} items expected, ${got.size} given: $got")
+                want.indices.forEach { same("$path[$it]", want[it], got[it]) }
+            }
+            is Double -> if (got !is Double || want + 0.0 != got + 0.0) fail("$path: expected $want, got $got")
+            else -> assertEquals(path, want, got)
+        }
+    }
+
+    @Test fun store() {
+        for ((name, fx) in fixtures("store-")) same(name, fx["expect"], Store.sanitize(fx["raw"]))
+    }
+
     @Test fun weight() {
         for ((name, fx) in fixtures("weight-")) {
             val e = fx["expect"] as Map<String, Any?>

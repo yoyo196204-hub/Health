@@ -14,6 +14,8 @@ object Days {
     // dayNum: whole days since 1970-01-01, read from the digits.
     fun num(k: String): Long = LocalDate.parse(k).toEpochDay()
     fun gap(a: String, b: String): Long = num(b) - num(a)
+    // lib.js dayNum for any key in date form, valid or not: 2026-02-31 is 3 March, as Date.UTC reads it.
+    fun numLoose(k: String): Long = LocalDate.of(k.substring(0, 4).toInt(), 1, 1).plusMonths(k.substring(5, 7).toLong() - 1).plusDays(k.substring(8, 10).toLong() - 1).toEpochDay()
     fun shift(k: String, n: Int): String = LocalDate.parse(k).plusDays(n.toLong()).toString()
     // The n days ending on `end`, oldest first.
     fun range(n: Int, end: String): List<String> = (0 until n).map { shift(end, it - n + 1) }
