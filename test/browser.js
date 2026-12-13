@@ -30,7 +30,10 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
   };
   let passed = 0, failed = 0;
   const test = async (name, fn) => { if (process.env.ONLY && !process.env.ONLY.split('|').some(o => name.includes(o))) return; try { await fn(); passed++; console.log('  ok  ', name); } catch (e) { failed++; console.log('  FAIL', name, '\n       ', process.env.DEBUG ? e.message : e.message.split('\n')[0]); } };
-  const go = async h => { await page.evaluate(x => { location.hash = x; }, h); await page.waitForTimeout(500); };
+  const go = async h => { await page.evaluate(x => { location.hash = x; }, h);
+    // A slow machine can still be routing or sliding in from the last screen after a fixed wait: wait for the tab to land first.
+    await page.waitForFunction(x => (typeof tab === 'undefined' || !['today', 'food', 'recovery', 'review', 'me'].includes(x) || tab === x) && !document.querySelector('#view.fresh'), h, { timeout: 4000 }).catch(() => {});
+    await page.waitForTimeout(500); };
 
   for (const tab of ['today', 'recovery', 'review', 'me']) await test(`${tab}: a finger scrolls the page`, async () => {
     await go(tab); await page.evaluate(() => scrollTo(0, 0));
