@@ -559,6 +559,19 @@ class Ref private constructor(m: J) {
     val foodSrc = m["foodSrc"] as List<String>
     val settings = (m["settings"] as J).mapValues { (_, v) -> (v as J).let { Setting(it["allowed"] as List<Any?>, it["def"]) } }
     val openGym = (m["openGym"] as List<String>).toHashSet()
+    /** The Kirana shelf, [barcode, name, grams] each. */
+    val kirana = m["kirana"] as List<List<Any?>>
+    /** Foods that close a protein gap, by kind (model.js CLOSERS), and the meals in the day's order. */
+    val closers = (m["closers"] as J).mapValues { it.value as List<String> }
+    val mealOrder = m["mealOrder"] as List<String>
+    val pclose = (m["pclose"] as J).mapValues { it.value as Double }
+    /** Health Connect's app names in friendly words, the watch apps, and the kinds of data only a watch sends. */
+    val appNames = (m["appNames"] as J).mapValues { it.value as String }
+    val watchApps = m["watchApps"] as List<String>
+    val wornKinds = m["wornKinds"] as List<String>
+    /** The thresholds that count as on target (data.js OK), and the words for your own usual band (words.js RANGE). */
+    val ok = (m["ok"] as J).mapValues { it.value as Double }
+    val range = m["range"] as String
 
     companion object {
         val get: Ref by lazy {

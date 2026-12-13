@@ -20,7 +20,13 @@ import kotlin.math.sqrt
  * each state (model-*), and ParityTest.kt requires the same figures here.
  */
 @Suppress("UNCHECKED_CAST")
-class Model(val S: MJ, val today: String, private val nowMs: Long, private val minute: Int) {
+class Model(
+    val S: MJ, val today: String, private val nowMs: Long, private val minute: Int,
+    /** The food database: the built-in library alone until the pack and whole-food lists are given. */
+    val foods: Foods = Foods(),
+    /** Whether the strap is connected now (h9.js HR.conn). */
+    private val strapOn: Boolean = false,
+) {
     companion object {
         const val DAY = 864e5
         const val WEAR_H = 10
@@ -34,6 +40,7 @@ class Model(val S: MJ, val today: String, private val nowMs: Long, private val m
         const val LINE_SPAN = 30.0
         val MAIN_MEALS = listOf("breakfast", "lunch", "dinner")
         val STEP_RATE = mapOf("Walk" to 50.0, "Hike" to 50.0, "Run" to 120.0)
+        val SHORT_NAME = Regex(" \\(.*| /.*")
         val STRENGTH = Regex("strength|weight|lift|calisthenics|crossfit", RegexOption.IGNORE_CASE)
         val CALM = Regex("yoga|stretch|breath|pilates|meditat", RegexOption.IGNORE_CASE)
 
@@ -54,6 +61,15 @@ class Model(val S: MJ, val today: String, private val nowMs: Long, private val m
             is Double -> if (v == floor(v) && abs(v) < 1e21) v.toLong().toString() else v.toString()
             else -> v.toString()
         }
+        /** lib.js r1: to one decimal place. */
+        fun r1(x: Double) = Math.round(x * 10) / 10.0
+        /** lib.js sign: "+3", "−1.5", "±0", to `d` places as toFixed gives them. */
+        fun signed(v: Double, d: Int = 0): String {
+            val s = BigDecimal(abs(v)).setScale(d, RoundingMode.HALF_UP)
+            return (if (s.signum() == 0) "±" else if (v > 0) "+" else "−") + s.toPlainString()
+        }
+        /** lib.js plural: "1 day", "3 days". */
+        fun plural(n: Int, one: String, many: String = one + "s") = "$n ${if (n == 1) one else many}"
         /** Thousands in threes, the whole number (lib.js fmt). */
         fun fmt(n: Double): String = "%,d".format(java.util.Locale.US, Math.round(n))
 
@@ -107,11 +123,11 @@ class Model(val S: MJ, val today: String, private val nowMs: Long, private val m
 
     // ---------- food ----------
     data class Tot(val k: Double, val p: Double, val fb: Double, val c: Double, val ft: Double, val kn: Double, val n: Int)
-    private fun food(k: String): List<J>? = sec("food")[k] as? List<J>
+    private fun dayFood(k: String): List<J>? = sec("food")[k] as? List<J>
     /** Totals for a day or one meal; carbs and fat only over entries that know both, kn the energy those cover. */
     fun totals(k: String, meal: String? = null): Tot = cached("TT$k${meal ?: ""}") {
         var kc = 0.0; var p = 0.0; var fb = 0.0; var c = 0.0; var ft = 0.0; var kn = 0.0; var n = 0
-        for (e in food(k) ?: emptyList()) if (meal == null || e["m"] == meal) {
+        for (e in dayFood(k) ?: emptyList()) if (meal == null || e["m"] == meal) {
             val q = e.d("q")!!
             kc += e.d("k")!! * q; p += e.d("p")!! * q; fb += e.d("fb")!! * q; n++
             val ec = e.d("c"); val ef = e.d("ft")
@@ -119,14 +135,14 @@ class Model(val S: MJ, val today: String, private val nowMs: Long, private val m
         }
         Tot(kc, p, fb, c, ft, kn, n)
     }
-    fun mealLogged(k: String, m: String) = (food(k) ?: emptyList()).any { it["m"] == m }
+    fun mealLogged(k: String, m: String) = (dayFood(k) ?: emptyList()).any { it["m"] == m }
     fun mealSkipped(k: String, m: String) = (sec("skip")[k] as? List<*>)?.contains(m) == true
     fun mainMeals(k: String) = MAIN_MEALS.count { mealLogged(k, it) }
     /** Main meals neither logged nor marked skipped: missing, not zero. */
     fun mealsMissing(k: String) = MAIN_MEALS.filter { !mealLogged(k, it) && !mealSkipped(k, it) }
     /** The main meals you usually eat: logged on half the days with food within four weeks either side, once there are 5. */
     fun usualMeals(k: String): List<String> = cached("UM$k") {
-        val ds = range(57, Days.shift(k, 28)).filter { it != k && it <= today && food(it) != null }
+        val ds = range(57, Days.shift(k, 28)).filter { it != k && it <= today && dayFood(it) != null }
         if (ds.size < 5) MAIN_MEALS else MAIN_MEALS.filter { m -> ds.count { mealLogged(it, m) } >= ds.size / 2.0 }
     }
     /** sane.js dayKcalOk: a day past the plausible total counts toward nothing, unless you said it is right. */
@@ -412,7 +428,7 @@ class Model(val S: MJ, val today: String, private val nowMs: Long, private val m
         val steps = if (st.isNotEmpty()) mean(st)!! else 2000.0
         val perWk = perWk(today)
         val (bmr, formula) = energy.formulaBurn(wt, steps, perWk)
-        val full = range(21).filter { food(it) != null && isComplete(it) }
+        val full = range(21).filter { dayFood(it) != null && isComplete(it) }
         val intake = if (full.isNotEmpty()) mean(full.map { totals(it).k }) else null
         val M = energy.result
         val measured = if (M.e != null && M.conf != "calibrating") M.e else null
@@ -505,5 +521,339 @@ class Model(val S: MJ, val today: String, private val nowMs: Long, private val m
             put("last", MJ().apply { put("from", t0); put("hit", hit.toDouble()); put("of", days.size.toDouble()); put("raised", raise); put("at", today) })
         }
         changed(); return true
+    }
+
+    // ---------- the food database ----------
+    private val custom: List<J> get() = (S["custom"] as? List<J>) ?: emptyList()
+    fun food(id: String?): J? = foods.food(id, custom)
+    /** Energy the macros account for: 4 kcal/g protein and carbs, 9 fat, 2 fibre (FAO). */
+    fun atwater(f: J): Double? {
+        val c = f.d("c") ?: return null; val ft = f.d("ft") ?: return null
+        return 4 * f.d("p")!! + 4 * c + 9 * ft + 2 * (f.d("fb") ?: 0.0)
+    }
+    fun atwaterOff(f: J): Double? {
+        val a = atwater(f) ?: return null; val k = f.d("k")
+        if (k == null || k == 0.0) return null
+        return (k - a) / maxOf(k, a)
+    }
+    /** Entries logged before carbs and fat were kept, filled in from their food where it still matches exactly. */
+    fun backfillMacros(): Int {
+        var n = 0
+        for ((_, list) in sec("food")) for (e in list as List<MutableMap<String, Any?>>) {
+            if (e["c"] != null) continue
+            val f = Foods.library[e["id"]] ?: continue
+            if (f["c"] == null || f["k"] != e["k"] || f["p"] != e["p"]) continue
+            e["c"] = f["c"]; e["ft"] = f["ft"]
+            if (truthy(f["g"]) && !truthy(e["g"])) e["g"] = f["g"]
+            if (truthy(f["src"]) && !truthy(e["src"])) e["src"] = f["src"]
+            n++
+        }
+        if (n > 0) memo.clear()
+        return n
+    }
+    /** The meal the hour belongs to: breakfast to 11, lunch to 15, a snack to 18, then dinner. */
+    fun nextMeal(): String { val h = minute / 60; return if (h < 11) "breakfast" else if (h < 15) "lunch" else if (h < 18) "snack" else "dinner" }
+    /** Every different food logged on the last 21 days with food, newest first, as you last logged it (at most 40). */
+    fun recentFoods(): List<J> = cached("recentFoods") {
+        val seen = LinkedHashMap<Any?, J>()
+        for (k in sec("food").keys.sortedDescending().take(21)) for (e in dayFood(k)!!.asReversed()) if (!seen.containsKey(e["id"])) seen[e["id"]] = e
+        seen.values.take(40)
+    }
+    /** A main meal marked skipped is not due, whatever the hour. */
+    fun mealDue(k: String, m: String = nextMeal()) = totals(k, m).n == 0 && !(MAIN_MEALS.contains(m) && mealSkipped(k, m))
+
+    data class Pick(val id: String, val n: String, val kind: String, val q: Double, val p: Double, val k: Double, val score: Double, val own: Double)
+    data class Protein(
+        val have: Double, val target: Double, val gap: Double, val want: Double, val behind: Boolean, val m: String?, val left: Int, val share: Double,
+        val picks: List<Pick>, val kcalLeft: Double,
+    )
+    /** What would close the day's protein gap: the next open meal's share of it, and up to three foods, one per kind. */
+    fun proteinClose(k: String = today, h: Int = minute / 60): Protein {
+        val T = targets(); val t = totals(k); val have = t.p; val gap = maxOf(0.0, T.protein - have)
+        val want = round(T.protein * clamp((h - 7) / 14.0, 0.0, 1.0))
+        val kcalLeft = round(T.kcal - t.k)
+        val order = R.mealOrder.drop(maxOf(0, R.mealOrder.indexOf(nextMeal())))
+        val skipped = { m: String -> MAIN_MEALS.contains(m) && mealSkipped(k, m) }
+        val open = order.filter { totals(k, it).n == 0 && !skipped(it) }
+        val m = open.firstOrNull() ?: order.firstOrNull { !skipped(it) }
+        val left = maxOf(1, open.size)
+        fun out(share: Double, picks: List<Pick>) = Protein(round(have), T.protein, round(gap), want, h >= 11 && round(have) < want - 20, m, left, share, picks, kcalLeft)
+        if (m == null || gap <= R.pclose["done"]!!) return out(0.0, emptyList())
+        val share = round(minOf(gap, clamp(gap / left, R.pclose["min"]!!, R.pclose["max"]!!)))
+        val own = LinkedHashMap<String, Double>(); val kind = HashMap<String, String>()
+        for ((_, ids) in sec("freq")) for ((id, c) in ids as J) own[id] = (own[id] ?: 0.0) + (c as Double)
+        for ((kd, ids) in R.closers) for (id in ids) kind[id] = kd
+        val recent = recentFoods().map { it["id"] }.toHashSet()
+        val pool = LinkedHashSet<String>()
+        for ((_, ids) in R.closers) pool.addAll(ids)
+        for (id in own.keys.sortedByDescending { own[it] }.take(12)) {
+            val f = food(id) ?: continue
+            val fk = f.d("k"); val fp = f.d("p") ?: 0.0
+            if (f["cat"] != "quick" && fp >= 8 && fk != null && fk != 0.0 && fp * 4 / fk >= 0.2) pool.add(id)
+        }
+        val cands = ArrayList<Pick>()
+        for (id in pool) {
+            val f = food(id) ?: continue
+            val fk = f.d("k"); val fp = f.d("p")
+            if (fk == null || fk == 0.0 || fp == null || !(fp > 0)) continue
+            var q = 1.0; var best = 1e9
+            for (x in listOf(0.5, 1.0, 1.5, 2.0, 2.5, 3.0)) { val d = abs(fp * x - share); if (fp * x >= 8 && d < best - 1e-9) { best = d; q = x } }
+            if (best == 1e9) continue
+            val p = fp * q; val kc = fk * q; val dens = p * 4 / kc; val over = kc > maxOf(0.0, kcalLeft) + 150
+            val score = 1.5 * Math.log1p(own[id] ?: 0.0) + (if (recent.contains(id)) 0.5 else 0.0) + 2 * dens + (1 - minOf(1.0, abs(p - share) / share)) - (if (over) 1.5 else 0.0)
+            cands.add(Pick(id, SHORT_NAME.replaceFirst(f["n"] as String, ""), kind[id] ?: "own", q, round(p), round(kc), score, own[id] ?: 0.0))
+        }
+        val picks = ArrayList<Pick>(); val used = HashSet<String>()
+        for (c in cands.sortedByDescending { it.score }) {
+            if (picks.size == 3) break
+            if (used.contains(c.kind) && c.kind != "own") continue
+            used.add(c.kind); picks.add(c)
+        }
+        return out(share, picks)
+    }
+
+    // ---------- resting heart rate ----------
+    data class Rest(val v: Double, val src: String, val adj: Boolean = false, val odd: Boolean = false)
+    private fun saneHrv(x: J?) = x != null && Sane.ok("rmssd", x.d("rmssd")) && Sane.ok("hrvHr", x.d("hr"))
+    /** One resting heart rate for a day, from one consistent source; a value no resting rate can be is left out. */
+    fun restingHR(k: String, show: Boolean = false): Rest? {
+        val mode = rhrMode(); val C = calibration(); val h = sec("hrv")[k] as? J
+        if (mode != "watch" && saneHrv(h) && Sane.baseOk("hrvHr", h!!.d("hr"))) return Rest(h.d("hr")!!, "strap")
+        val r = sec("rhr").d(k)
+        if (show && r != null && !Sane.baseOk("rhr", r) && sec("ok").m("rhr")[k] == r) return Rest(r, "watch", odd = true)
+        if (mode != "strap" && rhrBase(k) != null && validDay(k) != false) return if (mode == "both") Rest(r!! - C.rest.bias!!, "watch", adj = true) else Rest(r!!, "watch")
+        return null
+    }
+    data class RhrTrend(val now: Double?, val delta: Double?, val n: Int)
+    /** Resting heart rate this week against the three weeks before. */
+    fun rhrTrend(k: String = today): RhrTrend {
+        val vals = { ks: List<String> -> ks.mapNotNull { restingHR(it)?.v } }
+        val now = vals(range(7, k)); val base = vals(range(21, Days.shift(k, -7)))
+        return RhrTrend(mean(now), if (now.size >= 3 && base.size >= 7) mean(now)!! - mean(base)!! else null, now.size)
+    }
+    /** The strap is in use: connected now, paired in the last 10 days, or a morning check in the last 10. */
+    fun strapInUse(k: String = today): Boolean {
+        if (strapOn) return true
+        val t = meta.m("h9").d("t")
+        if (t != null && t != 0.0 && nowMs - t < 10 * 864e5) return true
+        return sec("hrv").keys.any { it <= k && gap(it, k) < 10 }
+    }
+    /** Whether the watch passes a kind of night data at all. */
+    fun watchSends(kind: String, field: String): Boolean {
+        if (truthy(meta.m("fresh").m("k")[kind])) return true
+        return sec("wx").any { (d, x) -> (x as J)[field] != null && gap(d, today) < 30 }
+    }
+
+    // ---------- recovery: one verdict for the day ----------
+    val hrv: Hrv by lazy {
+        Hrv(sec("hrv").mapNotNull { (k, v) -> (v as J).let { x -> val r = x.d("rmssd"); val h = x.d("hr"); if (r != null && h != null) k to Hrv.Check(r, h) else null } }.toMap(),
+            sec("wx").mapValues { (_, v) -> (v as J).filterValues { it is Double }.mapValues { it.value as Double } })
+    }
+    data class Why(val w: Double, val text: String, val kind: String)
+    data class Ready(val level: String, val why: List<Why>, val V: Hrv.State, val R: RhrTrend, val WH: Hrv.Night, val BR: Hrv.Night, val strap: Boolean, val week: Boolean, val night: Boolean)
+    data class OwnRef(val n: Int, val word: String? = null)
+    /** A value against your own history: below, within or above the mean ± half an SD, once there are 7 (analysis.js ownRef). */
+    fun ownRef(v: Double?, hist: List<Double>): OwnRef {
+        val h = hist.filter { it.isFinite() }
+        if (v == null || h.size < 7) return OwnRef(h.size)
+        val m = mean(h)!!; val s = Stats.sd(h) ?: 0.0; val swc = 0.5 * s
+        return OwnRef(h.size, if (v < m - swc) "below" else if (v > m + swc) "above" else "within")
+    }
+    fun readiness(k: String = today): Ready = cached("R$k") {
+        val V = hrv.state(k); val Rt = rhrTrend(k); val sl = sleepOn(k); val why = ArrayList<Why>(); val RANGE = R.range
+        fun r(x: Double) = jsStr(round(x))
+        fun t1(x: Double) = jsStr(r1(x))
+        if (V.state == "low") why.add(Why(3.0, "HRV 7-day average ${r(V.roll!!)} ms, below $RANGE of ${r(V.lo!!)}–${r(V.hi!!)}" + when {
+            V.hrDelta == null -> ""
+            V.hrDelta >= 3 -> ", with morning heart rate ${signed(V.hrDelta)} bpm: the usual pattern of fatigue, illness, short sleep or alcohol"
+            else -> "; morning heart rate is not raised (${signed(V.hrDelta)} bpm), so this is the weaker pattern"
+        }, "hrv"))
+        else if (V.day == "low") {
+            val hist = sec("hrv").keys.filter { it < k }.sorted().takeLast(30).map { (sec("hrv")[it] as J).d("hr") ?: Double.NaN }
+            val H = ownRef(V.now!!.hr, hist)
+            if (H.word == "above") why.add(Why(3.0, "This morning's HRV ${t1(V.now.rmssd)} ms is below $RANGE with heart rate up (${r(V.now.hr)} bpm): the clearest single-morning sign of strain", "hrv"))
+            else why.add(Why(1.0, "This morning's HRV ${t1(V.now.rmssd)} ms is below $RANGE; the weekly average is still inside it", "hrv"))
+        }
+        if (Rt.delta != null && Rt.delta >= 5) why.add(Why(2.0, "Resting heart rate ${signed(Rt.delta)} bpm above the previous three weeks", "rhr"))
+        else if (Rt.delta != null && Rt.delta >= 3) why.add(Why(1.0, "Resting heart rate ${signed(Rt.delta)} bpm above the previous three weeks", "rhr"))
+        if (sl != null && sl < 6) why.add(Why(1.0, "${t1(sl)} h of sleep last night", "sleep"))
+        else { val n3 = range(3, k).mapNotNull(::sleepOn); if (n3.size == 3 && mean(n3)!! < R.ok["sleepAvg"]!!) why.add(Why(1.0, "${t1(mean(n3)!!)} h of sleep a night over the last three", "sleep")) }
+        val sx = sec("sleepx")[k]; val sh = sleepStats(28, Days.shift(k, -1)); val shr = sleepHrOn(k)
+        if (shr != null && shr != 0.0 && sh.hr != null && sh.hr != 0.0 && shr - sh.hr >= 4) why.add(Why(1.0, "Sleeping heart rate ${r(shr)}, ${r(shr - sh.hr)} above your 4-week average", "rhr"))
+        val WH = hrv.nightly("hv", k, true); val BR = hrv.nightly("br", k)
+        if (V.state == null && WH.state == "low") why.add(Why(2.0, "The watch's overnight HRV, 7-day average ${r(WH.roll!!)} ms, is below its own range of ${r(WH.lo!!)}–${r(WH.hi!!)}", "night"))
+        else if (V.now == null && WH.z != null && WH.z <= -1.5) why.add(Why(1.0, "No morning check today, and the watch's overnight HRV last night (${r(WH.now!!)} ms) is well below its usual ${r(WH.base!!)}", "night"))
+        if (BR.now != null && BR.base != null && BR.now - BR.base >= maxOf(1.0, 2 * BR.sd!!)) why.add(Why(1.0, "Breathing rate in sleep ${t1(BR.now)} a minute, ${t1(BR.now - BR.base)} above your usual ${t1(BR.base)}", "night"))
+        val SK = skinDev(k)
+        if (SK?.up == true) why.add(Why(1.0, "Skin temperature in sleep ${signed(SK.dev!!, 1)} °C from your usual", "night"))
+        val score = why.sumOf { it.w }; val known = V.state != null || WH.state != null || Rt.delta != null
+        val level = if (!known) "unknown" else if (score >= 3) "easy" else if (score >= 1) "care" else "go"
+        Ready(level, why.sortedByDescending { it.w }, V, Rt, WH, BR, V.now != null, V.state != null, sl != null || truthy(sx) || truthy(sec("wx")[k]))
+    }
+
+    // ---------- skin temperature in sleep ----------
+    data class Skin(val v: Double, val need: Int? = null, val m: Double? = null, val s: Double? = null, val dev: Double? = null, val up: Boolean? = null)
+    fun skinOn(d: String, f: String?): Double? {
+        val x = sec("wx")[d] as? J ?: return null
+        val v = x.d(f ?: return null) ?: return null
+        return if ((x.d("skc") ?: 0.0) >= 2 && nightWorn(d) != false) v else null
+    }
+    fun skinDev(d: String, ref: String = Days.shift(d, -1)): Skin? = cached("SK$d$ref") {
+        val x = sec("wx").m(d)
+        val f = if (x["sk"] != null) "sk" else if (x["skd"] != null) "skd" else null
+        val v = skinOn(d, f) ?: return@cached null
+        val base = range(28, Days.shift(ref, -7)).mapNotNull { skinOn(it, f) }
+        if (base.size < 14) return@cached Skin(v, need = 14 - base.size)
+        val m = mean(base)!!; val s = Stats.sd(base)!!; val dev = v - m
+        Skin(v, m = m, s = s, dev = dev, up = dev >= maxOf(0.5, 1.5 * s))
+    }
+
+    // ---------- early illness ----------
+    data class Base(val m: Double, val s: Double, val n: Int)
+    private fun illBase(vals: List<Double>) = if (vals.size < 14) null else Base(mean(vals)!!, Stats.sd(vals)!!, vals.size)
+    data class IllRhr(val v: Double, val src: String, val need: Int? = null, val m: Double? = null, val s: Double? = null, val up: Boolean? = null)
+    fun illRhr(d: String, ref: String): IllRhr? {
+        val r = restingHR(d) ?: return null
+        val same = range(28, Days.shift(ref, -7)).mapNotNull { restingHR(it) }.filter { it.src == r.src }
+        val B = illBase(same.map { it.v }) ?: return IllRhr(r.v, r.src, need = 14 - same.size)
+        return IllRhr(r.v, r.src, m = B.m, s = B.s, up = r.v - B.m >= maxOf(3.0, 1.5 * B.s))
+    }
+    data class IllHrv(val need: Int? = null, val none: Boolean? = null, val v: Double? = null, val src: String? = null, val lo: Double? = null, val hi: Double? = null, val low: Boolean? = null)
+    fun illHrv(d: String, ref: String): IllHrv {
+        val base = range(28, Days.shift(ref, -7)); val hv = sec("hrv"); val wx = sec("wx")
+        val watchOk = { x: String -> wx.m(x)["hv"] != null && nightWorn(x) != false }
+        val strap = illBase(base.filter { hv[it] != null }.map { Math.log((hv[it] as J).d("rmssd")!!) })?.let { B -> (hv[d] as? J)?.let { Triple(it.d("rmssd")!!, B, "strap") } }
+        val got = strap ?: illBase(base.filter(watchOk).map { Math.log(wx.m(it).d("hv")!!) })?.let { B -> if (watchOk(d)) Triple(wx.m(d).d("hv")!!, B, "watch") else null }
+        if (got == null) {
+            val have = maxOf(base.count { hv[it] != null }, base.count(watchOk))
+            return IllHrv(need = maxOf(0, 14 - have), none = hv[d] == null && !watchOk(d))
+        }
+        val (v, B, src) = got
+        return IllHrv(v = v, src = src, lo = Math.exp(B.m - B.s), hi = Math.exp(B.m + B.s), low = Math.log(v) < B.m - B.s)
+    }
+    data class IllNight(val k: String, val rhr: IllRhr?, val hrv: IllHrv, val skin: Skin?)
+    data class Illness(val on: Boolean, val nights: List<IllNight>, val missing: List<String>, val ready: Boolean, val skinUp: Boolean)
+    /** Resting heart rate up and HRV down on both of the last two nights, each against your own baseline. */
+    fun illness(k: String = today): Illness = cached("ILL$k") {
+        val ref = Days.shift(k, -1)
+        val nights = listOf(ref, k).map { IllNight(it, illRhr(it, ref), illHrv(it, ref), skinDev(it, ref)) }
+        val missing = LinkedHashSet<String>()
+        for (n in nights) {
+            val whenSaid = if (n.k == k) "last night" else "the night before"
+            if (n.rhr == null) missing.add("no resting heart rate for $whenSaid")
+            else if (n.rhr.need != null && n.rhr.need != 0) missing.add("resting heart rate needs ${plural(n.rhr.need, "more day")} of baseline")
+            if (n.hrv.need != null) missing.add(if (n.hrv.need != 0) "HRV needs ${plural(n.hrv.need, "more night")} of baseline" else "no HRV for $whenSaid")
+        }
+        val ready = missing.isEmpty()
+        Illness(ready && nights.all { it.rhr!!.up == true && it.hrv.low == true }, nights, missing.toList(), ready, nights.all { it.skin?.up == true })
+    }
+
+    // ---------- low blood oxygen in sleep ----------
+    data class O2Night(val k: String, val v: Double, val n: Double, val lo: Double?)
+    data class O2(val nights: List<O2Night>, val low: List<O2Night>, val left: List<List<String>>, val ready: Boolean, val need: Int, val on: Boolean)
+    fun spo2Nights(k: String = today): O2 = cached("O2$k") {
+        val nights = ArrayList<O2Night>(); val left = ArrayList<List<String>>()
+        for (d in range(14, k)) {
+            val x = sec("wx")[d] as? J ?: continue
+            val v = x.d("o2n") ?: continue
+            val c = x.d("o2c") ?: 0.0
+            if (c < 3) left.add(listOf(d, plural(c.toInt(), "reading")))
+            else if (nightWorn(d) == false) left.add(listOf(d, "watch off during the night"))
+            else nights.add(O2Night(d, v, c, x.d("o2l")))
+        }
+        val low = nights.filter { it.v < 92 }; val ready = nights.size >= 5
+        O2(nights, low, left, ready, maxOf(0, 5 - nights.size), ready && low.size >= 3)
+    }
+
+    // ---------- sources: which app is the watch, and where each day's steps come from ----------
+    private val PLAIN_NAME = Regex("^[A-Za-z][A-Za-z ]{1,19}$")
+    fun appLabel(x: String?): String {
+        if (x.isNullOrEmpty()) return "another app"
+        R.appNames[x]?.let { return it }
+        return if (PLAIN_NAME.matches(x)) x else "another app"
+    }
+    private fun topOf(n: Map<String, Int>) = n.keys.sortedByDescending { n[it] }.firstOrNull()
+    /** The watch you wear: the app that supplies your sleep and heart rate, else your watch workouts, else the one named. */
+    fun wornWatch(): String? = cached("wornWatch") {
+        val F = meta.m("fresh"); val n = LinkedHashMap<String, Int>()
+        for (kd in R.wornKinds) { val a = appLabel(F.m("k").m(kd)["src"] as? String); if (R.watchApps.contains(a)) n[a] = (n[a] ?: 0) + 1 }
+        topOf(n)?.let { return@cached it }
+        val ex = LinkedHashMap<String, Int>()
+        for (k in range(60)) for (e in sec("ex").list(k)) { val a = appLabel(e["src"] as? String); if (R.watchApps.contains(a)) ex[a] = (ex[a] ?: 0) + 1 }
+        topOf(ex)?.let { return@cached it }
+        val w = appLabel(F["watch"] as? String)
+        if (R.watchApps.contains(w)) w else null
+    }
+    /** Every app that passed data, in friendly names, the watch first. */
+    fun dataApps(): List<String> {
+        val w = wornWatch(); val names = ((meta.m("fresh")["apps"] as? List<Any?>) ?: emptyList()).map { appLabel(it as? String) }.distinct()
+        return if (w != null) listOf(w) + names.filter { it != w } else names
+    }
+    /** The sources that gave steps on any of the last 90 days, most days first. */
+    fun stepSources(): List<String> {
+        val n = LinkedHashMap<String, Int>()
+        for (k in range(90)) for (a in sec("stb").m(k).keys) n[a] = (n[a] ?: 0) + 1
+        return n.keys.sortedByDescending { n[it] }
+    }
+    /** The day's steps from its sources: the one you chose, else the watch you wear, else the most any one counted. */
+    fun stepPick(k: String, by: J? = sec("stb")[k] as? J, fallback: Double? = null): Double? {
+        if (by == null || by.isEmpty()) return fallback
+        val pref = settings["stepSrc"] as? String
+        if (!pref.isNullOrEmpty() && pref != "auto" && by[pref] != null) return by.d(pref)
+        val w = wornWatch(); val order = by.keys.sortedByDescending { by.d(it) }
+        val first = if (w != null && by[w] != null) w else order[0]
+        if (stepsLow(k, by.d(first)) != null) order.firstOrNull { stepsLow(k, by.d(it)) == null }?.let { return by.d(it) }
+        return by.d(first)
+    }
+    /** After the choice changes: every synced day takes its steps from the chosen source again. Typed days stand. */
+    fun stepsRepick(): Int {
+        var n = 0; val steps = S["steps"] as MutableMap<String, Any?>
+        for (k in sec("stb").keys.toList()) {
+            if (truthy(sec("manual").m("steps")[k]) || truthy(sec("gone").m("steps")[k])) continue
+            val v = stepPick(k)
+            if (v != null && v != steps[k]) { steps[k] = v; n++ }
+        }
+        return n
+    }
+    /** Days and nights left out for wear in a run of days, in words. */
+    fun wearNote(days: List<String>, nights: Boolean = false): String {
+        val d = days.count { sec("steps")[it] != null && stepsOn(it) == null }
+        val n = if (nights) days.count { sec("sleep")[it] != null && sleepOn(it) == null } else 0
+        return listOf(if (d > 0) "${plural(d, "day")} left out: watch worn under $WEAR_H h" else "", if (n > 0) "${plural(n, "night")} left out: watch off during it" else "")
+            .filter { it.isNotEmpty() }.joinToString("; ")
+    }
+    /** The heart rate the watch saw during a lifting day's session. */
+    fun liftHr(k: String): Session? {
+        val ss = sessions(k).filter { it.src == "watch" && it.strength == true && it.noHr != true }
+        val L = sec("lifts")[k] as? J; val t0 = L?.d("t0")
+        val near = if (t0 != null && t0 != 0.0) ss.firstOrNull { overlap(it.t!!, it.t + it.dur * 1000, t0, L.d("t1")?.takeIf { v -> v != 0.0 } ?: (t0 + 36e5)) > 0 } else null
+        return near ?: ss.firstOrNull { it.og == true } ?: ss.firstOrNull()
+    }
+
+    // ---------- body: where the trend is heading ----------
+    data class Goal(val label: String, val kg: Double, val togo: Double, val weeks: Double?, val date: String?, val early: String?, val late: String?, val open: Boolean)
+    data class Projection(val perKg: Double?, val n: Int, val rate: Double?, val waistNow: Double?, val cut: Double, val items: List<Goal>)
+    fun projection(): Projection = cached("P") {
+        val p = profile; val T = targets(); val L = T.live; val cut = if (p["sex"] == "m") 90.0 else 80.0
+        val waist = sec("waist")
+        val pts = listOf(p.d("w0")!! to (p.d("waist0") ?: Double.NaN)) + waist.keys.sorted().mapNotNull { k -> weight.trendOn(k)?.let { it to waist.d(k)!! } }
+        val spread = pts.maxOf { it.first } - pts.minOf { it.first }
+        val fit = if (pts.size >= 3 && spread >= 2) Stats.linfit(pts) else null
+        val perKg = fit?.m?.takeIf { it > 0.2 && it < 3 }
+        val waistNow = waist.keys.maxOrNull()?.let { waist.d(it) }
+        val rate = L.slope?.let { it * 7 }
+        val h2 = (p.d("h")!! / 100).let { it * it }; val goals = ArrayList<Pair<String, Double>>()
+        val next = floor(L.wt / 5) * 5; if (L.wt - next >= 0.5) goals.add("${jsStr(next)} kg" to next)
+        if (perKg != null && waistNow != null && waistNow > cut) goals.add("Waist ${jsStr(cut)} cm" to L.wt - (waistNow - cut) / perKg)
+        for (b in listOf(25.0, 23.0)) if (L.bmi > b) goals.add("BMI ${jsStr(b)}" to b * h2)
+        val CI = weight.slopeCI
+        val items = goals.filter { it.second < L.wt }.sortedByDescending { it.second }.take(3).map { (label, kg) ->
+            val weeks = if (rate != null && rate < -0.05) (L.wt - kg) / -rate else null
+            val wFast = if (CI != null && CI.lo < -0.05 / 7) (L.wt - kg) / (-CI.lo * 7) else null
+            val wSlow = if (CI != null && CI.hi < -0.05 / 7) (L.wt - kg) / (-CI.hi * 7) else null
+            val at = { w: Double? -> if (w != null && w < 260) Days.shift(today, round(w * 7).toInt()) else null }
+            Goal(label, kg, L.wt - kg, weeks, at(weeks), if (weeks != null) at(wFast) else null, if (weeks != null) at(wSlow) else null, weeks != null && wSlow == null)
+        }
+        Projection(perKg, pts.size, rate, waistNow, cut, items)
     }
 }

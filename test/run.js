@@ -16,7 +16,7 @@ function sandbox() {
   };
   ctx.self = ctx;
   vm.createContext(ctx);
-  for (const f of ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'facts.js', 'timeline.js', 'experiments.js', 'play.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
+  for (const f of ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'foods.js', 'energy.js', 'insights.js', 'facts.js', 'timeline.js', 'experiments.js', 'play.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   // What native.js would define outside the app, then the openGym link, which uses it.
   ctx.window = ctx; ctx.location = { origin: 'https://x', pathname: '/' };
@@ -1385,7 +1385,6 @@ test('the scanner list: real barcodes, panels that add up, India covered, and a 
   assert.ok(india > 10000, `${india} Indian packs`);
   const c = sandbox();
   vm.runInContext(fs.readFileSync(path.join(root, 'products.js'), 'utf8').replace('self.OFFDB', 'var OFFDB'), c);
-  vm.runInContext(fs.readFileSync(path.join(root, 'view-food.js'), 'utf8').match(/^const fnorm = .*$/m)[0], c);
   vm.runInContext(fs.readFileSync(path.join(root, 'scan.js'), 'utf8').replace("FLING.scanagain", "var FLING = {}; FLING.scanagain"), c);
   const f = run(c, `(() => { const map = new Map(); for (const l of OFFDB.split('\\n')) map.set(l.slice(0, l.indexOf('|')), l); OFF = { map, rows: [] }; return food('b8901262010023'); })()`);
   assert.ok(f && f.k > 0 && f.g > 0 && f.c != null && /amul/i.test(f.n), JSON.stringify(f));

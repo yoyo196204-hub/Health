@@ -23,7 +23,6 @@ function coach(T, t, k = day) {
   if (!pick.length) return `${lead}${Math.round(pLeft)} g protein short with ${fmt(Math.max(0, kLeft))} kcal left. Whey in water is the leanest fix: 24 g for 120 kcal.`;
   return `${lead}${Math.round(pLeft)} g protein to go. ${pick.map(f => `${f.u.replace(/ \(.*/, '')} ${f.n.toLowerCase()}`).join(' + ')} gives ${Math.round(p)} g for ${fmt(kc)} kcal.`;
 }
-function nextMeal() { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 18 ? 'snack' : 'dinner'; }
 const mealName = m => MEALS.find(x => x[0] === m)?.[1] || m;
 // The colour a day earns: green within 10% of the target, red more than 10% over, saffron under.
 function dayColor(k, T = targets()) { const t = totals(k), f = t.k / T.kcal; return !t.n ? 'var(--track)' : f > 1 + OK.kcal ? 'var(--mid)' : f >= 1 - OK.kcal ? 'var(--good)' : 'var(--fuel)'; }
@@ -247,7 +246,6 @@ function lev(a, b) {
   }
   return prev[b.length];
 }
-const fnorm = x => String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 function searchFoods(q) {
   const words = fnorm(q).split(' ').filter(Boolean);
   if (!words.length) return [];
@@ -276,15 +274,6 @@ function searchFoods(q) {
   // Near-spellings are offered only when the exact words find little: they are for typos, not for widening a search.
   const exact = out.filter(x => !x[2]);
   return (exact.length >= 5 ? exact : out).sort((a, b) => b[0] - a[0]).slice(0, 60).map(x => x[1]);
-}
-// Every different food logged in the last three weeks, newest first, with its numbers as you last logged it, so an
-// edited entry or a quick add comes back exactly as it was.
-function recentFoods() {
-  return cached('recentFoods', () => {
-    const seen = new Map();
-    for (const k of Object.keys(S.food).sort().reverse().slice(0, 21)) for (const e of [...S.food[k]].reverse()) if (!seen.has(e.id)) seen.set(e.id, e);
-    return [...seen.values()].slice(0, 40);
-  });
 }
 // The food behind a row: the library, your own foods, then what you logged recently.
 function pickFood(id) { return food(id) || (S.food[day] || []).find(x => x.id === id) || recentFoods().find(x => x.id === id); }

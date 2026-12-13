@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { seedV3, seedDays } = require('./seed.js');
 const root = path.join(__dirname, '..'), OUT = path.join(root, 'android/app/src/test/resources/parity');
-const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'experiments.js', 'opengym.js'];
+const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'foods.js', 'energy.js', 'experiments.js', 'opengym.js'];
 const SCRIPTS = ENGINE.map(f => new vm.Script(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 
 // The engine on a page without a browser, whose clock reads noon on `today`.
@@ -207,7 +207,35 @@ function all() {
     ...Object.fromEntries(Object.entries(SSCENES).map(([n, f]) => [`store-${n}`, expectedStore(f())])),
     ...Object.fromEntries(Object.entries(MSCENES).map(([n, f]) => [`model-${n}`, expectedModel(...[].concat(f()))])),
     ref: ref(),
+    foodlib: foodLib(),
+    'foods-db': foodsDb(),
   };
+}
+// ---------- the food database (model.js FOODIDX, foods.js) ----------
+// The built-in library as the app holds it in memory: the native app reads this file instead of data.js.
+function foodLib() {
+  return JSON.parse(JSON.stringify(vm.runInContext('[...FOODIDX.values()]', engine(TODAY))));
+}
+// Foods by id from the packed foods, the whole foods, the Indian recipes and the Kirana shelf, read from the same
+// files the app ships: every shelf pack, a spread of products (the first, every 97th, and each kind of odd panel),
+// and a spread of whole foods and recipes. The native app parses the same files and must give the same foods.
+function foodsDb() {
+  const c = engine(TODAY);
+  for (const [f, v] of [['products.js', 'OFFDB'], ['whole.js', 'ONDB'], ['indb.js', 'INDBD']])
+    vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8').replace(`self.${v}`, `var ${v}`), c);
+  vm.runInContext('var S = sanitize({});', c);
+  return JSON.parse(JSON.stringify(vm.runInContext(`(() => {
+    const idx = t => { const map = new Map(); for (const l of t.split('\\n')) { const i = l.indexOf('|'); if (i > 0) map.set(l.slice(0, i), l); } return map; };
+    OFF = { map: idx(OFFDB), rows: [] }; WHOLE = { map: idx(ONDB), rows: [], indb: { map: idx(INDBD), rows: [] } };
+    const codes = [...OFF.map.keys()], ids = new Set();
+    for (const [, items] of KIRANA) for (const [code] of items) ids.add('b' + code);
+    codes.forEach((code, i) => { if (i < 40 || i % 97 === 0) ids.add('b' + code); });
+    const odd = {}; for (const code of codes) { const o = offFood('b' + code).odd; if (o && !odd[o]) { odd[o] = 1; ids.add('b' + code); } }
+    [...WHOLE.map.keys()].forEach((id, i) => { if (i < 30 || i % 23 === 0) ids.add('n' + id); });
+    [...WHOLE.indb.map.keys()].forEach((id, i) => { if (i < 20 || i % 11 === 0) ids.add('i' + id); });
+    for (const id of ['egg', 'b0000', 'bnotacode', 'nshort', 'iXYZ001', 'b8901262010023']) ids.add(id);
+    return [...ids].map(id => [id, food(id) ?? null]);
+  })()`, c)));
 }
 // ---------- storage: what sanitize() keeps of a state, from a clean one to one built to break it ----------
 const SSCENES = {
@@ -277,6 +305,8 @@ function ref() {
     dayTags: DAYTAGS.map(t => t[0]), liveTags: Object.keys(LIVETAGS), expChanges: Object.keys(EXP_CHANGES), expOut: Object.keys(EXP_OUT),
     held: HELD, limits: LIMITS, manual: MANUAL, foodSrc: FOOD_SRC,
     settings: Object.fromEntries(Object.entries(SETTINGS).map(([k, [a, d]]) => [k, { allowed: a, def: d }])),
+    kirana: KIRANA.flatMap(([, items]) => items),
+    closers: CLOSERS, mealOrder: MEAL_ORDER, pclose: PCLOSE, appNames: APP_NAMES, watchApps: WATCH_APPS, wornKinds: WORN_KINDS, ok: OK, range: RANGE,
     openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
   })`, c)));
 }
@@ -351,6 +381,51 @@ const MSCENES = {
     S.meta.stp = { t: 9900, base: 7000, at: shift(todayKey(), -14), last: null };`],
   // Nothing at all.
   empty: () => ({}),
+  // Six weeks of a strap now and then and a watch every night: heart rate, HRV, breathing, skin temperature and blood
+  // oxygen in sleep, the last two nights running hot. Steps from three apps, foods of your own, the ones you log most.
+  nights: () => {
+    const R = rng(73), S = {
+      profile: { sex: 'm', dob: '1989-04-02', h: 176, w0: 84, waist0: 96, days: 3 },
+      settings: { protein: 'high', stepSrc: 'auto' },
+      weights: {}, waist: {}, steps: {}, stb: {}, manual: { steps: {}, sleep: {} }, wx: {}, ex: {}, food: {}, full: {}, skip: {}, cardio: {}, pairs: {},
+      hrv: {}, rhr: {}, hrd: {}, sleep: {}, sleepx: {}, lifts: {},
+      custom: [{ id: 'c_chilla', n: 'Besan chilla (home)', u: '1 piece', k: 140, p: 9, fb: 2, cat: 'mine', c: 15, ft: 5 }],
+      freq: { breakfast: { egg: 9, c_chilla: 6, poha: 4 }, lunch: { dal: 12, rice: 10, paneer: 5 }, snack: { whey: 7, chai: 15 }, dinner: { roti: 14, paneer: 6, soya: 3 } },
+      meta: { fresh: { k: { sleep: { src: 'Zepp' }, heart: { src: 'Zepp' }, resting: { src: 'Zepp' }, steps: { src: 'Fitness' } }, apps: ['Fitness', 'Zepp', 'com.x.y123', 'Mi Fitness'], watch: 'Zepp' } },
+    };
+    const F = (id, n, u, k, p, m, q = 1, x = {}) => ({ id, n, u, k, p, fb: 2, cat: 'x', q, m, ...x });
+    for (let n = 44; n >= 0; n--) {
+      const k = days(TODAY, n), hot = n <= 1;
+      if (R() < 0.7) S.weights[k] = Math.round((84 - (44 - n) * 0.05 + (R() - 0.5)) * 10) / 10;
+      if (n % 9 === 0) S.waist[k] = Math.round((96 - (44 - n) * 0.08) * 10) / 10;
+      S.rhr[k] = (hot ? 66 : 56) + Math.round(R() * 3);
+      S.sleep[k] = Math.round((hot ? 5.6 : 6.6 + R() * 1.2) * 10) / 10;
+      S.sleepx[k] = { d: 60, l: 220, r: 80, w: 15, on: -50 + Math.round(R() * 30), off: 380, hr: (hot ? 60 : 52) + Math.round(R() * 2) };
+      S.wx[k] = { hv: Math.round((hot ? 30 : 48 + R() * 8) * 10) / 10, br: Math.round((hot ? 17.5 : 14.2 + R() * 0.6) * 10) / 10,
+        skd: Math.round((hot ? 0.9 : (R() - 0.5) * 0.4) * 100) / 100, skc: 6, o2n: n % 4 === 0 && n < 14 ? 90.5 : 95.5, o2c: n === 6 ? 2 : 5, o2l: 88, tk: 2600 + Math.round(R() * 200) };
+      if (n % 3 === 0 || hot) S.hrv[k] = { rmssd: Math.round((hot ? 26 : 44 + R() * 10) * 10) / 10, hr: (hot ? 64 : 55) + Math.round(R() * 3), q: 90 };
+      if (n <= 30) {
+        const z = Math.round(5000 + R() * 6000);
+        S.stb[k] = { Zepp: z, 'Google Fit': Math.round(z * 1.08) };
+        if (n % 5 === 0) S.stb[k]['Mi Fitness'] = Math.round(z * 0.4);
+        S.steps[k] = z;
+      }
+      if (n >= 1 && n <= 21) S.food[k] = [F('egg', 'Egg', '1 egg', 78, 6, 'breakfast', 2), F('dal', 'Dal', '1 katori', 160, 9, 'lunch'), F('roti', 'Roti', '1 medium', 100, 3, 'dinner', 3)];
+    }
+    // An entry logged before carbs and fat were kept, still matching its food; one that no longer matches.
+    S.food[days(TODAY, 2)].push({ id: 'paneer', n: 'Paneer', u: '100 g', k: 0, p: 0, fb: 0, q: 1, m: 'snack' });
+    S.food[TODAY] = [F('chai', 'Chai', '1 cup', 90, 3, 'breakfast'), F('c_chilla', 'Besan chilla (home)', '1 piece', 140, 9, 'breakfast', 2, { c: 15, ft: 5 })];
+    S.skip[TODAY] = ['lunch'];
+    // A lifting day with the openGym workout's heart rate, and one strength workout from the watch alone.
+    S.lifts[days(TODAY, 3)] = { t0: at(days(TODAY, 3), 18), t1: at(days(TODAY, 3), 19), sets: [] };
+    S.ex[days(TODAY, 3)] = [{ s: at(days(TODAY, 3), 18, 5), e: at(days(TODAY, 3), 18, 55), k: 'Strength training', src: 'openGym', og: 1, ti: 'Push day', h: [[118, 1500], [131, 1200]], kcal: 250 }];
+    S.ex[days(TODAY, 5)] = [{ s: at(days(TODAY, 5), 7), e: at(days(TODAY, 5), 7, 40), k: 'Weight training', src: 'Zepp', h: [[115, 2400]], kcal: 200 }];
+    // Logged before carbs and fat were kept, and still matching its food: filled in by backfillMacros.
+    return [S, `{ const f = FOODIDX.get('paneer'); S.food[shift(todayKey(), -2)].push({ id: f.id, n: f.n, u: f.u, k: f.k, p: f.p, fb: f.fb, q: 1, m: 'dinner' }); }`];
+  },
+  // The same nights with the watch alone: resting heart rate and overnight HRV each with a baseline of their own, both
+  // off on the last two nights, so the early-illness pattern is on.
+  ill: () => { const [S] = MSCENES.nights(); S.hrv = {}; S.meta.fresh.k.steps = { src: 'Mi Fitness' }; return S; },
 };
 function expectedModel(raw, prep = '') {
   const c = engine(TODAY);
@@ -379,10 +454,22 @@ function expectedModel(raw, prep = '') {
       T: get('(({ kcal, protein, locked, next, fibre }) => ({ kcal, protein, locked, next, fibre }))(targets())'),
       burn: get('burnUsed()'),
       sleep: get('[sleepStats(), sleepStats(7)]'),
+      nights: ks.map(k => get(`(k => ({ k, rhr: restingHR(k), rhrShow: restingHR(k, true), skin: skinDev(k), pick: stepPick(k), lift: liftHr(k) }))(${JSON.stringify(k)})`)),
+      rhrTrend: get('rhrTrend()'), strap: get('strapInUse()'), sends: get(`[['hrv', 'hv'], ['breathing', 'br'], ['spo2', 'o2n'], ['skin', 'sk']].map(([a, b]) => watchSends(a, b))`),
+      ready: get('(({ V, WH, BR, ...r }) => ({ ...r, V, WH, BR }))(readiness())'), ill: get('illness()'), o2: get('spo2Nights()'),
+      apps: get(`[wornWatch(), dataApps(), stepSources(), ['Zepp', 'Fitness', 'Shealth', 'Polarflow', 'My Scale', 'com.x.y123', 'abcdefghijklmnopqrstu', '', null].map(appLabel)]`),
+      wear: get('[wearNote(range(28)), wearNote(range(28), true)]'),
+      due: get('MEALS.map(([m]) => mealDue(todayKey(), m))'), meal: get('nextMeal()'), recent: get('recentFoods().map(e => e.id)'),
+      protein: get('[proteinClose(), proteinClose(todayKey(), 8), proteinClose(todayKey(), 20), proteinClose(shift(todayKey(), -1), 21)]'),
+      proj: get('projection()'),
+      atw: get(`['egg', 'dal', 'paneer', 'whey', 'rice', 'c_chilla'].map(id => food(id)).map(f => f && [f.id, atwater(f), atwaterOff(f)])`),
+      // Last, as they change the state: entries filled in from their food, then steps taken again from the chosen source.
+      backfill: get('[backfillMacros(), Object.entries(S.food).flatMap(([k, l]) => l.map((e, i) => [k, i, e.c ?? null, e.ft ?? null, e.g ?? null, e.src ?? null]))]'),
+      repick: get(`(() => { S.settings.stepSrc = 'Google Fit'; memo.clear(); const n = stepsRepick(); return [n, S.steps]; })()`),
     },
   };
 }
-const file = n => n === 'ref' ? REF : path.join(OUT, `${n}.json`);
+const file = n => n === 'ref' ? REF : n === 'foodlib' ? path.join(path.dirname(REF), 'foods.json') : path.join(OUT, `${n}.json`);
 
 function check() {
   const bad = [];

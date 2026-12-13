@@ -7204,6 +7204,1802 @@
     "onSd": null,
     "hr": null
    }
+  ],
+  "nights": [
+   {
+    "k": "2026-11-20",
+    "rhr": {
+     "v": 58,
+     "src": "strap"
+    },
+    "rhrShow": {
+     "v": 58,
+     "src": "strap"
+    },
+    "skin": null,
+    "pick": 4202,
+    "lift": null
+   },
+   {
+    "k": "2026-11-19",
+    "rhr": {
+     "v": 60.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 60.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-11-18",
+    "rhr": {
+     "v": 60,
+     "src": "strap"
+    },
+    "rhrShow": {
+     "v": 60,
+     "src": "strap"
+    },
+    "skin": null,
+    "pick": null,
+    "lift": {
+     "src": "watch",
+     "kind": "Strength training",
+     "app": "Zepp",
+     "og": false,
+     "t": 1795024800000,
+     "dur": 3000,
+     "avg": 127.6,
+     "max": 136,
+     "z": [
+      0,
+      3000,
+      0,
+      0
+     ],
+     "noHr": false,
+     "corrected": true,
+     "strength": true,
+     "load": 70,
+     "ez": [
+      30,
+      20,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "k": "2026-11-17",
+    "rhr": {
+     "v": 58.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 58.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-11-16",
+    "rhr": {
+     "v": 56.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 56.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": 9875,
+    "lift": null
+   },
+   {
+    "k": "2026-11-15",
+    "rhr": {
+     "v": 60,
+     "src": "strap"
+    },
+    "rhrShow": {
+     "v": 60,
+     "src": "strap"
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-11-14",
+    "rhr": {
+     "v": 56.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 56.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-11-13",
+    "rhr": {
+     "v": 59,
+     "src": "strap"
+    },
+    "rhrShow": {
+     "v": 59,
+     "src": "strap"
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-11-12",
+    "rhr": {
+     "v": 59.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 59.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": 9440,
+    "lift": null
+   },
+   {
+    "k": "2026-11-11",
+    "rhr": {
+     "v": 57.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 57.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-11-10",
+    "rhr": {
+     "v": 59,
+     "src": "strap"
+    },
+    "rhrShow": {
+     "v": 59,
+     "src": "strap"
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-11-09",
+    "rhr": null,
+    "rhrShow": null,
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-11-08",
+    "rhr": {
+     "v": 57.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 57.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": 8474,
+    "lift": null
+   },
+   {
+    "k": "2026-11-07",
+    "rhr": {
+     "v": 59,
+     "src": "strap"
+    },
+    "rhrShow": {
+     "v": 59,
+     "src": "strap"
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-11-06",
+    "rhr": {
+     "v": 59.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 59.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-11-05",
+    "rhr": {
+     "v": 58,
+     "src": "strap"
+    },
+    "rhrShow": {
+     "v": 58,
+     "src": "strap"
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-11-04",
+    "rhr": {
+     "v": 58.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 58.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": 6883,
+    "lift": null
+   },
+   {
+    "k": "2026-11-03",
+    "rhr": {
+     "v": 60.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 60.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-11-02",
+    "rhr": {
+     "v": 58,
+     "src": "strap"
+    },
+    "rhrShow": {
+     "v": 58,
+     "src": "strap"
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-11-01",
+    "rhr": {
+     "v": 58.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 58.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-10-31",
+    "rhr": null,
+    "rhrShow": null,
+    "skin": null,
+    "pick": 9839,
+    "lift": null
+   },
+   {
+    "k": "2026-10-30",
+    "rhr": {
+     "v": 58.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 58.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-10-29",
+    "rhr": {
+     "v": 61.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 61.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-10-28",
+    "rhr": {
+     "v": 57.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 57.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-10-27",
+    "rhr": {
+     "v": 55.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 55.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": 11505,
+    "lift": null
+   },
+   {
+    "k": "2026-10-26",
+    "rhr": {
+     "v": 60.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 60.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-10-25",
+    "rhr": {
+     "v": 60.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 60.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-10-24",
+    "rhr": {
+     "v": 56.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 56.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-10-23",
+    "rhr": {
+     "v": 57.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 57.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": 8137,
+    "lift": null
+   },
+   {
+    "k": "2026-10-22",
+    "rhr": {
+     "v": 55.75,
+     "src": "watch",
+     "adj": true
+    },
+    "rhrShow": {
+     "v": 55.75,
+     "src": "watch",
+     "adj": true
+    },
+    "skin": null,
+    "pick": null,
+    "lift": null
+   },
+   {
+    "k": "2026-10-21",
+    "rhr": null,
+    "rhrShow": null,
+    "skin": null,
+    "pick": null,
+    "lift": null
+   }
+  ],
+  "rhrTrend": {
+   "now": 58.714285714285715,
+   "delta": -0.154135338345867,
+   "n": 7
+  },
+  "strap": true,
+  "sends": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "ready": {
+   "level": "easy",
+   "why": [
+    [
+     3,
+     "HRV 7-day average 40 ms, below your usual range of 43–50",
+     "hrv"
+    ]
+   ],
+   "R": {
+    "now": 58.714285714285715,
+    "delta": -0.154135338345867,
+    "n": 7
+   },
+   "src": {
+    "strap": true,
+    "week": true,
+    "night": true
+   },
+   "V": {
+    "now": {
+     "rmssd": 38,
+     "hr": 58,
+     "q": 90
+    },
+    "n": 8,
+    "week": 3,
+    "provisional": true,
+    "base": 46.36870675871542,
+    "lo": 43.29437237348402,
+    "hi": 49.66134969986446,
+    "baseCv": 3.576171950443987,
+    "day": "low",
+    "roll": 40.28134975147646,
+    "state": "low",
+    "cv": null
+   },
+   "WH": {
+    "n": 0,
+    "now": null,
+    "need": 10
+   },
+   "BR": {
+    "n": 0,
+    "now": null,
+    "need": 10
+   }
+  },
+  "ill": {
+   "on": false,
+   "nights": [
+    {
+     "k": "2026-11-19",
+     "rhr": {
+      "v": 60.75,
+      "src": "watch",
+      "m": 58.6875,
+      "s": 1.8062391868188443,
+      "up": false
+     },
+     "hrv": {
+      "need": 10,
+      "none": true
+     },
+     "skin": null
+    },
+    {
+     "k": "2026-11-20",
+     "rhr": {
+      "v": 58,
+      "src": "strap",
+      "need": 10
+     },
+     "hrv": {
+      "need": 10,
+      "none": false
+     },
+     "skin": null
+    }
+   ],
+   "missing": [
+    "HRV needs 10 more nights of baseline",
+    "resting heart rate needs 10 more days of baseline"
+   ],
+   "ready": false,
+   "skinUp": false
+  },
+  "o2": {
+   "nights": [],
+   "low": [],
+   "left": [],
+   "ready": false,
+   "need": 5,
+   "on": false
+  },
+  "apps": [
+   "Zepp",
+   [
+    "Zepp"
+   ],
+   [
+    "Zepp",
+    "Google Fit"
+   ],
+   [
+    "Zepp",
+    "Google Fit",
+    "Samsung Health",
+    "Polar Flow",
+    "My Scale",
+    "another app",
+    "another app",
+    "another app",
+    "another app"
+   ]
+  ],
+  "wear": [
+   "5 days left out: watch worn under 10 h",
+   "5 days left out: watch worn under 10 h; 1 night left out: watch off during it"
+  ],
+  "due": [
+   false,
+   true,
+   true,
+   true
+  ],
+  "meal": "lunch",
+  "recent": [
+   "egg",
+   "chai",
+   "roti",
+   "paneer",
+   "milk",
+   "rice",
+   "dal",
+   "whey",
+   "poha"
+  ],
+  "protein": [
+   {
+    "have": 17,
+    "target": 140,
+    "gap": 124,
+    "want": 50,
+    "behind": true,
+    "m": "lunch",
+    "left": 3,
+    "share": 40,
+    "picks": [
+     {
+      "id": "whey",
+      "n": "Whey protein",
+      "kind": "powder",
+      "q": 1.5,
+      "p": 36,
+      "k": 180,
+      "score": 3,
+      "own": 0
+     },
+     {
+      "id": "egg_white_omelette",
+      "n": "Egg-white omelette",
+      "kind": "egg",
+      "q": 2.5,
+      "p": 38,
+      "k": 220,
+      "score": 2.3011363636363633,
+      "own": 0
+     },
+     {
+      "id": "soya",
+      "n": "Soya chunks",
+      "kind": "legume",
+      "q": 1.5,
+      "p": 39,
+      "k": 258,
+      "score": 2.1843023255813954,
+      "own": 0
+     }
+    ],
+    "kcalLeft": 1285
+   },
+   {
+    "have": 17,
+    "target": 140,
+    "gap": 124,
+    "want": 10,
+    "behind": false,
+    "m": "lunch",
+    "left": 3,
+    "share": 40,
+    "picks": [
+     {
+      "id": "whey",
+      "n": "Whey protein",
+      "kind": "powder",
+      "q": 1.5,
+      "p": 36,
+      "k": 180,
+      "score": 3,
+      "own": 0
+     },
+     {
+      "id": "egg_white_omelette",
+      "n": "Egg-white omelette",
+      "kind": "egg",
+      "q": 2.5,
+      "p": 38,
+      "k": 220,
+      "score": 2.3011363636363633,
+      "own": 0
+     },
+     {
+      "id": "soya",
+      "n": "Soya chunks",
+      "kind": "legume",
+      "q": 1.5,
+      "p": 39,
+      "k": 258,
+      "score": 2.1843023255813954,
+      "own": 0
+     }
+    ],
+    "kcalLeft": 1285
+   },
+   {
+    "have": 17,
+    "target": 140,
+    "gap": 124,
+    "want": 130,
+    "behind": true,
+    "m": "lunch",
+    "left": 3,
+    "share": 40,
+    "picks": [
+     {
+      "id": "whey",
+      "n": "Whey protein",
+      "kind": "powder",
+      "q": 1.5,
+      "p": 36,
+      "k": 180,
+      "score": 3,
+      "own": 0
+     },
+     {
+      "id": "egg_white_omelette",
+      "n": "Egg-white omelette",
+      "kind": "egg",
+      "q": 2.5,
+      "p": 38,
+      "k": 220,
+      "score": 2.3011363636363633,
+      "own": 0
+     },
+     {
+      "id": "soya",
+      "n": "Soya chunks",
+      "kind": "legume",
+      "q": 1.5,
+      "p": 39,
+      "k": 258,
+      "score": 2.1843023255813954,
+      "own": 0
+     }
+    ],
+    "kcalLeft": 1285
+   },
+   {
+    "have": 48,
+    "target": 140,
+    "gap": 93,
+    "want": 140,
+    "behind": true,
+    "m": "lunch",
+    "left": 1,
+    "share": 40,
+    "picks": [
+     {
+      "id": "whey",
+      "n": "Whey protein",
+      "kind": "powder",
+      "q": 1.5,
+      "p": 36,
+      "k": 180,
+      "score": 3,
+      "own": 0
+     },
+     {
+      "id": "egg_white_omelette",
+      "n": "Egg-white omelette",
+      "kind": "egg",
+      "q": 2.5,
+      "p": 38,
+      "k": 220,
+      "score": 2.3011363636363633,
+      "own": 0
+     },
+     {
+      "id": "soya",
+      "n": "Soya chunks",
+      "kind": "legume",
+      "q": 1.5,
+      "p": 39,
+      "k": 258,
+      "score": 2.1843023255813954,
+      "own": 0
+     }
+    ],
+    "kcalLeft": 525
+   }
+  ],
+  "proj": {
+   "perKg": null,
+   "n": 1,
+   "rate": -0.4666666666666667,
+   "waistNow": null,
+   "cut": 80,
+   "items": [
+    {
+     "label": "BMI 23",
+     "kg": 64.91519999999998,
+     "togo": 5.476165187774214,
+     "weeks": 11.7346396880876,
+     "date": "2027-02-10",
+     "early": "2027-01-14",
+     "late": "2027-04-11",
+     "open": false
+    }
+   ]
+  },
+  "atw": [
+   [
+    "egg",
+    73,
+    0.02666666666666667
+   ],
+   null,
+   [
+    "paneer",
+    286,
+    0.013793103448275862
+   ],
+   [
+    "whey",
+    121.5,
+    -0.012345679012345678
+   ],
+   [
+    "rice",
+    193.5,
+    0.007692307692307693
+   ],
+   null
+  ],
+  "backfill": [
+   31,
+   [
+    [
+     "2026-10-24",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-10-24",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-10-24",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-10-24",
+     3,
+     45,
+     8,
+     200,
+     "recipe"
+    ],
+    [
+     "2026-10-25",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-10-25",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-10-25",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-10-25",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-10-25",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-10-26",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-10-26",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-10-26",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-10-26",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-10-26",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-10-27",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-10-27",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-10-27",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-10-27",
+     3,
+     3,
+     1.5,
+     30,
+     "recipe"
+    ],
+    [
+     "2026-10-28",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-10-28",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-10-28",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-10-28",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-10-28",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-10-29",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-10-29",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-10-29",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-10-29",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-10-29",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-10-31",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-10-31",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-10-31",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-10-31",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-10-31",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-01",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-01",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-01",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-01",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-11-01",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-02",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-02",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-02",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-02",
+     3,
+     45,
+     8,
+     200,
+     "recipe"
+    ],
+    [
+     "2026-11-02",
+     4,
+     3,
+     1.5,
+     30,
+     "recipe"
+    ],
+    [
+     "2026-11-03",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-03",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-03",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-03",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-11-03",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-04",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-04",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-04",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-04",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-11-04",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-05",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-05",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-05",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-07",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-07",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-07",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-07",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-11-07",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-08",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-08",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-08",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-08",
+     3,
+     3,
+     1.5,
+     30,
+     "recipe"
+    ],
+    [
+     "2026-11-09",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-09",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-09",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-09",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-11-09",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-10",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-10",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-10",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-10",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-11-10",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-11",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-11",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-11",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-11",
+     3,
+     45,
+     8,
+     200,
+     "recipe"
+    ],
+    [
+     "2026-11-12",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-12",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-12",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-12",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-11-12",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-14",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-14",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-14",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-14",
+     3,
+     3,
+     1.5,
+     30,
+     "recipe"
+    ],
+    [
+     "2026-11-15",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-15",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-15",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-15",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-11-15",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-16",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-16",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-16",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-16",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-11-16",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-17",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-17",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-17",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-18",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-18",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-18",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-18",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-11-18",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-19",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-19",
+     1,
+     28,
+     0.3,
+     100,
+     null
+    ],
+    [
+     "2026-11-19",
+     2,
+     12,
+     7.5,
+     250,
+     "recipe"
+    ],
+    [
+     "2026-11-19",
+     3,
+     6,
+     25,
+     null,
+     null
+    ],
+    [
+     "2026-11-19",
+     4,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-20",
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-20",
+     1,
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  ],
+  "repick": [
+   8,
+   {
+    "2026-10-21": 11431,
+    "2026-10-22": 6369,
+    "2026-10-23": 8951,
+    "2026-10-24": 5261,
+    "2026-10-25": 10164,
+    "2026-10-26": 6001,
+    "2026-10-27": 12656,
+    "2026-10-28": 5029,
+    "2026-10-29": 9698,
+    "2026-10-30": 11143,
+    "2026-10-31": 10823,
+    "2026-11-01": 6220,
+    "2026-11-02": 4643,
+    "2026-11-03": 9760,
+    "2026-11-04": 7571,
+    "2026-11-05": 4428,
+    "2026-11-06": 5120,
+    "2026-11-07": 1000,
+    "2026-11-08": 9321,
+    "2026-11-09": 11162,
+    "2026-11-10": 5477,
+    "2026-11-11": 11189,
+    "2026-11-12": 10384,
+    "2026-11-13": 8404,
+    "2026-11-14": 6065,
+    "2026-11-15": 7630,
+    "2026-11-16": 10863,
+    "2026-11-17": 15000,
+    "2026-11-18": 5556,
+    "2026-11-19": 10075,
+    "2026-11-20": 4622
+   }
   ]
  }
 }
