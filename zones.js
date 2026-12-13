@@ -408,6 +408,9 @@ function peekable(t) {
     sh._anim = springRun({ from: h, to: base, w: 'medium', onUpdate: x => sheetMove(sh, x, h), onDone: () => { sh._anim = null; } });
   };
   document.addEventListener('touchstart', e => {
+    // A peek still up when a new finger lands lost its own finger's end (the system took the touch: a pop-up window,
+    // the notification shade, a call): it goes back down rather than staying stuck over the page.
+    if (g?.open) end(true);
     stop(); PEEK.swallow = 0;
     if (e.touches.length !== 1 || pop || !motionOK() || pagerBusy()) return;
     const el = peekable(e.target), t = e.touches[0];
@@ -438,6 +441,7 @@ function peekable(t) {
   };
   document.addEventListener('touchend', () => end(false));
   document.addEventListener('touchcancel', () => end(true));
+  PEEK.cancel = () => end(true);
   // The click a held finger may still end in has done its work already, whatever is under it now (the sheet's own
   // scrim, by then): a new touch is a new tap.
   document.addEventListener('click', e => { if (performance.now() < PEEK.swallow) { PEEK.swallow = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);

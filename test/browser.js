@@ -194,6 +194,46 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.strictEqual(await page.evaluate(() => pop?.kind), 'dayx');
     await page.evaluate(() => closePop()); await page.waitForTimeout(500);
   });
+  await test('a peek whose finger is taken by the system goes back down, and a window that changes settles the page', async () => {
+    // The phone takes the touch (a pop-up window, the notification shade): the page never hears the finger lift.
+    await go('recovery-sleep'); await page.evaluate(() => { scrollTo(0, 0); document.querySelector('#view [data-act="dayx"]').scrollIntoView({ block: 'center' }); });
+    await page.waitForTimeout(300);
+    // Touches made in the page, so that one can start and never end (the browser's own would still be held).
+    const touch = (type, sel, x, y) => page.evaluate(([type, sel, x, y]) => {
+      const el = sel ? document.querySelector(sel) : document.elementFromPoint(x, y), r = el.getBoundingClientRect();
+      const t = new Touch({ identifier: Date.now(), target: el, clientX: sel ? r.x + r.width / 2 : x, clientY: sel ? r.y + r.height / 2 : y });
+      el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [t], changedTouches: [t] }));
+    }, [type, sel, x, y]);
+    await touch('touchstart', '#view [data-act="dayx"]'); await page.waitForTimeout(550);
+    assert.strictEqual(await page.evaluate(() => pop?.kind), 'dayx', 'it peeks');
+    await touch('touchstart', null, 30, 30); await touch('touchend', null, 30, 30); await rest();
+    await page.waitForFunction(() => !pop && !document.querySelector('#sheet .sheet'), null, { timeout: 3000 }).catch(() => {});
+    assert.deepStrictEqual(await page.evaluate(() => [pop, !!document.querySelector('#sheet .sheet'), document.documentElement.classList.contains('sheet-up'), document.getElementById('view').style.transform]),
+      [null, false, false, ''], 'the next touch puts it away and the page comes forward');
+    // Held again, and this time the window itself changes under the finger.
+    await touch('touchstart', '#view [data-act="dayx"]'); await page.waitForTimeout(550);
+    assert.strictEqual(await page.evaluate(() => pop?.kind), 'dayx', 'it peeks again');
+    const vp = page.viewportSize();
+    await page.setViewportSize({ width: vp.width + 120, height: vp.height }); await page.waitForTimeout(200); await rest();
+    await page.waitForFunction(() => !pop && !document.querySelector('#sheet .sheet'), null, { timeout: 3000 }).catch(() => {});
+    await page.setViewportSize(vp); await page.waitForTimeout(300);
+    assert.deepStrictEqual(await page.evaluate(() => [pop, document.documentElement.classList.contains('sheet-up'), document.body.classList.contains('sheet-open')]), [null, false, false], 'a new window settles it');
+    // A sheet left part way down, with nothing moving it, comes back to rest when the app returns.
+    await page.evaluate(() => { location.hash = '#recovery-sleep'; }); await page.tap('#view [data-act="dayx"]'); await page.waitForTimeout(700);
+    await page.evaluate(() => { const sh = document.querySelector('#sheet .sheet'); sheetMove(sh, sh.offsetHeight - 30); document.dispatchEvent(new Event('visibilitychange')); });
+    await page.waitForTimeout(900); await rest();
+    assert.deepStrictEqual(await page.evaluate(() => [pop?.kind, document.querySelector('#sheet .sheet')?.style.transform || '']), ['dayx', ''], 'back at rest');
+    await page.evaluate(() => closePop()); await page.waitForTimeout(500);
+  });
+  // The quick log open beside the + of one layout closes when the window crosses into the other.
+  await test('the quick log closes when the window crosses between a phone layout and a tablet one', async () => {
+    await go('today'); await page.evaluate(() => quickOpen());
+    assert.ok(await page.evaluate(() => QUICK.on));
+    const vp = page.viewportSize();
+    await page.setViewportSize({ width: 960, height: vp.height }); await page.waitForTimeout(300);
+    assert.deepStrictEqual(await page.evaluate(() => [QUICK.on, document.body.classList.contains('quick')]), [false, false]);
+    await page.setViewportSize(vp); await page.waitForTimeout(400);
+  });
   await test('the arrow keys turn the page as the band does', async () => {
     await go('today'); await page.evaluate(() => { scrollTo(0, 0); document.activeElement?.blur(); });
     await page.keyboard.press('ArrowRight'); await rest();
