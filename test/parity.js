@@ -208,6 +208,102 @@ function expectedHandover(text) {
   c.text = text;
   return { raw: text, web: vm.runInContext('JSON.stringify(sanitize(JSON.parse(text)))', c) };
 }
+// ---------- beat-to-beat maths (hrv.js): synthetic strap recordings, each built to reach one branch ----------
+// Beats from a heart rate that rises and falls with breathing (rsa bpm at fb Hz) and with a slower wave (lf bpm at
+// 0.08 Hz), plus noise, rounded to whole ms as a strap gives them, so the inputs never depend on the platform's sine.
+function beatSeries(seed, { n, hr = 64, rsa = 4, fb = 0.25, lf = 1.5, noise = 14 }) {
+  const R = rng(seed), out = [];
+  let t = 0;
+  for (let i = 0; i < n; i++) {
+    const h = hr + rsa * Math.sin(2 * Math.PI * fb * t) + lf * Math.sin(2 * Math.PI * 0.08 * t);
+    const x = Math.round(60000 / h + (R() - 0.5) * noise);
+    out.push(x); t += x / 1000;
+  }
+  return out;
+}
+const BSCENES = {
+  // Five minutes at rest, breathing 15 a minute: nothing to correct, every measure and the full spectrum.
+  clean: () => ({ raw: beatSeries(3, { n: 300 }), fb: 0.25 }),
+  // The strap missed beats: two beats arrive as one.
+  missed: () => { const r = beatSeries(5, { n: 260 }); for (const i of [200, 120, 40]) r.splice(i, 2, r[i] + r[i + 1]); return { raw: r, fb: 0.25 }; },
+  // A spurious beat splits one in two.
+  extra: () => { const r = beatSeries(7, { n: 240 }); for (const i of [150, 50]) r.splice(i, 1, Math.round(r[i] * 0.35), Math.round(r[i] * 0.65)); return { raw: r, fb: 0.25 }; },
+  // An early beat and the pause after it.
+  ectopic: () => { const r = beatSeries(9, { n: 260 }); for (const i of [60, 130, 220]) { const s = r[i] + r[i + 1]; r[i] = Math.round(r[i] * 0.62); r[i + 1] = s - r[i]; } return { raw: r, fb: 0.25 }; },
+  // Beats that fit no pattern: one half again too long, one short beat before a normal one, two short beats in a row
+  // (no pause after the first, so not ectopic), a short last beat.
+  other: () => {
+    const r = beatSeries(13, { n: 200 });
+    r[70] = Math.round(r[70] * 1.5); r[150] = Math.round(r[150] * 0.55); r[100] = Math.round(r[100] * 0.35); r[101] = Math.round(r[101] * 0.4); r[199] = Math.round(r[199] * 0.6);
+    return { raw: r, fb: 0.25 };
+  },
+  // A steady heart with single beats off by 9% to 18%, long and short in turn, 0.2% apart: they fall on both sides of
+  // the 12% rule, so the rule is pinned to its value.
+  margin: () => {
+    const r = beatSeries(31, { n: 560, rsa: 1, lf: 0.5, noise: 6 });
+    for (let k = 0; k < 45; k++) { const i = 20 + 12 * k, d = 0.09 + 0.002 * k; r[i] = Math.round(r[i] * (k % 2 ? 1 - d : 1 + d)); }
+    return { raw: r, fb: 0.25 };
+  },
+  // Calm breathing, then slow paced breathing, with single beats lengthened by 150 to 710 ms, 20 ms apart: the
+  // allowed distance follows the spread of the beats around (5.2 quartile deviations over 91 beats) as it grows.
+  mixed: () => {
+    const r = [...beatSeries(37, { n: 200 }), ...beatSeries(41, { n: 260, hr: 66, rsa: 12, fb: 0.1, lf: 0, noise: 10 })];
+    for (let k = 0; k * 16 + 8 < r.length; k++) r[k * 16 + 8] += 150 + 20 * k;
+    return { raw: r, fb: 0.1 };
+  },
+  // Values no heart gives and gaps: alone among good beats, at the start, and a run too long to fill from neighbours.
+  range: () => {
+    const r = beatSeries(15, { n: 140 });
+    r[0] = 150; r[20] = 3000; r[21] = null; r[45] = 0; r[46] = 2400;
+    for (let i = 80; i < 92; i++) r[i] = i % 2 ? 100 : 5000;
+    return { raw: r, fb: 0.25 };
+  },
+  // Too few beats for anything but the list itself; a missing value among them.
+  tiny: () => ({ raw: [null, 900, 120], fb: 0.25 }),
+  // Enough beats for a spectrum, too few for a reading.
+  few: () => ({ raw: beatSeries(19, { n: 25 }), fb: 0.25 }),
+  // A metronome: no variability at all (log of zero, no ratio), too short for the spectrum.
+  flat: () => ({ raw: Array(45).fill(1000), fb: 0.25 }),
+  // About 75 s: long enough for HF, too short for LF.
+  minute: () => ({ raw: beatSeries(23, { n: 80 }), fb: 0.25 }),
+  // Paced breathing at 6 a minute: heart rate swings 25 bpm with each breath and none of it may be corrected.
+  slow: () => ({ raw: beatSeries(29, { n: 400, hr: 66, rsa: 12, fb: 0.1, lf: 0, noise: 10 }), fb: 0.1 }),
+};
+// Every figure to 12 significant digits: the spectrum goes through sine and cosine, which may differ in the last bit
+// between Node versions, and the fixtures are compared byte for byte. Whole numbers are kept as they are.
+const deep12 = v => Array.isArray(v) ? v.map(deep12) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep12(x)]))
+  : typeof v === 'number' && Number.isFinite(v) && !Number.isInteger(v) ? +v.toPrecision(12) : v;
+function expectedBeats({ raw, fb }) {
+  const c = engine(TODAY);
+  c.raw = raw; c.fb = fb;
+  const get = code => deep12(JSON.parse(JSON.stringify(vm.runInContext(code, c) ?? null)));
+  vm.runInContext('var C = rrClean(raw), S = lombScargle(C.rr), T = beatTimes(C.rr, 5e6);', c);
+  return {
+    raw, fb,
+    clean: get('C'),
+    metrics: get('hrvMetrics(raw)'),
+    plain: get('hrvMetrics(raw, false)'),
+    spectrum: get('S'),
+    bands: get('S && Object.fromEntries(Object.entries(BAND).map(([k, b]) => [k, bandPower(S, b)]))'),
+    peaks: get('S && [peakFreq(S, 0.1, 0.5), peakFreq(S, 0.04, 0.15, 1.5), peakFreq(S, 0.1, 0.5, 1e6), peakFreq(S, 0, 0.003), peakFreq(S, 0.6, 1), peakFreq(S, 0.0715, 0.0725, 1), peakFreq(S, 0.0795, 0.0805, 1)]'),
+    stats: get('[rrStats(C.rr), rrStats(C.rr, 5, Math.min(40, C.rr.length)), rrStats(C.rr, 3, 12)]'),
+    rolling: get('[rollingRmssd(C.rr), rollingRmssd(C.rr, 10)]'),
+    times: get('T'),
+    rsa: get('T.length ? rsaCycles(T, T[0][0] - 300, 1000 / fb) : null'),
+    share: get('[rhythmShare(raw, fb), rhythmShare(raw, 0), rhythmShare(raw, 0.3)]'),
+  };
+}
+// versus(): today's figure against your own history, every word and record.
+const VCASES = (() => {
+  const R = rng(41), h = Array.from({ length: 20 }, () => Math.round((40 + (R() - 0.5) * 12) * 10) / 10);
+  return [[null, h], [45, h.slice(0, 6)], [45, [...h.slice(0, 6), null, 'x']], [41, h], [44.5, h], [46.5, h], [49.1, h], [32.8, h], [52, h], [80, h], [36.5, h], [20, h], [41, null],
+    [40, Array(9).fill(40)], [41, Array(9).fill(40)], [h[3], h], [45.15, h.slice(0, 8)]];
+})();
+function expectedVersus() {
+  const c = engine(TODAY);
+  c.cases = VCASES;
+  return { cases: VCASES, expect: deep12(JSON.parse(JSON.stringify(vm.runInContext('cases.map(([v, h]) => versus(v, h))', c)))) };
+}
 function all() {
   const models = Object.fromEntries(Object.entries(MSCENES).map(([n, f]) => [`model-${n}`, expectedModel(...[].concat(f()))]));
   return {
@@ -218,6 +314,8 @@ function all() {
     ...Object.fromEntries(Object.entries(ESCENES).map(([n, f]) => [`energy-${n}`, expectedEnergy(f())])),
     ...Object.fromEntries(Object.entries(HSCENES).map(([n, f]) => [`hrv-${n}`, expectedHrv(f())])),
     ...Object.fromEntries(Object.entries(SSCENES).map(([n, f]) => [`store-${n}`, expectedStore(f())])),
+    ...Object.fromEntries(Object.entries(BSCENES).map(([n, f]) => [`beats-${n}`, expectedBeats(f())])),
+    'versus-cases': expectedVersus(),
     ref: ref(),
     foodlib: foodLib(),
     'foods-db': foodsDb(),

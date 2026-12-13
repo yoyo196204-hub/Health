@@ -383,4 +383,59 @@ class ParityTest {
             }
         }
     }
+
+    // ---------- the beat-to-beat maths (Beats.kt), as plain JSON values the way hrv.js gives them ----------
+    // Numbers as JSON holds them: whole numbers as doubles, and what JSON cannot hold (infinities) as null.
+    private fun j(x: Double?): Double? = x?.takeIf { it.isFinite() }
+    private fun kinds(k: Beats.Kinds) = o("missed" to n(k.missed), "extra" to n(k.extra), "ectopic" to n(k.ectopic), "other" to n(k.other), "range" to n(k.range))
+    private fun spec(S: Beats.Spectrum?) = S?.let { o("f" to it.f, "p" to it.p, "df" to it.df, "dur" to it.dur) }
+    private fun peak(p: Beats.Peak?) = p?.let { o("f" to it.f, "prom" to j(it.prom)) }
+    private fun metrics(m: Beats.Metrics?) = m?.let {
+        val r = o("n" to n(it.n), "beats" to n(it.beats), "dur" to it.dur, "rr" to it.rr, "hr" to it.hr, "rmssd" to it.rmssd, "ln" to j(it.ln),
+            "sdnn" to it.sdnn, "pnn50" to it.pnn50, "sd1" to it.sd1, "sd2" to it.sd2, "ratio" to it.ratio, "q" to it.q.toDouble(), "kinds" to kinds(it.kinds),
+            "minHr" to it.minHr, "maxHr" to it.maxHr).toMutableMap()
+        if (it.hf != null) r["hf"] = it.hf
+        if (it.hasLf) { r["lf"] = it.lf; r["lfhf"] = it.lfhf; r["lfnu"] = it.lfnu }
+        if (it.br != null) { r["br"] = it.br; r["brProm"] = j(it.brProm) }
+        r
+    }
+    private fun window(w: Beats.Window?) = w?.let {
+        o("n" to n(it.n), "dur" to it.dur, "rr" to it.rr, "hr" to it.hr, "rmssd" to it.rmssd, "ln" to j(it.ln), "sdnn" to it.sdnn, "pnn50" to it.pnn50,
+            "sd1" to it.sd1, "sd2" to it.sd2, "minHr" to j(it.minHr), "maxHr" to j(it.maxHr))
+    }
+
+    @Test fun beats() {
+        for ((name, fx) in fixtures("beats-")) {
+            val raw = (fx["raw"] as List<Any?>).map { it as Double? }
+            val fb = fx["fb"] as Double
+            val C = Beats.rrClean(raw)
+            close("$name clean", fx["clean"], o("rr" to C.rr, "bad" to C.bad, "n" to n(C.n), "kinds" to kinds(C.kinds), "fix" to C.fix.map(::n), "src" to C.src.map(::n)))
+            close("$name metrics", fx["metrics"], metrics(Beats.hrvMetrics(raw)))
+            close("$name plain", fx["plain"], metrics(Beats.hrvMetrics(raw, false)))
+            val S = Beats.lombScargle(C.rr)
+            close("$name spectrum", fx["spectrum"], spec(S))
+            close("$name bands", fx["bands"], S?.let { s -> Beats.BAND.mapValues { Beats.bandPower(s, it.value) } })
+            close("$name peaks", fx["peaks"], S?.let { s ->
+                listOf(Beats.peakFreq(s, 0.1, 0.5), Beats.peakFreq(s, 0.04, 0.15, 1.5), Beats.peakFreq(s, 0.1, 0.5, 1e6), Beats.peakFreq(s, 0.0, 0.003), Beats.peakFreq(s, 0.6, 1.0), Beats.peakFreq(s, 0.0715, 0.0725, 1.0), Beats.peakFreq(s, 0.0795, 0.0805, 1.0)).map(::peak)
+            })
+            close("$name stats", fx["stats"], listOf(Beats.rrStats(C.rr), Beats.rrStats(C.rr, 5, minOf(40, C.rr.size)), Beats.rrStats(C.rr, 3, 12)).map(::window))
+            close("$name rolling", fx["rolling"], listOf(Beats.rollingRmssd(C.rr), Beats.rollingRmssd(C.rr, 10)))
+            val T = Beats.beatTimes(C.rr, 5e6)
+            close("$name times", fx["times"], T.map { listOf(it.t, it.hr) })
+            close("$name rsa", fx["rsa"], if (T.isEmpty()) null else Beats.rsaCycles(T, T[0].t - 300, 1000 / fb)?.let { o("amp" to it.amp, "n" to n(it.n), "all" to it.all) })
+            close("$name share", fx["share"], listOf(Beats.rhythmShare(raw, fb), Beats.rhythmShare(raw, 0.0), Beats.rhythmShare(raw, 0.3)))
+        }
+    }
+
+    @Test fun versus() {
+        for ((name, fx) in fixtures("versus-")) {
+            val cases = fx["cases"] as List<List<Any?>>
+            val got = cases.map { (v, h) ->
+                val r = Beats.versus(v as Double?, h as List<Any?>?)
+                if (r.word == null) o("n" to n(r.n), "word" to null)
+                else o("n" to n(r.n), "m" to r.m, "s" to r.s, "z" to r.z, "pct" to r.pct!!.toDouble(), "word" to r.word, "lo" to r.lo, "hi" to r.hi, "rec" to r.rec)
+            }
+            close(name, fx["expect"], got)
+        }
+    }
 }
