@@ -82,7 +82,7 @@ function cleanRec(v) {
   return r;
 }
 function cleanPerson(p) {
-  if (!obj(p) || !PERSON_ID.test(p.id)) return null;
+  if (!obj(p) || typeof p.id !== 'string' || !PERSON_ID.test(p.id)) return null;
   const n = str(p.n, 30).trim();
   if (!n) return null;
   const r = { id: p.id, n };

@@ -1,0 +1,338 @@
+{
+ "today": "2026-11-20",
+ "state": {
+  "v": 4,
+  "profile": {
+   "sex": "m",
+   "dob": "1999-12-18",
+   "h": 183,
+   "w0": 94.5,
+   "waist0": 110,
+   "days": 3,
+   "equip": "gym",
+   "shoulder": true
+  },
+  "settings": {
+   "pace": "steady",
+   "protein": "std",
+   "prog": "hfb",
+   "rest": 0,
+   "dbStep": 2.5,
+   "remAm": "off",
+   "remWk": "off",
+   "remPm": "off",
+   "strapAuto": "on",
+   "amAuto": "on",
+   "hcWrite": "on",
+   "amPace": "off",
+   "hrvDur": 60,
+   "hrvPos": "lying",
+   "brPat": "rf",
+   "brRate": 6,
+   "brMin": 5,
+   "brHaptic": "on",
+   "spDur": 120,
+   "spPos": "sitting",
+   "haptics": "full",
+   "sound": "key",
+   "sndRing": "follow",
+   "sndVol": "normal",
+   "motion": "system",
+   "theme": "system",
+   "evening": "21",
+   "shakeUndo": "off",
+   "amOpen": "on",
+   "mealOpen": "on",
+   "og": "auto",
+   "followBurn": "on",
+   "stepMode": "auto",
+   "stepSrc": "auto",
+   "stepFixed": null
+  },
+  "weights": {},
+  "waist": {},
+  "steps": {},
+  "sleep": {},
+  "rhr": {},
+  "sleepx": {},
+  "manual": {
+   "weights": {},
+   "steps": {},
+   "sleep": {}
+  },
+  "wx": {},
+  "scr": {},
+  "ex": {},
+  "food": {},
+  "full": {},
+  "skip": {},
+  "lifts": {},
+  "prehab": {},
+  "swaps": {},
+  "cleared": {},
+  "hrv": {},
+  "tags": {},
+  "exps": {},
+  "reviews": {},
+  "lab": {},
+  "hrd": {},
+  "sth": {},
+  "gone": {
+   "steps": {},
+   "sleep": {},
+   "rhr": {},
+   "weights": {},
+   "wx": {},
+   "sleepx": {},
+   "hrd": {},
+   "sth": {},
+   "ex": {}
+  },
+  "cardio": {},
+  "pairs": {},
+  "calr": {},
+  "wmin": {},
+  "stb": {},
+  "custom": [],
+  "freq": {
+   "breakfast": {},
+   "lunch": {},
+   "snack": {},
+   "dinner": {}
+  },
+  "plates": [],
+  "people": [],
+  "meta": {
+   "exported": null,
+   "watch": null,
+   "sync": null,
+   "fresh": null,
+   "backup": null,
+   "bkv": null,
+   "h9": null,
+   "tgt": null,
+   "tnote": null,
+   "stp": null,
+   "edit": 1795176000000,
+   "welcomed": false,
+   "seq": 1,
+   "ver": null,
+   "wk": null,
+   "imported": null,
+   "back": null,
+   "og": null,
+   "rf": null,
+   "ogplan": null,
+   "acts": {},
+   "hcw": {}
+  },
+  "held": {
+   "weights": {},
+   "waist": {},
+   "steps": {},
+   "sleep": {},
+   "rhr": {},
+   "hrv": {},
+   "food": {}
+  },
+  "ok": {
+   "weights": {},
+   "waist": {},
+   "steps": {},
+   "sleep": {},
+   "rhr": {},
+   "hrv": {},
+   "food": {}
+  }
+ },
+ "expect": {
+  "settled": [
+   false,
+   true
+  ],
+  "meta": {
+   "tgt": {
+    "k": 1950,
+    "p": 140,
+    "at": "2026-11-20",
+    "sig": "steady|std|m|1999-12-18|183|3",
+    "d": 2534
+   },
+   "tnote": null,
+   "stp": null
+  },
+  "days": [],
+  "qtxt": [
+   "¼",
+   "½",
+   "¾",
+   "1",
+   "1½",
+   "2¼",
+   "2¾",
+   "3.33",
+   "9½",
+   "12.5",
+   "0.1",
+   "0.01"
+  ],
+  "trainDays": 3,
+  "og": false,
+  "hr": {
+   "est": 189,
+   "max": 189,
+   "maxSrc": "formula",
+   "rest": 70,
+   "restSrc": "a default until there are 3 morning checks",
+   "restDefault": true,
+   "zones": [
+    118,
+    141,
+    177
+   ]
+  },
+  "cal": {
+   "rest": {
+    "n": 0
+   },
+   "ex": {
+    "n": 0
+   },
+   "line": {
+    "n": 0,
+    "span": 0
+   },
+   "restOn": false,
+   "exOn": false,
+   "lineOn": false
+  },
+  "rhrMode": "strap",
+  "act": {
+   "mod": 0,
+   "vig": 0,
+   "who": 0,
+   "n": 0,
+   "strengthDays": 0
+  },
+  "load": {
+   "week": 0,
+   "usual": null,
+   "n7": 0,
+   "mono": null,
+   "span": 0,
+   "daily": {
+    "2026-10-24": 0,
+    "2026-10-25": 0,
+    "2026-10-26": 0,
+    "2026-10-27": 0,
+    "2026-10-28": 0,
+    "2026-10-29": 0,
+    "2026-10-30": 0,
+    "2026-10-31": 0,
+    "2026-11-01": 0,
+    "2026-11-02": 0,
+    "2026-11-03": 0,
+    "2026-11-04": 0,
+    "2026-11-05": 0,
+    "2026-11-06": 0,
+    "2026-11-07": 0,
+    "2026-11-08": 0,
+    "2026-11-09": 0,
+    "2026-11-10": 0,
+    "2026-11-11": 0,
+    "2026-11-12": 0,
+    "2026-11-13": 0,
+    "2026-11-14": 0,
+    "2026-11-15": 0,
+    "2026-11-16": 0,
+    "2026-11-17": 0,
+    "2026-11-18": 0,
+    "2026-11-19": 0,
+    "2026-11-20": 0
+   },
+   "out": [],
+   "out28": 0
+  },
+  "runs": [
+   {
+    "vals": [],
+    "out": [],
+    "valid": 0
+   },
+   {
+    "vals": [],
+    "out": [],
+    "valid": 0
+   }
+  ],
+  "live": {
+   "wt": 94.5,
+   "bmr": 1959.1230321697467,
+   "formula": 2533.690495746553,
+   "tdee": 2533.690495746553,
+   "perWk": 3,
+   "measured": null,
+   "trust": 0,
+   "held": false,
+   "follow": true,
+   "reliable": false,
+   "complete": 0,
+   "intake": null,
+   "deficit": 569.681535042858,
+   "live": 1950,
+   "adj": 86.416875,
+   "slope": null,
+   "steps": 2000,
+   "pf": 1.6,
+   "rho": 7033.1053708994805,
+   "liveProtein": 140,
+   "perMeal": 35,
+   "stepGoal": 3000,
+   "bmi": 28.218220908357964
+  },
+  "M": {
+   "E": null,
+   "conf": "none",
+   "nI": 0,
+   "formula": 2609.290495746553
+  },
+  "plan": {
+   "mode": "start",
+   "t": 3000,
+   "base": null,
+   "med": null
+  },
+  "T": {
+   "kcal": 1950,
+   "protein": 140,
+   "locked": true,
+   "next": "2026-11-23",
+   "fibre": 30
+  },
+  "burn": {
+   "v": 2533.690495746553,
+   "label": "Burn, formula",
+   "note": ""
+  },
+  "sleep": [
+   {
+    "n": 0,
+    "avg": null,
+    "out": 0,
+    "mid": null,
+    "midSd": null,
+    "onSd": null,
+    "hr": null
+   },
+   {
+    "n": 0,
+    "avg": null,
+    "out": 0,
+    "mid": null,
+    "midSd": null,
+    "onSd": null,
+    "hr": null
+   }
+  ]
+ }
+}

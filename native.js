@@ -819,6 +819,20 @@ function shellYou() {
     build: shellTxt(D, '.buildno'),
   };
 }
+// The weigh-in and the waist, drawn by the shell (android/app/src/main/java/app/health/Sheet.kt) over a native tab: its
+// words read out of the page's own sheet (view-today.js vWeigh), its figures from the same places it takes them.
+function shellSheet() {
+  if (pop?.kind !== 'weigh' || WIDE.matches) return null;
+  const s = WG.s, isW = s === 'weights', k = WG.k || todayKey(), D = shellDom(part(vWeigh));
+  const v = WG.v ?? S[s][k] ?? wgStart(s, k), last = Object.keys(S[s]).filter(x => x < k).sort().pop();
+  return {
+    kind: 'weigh', s, k, title: shellTxt(D, 'h1'), hint: shellTxt(D, '.eyebrow'),
+    days: [...D.querySelectorAll('.seg button')].map(b => [b.dataset.v, plainText(b.textContent)]),
+    v: r1(v), base: r1(wgBase(s)), step: isW ? 0.1 : 0.5, unit: isW ? 'kg' : 'cm', lo: LIMITS[s][0], hi: LIMITS[s][1],
+    first: !Object.keys(S[s]).length && WG.v == null, last: last ? dateLabel(last, { weekday: 'short', day: 'numeric', month: 'short' }) : '',
+    has: !!D.querySelector('[data-act="wgdel"]'), save: shellTxt(D, '[data-act="wgsave"]'),
+  };
+}
 // A row swiped in the shell: the same as the page's own swipe (view-food.js SWIPE), on the same entry.
 NEV.swipe = r => {
   if (!r || !/^(fdelrow|fagain)$/.test(r.s) || !Number.isInteger(r.i) || !SWIPE[r.s]) return;
@@ -845,15 +859,21 @@ function shellPush() {
   SHELL.queued = true;
   Promise.resolve().then(() => {
     SHELL.queued = false;
-    const cover = !!overlay || QUICK.on || !!pop || document.body.classList.contains('sheet-open');
-    let today = null, food = null, heart = null, insights = null, you = null;
+    let today = null, food = null, heart = null, insights = null, you = null, sheet = null;
     if (tab === 'today' && !overlay) try { today = shellToday(); } catch (e) { logError(e); }
     if (tab === 'food' && !overlay) try { food = shellFood(); } catch (e) { logError(e); }
     if (tab === 'recovery' && !overlay) try { heart = shellHeart(); } catch (e) { logError(e); }
     if (tab === 'review' && !overlay) try { insights = shellInsights(); } catch (e) { logError(e); }
     if (tab === 'me' && !overlay) try { you = shellYou(); } catch (e) { logError(e); }
-    SHELL.drawn = !cover && !!(today && tab === 'today' || food || heart || insights || you);
-    const msg = JSON.stringify({ tab, cover, today, food, heart, insights, you, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
+    const screen = !!(today && tab === 'today' || food || heart || insights || you);
+    // The weigh-in over a native screen is the shell's too (Sheet.kt); over any other it is the page's.
+    if (screen && pop?.kind === 'weigh' && !overlay && !QUICK.on) try { sheet = shellSheet(); } catch (e) { logError(e); }
+    // While the page's own copy of a sheet the shell drew is still leaving, it is not a cover either.
+    const leaving = !pop && /^weigh-/.test(document.querySelector('#sheet .sheet')?.dataset.key || '') && SHELL.sheet;
+    const cover = !!overlay || QUICK.on || (!!pop && !sheet) || (document.body.classList.contains('sheet-open') && !sheet && !leaving);
+    SHELL.sheet = !!sheet || !!leaving;
+    SHELL.drawn = !cover && screen;
+    const msg = JSON.stringify({ tab, cover, today, food, heart, insights, you, sheet, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
   });
 }

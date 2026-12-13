@@ -5,9 +5,9 @@
 // the clock has no summer time (India, or GitHub's UTC): the web engine reads days from local noon, which shifts an hour there.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const { seedV3 } = require('./seed.js');
+const { seedV3, seedDays } = require('./seed.js');
 const root = path.join(__dirname, '..'), OUT = path.join(root, 'android/app/src/test/resources/parity');
-const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js'];
+const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'experiments.js', 'opengym.js'];
 const SCRIPTS = ENGINE.map(f => new vm.Script(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 
 // The engine on a page without a browser, whose clock reads noon on `today`.
@@ -17,7 +17,7 @@ function engine(today) {
   const ctx = {
     console, Date: D, Math, JSON, Number, String, Object, Array, Set, Map, Intl, setTimeout, clearTimeout,
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
-    toast: () => {}, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} },
+    NEV: {}, censusPut: () => {}, toast: () => {}, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} },
   };
   ctx.self = ctx; ctx.window = ctx;
   vm.createContext(ctx);
@@ -204,9 +204,185 @@ function all() {
     ...Object.fromEntries(Object.entries(SCENES).map(([n, f]) => [`weight-${n}`, expected(f())])),
     ...Object.fromEntries(Object.entries(ESCENES).map(([n, f]) => [`energy-${n}`, expectedEnergy(f())])),
     ...Object.fromEntries(Object.entries(HSCENES).map(([n, f]) => [`hrv-${n}`, expectedHrv(f())])),
+    ...Object.fromEntries(Object.entries(SSCENES).map(([n, f]) => [`store-${n}`, expectedStore(f())])),
+    ...Object.fromEntries(Object.entries(MSCENES).map(([n, f]) => [`model-${n}`, expectedModel(...[].concat(f()))])),
+    ref: ref(),
   };
 }
-const file = n => path.join(OUT, `${n}.json`);
+// ---------- storage: what sanitize() keeps of a state, from a clean one to one built to break it ----------
+const SSCENES = {
+  seed: () => seedV3(new Date(TODAY + 'T12:00')),
+  empty: () => ({}),
+  notobject: () => [1, 2, 3],
+  // Everything typed wrong, out of range, too long or not a known id: the walls the store keeps.
+  hostile: () => ({
+    profile: { sex: 'x', dob: ['2026-01-01'], h: '183', w0: true, waist0: 999, days: '4', equip: 'pool', shoulder: 'yes' },
+    settings: { pace: 'faster', rest: '90', dbStep: 2.5, haptics: 'loud', stepSrc: '  Zepp  ', stepFixed: '7449', theme: ['dark'] },
+    weights: { [days(TODAY, 3)]: '91.2', [days(TODAY, 2)]: 0, [days(TODAY, 1)]: -4, [TODAY]: 'abc', 'not-a-day': 90, '2026-02-31': 90.5 },
+    waist: { [TODAY]: 1e9 }, steps: { [TODAY]: '0x10', [days(TODAY, 1)]: ' 12000 ', [days(TODAY, 2)]: '' },
+    sleep: { [TODAY]: 30 }, rhr: { [TODAY]: 20, [days(TODAY, 1)]: 120 },
+    food: {
+      [TODAY]: [
+        { id: 'egg', n: '  Egg  ', k: 78, p: 6, q: 2, m: 'breakfast', c: 1, src: 'usda', bc: '12345678', t: 1.7e12 },
+        { id: 'x', n: 'Half pair', k: 100, c: 20, q: 1, m: 'tea' }, { id: '__proto__', n: 'Bad', k: 1, q: 1 }, { id: 'big', n: 'Feast', k: 4000, q: 2 },
+        { id: 'many', n: 'Many', k: 10, q: 30 }, { id: 'noq', n: 'No amount', k: 10 }, 'string', null,
+      ],
+      [days(TODAY, 1)]: [{ id: 'huge', n: 'All held', k: 5000, q: 5 }],
+    },
+    lifts: { [TODAY]: { prog: 'toString', day: 'constructor', ex: { toString: [[50, 5]], 'Leg press': [[100, 8], 'x', [null, null]], 'og:3785': [[20, 10]], 'og:999999': [[1, 1]], '': [[1, 1]], 'x:\nodd': [[1, 1]] }, sx: { toString: 'x' }, t0: 1.7e12, t1: 1.6e12, src: 'og', ow: ['a', 5, ''] } },
+    cardio: { [TODAY]: [{ dur: 600, m: 1, eff: 'vig', kind: 'run' }, { dur: 1200, z: ['60', 300], avg: 140, max: 170, tr: [0, 0], a1: [[0, 0.75123, 140.4], [1, 9, 1]], vt1: 150.6, hr0: 160, hrr: 30.4 }, { dur: 0 }] },
+    hrv: { [TODAY]: { rmssd: '45', hr: 55, q: 99, pos: 'upside', rr: Array(25).fill(900), pnn: 200 }, [days(TODAY, 1)]: { rmssd: 250, hr: 60 }, [days(TODAY, 2)]: { rmssd: 4, hr: 60 } },
+    lab: { [TODAY]: [{ kind: 'live', t: 1.7e12, rmssd: 40, hr: 60, dur: 300, ser: [[1.4, 60.6, 40.04], [2, 300]], seg: [['rest', 0, 60, 60, 40, 6, 99, 0.9], ['toString', 0, 60], [['rest'], 0, 60]] }, { kind: 'rf', t: 1.7e12, best: 6, seg: [[5, 1, 2], [6, 2, 3]] }, { kind: 'nope', t: 1.7e12 }] },
+    sleepx: { [TODAY]: { d: 60, l: 200, r: 90, w: 'x', on: -30, seg: [[0, 30, 2], [30, 20, '3'], [50, 0, 4]] } },
+    wx: { [TODAY]: { sa: 5000, o2: 50, rp: 1 }, [days(TODAY, 1)]: { nothing: 1 } },
+    scr: { [TODAY]: { b: Array(32).fill(16), a: { '  YouTube ': 45.6, '': 3, x: 999 } } },
+    ex: { [TODAY]: [{ s: 1.7e12, e: 1.7e12 + 36e5, h: [[120, 60], [10, 5], 'x'], kcal: 300, og: true, ti: '  Push  ' }, { s: 1.7e12, e: 1.7e12 }] },
+    tags: { [TODAY]: ['none', 'alc'], [days(TODAY, 1)]: ['none'], [days(TODAY, 2)]: 'alc' },
+    exps: { [TODAY]: { c: 'toString', o: 'x', n: 14 } },
+    swaps: { [TODAY]: { 'leg-press': 'toString', toString: 'leg-press' } },
+    cleared: { 'leg-press': ['2026-01-01'], toString: TODAY },
+    gone: { steps: { [TODAY]: 1, [days(TODAY, 1)]: 2 }, ex: { '1700000000000': 1, '17': 1 } },
+    pairs: { '1700000000000': { a: '80', n: 3 }, 'abc': { a: 80, n: 3 } },
+    calr: { '1700000000000': { s: 61.25, q: 'x', w: 60.6, hn: 1.6 }, '1700000000001': { s: 61, h: { a: 60.04, n: 12.4 } } },
+    wmin: { '1700000000000': [70, 'x', null, 300], '1700000000001': [] },
+    stb: { [TODAY]: { '  Zepp ': 1200.6, '': 5, a: 'x' } },
+    freq: { breakfast: { egg: 3, toString: 1, ['__proto__']: 2, zero: 0 }, nope: { a: 1 } },
+    manual: { weights: { [TODAY]: true, [days(TODAY, 1)]: 2 } },
+    skip: { [TODAY]: ['lunch', 'lunch', 'snack', 3] }, full: { [TODAY]: 'yes', [days(TODAY, 1)]: false },
+    people: [{ id: ['pabcd'], n: 'List id' }, { id: 'pabcd1', n: '  Asha ', sex: 'f', by: 1990.4, note: '' }, { id: 'p1', n: 'Short id' }],
+    plates: [{ n: ' Plate ', items: [{ id: 'egg', n: 'Egg', k: 78, q: 2 }] }, { n: 'Empty', items: [] }],
+    custom: [{ id: 'mine', n: 'Mine', k: 100, cat: 'a-very-long-category-name', q: 9 }],
+    meta: { exported: [TODAY], watch: TODAY, sync: '1700000000000', tgt: { k: 2000, at: TODAY, p: 10, d: 2600 }, h9: { id: 'AA:BB', name: 'Polar', t: 1 }, seq: -1, ver: 'v'.repeat(20), acts: { a: 1.7e12, b: 1.8e12, 'bad key!': 1.7e12 }, hcw: { [TODAY]: 90.4, x: 90 }, stp: { t: 8000, base: 7000, at: TODAY, last: { at: TODAY, from: 7000, hit: 'x' } }, back: { to: TODAY, empty: 120 } },
+    held: { weights: { [days(TODAY, 9)]: 400 }, food: { [days(TODAY, 9)]: [{ id: 'h', n: 'Held', k: 9000, q: 1 }] } },
+    ok: { rhr: { [days(TODAY, 1)]: 120 }, food: { [days(TODAY, 1)]: 3 } },
+  }),
+};
+function expectedStore(raw) {
+  const c = engine(TODAY);
+  c.raw = JSON.parse(JSON.stringify(raw));
+  return { raw: c.raw, expect: JSON.parse(JSON.stringify(vm.runInContext('sanitize(raw)', c))) };
+}
+
+// The engine's reference tables, for the Kotlin engine to read (engine/Ref.kt): the same lists the web engine checks
+// stored data against, written from the web engine itself so the two can never hold different ones.
+const REF = path.join(root, 'android/app/src/main/resources/engine/ref.json');
+function ref() {
+  const c = engine(TODAY);
+  return JSON.parse(JSON.stringify(vm.runInContext(`({
+    version: VERSION, me: ME, meals: MEALS.map(m => m[0]), mainMeals: MAIN_MEALS, pace: Object.keys(PACE),
+    programs: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, Object.keys(p.days)])),
+    exercises: Object.keys(EXD), oldNames: OLDNAMES, sx: Object.keys(SX), kinds: KINDS.map(k => k[0]),
+    kindNames: KINDS.map(k => k[1]), paceRate: Object.fromEntries(Object.entries(PACE).map(([k, p]) => [k, p[1]])),
+    programPer: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, p.per])),
+    dayTags: DAYTAGS.map(t => t[0]), liveTags: Object.keys(LIVETAGS), expChanges: Object.keys(EXP_CHANGES), expOut: Object.keys(EXP_OUT),
+    held: HELD, limits: LIMITS, manual: MANUAL, foodSrc: FOOD_SRC,
+    settings: Object.fromEntries(Object.entries(SETTINGS).map(([k, [a, d]]) => [k, { allowed: a, def: d }])),
+    openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
+  })`, c)));
+}
+// ---------- the day's model (model.js): food totals, wear, sessions, heart zones, the targets ----------
+const at = (k, h, m = 0) => +new Date(`${k}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+const MSCENES = {
+  // The test seed: 44 days of everything, lifting by openGym's rules (so the programme's days are the training days).
+  seed: () => seedV3(new Date(TODAY + 'T12:00')),
+  // The seed with the last ten days as a watch and strap leave them: 5-minute heart rate, traces, times.
+  days: () => { const S = seedV3(new Date(TODAY + 'T12:00')); seedDays(S, new Date(TODAY + 'T12:00')); return S; },
+  // A watch wearer who logs no breakfast, sets a fixed step target, follows the formula, and wears a strap now and then.
+  watch: () => {
+    const R = rng(41), S = {
+      profile: { sex: 'f', dob: '1993-07-14', h: 168, w0: 72, waist0: 84, days: 4 },
+      settings: { followBurn: 'off', protein: 'high', stepMode: 'fixed', stepFixed: 9000, pace: 'faster' },
+      weights: {}, steps: {}, stb: {}, manual: { steps: {} }, wx: {}, ex: {}, food: {}, full: {}, skip: {}, cardio: {}, pairs: {}, hrv: {}, rhr: {}, hrd: {}, sleep: {}, sleepx: {},
+      meta: { fresh: { k: { sleep: { src: 'Zepp' }, heart: { src: 'Zepp' } } } },
+    };
+    const F = (id, n, u, k, p, m, q = 1, x = {}) => ({ id, n, u, k, p, fb: 3, cat: 'x', q, m, ...x });
+    for (let n = 34; n >= 0; n--) {
+      const k = days(TODAY, n);
+      if (R() < 0.8) S.weights[k] = Math.round((72 - (34 - n) * 0.06 + (R() - 0.5)) * 10) / 10;
+      if (n <= 30) {
+        S.steps[k] = Math.round(4000 + R() * 8000);
+        if (n % 4 === 0) S.stb[k] = { Zepp: S.steps[k], 'Google Fit': Math.round(S.steps[k] * 1.1) };
+        if (n % 5 === 0) S.wx[k] = { wm: n % 10 === 0 ? 420 : 900 };
+        S.rhr[k] = 60 + Math.round(R() * 6);
+        S.sleep[k] = Math.round((6.5 + R()) * 10) / 10;
+      }
+      if (n >= 1 && n <= 28 && n % 7) {
+        const L = [F('dal', 'Dal', '1 katori', 160, 9, 'lunch'), F('rice', 'Rice', '100 g', 130, 3, 'lunch', 1.5, { g: 100, c: 28, ft: 0.3 }), F('milk', 'Milk', '1 glass (250 ml)', 150, 8, 'snack', 1, { g: 250 })];
+        if (n % 3) L.push(F('paneer', 'Paneer', '1 katori', 320, 20, 'dinner', n % 2 ? 1 : 0.75, { c: 6, ft: 25 }), F('roti', 'Roti', '1 medium', 100, 3, 'dinner', 2));
+        if (n % 9 === 0) L.push(F('poha', 'Pohe', '1 plate', 270, 6, 'breakfast'));
+        if (n % 6 === 0) L.push(F('whey', 'Whey', '30 g', 120, 24, 'snack', 1, { g: 30 }));
+        S.food[k] = L;
+        if (n % 3 === 0) S.skip[k] = ['dinner'];
+      }
+    }
+    S.food[TODAY] = [F('chai', 'Chai', '1 cup', 90, 3, 'breakfast'), F('egg', 'Egg', '1 egg', 78, 6, 'breakfast', 2.25)];
+    S.full[days(TODAY, 2)] = false; S.full[days(TODAY, 5)] = true;
+    // Typed steps stand; a count far under the walk the watch recorded is left out.
+    S.manual.steps[days(TODAY, 3)] = 1; S.steps[days(TODAY, 3)] = 15000;
+    S.steps[days(TODAY, 8)] = 900; S.wx[days(TODAY, 8)] = { bm: 40 };
+    // Worn 9½ hours from a history file: under the 10 that make a day. A walk alone shows a count too low.
+    S.wx[days(TODAY, 11)] = { wm: 570 };
+    // Watch workouts: runs and walks with heart rate, one sent by two apps, a lift, yoga, a walk with none.
+    const W = (k, h0, mins, kind, src, h, x = {}) => ({ s: at(k, h0), e: at(k, h0) + mins * 6e4, k: kind, src, h, kcal: 200, ...x });
+    for (const n of [1, 3, 6, 9, 12, 16, 20, 24, 27]) {
+      const k = days(TODAY, n), a = 112 + n * 2;
+      S.ex[k] = [W(k, 7, 40, n % 2 ? 'Run' : 'Walk', 'Zepp', [[a, 600], [a + 15, 1200], [a + 30, 600]])];
+      // The strap on the same session, and the two averages paired: the watch is put on the strap's scale.
+      S.cardio[k] = [{ t: at(k, 7), kind: n % 2 ? 'run' : 'walk', dur: 2400, avg: a + 18, max: a + 40, z: [0, 1200, 1000, 200], tr: Array.from({ length: 96 }, (_, i) => a + 10 + (i % 12)) }];
+      S.pairs[at(k, 7)] = { a: a + 14, n: 30 };
+    }
+    S.ex[days(TODAY, 2)] = [W(days(TODAY, 2), 18, 50, 'Strength training', 'Zepp', [[118, 1800], [132, 1200]]), W(days(TODAY, 2), 18, 45, 'Weight training', 'Gadgetbridge', [[120, 600]]), W(days(TODAY, 2), 21, 30, 'Yoga', 'Zepp', [])];
+    S.ex[days(TODAY, 8)] = [W(days(TODAY, 8), 9, 60, 'Walk', 'Zepp', [])];
+    S.ex[days(TODAY, 13)] = [W(days(TODAY, 13), 17, 45, 'Walk', 'Zepp', [])]; S.steps[days(TODAY, 13)] = 1000;
+    S.cardio[days(TODAY, 4)] = [{ t: at(days(TODAY, 4), 6), dur: 1500, m: 1, eff: 'vig', kind: 'cycle' }];
+    for (const n of [0, 2, 5, 7, 10, 13, 15, 18]) S.hrv[days(TODAY, n)] = { rmssd: 38 + n, hr: 58 + (n % 3), q: 90 };
+    // Five-minute heart rate: one day worn all day, one with the watch off all afternoon, today so far, and the nights.
+    const bins = (off0, off1) => Array.from({ length: 288 }, (_, i) => (i >= off0 && i < off1 ? 0 : 60 + (i % 20)));
+    S.hrd[days(TODAY, 1)] = bins(0, 0); S.hrd[days(TODAY, 2)] = bins(150, 230); S.hrd[days(TODAY, 3)] = bins(10, 30); S.hrd[TODAY] = bins(100, 150);
+    for (const n of [1, 2, 3]) S.sleepx[days(TODAY, n)] = { d: 60, l: 200, r: 80, w: 20, on: -40, off: 380, hr: 54 };
+    S.sleepx[days(TODAY, 3)].on = 20;
+    return S;
+  },
+  // A target held from last week on the same profile: one week's move is capped. A step plan due its fortnight's look.
+  settle: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2300, p: 150, at: shift(todayKey(), -10), sig: targetSig(), d: 2600 };
+    S.meta.stp = { t: 6000, base: 6000, at: shift(todayKey(), -15), last: null };`],
+  // Last week's target from another profile: the new one applies at once. A plan whose fortnight was not met holds.
+  resig: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2300, p: 150, at: shift(todayKey(), -10), sig: 'old', d: 2600 };
+    S.meta.stp = { t: 9900, base: 7000, at: shift(todayKey(), -14), last: null };`],
+  // Nothing at all.
+  empty: () => ({}),
+};
+function expectedModel(raw, prep = '') {
+  const c = engine(TODAY);
+  c.raw = JSON.parse(JSON.stringify(raw));
+  vm.runInContext(`var S = sanitize(raw); var day = todayKey(); ${prep} save(); var state = JSON.parse(JSON.stringify(S));`, c);
+  const get = code => JSON.parse(JSON.stringify(vm.runInContext(code, c) ?? null));
+  const state = get('state');
+  const settled = get('[settleSteps(), settleTargets()]');
+  const has = k => get(`['food', 'steps', 'sleep', 'ex', 'cardio', 'lifts', 'hrd', 'wx', 'sleepx'].some(s => S[s][${JSON.stringify(k)}] != null)`);
+  const ks = [...Array(46).keys()].map(n => days(TODAY, n)).filter(has);
+  return {
+    today: TODAY, state,
+    expect: {
+      settled, meta: get('({ tgt: S.meta.tgt ?? null, tnote: S.meta.tnote ?? null, stp: S.meta.stp ?? null })'),
+      days: ks.map(k => get(`(k => ({ k, tot: totals(k), meals: Object.fromEntries(MEALS.map(([m]) => [m, totals(k, m)])), full: isComplete(k), miss: mealsMissing(k),
+        usual: usualMeals(k), steps: stepsOn(k), valid: validDay(k), wear: wear(k), low: stepsLow(k), sleep: sleepOn(k), worn: nightWorn(k), sess: sessions(k), lifted: liftedOn(k),
+        portions: (S.food[k] || []).map(portion) }))(${JSON.stringify(k)})`)),
+      qtxt: get('[0.25, 0.5, 0.75, 1, 1.5, 2.25, 2.75, 3.33, 9.5, 12.5, 0.1, 0.01].map(qtxt)'),
+      trainDays: get('trainDays()'), og: get('ogOn()'),
+      hr: get('hrProfile()'), cal: get('calibration()'), rhrMode: get('rhrMode()'),
+      act: get('activityWeek()'), load: get('trainingLoad()'),
+      runs: get('[stepRun(range(7)), stepRun(range(28))]'),
+      live: get('(({ model, stepPlan, ...L }) => L)(liveTargets())'),
+      M: get('(({ E, conf, sd, nI, formula }) => ({ E, conf, sd, nI, formula }))(liveTargets().model)'),
+      plan: get('liveTargets().stepPlan'),
+      T: get('(({ kcal, protein, locked, next, fibre }) => ({ kcal, protein, locked, next, fibre }))(targets())'),
+      burn: get('burnUsed()'),
+      sleep: get('[sleepStats(), sleepStats(7)]'),
+    },
+  };
+}
+const file = n => n === 'ref' ? REF : path.join(OUT, `${n}.json`);
 
 function check() {
   const bad = [];
@@ -216,7 +392,7 @@ function check() {
   }
   return bad;
 }
-module.exports = { check };
+module.exports = { check, all };
 
 if (require.main === module) {
   if (process.argv.includes('--check')) {
@@ -224,7 +400,7 @@ if (require.main === module) {
     if (bad.length) { console.log(`Parity fixtures out of date (${bad.join(', ')}): run node test/parity.js and the Kotlin tests.`); process.exit(1); }
     console.log('ok    parity fixtures match the web engine');
   } else {
-    fs.mkdirSync(OUT, { recursive: true });
+    fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(path.dirname(REF), { recursive: true });
     for (const [n, fx] of Object.entries(all())) fs.writeFileSync(file(n), JSON.stringify(fx, null, 1) + '\n');
     console.log(`Wrote ${Object.keys(all()).length} fixtures to ${path.relative(root, OUT)}.`);
   }

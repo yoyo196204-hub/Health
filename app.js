@@ -124,6 +124,8 @@ function banners() {
 function render() {
   if (!viewOnly || memoDay !== todayKey()) memo.clear();
   viewOnly = false; memoDay = todayKey(); softQueued = false;
+  // The step target's fortnightly look, then the week's calorie target (model.js).
+  settleSteps();
   settleTargets();
   // An evidence sheet (or, in landscape, a recording) opened from a page keeps that page underneath it.
   const base = underOf(overlay);

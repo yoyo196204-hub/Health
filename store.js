@@ -8,6 +8,10 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const LIMITS = { weights: [30, 250], waist: [40, 200], steps: [1, 100000], sleep: [0.5, 24], rhr: [25, 150] };
 const MANUAL = ['weights', 'steps', 'sleep'];   // streams the watch can fill; what you type always wins
 const BAD = new Set(['__proto__', 'constructor', 'prototype']);
+// A date where a value is expected: a string in date form (a list holding one is not one, though it reads as one).
+function isDay(v) { return typeof v === 'string' && DATE.test(v); }
+// A known id: one of the table's own keys, never one every object has (toString, valueOf).
+function own(o, k) { return typeof k === 'string' && Object.hasOwn(o, k); }
 const SETTINGS = {
   pace: [Object.keys(PACE), 'steady'], protein: [['std', 'high'], 'std'], prog: [Object.keys(PROGRAMS), 'hfb'],
   rest: [[0, 60, 90, 120, 150, 180, 240], 0], dbStep: [[1, 2, 2.5], 2.5],
@@ -55,7 +59,7 @@ function cleanExp(v) {
   if (!known(C, v.c) || !known(O, v.o) || n == null) return null;
   const r = { c: v.c, o: v.o, n: Math.round(n) }, x = num(v.x, -720, 30000);
   if (x != null) r.x = Math.round(x);
-  if (DATE.test(v.end)) r.end = v.end;
+  if (isDay(v.end)) r.end = v.end;
   return r;
 }
 // A weekly review as it was saved: what moved, the days logged of seven, one thing to keep and one to change.
@@ -107,8 +111,8 @@ function cleanPlate(x) {
 // anything else the library does not know.
 function liftId(name) {
   if (typeof name !== 'string' || BAD.has(name) || !name || name.length > 64) return null;
-  if (EXD[name] || /^x:./.test(name) || (/^og:\d{1,6}$/.test(name) && ogx(name.slice(3)))) return name;
-  return OLDNAMES[name] || 'x:' + name.slice(0, 50);
+  if (own(EXD, name) || /^x:./s.test(name) || (/^og:\d{1,6}$/.test(name) && ogx(name.slice(3)))) return name;
+  return (own(OLDNAMES, name) && OLDNAMES[name]) || 'x:' + name.slice(0, 50);
 }
 function cleanLift(v) {
   if (!obj(v) || !obj(v.ex)) return null;
@@ -120,10 +124,10 @@ function cleanLift(v) {
     if (sets.some(s => s[0] != null || s[1] != null)) ex[id] = (ex[id] || []).concat(sets).slice(0, 12);
   }
   if (!Object.keys(ex).length) return null;   // an emptied session is not a session
-  const prog = PROGRAMS[v.prog] ? v.prog : 'hfb', day = str(v.day, 8);
-  const r = { prog, day: PROGRAMS[prog].days[day] ? day : Object.keys(PROGRAMS[prog].days)[0], ex };
+  const prog = own(PROGRAMS, v.prog) ? v.prog : 'hfb', day = str(v.day, 8);
+  const r = { prog, day: own(PROGRAMS[prog].days, day) ? day : Object.keys(PROGRAMS[prog].days)[0], ex };
   const sx = {};
-  if (obj(v.sx)) for (const id of Object.keys(v.sx).slice(0, 30)) if (ex[id] && SX[v.sx[id]]) sx[id] = v.sx[id];
+  if (obj(v.sx)) for (const id of Object.keys(v.sx).slice(0, 30)) if (own(ex, id) && own(SX, v.sx[id])) sx[id] = v.sx[id];
   if (Object.keys(sx).length) r.sx = sx;
   const t0 = num(v.t0, 1e12, 1e13), t1 = num(v.t1, 1e12, 1e13);
   if (t0 != null) r.t0 = t0;
@@ -212,7 +216,7 @@ function cleanLab(v) {
     const rr = keepRR(v.rr, RR_KEEP_LIVE); if (rr) r.rr = rr;
     // ser: [seconds in, heart rate, RMSSD of the minute before]; seg: [tag, start s, length s, bpm, RMSSD, breaths/min, % clean, α1].
     if (Array.isArray(v.ser)) { const ser = v.ser.slice(0, 720).filter(x => Array.isArray(x) && num(x[0], 0, 36000) != null && num(x[1], 25, 230) != null).map(x => [Math.round(x[0]), Math.round(x[1]), num(x[2], 1, 400) != null ? r1(x[2]) : null]); if (ser.length) r.ser = ser; }
-    if (Array.isArray(v.seg)) { const seg = v.seg.slice(0, 16).filter(x => Array.isArray(x) && LIVETAGS[x[0]] && num(x[1], 0, 36000) != null && num(x[2], 1, 36000) != null)
+    if (Array.isArray(v.seg)) { const seg = v.seg.slice(0, 16).filter(x => Array.isArray(x) && own(LIVETAGS, x[0]) && num(x[1], 0, 36000) != null && num(x[2], 1, 36000) != null)
       .map(x => [x[0], Math.round(x[1]), Math.round(x[2]), num(x[3], 25, 230), num(x[4], 1, 400), num(x[5], 3, 40), num(x[6], 0, 100), num(x[7], 0.1, 2.5)]); if (seg.length) r.seg = seg; }
   }
   return r;
@@ -337,11 +341,11 @@ function sanitize(raw) {
     if (/^\d{13}$/.test(t) && Array.isArray(a) && a.length && a.length <= 600) { const m = a.map(x => num(x, 30, 230)); if (m.some(x => x != null)) wmin[t] = m.map(x => x == null ? null : Math.round(x * 10) / 10); }
   }
   const h9 = obj(meta.h9), tg = obj(meta.tgt);
-  const ids = o => { const r = {}; if (obj(o)) for (const id of Object.keys(o).slice(0, 60)) if (EXD[id] && DATE.test(o[id])) r[id] = o[id]; return r; };
+  const ids = o => { const r = {}; if (obj(o)) for (const id of Object.keys(o).slice(0, 60)) if (own(EXD, id) && isDay(o[id])) r[id] = o[id]; return r; };
   const R = {
     v: VERSION,
     profile: {
-      sex: p.sex === 'f' || p.sex === 'm' ? p.sex : ME.sex, dob: DATE.test(p.dob) ? p.dob : ME.dob,
+      sex: p.sex === 'f' || p.sex === 'm' ? p.sex : ME.sex, dob: isDay(p.dob) ? p.dob : ME.dob,
       h: num(p.h, 120, 230) ?? ME.h, w0: num(p.w0, 30, 250) ?? ME.w0, waist0: num(p.waist0, 40, 200) ?? ME.waist0,
       days: num(p.days, 2, 6) ?? ME.days, equip: p.equip === 'home' || p.equip === 'gym' ? p.equip : ME.equip,
       shoulder: typeof p.shoulder === 'boolean' ? p.shoulder : ME.shoulder,
@@ -360,7 +364,7 @@ function sanitize(raw) {
     // Main meals you said you skipped that day: skipped is not the same as not logged (which is missing, never zero).
     skip: dated(raw.skip, v => { const x = Array.isArray(v) ? [...new Set(v.filter(m => MAIN_MEALS.includes(m)))] : []; return x.length ? x : null; }),
     lifts: dated(raw.lifts, cleanLift), prehab: dated(raw.prehab, v => v === true ? true : null),
-    swaps: dated(raw.swaps, v => { const r = {}; if (obj(v)) for (const a of Object.keys(v).slice(0, 12)) if (EXD[a] && EXD[v[a]]) r[a] = v[a]; return Object.keys(r).length ? r : null; }, 30),
+    swaps: dated(raw.swaps, v => { const r = {}; if (obj(v)) for (const a of Object.keys(v).slice(0, 12)) if (own(EXD, a) && own(EXD, v[a])) r[a] = v[a]; return Object.keys(r).length ? r : null; }, 30),
     cleared: ids(raw.cleared),
     hrv: dated(raw.hrv, cleanHrv),
     tags: dated(raw.tags, cleanTags),
@@ -383,22 +387,22 @@ function sanitize(raw) {
     // Other people who wear the strap (rec.js): their recordings never touch your own data.
     people: typeof cleanPerson === 'function' ? list(raw.people, 40, cleanPerson) : [],
     meta: {
-      exported: DATE.test(meta.exported) ? meta.exported : null, watch: DATE.test(meta.watch) ? meta.watch : null,
-      sync: num(meta.sync, 1e12, 1e13), fresh: cleanFresh(meta.fresh), backup: DATE.test(meta.backup) ? meta.backup : null,
+      exported: isDay(meta.exported) ? meta.exported : null, watch: isDay(meta.watch) ? meta.watch : null,
+      sync: num(meta.sync, 1e12, 1e13), fresh: cleanFresh(meta.fresh), backup: isDay(meta.backup) ? meta.backup : null,
       // The last backup read back after writing (safe.js): when, where, whether it matched, its checksum.
       bkv: obj(meta.bkv) && num(meta.bkv.at, 1e12, 1e13) != null ? { at: +meta.bkv.at, ok: meta.bkv.ok === true, where: str(meta.bkv.where, 60), sum: str(meta.bkv.sum, 24) } : null,
       h9: h9 && str(h9.id, 64) ? Object.assign({ id: str(h9.id, 64), name: str(h9.name, 40) }, num(h9.t, 1e12, 1e13) ? { t: num(h9.t, 1e12, 1e13) } : {}) : null,
-      tgt: tg && num(tg.k, 800, 6000) != null && DATE.test(tg.at) ? Object.assign({ k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) }, num(tg.d, 500, 9000) != null ? { d: +tg.d } : {}) : null,
+      tgt: tg && num(tg.k, 800, 6000) != null && isDay(tg.at) ? Object.assign({ k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) }, num(tg.d, 500, 9000) != null ? { d: +tg.d } : {}) : null,
       // Why the calorie target last moved, and the step target's start and fortnightly review (model.js).
-      tnote: obj(meta.tnote) && num(meta.tnote.from, 800, 6000) != null && num(meta.tnote.to, 800, 6000) != null && DATE.test(meta.tnote.at) ? { from: +meta.tnote.from, to: +meta.tnote.to, at: meta.tnote.at, why: meta.tnote.why === 'burn' ? 'burn' : 'steps', capped: meta.tnote.capped === true, seen: meta.tnote.seen === true } : null,
-      stp: obj(meta.stp) && num(meta.stp.t, 1000, 30000) != null && num(meta.stp.base, 1000, 30000) != null && DATE.test(meta.stp.at)
-        ? { t: +meta.stp.t, base: +meta.stp.base, at: meta.stp.at, last: obj(meta.stp.last) && DATE.test(meta.stp.last.at) ? { from: num(meta.stp.last.from, 0, 30000) || 0, hit: num(meta.stp.last.hit, 0, 400) || 0, of: num(meta.stp.last.of, 0, 400) || 0, raised: meta.stp.last.raised === true, at: meta.stp.last.at } : null } : null,
-      edit: num(meta.edit, 1e12, 1e13), welcomed: meta.welcomed === true, seq: num(meta.seq, 0, 1e12) || 0, ver: str(meta.ver, 12) || null, wk: DATE.test(meta.wk) ? meta.wk : null, imported: str(meta.imported, 40) || null,
+      tnote: obj(meta.tnote) && num(meta.tnote.from, 800, 6000) != null && num(meta.tnote.to, 800, 6000) != null && isDay(meta.tnote.at) ? { from: +meta.tnote.from, to: +meta.tnote.to, at: meta.tnote.at, why: meta.tnote.why === 'burn' ? 'burn' : 'steps', capped: meta.tnote.capped === true, seen: meta.tnote.seen === true } : null,
+      stp: obj(meta.stp) && num(meta.stp.t, 1000, 30000) != null && num(meta.stp.base, 1000, 30000) != null && isDay(meta.stp.at)
+        ? { t: +meta.stp.t, base: +meta.stp.base, at: meta.stp.at, last: obj(meta.stp.last) && isDay(meta.stp.last.at) ? { from: num(meta.stp.last.from, 0, 30000) || 0, hit: num(meta.stp.last.hit, 0, 400) || 0, of: num(meta.stp.last.of, 0, 400) || 0, raised: meta.stp.last.raised === true, at: meta.stp.last.at } : null } : null,
+      edit: num(meta.edit, 1e12, 1e13), welcomed: meta.welcomed === true, seq: num(meta.seq, 0, 1e12) || 0, ver: str(meta.ver, 12) || null, wk: isDay(meta.wk) ? meta.wk : null, imported: str(meta.imported, 40) || null,
       // Reading back through Health Connect's history: the oldest day read so far, empty chunks in a row, and whether it is done.
-      back: obj(meta.back) && DATE.test(meta.back.to) ? { to: meta.back.to, empty: num(meta.back.empty, 0, 99) || 0, done: meta.back.done === true, at: num(meta.back.at, 1e12, 1e13) } : null,
+      back: obj(meta.back) && isDay(meta.back.to) ? { to: meta.back.to, empty: num(meta.back.empty, 0, 99) || 0, done: meta.back.done === true, at: num(meta.back.at, 1e12, 1e13) } : null,
       og: obj(meta.og) && num(meta.og.at, 1e12, 1e13) != null ? { at: +meta.og.at, file: str(meta.og.file, 60), seen: str(meta.og.seen, 90) } : null,
-      rf: obj(meta.rf) && num(meta.rf.rate, 3, 10) != null && DATE.test(meta.rf.at) ? { rate: +meta.rf.rate, at: meta.rf.at } : null,
-      ogplan: obj(meta.ogplan) && DATE.test(meta.ogplan.at) ? { sig: str(meta.ogplan.sig, 16), at: meta.ogplan.at } : null,
+      rf: obj(meta.rf) && num(meta.rf.rate, 3, 10) != null && isDay(meta.rf.at) ? { rate: +meta.rf.rate, at: meta.rf.at } : null,
+      ogplan: obj(meta.ogplan) && isDay(meta.ogplan.at) ? { sig: str(meta.ogplan.sig, 16), at: meta.ogplan.at } : null,
       // Each day's weight as last written to Health Connect: what to add, change or take back next time.
       // Answers from a notification already taken in (native.js): id → when, the newest 60.
       acts: obj(meta.acts) ? Object.fromEntries(Object.entries(meta.acts).filter(([k, v]) => /^[\w-]{1,40}$/.test(k) && num(v, 1e12, 1e13) != null).sort((a, b) => b[1] - a[1]).slice(0, 60)) : {},
