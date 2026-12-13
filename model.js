@@ -267,6 +267,17 @@ function settleSteps() {
 // never offered); the gap is shared over the meals left, at least 15 g and at most 40 g a meal (a meal's response to
 // protein levels off, so more than that at once adds little: model.js, spread). Each food is sized to that share. Foods
 // you log often come first; the rest are the Indian protein foods the app carries.
+// The meal the hour belongs to: breakfast to 11, lunch to 15, a snack to 18, then dinner.
+function nextMeal() { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 18 ? 'snack' : 'dinner'; }
+// Every different food logged in the last three weeks, newest first, with its numbers as you last logged it, so an
+// edited entry or a quick add comes back exactly as it was.
+function recentFoods() {
+  return cached('recentFoods', () => {
+    const seen = new Map();
+    for (const k of Object.keys(S.food).sort().reverse().slice(0, 21)) for (const e of [...S.food[k]].reverse()) if (!seen.has(e.id)) seen.set(e.id, e);
+    return [...seen.values()].slice(0, 40);
+  });
+}
 const PCLOSE = { min: 15, max: 40, done: 8 };
 const CLOSERS = { dairy: ['paneer', 'amul_hp_paneer', 'curd', 'amul_dahi', 'greek', 'amul_hp_milk', 'amul_pbm', 'amul_pshake', 'epigamia'], egg: ['egg', 'omelette', 'egg_white_omelette'],
   legume: ['soya', 'soya_bhaji', 'moong_chilla', 'sprouts', 'usal', 'sattu', 'chana', 'tofu'], powder: ['whey'] };

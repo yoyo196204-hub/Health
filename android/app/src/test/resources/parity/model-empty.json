@@ -333,6 +333,360 @@
     "onSd": null,
     "hr": null
    }
+  ],
+  "nights": [],
+  "rhrTrend": {
+   "now": null,
+   "delta": null,
+   "n": 0
+  },
+  "strap": false,
+  "sends": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "ready": {
+   "level": "unknown",
+   "why": [],
+   "R": {
+    "now": null,
+    "delta": null,
+    "n": 0
+   },
+   "src": {
+    "strap": false,
+    "week": false,
+    "night": false
+   },
+   "V": {
+    "now": null,
+    "n": 0,
+    "week": 0,
+    "need": 7
+   },
+   "WH": {
+    "n": 0,
+    "now": null,
+    "need": 10
+   },
+   "BR": {
+    "n": 0,
+    "now": null,
+    "need": 10
+   }
+  },
+  "ill": {
+   "on": false,
+   "nights": [
+    {
+     "k": "2026-11-19",
+     "rhr": null,
+     "hrv": {
+      "need": 14,
+      "none": true
+     },
+     "skin": null
+    },
+    {
+     "k": "2026-11-20",
+     "rhr": null,
+     "hrv": {
+      "need": 14,
+      "none": true
+     },
+     "skin": null
+    }
+   ],
+   "missing": [
+    "no resting heart rate for the night before",
+    "HRV needs 14 more nights of baseline",
+    "no resting heart rate for last night"
+   ],
+   "ready": false,
+   "skinUp": false
+  },
+  "o2": {
+   "nights": [],
+   "low": [],
+   "left": [],
+   "ready": false,
+   "need": 5,
+   "on": false
+  },
+  "apps": [
+   null,
+   [],
+   [],
+   [
+    "Zepp",
+    "Google Fit",
+    "Samsung Health",
+    "Polar Flow",
+    "My Scale",
+    "another app",
+    "another app",
+    "another app",
+    "another app"
+   ]
+  ],
+  "wear": [
+   "",
+   ""
+  ],
+  "due": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "meal": "lunch",
+  "recent": [],
+  "protein": [
+   {
+    "have": 0,
+    "target": 140,
+    "gap": 140,
+    "want": 50,
+    "behind": true,
+    "m": "lunch",
+    "left": 3,
+    "share": 40,
+    "picks": [
+     {
+      "id": "whey",
+      "n": "Whey protein",
+      "kind": "powder",
+      "q": 1.5,
+      "p": 36,
+      "k": 180,
+      "score": 2.5,
+      "own": 0
+     },
+     {
+      "id": "egg_white_omelette",
+      "n": "Egg-white omelette",
+      "kind": "egg",
+      "q": 2.5,
+      "p": 38,
+      "k": 220,
+      "score": 2.3011363636363633,
+      "own": 0
+     },
+     {
+      "id": "soya",
+      "n": "Soya chunks",
+      "kind": "legume",
+      "q": 1.5,
+      "p": 39,
+      "k": 258,
+      "score": 2.1843023255813954,
+      "own": 0
+     }
+    ],
+    "kcalLeft": 1950
+   },
+   {
+    "have": 0,
+    "target": 140,
+    "gap": 140,
+    "want": 10,
+    "behind": false,
+    "m": "lunch",
+    "left": 3,
+    "share": 40,
+    "picks": [
+     {
+      "id": "whey",
+      "n": "Whey protein",
+      "kind": "powder",
+      "q": 1.5,
+      "p": 36,
+      "k": 180,
+      "score": 2.5,
+      "own": 0
+     },
+     {
+      "id": "egg_white_omelette",
+      "n": "Egg-white omelette",
+      "kind": "egg",
+      "q": 2.5,
+      "p": 38,
+      "k": 220,
+      "score": 2.3011363636363633,
+      "own": 0
+     },
+     {
+      "id": "soya",
+      "n": "Soya chunks",
+      "kind": "legume",
+      "q": 1.5,
+      "p": 39,
+      "k": 258,
+      "score": 2.1843023255813954,
+      "own": 0
+     }
+    ],
+    "kcalLeft": 1950
+   },
+   {
+    "have": 0,
+    "target": 140,
+    "gap": 140,
+    "want": 130,
+    "behind": true,
+    "m": "lunch",
+    "left": 3,
+    "share": 40,
+    "picks": [
+     {
+      "id": "whey",
+      "n": "Whey protein",
+      "kind": "powder",
+      "q": 1.5,
+      "p": 36,
+      "k": 180,
+      "score": 2.5,
+      "own": 0
+     },
+     {
+      "id": "egg_white_omelette",
+      "n": "Egg-white omelette",
+      "kind": "egg",
+      "q": 2.5,
+      "p": 38,
+      "k": 220,
+      "score": 2.3011363636363633,
+      "own": 0
+     },
+     {
+      "id": "soya",
+      "n": "Soya chunks",
+      "kind": "legume",
+      "q": 1.5,
+      "p": 39,
+      "k": 258,
+      "score": 2.1843023255813954,
+      "own": 0
+     }
+    ],
+    "kcalLeft": 1950
+   },
+   {
+    "have": 0,
+    "target": 140,
+    "gap": 140,
+    "want": 140,
+    "behind": true,
+    "m": "lunch",
+    "left": 3,
+    "share": 40,
+    "picks": [
+     {
+      "id": "whey",
+      "n": "Whey protein",
+      "kind": "powder",
+      "q": 1.5,
+      "p": 36,
+      "k": 180,
+      "score": 2.5,
+      "own": 0
+     },
+     {
+      "id": "egg_white_omelette",
+      "n": "Egg-white omelette",
+      "kind": "egg",
+      "q": 2.5,
+      "p": 38,
+      "k": 220,
+      "score": 2.3011363636363633,
+      "own": 0
+     },
+     {
+      "id": "soya",
+      "n": "Soya chunks",
+      "kind": "legume",
+      "q": 1.5,
+      "p": 39,
+      "k": 258,
+      "score": 2.1843023255813954,
+      "own": 0
+     }
+    ],
+    "kcalLeft": 1950
+   }
+  ],
+  "proj": {
+   "perKg": null,
+   "n": 1,
+   "rate": null,
+   "waistNow": null,
+   "cut": 90,
+   "items": [
+    {
+     "label": "90 kg",
+     "kg": 90,
+     "togo": 4.5,
+     "weeks": null,
+     "date": null,
+     "early": null,
+     "late": null,
+     "open": false
+    },
+    {
+     "label": "BMI 25",
+     "kg": 83.72250000000001,
+     "togo": 10.77749999999999,
+     "weeks": null,
+     "date": null,
+     "early": null,
+     "late": null,
+     "open": false
+    },
+    {
+     "label": "BMI 23",
+     "kg": 77.02470000000001,
+     "togo": 17.47529999999999,
+     "weeks": null,
+     "date": null,
+     "early": null,
+     "late": null,
+     "open": false
+    }
+   ]
+  },
+  "atw": [
+   [
+    "egg",
+    73,
+    0.02666666666666667
+   ],
+   null,
+   [
+    "paneer",
+    286,
+    0.013793103448275862
+   ],
+   [
+    "whey",
+    121.5,
+    -0.012345679012345678
+   ],
+   [
+    "rice",
+    193.5,
+    0.007692307692307693
+   ],
+   null
+  ],
+  "backfill": [
+   0,
+   []
+  ],
+  "repick": [
+   0,
+   {}
   ]
  }
 }

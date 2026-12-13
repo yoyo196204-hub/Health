@@ -126,7 +126,71 @@ class ParityTest {
             val B = M.burnUsed()
             close("$name burn", e["burn"], o("v" to B.v, "label" to B.label, "note" to B.note))
             close("$name sleep", e["sleep"], listOf(sleep(M.sleepStats()), sleep(M.sleepStats(7))))
+            later(name, M, S, e)
         }
+    }
+
+    private fun rest(r: Model.Rest?) = r?.let { o("v" to it.v, "src" to it.src) + (if (it.adj) o("adj" to true) else o()) + (if (it.odd) o("odd" to true) else o()) }
+    private fun skin(x: Model.Skin?) = x?.let { if (it.need != null) o("v" to it.v, "need" to n(it.need)) else o("v" to it.v, "m" to it.m, "s" to it.s, "dev" to it.dev, "up" to it.up) }
+    private fun pick(p: Model.Pick) = o("id" to p.id, "n" to p.n, "kind" to p.kind, "q" to p.q, "p" to p.p, "k" to p.k, "score" to p.score, "own" to p.own)
+    private fun protein(x: Model.Protein) = o("have" to x.have, "target" to x.target, "gap" to x.gap, "want" to x.want, "behind" to x.behind, "m" to x.m, "left" to n(x.left),
+        "share" to x.share, "picks" to x.picks.map(::pick), "kcalLeft" to x.kcalLeft)
+    private fun trend(t: Model.RhrTrend) = o("now" to t.now, "delta" to t.delta, "n" to n(t.n))
+    private fun illRhr(r: Model.IllRhr?) = r?.let { if (it.m == null) o("v" to it.v, "src" to it.src, "need" to n(it.need!!)) else o("v" to it.v, "src" to it.src, "m" to it.m, "s" to it.s, "up" to it.up) }
+    private fun illHrv(h: Model.IllHrv) = if (h.v == null) o("need" to n(h.need!!), "none" to h.none) else o("v" to h.v, "src" to h.src, "lo" to h.lo, "hi" to h.hi, "low" to h.low)
+    private fun o2n(x: Model.O2Night) = o("k" to x.k, "v" to x.v, "n" to x.n, "lo" to x.lo)
+
+    // The rules that come after the targets: resting heart rate, the day's verdict, illness, blood oxygen, sources,
+    // protein, the trend's goals, and last the two that change the state.
+    private fun later(name: String, M: Model, S: MJ, e: Map<String, Any?>) {
+        for (d in e["nights"] as List<Map<String, Any?>>) {
+            val k = d["k"] as String
+            close("$name nights $k", d, o("k" to k, "rhr" to rest(M.restingHR(k)), "rhrShow" to rest(M.restingHR(k, true)), "skin" to skin(M.skinDev(k)), "pick" to M.stepPick(k),
+                "lift" to M.liftHr(k)?.let(::sess)))
+        }
+        close("$name rhrTrend", e["rhrTrend"], trend(M.rhrTrend()))
+        close("$name strap", e["strap"], M.strapInUse())
+        close("$name sends", e["sends"], listOf("hrv" to "hv", "breathing" to "br", "spo2" to "o2n", "skin" to "sk").map { (a, b) -> M.watchSends(a, b) })
+        val Rd = M.readiness(); val ready = e["ready"] as Map<String, Any?>
+        close("$name ready", ready.filterKeys { it !in setOf("V", "WH", "BR") }, o("level" to Rd.level, "why" to Rd.why.map { listOf(it.w, it.text, it.kind) }, "R" to trend(Rd.R),
+            "src" to o("strap" to Rd.strap, "week" to Rd.week, "night" to Rd.night)))
+        close("$name ready V state", (ready["V"] as Map<String, Any?>)["state"], Rd.V.state)
+        close("$name ready WH state", (ready["WH"] as Map<String, Any?>)["state"], Rd.WH.state)
+        val I = M.illness()
+        close("$name ill", e["ill"], o("on" to I.on, "nights" to I.nights.map { o("k" to it.k, "rhr" to illRhr(it.rhr), "hrv" to illHrv(it.hrv), "skin" to skin(it.skin)) },
+            "missing" to I.missing, "ready" to I.ready, "skinUp" to I.skinUp))
+        val O = M.spo2Nights()
+        close("$name o2", e["o2"], o("nights" to O.nights.map(::o2n), "low" to O.low.map(::o2n), "left" to O.left, "ready" to O.ready, "need" to n(O.need), "on" to O.on))
+        close("$name apps", e["apps"], listOf(M.wornWatch(), M.dataApps(), M.stepSources(),
+            listOf("Zepp", "Fitness", "Shealth", "Polarflow", "My Scale", "com.x.y123", "abcdefghijklmnopqrstu", "", null).map(M::appLabel)))
+        val today = M.today
+        close("$name wear", e["wear"], listOf(M.wearNote(Days.range(28, today)), M.wearNote(Days.range(28, today), true)))
+        close("$name due", e["due"], Ref.get.meals.map { M.mealDue(today, it) })
+        close("$name meal", e["meal"], M.nextMeal())
+        close("$name recent", e["recent"], M.recentFoods().map { it["id"] })
+        close("$name protein", e["protein"], listOf(M.proteinClose(), M.proteinClose(today, 8), M.proteinClose(today, 20), M.proteinClose(Days.shift(today, -1), 21)).map(::protein))
+        val P = M.projection()
+        close("$name proj", e["proj"], o("perKg" to P.perKg, "n" to n(P.n), "rate" to P.rate, "waistNow" to P.waistNow, "cut" to P.cut, "items" to P.items.map {
+            o("label" to it.label, "kg" to it.kg, "togo" to it.togo, "weeks" to it.weeks, "date" to it.date, "early" to it.early, "late" to it.late, "open" to it.open) }))
+        close("$name atwater", e["atw"], listOf("egg", "dal", "paneer", "whey", "rice", "c_chilla").map { M.food(it) }.map { f -> f?.let { listOf(it["id"], M.atwater(it), M.atwaterOff(it)) } })
+        val bf = M.backfillMacros()
+        val rows = (S["food"] as Map<String, List<Map<String, Any?>>>).flatMap { (k, l) -> l.mapIndexed { i, x -> listOf(k, n(i), x["c"], x["ft"], x["g"], x["src"]) } }
+        close("$name backfill", e["backfill"], listOf(n(bf), rows))
+        (S["settings"] as MJ)["stepSrc"] = "Google Fit"; M.changed()
+        val rp = M.stepsRepick()
+        close("$name repick", e["repick"], listOf(n(rp), S["steps"]))
+    }
+
+    // The food database: the same foods by id from the same shipped files.
+    @Test fun foods() {
+        val root = listOf(".", "..", "../..", "../../..").map(::File).first { File(it, "products.js").isFile }
+        val read = { f: String, v: String -> Foods.listText(File(root, f).readText(), v) }
+        val db = Foods(read("products.js", "OFFDB"), read("whole.js", "ONDB"), read("indb.js", "INDBD"))
+        val dir = listOf("src/test/resources/parity", "app/src/test/resources/parity", "android/app/src/test/resources/parity").map(::File).first { it.isDirectory }
+        val rows = Json.parse(File(dir, "foods-db.json").readText()) as List<List<Any?>>
+        for (row in rows) close("foods ${row[0]}", row[1], db.food(row[0] as String))
+        // Before the lists are read, only the library is known, as on the page before Add food opens.
+        assertNull(Foods().food("b8901262010023")); assertEquals("egg", Foods().food("egg")?.get("id"))
     }
 
     @Test fun store() {
