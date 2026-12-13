@@ -1,0 +1,58 @@
+{
+ "raw": [
+  null,
+  900,
+  120
+ ],
+ "fb": 0.25,
+ "clean": {
+  "rr": [
+   900
+  ],
+  "bad": 0,
+  "n": 2,
+  "kinds": {
+   "missed": 0,
+   "extra": 0,
+   "ectopic": 0,
+   "other": 0,
+   "range": 0
+  },
+  "fix": [
+   0
+  ],
+  "src": [
+   0
+  ]
+ },
+ "metrics": null,
+ "plain": null,
+ "spectrum": null,
+ "bands": null,
+ "peaks": null,
+ "stats": [
+  null,
+  null,
+  null
+ ],
+ "rolling": [
+  [
+   null
+  ],
+  [
+   null
+  ]
+ ],
+ "times": [
+  [
+   5000000,
+   66.6666666667
+  ]
+ ],
+ "rsa": null,
+ "share": [
+  null,
+  null,
+  null
+ ]
+}
