@@ -84,6 +84,8 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     var insights by mutableStateOf<InsightsData?>(null)
     /** You: the targets and every setting, while You is open (each setting's own page is the page's). */
     var you by mutableStateOf<YouData?>(null)
+    /** The weigh-in or the waist, while the page has it open over a native screen (Sheet.kt). */
+    var sheet by mutableStateOf<WeighData?>(null)
     /** The backup needs you: a dot on the face at the top of each screen. */
     var youDue by mutableStateOf(false)
     var haptics by mutableStateOf("full")
@@ -105,6 +107,9 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
             val raw = t.toString()
             if (raw != lastToday) try { today = TodayData.of(t); lastToday = raw } catch (e: Exception) { onError(e) /* the last good Today stays */ }
         }
+        val sh = o.optJSONObject("sheet")
+        if (sh == null || sh.optString("kind") != "weigh") { sheet = null; lastSheet = "" }
+        else { val raw = sh.toString(); if (raw != lastSheet) try { sheet = WeighData.of(sh); lastSheet = raw } catch (e: Exception) { onError(e); sheet = null; lastSheet = "" } }
         if (tab == "food") {
             val f = o.optJSONObject("food")
             if (f == null) { food = null; lastFood = "" }
@@ -126,6 +131,7 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
             else { val raw = h.toString(); if (raw != lastYou) try { you = YouData.of(h); lastYou = raw } catch (e: Exception) { onError(e); you = null; lastYou = "" } }
         }
     }
+    private var lastSheet = ""
     private var lastInsights = ""
     private var lastYou = ""
     private var lastHeart = ""
@@ -270,6 +276,9 @@ fun Shell(a: MainActivity, s: ShellState, web: WebView) {
                     a.goTab(id)
                 }
             }
+
+            // Over the screen and its tab bar: the weigh-in and the waist.
+            SheetHost(if (which != null) s.sheet else null, Modifier.fillMaxSize()) { g -> a.go(g) }
 
             ToastHost(s, which != null, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = 64.dp + 18.dp)) { a.toastAct() }
         }

@@ -709,7 +709,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.strictEqual(await page.evaluate(() => day), first);
     await page.evaluate(() => { day = todayKey(); render(); });
   });
-  await test('phone shell: the weigh-in, the + button and a meal\'s + open, take taps, and hand Today back when they close', async () => {
+  await test('phone shell: the weigh-in (the shell\'s own sheet), the + button and a meal\'s + open, take taps, and hand Today back when they close', async () => {
     // Its own context, as the Android app: the shell draws Today and the tab bar and hides them while a sheet is up.
     const c2 = await browser.newContext({ ...pw.devices['Pixel 7'] }), p2 = await c2.newPage(), errs = [];
     p2.on('pageerror', e => errs.push(e.message));
@@ -725,7 +725,9 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.strictEqual(await cover(), false, 'Today is the shell\'s at the start');
     for (const [act, d, kind] of [['log', {}, 'log'], ['weigh', { s: 'weights' }, 'weigh'], ['addto', { m: 'breakfast' }, null]]) {
       await p2.evaluate(([a, x]) => __fromNative('act', { act: a, d: x }), [act, d]); await p2.waitForTimeout(450);
-      assert.strictEqual(await cover(), true, `${act}: the sheet covers the shell's Today`);
+      // The weigh-in is the shell's own sheet (Sheet.kt), drawn over its Today: no cover, and its figures handed over.
+      if (act === 'weigh') { const m = await p2.evaluate(() => window.__sh[window.__sh.length - 1]); assert.strictEqual(m.cover, false, 'the weigh-in is drawn by the shell'); assert.strictEqual(m.sheet?.kind, 'weigh'); assert.ok(m.today, 'over the shell\'s Today'); }
+      else assert.strictEqual(await cover(), true, `${act}: the sheet covers the shell's Today`);
       // A meal's + opens that meal's add page; the others open a sheet.
       if (kind) { assert.ok(await p2.evaluate(() => !!document.querySelector('#sheet .sheet')), `${act}: a sheet is up`); assert.strictEqual(await p2.evaluate(() => pop?.kind), kind); }
       else assert.deepStrictEqual(await p2.evaluate(() => [overlay?.type, overlay?.key]), ['add', 'breakfast']);
@@ -733,6 +735,14 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
         const v0 = await p2.evaluate(() => +document.querySelector('#wgin').value);
         await p2.tap('#sheet .step[data-d="1"]'); await p2.waitForTimeout(150);
         assert.ok(await p2.evaluate(() => +document.querySelector('#wgin').value) > v0, 'the + step takes a tap');
+        // Save in the shell's sheet: the number set there is kept, and the sheet closes without the shell's Today ever covered.
+        await p2.evaluate(v => __fromNative('act', { act: 'wgnat', d: { do: 'wgsave', k: todayKey(), v: String(v) } }), v0 + 0.3); await p2.waitForTimeout(80);
+        const seen = []; for (let i = 0; i < 12; i++) { seen.push(await cover()); await p2.waitForTimeout(40); }
+        assert.ok(!seen.includes(true), 'no flash of the page while the sheet leaves');
+        assert.strictEqual(await p2.evaluate(() => S.weights[todayKey()]), Math.round((v0 + 0.3) * 10) / 10);
+        await p2.waitForFunction(() => !document.querySelector('#sheet').innerHTML.trim(), null, { timeout: 3000 });
+        assert.strictEqual(await p2.evaluate(() => window.__sh[window.__sh.length - 1].sheet), null, 'the shell\'s sheet is put away');
+        continue;
       }
       if (kind) await shut(); else { await p2.evaluate(() => history.back()); await p2.waitForFunction(() => !overlay, null, { timeout: 3000 }); await p2.waitForTimeout(80); }
       assert.strictEqual(await cover(), false, `${act}: Today and the tab bar come back once the sheet has gone`);

@@ -94,6 +94,18 @@ abstract class ShotsBase {
     @Test fun you() = shootYou("you", "you")
     @Test fun youDark() = shootYou("you-dark", "you", dark = true)
     @Test fun youStale() = shootYou("you-stale", "you-stale")
+
+    protected fun shootWeigh(name: String, fixture: String, dark: Boolean = false) {
+        val d = WeighData.of(JSONObject(File("src/shots/fixtures/$fixture.json").readText()))
+        val t = TodayData.of(JSONObject(File("src/shots/fixtures/today.json").readText()))
+        rule.setContent { Frame(dark) { TodayScreen(t, 0, go = {}); SheetHost(d, Modifier.fillMaxSize()) {} } }
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("build/shots/${javaClass.simpleName}-$name.png")
+    }
+    @Test fun weigh() = shootWeigh("weigh", "weigh")
+    @Test fun weighDark() = shootWeigh("weigh-dark", "weigh", dark = true)
+    @Test fun weighWaist() = shootWeigh("weigh-waist", "weigh-waist")
+    @Test fun weighFirst() = shootWeigh("weigh-first", "weigh-first")
 }
 
 @Config(qualifiers = "w412dp-h2400dp-xxhdpi", sdk = [34]) class Shots412 : ShotsBase()
@@ -315,4 +327,49 @@ class YouGestures {
         desc("You and your settings").performClick(); rule.waitForIdle()
         assert("go:#me:" in sent) { sent.toString() }
     }
+}
+
+/** The weigh-in sheet: what each of its controls sends back to the page. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w412dp-h900dp-xxhdpi", sdk = [34])
+class WeighGestures {
+    @get:Rule val rule = createComposeRule()
+    private val sent = mutableListOf<String>()
+    private val go: (Go) -> Unit = { sent += "go:${it.act ?: it.href}:${it.d.entries.sortedBy { e -> e.key }.joinToString(",") { e -> "${e.key}=${e.value}" }}" }
+    private fun w(n: String = "weigh") = WeighData.of(JSONObject(File("src/shots/fixtures/$n.json").readText()))
+    private fun show(d: WeighData) {
+        rule.setContent {
+            CompositionLocalProvider(LocalPalette provides Palette.light, LocalFeel provides Feelings.None, LocalMotion provides true) {
+                Box(Modifier.fillMaxSize().background(Palette.light.bg)) { SheetHost(d, Modifier.fillMaxSize(), go) }
+            }
+        }
+        rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
+    }
+    private fun desc(t: String) = rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(t, substring = true)).onFirst()
+    private fun save() = sent.last { it.startsWith("go:wgnat:") }
+
+    @Test fun saveSendsTheNumberShown() {
+        val d = w(); show(d); desc(d.save).performClick(); rule.waitForIdle()
+        assert(save().startsWith("go:wgnat:do=wgsave,k=${d.k},v=") && kotlin.math.abs(save().substringAfter("v=").toFloat() - d.v) < 1e-3) { sent.toString() }
+    }
+    @Test fun plusAndMinusStepOnce() {
+        val d = w(); show(d)
+        desc("More").performClick(); desc("More").performClick(); desc("Less").performClick(); rule.waitForIdle()
+        desc(d.save).performClick(); rule.waitForIdle()
+        val v = save().substringAfter("v=").toFloat()
+        assert(kotlin.math.abs(v - (d.v + d.step)) < 1e-3) { sent.toString() }
+    }
+    @Test fun draggingTheRulerChangesTheNumber() {
+        val d = w(); show(d)
+        desc("Ruler").performTouchInput { swipeLeft(centerX + 100f, centerX - 100f, 300) }
+        rule.mainClock.advanceTimeBy(2000); rule.waitForIdle()
+        desc(d.save).performClick(); rule.waitForIdle()
+        val v = save().substringAfter("v=").toFloat()
+        assert(v > d.v) { "${d.v} -> $sent" }
+    }
+    @Test fun theOtherDayIsAsked() { val d = w(); show(d); rule.onAllNodes(androidx.compose.ui.test.hasText("Yesterday")).onFirst().performClick(); rule.waitForIdle(); assert(sent.any { it.startsWith("go:wgday:v=") }) { sent.toString() } }
+    @Test fun outsideCloses() { show(w()); desc("Close").performClick(); rule.mainClock.advanceTimeBy(800); rule.waitForIdle(); assert("go:popclose:" in sent) { sent.toString() } }
+    @Test fun dragDownCloses() { show(w()); desc("Drag down to close").performTouchInput { swipeDown(centerY, centerY + 900f, 250) }; rule.mainClock.advanceTimeBy(800); rule.waitForIdle(); assert("go:popclose:" in sent) { sent.toString() } }
+    @Test fun aFirstReadingIsNotMadeUp() { val d = w("weigh-first"); show(d); desc(d.save).performClick(); rule.waitForIdle(); assert(save() == "go:wgnat:do=wgsave,k=${d.k},v=") { sent.toString() } }
 }

@@ -527,6 +527,13 @@ function todayAct(a, el) {
     // The dial opens at your last reading: spin it, or tap the number to type it instead (the keyboard's Done saves).
     return true;
   }
+  // Save or Remove in the shell's sheet (Sheet.kt): the day and the number set there, then the page's own act.
+  if (a === 'wgnat') {
+    if (pop?.kind !== 'weigh') return true;
+    if ([todayKey(), shift(todayKey(), -1)].includes(el.dataset.k)) WG.k = el.dataset.k;
+    const v = el.dataset.v ? +el.dataset.v : NaN; WG.v = Number.isFinite(v) ? v : null; WG.bad = false;
+    return todayAct(el.dataset.do === 'wgdel' ? 'wgdel' : 'wgsave', el);
+  }
   if (a === 'wgday') { WG.k = el.dataset.v; WG.v = null; WG.bad = false; buzz('tick'); render(); return true; }
   if (a === 'wg') {
     const step = WG.s === 'weights' ? 0.1 : 0.5, cur = WG.v ?? S[WG.s][WG.k || todayKey()] ?? wgStart(WG.s, WG.k || todayKey());
