@@ -381,6 +381,8 @@ function refreshAll() {
     REFRESH.on = false; render();
     const line = busy ? 'Still syncing. New data shows up as it arrives.' : refreshLine(REFRESH.before, dataCounts());
     buzz(SYNC.err ? 'warn' : 'ok');
+    // Pulled on a screen the shell draws: the page's indicator and strip are under it, so the shell says it.
+    if (SHELL.drawn) { ptrSpin(false); toast(busy || SYNC.err ? line : refreshShort(REFRESH.before, dataCounts()), 2600); return; }
     // Something came in: a strip of it, each a tap from where it is shown (flow.js). Otherwise one line says so.
     if (!busy && !SYNC.err && chgShow(REFRESH.snap)) return;
     // The pull indicator says it in place when it is short; anything longer (an error, still syncing) is a toast.
@@ -546,7 +548,7 @@ function countDays(days) {
 // page still works every figure out and hands the shell plain values after each drawing, ready to show: the shell does
 // no sums of its own until the engine moves to Kotlin. A tap there comes back as an act, run here exactly as the same
 // tap on the page would run, so there is one way each thing is done.
-const SHELL = { on: !!(NATIVE && typeof NATIVE.shell === 'function'), last: '', queued: false, wrapped: false, toastFn: null };
+const SHELL = { on: !!(NATIVE && typeof NATIVE.shell === 'function'), last: '', queued: false, wrapped: false, toastFn: null, drawn: false };
 if (SHELL.on) document.documentElement.classList.add('nshell');
 const plainText = s => String(s ?? '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 // A card's link or act ('href="#x"', 'data-act="addto" data-m="lunch"') as data the shell can send back.
@@ -642,6 +644,96 @@ function shellFoodLines() {
   } catch (e) { logError(e); }
   return out;
 }
+// Heart, drawn by the shell (android/app/src/main/java/app/health/Heart.kt): Recovery and Sleep as plain values,
+// from the same figures and words the page's Heart is drawn from (view-recovery.js), so the two never disagree. Cardio,
+// a morning check that is due or running, and a tablet's two columns stay the page's.
+const noWhy = s => plainText(String(s ?? '').replace(/<a class="why"[^>]*>[\s\S]*?<\/a>/g, ''));
+// A chart as its series: points by day index, the band, the goal, and the words for each day under the finger.
+function shellChart({ days, dots = {}, line = {}, bars = {}, band = null, goal = null, zero = false, dp = 0, read = null, c = null, now = false }) {
+  const val = x => typeof x === 'object' && x ? x.v : x, at = (o, f) => days.map((k, i) => Number.isFinite(val(o[k])) ? f(i, o[k]) : null).filter(Boolean);
+  const D = at(dots, (i, x) => [i, val(x), x?.hollow ? 1 : 0]), L = at(line, (i, x) => [i, val(x)]), B = at(bars, (i, x) => [i, val(x), x?.cls || '']);
+  if (D.length + L.length + B.length < 2) return null;
+  const n = days.length, rd = read ? days.map(k => plainText(read(k) || '')) : null;
+  return {
+    n, x: [0, (n - 1) >> 1, n - 1].map(i => dateLabel(days[i])), dots: D, line: L, bars: B, band, goal, zero, dp, c, now,
+    read: rd ? rd.map((t, i) => t || `${dateLabel(days[i])}: ${DASH}`) : null, last: rd ? rd.findLastIndex(Boolean) : -1,
+  };
+}
+const shellWhy = (key, t) => (EVID[key] ? { t, href: `#why-${key}` } : null);
+function shellDue(t) {
+  const N = DUE[t]?.(), D = FLOW.show[t], done = D && D.until > Date.now() ? D.N : null, w = done && DONE_WORDS[done.id];
+  return done ? { done: true, c: dcol(done.c), t: typeof w === 'function' ? w(done.m) : w || 'Done', undo: !!FLOW.undo }
+    : N ? { done: false, id: N.id, c: dcol(N.c), icon: N.icon, t: plainText(N.t), s: plainText(N.s || ''), b: plainText(N.b), go: shellGo(N.at), picks: [] } : null;
+}
+function shellHeart() {
+  if (WIDE.matches || SUB.recovery === 'cardio' || amCardDue() || ctxLine()) return null;
+  const H = hrProfile(), RS = recoveryScore(), R = RS.R, [head, sub] = VERDICT[R.level], k = todayKey(), O = RS.only;
+  const st = SYNC.status, W = watchWrote();
+  // The top of the hero: the ring, and what the number rests on.
+  const note = factOf('recovery').note, rests = `${plainText(sureOf('verdict'))}.${O && RS.score == null ? ` ${O.label} ${O.val}, ${O.word}.` : ''}${note ? ` ${plainText(note)}` : ''}`;
+  const hero = {
+    level: R.level, zone: plainText(fact('verdict')), head, sub,
+    ring: RS.score != null ? { f: RS.score / 100, v: plainText(fact('recovery')), u: '', l: 'recovery' }
+      : O ? { f: 0, v: String(O.n), u: O.u === 'hours' ? '' : O.u, l: O.id === 'whrv' ? 'HRV' : O.label } : { f: 0, v: DASH, u: '', l: 'learning' },
+    pips: RS.score != null || O ? (RS.signals || []).map(x => ({ l: x.label, on: x.on })) : [],
+    parts: heroParts(RS),
+    why: R.why.map(([, t, ev]) => ({ t: plainText(t), href: `#why-${ev}` })),
+    note: `${rests} ${S.hrv[k] ? `Morning check done · ${r1(S.hrv[k].rmssd)} ms.` : ''}`.trim(), how: shellWhy('score', 'How the number is made'),
+    btn: S.hrv[k] ? null : strapState().owned ? { t: 'Start morning check', go: { act: 'amstart', d: {} } }
+      : NATIVE && watchAppHere() && !R.src.night ? { t: `Sync ${watchApp()}`, go: { act: 'zepp', d: {} } } : null,
+    hint: R.src.night || !NATIVE ? null : { t: `No night synced. Open ${watchApp()}, then pull down here.`, b: watchAppHere() ? `Open ${watchApp()}` : '' },
+  };
+  // The 30 days: morning HRV and resting heart rate, either one at a time.
+  const hv = hrvData(), V = hv.V, rh = rhrData();
+  const hrv = {
+    stats: [[V.now ? String(r1(V.now.rmssd)) : DASH, 'today, ms'], [V.roll ? String(r1(V.roll)) : DASH, '7-day average'], [V.lo ? plainText(factText('hrvRange')) : DASH, 'usual range']],
+    sure: V.lo ? { f: clamp(hrvRangeSure(V), 0.08, 1), l: `${upper1(RANGE)} ${r1(V.lo)} to ${r1(V.hi)} ms, from ${plural(V.n, 'morning check')}${V.provisional ? ', provisional' : ''}` } : null,
+    chart: shellChart({ days: hv.days, dots: hv.dots, line: hv.line, band: V.lo ? [V.lo, V.hi] : null, now: true, read: hv.read, c: 'heart' }),
+    key: [['dot', 'daily'], ['line', '7-day average'], ['band', RANGE]], text: noWhy(hv.text), flag: hv.flag,
+    hist: hv.hist.map(([d, t]) => ({ k: d, d: dateLabel(d, { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' }), t })),
+    how: shellWhy('hrv', 'How it is read'),
+  };
+  const rhr = {
+    stats: rh.st.map(([v, l]) => [String(v), l]), sure: null,
+    chart: shellChart({ days: rh.days, dots: rh.dots, line: rh.sleepHr, read: rh.read, c: 'heart' }),
+    key: [['dot', 'resting, strap'], ['hollow', 'resting, watch'], ['line', 'sleeping, watch']], text: rh.mode === 'both' ? '' : rh.note, flag: false, hist: [],
+    how: shellWhy('rhr', 'What moves it'),
+  };
+  const I = illness();
+  const ill = { on: !!I.on, t: I.on ? `Seen two nights in a row. ${illReasons(I).join('. ')}.` : I.ready ? 'Not seen in the last two nights.' : `Not read yet: ${I.missing.join('; ')}.`, how: shellWhy('ill', 'How') };
+  // Sleep: 14 nights, their timing over 30, the last seven one by one; then the phone and the watch's nights.
+  const sl = sleepData(), tm = sleepTimingData(), nd = nightData(), sc = screenData();
+  const sleep = {
+    chart: shellChart({ days: sl.days, bars: sl.bars, goal: 7, zero: true, dp: 1, read: sl.read, c: 'sleep' }), text: noWhy(sl.line), how: shellWhy('sleep', 'Why it matters'), regular: shellWhy('regular', 'Timing'),
+    timing: tm ? { n: tm.days.length, x: [0, (tm.days.length - 1) >> 1, tm.days.length - 1].map(i => dateLabel(tm.days[i])), y0: tm.y0, y1: tm.y1, step: tm.step, on: tm.on, off: tm.off,
+      bars: tm.days.map((d, i) => tm.N[d] ? [i, tm.N[d][0], tm.N[d][1], Math.abs(tm.N[d][0] - tm.on) > 60 ? 1 : 0] : null).filter(Boolean), read: tm.rd, last: tm.last,
+      usual: `usual ${hm(tm.on)}–${hm(tm.off)}` } : null,
+    nights: sl.nights.map(({ k: d, x, V: vs, d: dl, h, t }) => ({
+      k: d, d: dl, h, t, vw: vs.word && vs.word !== 'usual' ? vs.word : '', bad: vs.z < 0,
+      st: !x ? null : x.seg?.length ? { seg: x.seg.map(([o, l, c]) => [o, l, c]) } : { w: x.w || 0, l: x.l || 0, d: x.d || 0, r: x.r || 0 },
+    })),
+    screen: !sc ? null : sc.ask ? { ask: SCR_ASK } : (() => {
+      const c = shellChart({ days: sc.days, bars: sc.bars, zero: true, read: sc.read, c: 'sleep' });
+      return { chart: c, text: c ? noWhy(sc.line) : SCR_WAIT, how: shellWhy('screen', 'The evidence') };
+    })(),
+    night: !nd ? null : {
+      hv: shellChart({ days: nd.days, dots: nd.hv, band: nd.hvBand, read: nd.hvRead, c: 'sleep' }), hvText: noWhy(nd.hvText),
+      br: shellChart({ days: nd.days, dots: nd.br, band: nd.brBand, dp: 1, read: nd.brRead, c: 'sleep' }), brText: noWhy(nd.brText),
+      more: noWhy(nd.more), how: shellWhy('night', 'How these are read'),
+    },
+  };
+  const n = Object.keys(S.wx).length + Object.keys(S.steps).length ? Math.max(Object.keys(S.wx).length, Object.keys(S.steps).length) : 0;
+  return {
+    sub: SUB.recovery === 'sleep' ? 'sleep' : 'rec',
+    rest: H.rest,
+    eyebrow: `Resting ${H.restDefault ? '~' : ''}${H.rest} · max ${H.maxSrc === 'formula' ? '~' : ''}${H.max} bpm${H.restDefault || H.maxSrc === 'formula' ? ' (est.)' : ''}`,
+    strap: { on: HR.conn === 'on', rec: !!HR.mode, bpm: HR.bpm ?? null },
+    sync: NATIVE ? { busy: !!SYNC.busy, bad: !!(SYNC.err || (st && st.sdk !== 'ok')), lag: watchLagging(), t: SYNC.busy ? 'Syncing' : !S.meta.sync ? 'Not synced' : (W ? ago(W.w) : ago(S.meta.sync)).replace(/ ago$/, '') } : null,
+    pulling: !!REFRESH.on,
+    due: shellDue('recovery'), hero, trend: HT.k === 'rhr' ? 'rhr' : 'hrv', hrv, rhr, ill, sleep,
+    watch: n ? plural(n, 'day') : 'Once the watch syncs',
+  };
+}
 // A row swiped in the shell: the same as the page's own swipe (view-food.js SWIPE), on the same entry.
 NEV.swipe = r => {
   if (!r || !/^(fdelrow|fagain)$/.test(r.s) || !Number.isInteger(r.i) || !SWIPE[r.s]) return;
@@ -669,15 +761,17 @@ function shellPush() {
   Promise.resolve().then(() => {
     SHELL.queued = false;
     const cover = !!overlay || QUICK.on || !!pop || document.body.classList.contains('sheet-open');
-    let today = null, food = null;
+    let today = null, food = null, heart = null;
     if (tab === 'today' && !overlay) try { today = shellToday(); } catch (e) { logError(e); }
     if (tab === 'food' && !overlay) try { food = shellFood(); } catch (e) { logError(e); }
-    const msg = JSON.stringify({ tab, cover, today, food, haptics: S.settings.haptics || 'full', motion: motionOK() });
+    if (tab === 'recovery' && !overlay) try { heart = shellHeart(); } catch (e) { logError(e); }
+    SHELL.drawn = !cover && !!(today && tab === 'today' || food || heart);
+    const msg = JSON.stringify({ tab, cover, today, food, heart, haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
   });
 }
 function shellToast(msg, ms, action) {
-  if (!SHELL.on || !(tab === 'today' || (tab === 'food' && !(typeof paneMeal === 'function' && paneMeal()))) || overlay || QUICK.on || typeof NATIVE.shellToast !== 'function') return;
+  if (!SHELL.on || !SHELL.drawn || overlay || QUICK.on || typeof NATIVE.shellToast !== 'function') return;
   SHELL.toastFn = action && typeof action.fn === 'function' ? action.fn : null;
   nat('shellToast', JSON.stringify({ msg: plainText(msg), ms: ms || 2400, label: SHELL.toastFn ? plainText(action.label) : '' }));
 }

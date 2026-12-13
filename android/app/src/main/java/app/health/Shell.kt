@@ -66,7 +66,7 @@ import org.json.JSONObject
 import kotlin.math.abs
 
 /**
- * The app's frame, drawn natively: the tab bar, Today, Food (Food.kt), the log button and the toasts. The page is still there
+ * The app's frame, drawn natively: the tab bar, Today, Food (Food.kt), Heart (Heart.kt), the log button and the toasts. The page is still there
  * underneath, full size, for the screens not yet drawn natively and for every sheet and form; it works out every
  * figure and hands Today over (native.js shellToday), so the two can never disagree. A tap here is sent back as the
  * page's own act, so each thing is done one way. The shell keeps no data of its own.
@@ -78,6 +78,8 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     var today by mutableStateOf<TodayData?>(null)
     /** Food's figures, while Food is the tab and the page hands them over (on a wide screen it keeps its own Food). */
     var food by mutableStateOf<FoodData?>(null)
+    /** Heart's Recovery and Sleep, while Heart is the tab and the page hands them over (Cardio and a morning check are the page's). */
+    var heart by mutableStateOf<HeartData?>(null)
     var haptics by mutableStateOf("full")
     var motion by mutableStateOf(true)
     var dark by mutableStateOf(false)
@@ -101,7 +103,13 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
             if (f == null) { food = null; lastFood = "" }
             else { val raw = f.toString(); if (raw != lastFood) try { food = FoodData.of(f); lastFood = raw } catch (e: Exception) { onError(e); food = null; lastFood = "" } }
         }
+        if (tab == "recovery") {
+            val h = o.optJSONObject("heart")
+            if (h == null) { heart = null; lastHeart = "" }
+            else { val raw = h.toString(); if (raw != lastHeart) try { heart = HeartData.of(h); lastHeart = raw } catch (e: Exception) { onError(e); heart = null; lastHeart = "" } }
+        }
     }
+    private var lastHeart = ""
     private var lastToday = ""
     private var lastFood = ""
 
@@ -195,6 +203,7 @@ fun Shell(a: MainActivity, s: ShellState, web: WebView) {
                 s.cover -> null
                 s.tab == "today" && today != null -> "today"
                 s.tab == "food" && food != null -> "food"
+                s.tab == "recovery" && s.heart != null -> "recovery"
                 else -> null
             }
             AnimatedVisibility(
@@ -218,6 +227,7 @@ fun Shell(a: MainActivity, s: ShellState, web: WebView) {
                     ) { w ->
                         when (w) {
                             "food" -> s.food?.let { FoodScreen(it, s.again, a.foodActs) }
+                            "recovery" -> s.heart?.let { HeartScreen(it, s.again) { g -> a.go(g) } }
                             else -> s.today?.let { TodayScreen(it, s.again, go = { g -> a.go(g) }) }
                         }
                     }

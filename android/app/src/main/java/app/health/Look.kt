@@ -230,6 +230,9 @@ object Ic {
         "trash" to "M4.5 7h15M10 7V4.5h4V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5",
         "again" to "M4 12a8 8 0 0 1 13.7-5.6M18 3v4h-4M20 12a8 8 0 0 1-13.7 5.6M6 21v-4h4",
         "tape" to circle(9f, 12f, 6f) + circle(9f, 12f, 1.5f) + "M15 12h6v4h-6",
+        "watch" to rect(7f, 6f, 10f, 12f, 3f) + "M9 6l.7-3h4.6L15 6M9 18l.7 3h4.6L15 18M12 9.5V12l1.6 1.2",
+        "strap" to "M2.5 13c3.5-2.6 15.5-2.6 19 0" + rect(8.5f, 9.5f, 7f, 6f, 2f) + "M11 12.5h2",
+        "sync" to "M20 11a8 8 0 0 0-14.3-4.9M4 4v3.5h3.5M4 13a8 8 0 0 0 14.3 4.9M20 20v-3.5h-3.5",
     )
 
     fun vector(name: String, color: Color, width: Float = 1.8f): ImageVector {
