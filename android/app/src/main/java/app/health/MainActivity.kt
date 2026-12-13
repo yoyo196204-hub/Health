@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
     lateinit var devsync: DeviceSync
     lateinit var vault: Vault
     lateinit var updater: Updater
+    lateinit var nativeToday: NativeToday
     /** What the native frame shows: the page's tab, whether it has something up, and Today's figures. */
     val shell = ShellState { Crash.note(this, it) }
 
@@ -81,6 +82,9 @@ class MainActivity : ComponentActivity() {
         health = HealthReader(this, this); strap = Strap(this); files = Files(this); feel = Feel(this); og = OpenGym(this); devsync = DeviceSync(this)
         updater = Updater(this).also { Updater.live = it }
         vault = Vault(this) { e, j -> emit(e, j) }
+        // Today from the app's own engine, drawn before the page has loaded (NativeToday.kt).
+        nativeToday = NativeToday(this, vault) { strap.live }
+        nativeToday.first { t -> main.post { if (shell.today == null) try { shell.today = TodayData.of(t) } catch (e: Exception) { Crash.note(this, e) } } }
         Remind.channel(this)
         // The sync folder's check every 15 minutes while the app is closed (SyncFolder.kt), once a folder is chosen.
         if (SyncFolder.tree(this) != null) SyncFolder.schedule(this)
@@ -261,7 +265,12 @@ class MainActivity : ComponentActivity() {
 
     // ---------- the native frame (Shell.kt) ----------
     /** Where the page is and Today's figures, after each drawing. */
-    fun shellTake(json: String) = main.post { shell.take(json) }
+    fun shellTake(json: String) {
+        main.post { shell.take(json) }
+        // Each Today the page draws is checked against the engine's (NativeToday.kt).
+        try { JSONObject(json).let { o -> if (o.optString("tab") == "today" && !o.optBoolean("cover")) o.optJSONObject("today")?.let(nativeToday::check) } }
+        catch (e: Exception) { }
+    }
     fun shellToast(json: String) = main.post { shell.takeToast(json) }
     /** A tap in the frame, sent to the page as its own act or link. */
     fun go(g: Go) = emit("act", g.json())

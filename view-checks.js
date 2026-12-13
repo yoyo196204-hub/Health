@@ -260,6 +260,13 @@ function storageChecks(out) {
         ? 'Checked a few seconds after the app opens.' : HR.ok ? `Every value matched ${ago(H.at)}; a copy was kept first.`
         : `${plural((HR.diffs || []).length, 'difference')} found ${ago(H.at)}. Nothing was changed, and the check runs again at the next start.`, (HR?.diffs || []).map(d => ({ t: esc(d) })),
         'The app is moving from a web page to a fully native app. Before the native engine may use your data, it reads the saved file itself, and every value must match what this engine reads.'));
+    // Today as the app's own engine works it out, checked against this page's each time Today is drawn (NativeToday.kt).
+    const T = V.today;
+    if (T !== undefined) out.push(chk('s-today', 'Storage', 'The app’s own engine works out Today the same way', !T?.n ? 'na' : T.n > T.same ? 'look' : 'ok', !T?.n
+        ? 'Checked each time Today is drawn, once the reading above has matched.' : T.n === T.same
+        ? `${plural(T.n, 'Today')} checked, every figure the same; last ${ago(T.at)}.`
+        : `${plural(T.n - T.same, 'difference')} in ${plural(T.n, 'check')}; the last ${ago(T.diffAt)}. This page’s figures are the ones shown.`, (T.n > T.same ? T.diffs || [] : []).map(d => ({ t: esc(d) })),
+        'Today is drawn by the app itself the moment it opens. Each Today this page works out is compared with the app’s own, figure by figure, before the page can be removed.'));
     const pts = vaultPoints();
     out.push(chk('s-points', 'Storage', 'Restore points are being kept', pts.length ? 'ok' : 'na', pts.length
         ? `${plural(pts.filter(x => x.kind === 'day').length, 'daily point')}, ${plural(pts.filter(x => x.kind === 'month').length,

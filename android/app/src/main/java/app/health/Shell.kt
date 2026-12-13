@@ -68,7 +68,8 @@ import kotlin.math.abs
 /**
  * The app's frame, drawn natively: the tab bar, Today, Food (Food.kt), Heart (Heart.kt), Insights (Insights.kt), You (You.kt), the log button and the toasts. The page is still there
  * underneath, full size, for the screens not yet drawn natively and for every sheet and form; it works out every
- * figure and hands Today over (native.js shellToday), so the two can never disagree. A tap here is sent back as the
+ * figure and hands Today over (native.js shellToday), so the two can never disagree. Before the page has loaded,
+ * Today comes from the app's own engine (NativeToday.kt), which is checked against the page's after that. A tap here is sent back as the
  * page's own act, so each thing is done one way. The shell keeps no data of its own.
  */
 class ShellState(private val onError: (Throwable) -> Unit = {}) {

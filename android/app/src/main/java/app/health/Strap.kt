@@ -47,6 +47,8 @@ class Strap(private val a: MainActivity) {
     private var picker: AlertDialog? = null
     private var userClosed = false
     private var connected = false
+    /** Connected to the strap now (h9.js HR.conn), for the engine's strap-in-use rule. */
+    val live get() = connected
     private var retries = 0
     // Once the strap has been connected, a drop is a strap that slipped or got dry mid-session: it is called back
     // straight away and then with a growing pause, for up to RECONNECT_MS, before the session is given up.
