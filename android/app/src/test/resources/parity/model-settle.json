@@ -16290,21 +16290,21 @@
       "t": "4 or more sessions a week",
       "dv": 2.11875,
       "how": "Counts lifting and cardio alike: how often, how long and how hard.",
-      "rr": 0.919152446655428
+      "rr": 0.919152446655
      },
      {
       "k": "waist",
       "t": "Waist 5 cm smaller",
       "dv": 1.845,
       "how": "About 3 kg of fat loss at your own rate of waist change.",
-      "rr": 0.9292188388104239
+      "rr": 0.92921883881
      },
      {
       "k": "rhr",
       "t": "Resting heart rate 5 bpm lower",
       "dv": 0.775,
       "how": "Zone 2 cardio three times a week lowers it over 8–12 weeks.",
-      "rr": 0.9696339977227528
+      "rr": 0.969633997723
      }
     ]
    },

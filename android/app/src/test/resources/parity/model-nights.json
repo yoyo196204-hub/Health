@@ -13882,21 +13882,21 @@
       "t": "Waist 5 cm smaller",
       "dv": 1.845,
       "how": "Roughly 5 kg of fat loss for most people; your own rate shows once there are three waist readings.",
-      "rr": 0.9292188388104239
+      "rr": 0.92921883881
      },
      {
       "k": "pa",
       "t": "2–3 sessions a week",
       "dv": 1.27125,
       "how": "Counts lifting and cardio alike: how often, how long and how hard.",
-      "rr": 0.9506759963672856
+      "rr": 0.950675996367
      },
      {
       "k": "rhr",
       "t": "Resting heart rate 5 bpm lower",
       "dv": 0.775,
       "how": "Zone 2 cardio three times a week lowers it over 8–12 weeks.",
-      "rr": 0.9696339977227528
+      "rr": 0.969633997723
      }
     ]
    },

@@ -616,15 +616,17 @@ function expectedModel(raw, prep = '') {
       // The long game (markers.js) without its drawing, and the headline findings (insights.js) built on it.
       long: get(`(() => {
         const o = (x, ks) => Object.fromEntries(ks.map(k => [k, x[k] ?? null]));
-        const F = fitness(), t = todayKey();
+        // A power (0.87 ** x) can differ in its last bit between Node versions, so the risk ratios are written to 12
+        // significant digits: the fixtures must read the same wherever they are written.
+        const F = fitness(), t = todayKey(), p12 = x => x == null ? null : +x.toPrecision(12);
         return {
           markers: markers().map(m => o(m, ['id', 't', 'v', 'u', 'st', 'at', 'ci', 'raw', 's', 'ev'])),
           fit: Object.assign(o(F, ['v', 'lo', 'hi', 'see', 'mets', 'band', 'rhr', 'nR', 'waist', 'age', 'was', 'dv', 'need']),
-            { P: F.P, levers: (F.levers || []).map(l => o(l, ['k', 't', 'dv', 'how', 'rr'])) }),
+            { P: F.P, levers: (F.levers || []).map(l => Object.assign(o(l, ['k', 't', 'dv', 'how']), { rr: p12(l.rr) })) }),
           pa: [paIndex(), paIndex(shift(t, -56))], sjl: socialJetlag(), sm: strengthMin(), waist: [waistOn(t), waistOn(shift(t, -56))],
           rhr28: [rhr28(), rhr28(shift(t, -56))], hr: [0, 2000, 3553, 4000, 5801, 7000, 7842, 9000, 10901, 15000].map(stepsHR),
           // The biggest lever, then the next with each winner taken away in turn, so every kind of lever is read.
-          lever: [[], ['steps'], ['steps', 'str'], ['steps', 'str', 'sleep'], ['steps', 'str', 'sleep', 'sjl']].map(x => bestLever(markers().filter(m => !x.includes(m.id)))), eff: allLinks().map(l => effText(l, false)), head: headline(),
+          lever: [[], ['steps'], ['steps', 'str'], ['steps', 'str', 'sleep'], ['steps', 'str', 'sleep', 'sjl']].map(x => bestLever(markers().filter(m => !x.includes(m.id)))).map(b => b && Object.assign(b, { w: p12(b.w) })), eff: allLinks().map(l => effText(l, false)), head: headline(),
         };
       })()`),
       // Last, as they change the state: entries filled in from their food, then steps taken again from the chosen source.

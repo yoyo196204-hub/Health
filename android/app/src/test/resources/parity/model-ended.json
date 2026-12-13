@@ -14808,21 +14808,21 @@
       "t": "Waist 5 cm smaller",
       "dv": 1.845,
       "how": "Roughly 5 kg of fat loss for most people; your own rate shows once there are three waist readings.",
-      "rr": 0.9292188388104239
+      "rr": 0.92921883881
      },
      {
       "k": "rhr",
       "t": "Resting heart rate 5 bpm lower",
       "dv": 0.775,
       "how": "Zone 2 cardio three times a week lowers it over 8–12 weeks.",
-      "rr": 0.9696339977227528
+      "rr": 0.969633997723
      },
      {
       "k": "pa",
       "t": "1 sessions a week",
       "dv": 0.1695,
       "how": "Counts lifting and cardio alike: how often, how long and how hard.",
-      "rr": 0.9932784285252485
+      "rr": 0.993278428525
      }
     ]
    },
@@ -14909,7 +14909,7 @@
      "s": "Weekend nights centre 04:48, weekdays 02:44. Each hour of this went with a higher BMI beyond sleep length. Keep weekend wake-up within an hour of weekdays."
     },
     {
-     "w": 0.07078116118957611,
+     "w": 0.0707811611896,
      "t": "Waist 5 cm smaller: fitness +1.8",
      "s": "≈ 7% lower all-cause risk in cohorts. Roughly 5 kg of fat loss for most people; your own rate shows once there are three waist readings."
     }
