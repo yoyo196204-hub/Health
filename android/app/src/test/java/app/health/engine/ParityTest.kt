@@ -438,4 +438,89 @@ class ParityTest {
             close(name, fx["expect"], got)
         }
     }
+
+    // ---------- a whole strap recording (Analysis.kt), as plain JSON values the way analysis.js gives them ----------
+    private fun rec(r: Map<String, Any?>): Analysis.Rec {
+        val ed = r["edits"] as Map<String, Any?>? ?: emptyMap()
+        val pair = { x: Any? -> (x as List<Double>).let { it[0] to it[1] } }
+        return Analysis.Rec(
+            rr = (r["rr"] as List<Double>?), ru = (r["ru"] as List<Double>?),
+            pk = (r["pk"] as List<List<Double>>? ?: emptyList()).map { Analysis.Packet(it[0].toInt(), it[1]) },
+            trim = ed["trim"]?.let(pair), ex = (ed["ex"] as List<Any?>? ?: emptyList()).map(pair),
+            beat = (ed["beat"] as Map<String, String>? ?: emptyMap()).mapKeys { it.key.toInt() },
+        )
+    }
+    private fun spans(l: List<Pair<Int, Int>>) = l.map { listOf(n(it.first), n(it.second)) }
+    private fun runStats(m: Analysis.RunStats) = o("n" to n(m.n), "nd" to n(m.nd), "dur" to m.dur, "rr" to m.rr, "hr" to m.hr, "rmssd" to m.rmssd,
+        "ln" to j(m.ln), "sdnn" to m.sdnn, "sdsd" to m.sdsd, "pnn50" to m.pnn50, "pnn20" to m.pnn20, "sd1" to m.sd1, "sd2" to m.sd2, "ratio" to m.ratio,
+        "cv" to m.cv, "minHr" to m.minHr, "maxHr" to m.maxHr)
+    private fun result(a: Analysis.Result?) = a?.let {
+        val r = runStats(it.stats).toMutableMap()
+        r["span"] = it.span; r["q"] = it.q.toDouble(); r["fixed"] = n(it.fixed); r["runs"] = n(it.runs)
+        if (it.hasTri) r["tri"] = it.tri
+        if (it.a1 != null) r["a1"] = it.a1
+        if (it.a2 != null) r["a2"] = it.a2
+        if (it.spec != null) { r["spec"] = spec(it.spec); r["hf"] = it.hf }
+        if (it.hasLf) { r["lf"] = it.lf; r["lfhf"] = it.lfhf; r["lfnu"] = it.lfnu; r["hfnu"] = it.hfnu }
+        if (it.hasVlf) { r["vlf"] = it.vlf; r["tp"] = it.tp }
+        if (it.br != null) { r["br"] = it.br; r["hfPeak"] = it.hfPeak }
+        if (it.lfPeak != null) r["lfPeak"] = it.lfPeak
+        r
+    }
+    private fun point(p: Analysis.Point) = o("t" to p.t, "hr" to p.hr, "rmssd" to p.rmssd, "q" to p.q?.toDouble(), "a1" to p.a1, "br" to p.br)
+    private fun cross(c: Analysis.Cross?) = c?.let { o("hr" to it.hr.toDouble(), "r" to it.r, "n" to n(it.n)) }
+
+    @Test fun rec() {
+        for ((name, fx) in fixtures("rec-")) {
+            val X = Analysis.recSeries(rec(fx["r"] as Map<String, Any?>))
+            if (fx["series"] == null && fx.containsKey("series")) assertNull("$name series", X)
+            val max = fx["max"] as Double; val stand = fx["stand"] as Double?
+            val TL = X?.let { Analysis.timeline(it) }
+            close("$name timeline", fx["timeline"], TL?.map(::point))
+            if (!fx.containsKey("series")) continue
+            close("$name series", fx["series"], X?.let {
+                val every = if (it.n > 600) 7 else 1
+                fun <T> pick(l: List<T>) = l.filterIndexed { i, _ -> i % every == 0 }
+                o("every" to n(every), "raw" to pick(it.raw), "E" to pick(it.E.toList()), "rr" to pick(it.rr), "T" to pick(it.T.toList()),
+                    "fix" to pick(it.fix.map(::n)), "src" to pick(it.src.map(::n)), "inc" to pick(it.inc.map { b -> if (b) 1.0 else 0.0 }),
+                    "runs" to spans(it.runs), "gaps" to it.gaps.map { g -> listOf(g.first, g.second) }, "dur" to it.dur, "n" to n(it.n))
+            })
+            close("$name whole", fx["whole"], X?.let { result(Analysis.analyse(it)) })
+            close("$name plain", fx["plain"], X?.let { result(Analysis.analyse(it, 0, it.n, false)) })
+            close("$name win", fx["win"], X?.let { val (a, b) = Analysis.idxAt(it, 30.0, 150.0); result(Analysis.analyse(it, a, b)) })
+            close("$name part", fx["part"], X?.let { result(Analysis.analyse(it, 3, 9)) })
+            close("$name idx", fx["idx"], X?.let { listOf(Analysis.idxAt(it, 0.0, 60.0), Analysis.idxAt(it, 59.5, 61.0), Analysis.idxAt(it, it.dur - 10, it.dur + 5)).let(::spans) })
+            close("$name lowerBound", fx["lb"], X?.let { listOf(0.0, 100.0, 1e9).map { v -> n(Analysis.lowerBound(it.T, v)) } })
+            close("$name perMinute", fx["perMinute"], X?.let { Analysis.perMinute(it).map { m ->
+                o("m" to n(m.m), "a" to n(m.a), "b" to n(m.b), "n" to n(m.n), "out" to n(m.out), "hr" to m.hr, "minHr" to m.minHr, "maxHr" to m.maxHr,
+                    "rmssd" to m.rmssd, "sdnn" to m.sdnn, "pnn50" to m.pnn50, "q" to m.q?.toDouble())
+            } })
+            close("$name quiet timeline", fx["quiet"], X?.let { Analysis.timeline(it, 10.0, 30.0, a1 = false, br = false).map(::point) })
+            close("$name load", fx["load"], X?.let { Analysis.hrLoad(it, max).let { l -> o("z" to l.z, "trimp" to l.trimp) } })
+            close("$name 30:15", fx["r3015"], if (X != null && stand != null) (listOf(-3, 0, 2, 3, 4, 5, 6, 7, 8, 10).map { Analysis.ratio3015(X, stand + it) } + Analysis.ratio3015(X, X.dur - 5)).map { r ->
+                r?.let { o("r" to it.r, "short" to it.short, "long" to it.long) } } else null)
+            close("$name chopped runs", fx["chop"], if (X != null && X.n >= 16) listOf(listOf(0 to 2, 3 to 5, 6 to 8, 9 to 11, 12 to 13, 14 to 15), listOf(0 to 6, 7 to 13))
+                .map { Analysis.statsRuns(X.rr, it)?.let(::runStats) } else null)
+            close("$name 245 s", fx["w245"], X?.let { val (a, b) = Analysis.idxAt(it, 0.0, 245.0); result(Analysis.analyse(it, a, b, false)) })
+            close("$name dfa", fx["dfa"], if (X != null && X.n >= 70) listOf(Analysis.dfaAlpha(X.rr.subList(0, 70), 4, 16), Analysis.dfaAlpha(X.rr.subList(0, 63), 4, 15),
+                Analysis.dfaAlpha(X.rr.subList(0, 59), 4, 14)) else null)
+            close("$name a1 crossings", fx["cross"], TL?.let { listOf(cross(Analysis.a1Cross(it, 0.75)), cross(Analysis.a1Cross(it, 0.5))) })
+        }
+    }
+
+    @Test fun recCases() {
+        for ((name, fx) in fixtures("reccases-")) {
+            val a1 = fx["a1"] as Map<String, Any?>
+            close("$name a1Cross", a1["expect"], (a1["cases"] as List<List<Any?>>).map { (_, pts, level) ->
+                cross(Analysis.a1Cross((pts as List<Map<String, Any?>>).map { Analysis.Point(0.0, it["hr"] as Double?, null, null, it["a1"] as Double?, null) }, level as Double))
+            })
+            val own = fx["own"] as Map<String, Any?>
+            close("$name ownRef", own["expect"], (own["cases"] as List<List<Any?>>).map { (v, h) ->
+                val r = Analysis.ownRef(v as Double?, h as List<Any?>?)
+                if (r.word == null) o("n" to n(r.n))
+                else o("n" to n(r.n), "m" to r.m, "s" to r.s, "swc" to r.swc, "z" to r.z, "lo" to r.lo, "hi" to r.hi, "word" to r.word, "cv" to r.cv)
+            })
+            close("$name norms", fx["norms"], Analysis.NORMS.mapValues { listOf(it.value.first, it.value.second) })
+        }
+    }
 }

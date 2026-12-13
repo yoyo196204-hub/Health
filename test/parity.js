@@ -304,6 +304,148 @@ function expectedVersus() {
   c.cases = VCASES;
   return { cases: VCASES, expect: deep12(JSON.parse(JSON.stringify(vm.runInContext('cases.map(([v, h]) => versus(v, h))', c)))) };
 }
+// ---------- a whole strap recording (analysis.js): beats as the strap sent them, packets, your edits ----------
+// A recording as rec.js keeps it: the beats that arrived (ms, or the strap's 1/1024 s), and for each Bluetooth packet
+// the last beat in it and when it arrived (ms from the start: the true time of that beat plus 40–100 ms on the way).
+// Beats in `lost` never arrive; `late` delays chosen packets.
+function recOf(seed, beats, { lost = [], late = {}, units = false, edits } = {}) {
+  const R = rng(seed), raw = [], pk = [];
+  let t = 0, k = 0;
+  for (let i = 0; i < beats.length; i++) {
+    t += beats[i];
+    if (lost.includes(i)) continue;
+    raw.push(beats[i]);
+    if (R() < 0.6 || i === beats.length - 1) { pk.push([raw.length - 1, Math.round(t + 40 + R() * 60 + (late[k] || 0)), Math.round(60000 / beats[i]), 1]); k++; }
+  }
+  const r = units ? { ru: raw.map(x => Math.round(x * 1.024)), pk } : { rr: raw, pk };
+  if (edits) r.edits = edits;
+  return r;
+}
+// Exercise: heart rate climbing from 100 to 170 over 20 minutes while the beats lose their correlation (α1 falls
+// through 0.75 and 0.5), with a stretch where over 5% of beats needed correcting.
+function exerciseBeats(seed) {
+  const R = rng(seed), out = [];
+  let t = 0, e = 0;
+  while (t < 1200) {
+    const f = t / 1200, hr = 100 + 70 * f, phi = 0.92 - 1.35 * f, sd = 14 - 10 * f;
+    e = phi * e + (R() - 0.5) * 2 * sd;
+    let x = Math.round(60000 / hr + e);
+    if (t > 240 && t < 330 && out.length % 12 === 0) x = Math.round(x * 1.6);
+    out.push(x); t += x / 1000;
+  }
+  return out;
+}
+// Lying three minutes, then standing: the heart speeds up to about the 15th beat and slows to about the 30th.
+function standBeats(seed) {
+  const lie = beatSeries(seed, { n: 180, hr: 60, rsa: 3 }), R = rng(seed + 1), up = [];
+  for (let k = 0; k < 150; k++) {
+    const hr = k <= 15 ? 60 + 35 * k / 15 : k <= 30 ? 95 - 23 * (k - 15) / 15 : 72 + 3 * Math.min(1, (k - 30) / 20);
+    up.push(Math.round(60000 / hr + (R() - 0.5) * 10));
+  }
+  return { beats: [...lie, ...up], stand: lie.reduce((a, b) => a + b, 0) / 1000 };
+}
+const RSCENES = {
+  // Five and a half minutes at rest, every packet on time: every measure, VLF and the triangular index included.
+  clean: () => ({ r: recOf(61, beatSeries(43, { n: 360 })) }),
+  // The same in the strap's own units (1/1024 s).
+  units: () => ({ r: recOf(61, beatSeries(43, { n: 360 }), { units: true }) }),
+  // Beats lost in transit twice (a gap each), one packet held up by the phone alone (not a gap), two late in a row
+  // with the next on time (not a gap either), and packets repeated or out of order.
+  lost: () => {
+    const r = recOf(67, beatSeries(47, { n: 330 }), { lost: [100, 101, 102, 103, 104, 220, 221], late: { 30: 1500, 120: 900, 121: 1200 } });
+    r.pk.splice(60, 0, r.pk[58].slice()); r.pk.splice(90, 0, [r.pk[80][0], r.pk[89][1] + 5, 60, 1]);
+    return { r };
+  },
+  // Missed and extra beats: one raw beat becoming two corrected ones and two raw beats becoming one. Breathing 21 a
+  // minute, near the top of the range the breathing peak is looked for in.
+  artefacts: () => {
+    const b = beatSeries(71, { n: 320, fb: 0.35 });
+    for (const i of [250, 160, 60]) b.splice(i, 2, b[i] + b[i + 1]);
+    for (const i of [210, 110]) b.splice(i, 1, Math.round(b[i] * 0.4), Math.round(b[i] * 0.6));
+    return { r: recOf(73, b) };
+  },
+  // Your edits: a trim, an excluded stretch, a beat dropped, a corrected beat kept as recorded, a keep on a beat
+  // that needed nothing.
+  edits: () => {
+    const b = beatSeries(79, { n: 360 });
+    b.splice(200, 2, b[200] + b[201]); b[120] = Math.round(b[120] * 1.5);
+    return { r: recOf(83, b, { edits: { trim: [12.4, 320.5], ex: [[100, 131.5], [400, 500]], beat: { 50: 'drop', 120: 'keep', 200: 'keep', 300: 'keep' } } }) };
+  },
+  // Exercise, beats only (no packets).
+  exercise: () => ({ r: { rr: exerciseBeats(89) }, max: 185 }),
+  // The lying-to-standing test.
+  stand: () => { const s = standBeats(97); return { r: recOf(101, s.beats), stand: s.stand }; },
+  // Over two hours: the timeline thins its points.
+  long: () => ({ r: { rr: beatSeries(103, { n: 5600, hr: 45, rsa: 2 }) }, only: 'timeline' }),
+  // Too short for anything but the series; under three beats, nothing at all.
+  short: () => ({ r: recOf(107, beatSeries(109, { n: 40 })) }),
+  tiny: () => ({ r: { rr: [900, 950] } }),
+  // Exactly four minutes (beats of 0.75 and 1.25 s add up without rounding): no fifth, empty minute.
+  even: () => ({ r: { rr: Array.from({ length: 240 }, (_, i) => (i % 2 ? 1250 : 750)) } }),
+};
+function expectedRec({ r, stand = null, max = 190, only }) {
+  const c = engine(TODAY);
+  c.r = r; c.stand = stand; c.max = max;
+  const get = code => deep12(JSON.parse(JSON.stringify(vm.runInContext(code, c) ?? null)));
+  vm.runInContext('var X = recSeries(r), TL = X && timeline(X);', c);
+  if (only) return { r, stand, max, timeline: get('TL') };
+  // Long series are written as every 7th beat; short ones whole.
+  const ser = get(`X && (() => {
+    const every = X.n > 600 ? 7 : 1, pick = a => Array.from(a).filter((_, i) => i % every === 0);
+    return { every, raw: pick(X.raw), E: pick(X.E), rr: pick(X.rr), T: pick(X.T), fix: pick(X.fix), src: pick(X.src), inc: pick(X.inc), runs: X.runs, gaps: X.gaps, dur: X.dur, n: X.n };
+  })()`);
+  return {
+    r, stand, max,
+    series: ser,
+    whole: get('X && analyse(X)'),
+    plain: get('X && analyse(X, 0, X.n, false)'),
+    win: get('X && analyse(X, ...idxAt(X, 30, 150))'),
+    part: get('X && analyse(X, 3, 9)'),
+    idx: get('X && [idxAt(X, 0, 60), idxAt(X, 59.5, 61), idxAt(X, X.dur - 10, X.dur + 5)]'),
+    lb: get('X && [lowerBound(X.T, 0), lowerBound(X.T, 100), lowerBound(X.T, 1e9)]'),
+    perMinute: get('X && perMinute(X)'),
+    timeline: get('TL'),
+    quiet: get('X && timeline(X, { step: 10, win: 30, a1: false, br: false })'),
+    load: get('X && hrLoad(X, max)'),
+    // Standing read a few seconds early and late too, so each window's edges matter.
+    r3015: get('X && stand != null ? [...[-3, 0, 2, 3, 4, 5, 6, 7, 8, 10].map(d => ratio3015(X, stand + d)), ratio3015(X, X.dur - 5)] : null'),
+    // Runs cut so that 10 beats give only 4 differences, and a window of about 245 s (just over the 240 s the
+    // triangular index needs); DFA on 70, 63 and 59 beats (the shortest it reads is 4 boxes of the largest size, and 60).
+    chop: get('X && X.n >= 16 ? [statsRuns(X.rr, [[0, 2], [3, 5], [6, 8], [9, 11], [12, 13], [14, 15]]), statsRuns(X.rr, [[0, 6], [7, 13]])] : null'),
+    w245: get('X && analyse(X, ...idxAt(X, 0, 245), false)'),
+    dfa: get('X && X.n >= 70 ? [dfaAlpha(X.rr.slice(0, 70), 4, 16), dfaAlpha(X.rr.slice(0, 63), 4, 15), dfaAlpha(X.rr.slice(0, 59), 4, 14)] : null'),
+    cross: get('TL && [a1Cross(TL, 0.75), a1Cross(TL, 0.5)]'),
+  };
+}
+// a1Cross() on hand-built timelines, and ownRef() on histories: every way each can say no.
+const ACASES = (() => {
+  const line = (n, h0, h1, a0, a1, wig = 0) => Array.from({ length: n }, (_, i) => ({ hr: h0 + (h1 - h0) * i / (n - 1), a1: a0 + (a1 - a0) * i / (n - 1) + (i % 2 ? wig : -wig) }));
+  return [
+    ['crosses', line(10, 120, 165, 1.05, 0.5, 0.02), 0.75],
+    ['second', line(10, 150, 175, 0.75, 0.3, 0.01), 0.5],
+    ['few', line(5, 120, 165, 1.05, 0.5), 0.75],
+    ['never below', line(8, 120, 165, 1.05, 0.72), 0.75],
+    ['never above', line(8, 120, 165, 0.78, 0.45), 0.75],
+    ['narrow', line(8, 140, 148, 1.0, 0.5), 0.75],
+    ['scattered', line(10, 120, 165, 0.8, 0.7, 0.3), 0.75],
+    ['loose', line(10, 120, 165, 0.98, 0.5, 0.15), 0.75],
+    ['nulls', [...line(10, 120, 165, 1.05, 0.5, 0.02), { hr: null, a1: 0.7 }, { hr: 150, a1: null }], 0.75],
+    ['outside', [...Array.from({ length: 10 }, (_, i) => ({ hr: 120 + i, a1: 1.08 - 0.004 * i })), { hr: 131, a1: 0.69 }], 0.75],
+  ];
+})();
+const OCASES = (() => {
+  const R = rng(113), h = Array.from({ length: 15 }, () => Math.round((3.7 + (R() - 0.5) * 0.6) * 1000) / 1000);
+  return [[null, h], [3.7, h.slice(0, 6)], [3.7, [...h.slice(0, 6), null, 'x']], [3.2, h], [3.71, h], [4.2, h], [3.5, Array(8).fill(3.5)], [3.25, Array(8).fill(3.5)], [-2, [-1, -1.2, -0.9, -1.1, -1, -1.3, -0.8]], [3.7, null]];
+})();
+function expectedRecCases() {
+  const c = engine(TODAY);
+  c.ac = ACASES; c.oc = OCASES;
+  return deep12(JSON.parse(JSON.stringify({
+    a1: { cases: ACASES, expect: vm.runInContext('ac.map(([, p, l]) => a1Cross(p, l))', c) },
+    own: { cases: OCASES, expect: vm.runInContext('oc.map(([v, h]) => ownRef(v, h))', c) },
+    norms: vm.runInContext('NORMS', c),
+  })));
+}
 function all() {
   const models = Object.fromEntries(Object.entries(MSCENES).map(([n, f]) => [`model-${n}`, expectedModel(...[].concat(f()))]));
   return {
@@ -316,6 +458,8 @@ function all() {
     ...Object.fromEntries(Object.entries(SSCENES).map(([n, f]) => [`store-${n}`, expectedStore(f())])),
     ...Object.fromEntries(Object.entries(BSCENES).map(([n, f]) => [`beats-${n}`, expectedBeats(f())])),
     'versus-cases': expectedVersus(),
+    ...Object.fromEntries(Object.entries(RSCENES).map(([n, f]) => [`rec-${n}`, expectedRec(f())])),
+    'reccases-all': expectedRecCases(),
     ref: ref(),
     foodlib: foodLib(),
     'foods-db': foodsDb(),
