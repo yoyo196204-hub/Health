@@ -1328,6 +1328,13 @@
   "unknown": "Learning"
  },
  "strapDays": 10,
+ "mealNames": {
+  "breakfast": "Breakfast",
+  "lunch": "Lunch",
+  "snack": "Snacks",
+  "dinner": "Dinner"
+ },
+ "noClean": "Not enough clean data yet",
  "openGym": [
   "0001",
   "0002",

@@ -23,7 +23,7 @@ import kotlin.math.tanh
  *
  * [zone] is the phone's time zone, for the clock time of a logged meal (the web engine reads it in the page's zone).
  */
-class Insights(val M: Model, private val zone: ZoneId = ZoneId.systemDefault()) {
+class Insights(val M: Model, val zone: ZoneId = ZoneId.systemDefault()) {
     companion object {
         const val LINK_MIN = 14
         const val DRV_MIN = 8

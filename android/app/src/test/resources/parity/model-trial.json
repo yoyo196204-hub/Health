@@ -13675,6 +13675,547 @@
    "bed": -32,
    "now": "likely"
   },
+  "facts": {
+   "facts": [
+    [
+     "burn",
+     {
+      "value": 2417.7417641728252,
+      "lo": 2055.0804995469016,
+      "hi": 2780.403028798749,
+      "n": 0,
+      "sources": [
+       "formula"
+      ],
+      "confidence": "formula",
+      "word": "Learning: 27 weigh-ins and 0 complete days so far. Until about 2 weeks of both, it leans on the formula."
+     },
+     "2,418"
+    ],
+    [
+     "burnUsed",
+     {
+      "value": 2417.7417641728252,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [
+       "formula"
+      ],
+      "confidence": "formula",
+      "word": "Burn, formula"
+     },
+     "2,418"
+    ],
+    [
+     "kcal",
+     {
+      "value": 1950,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [
+       "burn",
+       "pace"
+      ],
+      "confidence": "good",
+      "word": "kcal a day"
+     },
+     "1,950"
+    ],
+    [
+     "protein",
+     {
+      "value": 155,
+      "lo": null,
+      "hi": null,
+      "n": 1,
+      "sources": [
+       "weight",
+       "height"
+      ],
+      "confidence": "good",
+      "word": "g a day"
+     },
+     "155"
+    ],
+    [
+     "recovery",
+     {
+      "value": 5,
+      "lo": null,
+      "hi": null,
+      "n": 4,
+      "sources": [
+       "HRV",
+       "Resting HR",
+       "Sleep",
+       "Breathing"
+      ],
+      "confidence": "good",
+      "word": "Take it easy",
+      "note": "",
+      "strap": {
+       "owned": true,
+       "last": "2026-11-20",
+       "stale": false
+      }
+     },
+     "5"
+    ],
+    [
+     "verdict",
+     {
+      "value": "easy",
+      "lo": null,
+      "hi": null,
+      "n": 6,
+      "sources": [
+       "strap",
+       "week",
+       "night"
+      ],
+      "confidence": "some",
+      "word": "Take it easy"
+     },
+     "Take it easy"
+    ],
+    [
+     "hrvRange",
+     {
+      "value": 35.718154634993745,
+      "lo": 43.48003909306301,
+      "hi": 48.62840170723838,
+      "n": 45,
+      "sources": [
+       "strap"
+      ],
+      "confidence": "good",
+      "word": "your usual range"
+     },
+     "43–49"
+    ],
+    [
+     "sleep",
+     {
+      "value": 5.6,
+      "lo": null,
+      "hi": null,
+      "n": 1,
+      "sources": [
+       "watch"
+      ],
+      "confidence": "good",
+      "word": "Short",
+      "need": 7.139285714285715
+     },
+     "5:36"
+    ],
+    [
+     "weight",
+     {
+      "value": 81.77357527008549,
+      "lo": 81.40647765985265,
+      "hi": 82.14067288031832,
+      "n": 27,
+      "sources": [
+       "weigh-ins"
+      ],
+      "confidence": "good",
+      "word": "−0.49 kg a week",
+      "since": null
+     },
+     "81.8"
+    ],
+    [
+     "proteinGap",
+     {
+      "value": 134,
+      "lo": null,
+      "hi": null,
+      "n": 3,
+      "sources": [
+       "food log",
+       "weight"
+      ],
+      "confidence": "good",
+      "word": "134 g short of 155. Paneer, Whey protein, Egg, boiled at snacks would add 92 g."
+     },
+     "134"
+    ],
+    [
+     "stepTarget",
+     {
+      "value": 8100,
+      "lo": null,
+      "hi": null,
+      "n": 28,
+      "sources": [
+       "steps"
+      ],
+      "confidence": "good",
+      "word": "From your median.",
+      "long": "From your median. Reviewed 4 Dec.",
+      "mode": "auto",
+      "base": 8100,
+      "median": 8079,
+      "next": "2026-12-04"
+     },
+     "8,100"
+    ],
+    [
+     "morningCheck",
+     {
+      "value": 0,
+      "lo": null,
+      "hi": null,
+      "n": 28,
+      "sources": [
+       "strap"
+      ],
+      "confidence": "good",
+      "word": "Morning check done.",
+      "owned": true,
+      "done": true,
+      "lapsed": false
+     },
+     "0"
+    ],
+    [
+     "kcalNote",
+     {
+      "value": null,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [
+       "formula"
+      ],
+      "confidence": "none",
+      "word": "",
+      "on": false,
+      "seen": false
+     },
+     ""
+    ],
+    [
+     "experiment",
+     {
+      "value": "likely",
+      "lo": -6.254588930197409,
+      "hi": -4.526363450754962,
+      "n": 21,
+      "sources": [
+       "Resting heart rate"
+      ],
+      "confidence": "good",
+      "word": "Likely change, large for the better: 5.4 bpm lower (4.5 to 6.3), 21 days against 15 before.",
+      "nB": 15
+     },
+     "Likely change, large for the better: 5.4 bpm lower (4.5 to 6.3), 21 days against 15 before."
+    ]
+   ],
+   "sure": [
+    [
+     "burn",
+     "Textbook formula · 0 complete days so far"
+    ],
+    [
+     "burnUsed",
+     "Textbook formula · 0 complete days so far"
+    ],
+    [
+     "kcal",
+     "0 complete days · sure"
+    ],
+    [
+     "weight",
+     "27 weigh-ins · sure"
+    ],
+    [
+     "stepTarget",
+     "28-day median · sure"
+    ],
+    [
+     "recovery",
+     "4 of 4 signals · sure"
+    ],
+    [
+     "verdict",
+     "4 of 4 signals · sure"
+    ],
+    [
+     "hrvRange",
+     "45 morning checks · sure"
+    ],
+    [
+     "experiment",
+     "21 days · sure"
+    ]
+   ],
+   "burnWords": "Learning: 27 weigh-ins and 0 complete days so far. Until about 2 weeks of both, it leans on the formula."
+  },
+  "long": {
+   "markers": [
+    {
+     "id": "fit",
+     "t": "Fitness, estimated",
+     "v": 47.9,
+     "u": "ml/kg/min",
+     "st": 2,
+     "at": 47.93978370978781,
+     "ci": [
+      36.76778370978781,
+      59.111783709787815
+     ],
+     "raw": null,
+     "s": "13.7 METs, high in the cohorts (95% range 37–59). Biggest lever: waist 5 cm smaller, +1.8.",
+     "ev": "fitness"
+    },
+    {
+     "id": "steps",
+     "t": "Steps a day",
+     "v": "8,079",
+     "u": "4-week median",
+     "st": 2,
+     "at": 8079,
+     "ci": null,
+     "raw": 8079,
+     "s": "Cohorts at this level: 46% lower mortality than at 3,500. The curve flattens at 8,000–10,000.",
+     "ev": "steps"
+    },
+    {
+     "id": "rhr",
+     "t": "Resting heart rate",
+     "v": 51,
+     "u": "bpm",
+     "st": 2,
+     "at": 51,
+     "ci": null,
+     "raw": null,
+     "s": "Each 10 bpm higher went with 9% higher mortality in 1.2 million adults. Below 60: the lowest band.",
+     "ev": "rhrrisk"
+    },
+    {
+     "id": "whtr",
+     "t": "Waist ÷ height",
+     "v": "0.53",
+     "u": "",
+     "st": 1,
+     "at": 0.5255681818181818,
+     "ci": null,
+     "raw": null,
+     "s": "4.5 cm of waist above half your height; it predicted heart and metabolic risk better than BMI.",
+     "ev": "waist"
+    },
+    {
+     "id": "sleep",
+     "t": "Sleep a night",
+     "v": "7:05",
+     "u": "h, 4 weeks",
+     "st": 2,
+     "at": 7.089285714285714,
+     "ci": null,
+     "raw": null,
+     "s": "Within the 7–9 hours adults are advised.",
+     "ev": "sleepdur"
+    },
+    {
+     "id": "sri",
+     "t": "Sleep regularity",
+     "v": 69,
+     "u": "SRI",
+     "st": 0,
+     "at": 69.10714285714286,
+     "ci": null,
+     "raw": null,
+     "s": "The least regular fifth (under about 71) had higher mortality than the most regular, more than short sleep alone explained.",
+     "ev": "regular"
+    },
+    {
+     "id": "sjl",
+     "t": "Social jetlag",
+     "v": "0.4",
+     "u": "h",
+     "st": 2,
+     "at": 0.3722222222222224,
+     "ci": null,
+     "raw": null,
+     "s": "Weekend nights centre 02:59, weekdays 03:21. Within an hour: your body clock is not being shifted each weekend.",
+     "ev": "sjl"
+    },
+    {
+     "id": "str",
+     "t": "Strength training",
+     "v": 23,
+     "u": "min a week",
+     "st": 1,
+     "at": 22.5,
+     "ci": null,
+     "raw": null,
+     "s": "Most of the benefit came by 30–60 minutes a week (10–20% lower mortality); 8 more minutes reach it.",
+     "ev": "msa"
+    },
+    {
+     "id": "aer",
+     "t": "Active minutes",
+     "v": 26,
+     "u": "a week, 4-week avg",
+     "st": 0,
+     "at": 26.25,
+     "ci": null,
+     "raw": null,
+     "s": "124 short of the WHO 150. Walks with the strap count when they reach your moderate zone.",
+     "ev": "zones"
+    }
+   ],
+   "fit": {
+    "v": 47.93978370978781,
+    "lo": 36.76778370978781,
+    "hi": 59.111783709787815,
+    "see": 5.7,
+    "mets": 13.697081059939375,
+    "band": 2,
+    "rhr": 51,
+    "nR": 28,
+    "waist": 92.5,
+    "age": 37.63586584531143,
+    "was": null,
+    "dv": null,
+    "need": null,
+    "P": {
+     "pa": 3.75,
+     "f": 1,
+     "i": 5,
+     "d": 0.75,
+     "perWk": 0.5,
+     "min": 45,
+     "n": 2,
+     "est": false
+    },
+    "levers": [
+     {
+      "k": "waist",
+      "t": "Waist 5 cm smaller",
+      "dv": 1.845,
+      "how": "Roughly 5 kg of fat loss for most people; your own rate shows once there are three waist readings.",
+      "rr": 0.9292188388104239
+     },
+     {
+      "k": "pa",
+      "t": "2–3 sessions a week",
+      "dv": 1.27125,
+      "how": "Counts lifting and cardio alike: how often, how long and how hard.",
+      "rr": 0.9506759963672856
+     },
+     {
+      "k": "rhr",
+      "t": "Resting heart rate 5 bpm lower",
+      "dv": 0.775,
+      "how": "Zone 2 cardio three times a week lowers it over 8–12 weeks.",
+      "rr": 0.9696339977227528
+     }
+    ]
+   },
+   "pa": [
+    {
+     "pa": 3.75,
+     "f": 1,
+     "i": 5,
+     "d": 0.75,
+     "perWk": 0.5,
+     "min": 45,
+     "n": 2,
+     "est": false
+    },
+    {
+     "pa": 0,
+     "f": 0,
+     "i": 1,
+     "d": 0.1,
+     "perWk": 0,
+     "min": 0,
+     "n": 0,
+     "est": false
+    }
+   ],
+   "sjl": {
+    "v": 0.3722222222222224,
+    "later": false,
+    "msf": 178.66666666666666,
+    "msw": 201,
+    "nf": 12,
+    "nw": 30
+   },
+   "sm": {
+    "perWk": 22.5,
+    "days": 0.5,
+    "est": false
+   },
+   "waist": [
+    92.5,
+    null
+   ],
+   "rhr28": [
+    {
+     "v": 51,
+     "n": 28
+    },
+    null
+   ],
+   "hr": [
+    1,
+    1,
+    1,
+    0.9204626334519573,
+    0.6,
+    0.5706271435570799,
+    0.55,
+    0.519715593331154,
+    0.47,
+    0.47
+   ],
+   "lever": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "eff": [
+    "+13%",
+    "+2%",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "+3 min",
+    "+560 steps"
+   ],
+   "head": [
+    {
+     "dom": "heart",
+     "t": "Sleep → morning HRV",
+     "s": "+13% per hour of sleep, across 45 days. Matches the research.",
+     "href": "#review-links"
+    },
+    {
+     "dom": "sleep",
+     "t": "Sleep regularity 69",
+     "s": "Below the typical 74–86. Regularity predicted survival more strongly than sleep length in 61,000 adults.",
+     "href": "#recovery-sleep"
+    },
+    {
+     "dom": "food",
+     "t": "0 of 40 main meals reached 30 g protein",
+     "s": "Spreading protein across meals (about 0.4 g/kg each) supports muscle better than one large serving.",
+     "href": "#food"
+    }
+   ]
+  },
   "backfill": [
    0,
    [

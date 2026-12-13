@@ -6600,6 +6600,388 @@
    "bed": null,
    "now": null
   },
+  "facts": {
+   "facts": [
+    [
+     "burn",
+     {
+      "value": 2533.690495746553,
+      "lo": 2153.63692138457,
+      "hi": 2913.7440701085357,
+      "n": 0,
+      "sources": [
+       "formula"
+      ],
+      "confidence": "formula",
+      "word": "Weigh in and log full days: the burn is learned from both."
+     },
+     "2,534"
+    ],
+    [
+     "burnUsed",
+     {
+      "value": 2533.690495746553,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [
+       "formula"
+      ],
+      "confidence": "formula",
+      "word": "Burn, formula"
+     },
+     "2,534"
+    ],
+    [
+     "kcal",
+     {
+      "value": 1950,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [
+       "burn",
+       "pace"
+      ],
+      "confidence": "good",
+      "word": "kcal a day"
+     },
+     "1,950"
+    ],
+    [
+     "protein",
+     {
+      "value": 140,
+      "lo": null,
+      "hi": null,
+      "n": 1,
+      "sources": [
+       "weight",
+       "height"
+      ],
+      "confidence": "good",
+      "word": "g a day"
+     },
+     "140"
+    ],
+    [
+     "recovery",
+     {
+      "value": null,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [],
+      "confidence": "none",
+      "word": "Learning",
+      "note": "",
+      "strap": {
+       "owned": false,
+       "last": null,
+       "stale": false
+      }
+     },
+     "–"
+    ],
+    [
+     "verdict",
+     {
+      "value": "unknown",
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [],
+      "confidence": "none",
+      "word": "Learning"
+     },
+     "Learning"
+    ],
+    [
+     "hrvRange",
+     {
+      "value": null,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [],
+      "confidence": "none",
+      "word": "your usual range"
+     },
+     "–"
+    ],
+    [
+     "sleep",
+     {
+      "value": null,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [
+       "watch"
+      ],
+      "confidence": "none",
+      "word": "Not synced",
+      "need": 7.5
+     },
+     "–"
+    ],
+    [
+     "weight",
+     {
+      "value": null,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [
+       "weigh-ins"
+      ],
+      "confidence": "none",
+      "word": "trend",
+      "since": null
+     },
+     "–"
+    ],
+    [
+     "proteinGap",
+     {
+      "value": 140,
+      "lo": null,
+      "hi": null,
+      "n": 3,
+      "sources": [
+       "food log",
+       "weight"
+      ],
+      "confidence": "good",
+      "word": "140 g short of 140. Whey protein, Egg-white omelette, Soya chunks at lunch would add 113 g."
+     },
+     "140"
+    ],
+    [
+     "stepTarget",
+     {
+      "value": 3000,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [
+       "steps"
+      ],
+      "confidence": "formula",
+      "word": "An estimate for now.",
+      "long": "An estimate for now.",
+      "mode": "start",
+      "base": null,
+      "median": null,
+      "next": null
+     },
+     "3,000"
+    ],
+    [
+     "morningCheck",
+     {
+      "value": null,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [
+       "strap"
+      ],
+      "confidence": "none",
+      "word": "",
+      "owned": false,
+      "done": false,
+      "lapsed": false
+     },
+     "–"
+    ],
+    [
+     "kcalNote",
+     {
+      "value": null,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [
+       "formula"
+      ],
+      "confidence": "none",
+      "word": "",
+      "on": false,
+      "seen": false
+     },
+     ""
+    ],
+    [
+     "experiment",
+     {
+      "value": null,
+      "lo": null,
+      "hi": null,
+      "n": 0,
+      "sources": [],
+      "confidence": "none",
+      "word": "",
+      "nB": null
+     },
+     "–"
+    ]
+   ],
+   "sure": [
+    [
+     "burn",
+     "Textbook formula · 0 complete days so far"
+    ],
+    [
+     "burnUsed",
+     "Textbook formula · 0 complete days so far"
+    ],
+    [
+     "kcal",
+     "0 complete days · sure"
+    ],
+    [
+     "weight",
+     "No data yet"
+    ],
+    [
+     "stepTarget",
+     "An estimate · 0 step days so far"
+    ],
+    [
+     "recovery",
+     "No data yet"
+    ],
+    [
+     "verdict",
+     "No data yet"
+    ],
+    [
+     "hrvRange",
+     "No data yet"
+    ],
+    [
+     "experiment",
+     "No data yet"
+    ]
+   ],
+   "burnWords": "Weigh in and log full days: the burn is learned from both."
+  },
+  "long": {
+   "markers": [
+    {
+     "id": "fit",
+     "t": "Fitness, estimated",
+     "v": null,
+     "u": null,
+     "st": null,
+     "at": null,
+     "ci": null,
+     "raw": null,
+     "s": "Needs 5 resting heart rates in 4 weeks: morning checks with the strap, or the watch.",
+     "ev": "fitness"
+    }
+   ],
+   "fit": {
+    "v": null,
+    "lo": null,
+    "hi": null,
+    "see": null,
+    "mets": null,
+    "band": null,
+    "rhr": null,
+    "nR": null,
+    "waist": null,
+    "age": null,
+    "was": null,
+    "dv": null,
+    "need": "rhr",
+    "P": {
+     "pa": 0,
+     "f": 0,
+     "i": 1,
+     "d": 0.1,
+     "perWk": 0,
+     "min": 0,
+     "n": 0,
+     "est": false
+    },
+    "levers": []
+   },
+   "pa": [
+    {
+     "pa": 0,
+     "f": 0,
+     "i": 1,
+     "d": 0.1,
+     "perWk": 0,
+     "min": 0,
+     "n": 0,
+     "est": false
+    },
+    {
+     "pa": 0,
+     "f": 0,
+     "i": 1,
+     "d": 0.1,
+     "perWk": 0,
+     "min": 0,
+     "n": 0,
+     "est": false
+    }
+   ],
+   "sjl": {
+    "v": null,
+    "nf": 0,
+    "nw": 0
+   },
+   "sm": {
+    "perWk": 0,
+    "days": 0,
+    "est": false
+   },
+   "waist": [
+    null,
+    null
+   ],
+   "rhr28": [
+    null,
+    null
+   ],
+   "hr": [
+    1,
+    1,
+    1,
+    0.9204626334519573,
+    0.6,
+    0.5706271435570799,
+    0.55,
+    0.519715593331154,
+    0.47,
+    0.47
+   ],
+   "lever": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "eff": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "head": []
+  },
   "backfill": [
    0,
    []

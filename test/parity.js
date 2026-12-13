@@ -7,8 +7,10 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { seedV3, seedDays } = require('./seed.js');
 const root = path.join(__dirname, '..'), OUT = path.join(root, 'android/app/src/test/resources/parity');
-const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'foods.js', 'energy.js', 'insights.js', 'experiments.js', 'opengym.js'];
+const ENGINE = ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'foods.js', 'energy.js', 'insights.js', 'experiments.js', 'facts.js', 'markers.js', 'opengym.js'];
 const SCRIPTS = ENGINE.map(f => new vm.Script(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+// facts.js names a meal the way the food screen does (view-food.js mealName): that one line, read from the screen's file.
+SCRIPTS.push(new vm.Script(fs.readFileSync(path.join(root, 'view-food.js'), 'utf8').match(/^const mealName = .*$/m)[0], { filename: 'view-food.js' }));
 
 // The engine on a page without a browser, whose clock reads noon on `today`.
 function engine(today) {
@@ -317,6 +319,7 @@ function ref() {
     settings: Object.fromEntries(Object.entries(SETTINGS).map(([k, [a, d]]) => [k, { allowed: a, def: d }])),
     kirana: KIRANA.flatMap(([, items]) => items),
     closers: CLOSERS, mealOrder: MEAL_ORDER, pclose: PCLOSE, appNames: APP_NAMES, watchApps: WATCH_APPS, wornKinds: WORN_KINDS, ok: OK, range: RANGE, usualWord: USUAL_WORD, verdictWord: VERDICT_WORD, strapDays: STRAP_DAYS,
+    mealNames: Object.fromEntries(MEALS), noClean: NO_CLEAN,
     openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
   })`, c)));
 }
@@ -452,6 +455,82 @@ const MSCENES = {
     }
     return S;
   },
+  // Four months of someone who has let things slide, for the long game and the figures' rarer wordings: few steps, short
+  // sleep, late weekend nights, a resting heart rate over 80, a waist over half their height, lifting given up two months
+  // ago, weekends eaten big, a month with no weigh-ins, a strap paired but not used for a month (the watch's overnight
+  // HRV stands in), an experiment just started, a step target at its ceiling, and a target moved a little by the steps.
+  lapsed: () => {
+    const R = rng(131), S = {
+      profile: { sex: 'm', dob: '1974-03-09', h: 170, w0: 96, waist0: 106, days: 3 },
+      settings: { protein: 'normal', pace: 'steady' },
+      weights: {}, waist: {}, steps: {}, manual: { steps: {}, sleep: {} }, wx: {}, ex: {}, food: {}, full: {}, skip: {}, cardio: {}, pairs: {},
+      hrv: {}, rhr: {}, hrd: {}, sleep: {}, sleepx: {}, lifts: {}, exps: {},
+      meta: { h9: { id: 'AA:BB:CC:DD:EE:FF', name: 'Polar H9', t: at(days(TODAY, 70), 9) }, fresh: { k: { sleep: { src: 'Zepp' }, heart: { src: 'Zepp' } } } },
+    };
+    const F = (id, n, u, k, p, m, q = 1) => ({ id, n, u, k, p, fb: 2, cat: 'x', q, m });
+    for (let n = 120; n >= 0; n--) {
+      const k = days(TODAY, n), wd = new Date(k + 'T12:00').getDay(), we = wd === 0 || wd === 6;
+      if ((n > 90 || n < 55) && R() < 0.85) S.weights[k] = Math.round((96 - (120 - n) * 0.02 + (R() - 0.5) * 0.8) * 10) / 10;
+      S.rhr[k] = 82 + Math.round(R() * 4);
+      S.steps[k] = Math.round(2800 + R() * 1800);
+      S.sleep[k] = Math.round((5.2 + R() * 0.7) * 10) / 10;
+      const on = (we ? 170 : -10) + Math.round(R() * 30);
+      S.sleepx[k] = { d: 50, l: 200, r: 60, w: 10, on, off: on + 320 };
+      S.wx[k] = { hv: Math.round((34 + R() * 6) * 10) / 10 };
+      if (n <= 56) S.food[k] = [F('poha', 'Pohe', '1 plate', 270, 6, 'breakfast'), F('dal', 'Dal', '1 katori', 160, 9, 'lunch'), F('rice', 'Rice', '100 g', 130, 3, 'lunch', 2),
+        F('paneer', 'Paneer', '1 katori', 320, 20, 'lunch'), F('chai', 'Chai', '1 cup', 90, 3, 'snack', 2),
+        F('roti', 'Roti', '1 medium', 100, 3, 'dinner', 3 + Math.round(R() * 2)), ...(we ? [F('samosa', 'Samosa', '1 piece', 260, 4, 'dinner', 2 + Math.round(R()))] : [])];
+      if (n <= 56) S.full[k] = true;
+      if (n >= 30 && n <= 40) S.hrv[k] = { rmssd: Math.round((30 + R() * 6) * 10) / 10, hr: 80 + Math.round(R() * 3), q: 90 };
+    }
+    for (const [n, w] of [[100, 108], [60, 107], [20, 106], [2, 105.5]]) S.waist[days(TODAY, n)] = w;
+    S.lifts[days(TODAY, 60)] = { ex: { 'Leg press': [[100, 8], [100, 8]] } };
+    S.exps[days(TODAY, 3)] = { c: 'caf', o: 'sleep', n: 14 };
+    return [S, `S.meta.stp = { t: 10000, base: 9000, at: shift(todayKey(), -3), last: null };
+      S.meta.tgt = { k: liveTargets().live + 100, p: 150, at: shift(todayKey(), -10), sig: targetSig(), d: 0 };`];
+  },
+  // The same months with every logged day far under what the scale shows (a burn no body runs at, so none is shown),
+  // long nights, a slim waist, a strap paired but never used for a morning check, two hard interval sessions a week with
+  // it on (near exhaustion for half of each, 100 active minutes a week), and a second month without weigh-ins.
+  unclean: () => {
+    const [S, prep] = MSCENES.lapsed();
+    for (let n = 1; n <= 27; n++) if (n % 7 === 2 || n % 7 === 5) S.cardio[days(TODAY, n)] = [{ t: at(days(TODAY, n), 18), kind: 'run', dur: 1800, avg: 162, max: 184, z: [0, 600, 300, 900] }];
+    for (const l of Object.values(S.food)) for (const e of l) e.k = Math.round(e.k * 0.3);
+    for (const k of Object.keys(S.sleep)) S.sleep[k] = 9.4;
+    for (const k of Object.keys(S.waist)) S.waist[k] = 80;
+    S.hrv = {}; S.exps = {};
+    // A second month without weigh-ins: the trend's stretch starts after the later gap, with five weigh-ins so far.
+    for (let n = 0; n <= 52; n++) delete S.weights[days(TODAY, n)];
+    for (const n of [19, 14, 9, 4, 0]) S.weights[days(TODAY, n)] = 93.6 - (19 - n) * 0.02;
+    S.weights[days(TODAY, 54)] = 94.2;
+    // A resting rate in the 60–80 band, weekend nights an hour and a half late, and an HRV experiment with no HRV at all.
+    const R = rng(7);
+    for (const k of Object.keys(S.rhr)) S.rhr[k] = 70 + Math.round(R() * 4);
+    for (const k of Object.keys(S.sleepx)) { const wd = new Date(k + 'T12:00').getDay(), on = (wd === 0 || wd === 6 ? 80 : -10) + Math.round(R() * 30); S.sleepx[k].on = on; S.sleepx[k].off = on + 320; }
+    S.exps[days(TODAY, 5)] = { c: 'bed', o: 'hrv', n: 14 };
+    for (const k of Object.keys(S.wx)) delete S.wx[k].hv;
+    return [S, prep];
+  },
+  // The same months with an experiment that ended last week on a few missed mornings, weigh-ins that swing two kilos, food
+  // logged for the last three weeks only (a burn of your own blended with the formula), the strap back in use, a waist far
+  // over half the height, a resting rate in the 90s, and weekend nights two hours late.
+  ended: () => {
+    const [S, prep] = MSCENES.lapsed(), R = rng(3);
+    S.exps = { [days(TODAY, 24)]: { c: 'dinner', o: 'rhr', n: 14 } };
+    for (let n = 57; n > 20; n--) { delete S.food[days(TODAY, n)]; delete S.full[days(TODAY, n)]; }
+    // Resting heart rate 4 lower while it ran, four mornings of it missed.
+    for (let n = 10; n <= 23; n++) if (S.rhr[days(TODAY, n)] != null) S.rhr[days(TODAY, n)] -= 4;
+    for (const n of [12, 15, 18, 21]) delete S.rhr[days(TODAY, n)];
+    for (const k of Object.keys(S.weights)) S.weights[k] = Math.round((S.weights[k] + (R() - 0.5) * 4) * 10) / 10;
+    for (let n = 6; n >= 0; n--) S.hrv[days(TODAY, n)] = { rmssd: Math.round((30 + R() * 6) * 10) / 10, hr: 78 + Math.round(R() * 3), q: 90 };
+    // A waist far over half the height and a resting rate in the 90s (fitness in the cohorts' lowest band), weekend
+    // nights two hours late.
+    for (const [n, w] of [[100, 121], [60, 120], [20, 119], [2, 118.5]]) S.waist[days(TODAY, n)] = w;
+    for (const k of Object.keys(S.rhr)) S.rhr[k] += 14;
+    for (const k of Object.keys(S.hrv)) S.hrv[k].hr += 14;
+    for (const k of Object.keys(S.sleepx)) { const wd = new Date(k + 'T12:00').getDay(), on = (wd === 0 || wd === 6 ? 110 : -10) + Math.round(R() * 30); S.sleepx[k].on = on; S.sleepx[k].off = on + 320; }
+    return [S, prep];
+  },
 };
 function expectedModel(raw, prep = '') {
   const c = engine(TODAY);
@@ -519,6 +598,34 @@ function expectedModel(raw, prep = '') {
           reads.push([c, o, Object.fromEntries(RK.map(k => [k, R[k] ?? null])), expWords(R), expEffect(R, false), EXP_CHANGES[c].how(x)]);
         }
         return { reads, base: Object.keys(EXP_OUT).flatMap(o => [expBaseline(o), expBaseline(o, shift(t, -20))]), bed: EXP_CHANGES.bed.x(), now: expNow()?.verdict ?? null };
+      })()`),
+      // Every figure shown on more than one screen (facts.js), in its one wording, and how sure each is. The data checks'
+      // count is left out: the checks themselves are not in the native engine yet.
+      facts: get(`(() => {
+        const o = (x, ks) => Object.fromEntries(ks.map(k => [k, x[k] ?? null]));
+        const K = ['value', 'lo', 'hi', 'n', 'sources', 'confidence', 'word'];
+        const X = { recovery: ['note', 'strap'], sleep: ['need'], weight: ['since'], stepTarget: ['long', 'mode', 'base', 'median', 'next'],
+          morningCheck: ['owned', 'done', 'lapsed'], kcalNote: ['on', 'seen'], experiment: ['nB'] };
+        const keys = Object.keys(FACTS).filter(k => k !== 'checks');
+        return {
+          facts: keys.map(k => [k, o(factOf(k), K.concat(X[k] || [])), factText(k)]),
+          sure: [...new Set([...Object.keys(SURE_BASIS), ...Object.keys(SURE_OWN)])].map(k => [k, sureText(k)]),
+          burnWords: burnWords(energyModel()),
+        };
+      })()`),
+      // The long game (markers.js) without its drawing, and the headline findings (insights.js) built on it.
+      long: get(`(() => {
+        const o = (x, ks) => Object.fromEntries(ks.map(k => [k, x[k] ?? null]));
+        const F = fitness(), t = todayKey();
+        return {
+          markers: markers().map(m => o(m, ['id', 't', 'v', 'u', 'st', 'at', 'ci', 'raw', 's', 'ev'])),
+          fit: Object.assign(o(F, ['v', 'lo', 'hi', 'see', 'mets', 'band', 'rhr', 'nR', 'waist', 'age', 'was', 'dv', 'need']),
+            { P: F.P, levers: (F.levers || []).map(l => o(l, ['k', 't', 'dv', 'how', 'rr'])) }),
+          pa: [paIndex(), paIndex(shift(t, -56))], sjl: socialJetlag(), sm: strengthMin(), waist: [waistOn(t), waistOn(shift(t, -56))],
+          rhr28: [rhr28(), rhr28(shift(t, -56))], hr: [0, 2000, 3553, 4000, 5801, 7000, 7842, 9000, 10901, 15000].map(stepsHR),
+          // The biggest lever, then the next with each winner taken away in turn, so every kind of lever is read.
+          lever: [[], ['steps'], ['steps', 'str'], ['steps', 'str', 'sleep'], ['steps', 'str', 'sleep', 'sjl']].map(x => bestLever(markers().filter(m => !x.includes(m.id)))), eff: allLinks().map(l => effText(l, false)), head: headline(),
+        };
       })()`),
       // Last, as they change the state: entries filled in from their food, then steps taken again from the chosen source.
       backfill: get('[backfillMacros(), Object.entries(S.food).flatMap(([k, l]) => l.map((e, i) => [k, i, e.c ?? null, e.ft ?? null, e.g ?? null, e.src ?? null]))]'),
