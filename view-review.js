@@ -34,7 +34,7 @@ function burnCard() {
       trow(`Target, ${Math.round(T.trust * 100)}% from your data${sureOf('kcal')}`, `${fact('kcal')} kcal`, 'strong')])}</details></section>`;
 }
 // The body: the scale's readings and the filter's trend through them, what has changed, and where the trend leads.
-function bodyCard() {
+function bodyParts() {
   const T = targets(), M = T.model, p = S.profile, St = strength(), P = projection();
   // After a gap of a month or more, "since the start" is since the first weigh-in of this stretch, and the gap is named.
   const G = weightGaps().slice(-1)[0], w0 = G ? S.weights[G.to] : p.w0;
@@ -45,9 +45,14 @@ function bodyCard() {
   const since = [weighed ? `${sign(dW, 1)} kg` : 'no weigh-ins yet', ...(dWaist != null ? [`${sign(dWaist, 1)} cm waist`] : [])].join(', ');
   const read = dW > -0.5 ? 'Too early to read' : !St || !hasWaist ? 'Needs a waist measurement and two sessions per lift to read'
     : St.pct >= -2 && dWaist != null && dWaist < 0 ? 'Consistent with fat loss, muscle held' : St.pct < -5 ? 'Weight is falling with strength: muscle at risk' : 'Mixed signals; give it two more weeks';
-  const hist = M.hist || [], days = hist.slice(-120).map(h => h.k);
-  const wchart = days.length >= 7 ? chart({ days, dots: Object.fromEntries(days.filter(k => S.weights[k] != null).map(k => [k, S.weights[k]])), line: Object.fromEntries(hist.slice(-120).map(h => [h.k, h.W])), c: 'var(--body)', now: true }) : '';
-  const bf = bodyFat();
+  const hist = (M.hist || []).slice(-120), days = hist.map(h => h.k);
+  const dots = Object.fromEntries(days.filter(k => S.weights[k] != null).map(k => [k, S.weights[k]])), line = Object.fromEntries(hist.map(h => [h.k, h.W]));
+  const look = k => dots[k] != null || line[k] != null ? `${dateLabel(k)}${dots[k] != null ? ` · ${kg(dots[k])} kg` : ''}${line[k] != null ? ` · trend ${r1(line[k])}` : ''}` : '';
+  return { T, M, p, St, P, G, since, read, waist, cut, days, dots, line, look, bf: bodyFat() };
+}
+function bodyCard() {
+  const { M, p, St, P, G, since, read, waist, cut, days, dots, line, look, bf } = bodyParts();
+  const wchart = days.length >= 7 ? chart({ days, dots, line, c: 'var(--body)', now: true, read: look }) : '';
   return `<section class="card" id="in-body">${cardHead('Body', 'body', 'var(--body)', why('comp', 'how to read it'))}
     ${wchart ? wchart + legend([['dot', 'weigh-ins'], ['line c-body', 'trend, noise filtered']]) : para('Weigh in on two mornings and the trend line starts here.')}
     ${G ? para(`No weigh-ins ${dateLabel(G.from)} to ${dateLabel(G.to)}. The trend starts again from ${dateLabel(G.to)}.`, 'sub small') : ''}

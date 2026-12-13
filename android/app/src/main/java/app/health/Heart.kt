@@ -343,7 +343,7 @@ private fun SyncPill(s: SyncV, go: (Go) -> Unit) {
 
 /** A row of choices on a track, with a pill that springs to the one picked. */
 @Composable
-private fun Seg(items: List<Pair<String, String>>, cur: String, modifier: Modifier = Modifier, small: Boolean = false, pick: (String) -> Unit) {
+internal fun Seg(items: List<Pair<String, String>>, cur: String, modifier: Modifier = Modifier, small: Boolean = false, pick: (String) -> Unit) {
     val P = LocalPalette.current
     val i = items.indexOfFirst { it.first == cur }.coerceAtLeast(0)
     val x = remember { Animatable(i.toFloat()) }
@@ -528,7 +528,7 @@ private fun HeroCard(d: HeartData, go: (Go) -> Unit, goTo: (String) -> Unit, mod
 
 /** A number that counts up to itself when it first shows, and rolls to a new value after. Anything not a number is shown as it is. */
 @Composable
-private fun Count(v: String, size: androidx.compose.ui.unit.TextUnit, color: Color) {
+internal fun Count(v: String, size: androidx.compose.ui.unit.TextUnit, color: Color) {
     val n = v.toIntOrNull(); val moving = LocalMotion.current
     if (n == null) { Txt(v, size, color, FontWeight.Bold, tnum = true, lines = 1); return }
     val a = remember { Animatable(if (moving) 0f else n.toFloat()) }
@@ -579,14 +579,14 @@ private fun PartRow(p: PartV, i: Int, tap: () -> Unit) {
 }
 
 @Composable
-private fun NoteWithLink(t: String, how: LinkV?, go: (Go) -> Unit) {
+internal fun NoteWithLink(t: String, how: LinkV?, go: (Go) -> Unit) {
     val P = LocalPalette.current
     if (t.isNotBlank()) Txt(t, 12.5.sp, P.soft)
     how?.let { Txt(it.t, 12.5.sp, P.accent, FontWeight.SemiBold, modifier = Modifier.squish(it.t) { go(Go.href(it.href)) }.padding(vertical = 5.dp)) }
 }
 
 @Composable
-private fun Solid(t: String, c: Color, tap: () -> Unit) {
+internal fun Solid(t: String, c: Color, tap: () -> Unit) {
     val P = LocalPalette.current
     Box(Modifier.fillMaxWidth().squish(t, sink = 0.96f) { tap() }.background(c, RoundedCornerShape(16.dp)).padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
         Txt(t, 15.sp, if (P.dark) P.bg else Color.White, FontWeight.Bold, lines = 1)
@@ -624,7 +624,7 @@ private fun TrendCard(d: HeartData, trend: String, pick: (String) -> Unit, go: (
 }
 
 @Composable
-private fun CardTitle(icon: String, c: Color, t: String, how: LinkV?, go: (Go) -> Unit) {
+internal fun CardTitle(icon: String, c: Color, t: String, how: LinkV?, go: (Go) -> Unit) {
     val P = LocalPalette.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Chip(icon, c, size = 34.dp); Spacer(Modifier.width(10.dp))
@@ -635,7 +635,7 @@ private fun CardTitle(icon: String, c: Color, t: String, how: LinkV?, go: (Go) -
 
 /** How sure a figure is, the app's one way: a thin bar whose filled middle is as wide as its interval. */
 @Composable
-private fun SureBar(f: Float, label: String) {
+internal fun SureBar(f: Float, label: String) {
     val P = LocalPalette.current
     Canvas(Modifier.padding(vertical = 3.dp).width(54.dp).height(3.dp).semantics { contentDescription = label }) {
         drawRoundRect(P.named("track"), cornerRadius = CornerRadius(size.height))
@@ -646,7 +646,7 @@ private fun SureBar(f: Float, label: String) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Legend(items: List<Pair<String, String>>, c: Color) {
+internal fun Legend(items: List<Pair<String, String>>, c: Color) {
     val P = LocalPalette.current
     FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         items.forEach { (k, l) ->
@@ -672,24 +672,24 @@ private fun Legend(items: List<Pair<String, String>>, c: Color) {
 
 /** Every morning check, folded away: tap one to open it, drag one left to remove it (with Undo). */
 @Composable
-private fun History(rows: List<HistV>, go: (Go) -> Unit) {
+internal fun History(rows: List<HistV>, go: (Go) -> Unit, title: String = "Every morning check", stream: String = "hrv") {
     val P = LocalPalette.current
     var open by remember { mutableStateOf(false) }
     val turn by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, Springs.medium(), label = "chev")
     Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(P.bg3.copy(alpha = if (P.dark) 0.6f else 0.55f)).animateContentSize(Springs.medium())) {
-        Row(Modifier.fillMaxWidth().squish("Every morning check, ${rows.size}", sink = 0.98f) { open = !open }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt("Every morning check · ${rows.size}", 13.5.sp, P.ink2, FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth().squish("$title, ${rows.size}", sink = 0.98f) { open = !open }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Txt("$title · ${rows.size}", 13.5.sp, P.ink2, FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Icon("fwd", P.soft, 15.dp, modifier = Modifier.graphicsLayer { rotationZ = turn })
         }
         if (open) {
             Txt("Drag a row left to remove it.", 11.5.sp, P.faint, modifier = Modifier.padding(start = 14.dp, bottom = 4.dp))
-            rows.forEach { r -> key(r.k) { HistRow(r, go) } }
+            rows.forEach { r -> key(r.k) { HistRow(r, go, stream) } }
         }
     }
 }
 
 @Composable
-private fun HistRow(r: HistV, go: (Go) -> Unit) {
+private fun HistRow(r: HistV, go: (Go) -> Unit, stream: String) {
     val P = LocalPalette.current; val feel = LocalFeel.current; val scope = rememberCoroutineScope()
     val x = remember { Animatable(0f) }
     var w by remember { mutableFloatStateOf(1f) }
@@ -704,7 +704,7 @@ private fun HistRow(r: HistV, go: (Go) -> Unit) {
                     detectHorizontalDragGestures(
                         onDragEnd = {
                             scope.launch {
-                                if (x.value < -w * 0.36f) { feel("swipe"); x.animateTo(-w, tween(160)); go(Go.act("rmread", "s" to "hrv", "k" to r.k)); delay(1500); x.snapTo(0f) }
+                                if (x.value < -w * 0.36f) { feel("swipe"); x.animateTo(-w, tween(160)); go(Go.act("rmread", "s" to stream, "k" to r.k)); delay(1500); x.snapTo(0f) }
                                 else x.animateTo(0f, Springs.bouncy())
                                 armed = false
                             }
@@ -712,7 +712,7 @@ private fun HistRow(r: HistV, go: (Go) -> Unit) {
                         onDragCancel = { scope.launch { x.animateTo(0f, Springs.bouncy()); armed = false } },
                     ) { ch, dx -> ch.consume(); scope.launch { x.snapTo((x.value + dx).coerceIn(-w, 0f)); val a = x.value < -w * 0.36f; if (a != armed) { armed = a; if (a) feel("detent") } } }
                 }
-                .squish("${r.d}, ${r.t}", sink = 0.99f, tilt = 0f) { go(Go.act("hrinfo", "k" to r.k)) }
+                .squish("${r.d}, ${r.t}", sink = 0.99f, tilt = 0f) { if (stream == "hrv") go(Go.act("hrinfo", "k" to r.k)) }
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -720,7 +720,7 @@ private fun HistRow(r: HistV, go: (Go) -> Unit) {
                 Txt(r.d, 13.5.sp, P.ink, FontWeight.SemiBold, lines = 1)
                 Txt(r.t, 12.sp, P.soft, lines = 1)
             }
-            Icon("fwd", P.faint, 14.dp)
+            if (stream == "hrv") Icon("fwd", P.faint, 14.dp)
         }
     }
 }

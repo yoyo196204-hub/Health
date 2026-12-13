@@ -734,6 +734,71 @@ function shellHeart() {
     watch: n ? plural(n, 'day') : 'Once the watch syncs',
   };
 }
+// Insights, drawn by the shell (android/app/src/main/java/app/health/Insights.kt): the Brief and the Body as plain values.
+// The words are read out of the page's own parts (view-review.js), so the two never disagree. Long run, Links and the
+// full Eating, Week and Tests pages stay the page's, and so does a tablet's two columns.
+const shellDom = html => { const d = document.createElement('div'); d.innerHTML = html || ''; return d; };
+const shellTxt = (el, sel) => plainText(sel ? el?.querySelector(sel)?.textContent : el?.textContent);
+// A "sure" bar as its width and its words: <span class="sure" aria-label="…"><i style="width:49%">.
+function shellSure(el) {
+  const s = el?.querySelector('.sure'); if (!s) return null;
+  const w = parseFloat(s.querySelector('i')?.style.width); return { f: Number.isFinite(w) ? w / 100 : 0, l: s.getAttribute('aria-label') || '' };
+}
+function shellBrief() {
+  const W = shellDom(part(briefWeek)), B = shellDom(part(briefCard));
+  const tiles = [...W.querySelectorAll('.wkt')].map(a => {
+    const b = a.querySelector('b.num'), u = shellTxt(b, 'i'), c = a.querySelector('.wkchg');
+    const v = plainText([...(b?.childNodes || [])].filter(n => n.nodeName !== 'I').map(n => n.textContent).join(''));
+    return { href: a.getAttribute('href'), l: shellTxt(a, '.wkl'), v: v || DASH, u, muted: a.classList.contains('muted'),
+      chg: c ? { t: plainText(c.textContent), cls: ['good', 'bad', 'same'].find(x => c.classList.contains(x)) || '' } : null,
+      sure: shellSure(a), fs: shellTxt(a, '.fsure') };
+  });
+  const lists = [...B.querySelectorAll('.bl.more, .bl.cut')].map(bl => ({
+    cls: bl.classList.contains('cut') ? 'cut' : 'more', h: plainText(bl.querySelector('h3')?.firstChild?.textContent), of: shellTxt(bl, 'h3 .sub'), empty: shellTxt(bl, 'p.sub'),
+    items: [...bl.querySelectorAll('li a')].map(a => {
+      const c = a.querySelector('.bchg'), v = a.querySelector('.bv')?.cloneNode(true); v?.querySelector('.bchg')?.remove();
+      return { href: a.getAttribute('href'), t: shellTxt(a, '.bt'), v: plainText(v?.textContent), lv: +(shellTxt(a, '.lv') || 0),
+        chg: c ? { t: plainText(c.textContent), cls: ['good', 'bad', 'same', 'new'].find(x => c.classList.contains(x)) || '', was: plainText(c.getAttribute('title') || '') } : null };
+    }),
+  }));
+  const kb = B.querySelector('.bl.keep');
+  const keep = { items: [...(kb?.querySelectorAll('.bkeep a') || [])].map(a => ({ href: a.getAttribute('href'), t: plainText(a.firstChild?.textContent), s: plainText(a.getAttribute('title')), arr: shellTxt(a, '.karr') })),
+    more: shellTxt(kb, '.bkeep .sub'), empty: shellTxt(kb, 'p.sub') };
+  const lines = [part(expLine), linksHold() ? '' : part(linksLine)].filter(Boolean).map(h => { const a = shellDom(h).querySelector('a'); return a && { t: shellTxt(a, 'b'), s: shellTxt(a, '.grow > .sub'), href: a.getAttribute('href') }; }).filter(Boolean);
+  return { range: shellTxt(W, '.bwh .eyebrow'), tiles, lists, keep, bread: shellTxt(B, '.bread'), lines, grades: shellWhy('markers', 'Grades') };
+}
+function shellBody() {
+  const { M, p, St, P, G, since, read, waist, cut, days, dots, line, look, bf } = bodyParts();
+  const hl = (stream, keys, t) => keys.map(k => ({ k, d: dateLabel(k, { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' }), t: t(k) }));
+  return {
+    chart: days.length >= 7 ? shellChart({ days, dots, line, now: true, read: look, dp: 1, c: 'body' }) : null,
+    empty: 'Weigh in on two mornings and the trend line starts here.',
+    gap: G ? `No weigh-ins ${dateLabel(G.from)} to ${dateLabel(G.to)}. The trend starts again from ${dateLabel(G.to)}.` : '',
+    stats: [
+      { v: plainText(fact('weight')), u: 'kg', l: M.rate != null ? `trend, ${sign(M.rate, 2)} kg a week` : 'trend', s: plainText(sureText('weight')) },
+      { v: String(r1(bf.pct)), u: '%', l: bf.src === 'rfm' ? 'body fat, from waist' : 'body fat, from BMI', s: '' },
+      { v: St ? sign(St.pct, 0) : DASH, u: St ? '%' : '', l: St ? `strength, ${plural(St.n, 'lift')}` : 'strength', s: '' },
+    ],
+    read: `${read}. ${G ? `Since ${dateLabel(G.to)}` : 'Since the start'}: ${since}.`, flag: read.includes('risk'),
+    waist: shellWhy('waist', waist != null ? `Waist ÷ height ${(waist / p.h).toFixed(2)}${waist > cut ? `, ${r1(waist - cut)} cm above ${cut}` : ''}` : 'Waist not measured yet'),
+    ahead: P.items.map(i => ({ l: i.label, togo: `${r1(i.togo)} kg to go`, date: i.date ? `≈ ${dateLabel(i.date, { month: 'short', year: 'numeric' })}` : DASH, span: i.date && i.early && (i.late || i.open) ? monthSpan(i.early, i.late) : '' })),
+    rate: P.items.length ? (P.rate != null && P.rate < -0.05 ? `At ${r1(-P.rate)} kg a week.` : 'Dates appear once the trend is falling.') : '',
+    project: P.items.length ? shellWhy('project', 'How projected') : null, how: shellWhy('comp', 'How to read it'),
+    weights: hl('weights', Object.keys(S.weights).sort().reverse().slice(0, 120), k => `${kg(S.weights[k])} kg${S.manual.weights[k] ? '' : ' · from the watch or scale'}`),
+    waists: hl('waist', Object.keys(S.waist).sort().reverse(), k => `${kg(S.waist[k])} cm`),
+  };
+}
+function shellInsights() {
+  if (WIDE.matches || !['brief', 'body'].includes(SUB.review)) return null;
+  const holds = linksHold(), parts = [['brief', 'Brief'], ['body', 'Body'], ['long', 'Long run'], ...(holds ? [['links', 'Links']] : [])];
+  const C = checkSummary(), cl = plainText(checkLine());
+  return {
+    sub: SUB.review, parts, due: shellDue('review'),
+    checks: { bad: !!C.bad, t: 'Data checks', s: cl },
+    // Both parts, so the switch between them moves at once and the page's answer only confirms it.
+    brief: shellBrief(), body: shellBody(),
+  };
+}
 // A row swiped in the shell: the same as the page's own swipe (view-food.js SWIPE), on the same entry.
 NEV.swipe = r => {
   if (!r || !/^(fdelrow|fagain)$/.test(r.s) || !Number.isInteger(r.i) || !SWIPE[r.s]) return;
@@ -761,12 +826,13 @@ function shellPush() {
   Promise.resolve().then(() => {
     SHELL.queued = false;
     const cover = !!overlay || QUICK.on || !!pop || document.body.classList.contains('sheet-open');
-    let today = null, food = null, heart = null;
+    let today = null, food = null, heart = null, insights = null;
     if (tab === 'today' && !overlay) try { today = shellToday(); } catch (e) { logError(e); }
     if (tab === 'food' && !overlay) try { food = shellFood(); } catch (e) { logError(e); }
     if (tab === 'recovery' && !overlay) try { heart = shellHeart(); } catch (e) { logError(e); }
-    SHELL.drawn = !cover && !!(today && tab === 'today' || food || heart);
-    const msg = JSON.stringify({ tab, cover, today, food, heart, haptics: S.settings.haptics || 'full', motion: motionOK() });
+    if (tab === 'review' && !overlay) try { insights = shellInsights(); } catch (e) { logError(e); }
+    SHELL.drawn = !cover && !!(today && tab === 'today' || food || heart || insights);
+    const msg = JSON.stringify({ tab, cover, today, food, heart, insights, haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
   });
 }

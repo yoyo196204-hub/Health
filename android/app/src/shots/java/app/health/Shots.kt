@@ -71,6 +71,19 @@ abstract class ShotsBase {
     @Test fun heartSleep() = shootHeart("heart-sleep", "heart-sleep")
     @Test fun heartSleepDark() = shootHeart("heart-sleep-dark", "heart-sleep", dark = true)
     @Test fun heartEmpty() = shootHeart("heart-empty", "heart-empty")
+
+    protected fun shootIns(name: String, fixture: String, dark: Boolean = false) {
+        val d = InsightsData.of(JSONObject(File("src/shots/fixtures/$fixture.json").readText()))
+        rule.setContent { Frame(dark) { InsightsScreen(d, 0) {} } }
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("build/shots/${javaClass.simpleName}-$name.png")
+    }
+    @Test fun insBrief() = shootIns("ins-brief", "ins-brief")
+    @Test fun insBriefDark() = shootIns("ins-brief-dark", "ins-brief", dark = true)
+    @Test fun insBody() = shootIns("ins-body", "ins-body")
+    @Test fun insBodyDark() = shootIns("ins-body-dark", "ins-body", dark = true)
+    @Test fun insEmpty() = shootIns("ins-empty", "ins-empty")
+    @Test fun insEmptyBody() = shootIns("ins-empty-body", "ins-empty-body")
 }
 
 @Config(qualifiers = "w412dp-h2400dp-xxhdpi", sdk = [34]) class Shots412 : ShotsBase()
@@ -187,5 +200,56 @@ class HeartGestures {
         rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Sun, 13 Dec, 26", substring = true)).onFirst().performClick()
         rule.waitForIdle()
         assert(sent.any { it.startsWith("go:hrinfo:k=") }) { sent.toString() }
+    }
+}
+
+/** The gestures on Insights: what each sends back to the page, and what it does in place. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w412dp-h2400dp-xxhdpi", sdk = [34])
+class InsightsGestures {
+    @get:Rule val rule = createComposeRule()
+    private val sent = mutableListOf<String>()
+    private fun show(f: String = "ins-brief") {
+        val d = InsightsData.of(JSONObject(File("src/shots/fixtures/$f.json").readText()))
+        rule.setContent {
+            CompositionLocalProvider(LocalPalette provides Palette.light, LocalFeel provides Feelings.None, LocalMotion provides true) {
+                Box(Modifier.fillMaxSize().background(Palette.light.bg)) { InsightsScreen(d, 0) { sent += "go:${it.act ?: it.href}:${it.d.entries.joinToString(",") { e -> "${e.key}=${e.value}" }}" } }
+            }
+        }
+        rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
+    }
+    private fun desc(t: String) = rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(t, substring = true)).onFirst()
+    private fun text(t: String) = rule.onAllNodes(androidx.compose.ui.test.hasText(t, substring = true)).onFirst()
+
+    @Test fun bodyTabSwitchesAndTellsThePage() {
+        show(); desc("Body").performClick(); rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
+        assert("go:sub:t=review,v=body" in sent) { sent.toString() }
+        text("Every weigh-in").assertExists()
+    }
+    @Test fun longRunIsThePages() {
+        show(); desc("Long run").performClick(); rule.waitForIdle()
+        assert("go:sub:t=review,v=long" in sent) { sent.toString() }
+        text("Last 4 weeks").assertExists()
+    }
+    @Test fun aTileOpensItsPart() {
+        show(); desc("Weight, ").performClick(); rule.waitForIdle()
+        assert("go:#review-body:" in sent) { sent.toString() }
+    }
+    @Test fun aLineOpensItsEvidence() {
+        show(); desc("Protein at each meal").performClick(); rule.waitForIdle()
+        assert("go:#why-spread:" in sent) { sent.toString() }
+    }
+    @Test fun weighInOpensTheSheet() {
+        show("ins-body"); desc("Weigh in").performClick(); rule.waitForIdle()
+        assert("go:weigh:s=weights" in sent) { sent.toString() }
+        rule.onNode(androidx.compose.ui.test.hasContentDescription("Waist")).performClick(); rule.waitForIdle()
+        assert("go:weigh:s=waist" in sent) { sent.toString() }
+    }
+    @Test fun aWeighInDraggedLeftIsRemoved() {
+        show("ins-body"); desc("Every weigh-in").performClick(); rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
+        desc("Sat, 12 Dec, 26").performTouchInput { swipeLeft(startX = right - 10f, endX = left + 10f, durationMillis = 250) }
+        rule.mainClock.advanceTimeBy(2500); rule.waitForIdle()
+        assert(sent.any { it.startsWith("go:rmread:") && it.contains("s=weights") && it.contains("k=2026-12-12") }) { sent.toString() }
     }
 }
