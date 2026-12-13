@@ -1275,7 +1275,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await p2.close();
   });
   await test('the native engine’s check of your data: called once when idle with the saved text and this engine’s reading, and shown in Data checks', async () => {
-    const p2 = await ctx.newPage(), errs = [];
+    // Its own browser context: the difference it plays is logged, and must not reach the main page's error log.
+    const c2 = await browser.newContext({ ...pw.devices['Pixel 7'] }), p2 = await c2.newPage(), errs = [];
     p2.on('pageerror', e => errs.push(e.message));
     await p2.addInitScript(state => {
       const st = { state, calls: [], result: null };
@@ -1305,7 +1306,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.strictEqual(await p2.evaluate(() => window.__ho.calls.length), 2);
     assert.ok(await p2.evaluate(() => /reads your data the same way/.test(document.querySelector('#view').textContent)));
     assert.deepStrictEqual(errs, []);
-    await p2.close();
+    await c2.close();
   });
   await test('the app with a sync folder: a weight typed into the reminder lands once, the chip says who synced, and restore points list and undo', async () => {
     // Its own browser context: the sync failure it plays must not reach the main page's error log.
