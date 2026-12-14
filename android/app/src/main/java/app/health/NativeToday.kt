@@ -7,6 +7,7 @@ import app.health.engine.Foods
 import app.health.engine.Front
 import app.health.engine.Handover
 import app.health.engine.HeartView
+import app.health.engine.InsightsView
 import app.health.engine.Insights
 import app.health.engine.Json
 import app.health.engine.Model
@@ -26,7 +27,7 @@ import java.util.concurrent.Executors
  * shown, and each one is checked against the engine's: the count and the last differences are kept for Data checks,
  * so the move to a page-free app rests on your own days, not only on the test scenes. Food is the same: the engine's
  * Food for today is ready before the Food tab is first opened, and each Food the page draws is checked against it.
- * Each Heart the page draws is checked the same way (engine/HeartView.kt).
+ * Each Heart the page draws is checked the same way (engine/HeartView.kt), and so are Insights and You (engine/InsightsView.kt).
  */
 class NativeToday(private val ctx: Context, private val vault: Vault, private val strapOn: () -> Boolean) {
     private val io = Executors.newSingleThreadExecutor()
@@ -34,6 +35,8 @@ class NativeToday(private val ctx: Context, private val vault: Vault, private va
     private val file = File(ctx.filesDir, "vault/today-check.json")
     private val foodFile = File(ctx.filesDir, "vault/food-check.json")
     private val heartFile = File(ctx.filesDir, "vault/heart-check.json")
+    private val insightsFile = File(ctx.filesDir, "vault/insights-check.json")
+    private val youFile = File(ctx.filesDir, "vault/you-check.json")
     @Volatile private var foods: Foods? = null
     private val library by lazy { Foods() }
 
@@ -83,6 +86,37 @@ class NativeToday(private val ctx: Context, private val vault: Vault, private va
             }
             note(heartFile, d)
         } catch (e: Throwable) { note(heartFile, listOf("the engine failed: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())) }
+    }
+
+    /** Insights and You as the engine works them out, with what only the phone knows in [dev]. */
+    fun insightsView(at: ZonedDateTime = ZonedDateTime.now()): InsightsView? = facts(at, false)?.let(::InsightsView)
+
+    /** The Insights or You the page drew, checked against the engine's. The data checks' count, the backup folder, whether
+     *  Health Connect is allowed, the version and build, an update due and openGym's plan are the phone's, sent with them. */
+    fun checkInsightsYou(msg: JSONObject) {
+        if (waitingIY.getAndSet(msg) == null) io.execute { waitingIY.getAndSet(null)?.let(::compareInsightsYou) }
+    }
+    private val waitingIY = java.util.concurrent.atomic.AtomicReference<JSONObject?>(null)
+    @Suppress("UNCHECKED_CAST")
+    private fun compareInsightsYou(msg: JSONObject) {
+        val ph = msg.optJSONObject("phone") ?: return
+        val ins = msg.optJSONObject("insights"); val you = msg.optJSONObject("you")
+        val ck = ph.optJSONObject("ck") ?: JSONObject()
+        val dev = InsightsView.Dev(native = true, sub = ins?.optString("sub") ?: "brief",
+            ck = InsightsView.Checks(ck.optInt("bad"), ck.optInt("look"), ck.optInt("ok"), ck.optInt("na")),
+            backupFolder = ph.optBoolean("backup"), synced = ph.optBoolean("synced"), version = ph.optString("version"), build = ph.optString("build"),
+            updateDue = ph.optBoolean("update"), ogStale = ph.optBoolean("og"))
+        for ((page, file, f) in listOf(Triple(ins, insightsFile, { v: InsightsView -> v.insights(dev) }), Triple(you, youFile, { v: InsightsView -> v.you(dev) }))) {
+            if (page == null) continue
+            try {
+                val want = Json.parse(page.toString()) as Map<String, Any?>
+                val now = ZonedDateTime.now(ZoneId.systemDefault())
+                // The minute before too, across a turn of the clock between the page's drawing and this.
+                var d = diff(want, f(insightsView(now) ?: continue))
+                if (d.isNotEmpty()) insightsView(now.minusMinutes(1))?.let { if (diff(want, f(it)).isEmpty()) d = emptyList() }
+                note(file, d)
+            } catch (e: Throwable) { note(file, listOf("the engine failed: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())) }
+        }
     }
 
     /** Today's figures as the page's shellToday gives them, or null while the handover is not done. */

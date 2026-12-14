@@ -850,7 +850,10 @@ function shellPush() {
     const cover = !!overlay || QUICK.on || (!!pop && !sheet) || (document.body.classList.contains('sheet-open') && !sheet && !leaving);
     SHELL.sheet = !!sheet || !!leaving;
     SHELL.drawn = !cover && screen;
-    const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, sheet, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
+    // With Insights or You, what only the phone knows, so the app's own engine can work out the same screen (NativeToday.kt).
+    const phone = insights || you ? { ck: checkSummary(), backup: !!BACKUP.folder, synced: !!SYNC.status?.granted?.length, version: APP?.version || '', build: BUILD,
+      update: buildAge() >= 21 || !!UPD.up, og: ogPlanStale() } : null;
+    const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, phone, sheet, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
   });
 }

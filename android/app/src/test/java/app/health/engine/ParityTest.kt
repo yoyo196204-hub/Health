@@ -109,6 +109,20 @@ class ParityTest {
             close("$name heart $hm", f["heart"], jv(H.heart(HeartView.Dev())))
             val sync = (f["heartN"] as Map<String, Any?>?)?.get("sync") as Map<String, Any?>?
             close("$name heart phone $hm", f["heartN"], jv(H.heart(HeartView.Dev(native = true, zepp = true, granted = true, scr = "on", sync = sync))))
+            // Insights and You (native.js shellInsights, shellYou) on the phone: a backup folder, Health Connect allowed, an
+            // update due, data checks to look at; the last sync and backup at a different age each time (test/parity.js AGE).
+            val age = mapOf("07:15" to (0.4 to 1), "10:00" to (25.0 to 0), "13:00" to (300.0 to 1), "19:30" to (4320.0 to 5), "22:45" to (90.0 to 5))[hm]
+            val st2 = Store.sanitize(state).also { S2 -> if (age != null) { val meta = S2["meta"] as MJ; meta["sync"] = ms - age.first * 6e4
+                if (age.second > 0) { meta["backup"] = Days.shift(today, -age.second); meta["exported"] = meta["backup"] } } }
+            val IV = InsightsView(Facts(Experiments(Insights(Model(st2, today, ms, min), java.time.ZoneOffset.UTC))))
+            val ck = if (hm < "12") InsightsView.Checks(bad = 1, look = 4, ok = 18, na = 3) else InsightsView.Checks(look = 2, ok = 21, na = 3)
+            val phone = InsightsView.Dev(native = true, ck = ck, backupFolder = true, synced = true, version = "1.4.2", build = "0123456789", updateDue = true)
+            close("$name insights $hm", f["insights"], jv(IV.insights(phone)))
+            close("$name you $hm", f["you"], jv(IV.you(phone)))
+            // And in a browser: no backup folder, no sync, every check passed.
+            val web = InsightsView.Dev(ck = InsightsView.Checks(ok = 24, na = 2))
+            close("$name you web $hm", f["youB"], jv(IV.you(web)))
+            close("$name checks web $hm", f["checksB"], jv(IV.insights(web)?.get("checks")))
             // Late phone use beside each night (test/parity.js phoneNights), late in the day.
             if (f.containsKey("heartS")) {
                 val scr = M.sec("sleepx").keys.sorted().withIndex().associate { (i, k) ->

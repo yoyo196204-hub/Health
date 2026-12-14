@@ -10,8 +10,8 @@ A personal fat-loss, training and recovery app for one person. Read `README.md` 
 - **The native app** is in `android/`. Compose draws Today, Food, Heart, Insights, You, the tab bar, + and the weigh-in
   sheet. The page hands each screen its figures (`native.js`, `shellToday()`, `shellFood()`, `shellHeart()`, …).
 - **The Kotlin engine** is in `android/app/src/main/java/app/health/engine`. It is a port of the JS engine, moving one
-  screen at a time (Today and Food already run from it). It must give the web engine's exact figures:
-  `TZ=UTC node test/parity.js` writes the fixtures and `ParityTest.kt` checks the Kotlin against them. After changing
+  screen at a time (Today, Food, Heart, Insights and You already run from it). It must give the web engine's exact
+  figures: `TZ=UTC node test/parity.js` writes the fixtures and `ParityTest.kt` checks the Kotlin against them. After changing
   any engine file listed in `test/parity.js`, rewrite the fixtures in the same commit. `test/run.js` fails if they are
   stale. **(hook)**
 - Kotlin tests run with `gradle -p android testReleaseUnitTest --offline` (there is no `./gradlew`).

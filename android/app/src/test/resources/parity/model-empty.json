@@ -8111,6 +8111,538 @@
       "night": null
      },
      "watch": "Once the watch syncs"
+    },
+    "insights": {
+     "sub": "brief",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "checks": {
+      "bad": true,
+      "t": "Data checks",
+      "s": "1 off · 4 worth a look"
+     },
+     "brief": {
+      "range": "9 Nov – 15 Nov · vs week before",
+      "tiles": [
+       {
+        "href": "#review-body",
+        "l": "Weight",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 3 weigh-ins",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "You burn",
+        "v": "2,534",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "learning",
+         "cls": "same"
+        },
+        "sure": {
+         "f": 0.9,
+         "l": "Estimated by formula while your own burn is learned: about ±15%"
+        },
+        "fs": "Textbook formula · 0 complete days so far"
+       },
+       {
+        "href": "#review-energy",
+        "l": "Calories",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "Protein",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Steps",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Sleep",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       }
+      ],
+      "lists": [
+       {
+        "cls": "more",
+        "h": "Do more",
+        "of": "",
+        "empty": "Nothing below its evidence band.",
+        "items": []
+       },
+       {
+        "cls": "cut",
+        "h": "Cut down",
+        "of": "",
+        "empty": "Nothing over its band.",
+        "items": []
+       }
+      ],
+      "keep": {
+       "items": [],
+       "more": "",
+       "empty": "Nothing in its best band yet."
+      },
+      "bread": "Nothing read in 4 weeks from: food days, weigh-ins, waists, strap checks, watch nights, step days, sessions.",
+      "lines": [
+       {
+        "t": "Test one change",
+        "s": "Against your baseline",
+        "href": "#review-tests"
+       },
+       {
+        "t": "No link holds yet",
+        "s": "0 morning checks, need ~16",
+        "href": "#review-links"
+       }
+      ],
+      "grades": {
+       "t": "Grades",
+       "href": "#why-markers"
+      }
+     },
+     "body": {
+      "chart": null,
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "",
+      "stats": [
+       {
+        "v": "–",
+        "u": "kg",
+        "l": "trend",
+        "s": "No data yet"
+       },
+       {
+        "v": "23.9",
+        "u": "%",
+        "l": "body fat, from BMI",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since the start: no weigh-ins yet.",
+      "flag": false,
+      "waist": {
+       "t": "Waist not measured yet",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "4.5 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "10.8 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "17.5 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [],
+      "waists": []
+     }
+    },
+    "you": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "0 complete days · fairly sure"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Synced not yet",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "1 off · 4 worth a look",
+         "warn": true,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Daily",
+         "warn": false,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-app",
+         "l": "Settings",
+         "s": "Reminders off",
+         "warn": true,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "58 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Health 1.4.2, build 0123456789. The internet is used only to check GitHub for updates: nothing you log leaves this phone."
+    },
+    "youB": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "0 complete days · fairly sure"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Files, H9",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "All 24 passed",
+         "warn": false,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Never exported",
+         "warn": true,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-app",
+         "l": "Settings",
+         "s": "Feel, updates",
+         "warn": false,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "58 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Build dev. Everything stays on this device."
+    },
+    "checksB": {
+     "bad": false,
+     "t": "Data checks",
+     "s": "All 24 passed"
     }
    },
    {
@@ -9269,6 +9801,538 @@
       "night": null
      },
      "watch": "Once the watch syncs"
+    },
+    "insights": {
+     "sub": "brief",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "checks": {
+      "bad": true,
+      "t": "Data checks",
+      "s": "1 off · 4 worth a look"
+     },
+     "brief": {
+      "range": "9 Nov – 15 Nov · vs week before",
+      "tiles": [
+       {
+        "href": "#review-body",
+        "l": "Weight",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 3 weigh-ins",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "You burn",
+        "v": "2,534",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "learning",
+         "cls": "same"
+        },
+        "sure": {
+         "f": 0.9,
+         "l": "Estimated by formula while your own burn is learned: about ±15%"
+        },
+        "fs": "Textbook formula · 0 complete days so far"
+       },
+       {
+        "href": "#review-energy",
+        "l": "Calories",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "Protein",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Steps",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Sleep",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       }
+      ],
+      "lists": [
+       {
+        "cls": "more",
+        "h": "Do more",
+        "of": "",
+        "empty": "Nothing below its evidence band.",
+        "items": []
+       },
+       {
+        "cls": "cut",
+        "h": "Cut down",
+        "of": "",
+        "empty": "Nothing over its band.",
+        "items": []
+       }
+      ],
+      "keep": {
+       "items": [],
+       "more": "",
+       "empty": "Nothing in its best band yet."
+      },
+      "bread": "Nothing read in 4 weeks from: food days, weigh-ins, waists, strap checks, watch nights, step days, sessions.",
+      "lines": [
+       {
+        "t": "Test one change",
+        "s": "Against your baseline",
+        "href": "#review-tests"
+       },
+       {
+        "t": "No link holds yet",
+        "s": "0 morning checks, need ~16",
+        "href": "#review-links"
+       }
+      ],
+      "grades": {
+       "t": "Grades",
+       "href": "#why-markers"
+      }
+     },
+     "body": {
+      "chart": null,
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "",
+      "stats": [
+       {
+        "v": "–",
+        "u": "kg",
+        "l": "trend",
+        "s": "No data yet"
+       },
+       {
+        "v": "23.9",
+        "u": "%",
+        "l": "body fat, from BMI",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since the start: no weigh-ins yet.",
+      "flag": false,
+      "waist": {
+       "t": "Waist not measured yet",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "4.5 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "10.8 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "17.5 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [],
+      "waists": []
+     }
+    },
+    "you": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "0 complete days · fairly sure"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Synced just now",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "1 off · 4 worth a look",
+         "warn": true,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Daily · 19 Nov",
+         "warn": false,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-app",
+         "l": "Settings",
+         "s": "Reminders off",
+         "warn": true,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "58 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Health 1.4.2, build 0123456789. The internet is used only to check GitHub for updates: nothing you log leaves this phone."
+    },
+    "youB": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "0 complete days · fairly sure"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Files, H9",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "All 24 passed",
+         "warn": false,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Exported 19 Nov",
+         "warn": false,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-app",
+         "l": "Settings",
+         "s": "Feel, updates",
+         "warn": false,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "58 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Build dev. Everything stays on this device."
+    },
+    "checksB": {
+     "bad": false,
+     "t": "Data checks",
+     "s": "All 24 passed"
     }
    },
    {
@@ -10427,6 +11491,538 @@
       "night": null
      },
      "watch": "Once the watch syncs"
+    },
+    "insights": {
+     "sub": "brief",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "checks": {
+      "bad": true,
+      "t": "Data checks",
+      "s": "1 off · 4 worth a look"
+     },
+     "brief": {
+      "range": "9 Nov – 15 Nov · vs week before",
+      "tiles": [
+       {
+        "href": "#review-body",
+        "l": "Weight",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 3 weigh-ins",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "You burn",
+        "v": "2,534",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "learning",
+         "cls": "same"
+        },
+        "sure": {
+         "f": 0.9,
+         "l": "Estimated by formula while your own burn is learned: about ±15%"
+        },
+        "fs": "Textbook formula · 0 complete days so far"
+       },
+       {
+        "href": "#review-energy",
+        "l": "Calories",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "Protein",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Steps",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Sleep",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       }
+      ],
+      "lists": [
+       {
+        "cls": "more",
+        "h": "Do more",
+        "of": "",
+        "empty": "Nothing below its evidence band.",
+        "items": []
+       },
+       {
+        "cls": "cut",
+        "h": "Cut down",
+        "of": "",
+        "empty": "Nothing over its band.",
+        "items": []
+       }
+      ],
+      "keep": {
+       "items": [],
+       "more": "",
+       "empty": "Nothing in its best band yet."
+      },
+      "bread": "Nothing read in 4 weeks from: food days, weigh-ins, waists, strap checks, watch nights, step days, sessions.",
+      "lines": [
+       {
+        "t": "Test one change",
+        "s": "Against your baseline",
+        "href": "#review-tests"
+       },
+       {
+        "t": "No link holds yet",
+        "s": "0 morning checks, need ~16",
+        "href": "#review-links"
+       }
+      ],
+      "grades": {
+       "t": "Grades",
+       "href": "#why-markers"
+      }
+     },
+     "body": {
+      "chart": null,
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "",
+      "stats": [
+       {
+        "v": "–",
+        "u": "kg",
+        "l": "trend",
+        "s": "No data yet"
+       },
+       {
+        "v": "23.9",
+        "u": "%",
+        "l": "body fat, from BMI",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since the start: no weigh-ins yet.",
+      "flag": false,
+      "waist": {
+       "t": "Waist not measured yet",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "4.5 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "10.8 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "17.5 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [],
+      "waists": []
+     }
+    },
+    "you": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "0 complete days · fairly sure"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Synced 25 min ago",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "1 off · 4 worth a look",
+         "warn": true,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Daily",
+         "warn": false,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-app",
+         "l": "Settings",
+         "s": "Reminders off",
+         "warn": true,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "58 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Health 1.4.2, build 0123456789. The internet is used only to check GitHub for updates: nothing you log leaves this phone."
+    },
+    "youB": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "0 complete days · fairly sure"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Files, H9",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "All 24 passed",
+         "warn": false,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Never exported",
+         "warn": true,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-app",
+         "l": "Settings",
+         "s": "Feel, updates",
+         "warn": false,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "58 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Build dev. Everything stays on this device."
+    },
+    "checksB": {
+     "bad": false,
+     "t": "Data checks",
+     "s": "All 24 passed"
     }
    },
    {
@@ -11585,6 +13181,538 @@
       "night": null
      },
      "watch": "Once the watch syncs"
+    },
+    "insights": {
+     "sub": "brief",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "checks": {
+      "bad": false,
+      "t": "Data checks",
+      "s": "2 worth a look"
+     },
+     "brief": {
+      "range": "9 Nov – 15 Nov · vs week before",
+      "tiles": [
+       {
+        "href": "#review-body",
+        "l": "Weight",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 3 weigh-ins",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "You burn",
+        "v": "2,534",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "learning",
+         "cls": "same"
+        },
+        "sure": {
+         "f": 0.9,
+         "l": "Estimated by formula while your own burn is learned: about ±15%"
+        },
+        "fs": "Textbook formula · 0 complete days so far"
+       },
+       {
+        "href": "#review-energy",
+        "l": "Calories",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "Protein",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Steps",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Sleep",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       }
+      ],
+      "lists": [
+       {
+        "cls": "more",
+        "h": "Do more",
+        "of": "",
+        "empty": "Nothing below its evidence band.",
+        "items": []
+       },
+       {
+        "cls": "cut",
+        "h": "Cut down",
+        "of": "",
+        "empty": "Nothing over its band.",
+        "items": []
+       }
+      ],
+      "keep": {
+       "items": [],
+       "more": "",
+       "empty": "Nothing in its best band yet."
+      },
+      "bread": "Nothing read in 4 weeks from: food days, weigh-ins, waists, strap checks, watch nights, step days, sessions.",
+      "lines": [
+       {
+        "t": "Test one change",
+        "s": "Against your baseline",
+        "href": "#review-tests"
+       },
+       {
+        "t": "No link holds yet",
+        "s": "0 morning checks, need ~16",
+        "href": "#review-links"
+       }
+      ],
+      "grades": {
+       "t": "Grades",
+       "href": "#why-markers"
+      }
+     },
+     "body": {
+      "chart": null,
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "",
+      "stats": [
+       {
+        "v": "–",
+        "u": "kg",
+        "l": "trend",
+        "s": "No data yet"
+       },
+       {
+        "v": "23.9",
+        "u": "%",
+        "l": "body fat, from BMI",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since the start: no weigh-ins yet.",
+      "flag": false,
+      "waist": {
+       "t": "Waist not measured yet",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "4.5 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "10.8 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "17.5 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [],
+      "waists": []
+     }
+    },
+    "you": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "0 complete days · fairly sure"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Synced 5 h ago",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "2 worth a look",
+         "warn": false,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Daily · 19 Nov",
+         "warn": false,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-app",
+         "l": "Settings",
+         "s": "Reminders off",
+         "warn": true,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "58 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Health 1.4.2, build 0123456789. The internet is used only to check GitHub for updates: nothing you log leaves this phone."
+    },
+    "youB": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "0 complete days · fairly sure"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Files, H9",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "All 24 passed",
+         "warn": false,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Exported 19 Nov",
+         "warn": false,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-app",
+         "l": "Settings",
+         "s": "Feel, updates",
+         "warn": false,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "58 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Build dev. Everything stays on this device."
+    },
+    "checksB": {
+     "bad": false,
+     "t": "Data checks",
+     "s": "All 24 passed"
     }
    },
    {
@@ -12730,6 +14858,542 @@
       "night": null
      },
      "watch": "Once the watch syncs"
+    },
+    "insights": {
+     "sub": "brief",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "checks": {
+      "bad": false,
+      "t": "Data checks",
+      "s": "2 worth a look"
+     },
+     "brief": {
+      "range": "9 Nov – 15 Nov · vs week before",
+      "tiles": [
+       {
+        "href": "#review-body",
+        "l": "Weight",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 3 weigh-ins",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "You burn",
+        "v": "2,534",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "learning",
+         "cls": "same"
+        },
+        "sure": {
+         "f": 0.9,
+         "l": "Estimated by formula while your own burn is learned: about ±15%"
+        },
+        "fs": "Textbook formula · 0 complete days so far"
+       },
+       {
+        "href": "#review-energy",
+        "l": "Calories",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "Protein",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Steps",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Sleep",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       }
+      ],
+      "lists": [
+       {
+        "cls": "more",
+        "h": "Do more",
+        "of": "",
+        "empty": "Nothing below its evidence band.",
+        "items": []
+       },
+       {
+        "cls": "cut",
+        "h": "Cut down",
+        "of": "",
+        "empty": "Nothing over its band.",
+        "items": []
+       }
+      ],
+      "keep": {
+       "items": [],
+       "more": "",
+       "empty": "Nothing in its best band yet."
+      },
+      "bread": "Nothing read in 4 weeks from: food days, weigh-ins, waists, strap checks, watch nights, step days, sessions.",
+      "lines": [
+       {
+        "t": "Test one change",
+        "s": "Against your baseline",
+        "href": "#review-tests"
+       },
+       {
+        "t": "No link holds yet",
+        "s": "0 morning checks, need ~16",
+        "href": "#review-links"
+       }
+      ],
+      "grades": {
+       "t": "Grades",
+       "href": "#why-markers"
+      }
+     },
+     "body": {
+      "chart": null,
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "",
+      "stats": [
+       {
+        "v": "–",
+        "u": "kg",
+        "l": "trend",
+        "s": "No data yet"
+       },
+       {
+        "v": "23.9",
+        "u": "%",
+        "l": "body fat, from BMI",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since the start: no weigh-ins yet.",
+      "flag": false,
+      "waist": {
+       "t": "Waist not measured yet",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "4.5 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "10.8 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "17.5 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [],
+      "waists": []
+     }
+    },
+    "you": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": {
+      "t": "No backup since 15 Nov.",
+      "b": "Choose the folder again",
+      "href": "#set-data"
+     },
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "0 complete days · fairly sure"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Synced 3 d ago",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "2 worth a look",
+         "warn": false,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Daily · 15 Nov",
+         "warn": true,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-app",
+         "l": "Settings",
+         "s": "Reminders off",
+         "warn": true,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "58 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Health 1.4.2, build 0123456789. The internet is used only to check GitHub for updates: nothing you log leaves this phone."
+    },
+    "youB": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "0 complete days · fairly sure"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Files, H9",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "All 24 passed",
+         "warn": false,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Exported 15 Nov",
+         "warn": false,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-app",
+         "l": "Settings",
+         "s": "Feel, updates",
+         "warn": false,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "58 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Build dev. Everything stays on this device."
+    },
+    "checksB": {
+     "bad": false,
+     "t": "Data checks",
+     "s": "All 24 passed"
     }
    },
    {
@@ -13875,6 +16539,542 @@
       "night": null
      },
      "watch": "Once the watch syncs"
+    },
+    "insights": {
+     "sub": "brief",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "checks": {
+      "bad": false,
+      "t": "Data checks",
+      "s": "2 worth a look"
+     },
+     "brief": {
+      "range": "9 Nov – 15 Nov · vs week before",
+      "tiles": [
+       {
+        "href": "#review-body",
+        "l": "Weight",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 3 weigh-ins",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "You burn",
+        "v": "2,534",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "learning",
+         "cls": "same"
+        },
+        "sure": {
+         "f": 0.9,
+         "l": "Estimated by formula while your own burn is learned: about ±15%"
+        },
+        "fs": "Textbook formula · 0 complete days so far"
+       },
+       {
+        "href": "#review-energy",
+        "l": "Calories",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "Protein",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Steps",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Sleep",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       }
+      ],
+      "lists": [
+       {
+        "cls": "more",
+        "h": "Do more",
+        "of": "",
+        "empty": "Nothing below its evidence band.",
+        "items": []
+       },
+       {
+        "cls": "cut",
+        "h": "Cut down",
+        "of": "",
+        "empty": "Nothing over its band.",
+        "items": []
+       }
+      ],
+      "keep": {
+       "items": [],
+       "more": "",
+       "empty": "Nothing in its best band yet."
+      },
+      "bread": "Nothing read in 4 weeks from: food days, weigh-ins, waists, strap checks, watch nights, step days, sessions.",
+      "lines": [
+       {
+        "t": "Test one change",
+        "s": "Against your baseline",
+        "href": "#review-tests"
+       },
+       {
+        "t": "No link holds yet",
+        "s": "0 morning checks, need ~16",
+        "href": "#review-links"
+       }
+      ],
+      "grades": {
+       "t": "Grades",
+       "href": "#why-markers"
+      }
+     },
+     "body": {
+      "chart": null,
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "",
+      "stats": [
+       {
+        "v": "–",
+        "u": "kg",
+        "l": "trend",
+        "s": "No data yet"
+       },
+       {
+        "v": "23.9",
+        "u": "%",
+        "l": "body fat, from BMI",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since the start: no weigh-ins yet.",
+      "flag": false,
+      "waist": {
+       "t": "Waist not measured yet",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "4.5 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "10.8 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "17.5 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [],
+      "waists": []
+     }
+    },
+    "you": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": {
+      "t": "No backup since 15 Nov.",
+      "b": "Choose the folder again",
+      "href": "#set-data"
+     },
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "0 complete days · fairly sure"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Synced 2 h ago",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "2 worth a look",
+         "warn": false,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Daily · 15 Nov",
+         "warn": true,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-app",
+         "l": "Settings",
+         "s": "Reminders off",
+         "warn": true,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "58 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Health 1.4.2, build 0123456789. The internet is used only to check GitHub for updates: nothing you log leaves this phone."
+    },
+    "youB": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "0 complete days · fairly sure"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Files, H9",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "All 24 passed",
+         "warn": false,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Exported 15 Nov",
+         "warn": false,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-app",
+         "l": "Settings",
+         "s": "Feel, updates",
+         "warn": false,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "58 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Build dev. Everything stays on this device."
+    },
+    "checksB": {
+     "bad": false,
+     "t": "Data checks",
+     "s": "All 24 passed"
     },
     "heartS": {
      "chart": null,
