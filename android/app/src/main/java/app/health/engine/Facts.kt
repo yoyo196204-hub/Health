@@ -24,7 +24,7 @@ class Facts(val X: Experiments, val K: Markers = Markers(X.I)) {
         val SURE_WORD = mapOf("none" to "no data yet", "formula" to "a textbook estimate", "low" to "a rough guide", "some" to "fairly sure", "good" to "sure")
         /** The keys sureText answers for, in facts.js order (SURE_BASIS, then SURE_OWN). */
         val SURE_KEYS = listOf("burn", "burnUsed", "kcal", "weight", "stepTarget", "recovery", "verdict", "hrvRange", "experiment")
-        private val MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec")
+        internal val MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec")
         /** lib.js dateLabel with its default style ("5 Sept"), as the en-IN format gives it. */
         fun dateLabel(k: String): String { val d = LocalDate.parse(k); return "${d.dayOfMonth} ${MONTHS[d.monthValue - 1]}" }
         fun upper1(s: String) = if (s.isEmpty()) s else s.substring(0, 1).uppercase() + s.substring(1)

@@ -291,13 +291,13 @@ class MainActivity : ComponentActivity() {
     private var foodReady = false
     fun shellTake(json: String) {
         main.post { shell.take(json) }
-        // Each Today the page draws is checked against the engine's (NativeToday.kt).
-        // Each Today, Food and Heart the page draws is checked against the engine's (NativeToday.kt), and once the page has said
+        // Each Today, Food, Heart, Insights and You the page draws is checked against the engine's (NativeToday.kt), and once the page has said
         // the screen is a phone's, today's Food from the engine is ready before the Food tab is first opened.
         try { JSONObject(json).let { o ->
             if (o.optString("tab") == "today" && !o.optBoolean("cover")) o.optJSONObject("today")?.let(nativeToday::check)
             if (o.optString("tab") == "food" && !o.optBoolean("cover")) o.optJSONObject("food")?.let(nativeToday::checkFood)
             if (o.optString("tab") == "recovery" && !o.optBoolean("cover")) o.optJSONObject("heart")?.let { nativeToday.checkHeart(it, zeppIntent() != null, gadgetbridgeIntent() != null) }
+            if (o.optString("tab") in setOf("review", "me") && !o.optBoolean("cover") && (o.has("insights") && !o.isNull("insights") || o.has("you") && !o.isNull("you"))) nativeToday.checkInsightsYou(o)
             if (!foodReady && o.has("wide") && !o.optBoolean("wide") && o.optString("tab") != "food") {
                 foodReady = true
                 nativeToday.firstFood { f -> main.post { if (shell.food == null && shell.tab != "food") try { shell.food = FoodData.of(f) } catch (e: Exception) { Crash.note(this, e) } } }
