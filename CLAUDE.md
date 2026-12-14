@@ -1,8 +1,21 @@
 # Health: rules for agents
 
-A personal fat-loss, training and recovery app for one person. It is plain JavaScript with no build step, runs in
-Chrome and inside the Android app, and works everything out on the phone. Read `README.md` for the screens and
+A personal fat-loss, training and recovery app for one person. Read `README.md` for the screens and
 `CONTRIBUTING.md` for the full rules. The hooks in `.claude/settings.json` enforce the rules marked **(hook)**.
+
+## How it is built
+
+- **The web engine and page** are plain JavaScript with no build step, in the repo root. They run in Chrome and in a
+  WebView inside the Android app.
+- **The native app** is in `android/`. Compose draws Today, Food, Heart, Insights, You, the tab bar, + and the weigh-in
+  sheet. The page hands each screen its figures (`native.js`, `shellToday()`, `shellFood()`, `shellHeart()`, …).
+- **The Kotlin engine** is in `android/app/src/main/java/app/health/engine`. It is a port of the JS engine, moving one
+  screen at a time (Today and Food already run from it). It must give the web engine's exact figures:
+  `TZ=UTC node test/parity.js` writes the fixtures and `ParityTest.kt` checks the Kotlin against them. After changing
+  any engine file listed in `test/parity.js`, rewrite the fixtures in the same commit. `test/run.js` fails if they are
+  stale. **(hook)**
+- Kotlin tests run with `gradle -p android testReleaseUnitTest --offline` (there is no `./gradlew`).
+  `-Pshots` renders Compose screens to PNGs. CI runs the Kotlin tests on every push.
 
 ## Every change
 
@@ -44,13 +57,15 @@ The subjects become the app's "What's new", so they are written for the person u
 ## Tests
 
 ```
-node test/run.js        # engine, stamp and dead code (~14 s)
+node test/run.js        # engine, stamp, dead code and parity fixtures (~30 s)
 node test/contradict.js # 300+ generated days, no two verdicts disagree (~5 s)
+node test/fit.js        # layout at every size
+BUDGET=1 node test/profile.js # speed budget
 node test/css.js        # styles.css
 node test/browser.js    # screens in a real browser (Playwright): run after UI changes
 node test/robust.js     # impossible data, in a browser
 node test/copy.js       # word budget, in a browser
 ```
 
-CI (`.github/workflows/android.yml`) runs all of them, then builds and signs the APK. On the default branch it
-publishes a release. Never touch `android/release.p12` or the signing steps.
+CI (`.github/workflows/android.yml`) runs all of them and the Kotlin tests, then builds and signs the APK. On the
+default branch (`claude/friendly-gates-pmjrxy`) it publishes a release, which the app picks up by itself. Never touch `android/release.p12` or the signing steps.

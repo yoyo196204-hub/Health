@@ -31,14 +31,14 @@ process.stdin.on('data', d => (input += d)).on('end', () => {
   }
 
   for (const t of ['test/run.js', 'test/contradict.js']) {
-    const r = spawnSync('node', [t], { cwd: root, encoding: 'utf8' });
+    const r = spawnSync('node', [t], { cwd: root, encoding: 'utf8', env: { ...process.env, TZ: 'UTC' } });
     if (r.status !== 0) {
       const lines = (r.stdout + r.stderr).split('\n');
       // Each failure and the reason on the line under it; anything else (a crash) falls back to the tail.
       const out = lines.flatMap((l, i) => /^\s*FAIL\b|[1-9]\d* contradiction/.test(l) ? [l, lines[i + 1] || ''] : []).slice(0, 40).join('\n');
       process.stderr.write(`Commit blocked: node ${t} failed. Fix the cause; never skip or weaken a test.\n` +
         (out || (r.stdout + r.stderr).slice(-3000)) +
-        (/stamp/i.test(r.stdout + r.stderr) ? '\nIf the stamp is out of date, run: node test/stamp.js' : '') + '\n');
+        ((/stamp/i.test(r.stdout + r.stderr) ? '\nIf the stamp is out of date, run: node test/stamp.js' : '') + (/parity/i.test(r.stdout + r.stderr) ? '\nIf the parity fixtures are stale, run: TZ=UTC node test/parity.js' : '')) + '\n');
       process.exit(2);
     }
   }
