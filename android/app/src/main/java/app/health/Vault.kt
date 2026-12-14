@@ -204,6 +204,7 @@ class Vault(private val ctx: Context, private val emit: (String, String) -> Unit
             .put("seq", lastSeq)
             .put("saved", if (state.exists()) state.lastModified() else 0)
             .put("today", File(dir, "today-check.json").let { f -> if (f.exists()) try { JSONObject(f.readText()) } catch (e: Exception) { null } else null } ?: JSONObject.NULL)
+            .put("food", File(dir, "food-check.json").let { f -> if (f.exists()) try { JSONObject(f.readText()) } catch (e: Exception) { null } else null } ?: JSONObject.NULL)
             .put("handover", takeover.last()?.let { try { JSONObject(it) } catch (e: Exception) { null } } ?: JSONObject.NULL)
             .toString()
     }

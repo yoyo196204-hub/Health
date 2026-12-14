@@ -23,12 +23,14 @@ import java.util.concurrent.Executors
  *
  * It draws Today the moment the app opens, before the page has loaded. After that the page's Today is still the one
  * shown, and each one is checked against the engine's: the count and the last differences are kept for Data checks,
- * so the move to a page-free app rests on your own days, not only on the test scenes.
+ * so the move to a page-free app rests on your own days, not only on the test scenes. Food is the same: the engine's
+ * Food for today is ready before the Food tab is first opened, and each Food the page draws is checked against it.
  */
 class NativeToday(private val ctx: Context, private val vault: Vault, private val strapOn: () -> Boolean) {
     private val io = Executors.newSingleThreadExecutor()
     private val assets = ctx.assets
     private val file = File(ctx.filesDir, "vault/today-check.json")
+    private val foodFile = File(ctx.filesDir, "vault/food-check.json")
     @Volatile private var foods: Foods? = null
     private val library by lazy { Foods() }
 
@@ -40,13 +42,47 @@ class NativeToday(private val ctx: Context, private val vault: Vault, private va
         Foods(list("products.js", "OFFDB"), list("whole.js", "ONDB"), list("indb.js", "INDBD"))
     }.also { foods = it }
 
-    /** Today's figures as the page's shellToday gives them, or null while the handover is not done. */
-    fun work(at: ZonedDateTime = ZonedDateTime.now(), lists: Boolean = true): Map<String, Any?>? {
+    /** The engine over the saved data at a minute, or null while the handover is not done. */
+    private fun front(at: ZonedDateTime, lists: Boolean): Front? {
         if (vault.handoverDue()) return null
         val raw = vault.read() ?: return null
         val S = Store.sanitize(Json.parse(raw))
         val M = Model(S, at.toLocalDate().toString(), at.toInstant().toEpochMilli(), at.hour * 60 + at.minute, if (lists) foods() else library, strapOn())
-        return Front(Facts(Experiments(Insights(M, at.zone)))).today()
+        return Front(Facts(Experiments(Insights(M, at.zone))))
+    }
+
+    /** Today's figures as the page's shellToday gives them, or null while the handover is not done. */
+    fun work(at: ZonedDateTime = ZonedDateTime.now(), lists: Boolean = true): Map<String, Any?>? = front(at, lists)?.today()
+
+    /** Food for a day as the page's shellFood gives it (the summary open or folded as the page keeps it). */
+    fun food(at: ZonedDateTime = ZonedDateTime.now(), lists: Boolean = true, day: String? = null, open: Boolean = true): Map<String, Any?>? =
+        front(at, lists)?.let { it.food(day ?: at.toLocalDate().toString(), open) }
+
+    /** Today's Food from the engine, handed to [show] ready for the Food tab before the page has drawn it. */
+    fun firstFood(show: (JSONObject) -> Unit) = io.execute {
+        try { food(lists = false)?.let { show(json(it) as JSONObject) } } catch (e: Throwable) { Crash.note(ctx, e) }
+    }
+
+    /** A Food the page drew, checked against the engine's for the same day. The card that settles just after an action
+     *  (done, with Undo) is the page's own state, so a Food showing it is not checked. */
+    fun checkFood(page: JSONObject) {
+        if (page.optJSONObject("due")?.optBoolean("done") == true) return
+        if (waitingFood.getAndSet(page) == null) io.execute { waitingFood.getAndSet(null)?.let { compareFood(it) } }
+    }
+    private val waitingFood = java.util.concurrent.atomic.AtomicReference<JSONObject?>(null)
+    private fun compareFood(page: JSONObject) {
+        try {
+            val want = Json.parse(page.toString()) as Map<*, *>
+            val day = want["k"] as? String ?: return
+            val open = (want["sum"] as? Map<*, *>)?.get("open") as? Boolean ?: true
+            val now = ZonedDateTime.now(ZoneId.systemDefault())
+            var d = diff(want, food(now, true, day, open) ?: return)
+            for ((t, lists) in listOf(now to false, now.minusMinutes(1) to true, now.minusMinutes(1) to false)) {
+                if (d.isEmpty()) break
+                food(t, lists, day, open)?.let { b -> if (diff(want, b).isEmpty()) d = emptyList() }
+            }
+            note(foodFile, d)
+        } catch (e: Throwable) { note(foodFile, listOf("the engine failed: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())) }
     }
 
     /** At the app's start: Today from the engine, handed to [show] as the page would hand it over. */
@@ -69,17 +105,17 @@ class NativeToday(private val ctx: Context, private val vault: Vault, private va
                 if (d.isEmpty()) break
                 work(t, lists)?.let { b -> if (diff(want, b).isEmpty()) d = emptyList() }
             }
-            note(d)
-        } catch (e: Throwable) { note(listOf("the engine failed: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())) }
+            note(file, d)
+        } catch (e: Throwable) { note(file, listOf("the engine failed: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())) }
     }
 
     /** What has been checked so far, for Data checks (Vault.stats). */
-    fun last(): JSONObject? = try { if (file.exists()) JSONObject(file.readText()) else null } catch (e: Exception) { null }
+    fun last(f: File = file): JSONObject? = try { if (f.exists()) JSONObject(f.readText()) else null } catch (e: Exception) { null }
 
-    private fun note(diffs: List<String>) {
+    private fun note(file: File, diffs: List<String>) {
         // Counted afresh for each app version, so a fixed difference stops showing.
         val ver = "${BuildConfig.VERSION_NAME}+${BuildConfig.VERSION_CODE}"
-        val o = last()?.takeIf { it.optString("version") == ver } ?: JSONObject().put("version", ver)
+        val o = last(file)?.takeIf { it.optString("version") == ver } ?: JSONObject().put("version", ver)
         val n = o.optInt("n") + 1; val same = o.optInt("same") + if (diffs.isEmpty()) 1 else 0
         o.put("n", n).put("same", same).put("at", System.currentTimeMillis())
         if (diffs.isNotEmpty()) o.put("diffAt", System.currentTimeMillis()).put("diffs", JSONArray(diffs.take(8)))
