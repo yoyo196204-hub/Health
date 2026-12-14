@@ -772,7 +772,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       // So is the log (+): its groups and tiles handed over, each with the act the page's own tile carries.
       if (act === 'weigh' || act === 'log') { const m = await p2.evaluate(() => window.__sh[window.__sh.length - 1]); assert.strictEqual(m.cover, false, `the ${act} sheet is drawn by the shell`); assert.strictEqual(m.sheet?.kind, act); assert.ok(m.today, 'over the shell\'s Today');
         if (act === 'weigh') { assert.strictEqual(m.today.pet, true, 'Bean is on unless turned off');
-        const off = await p2.evaluate(() => { S.settings.pet = 'off'; shellPush(); const x = window.__sh[window.__sh.length - 1].today?.pet; S.settings.pet = 'on'; shellPush(); return x; }); assert.strictEqual(off, false, 'Me > Feel > Pet off hides Bean'); } }
+        const off = await p2.evaluate(async () => { const tick = () => new Promise(r => setTimeout(r, 30)); S.settings.pet = 'off'; shellPush(); await tick(); const x = window.__sh[window.__sh.length - 1].today?.pet; S.settings.pet = 'on'; shellPush(); await tick(); return x; }); assert.strictEqual(off, false, 'Me > Feel > Pet off hides Bean'); } }
       else assert.strictEqual(await cover(), true, `${act}: the sheet covers the shell's Today`);
       // A meal's + opens that meal's add page; the others open a sheet.
       if (kind) { assert.ok(await p2.evaluate(() => !!document.querySelector('#sheet .sheet')), `${act}: a sheet is up`); assert.strictEqual(await p2.evaluate(() => pop?.kind), kind); }
