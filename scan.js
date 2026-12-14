@@ -3,7 +3,7 @@
 //
 // Where the numbers come from, in order: your own foods (any you saved with a barcode), then Open Food Facts
 // (products.js: every product sold in India with a nutrition panel, and the most-scanned ones worldwide, checked
-// against their own macros). Nothing is looked up online: the app has no internet. A pack that is not there is
+// against their own macros). Nothing is looked up online: the app's screens cannot reach the internet. A pack that is not there is
 // entered once from its label, with the barcode, and is found by the scanner from then on.
 
 const SCAN = { hit: null, miss: null, code: '' };

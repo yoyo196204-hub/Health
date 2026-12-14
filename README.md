@@ -91,13 +91,17 @@ last and keeps everything in it. No computer is needed.
 
 ### Updates without opening GitHub
 
-The app has no internet permission, so it can never download an update itself. It can install one that is already on
-the phone: You › Updates › **Choose folder** (pick Download), and from then on, whenever a newer `health.apk` is there
-or in the sync folder, Today shows **Update ready** with what changed. The app only offers a file that is Health, newer
-than the running version, and signed with the permanent key (SHA-256 `7d9dfafd…682c6650`); it installs it through
-Android's own installer, with progress, and Android asks once for permission to install from Health.
+The Android app checks this repository's newest release itself: once a day when you open it (You › Updates › **Daily
+check** turns that off) and whenever you tap **Check now**. When a newer `health.apk` is there it downloads it, and
+Today shows **Update ready** with what changed. It can also install one that is already on the phone: You › Updates ›
+**Choose folder** (pick Download), and from then on a newer `health.apk` there or in the sync folder is offered too.
 
-To get each new `health.apk` onto the phone without thinking about it, use
+Either way, the app only offers a file that is Health, newer than the running version, and signed with the permanent
+key (SHA-256 `7d9dfafd…682c6650`); it installs it through Android's own installer, with progress, and Android asks once
+for permission to install from Health. The check uses https only, talks only to `api.github.com`, `github.com` and
+GitHub's two download hosts (redirects included), and sends nothing but the request itself.
+
+Another way to get each new `health.apk` onto the phone is
 [Obtainium](https://github.com/ImranR98/Obtainium) (free, open source; from its GitHub releases or F-Droid). Add the app
 with the URL `https://github.com/yoyo196204-hub/Health`; Obtainium watches the Releases page, notifies you of each new
 version and can install it directly. If you prefer to let Health install it, set Obtainium to only download the APK
@@ -108,8 +112,9 @@ home-screen widget shows the three rings; long-pressing the icon gives Log food,
 
 ## Privacy
 
-- The Android app has **no internet permission**: nothing you log, and nothing from the watch or strap, can leave the
-  phone. Web pages are served from inside the app.
+- The Android app uses the internet for one thing only: asking GitHub for a newer version of itself (see Updates). Nothing
+  you log, and nothing from the watch or strap, is sent. The screens inside the app are served from the app itself and
+  cannot reach the internet at all.
 - In Chrome, everything stays in that browser on that device. Nothing is sent anywhere.
 - Barcode and food lookups use lists bundled with the app; nothing is fetched.
 

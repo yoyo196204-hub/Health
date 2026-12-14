@@ -47,7 +47,7 @@ function vMe() {
       ${mtile('#set-evid', 'Evidence', `${Object.keys(EVID).length} topics`, ICON.book)}</div></div>
     </nav>
     ${standalone ? '' : installEvt ? '<div class="rowb"><button class="solid" data-act="install">Install as an app</button></div>' : '<p class="note">To install: Chrome ⋮ › <b>Add to Home screen</b>.</p>'}
-    <p class="note buildno">${NATIVE ? `Health ${esc(APP.version || '')}, build ${esc(BUILD)}. No internet permission: nothing leaves this phone.` : `Build ${esc(BUILD)}. Everything stays on this device.`}</p>`;
+    <p class="note buildno">${NATIVE ? `Health ${esc(APP.version || '')}, build ${esc(BUILD)}. The internet is used only to check GitHub for updates: nothing you log leaves this phone.` : `Build ${esc(BUILD)}. Everything stays on this device.`}</p>`;
 }
 // Reminders, feel and updates are short, so they share one page. Their old addresses still open it, at their part.
 const SETJOIN = { remind: 's-remind', feel: 's-feel', update: 's-update' };
@@ -163,7 +163,7 @@ function vSetFeel() {
 }
 
 // ---------- updates ----------
-// The app has no internet permission, so it cannot look for a newer version by itself. Each build carries its own
+// The app checks GitHub for a newer version itself (updater.js, Updater.kt). Each build carries its own
 // number, date and what changed (release.js, written by the GitHub build); the newest is one tap away on GitHub, and
 // Android installs it over this one, keeping everything.
 const RELEASES = 'https://github.com/yoyo196204-hub/Health/releases';
@@ -179,7 +179,7 @@ function vSetUpdate() {
     ${sec('What changed', notes)}
     ${updSection()}
     ${sec('Get the newest', `${para(NATIVE
-        ? 'Or straight from GitHub: the app has no internet permission, so it never checks on its own. This opens the newest version in your browser; open the downloaded file and Android installs it over this one, keeping all your data. It is signed with the same key, so nothing else will install over it.'
+        ? 'Or in your browser: this opens the newest version on GitHub; open the downloaded file and Android installs it over this one, keeping all your data. It is signed with the same key, so nothing else will install over it.'
         : 'In Chrome the app updates itself the next time it is opened online.')}
       <div class="rowb"><a class="solid link" href="${APK}">Download the newest</a><a class="ghost link" href="${RELEASES}">All versions</a></div>`)}`;
 }
