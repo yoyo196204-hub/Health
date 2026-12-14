@@ -43,7 +43,10 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun shell(json: String) { if (json.length < 400_000) a.shellTake(json) }
     @JavascriptInterface fun shellToast(json: String) { if (json.length < 2_000) a.shellToast(json) }
 
-    // Updates from a folder (Updater.kt): look, pick the folder, allow installing, install
+    // Updates from GitHub or a folder (Updater.kt): check GitHub, daily checks on or off, look, pick the folder, allow installing, install
+    @JavascriptInterface fun updOnline() = a.updater.online(true)
+    @JavascriptInterface fun updAuto(on: Boolean) = a.updater.setAuto(on)
+    @JavascriptInterface fun updAutoOn() = a.updater.autoOn()
     @JavascriptInterface fun updScan() = a.updater.scan(true)
     @JavascriptInterface fun updPick() = a.main.post { a.updater.pick() }
     @JavascriptInterface fun updForget() = a.updater.forget()

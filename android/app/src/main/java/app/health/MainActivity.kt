@@ -208,6 +208,7 @@ class MainActivity : ComponentActivity() {
         if (ready) emit("resume", "{}")
         // A newer health.apk may have arrived in the updates folder or the sync folder while the app was away.
         updater.scan()
+        updater.daily()
     }
 
     override fun onPause() {

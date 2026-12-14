@@ -11,14 +11,27 @@ import android.provider.DocumentsContract
 import android.provider.Settings
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import javax.net.ssl.HttpsURLConnection
 import java.security.MessageDigest
 import java.util.concurrent.Executors
 import java.util.zip.ZipFile
 
 /**
- * Updates without the internet. The app has no internet permission, so it never downloads anything: a newer
- * `health.apk` arrives in a folder by other means (the browser's Downloads, Obtainium, a folder-sync app), and this
- * finds it there, checks it and installs it.
+ * Updates, from GitHub or from a folder.
+ *
+ * From GitHub (online below): once a day when the app opens (it can be switched off) or when you tap Check, the app
+ * asks GitHub for the newest release of this one repository and downloads its health.apk. It is the app's only use of
+ * the internet: nothing is sent but the request itself (no data of yours, no account, no token), only https is used,
+ * and only github.com and its two download hosts are ever contacted, redirects included. The page inside the app
+ * still cannot reach the internet at all (MainActivity: every request it makes is answered from the app's own files).
+ * Whatever is downloaded goes through the same checks as a file from a folder before it is offered, so a file that
+ * is not Health, not newer, or not signed with Health's own key is thrown away however it arrived.
+ *
+ * From a folder: a newer `health.apk` arrives by other means (the browser's Downloads, Obtainium, a folder-sync app),
+ * and this finds it there, checks it and installs it.
  *
  * Where it looks: a folder you pick once for updates (usually Download), and the sync folder (SyncFolder.kt).
  * What it checks, on a private copy (the file in the folder could change under it): the package is this app, its
@@ -32,6 +45,9 @@ class Updater(private val a: MainActivity) {
     private val io = Executors.newSingleThreadExecutor()
     private val prefs = a.getSharedPreferences("updates", 0)
     private val copy get() = File(a.cacheDir, "update.apk")
+    /** The copy downloaded from GitHub, kept apart from the folder's so a look in the folder never overwrites it. */
+    private val netCopy get() = File(a.cacheDir, "update-net.apk")
+    private fun fileOf(v: JSONObject?) = if (v?.optString("src") == "net") netCopy else copy
     @Volatile private var found: JSONObject? = null
     @Volatile private var busy = false
 
@@ -70,7 +86,7 @@ class Updater(private val a: MainActivity) {
                 SyncFolder.children(a, t).filter { Regex("(?i)^health.*\\.apk$").matches(it.name) }.map { t to it }
             }.sortedByDescending { it.second.modified }
             val best = cands.firstOrNull()
-            if (best == null) { found = null; event(out.put("state", "none")); return@execute }
+            if (best == null) { noneOrNet(out); return@execute }
             val (t, kid) = best
             val key = "${kid.uri}|${kid.modified}"
             val seen = prefs.getString("seen", null)
@@ -78,21 +94,108 @@ class Updater(private val a: MainActivity) {
                 // Checked before (also in an earlier run of the app): its verdict stands while the private copy is there.
                 val kept = found ?: prefs.getString("found", null)?.let { JSONObject(it) }
                 if (kept != null && copy.exists()) { found = kept; event(out.put("state", "ready").put("update", kept)); return@execute }
-                if (kept == null) { event(out.put("state", "none")); return@execute }
+                if (kept == null) { noneOrNet(out); return@execute }
             }
             a.contentResolver.openInputStream(kid.uri)?.use { i -> copy.outputStream().use { o -> i.copyTo(o) } }
             val v = verify(copy)
             prefs.edit().putString("seen", key).remove("found").apply()
             if (v.optString("why").isNotEmpty()) {
-                found = null; copy.delete()
-                event(out.put("state", "none").put("skipped", JSONObject().put("file", kid.name).put("why", v.getString("why"))))
+                copy.delete()
+                noneOrNet(out.put("skipped", JSONObject().put("file", kid.name).put("why", v.getString("why"))))
                 return@execute
             }
+            // A newer one already downloaded from GitHub wins over an older file in the folder.
+            val net = netKept()
+            if (net != null && net.optLong("code") > v.optLong("code")) { copy.delete(); found = net; event(out.put("state", "ready").put("update", net)); return@execute }
             v.put("file", kid.name).put("from", if (t == folder()) name(t) else "sync folder").put("at", kid.modified)
             found = v
             prefs.edit().putString("found", v.toString()).apply()
             event(out.put("state", "ready").put("update", v))
-        } catch (e: Exception) { found = null; event(out.put("state", "none").put("err", e.message ?: "Could not read the folder.")) }
+        } catch (e: Exception) { noneOrNet(out.put("err", e.message ?: "Could not read the folder.")) }
+    }
+    private fun noneOrNet(out: JSONObject) {
+        val net = netKept()
+        found = net
+        event(if (net != null) out.put("state", "ready").put("update", net) else out.put("state", "none"))
+    }
+    /** The update downloaded from GitHub, while its file is still there and it is still newer than the app. */
+    private fun netKept(): JSONObject? {
+        val v = prefs.getString("net", null)?.let { try { JSONObject(it) } catch (e: Exception) { null } } ?: return null
+        if (!netCopy.exists() || v.optLong("code") <= BuildConfig.VERSION_CODE) { prefs.edit().remove("net").apply(); netCopy.delete(); return null }
+        return v
+    }
+
+    // ---------- from GitHub ----------
+    fun autoOn() = prefs.getBoolean("auto", true)
+    fun setAuto(on: Boolean) { prefs.edit().putBoolean("auto", on).apply(); event(JSONObject().put("auto", on)) }
+    /** On opening the app: at most once a day, and only while automatic checks are on. */
+    fun daily() { if (autoOn() && System.currentTimeMillis() - prefs.getLong("netAt", 0L) > 20 * 3600_000L) online(false) }
+
+    /** Asks GitHub for the newest release, and downloads and checks its health.apk if it is newer. [asked]: you tapped Check. */
+    fun online(asked: Boolean) = io.execute {
+        if (busy) return@execute
+        val out = JSONObject().put("auto", autoOn())
+        try {
+            if (asked) event(JSONObject().put("net", "checking"))
+            val rel = JSONObject(String(get(LATEST, 1_000_000, "application/vnd.github+json"), Charsets.UTF_8))
+            prefs.edit().putLong("netAt", System.currentTimeMillis()).apply()
+            val tag = rel.optString("tag_name")
+            // v3.N is built as version 100 + N (.github/workflows/android.yml): nothing is downloaded for an older one.
+            val n = Regex("^v3\\.(\\d{1,7})$").find(tag)?.groupValues?.get(1)?.toLong()
+            val assets = rel.optJSONArray("assets")
+            val apk = (0 until (assets?.length() ?: 0)).mapNotNull { assets?.optJSONObject(it) }.firstOrNull { it.optString("name") == "health.apk" }
+            if (n == null || apk == null) throw IOException("The newest release has no app in it.")
+            val known = maxOf(BuildConfig.VERSION_CODE.toLong(), found?.optLong("code") ?: 0L)
+            if (100 + n <= known) { event(out.put("net", "latest").put("netAt", prefs.getLong("netAt", 0L))); return@execute }
+            val size = apk.optLong("size")
+            if (size <= 0 || size > MAX_APK) throw IOException("The release's file is not the size of an app.")
+            if (asked) event(JSONObject().put("net", "downloading"))
+            val part = File(a.cacheDir, "update-net.part")
+            part.writeBytes(get(apk.getString("browser_download_url"), MAX_APK, "application/octet-stream"))
+            val v = verify(part)
+            if (v.optString("why").isNotEmpty()) {
+                part.delete()
+                event(out.put("net", "error").put("err", "The download from GitHub was not offered: ${v.getString("why")}."))
+                return@execute
+            }
+            netCopy.delete(); if (!part.renameTo(netCopy)) throw IOException("Could not keep the download.")
+            v.put("file", "health.apk").put("from", "GitHub").put("src", "net").put("at", System.currentTimeMillis())
+            prefs.edit().putString("net", v.toString()).apply()
+            found = v
+            event(out.put("net", "found").put("state", "ready").put("update", v))
+        } catch (e: Exception) {
+            // A check you did not ask for fails quietly (no signal, GitHub busy): the next one is tomorrow.
+            if (asked) event(out.put("net", "error").put("err", "Could not check GitHub: ${e.message ?: "no connection"}"))
+        }
+    }
+
+    /**
+     * One https GET, following redirects only to GitHub's own hosts, and reading no more than [max] bytes. No cookies,
+     * no account and nothing about you is sent.
+     */
+    private fun get(start: String, max: Long, accept: String): ByteArray {
+        var url = URL(start)
+        repeat(5) {
+            if (url.protocol != "https" || url.host !in HOSTS) throw IOException("Refused to go to ${url.host}.")
+            val c = url.openConnection() as HttpsURLConnection
+            c.instanceFollowRedirects = false
+            c.connectTimeout = 15_000; c.readTimeout = 30_000; c.useCaches = false
+            c.setRequestProperty("Accept", accept)
+            c.setRequestProperty("User-Agent", "Health-app")
+            try {
+                val code = c.responseCode
+                if (code in 300..399) { url = URL(url, c.getHeaderField("Location") ?: throw IOException("Bad redirect.")); return@repeat }
+                if (code != HttpURLConnection.HTTP_OK) throw IOException("GitHub answered $code.")
+                if (c.contentLengthLong > max) throw IOException("Too large.")
+                c.inputStream.use { i ->
+                    val o = java.io.ByteArrayOutputStream()
+                    val buf = ByteArray(64 * 1024); var total = 0L
+                    while (true) { val k = i.read(buf); if (k < 0) break; total += k; if (total > max) throw IOException("Too large."); o.write(buf, 0, k) }
+                    return o.toByteArray()
+                }
+            } finally { c.disconnect() }
+        }
+        throw IOException("Too many redirects.")
     }
 
     /** What the copy is, or why it is not offered. */
@@ -128,8 +231,8 @@ class Updater(private val a: MainActivity) {
     }
 
     fun install() = io.execute {
-        val f = copy
         val v = found
+        val f = fileOf(v)
         if (busy || v == null || !f.exists()) { event(JSONObject().put("state", "none").put("err", "The update file has gone. Look again.")); return@execute }
         // Checked again on the very file that is installed.
         val again = verify(f)
@@ -178,7 +281,7 @@ class Updater(private val a: MainActivity) {
                 if (confirm != null) a.main.post { try { a.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { } }
                 event(JSONObject().put("state", "confirm"))
             }
-            PackageInstaller.STATUS_SUCCESS -> { busy = false; copy.delete(); prefs.edit().remove("found").apply(); event(JSONObject().put("state", "done")) }
+            PackageInstaller.STATUS_SUCCESS -> { busy = false; copy.delete(); netCopy.delete(); prefs.edit().remove("found").remove("net").apply(); event(JSONObject().put("state", "done")) }
             else -> {
                 busy = false
                 val why = when (status) {
@@ -197,6 +300,10 @@ class Updater(private val a: MainActivity) {
         /** SHA-256 of the permanent key's certificate (README, .github/workflows/android.yml). */
         const val CERT = "7d9dfafd9fdd0be3d8713a9730657676c9ce219d145b72a0abc0deba682c6650"
         @Volatile var live: Updater? = null
+        /** The one place updates come from, and the only hosts the app ever talks to (redirects included). */
+        const val LATEST = "https://api.github.com/repos/yoyo196204-hub/Health/releases/latest"
+        val HOSTS = setOf("api.github.com", "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com")
+        const val MAX_APK = 150L * 1024 * 1024
         fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
     }
 }

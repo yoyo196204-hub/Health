@@ -2623,10 +2623,26 @@ test('the sync chip on Today: when this device last looked, with whom, and red w
   run(c, 'devInfo()');
   assert.deepStrictEqual(run(c, 'DEV.status.map(p => p.who)'), ['Nord CE 5 abcd']);
 });
-test('the Android side: no internet permission, every new receiver private, and the bridge has what the page calls', () => {
+test('the Android side: internet only for GitHub updates, every new receiver private, and the bridge has what the page calls', () => {
   const A = p => fs.readFileSync(path.join(root, 'android/app/src/main', p), 'utf8');
   const man = A('AndroidManifest.xml'), bridge = A('java/app/health/Bridge.kt');
-  assert.doesNotMatch(man, /android\.permission\.INTERNET/);
+  // The one use of the internet is Updater.kt asking GitHub for this repository's release, over https, to a fixed list of hosts.
+  const upd = A('java/app/health/Updater.kt'), main = A('java/app/health/MainActivity.kt'), net = A('res/xml/network_security_config.xml');
+  assert.match(man, /android:networkSecurityConfig="@xml\/network_security_config"/);
+  assert.match(net, /cleartextTrafficPermitted="false"/);
+  assert.match(net, /<certificates src="system" \/>/);
+  assert.doesNotMatch(net, /src="user"/);
+  assert.match(upd, /const val LATEST = "https:\/\/api\.github\.com\/repos\/yoyo196204-hub\/Health\/releases\/latest"/);
+  assert.match(upd, /url\.protocol != "https" \|\| url\.host !in HOSTS/);
+  assert.match(upd, /instanceFollowRedirects = false/);
+  assert.match(upd, /val v = verify\(part\)/);
+  const hosts = upd.match(/val HOSTS = setOf\(([^)]*)\)/)[1].match(/"[^"]+"/g).map(h => h.slice(1, -1)).sort();
+  assert.deepStrictEqual(hosts, ['api.github.com', 'github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']);
+  for (const kt of fs.readdirSync(path.join(root, 'android/app/src/main/java/app/health'), { recursive: true }).filter(f => f.endsWith('.kt') && f !== 'Updater.kt'))
+    assert.doesNotMatch(fs.readFileSync(path.join(root, 'android/app/src/main/java/app/health', kt), 'utf8'), /openConnection\(|HttpURLConnection|OkHttp|Socket\(/, kt);
+  // The page inside the app still reaches nothing outside it: every request is answered from the app's files or refused.
+  assert.match(main, /assets\.shouldInterceptRequest\(req\.url\)\s*\?: WebResourceResponse\("text\/plain", "utf-8", 404/);
+  assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /default-src 'self';[^"]*connect-src 'self'/);
   for (const r of ['RemindReceiver', 'ActReceiver']) assert.match(man, new RegExp(`android:name="\\.${r}" android:exported="false"`));
   for (const m of ['snapAdd', 'snapList', 'snapGet', 'actPeek', 'actAck', 'notifyNow', 'devStatus', 'devScan', 'devTake', 'remind'])
     assert.match(bridge, new RegExp(`@JavascriptInterface fun ${m}\\(`), m);
