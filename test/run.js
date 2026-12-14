@@ -2345,7 +2345,8 @@ test('the verdict has one word on every screen, and data checks one count wordin
   assert.strictEqual(run(c, 'checksLine({ bad: 1, look: 4, ok: 20, na: 0 })'), '1 off · 4 worth a look · 20 passed');
   const me = fs.readFileSync(path.join(root, 'view-me.js'), 'utf8'), ck = fs.readFileSync(path.join(root, 'view-checks.js'), 'utf8');
   // Both read the one fact (facts.js), so the count can only print one way.
-  assert.match(me, /'Data checks', fact\('checks'\)/);
+  assert.match(me, /'Data checks', factText\('checks'\), 'checks', [^\n]*, 'checks'\)/);
+  assert.match(me, /t\.key \? fact\(t\.key\)/);
   assert.strictEqual(run(c, 'checksLine({ bad: 1, look: 4, ok: 20, na: 0 }, true)'), '1 off · 4 worth a look');
   assert.match(ck, /function checkLine\(\) \{ return fact\('checks'\); \}/);
   assert.match(run(c, 'FACT_TEXT.checks({ word: checksLine({ bad: 1, look: 0, ok: 3, na: 0 }, true) })'), /^1 off$/);

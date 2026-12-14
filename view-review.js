@@ -183,52 +183,85 @@ function briefNum(v) {
   return { v: b ? a / b : a, s: m[0], a: m[1], d: b };
 }
 // What changed: the same line four weeks back from a week ago (briefData on the same facts), as an arrow and its figure.
-// Under "Do more" up is the good way, under "Cut down" down; a change under 3% is level.
-function briefChange(x, P, good) {
+// Under "Do more" up is the good way, under "Cut down" down; a change under 3% is level. As its words, its colour and
+// last week's line ('was'), or "new" when there is nothing to set beside it.
+function briefChangeData(x, P, good) {
   const p = P.all[x.t];
-  if (!x.n || !p?.n) return `<span class="bchg new">new</span>`;
+  if (!x.n || !p?.n) return { t: 'new', cls: 'new', was: '' };
   const d = x.n.v - p.n.v, lvl = Math.abs(d) <= Math.abs(p.n.v) * 0.03, up = d > 0;
   const cls = lvl ? 'same' : good == null ? '' : (up === (good === 'up')) ? 'good' : 'bad';
-  return `<span class="bchg ${cls}" title="Last week: ${esc(p.v.replace(/<[^>]*>/g, ''))}">${lvl ? '→ same' : `${up ? '↑' : '↓'} from ${esc(p.n.d && p.n.d === x.n.d ? p.n.a : p.n.s)}`}</span>`;
+  return { t: lvl ? '→ same' : `${up ? '↑' : '↓'} from ${p.n.d && p.n.d === x.n.d ? p.n.a : p.n.s}`, cls, was: `Last week: ${p.v.replace(/<[^>]*>/g, '')}` };
+}
+function briefChange(x, P, good) {
+  const c = briefChangeData(x, P, good);
+  return c.cls === 'new' ? `<span class="bchg new">new</span>` : `<span class="bchg ${c.cls}" title="${esc(c.was)}">${esc(c.t)}</span>`;
+}
+// The three lists as values: each line, its figure, its change and the grade of its evidence; what to keep, with its
+// arrow on last week; and the sources with nothing read. briefCard draws them; the shell's Insights shows the same.
+function briefCardData() {
+  const B = briefData(), P = briefData(shift(todayKey(), -7)), lv = ev => EVID[ev]?.lv || 0;
+  const list = (cls, h, a, all, empty) => ({ cls, h, of: all > a.length ? `${a.length} of ${all}` : '', empty: a.length ? '' : empty,
+    items: a.map(x => ({ href: `#why-${x.ev}`, t: x.t, v: x.v, lv: lv(x.ev), chg: briefChangeData(x, P, cls === 'more' ? 'up' : 'down') })) });
+  const keep = B.keep.map(x => {
+    const p = P.all[x.t], d = x.n && p?.n ? x.n.v - p.n.v : null, lvl = d == null || Math.abs(d) <= Math.abs(p.n.v) * 0.03;
+    return { href: `#why-${x.ev}`, t: x.t, s: `${x.v}${p ? `; last week ${p.v}` : ''}`, arr: lvl ? '' : d > 0 ? '↑' : '↓' };
+  });
+  const missing = B.read.filter(([, c]) => !c).map(([l]) => l);
+  return {
+    lists: [list('more', 'Do more', B.more, B.nMore, 'Nothing below its evidence band.'), list('cut', 'Cut down', B.cut, B.nCut, 'Nothing over its band.')],
+    keep: { items: keep, more: B.nKeep > B.keep.length ? `+${B.nKeep - B.keep.length}` : '', empty: B.keep.length ? '' : 'Nothing in its best band yet.' },
+    bread: missing.length ? `Nothing read in 4 weeks from: ${missing.join(', ')}.` : '',
+  };
 }
 function briefCard() {
-  const B = briefData(), P = briefData(shift(todayKey(), -7)), lv = ev => EVID[ev]?.lv;
-  const li = (x, good) => `<li><a href="#why-${x.ev}"><span class="bt">${esc(x.t)}</span><span class="bv">${x.v} ${briefChange(x, P, good)}</span>${lv(x.ev) ? `<i class="lv lv${lv(x.ev)}" title="Grade of the evidence">${lv(x.ev)}</i>` : ''}</a></li>`;
-  const list = (cls, h, a, all, empty) => `<div class="bl ${cls}"><h3>${h}${all > a.length ? ` <span class="sub">${a.length} of ${all}</span>` : ''}</h3>${a.length ? `<ul>${a.map(x => li(x, cls === 'more' ? 'up' : 'down')).join('')}</ul>` : `<p class="sub">${empty}</p>`}</div>`;
-  const missing = B.read.filter(([, c]) => !c).map(([l]) => l);
+  const D = briefCardData(), K = D.keep;
+  const li = x => `<li><a href="${x.href}"><span class="bt">${esc(x.t)}</span><span class="bv">${x.v} ${x.chg.cls === 'new' ? `<span class="bchg new">new</span>`
+    : `<span class="bchg ${x.chg.cls}" title="${esc(x.chg.was)}">${esc(x.chg.t)}</span>`}</span>${x.lv ? `<i class="lv lv${x.lv}" title="Grade of the evidence">${x.lv}</i>` : ''}</a></li>`;
+  const list = L => `<div class="bl ${L.cls}"><h3>${L.h}${L.of ? ` <span class="sub">${L.of}</span>` : ''}</h3>${L.items.length ? `<ul>${L.items.map(li).join('')}</ul>` : `<p class="sub">${L.empty}</p>`}</div>`;
   return `<section class="card brief" id="in-brief">${cardHead('Last 4 weeks', 'insight', 'var(--sleep)', why('markers', 'Grades'))}
-    ${list('more', 'Do more', B.more, B.nMore, 'Nothing below its evidence band.')}
-    ${list('cut', 'Cut down', B.cut, B.nCut, 'Nothing over its band.')}
-    <div class="bl keep"><h3>Keep</h3>${B.keep.length
-        ? `<div class="bkeep">${B.keep.map(x => { const p = P.all[x.t], d = x.n && p?.n ? x.n.v - p.n.v : null, lvl = d == null || Math.abs(d) <= Math.abs(p.n.v) * 0.03;
-          return `<a href="#why-${x.ev}" title="${esc(x.v)}${p ? `; last week ${esc(p.v)}` : ''}">${esc(x.t)}${lvl ? '' : ` <i class="karr" aria-label="${d > 0 ? 'up' : 'down'} on last week">${d > 0 ? '↑' : '↓'}</i>`}</a>`; }).join('')}${B.nKeep > B.keep.length
-        ? `<span class="sub">+${B.nKeep - B.keep.length}</span>` : ''}</div>` : '<p class="sub">Nothing in its best band yet.</p>'}</div>
-    ${missing.length ? `<p class="sub small bread">Nothing read in 4 weeks from: ${missing.join(', ')}.</p>` : ''}</section>`;
+    ${list(D.lists[0])}
+    ${list(D.lists[1])}
+    <div class="bl keep"><h3>Keep</h3>${K.items.length
+        ? `<div class="bkeep">${K.items.map(x => `<a href="${x.href}" title="${esc(x.s)}">${esc(x.t)}${x.arr ? ` <i class="karr" aria-label="${x.arr === '↑' ? 'up' : 'down'} on last week">${x.arr}</i>` : ''}</a>`).join('')}${K.more
+        ? `<span class="sub">${K.more}</span>` : ''}</div>` : `<p class="sub">${K.empty}</p>`}</div>
+    ${D.bread ? `<p class="sub small bread">${D.bread}</p>` : ''}</section>`;
 }
 // The week at the top of the brief: the figures Eating and Week used to open on, six tiles, each one tap from its
-// detail. The burn the model has learned stands beside what was eaten, so the headline of Eating is here too.
-function briefWeek() {
+// detail. The burn the model has learned stands beside what was eaten, so the headline of Eating is here too. As values
+// (briefWeek draws them; the shell's Insights shows the same): each tile's figure and unit, its change in words and
+// colour, and for the burn its bar and how sure it is.
+function briefWeekData() {
   const end = weekEnd(), R = weekRows(end), M = targets().model, g = k => R.rows.find(r => r.key === k), W = R.W;
-  const tile = (href, label, v, c, muted) => `<a class="wkt ${muted ? 'muted' : ''}" href="${href}"><span class="wkl">${label}</span><b class="num">${v}</b>${c}</a>`;
-  const row = (href, r, label) => r.now == null ? tile(href, label, DASH, `<span class="wkchg same">${r.n} of ${r.need} days</span>`, true) : tile(href, label, weekVal(r, r.now), weekChange(r) || '<span class="wkchg same">first week</span>');
-  const wt = W.now == null ? tile('#review-body', 'Weight', DASH, `<span class="wkchg same">${W.n} of 3 weigh-ins</span>`, true)
-    : tile('#review-body', 'Weight', `${r1(W.now)} <i>kg</i>`, W.change == null ? '<span class="wkchg same">first week</span>' : `<span class="wkchg ${W.change <= 0.05 ? 'good' : W.change > 0.3 ? 'bad' : ''}">${sign(W.change, 1)} kg</span>`);
-  const F = factOf('burn'), burn = F.confidence === 'formula' || F.value == null ? tile('#review-energy', 'You burn', fact('burn'), `<span class="wkchg same">${M.unclean ? 'unclear' : 'learning'}</span>${burnSure(M)}${sureOf('burn')}`, true)
-    : tile('#review-energy', 'You burn', fact('burn'), burnSure(M) + sureOf('burn'));
+  const tile = (href, l, [v, u], chg, muted = false) => ({ href, l, v, u, muted, chg, sure: null, fs: '' });
+  const same = t => ({ t, cls: 'same' });
+  const row = (href, r, l) => r.now == null ? tile(href, l, [DASH, ''], same(`${r.n} of ${r.need} days`), true) : tile(href, l, weekValParts(r, r.now), weekChangeData(r) || same('first week'));
+  const wt = W.now == null ? tile('#review-body', 'Weight', [DASH, ''], same(`${W.n} of 3 weigh-ins`), true)
+    : tile('#review-body', 'Weight', [String(r1(W.now)), 'kg'], W.change == null ? same('first week') : { t: `${sign(W.change, 1)} kg`, cls: W.change <= 0.05 ? 'good' : W.change > 0.3 ? 'bad' : '' });
+  const F = factOf('burn'), learning = F.confidence === 'formula' || F.value == null;
+  const burn = { ...tile('#review-energy', 'You burn', [factText('burn'), ''], learning ? same(M.unclean ? 'unclear' : 'learning') : null, learning), sure: burnSureData(M), fs: sureText('burn'), fact: 'burn' };
   const lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
-  return `<div class="bwk"><div class="bwh"><span class="eyebrow">${lbl(shift(end, -6))} – ${lbl(end)} · vs week before</span><a class="link" href="#review-week">Any week ›</a></div>
-    <div class="wk">${wt}${burn}${row('#review-energy', g('kcal'), 'Calories')}${row('#review-energy', g('protein'), 'Protein')}${row('#review-week', g('steps'), 'Steps')}${row('#review-week', g('sleep'), 'Sleep')}</div></div>`;
+  return { range: `${lbl(shift(end, -6))} – ${lbl(end)} · vs week before`,
+    tiles: [wt, burn, row('#review-energy', g('kcal'), 'Calories'), row('#review-energy', g('protein'), 'Protein'), row('#review-week', g('steps'), 'Steps'), row('#review-week', g('sleep'), 'Sleep')] };
+}
+function briefWeek() {
+  const D = briefWeekData(), M = targets().model;
+  const tile = x => `<a class="wkt ${x.muted ? 'muted' : ''}" href="${x.href}"><span class="wkl">${x.l}</span><b class="num">${x.fact ? fact(x.fact) : x.v}${x.u ? ` <i>${x.u}</i>` : ''}</b>` +
+    `${x.chg ? `<span class="wkchg ${x.chg.cls}">${x.chg.t}</span>` : ''}${x.fact ? burnSure(M) + sureOf(x.fact) : ''}</a>`;
+  return `<div class="bwk"><div class="bwh"><span class="eyebrow">${D.range}</span><a class="link" href="#review-week">Any week ›</a></div>
+    <div class="wk">${D.tiles.map(tile).join('')}</div></div>`;
 }
 // Whether anything in the links holds: a factor that moves your HRV, or a link clear of zero.
 function linksHold() {
   return cached('LHOLD', () => (self.hrvDrivers ? hrvDrivers().factors.some(f => f.holds) : false) || allLinks().some(l => l.status === 'clear'));
 }
 // Until a link holds, Links is this one line on the brief, not a tab of "not clear yet". It opens the full part.
-function linksLine() {
+function linksLineData() {
   const D = self.hrvDrivers ? hrvDrivers() : { mornings: 0, tested: 0 }, need = 2 * DRV_MIN;
-  const n = D.mornings < need ? `${plural(D.mornings, 'morning check')}, need ~${need}` : `${plural(D.tested, 'factor')} tested`;
-  return `<a class="card tap linkline" href="#review-links"><span class="grow"><b>No link holds yet</b><span class="sub">${n}</span></span><span class="chev">›</span></a>`;
+  return { t: 'No link holds yet', s: D.mornings < need ? `${plural(D.mornings, 'morning check')}, need ~${need}` : `${plural(D.tested, 'factor')} tested`, href: '#review-links' };
 }
+// One line that opens a part: its words and where it goes.
+function lineLink(L) { return `<a class="card tap linkline" href="${L.href}"><span class="grow"><b>${esc(L.t)}</b><span class="sub">${L.s}</span></span><span class="chev">›</span></a>`; }
+function linksLine() { return lineLink(linksLineData()); }
 // Insights: three parts, four once a link holds. Eating, Week and Tests are folded into the brief (their figures are its top
 // row), and so is Links while nothing holds; their full pages still open from the brief, under it, with a way back.
 const REVIEW_MORE = { energy: 'Eating', week: 'Week', tests: 'Tests' };

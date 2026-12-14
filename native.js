@@ -736,37 +736,22 @@ function shellHeart() {
   };
 }
 // Insights, drawn by the shell (android/app/src/main/java/app/health/Insights.kt): the Brief and the Body as plain values.
-// The words are read out of the page's own parts (view-review.js), so the two never disagree. Long run, Links and the
-// full Eating, Week and Tests pages stay the page's, and so does a tablet's two columns.
+// The words come from the same values the page's own parts are drawn from (view-review.js), so the two never disagree.
+// Long run, Links and the full Eating, Week and Tests pages stay the page's, and so does a tablet's two columns.
 const shellDom = html => { const d = document.createElement('div'); d.innerHTML = html || ''; return d; };
 const shellTxt = (el, sel) => plainText(sel ? el?.querySelector(sel)?.textContent : el?.textContent);
-// A "sure" bar as its width and its words: <span class="sure" aria-label="…"><i style="width:49%">.
-function shellSure(el) {
-  const s = el?.querySelector('.sure'); if (!s) return null;
-  const w = parseFloat(s.querySelector('i')?.style.width); return { f: Number.isFinite(w) ? w / 100 : 0, l: s.getAttribute('aria-label') || '' };
-}
 function shellBrief() {
-  const W = shellDom(part(briefWeek)), B = shellDom(part(briefCard));
-  const tiles = [...W.querySelectorAll('.wkt')].map(a => {
-    const b = a.querySelector('b.num'), u = shellTxt(b, 'i'), c = a.querySelector('.wkchg');
-    const v = plainText([...(b?.childNodes || [])].filter(n => n.nodeName !== 'I').map(n => n.textContent).join(''));
-    return { href: a.getAttribute('href'), l: shellTxt(a, '.wkl'), v: v || DASH, u, muted: a.classList.contains('muted'),
-      chg: c ? { t: plainText(c.textContent), cls: ['good', 'bad', 'same'].find(x => c.classList.contains(x)) || '' } : null,
-      sure: shellSure(a), fs: shellTxt(a, '.fsure') };
-  });
-  const lists = [...B.querySelectorAll('.bl.more, .bl.cut')].map(bl => ({
-    cls: bl.classList.contains('cut') ? 'cut' : 'more', h: plainText(bl.querySelector('h3')?.firstChild?.textContent), of: shellTxt(bl, 'h3 .sub'), empty: shellTxt(bl, 'p.sub'),
-    items: [...bl.querySelectorAll('li a')].map(a => {
-      const c = a.querySelector('.bchg'), v = a.querySelector('.bv')?.cloneNode(true); v?.querySelector('.bchg')?.remove();
-      return { href: a.getAttribute('href'), t: shellTxt(a, '.bt'), v: plainText(v?.textContent), lv: +(shellTxt(a, '.lv') || 0),
-        chg: c ? { t: plainText(c.textContent), cls: ['good', 'bad', 'same', 'new'].find(x => c.classList.contains(x)) || '', was: plainText(c.getAttribute('title') || '') } : null };
-    }),
-  }));
-  const kb = B.querySelector('.bl.keep');
-  const keep = { items: [...(kb?.querySelectorAll('.bkeep a') || [])].map(a => ({ href: a.getAttribute('href'), t: plainText(a.firstChild?.textContent), s: plainText(a.getAttribute('title')), arr: shellTxt(a, '.karr') })),
-    more: shellTxt(kb, '.bkeep .sub'), empty: shellTxt(kb, 'p.sub') };
-  const lines = [part(expLine), linksHold() ? '' : part(linksLine)].filter(Boolean).map(h => { const a = shellDom(h).querySelector('a'); return a && { t: shellTxt(a, 'b'), s: shellTxt(a, '.grow > .sub'), href: a.getAttribute('href') }; }).filter(Boolean);
-  return { range: shellTxt(W, '.bwh .eyebrow'), tiles, lists, keep, bread: shellTxt(B, '.bread'), lines, grades: shellWhy('markers', 'Grades') };
+  const W = briefWeekData(), B = briefCardData(), p = plainText;
+  return {
+    range: W.range,
+    tiles: W.tiles.map(x => ({ href: x.href, l: x.l, v: p(x.v) || DASH, u: x.u, muted: x.muted, chg: x.chg && { t: p(x.chg.t), cls: x.chg.cls }, sure: x.sure, fs: p(x.fs) })),
+    lists: B.lists.map(L => ({ cls: L.cls, h: L.h, of: L.of, empty: L.empty,
+      items: L.items.map(x => ({ href: x.href, t: p(x.t), v: p(x.v), lv: x.lv, chg: { t: p(x.chg.t), cls: x.chg.cls, was: p(x.chg.was) } })) })),
+    keep: { items: B.keep.items.map(x => ({ href: x.href, t: p(x.t), s: p(x.s), arr: x.arr })), more: B.keep.more, empty: B.keep.empty },
+    bread: B.bread,
+    lines: [expLineData(), linksHold() ? null : linksLineData()].filter(Boolean).map(x => ({ t: p(x.t), s: p(x.s), href: x.href })),
+    grades: shellWhy('markers', 'Grades'),
+  };
 }
 function shellBody() {
   const { M, p, St, P, G, since, read, waist, cut, days, dots, line, look, bf } = bodyParts();
@@ -801,23 +786,14 @@ function shellInsights() {
   };
 }
 // You, drawn by the shell (android/app/src/main/java/app/health/You.kt): your targets and every setting, read out of the
-// page's own You (view-me.js vMe), so the two never disagree. Every setting's own page is still the page's.
-const YOU_IC = { 'set-goal': 'goal', 'set-train': 'lift', 'set-profile': 'person', 'set-sources': 'link', watch: 'watch', 'set-checks': 'checks', 'set-records': 'list', 'set-data': 'box', 'set-app': 'gear', 'set-evid': 'book' };
+// page's own You (view-me.js meData), so the two never disagree. Every setting's own page is still the page's.
 function shellYou() {
   if (WIDE.matches) return null;
-  const D = shellDom(part(vMe)), num = b => plainText([...(b?.childNodes || [])].map(n => n.nodeName === 'I' ? (n.textContent === '/' ? '/' : '') : n.textContent).join(''));
-  const banner = D.querySelector('.flag.banner');
+  const D = meData(), p = plainText;
   return {
-    eyebrow: shellTxt(D, 'header .eyebrow'),
-    stale: banner ? { t: plainText([...banner.childNodes].filter(n => n.nodeName !== 'A').map(n => n.textContent).join('')), b: shellTxt(banner, 'a').replace(/\s*›$/, ''), href: banner.querySelector('a')?.getAttribute('href') || '#set-data' } : null,
-    nums: [...D.querySelectorAll('.mnum')].map(a => {
-      const b = a.querySelector('b.num'), is = [...(b?.querySelectorAll(':scope > i') || [])];
-      return { href: a.getAttribute('href'), l: shellTxt(a, ':scope > span'), v: num(b), u: is.length === 1 ? plainText(is[0].textContent) : '', hi: a.classList.contains('hi'), s: shellTxt(a, '.fsure') };
-    }),
-    note: shellTxt(D, '.mnums p.sub').replace(/\s*Why$/, ''),
-    groups: [...D.querySelectorAll('.mgrp')].map(g => ({ h: shellTxt(g, 'h2'), tiles: [...g.querySelectorAll('.mtile')].map(a => ({
-      href: a.getAttribute('href'), l: shellTxt(a, 'b'), s: shellTxt(a, '.sub'), warn: a.classList.contains('warn'), icon: YOU_IC[a.getAttribute('href').slice(1)] || 'spark' })) })),
-    build: shellTxt(D, '.buildno'),
+    eyebrow: D.eyebrow, stale: D.stale,
+    nums: D.nums.map(x => ({ href: x.href, l: x.l, v: x.v, u: x.u, hi: x.hi, s: p(x.s) })),
+    note: p(D.note), groups: D.groups.map(g => ({ h: g.h, tiles: g.tiles.map(t => ({ href: t.href, l: t.l, s: p(t.s), warn: t.warn, icon: t.icon })) })), build: D.build,
   };
 }
 // The weigh-in and the waist, drawn by the shell (android/app/src/main/java/app/health/Sheet.kt) over a native tab: its
