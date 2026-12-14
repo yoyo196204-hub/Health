@@ -54,11 +54,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.delay
 import org.json.JSONArray
@@ -95,11 +97,17 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     var toast by mutableStateOf<Toast?>(null)
     /** Bumped when the tab already open is tapped again: the screen goes back to its top. */
     var again by mutableIntStateOf(0)
+    /** The page has the wide layout (a tablet, wide.js): it draws everything, its own rail included. Null until it says. */
+    var wide by mutableStateOf<Boolean?>(null)
+    /** + was tapped and the log has not opened yet: more taps wait, so a second one cannot shut it again. */
+    var opening by mutableStateOf(false)
 
     fun take(json: String) {
         val o = try { JSONObject(json) } catch (e: Exception) { return }
         tab = o.optString("tab", tab)
         cover = o.optBoolean("cover", false)
+        if (cover) opening = false
+        if (o.has("wide")) wide = o.optBoolean("wide", false)
         haptics = o.optString("haptics", "full")
         youDue = o.optBoolean("youDue", false)
         motion = o.optBoolean("motion", true)
@@ -223,10 +231,13 @@ fun Shell(a: MainActivity, s: ShellState, web: WebView) {
             AndroidView(factory = { web }, modifier = Modifier.fillMaxSize().windowInsetsPadding(bars.union(WindowInsets.ime)))
 
             val today = s.today; val food = s.food
+            // On a tablet the page's own wide layout is shown whole, its rail and + included (the frame's screens are
+            // drawn for a phone). Until the page says, the screen's own width decides, as the page's will (wide.js).
+            val wide = s.wide ?: (LocalConfiguration.current.screenWidthDp >= 900)
             // Which screen the frame draws itself: Today and Food. Any other tab, and anything the page has up over a
             // tab (a sheet, a page, adding food), is the page's.
             val which = when {
-                s.cover -> null
+                s.cover || wide -> null
                 s.tab == "today" && today != null -> "today"
                 s.tab == "food" && food != null -> "food"
                 s.tab == "recovery" && s.heart != null -> "recovery"
@@ -263,13 +274,27 @@ fun Shell(a: MainActivity, s: ShellState, web: WebView) {
                             else -> s.today?.let { TodayScreen(it, s.again, go = { g -> a.go(g) }) }
                         }
                     }
-                    Fab(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 64.dp + 16.dp)) { a.go(Go.act("log")) }
+                    Fab(s.opening, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 64.dp + 16.dp)) {
+                        if (!s.opening) {
+                            s.opening = true
+                            if (!a.pageReady) s.toast = Toast("Opening the log as soon as the app has loaded", "", 2400L, System.nanoTime())
+                            a.go(Go.act("log"))
+                        }
+                    }
                 }
+            }
+
+            // The log did not open: the frame stops waiting and asks the page where it is, so it never sits over a
+            // sheet that did open. The page loading for the first time gets longer.
+            LaunchedEffect(s.opening) {
+                if (!s.opening) return@LaunchedEffect
+                delay(if (a.pageReady) 1600L else 9000L)
+                if (s.opening) { s.opening = false; a.emit("shellSync", "{}") }
             }
 
             val keyboard = WindowInsets.ime.getBottom(LocalDensity.current) > 0
             AnimatedVisibility(
-                visible = !s.cover && !keyboard, modifier = Modifier.align(Alignment.BottomCenter),
+                visible = !s.cover && !keyboard && !wide, modifier = Modifier.align(Alignment.BottomCenter),
                 enter = slideInVertically(Springs.medium()) { it } + fadeIn(), exit = slideOutVertically(tween(160)) { it } + fadeOut(tween(160)),
             ) {
                 TabBar(s.tab) { id ->
@@ -332,14 +357,16 @@ private fun TabBar(current: String, pick: (String) -> Unit) {
 
 /** The log button: everything that can be logged, as on every tab of the page. The plus turns as it is pressed. */
 @Composable
-private fun Fab(modifier: Modifier, tap: () -> Unit) {
+private fun Fab(opening: Boolean, modifier: Modifier, tap: () -> Unit) {
     val P = LocalPalette.current
+    // While the log is on its way the plus has turned a quarter: the tap was heard.
+    val turn by animateFloatAsState(if (opening) 90f else 0f, Springs.medium(), label = "fab")
     Box(
         modifier.size(58.dp).squish("Log something", sink = 0.88f, tilt = 0f) {
             tap()
         }.graphicsLayer { shadowElevation = 10f * density; shape = RoundedCornerShape(20.dp); clip = true }.background(P.accent),
         contentAlignment = Alignment.Center,
-    ) { Icon("plus", P.onAccent, 26.dp, 2.6f) }
+    ) { Icon("plus", P.onAccent, 26.dp, 2.6f, Modifier.graphicsLayer { rotationZ = turn }) }
 }
 
 /** A toast in the shell, for what the page said while Today is up: it rises on a spring, and Undo is one tap. */

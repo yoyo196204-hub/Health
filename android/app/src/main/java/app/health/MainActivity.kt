@@ -275,6 +275,8 @@ class MainActivity : ComponentActivity() {
     fun shellToast(json: String) = main.post { shell.takeToast(json) }
     /** A tap in the frame, sent to the page as its own act or link. */
     fun go(g: Go) = emit("act", g.json())
+    /** The page has loaded: a tap sent now is acted on at once, not queued. */
+    val pageReady get() = ready
     fun goTab(id: String) { if (Regex("^[a-z]{1,20}$").matches(id)) emit("goto", JSONObject().put("hash", id).toString()) }
     fun toastAct() = emit("toastAct", "{}")
     /** What the native Food sends back. */
