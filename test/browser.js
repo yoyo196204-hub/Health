@@ -2621,6 +2621,10 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.strictEqual(T.type, 'day'); assert.match(T.hash, /^#day-\d{8}$/);
     assert.deepStrictEqual(T.lanes, ['ev', 'blk', 'hr', 'st', 'ax'], 'meals, sessions, heart rate, steps and the clock');
     assert.match(T.read, /woke .*bpm .*steps .*kcal/);
+    // On a phone the shell draws the day (Day.kt): the same day handed over, plain words only, every lane it needs.
+    const N = await p.evaluate(() => shellDay());
+    assert.ok(N && N.k === T.k && !N.none && N.ev.some(e => e.kind === 'meal') && N.hr?.t.length > 50 && N.steps?.length && N.sum.length >= 3, 'the day is handed to the shell');
+    assert.ok(!/[<>]/.test(JSON.stringify(N)) && N.a < N.b && N.prev && N.title, 'no markup, a span, and a way back a day');
     // The chart is drawn (pixels on the base canvas) and nothing scrolls sideways.
     assert.ok(await p.evaluate(() => { const c = document.querySelector('canvas.tlcv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n > 2000 && document.documentElement.scrollWidth <= innerWidth + 1; }));
     // From the night sheet, and from Food on an earlier day, too.

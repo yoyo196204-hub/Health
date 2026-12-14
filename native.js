@@ -871,6 +871,30 @@ NEV.query = r => {
   const rows = $('#rows'); if (rows) paint(rows, addRows(addMeal()));
   shellPush();
 };
+// The day's timeline on a phone (view-timeline.js vDay), drawn by the shell (Day.kt): the day worked out here, the
+// cursor, the zoom and the readout there. Times are epoch ms; the shell shows them on the phone's own clock.
+function shellDay() {
+  if (overlay?.type !== 'day' || WIDE.matches || pop || QUICK.on) return null;
+  const k = tlKeyOf(overlay.key), D = tlData(k), today = todayKey(), nx = shift(k, 1), r = Math.round;
+  const base = { k, title: dateLabel(k, { weekday: 'short', day: 'numeric', month: 'short' }),
+    eyebrow: k === today ? 'Today' : k === shift(today, -1) ? 'Yesterday' : dateLabel(k, { year: 'numeric' }),
+    prev: shift(k, -1), next: nx <= today ? nx : '' };
+  if (!D) return Object.assign(base, { none: true });
+  const meals = D.ev.filter(e => e.kind === 'meal'), kcal = meals.reduce((n, e) => n + e.kcal, 0), p = meals.reduce((n, e) => n + e.p, 0);
+  const st = D.steps ? D.steps.reduce((n, s) => n + s.v, 0) : null, hv = D.hr ? D.hr.v : null;
+  const sum = [[D.wake != null ? tlClock(D.wake) : DASH, 'woke'], hv ? [`${Math.min(...hv)}\u2013${Math.max(...hv)}`, 'bpm'] : null,
+    st != null ? [fmt(st), 'steps'] : null, meals.length ? [fmt(kcal), `kcal \u00b7 ${p} g protein`] : null].filter(Boolean);
+  const chips = D.untimed.map(u => u.kind === 'tag' ? { l: DAYTAGS.find(x => x[0] === u.tag)?.[1] || u.tag, c: 'fuel' }
+    : u.kind === 'weight' ? { l: `${r1(u.v)} kg`, c: 'body', i: 'body' } : { l: u.day, c: 'accent', i: 'train' });
+  const I = D.insight;
+  return Object.assign(base, {
+    a: r(D.a), b: r(D.b), wake: D.wake != null ? r(D.wake) : null, bed: D.bed != null ? r(D.bed) : null, sum, chips,
+    ev: D.ev.map(e => ({ kind: e.kind, t: r(e.t), end: e.end != null ? r(e.end) : null, approx: !!e.approx, kcal: e.kcal || 0, p: e.p || 0, l: e.kind === 'workout' ? String(e.k || '') : plainText(tlLabel(e)) })),
+    hr: D.hr ? { t: D.hr.t.map(r), v: D.hr.v.map(r) } : null,
+    steps: D.steps ? D.steps.map(s => [r(s.t), r(s.v)]) : null,
+    ins: I ? { kind: I.kind, t: r(I.t), end: r(I.end), text: I.text, usual: I.usual || '', how: EVID.timeline ? '#why-timeline' : '' } : null,
+  });
+}
 // A row swiped in the shell: the same as the page's own swipe (view-food.js SWIPE), on the same entry.
 NEV.swipe = r => {
   if (!r || !/^(fdelrow|fagain)$/.test(r.s) || !Number.isInteger(r.i) || !SWIPE[r.s]) return;
@@ -897,8 +921,9 @@ function shellPush() {
   SHELL.queued = true;
   Promise.resolve().then(() => {
     SHELL.queued = false;
-    let today = null, food = null, heart = null, insights = null, you = null, sheet = null, add = null;
+    let today = null, food = null, heart = null, insights = null, you = null, sheet = null, add = null, dayv = null;
     if (overlay?.type === 'add') try { add = shellAdd(); } catch (e) { logError(e); }
+    if (overlay?.type === 'day') try { dayv = shellDay(); } catch (e) { logError(e); }
     if (tab === 'today' && !overlay) try { today = shellToday(); } catch (e) { logError(e); }
     if (tab === 'food' && !overlay) try { food = shellFood(); } catch (e) { logError(e); }
     if (tab === 'recovery' && !overlay) try { heart = shellHeart(); } catch (e) { logError(e); }
@@ -912,11 +937,11 @@ function shellPush() {
     const cover = !!overlay || QUICK.on || (!!pop && !sheet) || (document.body.classList.contains('sheet-open') && !sheet && !leaving);
     SHELL.sheet = !!sheet || !!leaving;
     SHELL.drawn = !cover && screen;
-    SHELL.add = !!add;
+    SHELL.add = !!add || !!dayv;
     // With Insights or You, what only the phone knows, so the app's own engine can work out the same screen (NativeToday.kt).
     const phone = insights || you ? { ck: checkSummary(), backup: !!BACKUP.folder, synced: !!SYNC.status?.granted?.length, version: APP?.version || '', build: BUILD,
       update: buildAge() >= 21 || !!UPD.up, og: ogPlanStale() } : null;
-    const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, phone, sheet, add, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
+    const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, phone, sheet, add, day: dayv, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
   });
 }
