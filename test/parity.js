@@ -38,6 +38,18 @@ piece('play.js', /^function blockPlan[\s\S]*?\n}\n/m);
 piece('flow.js', /^const DUE = [\s\S]*?\n};\n/m);
 piece('flow.js', /^const DONE_WORDS = .*$/m);
 piece('view-timeline.js', /^function tlCompact.*$/m);
+// Heart as the shell draws it (native.js shellHeart): the figures and words of Recovery and Sleep (view-recovery.js), the
+// illness reasons (view-today.js), the watch app's name and freshness (native.js), from the page's files.
+piece('ui.js', /^function why\(key.*$/m);
+piece('flow.js', /^function ctxLine\(\)[\s\S]*?\n}\n/m);
+piece('view-today.js', /^function illReasons[\s\S]*?\n}\n/m);
+piece('view-recovery.js', /^const VERDICT = [\s\S]*?(?=\nfunction calRow)/m);
+piece('view-recovery.js', /^function amCardDue.*$/m);
+piece('native.js', /^function nat\(method.*$/m);
+piece('native.js', /^function watchApp\(\)[\s\S]*?^const watchAppHere.*$/m);
+piece('native.js', /^function watchWrote\(\)[\s\S]*?\n}\n/m);
+piece('native.js', /^function watchLagging\(\)[\s\S]*?\n}\n/m);
+piece('native.js', /^const noWhy = [\s\S]*?(?=\n\/\/ Insights, drawn by the shell)/m);
 
 // The engine on a page without a browser, whose clock reads noon on `today` (or the time given).
 function engine(today, hm = '12:00') {
@@ -46,7 +58,7 @@ function engine(today, hm = '12:00') {
   const ctx = {
     console, Date: D, Math, JSON, Number, String, Object, Array, Set, Map, Intl, setTimeout, clearTimeout,
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
-    NEV: {}, FLOW: { show: {} }, censusPut: () => {}, toast: () => {}, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} },
+    NEV: {}, FLOW: { show: {} }, NATIVE: null, APP: null, SYNC: {}, HR: {}, REFRESH: {}, WIDE: { matches: false }, SUB: { recovery: 'rec' }, CTX: {}, tab: 'recovery', HT: { k: 'hrv' }, censusPut: () => {}, toast: () => {}, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} },
   };
   ctx.self = ctx; ctx.window = ctx;
   vm.createContext(ctx);
@@ -1070,7 +1082,20 @@ function frontAt(state, hm) {
   c.raw = JSON.parse(JSON.stringify(state));
   const get = code => JSON.parse(JSON.stringify(vm.runInContext(code, c)));
   // Food for today, and for yesterday (a day gone: no Due card, Again reads Add today, the day after is open).
-  return { hm, today: get('var S = sanitize(raw); var day = todayKey(); shellToday()'), food: get('shellFood()'), past: get('day = shift(todayKey(), -1); shellFood()') };
+  const out = { hm, today: get('var S = sanitize(raw); var day = todayKey(); shellToday()'), food: get('shellFood()'), past: get('day = shift(todayKey(), -1); shellFood()') };
+  // Heart in a browser, then on the phone: the watch app installed, Health Connect allowed, Usage access on.
+  out.heart = get('day = todayKey(); shellHeart()');
+  Object.assign(c, { NATIVE: { scrAllowed: () => true }, APP: { zepp: true, gb: false }, SYNC: { status: { granted: ['steps'], sdk: 'ok' } } });
+  out.heartN = get('shellHeart()');
+  // Late phone use beside each night, late in the day only: the screen chart and its comparison with sleep and HRV.
+  if (hm === '22:45') { vm.runInContext('S.scr = phoneNights(S.sleepx)', Object.assign(c, { phoneNights })); out.heartS = get('shellHeart()?.sleep.screen ?? null'); }
+  return out;
+}
+// Made-up late phone use for each night with sleep: 32 quarter-hours, the last 24 counted as late, one app named.
+function phoneNights(sx) {
+  const o = {};
+  Object.keys(sx).sort().forEach((k, i) => { o[k] = { b: Array.from({ length: 32 }, (_, j) => (i * 7 + j * 3) % 16), a: { [i % 2 ? 'Instagram' : 'YouTube']: 10 + i } }; });
+  return o;
 }
 function expectedModel(raw, prep = '') {
   const c = engine(TODAY);

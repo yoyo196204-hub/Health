@@ -92,7 +92,7 @@ class ParityTest {
             listOf(Tr.altPool(id), Tr.altPool(id, free = true), Tr.altPool(id, safe = false)) })
     }
 
-    // Today and Food as the shell draws them (native.js shellToday, shellFood), at times across the day: the same state, a clock at each time.
+    // Today, Food and Heart as the shell draws them (native.js shellToday, shellFood, shellHeart), at times across the day: the same state, a clock at each time.
     private fun front(name: String, state: Any?, today: String, want: List<Map<String, Any?>>) {
         for (f in want) {
             val hm = f["hm"] as String; val min = hm.take(2).toInt() * 60 + hm.takeLast(2).toInt()
@@ -104,6 +104,19 @@ class ParityTest {
             // Food (native.js shellFood) for today and for yesterday, at the same clock.
             close("$name food $hm", f["food"], jv(Fr.food()))
             close("$name food past $hm", f["past"], jv(Fr.food(Days.shift(today, -1))))
+            // Heart (native.js shellHeart) in a browser, then on the phone with the watch app, Health Connect and Usage access.
+            val H = HeartView(Fc)
+            close("$name heart $hm", f["heart"], jv(H.heart(HeartView.Dev())))
+            val sync = (f["heartN"] as Map<String, Any?>?)?.get("sync") as Map<String, Any?>?
+            close("$name heart phone $hm", f["heartN"], jv(H.heart(HeartView.Dev(native = true, zepp = true, granted = true, scr = "on", sync = sync))))
+            // Late phone use beside each night (test/parity.js phoneNights), late in the day.
+            if (f.containsKey("heartS")) {
+                val scr = M.sec("sleepx").keys.sorted().withIndex().associate { (i, k) ->
+                    k to mapOf("b" to List(32) { j -> ((i * 7 + j * 3) % 16).toDouble() }, "a" to mapOf((if (i % 2 == 1) "Instagram" else "YouTube") to (10 + i).toDouble())) }
+                val M2 = Model(Store.sanitize((state as Map<String, Any?>) + ("scr" to scr)), today, ms, min)
+                val S2 = HeartView(Facts(Experiments(Insights(M2, java.time.ZoneOffset.UTC)))).heart(HeartView.Dev(native = true, zepp = true, granted = true, scr = "on"))
+                close("$name heart screen", f["heartS"], jv((S2?.get("sleep") as Map<String, Any?>?)?.get("screen")))
+            }
         }
     }
     private fun tot(t: Model.Tot) = o("k" to t.k, "p" to t.p, "fb" to t.fb, "c" to t.c, "ft" to t.ft, "kn" to t.kn, "n" to n(t.n))
