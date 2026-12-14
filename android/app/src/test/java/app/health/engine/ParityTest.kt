@@ -92,14 +92,18 @@ class ParityTest {
             listOf(Tr.altPool(id), Tr.altPool(id, free = true), Tr.altPool(id, safe = false)) })
     }
 
-    // Today as the shell draws it (native.js shellToday), at times across the day: the same state, a clock at each time.
+    // Today and Food as the shell draws them (native.js shellToday, shellFood), at times across the day: the same state, a clock at each time.
     private fun front(name: String, state: Any?, today: String, want: List<Map<String, Any?>>) {
         for (f in want) {
             val hm = f["hm"] as String; val min = hm.take(2).toInt() * 60 + hm.takeLast(2).toInt()
             val ms = java.time.LocalDate.parse(today).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() + min * 60_000L
             val M = Model(Store.sanitize(state), today, ms, min)
             val Fc = Facts(Experiments(Insights(M, java.time.ZoneOffset.UTC)))
-            close("$name front $hm", f["today"], jv(Front(Fc).today()))
+            val Fr = Front(Fc)
+            close("$name front $hm", f["today"], jv(Fr.today()))
+            // Food (native.js shellFood) for today and for yesterday, at the same clock.
+            close("$name food $hm", f["food"], jv(Fr.food()))
+            close("$name food past $hm", f["past"], jv(Fr.food(Days.shift(today, -1))))
         }
     }
     private fun tot(t: Model.Tot) = o("k" to t.k, "p" to t.p, "fb" to t.fb, "c" to t.c, "ft" to t.ft, "kn" to t.kn, "n" to n(t.n))

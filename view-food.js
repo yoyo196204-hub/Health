@@ -141,11 +141,16 @@ function nutritionCard(T, t) {
 // short most often, and foods from your own log that would close its usual gap. (Insights › Brief has the same in a
 // line; the grid that used to sit in Insights showed nothing more.)
 function proteinLine() {
+  const L = proteinLineText();
+  return L ? `<div class="navrow pmeal"><span class="grow"><span class="nm">Protein at each meal, 14 days</span><span class="sub"><b>${L.hit} of ${L.tot}</b> main meals reached ${L.target} g.${esc(L.tip)} ${why('spread', 'why')}</span></span></div>` : '';
+}
+// The same row in words (native.js shellFoodLines reads it): the count, and the meal that falls short most.
+function proteinLineText() {
   const P = proteinMeals(todayKey(), 14);
-  if (P.tot < 3) return '';
+  if (P.tot < 3) return null;
   const S1 = P.short;
-  const tip = !S1 ? '' : ` ${S1.label} short most, by about ${Math.round(S1.gap)} g${P.fix.length ? `: ${esc(fixText(P.fix))}` : ''}.`;
-  return `<div class="navrow pmeal"><span class="grow"><span class="nm">Protein at each meal, 14 days</span><span class="sub"><b>${P.hit} of ${P.tot}</b> main meals reached ${P.target} g.${tip} ${why('spread', 'why')}</span></span></div>`;
+  const tip = !S1 ? '' : ` ${S1.label} short most, by about ${Math.round(S1.gap)} g${P.fix.length ? `: ${fixText(P.fix)}` : ''}.`;
+  return { hit: P.hit, tot: P.tot, target: P.target, tip, s: `${P.hit} of ${P.tot} main meals reached ${P.target} g.${tip}` };
 }
 function vFood() {
   const T = targets(), t = totals(day), isToday = day === todayKey(), y = shift(day, -1);
@@ -171,6 +176,11 @@ function foodLines() {
 // correction). One row: the effect with its 95% interval, or how many more mornings each side still needs. With
 // last night's dinner named, so the number is about something you can still see.
 function foodHrvLine() {
+  const s = foodHrvText();
+  return s ? `<a class="navrow fhrv" href="#review-links"><span class="ic" style="--c:var(--heart)">${ic('heart')}</span><span class="grow"><span class="nm">Food and your mornings</span><span class="sub">${esc(s)}</span></span><span class="chev">›</span></a>` : '';
+}
+// The same row in words (native.js shellFoodLines reads it).
+function foodHrvText() {
   if (!Object.keys(S.hrv).length) return '';
   const D = hrvDrivers(), F = id => D.factors.find(f => f.id === id), lines = [];
   const need = [];
@@ -184,7 +194,7 @@ function foodHrvLine() {
   else for (const [short, a, b] of need) lines.push(`${short}: ${a} more such and ${b} other mornings to read`);
   if (!lines.length) return '';
   const y = shift(todayKey(), -1), h = lastMealHour(y), last = h != null ? `Last eaten yesterday at ${hm(Math.round((h % 24) * 60))}${h >= 21 ? ' (late)' : ''}. ` : '';
-  return `<a class="navrow fhrv" href="#review-links"><span class="ic" style="--c:var(--heart)">${ic('heart')}</span><span class="grow"><span class="nm">Food and your mornings</span><span class="sub">${last}${lines.map(esc).join('. ')}.</span></span><span class="chev">›</span></a>`;
+  return `${last}${lines.join('. ')}.`;
 }
 
 // ---------- failsafes ----------

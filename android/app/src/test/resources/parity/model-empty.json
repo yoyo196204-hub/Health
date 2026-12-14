@@ -7078,6 +7078,682 @@
       "left": 7,
       "strap": false
      }
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "0 complete days · fairly sure",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with 35 g protein: whey, or dahi with chilla.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": null,
+     "find": {
+      "m": "breakfast",
+      "l": "Find breakfast"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": null,
+     "split": null,
+     "lines": []
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "0 complete days · fairly sure",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with protein: whey, usal or dahi.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": null,
+     "find": {
+      "m": "breakfast",
+      "l": "Find breakfast"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Add today",
+     "full": null,
+     "split": null,
+     "lines": []
     }
    },
    {
@@ -7178,6 +7854,694 @@
       "left": 7,
       "strap": false
      }
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "0 complete days · fairly sure",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with 35 g protein: whey, or dahi with chilla.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": {
+      "done": false,
+      "id": "meal",
+      "c": "fuel",
+      "icon": "sunrise",
+      "t": "Breakfast not logged",
+      "s": "",
+      "b": "Log breakfast",
+      "go": {
+       "act": "addto",
+       "d": {
+        "m": "breakfast"
+       }
+      },
+      "picks": []
+     },
+     "find": null,
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": null,
+     "split": null,
+     "lines": []
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "0 complete days · fairly sure",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with protein: whey, usal or dahi.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": null,
+     "find": {
+      "m": "breakfast",
+      "l": "Find breakfast"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Add today",
+     "full": null,
+     "split": null,
+     "lines": []
     }
    },
    {
@@ -7278,6 +8642,694 @@
       "left": 7,
       "strap": false
      }
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "0 complete days · fairly sure",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with 35 g protein: whey, or dahi with chilla.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": {
+      "done": false,
+      "id": "meal",
+      "c": "fuel",
+      "icon": "sunrise",
+      "t": "Breakfast not logged",
+      "s": "",
+      "b": "Log breakfast",
+      "go": {
+       "act": "addto",
+       "d": {
+        "m": "breakfast"
+       }
+      },
+      "picks": []
+     },
+     "find": null,
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": null,
+     "split": null,
+     "lines": []
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "0 complete days · fairly sure",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with protein: whey, usal or dahi.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": null,
+     "find": {
+      "m": "breakfast",
+      "l": "Find breakfast"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Add today",
+     "full": null,
+     "split": null,
+     "lines": []
     }
    },
    {
@@ -7378,6 +9430,694 @@
       "left": 7,
       "strap": false
      }
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "0 complete days · fairly sure",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with protein: whey, usal or dahi.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": {
+      "done": false,
+      "id": "meal",
+      "c": "fuel",
+      "icon": "sun",
+      "t": "Lunch not logged",
+      "s": "",
+      "b": "Log lunch",
+      "go": {
+       "act": "addto",
+       "d": {
+        "m": "lunch"
+       }
+      },
+      "picks": []
+     },
+     "find": null,
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": null,
+     "split": null,
+     "lines": []
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "0 complete days · fairly sure",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with protein: whey, usal or dahi.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": null,
+     "find": {
+      "m": "lunch",
+      "l": "Find lunch"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Add today",
+     "full": null,
+     "split": null,
+     "lines": []
     }
    },
    {
@@ -7478,6 +10218,694 @@
       "left": 7,
       "strap": false
      }
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "0 complete days · fairly sure",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with protein: whey, usal or dahi.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": {
+      "done": false,
+      "id": "meal",
+      "c": "fuel",
+      "icon": "moon",
+      "t": "Dinner not logged",
+      "s": "",
+      "b": "Log dinner",
+      "go": {
+       "act": "addto",
+       "d": {
+        "m": "dinner"
+       }
+      },
+      "picks": []
+     },
+     "find": null,
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": null,
+     "split": null,
+     "lines": []
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "0 complete days · fairly sure",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with protein: whey, usal or dahi.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": null,
+     "find": {
+      "m": "dinner",
+      "l": "Find dinner"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Add today",
+     "full": null,
+     "split": null,
+     "lines": []
     }
    },
    {
@@ -7578,6 +11006,694 @@
       "left": 7,
       "strap": false
      }
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "0 complete days · fairly sure",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with protein: whey, usal or dahi.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": {
+      "done": false,
+      "id": "meal",
+      "c": "fuel",
+      "icon": "moon",
+      "t": "Dinner not logged",
+      "s": "",
+      "b": "Log dinner",
+      "go": {
+       "act": "addto",
+       "d": {
+        "m": "dinner"
+       }
+      },
+      "picks": []
+     },
+     "find": null,
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": null,
+     "split": null,
+     "lines": []
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "0 complete days · fairly sure",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with protein: whey, usal or dahi.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": null,
+     "find": {
+      "m": "dinner",
+      "l": "Find dinner"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Add today",
+     "full": null,
+     "split": null,
+     "lines": []
     }
    }
   ],

@@ -595,6 +595,9 @@ class Ref private constructor(m: J) {
     val home = (m["home"] as J).mapValues { it.value as String }
     val shoulderSub = (m["shoulderSub"] as J).mapValues { it.value as List<String> }
     val mealIcon = (m["mealIcon"] as J).mapValues { it.value as String }
+    /** The foods each meal offers before you have your own (data.js USUAL), and the veg protein the coach reaches for, in order (GAP). */
+    val usual = (m["usual"] as J).mapValues { it.value as List<String> }
+    val gap = m["gap"] as List<String>
 
     companion object {
         val get: Ref by lazy {
