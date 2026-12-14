@@ -265,21 +265,21 @@ function storageChecks(out) {
     if (T !== undefined) out.push(chk('s-today', 'Storage', 'The app’s own engine works out Today the same way', !T?.n ? 'na' : T.n > T.same ? 'look' : 'ok', !T?.n
         ? 'Checked each time Today is drawn, once the reading above has matched.' : T.n === T.same
         ? `${plural(T.n, 'Today')} checked, every figure the same; last ${ago(T.at)}.`
-        : `${plural(T.n - T.same, 'difference')} in ${plural(T.n, 'check')}; the last ${ago(T.diffAt)}. This page’s figures are the ones shown.`, (T.n > T.same ? T.diffs || [] : []).map(d => ({ t: esc(d) })),
+        : `${plural(T.n - T.same, 'difference')} in ${plural(T.n, 'check')}; the last ${ago(T.diffAt)}. This page’s figures are the ones shown.`, (T?.n > T?.same ? T.diffs || [] : []).map(d => ({ t: esc(d) })),
         'Today is drawn by the app itself the moment it opens. Each Today this page works out is compared with the app’s own, figure by figure, before the page can be removed.'));
     // Food, the same way: each Food this page draws against the app's own (NativeToday.kt).
     const FC = V.food;
     if (FC !== undefined) out.push(chk('s-food', 'Storage', 'The app’s own engine works out Food the same way', !FC?.n ? 'na' : FC.n > FC.same ? 'look' : 'ok', !FC?.n
         ? 'Checked each time Food is drawn, once the reading above has matched.' : FC.n === FC.same
         ? `${plural(FC.n, 'Food day')} checked, every figure the same; last ${ago(FC.at)}.`
-        : `${plural(FC.n - FC.same, 'difference')} in ${plural(FC.n, 'check')}; the last ${ago(FC.diffAt)}. This page’s figures are the ones shown.`, (FC.n > FC.same ? FC.diffs || [] : []).map(d => ({ t: esc(d) })),
+        : `${plural(FC.n - FC.same, 'difference')} in ${plural(FC.n, 'check')}; the last ${ago(FC.diffAt)}. This page’s figures are the ones shown.`, (FC?.n > FC?.same ? FC.diffs || [] : []).map(d => ({ t: esc(d) })),
         'Food is ready from the app itself before you first open it. Each Food this page works out is compared with the app’s own, figure by figure, before the page can be removed.'));
     // Heart, the same way: each Heart this page draws against the app's own (NativeToday.kt, engine/HeartView.kt).
     const HC = V.heart;
     if (HC !== undefined) out.push(chk('s-heart', 'Storage', 'The app’s own engine works out Heart the same way', !HC?.n ? 'na' : HC.n > HC.same ? 'look' : 'ok', !HC?.n
         ? 'Checked each time Heart is drawn, once the reading above has matched.' : HC.n === HC.same
         ? `${plural(HC.n, 'Heart')} checked, every figure the same; last ${ago(HC.at)}.`
-        : `${plural(HC.n - HC.same, 'difference')} in ${plural(HC.n, 'check')}; the last ${ago(HC.diffAt)}. This page’s figures are the ones shown.`, (HC.n > HC.same ? HC.diffs || [] : []).map(d => ({ t: esc(d) })),
+        : `${plural(HC.n - HC.same, 'difference')} in ${plural(HC.n, 'check')}; the last ${ago(HC.diffAt)}. This page’s figures are the ones shown.`, (HC?.n > HC?.same ? HC.diffs || [] : []).map(d => ({ t: esc(d) })),
         'Recovery and Sleep are worked out by the app itself too. Each Heart this page works out is compared with the app’s own, figure by figure, before the page can be removed.'));
     // Insights and You, the same way (NativeToday.kt, engine/InsightsView.kt).
     for (const [key, id, name, what] of [['insights', 's-insights', 'Insights', 'The Brief and Body'], ['you', 's-you', 'You', 'Your targets and settings']]) {
@@ -287,7 +287,7 @@ function storageChecks(out) {
       if (C !== undefined) out.push(chk(id, 'Storage', `The app’s own engine works out ${name} the same way`, !C?.n ? 'na' : C.n > C.same ? 'look' : 'ok', !C?.n
           ? `Checked each time ${name} is drawn, once the reading above has matched.` : C.n === C.same
           ? `${plural(C.n, `${name} screen`)} checked, every figure the same; last ${ago(C.at)}.`
-          : `${plural(C.n - C.same, 'difference')} in ${plural(C.n, 'check')}; the last ${ago(C.diffAt)}. This page’s figures are the ones shown.`, (C.n > C.same ? C.diffs || [] : []).map(d => ({ t: esc(d) })),
+          : `${plural(C.n - C.same, 'difference')} in ${plural(C.n, 'check')}; the last ${ago(C.diffAt)}. This page’s figures are the ones shown.`, (C?.n > C?.same ? C.diffs || [] : []).map(d => ({ t: esc(d) })),
           `${what} are worked out by the app itself too. Each one this page works out is compared with the app’s own, figure by figure, before the page can be removed.`));
     }
     const pts = vaultPoints();

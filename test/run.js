@@ -2482,6 +2482,21 @@ test('restore points: several are kept, each Undo goes back to its own copy, and
   assert.ok(run(c, 'restoreSnapshot()'));
   assert.strictEqual(run(c, "S.weights['2026-02-02']"), 70);
 });
+test('data checks: the native engine checks not run yet (Vault.kt sends null) leave Data checks, Heart and Insights drawn', () => {
+  // Before Today, Food, Heart, Insights or You has been checked once, Vault.kt has no file for it and sends null.
+  const stats = JSON.stringify({ saved: Date.now(), state: 1000, today: null, food: null, heart: null, insights: null, you: null, handover: null });
+  const { N } = fakePhone({ vaultRead: () => null, vaultWrite: () => {}, vaultFlush: () => {}, vaultStats: () => stats, vaultPoints: () => '[]', recAll: () => '[]', recBin: () => '[]' });
+  const c = screens(seedV3(), N);
+  const C = run(c, 'runChecks()');
+  for (const id of ['s-today', 's-food', 's-heart', 's-insights', 's-you']) assert.strictEqual(C.find(x => x.id === id)?.status, 'na', id);
+  for (const p of ["vChecks()", "(SUB.recovery = 'rec', vRecovery())", "(SUB.review = 'brief', vReview())", "(SUB.review = 'long', vReview())"]) assert.doesNotMatch(String(run(c, p)), /could not be shown/, p);
+  // And once a check has run, its differences are listed as before.
+  const S2 = JSON.stringify({ today: { n: 3, same: 2, at: Date.now(), diffAt: Date.now(), diffs: ['kcal 1800 against 1790'] } });
+  const c2 = screens(seedV3(), fakePhone({ vaultRead: () => null, vaultWrite: () => {}, vaultFlush: () => {}, vaultStats: () => S2, vaultPoints: () => '[]', recAll: () => '[]', recBin: () => '[]' }).N);
+  const T = run(c2, "runChecks().find(x => x.id === 's-today')");
+  assert.strictEqual(T.status, 'look');
+  assert.strictEqual(T.items.length, 1);
+});
 test('restore points in the app: syncs are marked, kept apart from imports, and listed in Backup and data', () => {
   const files = new Map();
   const { N } = fakePhone({
