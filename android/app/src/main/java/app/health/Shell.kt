@@ -1,0 +1,401 @@
+package app.health
+
+import android.webkit.WebView
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.delay
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.math.abs
+
+/**
+ * The app's frame, drawn natively: the tab bar, Today, Food (Food.kt), Heart (Heart.kt), Insights (Insights.kt), You (You.kt), the log button and the toasts. The page is still there
+ * underneath, full size, for the screens not yet drawn natively and for every sheet and form; it works out every
+ * figure and hands Today over (native.js shellToday), so the two can never disagree. Before the page has loaded,
+ * Today comes from the app's own engine (NativeToday.kt), which is checked against the page's after that. A tap here is sent back as the
+ * page's own act, so each thing is done one way. The shell keeps no data of its own.
+ */
+class ShellState(private val onError: (Throwable) -> Unit = {}) {
+    var tab by mutableStateOf("today")
+    /** The page has something up over its tab (a sheet, a page, the quick log): it is shown, not the native screen. */
+    var cover by mutableStateOf(false)
+    var today by mutableStateOf<TodayData?>(null)
+    /** Food's figures, while Food is the tab and the page hands them over (on a wide screen it keeps its own Food). */
+    var food by mutableStateOf<FoodData?>(null)
+    /** Heart's Recovery and Sleep, while Heart is the tab and the page hands them over (Cardio and a morning check are the page's). */
+    var heart by mutableStateOf<HeartData?>(null)
+    /** Insights' Brief and Body, while Insights is the tab and the page hands them over (Long run and Links are the page's). */
+    var insights by mutableStateOf<InsightsData?>(null)
+    /** You: the targets and every setting, while You is open (each setting's own page is the page's). */
+    var you by mutableStateOf<YouData?>(null)
+    /** The weigh-in or the waist, while the page has it open over a native screen (Sheet.kt). */
+    var sheet by mutableStateOf<WeighData?>(null)
+    /** The backup needs you: a dot on the face at the top of each screen. */
+    var youDue by mutableStateOf(false)
+    var haptics by mutableStateOf("full")
+    var motion by mutableStateOf(true)
+    var dark by mutableStateOf(false)
+    var toast by mutableStateOf<Toast?>(null)
+    /** Bumped when the tab already open is tapped again: the screen goes back to its top. */
+    var again by mutableIntStateOf(0)
+    /** The page has the wide layout (a tablet, wide.js): it draws everything, its own rail included. Null until it says. */
+    var wide by mutableStateOf<Boolean?>(null)
+    /** + was tapped and the log has not opened yet: more taps wait, so a second one cannot shut it again. */
+    var opening by mutableStateOf(false)
+
+    fun take(json: String) {
+        val o = try { JSONObject(json) } catch (e: Exception) { return }
+        tab = o.optString("tab", tab)
+        cover = o.optBoolean("cover", false)
+        if (cover) opening = false
+        if (o.has("wide")) wide = o.optBoolean("wide", false)
+        haptics = o.optString("haptics", "full")
+        youDue = o.optBoolean("youDue", false)
+        motion = o.optBoolean("motion", true)
+        // Only a Today whose figures changed is taken: a new object each time redrew the whole screen on every message.
+        o.optJSONObject("today")?.let { t ->
+            val raw = t.toString()
+            if (raw != lastToday) try { today = TodayData.of(t); lastToday = raw } catch (e: Exception) { onError(e) /* the last good Today stays */ }
+        }
+        val sh = o.optJSONObject("sheet")
+        if (sh == null || sh.optString("kind") != "weigh") { sheet = null; lastSheet = "" }
+        else { val raw = sh.toString(); if (raw != lastSheet) try { sheet = WeighData.of(sh); lastSheet = raw } catch (e: Exception) { onError(e); sheet = null; lastSheet = "" } }
+        if (tab == "food") {
+            val f = o.optJSONObject("food")
+            if (f == null) { food = null; lastFood = "" }
+            else { val raw = f.toString(); if (raw != lastFood) try { food = FoodData.of(f); lastFood = raw } catch (e: Exception) { onError(e); food = null; lastFood = "" } }
+        }
+        if (tab == "recovery") {
+            val h = o.optJSONObject("heart")
+            if (h == null) { heart = null; lastHeart = "" }
+            else { val raw = h.toString(); if (raw != lastHeart) try { heart = HeartData.of(h); lastHeart = raw } catch (e: Exception) { onError(e); heart = null; lastHeart = "" } }
+        }
+        if (tab == "review") {
+            val h = o.optJSONObject("insights")
+            if (h == null) { insights = null; lastInsights = "" }
+            else { val raw = h.toString(); if (raw != lastInsights) try { insights = InsightsData.of(h); lastInsights = raw } catch (e: Exception) { onError(e); insights = null; lastInsights = "" } }
+        }
+        if (tab == "me") {
+            val h = o.optJSONObject("you")
+            if (h == null) { you = null; lastYou = "" }
+            else { val raw = h.toString(); if (raw != lastYou) try { you = YouData.of(h); lastYou = raw } catch (e: Exception) { onError(e); you = null; lastYou = "" } }
+        }
+    }
+    private var lastSheet = ""
+    private var lastInsights = ""
+    private var lastYou = ""
+    private var lastHeart = ""
+    private var lastToday = ""
+    private var lastFood = ""
+
+    fun takeToast(json: String) {
+        val o = try { JSONObject(json) } catch (e: Exception) { return }
+        val msg = o.optString("msg").takeIf { it.isNotBlank() } ?: return
+        toast = Toast(msg, o.optString("label"), o.optLong("ms", 2400L).coerceIn(1200L, 8000L), System.nanoTime())
+    }
+}
+
+data class Toast(val msg: String, val label: String, val ms: Long, val id: Long)
+
+/** Where a tap goes: one of the page's acts with its data, or one of its screens. */
+data class Go(val act: String?, val d: Map<String, String>, val href: String?) {
+    fun json(): String = JSONObject().apply {
+        act?.let { put("act", it) }; href?.let { put("href", it) }
+        put("d", JSONObject().apply { d.forEach { (k, v) -> put(k, v) } })
+    }.toString()
+
+    companion object {
+        fun of(o: JSONObject?): Go? {
+            o ?: return null
+            val d = o.optJSONObject("d")?.let { j -> j.keys().asSequence().associateWith { j.optString(it) } } ?: emptyMap()
+            return Go(o.optString("act").ifEmpty { null }, d, o.optString("href").ifEmpty { null })
+        }
+        fun act(a: String, vararg d: Pair<String, String>) = Go(a, d.toMap(), null)
+        fun href(h: String) = Go(null, emptyMap(), h)
+    }
+}
+
+/** One of the three rings, ready to draw: how full (f), the figure, its unit, its word, and the recovery zone. */
+data class RingV(val f: Float, val v: String, val u: String, val l: String, val z: String, val over: Boolean)
+data class NextV(val id: String, val c: String, val icon: String, val t: String, val s: String, val b: String, val go: Go?)
+data class MealV(val m: String, val l: String, val n: Int, val k: Int, val p: Int, val due: Boolean, val icon: String)
+data class InsightV(val t: String, val c: String, val href: String)
+
+class TodayData(
+    val greet: String, val date: String, val next: NextV, val rec: RingV, val fuel: RingV, val eaten: Int, val target: Int,
+    val sleep: RingV, val line2: String, val meals: List<MealV>, val weightToday: Double?, val weightTrend: String,
+    val weightRate: String?, val spark: List<Pair<Float, Float>>, val span: Int, val steps: Int?, val stepGoal: Int, val active: Int?,
+    val insights: List<InsightV>, val startLeft: Int?, val startStrap: Boolean,
+) {
+    companion object {
+        private fun ring(o: JSONObject?) = RingV(
+            (o?.optDouble("f", 0.0) ?: 0.0).toFloat().takeIf { it.isFinite() } ?: 0f, o?.optString("v", "–") ?: "–",
+            o?.optString("u") ?: "", o?.optString("l") ?: "", o?.optString("z") ?: "", o?.optBoolean("over") ?: false,
+        )
+        private fun JSONObject.intOrNull(k: String): Int? = if (isNull(k) || !has(k)) null else optInt(k)
+        private fun <T> JSONArray?.list(f: (JSONObject) -> T): List<T> = if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it)?.let(f) }
+
+        fun of(t: JSONObject): TodayData {
+            val n = t.getJSONObject("next"); val w = t.optJSONObject("weight") ?: JSONObject(); val s = t.optJSONObject("steps") ?: JSONObject()
+            val fu = t.optJSONObject("fuel"); val start = t.optJSONObject("start")
+            return TodayData(
+                greet = t.optString("greet"), date = t.optString("date"),
+                next = NextV(n.optString("id"), n.optString("c"), n.optString("icon"), n.optString("t"), n.optString("s"), n.optString("b"), Go.of(n.optJSONObject("go"))),
+                rec = ring(t.optJSONObject("rec")), fuel = ring(fu), eaten = fu?.optInt("eaten") ?: 0, target = fu?.optInt("target") ?: 0,
+                sleep = ring(t.optJSONObject("sleep")), line2 = t.optString("line2"),
+                meals = t.optJSONArray("meals").list { MealV(it.optString("m"), it.optString("l"), it.optInt("n"), it.optInt("k"), it.optInt("p"), it.optBoolean("due"), it.optString("icon")) },
+                weightToday = if (w.isNull("today")) null else w.optDouble("today"), weightTrend = w.optString("trend"),
+                weightRate = if (w.isNull("rate")) null else w.optString("rate"),
+                spark = w.optJSONArray("spark")?.let { a -> (0 until a.length()).mapNotNull { j -> a.optJSONArray(j)?.let { p -> p.optDouble(0).toFloat() to p.optDouble(1).toFloat() } } } ?: emptyList(),
+                span = w.optInt("span", 1).coerceAtLeast(1),
+                steps = s.intOrNull("v"), stepGoal = s.optInt("goal", 0), active = s.intOrNull("active"),
+                insights = t.optJSONArray("insights").list { InsightV(it.optString("t"), it.optString("c"), it.optString("href")) },
+                startLeft = start?.optInt("left"), startStrap = start?.optBoolean("strap") ?: false,
+            )
+        }
+    }
+}
+
+private data class Tab(val id: String, val label: String, val icon: String, val colour: (Palette) -> Color)
+private val TABS = listOf(
+    Tab("today", "Today", "today") { it.accent }, Tab("food", "Food", "food") { it.fuel },
+    Tab("recovery", "Heart", "heart") { it.heart }, Tab("review", "Insights", "insight") { it.sleep },
+)
+
+@Composable
+fun Shell(a: MainActivity, s: ShellState, web: WebView) {
+    val P = if (s.dark) Palette.dark else Palette.light
+    val feel = remember(a) { Feelings(a.feel) { s.haptics } }
+    CompositionLocalProvider(LocalPalette provides P, LocalFeel provides feel, LocalMotion provides s.motion, LocalYouDue provides s.youDue) {
+        Box(Modifier.fillMaxSize().background(P.bg)) {
+            val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+            AndroidView(factory = { web }, modifier = Modifier.fillMaxSize().windowInsetsPadding(bars.union(WindowInsets.ime)))
+
+            val today = s.today; val food = s.food
+            // On a tablet the page's own wide layout is shown whole, its rail and + included (the frame's screens are
+            // drawn for a phone). Until the page says, the screen's own width decides, as the page's will (wide.js).
+            val wide = s.wide ?: (LocalConfiguration.current.screenWidthDp >= 900)
+            // Which screen the frame draws itself: Today and Food. Any other tab, and anything the page has up over a
+            // tab (a sheet, a page, adding food), is the page's.
+            val which = when {
+                s.cover || wide -> null
+                s.tab == "today" && today != null -> "today"
+                s.tab == "food" && food != null -> "food"
+                s.tab == "recovery" && s.heart != null -> "recovery"
+                s.tab == "review" && s.insights != null -> "review"
+                s.tab == "me" && s.you != null -> "me"
+                else -> null
+            }
+            AnimatedVisibility(
+                visible = which != null,
+                enter = fadeIn(spring(stiffness = 700f)) + scaleIn(Springs.medium(), initialScale = 0.98f),
+                exit = fadeOut(tween(110)) + scaleOut(tween(110), targetScale = 0.985f),
+            ) {
+                // Over the page: it takes every touch, so none reaches the page drawn underneath.
+                Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
+                    .windowInsetsPadding(bars)) {
+                    val shown = remember { mutableStateOf("today") }
+                    if (which != null) shown.value = which
+                    // From one native tab to the other, the new one slides in from the side its tab is on.
+                    AnimatedContent(
+                        targetState = shown.value, label = "tab",
+                        transitionSpec = {
+                            // You, opened from the face at the top right, comes in from the right; going back, it leaves that way.
+                            val ord = { id: String -> if (id == "me") TABS.size else TABS.indexOfFirst { it.id == id } }
+                            val dir = if (ord(targetState) > ord(initialState)) 1 else -1
+                            (slideInHorizontally(Springs.medium()) { dir * it / 5 } + fadeIn(tween(160))) togetherWith
+                                (slideOutHorizontally(Springs.medium()) { -dir * it / 6 } + fadeOut(tween(110)))
+                        },
+                    ) { w ->
+                        when (w) {
+                            "food" -> s.food?.let { FoodScreen(it, s.again, a.foodActs) }
+                            "recovery" -> s.heart?.let { HeartScreen(it, s.again) { g -> a.go(g) } }
+                            "review" -> s.insights?.let { InsightsScreen(it, s.again) { g -> a.go(g) } }
+                            "me" -> s.you?.let { YouScreen(it, s.again) { g -> a.go(g) } }
+                            else -> s.today?.let { TodayScreen(it, s.again, go = { g -> a.go(g) }) }
+                        }
+                    }
+                    Fab(s.opening, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 64.dp + 16.dp)) {
+                        if (!s.opening) {
+                            s.opening = true
+                            if (!a.pageReady) s.toast = Toast("Opening the log as soon as the app has loaded", "", 2400L, System.nanoTime())
+                            a.go(Go.act("log"))
+                        }
+                    }
+                }
+            }
+
+            // The log did not open: the frame stops waiting and asks the page where it is, so it never sits over a
+            // sheet that did open. The page loading for the first time gets longer.
+            LaunchedEffect(s.opening) {
+                if (!s.opening) return@LaunchedEffect
+                delay(if (a.pageReady) 1600L else 9000L)
+                if (s.opening) { s.opening = false; a.emit("shellSync", "{}") }
+            }
+
+            val keyboard = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+            AnimatedVisibility(
+                visible = !s.cover && !keyboard && !wide, modifier = Modifier.align(Alignment.BottomCenter),
+                enter = slideInVertically(Springs.medium()) { it } + fadeIn(), exit = slideOutVertically(tween(160)) { it } + fadeOut(tween(160)),
+            ) {
+                TabBar(s.tab) { id ->
+                    if (id == s.tab) s.again++ else s.tab = id
+                    a.goTab(id)
+                }
+            }
+
+            // Over the screen and its tab bar: the weigh-in and the waist.
+            SheetHost(if (which != null) s.sheet else null, Modifier.fillMaxSize()) { g -> a.go(g) }
+
+            ToastHost(s, which != null, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = 64.dp + 18.dp)) { a.toastAct() }
+        }
+    }
+}
+
+/**
+ * Four tabs on a pill that moves between them on a spring. On its way it stretches with its speed and settles round,
+ * like a drop of liquid, and takes on the colour of the tab it lands on; the icon it lands on hops.
+ */
+@Composable
+private fun TabBar(current: String, pick: (String) -> Unit) {
+    val P = LocalPalette.current
+    val i = TABS.indexOfFirst { it.id == current }
+    val x = remember { Animatable(maxOf(0, i).toFloat()) }
+    LaunchedEffect(i) { if (i >= 0) x.animateTo(i.toFloat(), spring(dampingRatio = 0.62f, stiffness = 380f)) }
+    val shown by animateFloatAsState(if (i >= 0) 1f else 0f, Springs.medium(), label = "pill")
+    val tint by animateColorAsState(TABS.getOrNull(i)?.colour?.invoke(P) ?: P.accent, Springs.medium(), label = "tint")
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().background(P.bar).drawBehind { drawLine(P.line, Offset(0f, 0f), Offset(size.width, 0f), 1f) }
+            .navigationBarsPadding().height(64.dp).padding(horizontal = 6.dp)
+    ) {
+        val w = maxWidth / TABS.size
+        Box(
+            Modifier.width(w).fillMaxHeight().graphicsLayer {
+                translationX = x.value * w.toPx()
+                val stretch = (abs(x.velocity) * 0.09f).coerceAtMost(0.55f)
+                scaleX = (1f + stretch) * shown; scaleY = (1f - stretch * 0.3f) * shown; alpha = shown
+            }, contentAlignment = Alignment.Center,
+        ) { Box(Modifier.width(62.dp).height(34.dp).background(tint.copy(alpha = 0.15f), RoundedCornerShape(17.dp))) }
+        Row(Modifier.fillMaxSize()) {
+            TABS.forEachIndexed { j, t ->
+                val on = j == i
+                val hop = remember { Animatable(1f) }
+                LaunchedEffect(on) { if (on) { hop.snapTo(0.72f); hop.animateTo(1f, Springs.bouncy()) } }
+                val col by animateColorAsState(if (on) t.colour(P) else P.soft, Springs.medium(), label = "tab")
+                val ink by animateColorAsState(if (on) P.ink else P.soft, Springs.medium(), label = "label")
+                Column(
+                    Modifier.width(w).fillMaxHeight().squish(t.label, sink = 0.86f, tilt = 0f, haptic = "tick") { pick(t.id) },
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                ) {
+                    Icon(t.icon, col, 23.dp, if (on) 2.1f else 1.8f, Modifier.graphicsLayer { scaleX = hop.value; scaleY = hop.value; translationY = if (on) -1.5f * density else 0f })
+                    Spacer(Modifier.height(3.dp))
+                    BasicText(t.label, style = TextStyle(color = ink, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp))
+                }
+            }
+        }
+    }
+}
+
+/** The log button: everything that can be logged, as on every tab of the page. The plus turns as it is pressed. */
+@Composable
+private fun Fab(opening: Boolean, modifier: Modifier, tap: () -> Unit) {
+    val P = LocalPalette.current
+    // While the log is on its way the plus has turned a quarter: the tap was heard.
+    val turn by animateFloatAsState(if (opening) 90f else 0f, Springs.medium(), label = "fab")
+    Box(
+        modifier.size(58.dp).squish("Log something", sink = 0.88f, tilt = 0f) {
+            tap()
+        }.graphicsLayer { shadowElevation = 10f * density; shape = RoundedCornerShape(20.dp); clip = true }.background(P.accent),
+        contentAlignment = Alignment.Center,
+    ) { Icon("plus", P.onAccent, 26.dp, 2.6f, Modifier.graphicsLayer { rotationZ = turn }) }
+}
+
+/** A toast in the shell, for what the page said while Today is up: it rises on a spring, and Undo is one tap. */
+@Composable
+private fun ToastHost(s: ShellState, native: Boolean, modifier: Modifier, act: () -> Unit) {
+    val P = LocalPalette.current
+    val t = s.toast
+    var shown by remember { mutableStateOf<Toast?>(null) }
+    LaunchedEffect(t?.id) {
+        if (t == null) return@LaunchedEffect
+        shown = t; delay(t.ms); if (s.toast?.id == t.id) s.toast = null
+    }
+    AnimatedVisibility(
+        visible = t != null && native, modifier = modifier,
+        enter = slideInVertically(Springs.bouncy()) { it / 2 } + fadeIn() + scaleIn(Springs.bouncy(), initialScale = 0.9f),
+        exit = fadeOut(tween(160)) + scaleOut(tween(160), targetScale = 0.96f),
+    ) {
+        val x = shown ?: return@AnimatedVisibility
+        Row(
+            Modifier.padding(horizontal = 16.dp).background(if (P.dark) P.bg3 else P.ink, RoundedCornerShape(16.dp)).padding(start = 16.dp, end = 6.dp).height(48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BasicText(x.msg, style = TextStyle(color = if (P.dark) P.ink else P.bg, fontSize = 14.sp, fontWeight = FontWeight.Medium), maxLines = 2)
+            if (x.label.isNotEmpty()) {
+                Spacer(Modifier.width(10.dp))
+                Box(Modifier.squish(x.label) { s.toast = null; act() }.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    BasicText(x.label, style = TextStyle(color = if (P.dark) P.accent else Color(0xFFFFBF66), fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                }
+            } else Spacer(Modifier.width(10.dp))
+        }
+    }
+}

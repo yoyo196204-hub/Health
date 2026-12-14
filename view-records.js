@@ -59,7 +59,7 @@ function recRows(s) {
 function vRecords() {
   const rows = recRows(REC.s), more = rows.length > REC.n;
   const counts = s => s === 'lab' || s === 'cardio' || s === 'ex' ? Object.values(S[s]).reduce((a, x) => a + x.length, 0) : Object.keys(S[s]).length;
-  return `${para('Newest first. Tap a row to change it; swipe it left to delete it. Deleted watch data stays deleted.')}
+  return `${para('Newest first. Tap a row to change it, swipe left to delete. Deleted watch data stays deleted.')}
     <div class="chips">${Object.entries(RECS).map(([k, R]) => `<button class="${REC.s === k ? 'on' : ''}" data-act="recs" data-v="${k}">${R.n} <i class="cnt">${counts(k)}</i></button>`).join('')}</div>
     ${['weights', 'waist', 'steps', 'sleep', 'rhr'].includes(REC.s) ? `<div class="rowb tight"><button class="ghost" data-act="recadd" data-s="${REC.s}">Add a ${RECS[REC.s].n.toLowerCase()} for another day</button></div>` : ''}
     ${rows.length ? `<ul class="list swipelist recs">${rows.slice(0, REC.n).map(r => `<li data-swipe="recdel" ${r.sw}>` +
@@ -216,7 +216,7 @@ function vDayDetail(p) {
     stageRow('REM sleep', sx && sx.d + sx.r > 0 ? sx.r : null),
     dayRow('Sleeping heart rate', sx?.hr, hist(d => S.sleepx[d]?.hr), v => Math.round(v), ' bpm', -1),
     dayRow('Lowest in sleep', sx?.lo, hist(d => S.sleepx[d]?.lo), v => Math.round(v), ' bpm', -1),
-    dayRow('Resting heart rate', restingHR(k)?.v, hist(d => restingHR(d)?.v), v => Math.round(v), ' bpm', -1),
+    dayRow('Resting heart rate', restingHR(k, true)?.v, hist(d => restingHR(d)?.v), v => Math.round(v), ' bpm', -1),
     dayRow('Overnight HRV', x.hv, hist(d => S.wx[d]?.hv), v => Math.round(v), ' ms', 1),
     dayRow('Breathing in sleep', x.br, hist(d => S.wx[d]?.br), v => r1(v), '/min', -1),
     dayRow('Blood oxygen', x.o2, hist(d => S.wx[d]?.o2), v => r1(v), '%', 0),
@@ -235,7 +235,7 @@ function vDayDetail(p) {
   const nav = d => { const to = shift(k, d); return to > todayKey() ? '<span></span>' : `<button class="mini" data-act="dayx" data-k="${to}">${d < 0 ? '‹ ' : ''}${dateLabel(to, { weekday: 'short', day: 'numeric' })}${d > 0 ? ' ›' : ''}</button>`; };
   const curve = dayCurve(k), hyp = hypnogram(sx);
   return `${sheetTop('A day in detail', dateLabel(k, { weekday: 'long', day: 'numeric', month: 'long' }), `dayx-${k}`)}
-    <div class="rowb spread">${nav(-1)}${nav(1)}</div>
+    <div class="rowb spread">${nav(-1)}<a class="mini" href="#day-${tlCompact(k)}">${ic('wave')}Timeline</a>${nav(1)}</div>
     ${curve ? `<h3>Heart rate, 24 hours</h3>${curve}` : ''}
     ${hyp ? `<h3>Last night${sx.on != null ? `, ${hm(sx.on)} to ${hm(sx.off ?? sx.on + (sx.bed || sx.d + sx.l + sx.r + sx.w))}` : ''}</h3>${hyp}` : sx ? `<h3>Last night</h3>${stageBar(sx)}` : ''}
     ${rows ? `<h3>Against your previous four weeks</h3>` +

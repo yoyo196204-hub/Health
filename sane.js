@@ -27,6 +27,13 @@ const FOOD_SANE = { ask: 2500, askQ: 6, item: 6000, q: 20, day: 10000 };
 const BURN_SANE = { bmr: 0.8, hi: 6000 }, RATE_SANE = 2.5;   // kg a week the weight trend can move
 const HELD = ['weights', 'waist', 'steps', 'sleep', 'rhr', 'hrv', 'food'];
 
+// What may enter a baseline ("your usual"), the trend or a model: narrower than what may be stored. A value you
+// confirmed with "It's right, use it" stays on screen as it is, but one implausible for its kind never sets your
+// usual: a resting heart rate above 100 is tachycardia or a watch reading while you moved, not your resting rate.
+const BASE_SANE = { rhr: [33, 100], hrvHr: [30, 100] };
+function baseOk(s, v) { const b = BASE_SANE[s]; return sane(s, v) && (!b || (v >= b[0] && v <= b[1])); }
+// The watch's resting heart rate for a day, only where it may enter a baseline.
+function rhrBase(k) { const v = S.rhr[k]; return v != null && baseOk('rhr', v) ? v : null; }
 function sane(s, v) { const b = SANE[s]; return typeof v === 'number' && Number.isFinite(v) && (!b || (v >= b[0] && v <= b[1])); }
 function saneHrv(x) { return !!x && sane('rmssd', x.rmssd) && sane('hrvHr', x.hr); }
 function saneItem(e) { return e.q <= FOOD_SANE.q && e.k * e.q <= FOOD_SANE.item; }

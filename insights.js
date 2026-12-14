@@ -261,12 +261,12 @@ function recoveryScore(k = todayKey()) {
     const R = readiness(k), parts = [];
     const hrvBase = Object.keys(S.hrv).filter(d => d < shift(k, -6) && gapDays(d, k) < 60).map(d => Math.log(S.hrv[d].rmssd));
     const hrvNow = S.hrv[k] ? Math.log(S.hrv[k].rmssd) : R.V.roll ? Math.log(R.V.roll) : null;
-    const zh = zOf(hrvNow, hrvBase);
-    if (zh != null) parts.push({ id: 'hrv', label: 'HRV', w: 0.45, z: zh, val: `${Math.round(Math.exp(hrvNow))} ms`, n: Math.round(Math.exp(hrvNow)), u: 'ms', note: S.hrv[k] ? 'this morning' : '7-day average' });
-    else {
-      const W = nightly('hv', k, true);
-      if (W.now != null && W.z != null) parts.push({ id: 'whrv', label: 'Overnight HRV', w: 0.2, z: W.z, val: `${Math.round(W.now)} ms`, n: Math.round(W.now), u: 'ms', note: 'watch, last night' });
-    }
+    const zh = zOf(hrvNow, hrvBase), Wn = nightly('hv', k, true), watchOk = Wn.now != null && Wn.z != null;
+    // The strap leads when it is current (a check today or yesterday). An older strap average gives way to last night's
+    // watch reading, read against the watch's own nights: the two scales are never mixed.
+    const strapNow = !!(S.hrv[k] || S.hrv[shift(k, -1)]);
+    if (zh != null && (strapNow || !watchOk)) parts.push({ id: 'hrv', label: 'HRV', w: 0.45, z: zh, val: `${Math.round(Math.exp(hrvNow))} ms`, n: Math.round(Math.exp(hrvNow)), u: 'ms', note: S.hrv[k] ? 'this morning' : '7-day average' });
+    else if (watchOk) parts.push({ id: 'whrv', label: 'Overnight HRV', w: 0.2, z: Wn.z, val: `${Math.round(Wn.now)} ms`, n: Math.round(Wn.now), u: 'ms', note: 'watch, last night' });
     const rh = restingHR(k), rhBase = range(28, shift(k, -7)).map(d => restingHR(d)?.v).filter(v => v != null);
     const zr = rh ? zOf(rh.v, rhBase) : null;
     if (zr != null) parts.push({ id: 'rhr', label: 'Resting HR', w: 0.2, z: -zr, val: `${Math.round(rh.v)} bpm`, n: Math.round(rh.v), u: 'bpm', note: rh.src === 'strap' ? 'strap' : 'watch' });
@@ -298,12 +298,12 @@ const ZONE = { go: [VERDICT_WORD.go, 'var(--good)'], care: [VERDICT_WORD.care, '
 // Today's three numbers, worked out once for the Today card and for the home-screen widget: how recovered you are,
 // what is left to eat, and how you slept against your own usual (7–9 h).
 function trioData(k = todayKey()) {
-  const RS = recoveryScore(k), T = targets(), t = totals(k), left = T.kcal - t.k, sl = S.sleep[k];
-  const usual = mean(range(28, shift(k, -1)).map(d => S.sleep[d]).filter(v => v != null)), need = clamp(usual ?? 7.5, 7, 9);
+  const RS = recoveryScore(k), T = targets(), t = totals(k), left = T.kcal - t.k, sl = sleepOn(k); // a night the watch was off through is not counted
+  const usual = mean(range(28, shift(k, -1)).map(sleepOn).filter(v => v != null)), need = clamp(usual ?? 7.5, 7, 9);
   return {
     rec: { score: RS.score, level: RS.level, word: ZONE[RS.level][0], only: RS.only || null, signals: RS.signals || [] },
-    fuel: { eaten: t.k, target: T.kcal, left },
-    sleep: { h: sl ?? null, need, word: sl == null ? 'Not synced' : sl >= need - 0.25 ? 'Enough' : sl >= need - 1 ? 'A little short' : 'Short' },
+    fuel: { eaten: t.k, target: T.kcal, left, pro: T.protein > 0 ? t.p / T.protein : 0 },
+    sleep: { h: sl ?? null, need, manual: !!S.manual.sleep[k], word: sl == null ? (S.sleep[k] != null ? 'Watch off' : 'Not synced') : sl >= need - 0.25 ? 'Enough' : sl >= need - 1 ? 'A little short' : 'Short' },
   };
 }
 // What the widget draws: plain values, ready to show, so the phone does no sums of its own.
@@ -315,9 +315,16 @@ function widgetData(k = todayKey()) {
       : D.rec.only ? { f: 0, v: String(D.rec.only.n), u: `${D.rec.only.u} ${D.rec.only.label}`, l: D.rec.word, z: D.rec.level }
       : { f: 0, v: '–', u: 'learning', l: D.rec.word, z: D.rec.level },
     fuel: { f: D.fuel.target ? D.fuel.eaten / D.fuel.target : 0, v: fmt(Math.abs(D.fuel.left)), u: D.fuel.left < 0 ? 'over' : 'left', over: D.fuel.left < 0 },
-    sleep: { f: D.sleep.h != null ? D.sleep.h / D.sleep.need : 0, v: D.sleep.h != null ? hm(D.sleep.h) : '–', u: D.sleep.h != null ? 'hours' : 'no night', l: D.sleep.word, need: D.sleep.need },
+    sleep: { f: D.sleep.h != null ? D.sleep.h / D.sleep.need : 0, v: D.sleep.h != null ? hm(D.sleep.h) : '–', u: D.sleep.h != null ? 'hours' : 'no night', l: D.sleep.word, need: D.sleep.need, manual: D.sleep.manual },
     line: D.fuel.left < 0 ? `${fmt(-D.fuel.left)} kcal over · ${fmt(D.fuel.eaten)} of ${fmt(D.fuel.target)}` : `${fmt(D.fuel.left)} kcal left · ${fmt(D.fuel.eaten)} of ${fmt(D.fuel.target)}`,
+    line2: widgetExtra(k),
   };
+}
+// The second line of the widget and the quick tiles: protein left, steps so far, the last morning HRV. A figure that
+// does not exist yet (no steps read, no morning check) is left out, never shown as zero.
+function widgetExtra(k = todayKey()) {
+  const T = targets(), left = Math.round(T.protein - totals(k).p), st = S.steps[k], hk = Object.keys(S.hrv).sort().pop(), hv = hk ? S.hrv[hk]?.rmssd : null;
+  return [left > 0 ? `Protein ${left} g left` : 'Protein done', st ? `${fmt(st)} steps` : '', hv && gapDays(hk, k) <= 2 ? `HRV ${Math.round(hv)}${hk === k ? '' : gapDays(hk, k) === 1 ? ' yesterday' : ' 2 days ago'}` : ''].filter(Boolean).join(' · ');
 }
 
 // ---------- how you eat ----------
@@ -391,7 +398,8 @@ function headline() {
   return cached('headline', () => {
     if (dataDays() < DATA_MIN) return [];
     const out = [], M = energyModel(), P = intakePatterns(), T = targets(), L = allLinks().filter(l => l.status === 'clear');
-    if (M.E != null && M.conf !== 'calibrating' && Math.abs(M.gap) >= 8) out.push({ dom: 'food', t: `You burn about ${fmt(M.E)} kcal a day`, s: `${sign(M.gap)}% from the textbook ${fmt(M.formula)}, learned from your scale and your log. ${burnWords(M)}`, href: '#review-energy' });
+    const gap = M.E == null ? null : (M.E - T.formula) / T.formula * 100; // the same textbook figure as the burn card's ledger
+    if (M.E != null && M.conf !== 'calibrating' && Math.abs(gap) >= 8) out.push({ dom: 'food', t: `You burn about ${factText('burn')} kcal a day`, s: `${sign(gap)}% from the textbook ${fmt(T.formula)}, learned from your scale and your log. ${burnWords(M)}`, href: '#review-energy' });
     if (P.weekend && !P.weekend.flat && P.weekend.lo > 100) out.push({ dom: 'food', t: `Weekends run ${fmt(P.weekend.d)} kcal higher`, s: `Over ${P.weekend.n} complete days (95% interval ${fmt(P.weekend.lo)} to ${fmt(P.weekend.hi)}). Two such days a week take back about ${fmt(P.weekend.d * 2 / 7)} kcal a day of the deficit.`, href: '#review-energy' });
     for (const l of L.slice(0, 2)) out.push({ dom: l.dom[1] === 'heart' ? 'heart' : l.dom[1], t: `${l.x} → ${l.y}`, s: `${effText(l, false)} per ${l.xu}, across ${l.n} days. ${l.agrees ? 'Matches the research.' : 'Opposite to what the research expects; worth a closer look.'}`, href: '#review-links' });
     const Q = sri();

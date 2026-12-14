@@ -1,0 +1,42 @@
+{
+ "today": "2026-11-20",
+ "input": {
+  "profile": {
+   "sex": "f",
+   "h": 164,
+   "w0": 70,
+   "waist0": 110,
+   "age": 36.72142368240931
+  },
+  "weights": {},
+  "waist": {},
+  "intake": {},
+  "steps": {},
+  "stepMean": 4000,
+  "perWk": 3
+ },
+ "expect": {
+  "formula": 1875.6143150484013,
+  "bmr": 1380.3928815879535,
+  "E": null,
+  "conf": "none",
+  "unclean": false,
+  "sd": null,
+  "lo": null,
+  "hi": null,
+  "W": null,
+  "sdW": null,
+  "noise": null,
+  "gap": null,
+  "rate": null,
+  "week": null,
+  "nW": 0,
+  "nI": 0,
+  "days": 0,
+  "rho": null,
+  "fatShare": null,
+  "fm": null,
+  "bf": null,
+  "hist": []
+ }
+}

@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 // The app's permanent key is android/release.p12, protected by a password that lives only in the GitHub secret
@@ -23,7 +24,7 @@ android {
         versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 3
         versionName = providers.gradleProperty("versionName").orNull ?: "3.0"
     }
-    buildFeatures { buildConfig = true }
+    buildFeatures { buildConfig = true; compose = true }
     signingConfigs {
         if (signed) create("release") {
             storeFile = file(ks)
@@ -67,4 +68,33 @@ dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // The native screens. One bill of materials keeps the Compose libraries on versions made to work together.
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.animation:animation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    testImplementation("junit:junit:4.13.2")
+}
+
+// Pictures of the native screens, drawn on the computer with no phone (Robolectric's native graphics, Roborazzi):
+// gradle -p android testDebugUnitTest -Pshots --tests '*Shots*'. Only with -Pshots, so ordinary builds and the
+// GitHub build neither download nor run any of it. The pictures land in android/app/build/shots.
+if (providers.gradleProperty("shots").isPresent) {
+    android.sourceSets.getByName("test").java.srcDir("src/shots/java")
+    android.testOptions.unitTests.isIncludeAndroidResources = true
+    android.testOptions.unitTests.all { it.systemProperty("robolectric.graphicsMode", "NATIVE"); it.systemProperty("roborazzi.test.record", "true"); it.maxHeapSize = "3g"
+        it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")
+        // Robolectric fetches its Android once, over the machine's proxy when it has one.
+        System.getenv("HTTPS_PROXY")?.substringAfter("://")?.substringAfter("@")?.trimEnd('/')?.split(":")?.takeIf { p -> p.size == 2 }
+            ?.let { (h, port) -> it.systemProperty("https.proxyHost", h); it.systemProperty("https.proxyPort", port) }
+    }
+    dependencies {
+        testImplementation("org.robolectric:robolectric:4.14.1")
+        testImplementation("io.github.takahirom.roborazzi:roborazzi:1.40.1")
+        testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.40.1")
+        testImplementation("androidx.compose.ui:ui-test-junit4")
+        add("debugImplementation", "androidx.compose.ui:ui-test-manifest")
+    }
 }

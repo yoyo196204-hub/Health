@@ -70,9 +70,10 @@ function wvBins(days, get, rangeKey) {
 }
 function wvVals(days, get) { const out = []; for (const k of days) { const v = get(k); if (v != null && Number.isFinite(v)) out.push(v); } return out; }
 // Difference of two means with its 95% interval (Welch), and its size in the earlier period's spread.
-function wvCompare(a, b, z = 1.96) {
+function wvCompare(a, b, z) {
   if (a.length < 3 || b.length < 3) return null;
-  const ma = mean(a), mb = mean(b), sa = sd(a), sb = sd(b), se = Math.sqrt(sa * sa / a.length + sb * sb / b.length);
+  const ma = mean(a), mb = mean(b), sa = sd(a), sb = sd(b), va = sa * sa / a.length, vb = sb * sb / b.length, se = Math.sqrt(va + vb);
+  z ??= t975((va + vb) ** 2 / ((va * va) / (a.length - 1) + (vb * vb) / (b.length - 1)));
   const d = ma - mb, es = sb > 0 ? d / sb : null;
   return { d, lo: d - z * se, hi: d + z * se, es, clear: d - z * se > 0 || d + z * se < 0 };
 }
@@ -143,7 +144,7 @@ function wvCard(m, c) {
 }
 function wvTop() {
   const F = S.meta.fresh, days = wvDays(WV.range), worn = days.filter(k => (S.wx[k]?.wm ?? 0) >= 600).length, anyWm = days.some(k => S.wx[k]?.wm != null);
-  const src = F?.watch ? `${esc(F.watch)} · read ${ago(F.read)}` : S.meta.sync ? `last sync ${ago(S.meta.sync)}` : 'from your imports and the daily sync';
+  const W = wornWatch(), src = F && W ? `${esc(W)} · read ${ago(F.read)}` : S.meta.sync ? `last sync ${ago(S.meta.sync)}` : 'from your imports and the daily sync';
   return `<p class="sub small wvsrc">${src}${anyWm ? ` · worn 10 h+ on ${worn} of ${days.length} days` : ''}. ${why('wvread', 'How it is read')}</p>`;
 }
 function vWatch(key) {
@@ -156,7 +157,7 @@ function vWatch(key) {
   const have = cats.filter(x => x[4]);
   if (!have.some(x => x[0] === WV.cat)) WV.cat = have[0]?.[0] || 'move';
   const on = cats.find(x => x[0] === WV.cat);
-  const chips = cats.map(([id, n, icn, c, rows]) => `<button class="${id === WV.cat ? 'on' : ''} ${rows ? '' : 'none'}" data-act="wvcat" data-v="${id}" style="--c:${c}" ${rows ? '' : 'disabled'}>${ic(icn)}${n}</button>`).join('');
+  const chips = cats.map(([id, n, icn, c, rows]) => `<button class="${id === WV.cat ? 'on' : ''} ${rows ? '' : 'none'}" data-act="wvcat" data-v="${id}" data-n="${esc(n)}" style="--c:${c}" ${rows ? '' : 'aria-disabled="true"'}>${ic(icn)}${n}</button>`).join('');
   const body = on?.[4] ? `<section class="card wvlist" style="--c:${on[3]}">${cardHead(on[1], on[2], on[3])}<ul class="list">${on[4]}</ul></section>`
     : `<section class="card">${para('Nothing from the watch in this period.')}<div class="rowb">${NATIVE ? '<button class="solid" data-act="sync">Sync now</button>' : ''}<a class="ghost link" href="#set-sources">Bring in history</a></div></section>`;
   return `${masthead('Watch', 'Every day the watch and scale recorded', { before: back, after: why('night', 'What it measures') })}
@@ -243,7 +244,11 @@ document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' ||
 
 function wvAct(a, el) {
   if (a === 'wvrange') { if (WV.range !== el.dataset.v) { WV.range = el.dataset.v; buzz('tick'); renderView(); } return true; }
-  if (a === 'wvcat') { if (WV.cat !== el.dataset.v) { WV.cat = el.dataset.v; buzz('tick'); renderView(); } return true; }
+  if (a === 'wvcat') {
+    if (el.getAttribute('aria-disabled') === 'true') { buzz('warn'); toast(`No ${String(el.dataset.n || '').toLowerCase()} from the watch in this period`); return true; }
+    buzz('tick'); if (WV.cat !== el.dataset.v) { WV.cat = el.dataset.v; renderView(); } else el.animate?.([{ transform: 'scale(.94)' }, { transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+    return true;
+  }
   return false;
 }
 // Loaded: this file ran to the end.

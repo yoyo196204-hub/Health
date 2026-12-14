@@ -6,7 +6,7 @@
 //  - A resting reading (morning or spot check) is read against the same person's own usual, same kind and position:
 //    ln RMSSD mean ± half an SD, the smallest worthwhile change (Plews 2012, Buchheit 2014). Lower HRV together with a
 //    higher resting heart rate is the stronger sign of strain; either alone is weaker (Plews 2013, Buchheit 2014).
-//  - Until there are 5 earlier readings there is no usual, so the reading is set against healthy adults (Nunan 2010),
+//  - Until there are 7 earlier readings there is no usual, so the reading is set against healthy adults (Nunan 2010),
 //    which says little about one person and is only offered as a rough frame.
 //  - A reading under 90% clean beats is said to be loose, whatever it shows.
 //  - Cardio: where the time went by zone, the load against your own sessions, the threshold from α1 (Rogers 2021),
@@ -30,7 +30,7 @@ function recTakeaway(r, R) {
       const pop = z < -1 ? 'on the low side of' : z > 1 ? 'on the high side of' : 'inside';
       return out('none', `Learning ${your} usual`, [
         `HRV ${ms} at ${bpm}. That is ${pop} the range for healthy adults (about ${nm - ns}–${nm + ns} ms), but people differ so much that this says little about ${who === 'you' ? 'you' : 'them'}.`,
-        `What matters is change against ${your} own usual, which needs ${5 - O.n} more ${REC_KINDS[r.kind][0].toLowerCase()}${5 - O.n === 1 ? '' : 's'}.`, loose, breath],
+        `What matters is change against ${your} own usual, which needs ${7 - O.n} more ${REC_KINDS[r.kind][0].toLowerCase()}${7 - O.n === 1 ? '' : 's'}.`, loose, breath],
         r.kind === 'morning' ? 'Take one each morning on waking, lying still, before coffee.' : 'Take a morning check on waking to start a baseline.');
     }
     const band = `${bandTxt(O)} ms`, hrUp = H.word === 'above', hrDown = H.word === 'below';

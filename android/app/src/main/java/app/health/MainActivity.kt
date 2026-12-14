@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -16,13 +15,11 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.health.connect.client.PermissionController
 import androidx.webkit.WebViewAssetLoader
@@ -30,9 +27,11 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 
 /**
- * The whole app is the web app in assets/www, shown in a WebView. Native code adds what a browser
- * cannot do: read Health Connect, talk to the H9 over the phone's own Bluetooth, and write files.
- * The app has no internet permission, so the page can only ever reach its own bundled files.
+ * The app is moving to native screens one at a time. The frame (tab bar, Today, log button, toasts) is drawn in
+ * Compose (Shell.kt); the other screens are still the web app in assets/www, in a WebView underneath, which also
+ * works out every figure the native screens show. Native code adds what a browser cannot do: read Health Connect,
+ * talk to the H9 over the phone's own Bluetooth, and write files. The app has no internet permission, so the page
+ * can only ever reach its own bundled files.
  */
 class MainActivity : ComponentActivity() {
     lateinit var web: WebView
@@ -42,8 +41,12 @@ class MainActivity : ComponentActivity() {
     lateinit var files: Files
     lateinit var feel: Feel
     lateinit var og: OpenGym
+    lateinit var devsync: DeviceSync
     lateinit var vault: Vault
-    private lateinit var root: FrameLayout
+    lateinit var updater: Updater
+    lateinit var nativeToday: NativeToday
+    /** What the native frame shows: the page's tab, whether it has something up, and Today's figures. */
+    val shell = ShellState { Crash.note(this, it) }
 
     private var ready = false
     private val queued = ArrayList<String>()
@@ -58,6 +61,8 @@ class MainActivity : ComponentActivity() {
     val createCsv = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { files.saved(it) }
     val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { files.folderPicked(it) }
     val pickOgFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { og.picked(it) }
+    val pickSyncFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { devsync.picked(it) }
+    val pickUpdateFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { updater.picked(it) }
     val healthPermissions = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { health.status() }
     private val bluetoothPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         afterBluetooth?.invoke(r.values.all { it }); afterBluetooth = null
@@ -74,23 +79,27 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Crash.install(this)
         shortcuts()
-        health = HealthReader(this, this); strap = Strap(this); files = Files(this); feel = Feel(this); og = OpenGym(this)
+        health = HealthReader(this, this); strap = Strap(this); files = Files(this); feel = Feel(this); og = OpenGym(this); devsync = DeviceSync(this)
+        updater = Updater(this).also { Updater.live = it }
         vault = Vault(this) { e, j -> emit(e, j) }
+        // Today from the app's own engine, drawn before the page has loaded (NativeToday.kt).
+        nativeToday = NativeToday(this, vault) { strap.live }
+        nativeToday.first { t -> main.post { if (shell.today == null) try { shell.today = TodayData.of(t) } catch (e: Exception) { Crash.note(this, e) } } }
         Remind.channel(this)
+        // The sync folder's check every 15 minutes while the app is closed (SyncFolder.kt), once a folder is chosen.
+        if (SyncFolder.tree(this) != null) SyncFolder.schedule(this)
+        // An answer given from a notification while the app is open is taken in at once.
+        Acts.listener = { emit("acts", "{}") }
 
         // Draw edge to edge, and pad the page by the system bars and the keyboard so nothing hides behind them.
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        root = FrameLayout(this).apply { setBackgroundColor(if (night) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt()) }
+        shell.dark = night
         web = WebView(this)
-        root.addView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
-            v.setPadding(b.left, b.top, b.right, b.bottom)
-            WindowInsetsCompat.CONSUMED
-        }
-        setContentView(root)
-        WindowInsetsControllerCompat(window, root).apply { isAppearanceLightStatusBars = !night; isAppearanceLightNavigationBars = !night }
+        web.setBackgroundColor(if (night) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
+        // The frame pads the page by the system bars and the keyboard, so nothing hides behind them (Shell.kt).
+        setContent { Shell(this, shell, web) }
+        WindowInsetsControllerCompat(window, window.decorView).apply { isAppearanceLightStatusBars = !night; isAppearanceLightNavigationBars = !night }
 
         val assets = WebViewAssetLoader.Builder().addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.settings.apply {
@@ -100,6 +109,9 @@ class MainActivity : ComponentActivity() {
             allowContentAccess = false
             setSupportMultipleWindows(false)
             mediaPlaybackRequiresUserGesture = true
+            // The phone's font size is applied by the page (size.js, from info().fontScale), capped at the 1.3x every
+            // screen is tested at. Left to the WebView it would scale text with no cap and no test behind it.
+            textZoom = 100
         }
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? =
@@ -191,11 +203,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // This device is the one in use: reminders show here, not on the other device (SyncFolder.shouldShow).
+        SyncFolder.onScreen(this)
         if (ready) emit("resume", "{}")
+        // A newer health.apk may have arrived in the updates folder or the sync folder while the app was away.
+        updater.scan()
+        updater.daily()
     }
 
     override fun onPause() {
         if (ready) emit("pause", "{}")
+        SyncFolder.onScreen(this)
         super.onPause()
     }
 
@@ -227,12 +245,14 @@ class MainActivity : ComponentActivity() {
 
     /** The page chose light or dark: match the status bar icons and the background behind the page. */
     fun setTheme(dark: Boolean) = main.post {
-        root.setBackgroundColor(if (dark) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
+        shell.dark = dark
         web.setBackgroundColor(if (dark) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
-        WindowInsetsControllerCompat(window, root).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
+        WindowInsetsControllerCompat(window, window.decorView).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
     }
 
     override fun onDestroy() {
+        Acts.listener = null
+        if (Updater.live === updater) Updater.live = null
         strap.close()
         web.destroy()
         super.onDestroy()
@@ -243,6 +263,38 @@ class MainActivity : ComponentActivity() {
         val js = "window.__fromNative&&window.__fromNative(${JSONObject.quote(event)},$json)"
         main.post { if (ready) web.evaluateJavascript(js, null) else queued.add(js) }
     }
+
+    // ---------- the native frame (Shell.kt) ----------
+    /** Where the page is and Today's figures, after each drawing. */
+    private var foodReady = false
+    fun shellTake(json: String) {
+        main.post { shell.take(json) }
+        // Each Today the page draws is checked against the engine's (NativeToday.kt).
+        // Each Today and Food the page draws is checked against the engine's (NativeToday.kt), and once the page has said
+        // the screen is a phone's, today's Food from the engine is ready before the Food tab is first opened.
+        try { JSONObject(json).let { o ->
+            if (o.optString("tab") == "today" && !o.optBoolean("cover")) o.optJSONObject("today")?.let(nativeToday::check)
+            if (o.optString("tab") == "food" && !o.optBoolean("cover")) o.optJSONObject("food")?.let(nativeToday::checkFood)
+            if (!foodReady && o.has("wide") && !o.optBoolean("wide") && o.optString("tab") != "food") {
+                foodReady = true
+                nativeToday.firstFood { f -> main.post { if (shell.food == null && shell.tab != "food") try { shell.food = FoodData.of(f) } catch (e: Exception) { Crash.note(this, e) } } }
+            }
+        } }
+        catch (e: Exception) { }
+    }
+    fun shellToast(json: String) = main.post { shell.takeToast(json) }
+    /** A tap in the frame, sent to the page as its own act or link. */
+    fun go(g: Go) = emit("act", g.json())
+    /** The page has loaded: a tap sent now is acted on at once, not queued. */
+    val pageReady get() = ready
+    fun goTab(id: String) { if (Regex("^[a-z]{1,20}$").matches(id)) emit("goto", JSONObject().put("hash", id).toString()) }
+    fun toastAct() = emit("toastAct", "{}")
+    /** What the native Food sends back. */
+    val foodActs by lazy { FoodActs(go = { go(it) }, swipe = { k, i, id -> swipe(k, i, id) }, portion = { i, id, q -> portion(i, id, q) }) }
+    /** A food row swiped away (fdelrow) or again (fagain) in the native Food, as the page's own swipe. */
+    fun swipe(kind: String, i: Int, id: String) = emit("swipe", JSONObject().put("s", kind).put("i", i).put("id", id).toString())
+    /** A food row pinched to a new portion in the native Food. */
+    fun portion(i: Int, id: String, q: Double) = emit("portion", JSONObject().put("i", i).put("id", id).put("q", q).toString())
 
     fun keepAwake(on: Boolean) = main.post {
         if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

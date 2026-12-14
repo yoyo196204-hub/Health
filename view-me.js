@@ -5,7 +5,7 @@
 const SETPAGES = {
   goal: ['Goal and targets', () => vSetGoal()], train: ['Training', () => vSetTrain()], profile: ['Profile', () => vSetProfile()],
   sources: ['Data sources', () => sourcesSection()], data: ['Backup and data', () => vSetData()], remind: ['Reminders', () => vSetRemind()], feel: ['Feel', () => vSetFeel()],
-  records: ['All your data', () => vRecords()], update: ['Updates', () => vSetUpdate()],
+  records: ['All your data', () => vRecords()], update: ['Updates', () => vSetUpdate()], app: ['App settings', () => vSetApp()],
   evid: ['The evidence', () => `<ul class="list evid">${Object.entries(EVID).map(([k, e]) => `<li><a href="#why-${k}"><span class="nm">${e.t} ${pill(e.lv)}</span><span class="sub">${e.g}</span></a></li>`).join('')}</ul>`],
 };
 // You, on one screen: the numbers as tiles (each opens its reasoning), then every setting as a tile with its state in
@@ -14,15 +14,16 @@ function mtile(href, label, sub, icon, warn) {
   return `<a class="mtile ${warn ? 'warn' : ''}" href="${href}"><span class="ic">${icon}</span><b>${label}</b><span class="sub">${sub}</span></a>`;
 }
 function meNumbers(T, H) {
-  const t = (ev, label, v, c = '') => `<a class="mnum ${c}" href="#why-${ev}"><span>${label}</span><b class="num">${v}</b></a>`;
+  const t = (ev, label, v, c = '', f = '') => `<a class="mnum ${c}" href="#why-${ev}"><span>${label}</span><b class="num">${v}</b>${f ? sureOf(f) : ''}</a>`;
   const B = burnUsed(T), note = B.note;
   return `<section class="card mnums"><div class="mnumg">
-    ${t('kcal', 'Calories', `${fmt(T.kcal)}<i>kcal</i>`, 'hi')}${t('protein', 'Protein', `${T.protein}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
-    ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fmt(T.stepGoal))}${t('burn', B.label, `${fmt(B.v)}<i>kcal</i>`)}
-    ${t('zones', 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight wide')}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
+    ${t('kcal', 'Calories', `${fact('kcal')}<i>kcal</i>`, 'hi', 'kcal')}${t('protein', 'Protein', `${fact('protein')}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
+    ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fact('stepTarget'), '', 'stepTarget')}${t('burn', B.label, `${fact('burnUsed')}<i>kcal</i>`, '', 'burnUsed')}
+    ${t('zones', H.restDefault || H.maxSrc === 'formula' ? 'HR zones, est.' : 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight wide')}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
   </div>${note ? `<p class="sub small">${note}. ${why('burn', 'Why')}</p>` : ''}</section>`;
 }
 function vMe() {
+  setJumped = '';
   const p = S.profile, T = targets(), H = hrProfile(), P = prog();
   const standalone = NATIVE || matchMedia('(display-mode: standalone)').matches;
   const bk = !NATIVE ? (S.meta.exported ? `Exported ${dateLabel(S.meta.exported, { day: 'numeric', month: 'short' })}` : 'Never exported') : BACKUP.folder ? (S.meta.backup ? `Daily · ${dateLabel(S.meta.backup, { day: 'numeric', month: 'short' })}` : 'Daily') : 'No folder yet';
@@ -31,26 +32,41 @@ function vMe() {
     ${stale ? `<p class="flag banner">No backup since ${dateLabel(S.meta.backup)}. <a href="#set-data">Choose the folder again ›</a></p>` : ''}
     ${meNumbers(T, H)}
     <nav class="mgrid" aria-label="Your plan and your data">
+      <div class="mgrp"><h2 class="eyebrow">Plan</h2><div class="mrow">
       ${mtile('#set-goal', 'Goal', `${PACE[S.settings.pace][0]}${PACE[S.settings.pace][1] ? ` · ${PACE[S.settings.pace][1]}%/wk` : ''}`, ICON.goal)}
-      ${mtile('#set-train', 'Training', ogPlanStale() ? 'Send to openGym' : `${esc(P.short)} · ${p.equip === 'home' ? 'home' : 'gym'}`, ICON.lift, ogPlanStale())}
-      ${mtile('#set-profile', 'Profile', `From ${p.w0} kg`, ICON.person)}
+      ${mtile('#set-train', 'Training', ogPlanStale() ? 'Send to openGym' : ogOn() ? `${esc(P.short)} · ${p.equip === 'home' ? 'home' : 'gym'}` : 'openGym off', ICON.lift, ogPlanStale())}
+      ${mtile('#set-profile', 'Profile', `From ${p.w0} kg`, ICON.person)}</div></div>
+      <div class="mgrp"><h2 class="eyebrow">Watch and data</h2><div class="mrow">
       ${mtile('#set-sources', 'Sources', NATIVE ? (SYNC.status?.granted?.length ? `Synced ${S.meta.sync ? ago(S.meta.sync) : 'not yet'}` : 'Not connected') : 'Files, H9', ICON.link, NATIVE && !SYNC.status?.granted?.length)}
       ${mtile('#watch', 'Watch history', 'By week, month', `<svg viewBox="0 0 24 24">${IC.watch}</svg>`)}
+      ${mtile('#set-checks', 'Data checks', fact('checks'), ICON.check, checkSummary().bad > 0)}
       ${mtile('#set-records', 'All data', 'See or change', ICON.list)}
-      ${mtile('#set-checks', 'Data checks', checksLine(checkSummary(), true), ICON.check, checkSummary().bad > 0)}
-      ${mtile('#set-data', 'Backup', bk, ICON.box, stale || (!NATIVE && !S.meta.exported))}
-      ${mtile('#set-remind', 'Reminders', !NATIVE ? 'Android app' : remindOn() ? 'On' : 'Off', ICON.bell)}
-      ${mtile('#set-feel', 'Feel', `Haptics ${S.settings.haptics}`, ICON.hand)}
-      ${mtile('#set-update', 'Updates', (NATIVE ? APP.version : RELEASE?.name) ? `v${esc(NATIVE ? APP.version : RELEASE.name).replace(/^v/i, '')}` : 'This version', ICON.update, buildAge() >= 21)}
-      ${mtile('#set-evid', 'Evidence', `${Object.keys(EVID).length} topics`, ICON.book)}
+      ${mtile('#set-data', 'Backup', bk, ICON.box, stale || (!NATIVE && !S.meta.exported))}</div></div>
+      <div class="mgrp"><h2 class="eyebrow">App</h2><div class="mrow">
+      ${mtile('#set-app', 'Settings', NATIVE ? `Reminders ${remindOn() ? 'on' : 'off'}` : 'Feel, updates', ICON.gear, buildAge() >= 21 || !!UPD.up)}
+      ${mtile('#set-evid', 'Evidence', `${Object.keys(EVID).length} topics`, ICON.book)}</div></div>
     </nav>
     ${standalone ? '' : installEvt ? '<div class="rowb"><button class="solid" data-act="install">Install as an app</button></div>' : '<p class="note">To install: Chrome ⋮ › <b>Add to Home screen</b>.</p>'}
-    <p class="note">${NATIVE ? `Health ${esc(APP.version || '')}, build ${esc(BUILD)}. No internet permission: nothing leaves this phone.` : `Build ${esc(BUILD)}. Everything stays on this device.`}</p>`;
+    <p class="note buildno">${NATIVE ? `Health ${esc(APP.version || '')}, build ${esc(BUILD)}. The internet is used only to check GitHub for updates: nothing you log leaves this phone.` : `Build ${esc(BUILD)}. Everything stays on this device.`}</p>`;
+}
+// Reminders, feel and updates are short, so they share one page. Their old addresses still open it, at their part.
+const SETJOIN = { remind: 's-remind', feel: 's-feel', update: 's-update' };
+// Pages of settings, as against lists of records, flow into two columns where the screen is wide enough.
+const SETCOLS = ['goal', 'train', 'profile', 'sources', 'data', 'app', 'remind', 'feel', 'update'];
+let setJumped = '';
+function vSetApp() {
+  const grp = (id, t, body) => `<section class="setgrp" id="${id}"><h2 class="grph">${t}</h2>${body}</section>`;
+  return `<nav class="jumps" aria-label="Sections">${[['s-remind', 'Reminders'], ['s-feel', 'Feel'], ['s-update', 'Updates']].map(([id, n]) => `<button class="chip" data-act="dsjump" data-v="${id}">${n}</button>`).join('')}</nav>
+    ${grp('s-remind', 'Reminders', part(vSetRemind))}${grp('s-feel', 'Feel', part(vSetFeel))}${grp('s-update', 'Updates', part(vSetUpdate))}`;
 }
 function vSet(key) {
-  const P = SETPAGES[key];
+  const P = SETPAGES[SETJOIN[key] ? 'app' : key];
   if (!P) return vMe();
-  return `${masthead(P[0], 'You', { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>` })}<div class="setpage">${part(P[1])}</div>`;
+  if (SETJOIN[key] && setJumped !== key) {
+    setJumped = key;
+    requestAnimationFrame(() => document.getElementById(SETJOIN[key])?.scrollIntoView({ block: 'start' }));
+  }
+  return `${masthead(P[0], 'You', { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>` })}<div class="setpage ${SETCOLS.includes(key) ? 'cols' : ''}">${part(P[1])}</div>`;
 }
 
 // ---------- goal ----------
@@ -58,21 +74,28 @@ function vSetGoal() {
   const T = targets(), L = liveTargets();
   return `${sec('Pace', `${seg('pace', Object.entries(PACE).map(([k, v]) => [k, v[0]]), S.settings.pace, 'tight')}
       ${para(PACE[S.settings.pace][2])}
-      ${PACE[S.settings.pace][1] ? para(`Deficit <b>${fmt(L.deficit)} kcal a day</b>, about ${r1(L.deficit * 7 / 7700)} kg a week${PACE[S.settings.pace][1] / 100 * T.wt * 1100 > 0.25 * L.tdee + 1 ? ', capped at a quarter of your burn' : ''}.`) : ''}`, { why: ['rate', 'Why these'] })}
+      ${PACE[S.settings.pace][1] ? para(`Deficit <b>${fmt(L.deficit)} kcal a day</b>, about ${r1(L.deficit * 7 / 7700)} kg a week${PACE[S.settings.pace][1] / 100 * T.wt * 1100 > 0.25 * L.tdee + 1 ? ', capped at ¼ of your burn' : ''}.`) : ''}`, { why: ['rate', 'Why these'] })}
     ${sec('Protein', `${seg('protein', [['std', 'Standard · 1.6 g/kg'], ['high', 'Higher · 2.0 g/kg']], S.settings.protein)}
       ${para(S.settings.protein === 'high' ? 'Worth it when the deficit is large or hunger is the struggle.' : 'Where the benefit for muscle levels off. Plenty for most.')}`, { why: ['protein', 'The evidence'] })}
+    ${sec('Follow my measured burn', `${seg('followburn', [['on', 'On'], ['off', 'Off']], S.settings.followBurn, 'tight')}
+      ${S.settings.followBurn === 'off' ? para('Off: the formula sets it.') : T.reliable ? '' : para(`From ${BURN_FOLLOW.days} complete days.`)}
+      ${factOf('kcalNote').word ? para(esc(factOf('kcalNote').word)) : ''}`, { why: ['kcal', 'Why'] })}
+    ${sec('Steps', `${seg('stepmode', [['auto', 'Grows with you'], ['fixed', 'Fixed']], S.settings.stepMode, 'tight')}
+      ${S.settings.stepMode === 'fixed' ? `<div class="amount"><button class="step" data-act="stepfix" data-d="-1" aria-label="Lower the step target">−</button><b class="num">${fact('stepTarget')}</b><button class="step" data-act="stepfix" data-d="1" aria-label="Raise the step target">+</button></div>${sureOf('stepTarget')}` : ''}`, { why: ['steps', 'Why'] })}
     ${sec('This week', table([
-      trow('Calories', `${fmt(T.kcal)} kcal`, 'strong'), trow('Protein', `${T.protein} g`, 'strong'),
+      trow(`Calories${sureOf('kcal')}`, `${fact('kcal')} kcal`, 'strong'), trow('Protein', `${fact('protein')} g`, 'strong'),
       trow('Live estimate today', `${fmt(L.live)} kcal · ${L.liveProtein} g`, 'muted'),
       trow('Next update', dateLabel(T.next, { weekday: 'long', day: 'numeric', month: 'short' }))]) +
-      para(`The target holds for the week so it does not move with each day’s steps. ${why('lock', 'Why')}`) +
+      para(`Held for the week. ${why('lock', 'Why')}`) +
       `<div class="rowb"><button class="ghost" data-act="retarget">Recalculate now</button></div>`)}`;
 }
 
 // ---------- training ----------
 function vSetTrain() {
   const s = S.settings, p = S.profile;
-  return `${sec('Train in openGym', part(ogPlanBlock), { why: ['block', 'How the block is set up'] })}
+  // With openGym off, everything here is about openGym's plan: only the switch remains.
+  if (!ogOn()) return sec('openGym', ogSwitch() + para('Off: watch workouts and strap cardio still count.'));
+  return `${sec('Train in openGym', ogSwitch() + part(ogPlanBlock), { why: ['block', 'How the block is set up'] })}
     ${sec('Programme', `<ul class="list picks">${Object.entries(PROGRAMS).map(([k, P]) => `<li>` +
       `<button class="rowbtn ${s.prog === k ? 'on' : ''}" data-act="prog" data-v="${k}"><span class="radio"></span><span class="grow">` +
       `<span class="nm">${esc(P.n)}</span><span class="sub">${esc(P.blurb)}</span></span></button></li>`).join('')}</ul>
@@ -95,7 +118,7 @@ function vSetProfile() {
       <label>Sex<select id="p_sex"><option value="m" ${p.sex === 'm' ? 'selected' : ''}>Male</option><option value="f" ${p.sex === 'f' ? 'selected' : ''}>Female</option></select></label>
       ${field('Date of birth', 'p_dob', p.dob, 'type="date"')}
       ${field('Height, cm', 'p_h', p.h)}
-      <label>Training days a week<select id="p_days">${[2, 3, 4, 5, 6].map(n => `<option ${p.days == n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      ${ogOn() ? `<label title="Set by your programme">Training days a week<b class="num">${trainDays()}</b></label>` : `<label>Training days a week<select id="p_days">${[2, 3, 4, 5, 6].map(n => `<option ${p.days == n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}
       ${field('Start weight, kg', 'p_w0', p.w0)}
       ${field('Start waist, cm', 'p_waist0', p.waist0)}</div>
     ${para('Start weight and waist begin the progress lines.', 'sub small')}
@@ -106,16 +129,16 @@ function vSetProfile() {
 // ---------- reminders ----------
 function vSetRemind() {
   const s = S.settings;
-  if (!NATIVE) return para('Reminders need the Android app. Here, Today lists what is due.');
+  if (!NATIVE) return para('Reminders need the Android app.');
   const off = REMIND.allowed === false;
   const times = (k, list) => seg(k, [['off', 'Off'], ...list.map(t => [t, t])], s[k], 'scroll');
   return `${para('Each reminder is only sent if the thing is still undone: a morning check already done, or a waist measured this week, is not reminded about. Today also lists everything due.')}
     ${batteryBlock('Reminders are set as alarms.')}
     ${off ? `<p class="flag">Notifications for Health are switched off on this phone.</p><div class="rowb"><button class="solid" data-act="remask">Allow notifications</button></div>` : ''}
-    ${sec('Morning check and weigh-in', times('remAm', ['05:30', '06:00', '06:30', '07:00', '07:30', '08:00', '08:30', '09:00']) + para('At your usual waking time. The HRV range is built from these mornings, and the weight trend from the weigh-ins.'), { why: ['checkin', 'Why regularly'] })}
+    ${sec('Morning check and weigh-in', times('remAm', ['05:30', '06:00', '06:30', '07:00', '07:30', '08:00', '08:30', '09:00']) + para('At your usual waking time. Type the weight into the notification itself.'), { why: ['checkin', 'Why regularly'] })}
     ${sec('Waist, once a week', seg('remWk', [['off', 'Off'], ['1', 'Mon'], ['3', 'Wed'], ['5', 'Fri'], ['6', 'Sat'], ['0', 'Sun']], s.remWk, 'scroll') + para('Fifteen minutes after the morning reminder on that day, or at 08:15.'), { why: ['waist', 'Why the waist'] })}
-    ${sec('Food log, evening', times('remPm', ['20:00', '20:30', '21:00', '21:30', '22:00', '22:30']) + para('Says what is logged so far, and skips days with all three meals in. Whole days are what the burn estimate learns from.'), { why: ['logging', 'Why whole days'] })}
-    <p class="note">Android may deliver a reminder a few minutes late to save battery.</p>`;
+    ${sec('Food log, evening', times('remPm', ['20:00', '20:30', '21:00', '21:30', '22:00', '22:30']) + para('Skips days with all three meals in. Its button logs yesterday’s breakfast again.'), { why: ['logging', 'Why whole days'] })}
+    <p class="note">Android may deliver a reminder a few minutes late to save battery.${DEV.folder ? ' With a sync folder, each shows only on the device you used last.' : ''}</p>`;
 }
 
 // ---------- feel ----------
@@ -123,8 +146,8 @@ function vSetFeel() {
   const s = S.settings;
   return `${sec('Haptics', seg('haptics', [['full', 'Full'], ['subtle', 'Subtle'], ['off', 'Off']],
       s.haptics) + para(s.haptics === 'off' ? 'No vibration at all.' : s.haptics === 'subtle'
-      ? 'Only for finished sets, saves and warnings.' : 'A tick for each change, a click when saved, more when finished.') +
-      `<div class="rowb tight">${['tick', 'ok', 'done', 'warn'].map(k => `<button class="mini" data-act="trybuzz" data-v="${k}">${{ tick: 'Tick', ok: 'Saved', done: 'Finished', warn: 'Refused' }[k]}</button>`).join('')}</div>`)}
+      ? 'Only for saves, finished sets, removals and warnings.' : 'Saves, finishes and warnings, plus a detent as a dial turns. Taps never vibrate.') +
+      `<div class="rowb tight">${['detent', 'ok', 'done', 'warn'].map(k => `<button class="mini" data-act="trybuzz" data-v="${k}">${{ detent: 'Dial', ok: 'Saved', done: 'Finished', warn: 'Refused' }[k]}</button>`).join('')}</div>`)}
     ${sec('Sound', seg('sound', [['key', 'Key moments'], ['all', 'Every touch'], ['off', 'Off']], s.sound) + para(s.sound === 'off' ? 'No sounds.' : s.sound === 'all' ? 'A sound with every haptic.' : 'Saves, finishes, the strap and the pacer. Taps stay silent.') +
       (s.sound === 'off' ? '' : `<h3>Loudness</h3>${seg('sndVol', [['soft', 'Soft'], ['normal', 'Normal'], ['loud', 'Loud']],
           s.sndVol)}${NATIVE ? `<h3>Phone on vibrate or silent</h3>${seg('sndRing', [['follow', 'Stay quiet'], ['always', 'Play anyway']],
@@ -132,12 +155,15 @@ function vSetFeel() {
       <div class="rowb tight">` +
         `<button class="solid" data-act="trysound" data-v="ok">Play a test sound</button>${[['done', 'Finished'], ['warn', 'Refused'], ['connect', 'Strap'], ['inhale', 'Breathe']].map(([k, l]) => `<button class="mini" data-act="trysound" data-v="${k}">${l}</button>`).join('')}</div>
       <p class="sub small" id="sndwhy" aria-live="polite"></p>`))}
-    ${sec('Motion', seg('motion', [['system', 'As the phone'], ['full', 'Full'], ['reduced', 'Reduced']], s.motion) + para('Screens slide and numbers count up. Reduced switches all of it off.'))}
-    ${sec('Theme', seg('theme', [['system', 'As the phone'], ['light', 'Light'], ['dark', 'Dark']], s.theme))}`;
+    ${feelGestures()}
+    ${sec('Motion', seg('motion', [['system', 'As the phone'], ['full', 'Full'], ['reduced', 'Reduced']], s.motion) + para('Reduced: no motion.'))}
+    ${sec('Theme', seg('theme', [['system', 'As the phone'], ['light', 'Light'], ['dark', 'Dark']], s.theme))}
+    ${sec('Evening', seg('evening', [['off', 'Off'], ['20', '8 pm'], ['21', '9 pm'], ['22', '10 pm']], s.evening))}
+    ${meterSection()}`;
 }
 
 // ---------- updates ----------
-// The app has no internet permission, so it cannot look for a newer version by itself. Each build carries its own
+// The app checks GitHub for a newer version itself (updater.js, Updater.kt). Each build carries its own
 // number, date and what changed (release.js, written by the GitHub build); the newest is one tap away on GitHub, and
 // Android installs it over this one, keeping everything.
 const RELEASES = 'https://github.com/yoyo196204-hub/Health/releases';
@@ -151,8 +177,9 @@ function vSetUpdate() {
       dateLabel(dk(new Date(APP.installed)), { day: 'numeric', month: 'long', year: 'numeric' }))] : [])])
       + (age != null && age >= 21 ? para(`Built ${plural(age, 'day')} ago: there is probably a newer version.`, 'flag') : ''))}
     ${sec('What changed', notes)}
+    ${updSection()}
     ${sec('Get the newest', `${para(NATIVE
-        ? 'The app has no internet permission, so it never checks on its own. This opens the newest version in your browser; open the downloaded file and Android installs it over this one, keeping all your data. It is signed with the same key, so nothing else will install over it.'
+        ? 'Or in your browser: this opens the newest version on GitHub; open the downloaded file and Android installs it over this one, keeping all your data. It is signed with the same key, so nothing else will install over it.'
         : 'In Chrome the app updates itself the next time it is opened online.')}
       <div class="rowb"><a class="solid link" href="${APK}">Download the newest</a><a class="ghost link" href="${RELEASES}">All versions</a></div>`)}`;
 }
@@ -179,6 +206,15 @@ function hcwLine(st) {
   const n = Object.keys(S.meta.hcw || {}).length, err = HCW.last && HCW.last.ok === false && HCW.last.perm !== false ? ` The last write failed (${esc(HCW.last.error || 'unknown')}); it is tried again after the next save.` : '';
   return `${plural(n, 'weigh-in')} written, so other apps and phones reading Health Connect see them. Waist has no Health Connect type: it stays here and in the backup.${err}`;
 }
+// Which app each figure comes from: the watch you wear (the one supplying sleep and heart rate), the other apps in
+// friendly names, and where steps come from, with a choice when more than one app counts them.
+function sourcesPick() {
+  const W = wornWatch(), others = dataApps().filter(a => a !== W), src = stepSources();
+  const line = W ? `Your watch: <b>${esc(W)}</b>, from your sleep and heart rate.${others.length ? ` Also writing: ${others.map(esc).join(', ')}.` : ''}` : '';
+  const pick = src.length > 1 ? `<div class="opts"><span class="sub">Steps from</span>${seg('stepsrc', [['auto', 'Auto'], ...src.map(a => [a, esc(appLabel(a))])], S.settings.stepSrc, 'tight scroll')}</div>`
+    + para(S.settings.stepSrc === 'auto' ? `Auto: ${W ? esc(W) : 'your watch'}, unless it plainly misses walks it recorded. Never added together.` : 'Only this app’s count is used.', 'sub small') : '';
+  return line || pick ? `${line ? para(line) : ''}${pick}` : '';
+}
 function sourcesSection() {
   const n = o => Object.keys(o).filter(k => gapDays(k, todayKey()) < 30).length;
   const got = `Last 30 days in the app: steps ${n(S.steps)} · sleep ${n(S.sleep)} · resting heart rate ${n(S.rhr)} · watch workouts ${n(S.ex)} · weigh-ins ${n(S.weights)}`;
@@ -200,11 +236,12 @@ function sourcesSection() {
         <div class="rowb">${granted ? `<button class="solid" data-act="sync" ${SYNC.busy ? 'disabled' : ''}>${SYNC.busy ? 'Syncing…' : 'Sync now'}</button>` +
           `<button class="ghost" data-act="fullsync">Re-read 90 days</button>` : ''}<button class="${granted ? 'ghost' : 'solid'}" data-act="hcask">${granted ? 'Permissions' : 'Allow access'}</button>` +
           `</div>
+        ${sourcesPick()}
         ${watchSetup()}`;
   } else {
-    hc = `${para('In the Android app, watch data arrives by itself. Here, import a file below.')}
+    hc = `${para('The Android app gets watch data by itself; here, import a file.')}
       <div class="rowb"><a class="solid link" href="${APK}" download>Get the Android app</a><button class="ghost" data-act="move">Move my data to the app</button></div>
-      ${para('Install the app, then tap Move. Nothing is deleted here.', 'sub small')}`;
+      ${para('Install the app, then tap Move. Nothing is deleted here.', 'sub small')}${sourcesPick()}`;
   }
   const strap = S.meta.h9 && NATIVE ? `${para(`${esc(S.meta.h9.name)} is remembered and reconnects with one tap${HR.battery != null ? `; battery ${HR.battery}%` : ''}.`)}<button class="ghost" data-act="hrforget">Forget this strap</button>`
     : `${para('Not connected yet.')}<div class="rowb"><a class="ghost link" href="#strap-live">Connect the strap</a></div>`;
@@ -222,7 +259,7 @@ function sourcesSection() {
       ${para('<b>Health Connect backup.</b> Health Connect’s own settings › Export: the “Health Connect.zip” holds every app’s data, as far back as Health Connect has it.')}
       ${para(`${NATIVE ? 'The daily sync reads at most 120 days; these fill in everything before, for longer baselines and more days for the links in your data. ' : ''}Everything is read on this phone, and days you typed yourself are kept.`)}
       </details><button class="ghost" data-act="wpick">Choose a file</button>`;
-  return `<h3>Health Connect ${NATIVE ? '' : '<span class="src">in the app</span>'}</h3>${hc}<h3>openGym</h3>${part(ogSourcesBlock)}<h3>Polar H9</h3>${strap}<h3>History files</h3>${files}
+  return `<h3>Health Connect ${NATIVE ? '' : '<span class="src">in the app</span>'}</h3>${hc}${NATIVE ? `<h3>Your other device</h3>${part(devBlock)}` : ''}<h3>openGym</h3>${ogSwitch(false)}${ogOn() ? part(ogSourcesBlock) : ''}<h3>Polar H9</h3>${strap}<h3>History files</h3>${files}
     <input type="file" id="wfile" multiple hidden>`;
 }
 
@@ -233,12 +270,13 @@ function cutDate() { const d = new Date(); d.setMonth(d.getMonth() - CUT.months)
 let persisted = null;
 navigator.storage?.persisted?.().then(v => { persisted = v; }).catch(() => {}); // unknown: the line is left out
 function vSetData() {
-  const U = usage(), snap = snapInfo(), groups = Object.keys(CUT.groups).filter(g => CUT.groups[g]);
+  const U = usage(), snaps = snapList().filter(x => Date.now() - x.at < 30 * DAY), groups = Object.keys(CUT.groups).filter(g => CUT.groups[g]);
   const pre = groups.length ? prune(cutDate(), groups, true) : { days: 0, n: {} };
   const V = VH ? vaultStats() : null, recN = RSTORE.map.size;
   // ---- where it is ----
-  const saved = VH ? (VAULT.ok === false ? `<span class="bad">Last write failed: ${esc(VAULT.err)}. Retrying.</span>` : V?.saved ? `Saved ${ago(V.saved)}${VAULT.ok ? ', read back and checked' : ''}` : 'Not written yet')
-    : saveFailed ? '<span class="bad">Not being saved: storage is full or blocked</span>' : `Saved in this browser${IDBS.ok ? ', with a second copy in its database' : ''}`;
+  // When the last save was is in Storage health; here only a failure, with what is wrong.
+  const saved = VH ? (VAULT.ok === false ? `<span class="bad">Last write failed: ${esc(VAULT.err)}. Retrying.</span>` : '')
+    : saveFailed ? '<span class="bad">Not being saved: storage is full or blocked</span>' : '';
   const where = VH ? table([
       trow('Logs, settings and targets', bytes(V?.state || U.bytes)),
       trow('Strap recordings', (V?.recN ?? recN) ? `${plural(V?.recN ?? recN, 'recording')} · ${bytes(V?.recs || 0)}` : 'None yet'),
@@ -261,17 +299,20 @@ function vSetData() {
     `<button class="ghost sm" data-hold="ptrestore" data-v="${x.kind}|${esc(x.name)}">Hold to restore</button></div>` +
     `</li>`).join('')}</ul>`
     : para('The first appears tomorrow. One a day is kept for 14 days, one a month for two years.');
-  const binRecs = VH && V?.binN ? (() => { try { return JSON.parse(VH.recBin()).filter(x => x && !RSTORE.map.has(x.id)); } catch (e) { return []; } })() : [];
+  const binRecs = VH && V?.binN ? (() => { try { return JSON.parse(VH.recBin()).filter(x => x && !RSTORE.map.has(x.id)); } catch (e) { logError(e, 'me:deleted recordings', true); return []; } })() : [];
   const fmtN = n => Object.entries(n).filter(([, c]) => c).map(([k, c]) => `${c} ${({ food: 'food days', full: 'day flags',
       weights: 'weigh-ins', waist: 'waist readings', steps: 'step days', sleep: 'nights', sleepx: 'sleep details',
-      rhr: 'resting HR days', wx: 'watch extras', ex: 'watch workout days', hrv: 'morning checks', hrd: 'heart-rate days',
+      rhr: 'resting HR days', wx: 'watch extras', ex: 'watch workout days', hrv: 'morning checks', hrd: 'heart-rate days', sth: 'hourly step days',
       lab: 'lab sessions', lifts: 'lifting sessions', cardio: 'cardio days', prehab: 'warm-ups', swaps: 'swaps' })[k]
       || k}`).join(', ');
   return jumpSecs([
-    { chip: 'Storage', id: 'ds-where', title: 'Where your data is', body: `<p class="savedline">${ic('check')} ${saved}</p>${where}` },
-    { chip: 'Backups', id: 'ds-backup', title: 'Backups', body: `${auto}${para(S.meta.exported ? `Last exported to a file ${dateLabel(S.meta.exported)}.` : 'Never exported to a file.')}
+    { chip: 'Health', id: 'ds-health', title: 'Storage health', body: healthCard() },
+    { chip: 'Storage', id: 'ds-where', title: 'Where your data is', body: `${saved ? `<p class="savedline">${ic('check')} ${saved}</p>` : ''}${where}` },
+    { chip: 'Backups', id: 'ds-backup', title: 'Backups', body: `${auto}${NATIVE ? para(S.meta.exported ? `Last exported to a file ${dateLabel(S.meta.exported)}.` : 'Never exported to a file.') : ''}
       <div class="rowb"><button class="ghost" data-act="export">Export a file</button><button class="ghost" data-act="import">Import a file</button><input type="file" id="imp" accept="application/json,.json" hidden></div>` },
-    { chip: 'Restore', id: 'ds-restore', title: 'Restore', body: `${snap && Date.now() - snap.at < 14 * DAY ? `<h3>Undo the last big change</h3>${para(`A copy was kept ${ago(snap.at)}: ${esc(snap.why)}.`)}<button class="ghost" data-hold="snaprestore">Hold to go back to it</button>` : ''}
+    { chip: 'Restore', id: 'ds-restore', title: 'Restore', body: `${snaps.length ? `<h3>Before recent changes</h3><ul class="list points">${snaps.map(x => `<li><div class="row"><span class="grow">` +
+      `<span class="nm">${esc(x.why || 'A copy')}</span><span class="sub">${ago(x.at)}</span></span>` +
+      `<button class="ghost sm" data-hold="snaprestore" data-v="${esc(x.id)}">Hold to go back</button></div></li>`).join('')}</ul>` : ''}
       ${VH ? `<h3>Restore points</h3>${ptList}${para('Restoring can be undone. Strap recordings are not changed.', 'sub small')}` : ''}
       ${binRecs.length ? `<h3>Deleted recordings</h3><ul class="list">${binRecs.slice(0, 15).map(r => `<li><div class="row">` +
         `<span class="grow"><span class="nm">${esc(REC_KINDS[r.kind]?.[0] || 'Recording')}</span>` +
@@ -280,7 +321,7 @@ function vSetData() {
     { chip: 'Bring in', id: 'ds-halftone', title: 'Bring in Halftone', body: `${para('Every set, shoulder report, bodyweight and cardio from a Halftone backup. Days already here are kept.')}
       <div class="rowb"><button class="ghost" data-act="htpick">Choose a Halftone backup</button><input type="file" id="htimp" accept="application/json,.json" hidden></div>` },
     { chip: 'Stored', id: 'ds-stored', title: 'What is stored', body: table(U.groups.map(g => trow(g.label, g.days ? `${fmt(g.days)} days${g.first ? ` <i>since ${dateLabel(g.first, { month: 'short', year: 'numeric' })}</i>` : ''}` : DASH))) },
-    { chip: 'Clean up', id: 'ds-cut', title: 'Remove old data', body: `${para('Clears the kinds you pick, older than a date. Settings and foods stay; it can be undone.')}
+    { chip: 'Clean up', id: 'ds-cut', title: 'Remove old data', body: `${para('Clears what you pick, older than a date. Settings and foods stay; it can be undone.')}
       <h3>Older than</h3>${seg('cutm', [[3, '3 months'], [6, '6 months'], [12, '1 year'], [24, '2 years']], CUT.months, 'tight')}
       <h3>Which</h3><div class="checks">${Object.entries(STREAMS).map(([g, [label]]) => `<label class="check"><input type="checkbox" data-act="cutg" data-v="${g}" ${CUT.groups[g] ? 'checked' : ''}><span>${label}</span></label>`).join('')}</div>
       <p class="sub cutsum">${pre.days ? `Before ${dateLabel(cutDate(), { day: 'numeric', month: 'long', year: 'numeric' })}: ${fmtN(pre.n)}.` : `Nothing older than ${dateLabel(cutDate(), { day: 'numeric', month: 'long', year: 'numeric' })} in what you picked.`}</p>
@@ -291,7 +332,7 @@ function vSetData() {
 }
 function vHalftone(P) {
   const pr = P.profiles[P.pick], c = pr.conv;
-  return `<div class="scrim"></div><aside class="sheet" role="dialog" aria-label="Bring in Halftone" data-key="halftone"><div class="grab"></div>
+  return `<div class="scrim" data-act="importno"></div><aside class="sheet" role="dialog" aria-label="Bring in Halftone" data-key="halftone"><div class="grab"></div>
     <div class="eyebrow">From ${esc(P.from)}</div><h1>Bring in Halftone?</h1>
     ${P.profiles.length > 1 ? `<h3>Whose training</h3>${seg('htpick2', P.profiles.map((x, i) => [i, esc(x.name)]), P.pick)}` : ''}
     ${table([trow('Lifting sessions', fmt(c.days)), trow('Sets', fmt(c.sets)), trow('Bodyweight readings', fmt(Object.keys(c.weights).length)), trow('Cardio days', fmt(Object.keys(c.cardio).length)), c.seeded ? trow('Demonstration sessions left out', c.seeded, 'muted') : ''])}
@@ -305,7 +346,7 @@ function vWhy(key) {
     <ol class="refs">${e.s.map(s => `<li>${s}</li>`).join('')}</ol></aside>`;
 }
 function vImport(P) {
-  return `<div class="scrim"></div><aside class="sheet" role="dialog" aria-label="Bring in data" data-key="import"><div class="grab"></div>
+  return `<div class="scrim" data-act="importno"></div><aside class="sheet" role="dialog" aria-label="Bring in data" data-key="import"><div class="grab"></div>
     <div class="eyebrow">From ${esc(P.from)}</div><h1>Replace with this backup?</h1>
     <p>${importSummary(P.data)}. This replaces what is in the app now; watch data refills on the next sync. A copy of what is here now is kept first, so this can be undone.</p>
     <div class="rowb"><button class="solid" data-act="importok">Replace</button><button class="ghost" data-act="importno">Cancel</button></div></aside>`;
@@ -318,6 +359,9 @@ function setAct(a, el) {
   switch (a) {
     case 'pace': return set('pace', v, `Pace: ${PACE[v][0].toLowerCase()}. Targets recalculated.`);
     case 'protein': return set('protein', v);
+    case 'followburn': s.followBurn = v; S.meta.tgt = null; settleTargets(); save(); buzz('tick'); render(); toast(v === 'on' ? `Following your measured burn once it is reliable. Target ${fmt(targets().kcal)} kcal` : `On the formula. Target ${fmt(targets().kcal)} kcal`); return true;
+    case 'stepmode': if (v === 'fixed' && !s.stepFixed) s.stepFixed = clamp(Math.round(factOf('stepTarget').value / 100) * 100, 1000, 30000); return set('stepMode', v);
+    case 'stepfix': s.stepFixed = clamp(Math.round(((s.stepFixed || factOf('stepTarget').value) + 500 * +el.dataset.d) / 100) * 100, 1000, 30000); save(); buzz('tick'); render(); return true;
     case 'retarget': S.meta.tgt = null; settleTargets(); buzz('ok'); render(); toast(`Target now ${fmt(targets().kcal)} kcal`); return true;
     case 'prog': if (s.prog !== v) { s.prog = v; p.days = PROGRAMS[v].per; } return set('prog', v, `${PROGRAMS[v].short}: ${PROGRAMS[v].per} days a week`);
     case 'equip': p.equip = v; save(); buzz('tick'); render(); return true;
@@ -333,6 +377,10 @@ function setAct(a, el) {
     case 'battask': nat('batteryAsk'); buzz('tick'); return true;
     case 'trybuzz': { const was = s.haptics; if (was === 'off') toast('Haptics are off'); buzz(v); return true; }
     case 'motion': return set('motion', v);
+    case 'devmeter': meterDevSet(v === 'on'); buzz('tick'); render(); return true;
+    case 'meterstart': meterStart(); buzz('tick'); render(); return true;
+    case 'meterstop': meterStop(true); return true;
+    case 'metercopy': trCopy(meterText()); return true;
     case 'sound': return set('sound', v);
     case 'sndVol': case 'sndRing': s[a] = v; save(); render(); sfx('ok'); return true;
     case 'trysound': {
@@ -349,6 +397,7 @@ function setAct(a, el) {
       return true;
     }
     case 'theme': s.theme = v; save(); applyTheme(); buzz('tick'); render(); return true;
+    case 'evening': s.evening = v; save(); applyEvening(); buzz('tick'); render(); return true;
     case 'cutm': CUT.months = +v; buzz('tick'); render(); return true;
     case 'welcomed': S.meta.welcomed = true; save(); buzz('tick'); render(); return true;
     case 'bknow': if (NATIVE) { S.meta.backup = null; autoBackup(true); toast('Backing up…'); } return true;
@@ -362,10 +411,10 @@ function setAct(a, el) {
     case 'htpick2': pending.pick = +v; buzz('tick'); render(); return true;
     case 'htok': {
       const pr = pending.profiles[pending.pick];
-      snapshot('Before bringing in Halftone');
+      const sid = snapshot('Before bringing in Halftone');
       const got = halftoneMerge(pr.conv);
       S.meta.imported = 'halftone'; pending = null; save(); buzz('done'); render();
-      toast(`Added ${plural(got.days, 'session')}, ${plural(got.weights, 'weigh-in')}`, 6000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); toast('Halftone import undone'); } });
+      toast(`Added ${plural(got.days, 'session')}, ${plural(got.weights, 'weigh-in')}`, 6000, { label: 'Undo', fn: () => { restoreSnapshot(sid); render(); toast('Halftone import undone'); } });
       return true;
     }
   }
@@ -374,24 +423,24 @@ function setAct(a, el) {
 ACT_HOLD.cut = () => {
   const groups = Object.keys(CUT.groups).filter(g => CUT.groups[g]);
   if (!groups.length) return;
-  snapshot(`Before removing data older than ${dateLabel(cutDate(), { day: 'numeric', month: 'short', year: 'numeric' })}`);
+  const sid = snapshot(`Before removing data older than ${dateLabel(cutDate(), { day: 'numeric', month: 'short', year: 'numeric' })}`);
   const r = prune(cutDate(), groups);
   save(); render();
-  toast(`Removed ${plural(r.days, 'day')} of old data`, 7000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); toast('Put back'); } });
+  toast(`Removed ${plural(r.days, 'day')} of old data`, 7000, { label: 'Undo', fn: () => { restoreSnapshot(sid); render(); toast('Put back'); } });
 };
 ACT_HOLD.erase = () => {
-  snapshot('Before erasing everything');
+  const sid = snapshot('Before erasing everything');
   const keep = { meta: { h9: S.meta.h9, welcomed: true, backup: S.meta.backup } };
   S = sanitize(keep); save(); location.hash = 'today'; render();
-  toast('Everything erased', 8000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); toast('Put back'); } });
+  toast('Everything erased', 8000, { label: 'Undo', fn: () => { restoreSnapshot(sid); render(); toast('Put back'); } });
 };
 ACT_HOLD.ptrestore = b => {
   const [kind, name] = String(b.dataset.v || '').split('|'), D = vaultPoint(kind, name);
   if (!D) { buzz('warn'); toast('That restore point could not be read'); return; }
-  snapshot(`Before restoring the point of ${name.replace('.json', '')}`);
+  const sid = snapshot(`Before restoring the point of ${name.replace('.json', '')}`);
   const seq = S.meta.seq; S = D; S.meta.seq = seq; save(); buzz('done'); render();
-  toast(`Restored: ${importSummary(D)}`, 7000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); toast('Back as it was'); } });
+  toast(`Restored: ${importSummary(D)}`, 7000, { label: 'Undo', fn: () => { restoreSnapshot(sid); render(); toast('Back as it was'); } });
 };
-ACT_HOLD.snaprestore = () => { if (restoreSnapshot()) { render(); buzz('ok'); toast('Restored the copy'); } else toast('That copy could not be read'); };
+ACT_HOLD.snaprestore = b => { if (restoreSnapshot(b?.dataset?.v)) { render(); buzz('ok'); toast('Restored the copy'); } else toast('That copy could not be read'); };
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('view-me.js');

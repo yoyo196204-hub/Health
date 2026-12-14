@@ -22,7 +22,7 @@ const LABS = {
 };
 // Breathing patterns: phases of [what, seconds]. Resonance follows the rate you choose (breath in 40%, out 60%).
 const BREATHS = {
-  rf: { n: 'Resonance', d: 'Smooth, slow breaths at your rate, out a little longer than in', ev: 'breathe' },
+  rf: { n: 'Resonance', d: 'Slow breaths at your rate, out a little longer than in', ev: 'breathe' },
   sigh: { n: 'Cyclic sighing', d: 'Two breaths in through the nose, the second a short top-up, then a long slow breath out', ev: 'sigh' },
   box: { n: 'Box', d: 'In, hold, out, hold, four seconds each', ev: 'sigh' },
 };
@@ -38,15 +38,14 @@ function breathPhases(pat, rate) {
   return [['in', r1(P * 0.4)], ['out', r1(P * 0.6)]];
 }
 // Where in the breath we are at time t: phase index, its name, progress through it 0–1, and the orb's size 0–1.
-function breathAt(t) {
-  const ph = LAB.phases, cyc = LAB.cycle;
-  let x = ((t - LAB.segT0) / 1000) % cyc;
+function breathAt(t, ph = LAB.phases, cyc = LAB.cycle, t0 = LAB.segT0) {
+  let x = ((t - t0) / 1000) % cyc;
   if (x < 0) x += cyc;
   for (let i = 0; i < ph.length; i++) {
     const [name, s] = ph[i];
     if (x < s || i === ph.length - 1) {
       const p = clamp(x / s, 0, 1), e = 0.5 - 0.5 * Math.cos(Math.PI * p);
-      const prevSize = i === 0 ? 0 : sizeAfter(i - 1);
+      const prevSize = i === 0 ? 0 : sizeAfter(i - 1, ph);
       const size = name === 'in' ? e * (ph.some(q => q[0] === 'top') ? 0.82 : 1) : name === 'top' ? 0.82 + 0.18 * e : name === 'out' ? 1 - e : prevSize;
       return { i, name, p, size, left: s - x };
     }
@@ -54,7 +53,7 @@ function breathAt(t) {
   }
   return { i: 0, name: 'in', p: 0, size: 0, left: 0 };
 }
-function sizeAfter(i) { const n = LAB.phases[i][0]; return n === 'in' ? (LAB.phases.some(q => q[0] === 'top') ? 0.82 : 1) : n === 'top' ? 1 : n === 'out' ? 0 : n === 'hold' ? 1 : 0; }
+function sizeAfter(i, P = LAB.phases) { const n = P[i][0]; return n === 'in' ? (P.some(q => q[0] === 'top') ? 0.82 : 1) : n === 'top' ? 1 : n === 'out' ? 0 : n === 'hold' ? 1 : 0; }
 const CUE = { in: 'Breathe in', top: 'In a little more', out: 'Breathe out', hold: 'Hold', hold2: 'Hold' };
 
 // ---------- running ----------
@@ -341,7 +340,7 @@ function vLab(kind) {
   const L = LABS[kind];
   if (!L) return vRecovery();
   const res = HR.result && HR.result.type === kind ? HR.result : null, running = HR.mode === kind, s = S.settings;
-  const strapLine = HR.conn === 'on' && HR.bpm != null ? '' : L.strap ? strapIdle('lab') || '' : HR.conn === 'on' ? '' : `<div class="callout lite2"><span class="sub">Works without the strap; with it, your heart rate follows each breath.</span>${strapSupported() ? `<button class="ghost" data-act="hrconnect">${HR.conn === 'connecting' ? 'Connecting…' : 'Connect the strap'}</button>` : ''}</div>`;
+  const strapLine = HR.conn === 'on' && HR.bpm != null ? '' : L.strap ? strapIdle('lab') || '' : HR.conn === 'on' ? '' : `<div class="callout lite2"><span class="sub">Optional strap: with it, your heart rate follows each breath.</span>${strapSupported() ? `<button class="ghost" data-act="hrconnect">${HR.conn === 'connecting' ? 'Connecting…' : 'Connect the strap'}</button>` : ''}</div>`;
   let body = '';
   if (res) body = `<div data-swipe="hrresdone">${res.ok ? (res.who && res.who !== 'me' ? recResultCard(res) : labResult(kind, S.lab[res.k][res.i])) : `<div class="result bad"><b>Not saved</b><p class="sub">${esc(res.why)}</p><button class="solid wide" data-act="hrresdone">Done</button></div>`}</div>`;
   else if (kind === 'breathe' || kind === 'rf') {
@@ -354,7 +353,7 @@ function vLab(kind) {
         <h3>How long</h3>${seg('brmin', [2, 3, 5, 10, 15, 20].map(m => [m, `${m} min`]), s.brMin, 'tight')}
         <h3>Feel each breath</h3>${seg('brhap', [['on', 'Vibrate'], ['off', 'Silent']], s.brHaptic, 'tight')}
         <button class="solid wide" data-act="labgo" data-k="breathe">Start · ${s.brMin} min</button>`
-      : `${para('Lie still with the strap on and follow the circle: five rates, two minutes each. Smooth, never forced.')}
+      : `${para('Lie still, strap on, and follow the circle: five rates, two minutes each.')}
         <button class="solid wide" data-act="labgo" data-k="rf" ${HR.conn === 'on' ? '' : 'disabled'}>Start · 10 min</button>`}`;
   } else if (kind === 'ortho') {
     body = running ? `<div class="strap st-live">${liveHead()}<p class="eyebrow center" id="labclock"></p><p class="sub center big" id="labstage"></p><button class="ghost wide" data-act="labstop">Cancel</button></div>`

@@ -1,0 +1,101 @@
+/* The toys with a job (toys.js): the weigh-in dial, the liquid kcal ring, a pinched portion, protein blocks, the morning
+   orb. Only transform and opacity move; the two canvases are drawn by script. */
+
+/* ---------- the weigh-in dial ---------- */
+.dial { position: relative; height: 88px; margin: 4px -20px 6px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; border-radius: 14px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.dial.held { cursor: grabbing; }
+.dial:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.dialwheel { position: absolute; left: 50%; top: 18px; width: 300px; height: 300px; margin-left: -150px; will-change: transform; transform-origin: 50% 50%; }
+.dialwheel svg { display: block; width: 300px; height: 300px; overflow: visible; }
+.dialwheel .rim { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.dialwheel .t { fill: none; stroke: var(--faint); stroke-width: 2; stroke-linecap: round; }
+.dialwheel .t.n { stroke: var(--ink2); stroke-width: 2.6; }
+.dialwheel text { fill: var(--soft); font-family: var(--sans); font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; text-anchor: middle; dominant-baseline: middle; }
+.dial .needle { position: absolute; left: 50%; top: 5px; width: 3px; height: 34px; margin-left: -1.5px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent); pointer-events: none; }
+.dial.spin .needle { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 80%, transparent); }
+
+/* ---------- the liquid kcal ring ---------- */
+.ring { position: relative; }
+/* The water takes a finger that lands in it (a circle: the corners stay the page's); the number over it keeps its own hold. */
+.ring canvas.liq { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; pointer-events: none; touch-action: none; clip-path: circle(41%); -webkit-tap-highlight-color: transparent; }
+.ring canvas.liq.on { pointer-events: auto; }
+.ring canvas.liq.on { opacity: 1; }
+.still .ring canvas.liq { display: none; }
+
+/* ---------- a portion being pinched ---------- */
+.mlist li { touch-action: pan-y; }
+.mlist li.pinching { transform: scale(1.025); background: color-mix(in srgb, var(--fuel) 10%, transparent); border-radius: 12px; transition: transform var(--t-fast) var(--spring-light); }
+
+/* ---------- protein as blocks ---------- */
+.pstack { position: relative; margin: 10px 0 4px; padding-top: 6px; }
+.pblocks { display: grid; grid-template-columns: repeat(var(--slots), 1fr); gap: 2px; align-items: end; height: 16px; }
+.pblocks i { display: block; height: 100%; border-radius: 3px; background: color-mix(in srgb, var(--pro) 14%, var(--track)); transform-origin: 50% 100%; }
+.pblocks i.on { background: var(--pro); }
+.pblocks i.part { background: linear-gradient(to top, var(--pro) calc(var(--f, .5) * 100%), color-mix(in srgb, var(--pro) 14%, var(--track)) 0); }
+.pblocks i.on.past, .pblocks i.part.past { background: color-mix(in srgb, var(--pro) 70%, var(--good)); }
+.pblocks i.new { animation: pbdrop .7s var(--spring-medium) both; animation-delay: calc(var(--n, 0) * 80ms); }
+@keyframes pbdrop {
+  0% { transform: translateY(-34px) scale(.9, 1.15); opacity: 0; }
+  35% { opacity: 1; }
+  62% { transform: translateY(0) scale(1.12, .8); }
+  82% { transform: translateY(0) scale(.97, 1.05); }
+  100% { transform: none; opacity: 1; }
+}
+.pline { position: absolute; top: 0; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink2); opacity: .55; pointer-events: none; }
+.pline.met { opacity: .9; }
+.pline::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 150%; margin: -75% 0 0 -11px; border-radius: 12px; background: var(--pro); opacity: 0; transform: scale(.4); }
+.pline.glow::after { animation: pglow 2s ease-out both; }
+@keyframes pglow { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: .55; transform: scale(1.1); } 60% { opacity: .3; transform: scale(1.5); } 100% { opacity: 0; transform: scale(1.9); } }
+
+/* ---------- the morning orb ---------- */
+.amorb { position: absolute; top: -30px; left: 50%; width: 168px; height: 168px; margin-left: -84px; color: var(--pro); pointer-events: none; }
+.mring > div { position: relative; z-index: 1; }
+.st-record .amorb { color: var(--good); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pblocks i.new { animation: none; }
+  .pline.glow::after { animation: none; }
+}
+
+/* ---------- Food: find first, the day's summary folded (view-food.js) ---------- */
+.ffind { display: flex; gap: 8px; margin: 10px 0 2px; min-width: 0; }
+.ffbox, .ffq { display: flex; align-items: center; gap: 8px; min-height: 46px; border: 0; border-radius: 16px; background: var(--bg2); box-shadow: var(--shadow), var(--hi); color: var(--soft); font: 500 15px var(--sans); padding: 0 14px; }
+.ffbox { flex: 1; min-width: 0; text-align: left; }
+.ffbox span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ffq { flex: none; color: var(--ink); font-weight: 650; padding: 0 12px; min-width: 46px; justify-content: center; }
+.ffbox svg, .ffq svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ffcopy { padding-top: 6px; padding-bottom: 2px; }
+.fsum.mini { padding: 10px 12px 12px; }
+.fsmini { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; border: 0; background: none; color: inherit; padding: 0; text-align: left; font: inherit; }
+.fsmini .fsk { display: grid; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.fsmini .fsk .num { white-space: nowrap; }
+.fsmini .fsk .num { font-size: 24px; line-height: 1.05; }
+.fsmini .fsk .sub, .fsmini .fsp i { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fsmini .fsp { display: grid; gap: 4px; flex: 0 1 92px; min-width: 64px; overflow: hidden; }
+.fsmini .fsp .num { white-space: nowrap; }
+.fsmini .fsp .num { font-size: 15px; }
+.fsmini .fsp i { font-style: normal; font-size: 11px; color: var(--soft); }
+.fsmini .fsp .pmeter { width: 100%; }
+.fsmini .chev { flex: none; color: var(--faint); }
+.fsmini .chev svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; transform: rotate(90deg); }
+.fsum.mini .coach { margin-top: 10px; padding: 9px 12px; font-size: 13px; }
+.fsfold { display: flex; align-items: flex-end; gap: 8px; }
+.fsfold .coach { flex: 1; min-width: 0; }
+.fsfold .mini { flex: none; }
+.fsfold .fsfoldb { min-width: 44px; min-height: 36px; display: grid; place-items: center; }
+.fsfold .fsfoldb svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; transform: rotate(-90deg); }
+@media (max-width: 360px) { .fsmini .fsp { width: 74px; } .fsmini { gap: 9px; } }
+
+/* A chart you can read by touch (ui.js chart with read, feel.js): a cursor that follows the finger, the day on top. */
+.chart.rd { touch-action: pan-y; cursor: ew-resize; -webkit-user-select: none; user-select: none; }
+.chart.rd:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.chart .cur { stroke: var(--c, var(--accent)); stroke-width: 1.4; opacity: .35; transition: transform .22s var(--spring); }
+.chart.rd.on .cur { opacity: .9; transition: none; }
+.chart .rdout { font-weight: 600; fill: var(--ink); }
+.chart.tm { --c: var(--sleep); }
+.chart.tm .b { opacity: .75; }
+.chart.tm .b.off { fill: var(--warn, var(--heart)); opacity: .7; }
+.key .k.goal { height: 0; border-top: 2px dashed var(--soft); border-radius: 0; }
+.key .k.b { background: var(--sleep); opacity: .75; }
+.key .k.b.off { background: var(--warn, var(--heart)); }

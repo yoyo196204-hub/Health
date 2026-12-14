@@ -2,7 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- No INTERNET permission: nothing logged in the app, and nothing read from the watch, can leave the phone. -->
+    <!-- Internet, for one thing only: asking GitHub for a newer Health release and downloading it (Updater.kt). The
+         page inside the app still cannot reach the internet (MainActivity answers every request it makes from the
+         app's own files, and its security policy allows nothing else), so nothing logged in the app, and nothing
+         read from the watch, leaves the phone. Plain http is refused (res/xml/network_security_config.xml). -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Health Connect, read-only. Each type is optional; the app uses whatever is allowed. -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
@@ -31,12 +35,18 @@
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
 
     <!-- Haptics come from the phone's vibration engine. -->
+    <!-- Usage access, which you allow yourself in Android settings: late-evening phone use is set beside that night's
+         sleep, read and kept on the phone only. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Asking once to be left out of battery optimisation, so OxygenOS does not stop a strap session or a reminder. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Reminders: notifications, and setting them again after the phone restarts. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Installing a newer health.apk found in a folder you chose (Updater.kt). Nothing is downloaded: there is no
+         internet permission. Only an APK of this app, newer, and signed with its permanent key is ever offered. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Bluetooth for the Polar H9. Location is only needed for scanning on Android 11 and older. -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
@@ -62,6 +72,7 @@
     <application
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:label="${appLabel}"
         android:theme="@style/Health">
 
@@ -94,6 +105,12 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <!-- A reminder answered from the notification (a typed weight, the same breakfast): queued for the page (Acts.kt). -->
+        <receiver android:name=".ActReceiver" android:exported="false" />
+
+        <!-- Android's answer to an update install: confirm, installed, or why not (Updater.kt). -->
+        <receiver android:name=".InstallResult" android:exported="false" />
 
         <!-- The home-screen widget: today's three rings and the kcal left. -->
         <receiver android:name=".TodayWidget" android:exported="false" android:label="@string/widget_name">

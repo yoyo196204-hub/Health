@@ -1,0 +1,78 @@
+/* Due → Do → Done, opening where you need it, and the gestures (flow.js). */
+
+/* Out of sight, still read aloud and reachable by keyboard; seen when focused. */
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.vh:focus-visible { position: static; width: auto; height: auto; margin: 6px 0 0; padding: 6px 12px; clip: auto; overflow: visible; border-radius: 999px; background: var(--bg3, var(--bg2)); color: var(--ink); font: 600 13px/1.2 var(--sans); }
+
+/* The done state: a tick that pops in, and the card's tint settling. */
+.nextcard.settled { animation: due-settle .5s var(--spring-medium) both; background: color-mix(in srgb, var(--c) 9%, var(--bg2, transparent)); }
+.nextcard.settled .ti { background: var(--c); color: var(--bg, #fff); animation: due-tick .45s var(--spring-medium) .05s both; }
+@keyframes due-settle { from { transform: scale(.97); } }
+@keyframes due-tick { from { transform: scale(.4); opacity: 0; } }
+
+/* The line over Heart when the app opened there for the morning check. */
+.ctxline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; padding: 8px 10px 8px 14px; border-radius: 14px; background: color-mix(in srgb, var(--heart) 10%, transparent); font: 500 14px/1.3 var(--sans); color: var(--ink); }
+
+/* What a pull brought in: a strip under the top of the screen. */
+#chg { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); z-index: 60; display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 32px); overflow-x: auto; scrollbar-width: none;
+  padding: 6px 6px 6px 12px; border-radius: 999px; background: var(--bg2, #222); box-shadow: var(--shadow, 0 6px 24px rgba(0, 0, 0, .25)); transform: translate(-50%, -140%); opacity: 0; transition: transform var(--t-in) var(--spring-medium), opacity .2s; }
+#chg.on { transform: translate(-50%, 0); opacity: 1; }
+#chg .chg-h { font: 600 12px/1 var(--sans); color: var(--soft); text-transform: uppercase; letter-spacing: .06em; flex: none; }
+#chg .chgi { display: inline-flex; align-items: center; gap: 5px; flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; text-decoration: none; color: var(--ink); font: 600 13px/1 var(--sans); background: color-mix(in srgb, var(--c) 14%, transparent); }
+#chg .chgi svg { width: 15px; height: 15px; fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#chg .chgx { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--soft); font-size: 20px; }
+
+/* Hold a number: it lifts a little while held. */
+.num.whypress, [data-why].whypress .num { transition: transform var(--t-in) var(--ease), color var(--t-in); transform: scale(1.06); color: var(--accent); }
+
+/* The meal the app opened for. */
+.mtile.focusnow { animation: due-pulse 1.2s ease-in-out 2; outline: 2px solid var(--fuel); outline-offset: 2px; }
+@keyframes due-pulse { 50% { transform: scale(1.04); } }
+
+/* You › Feel: the gestures. */
+.gest li { padding: 8px 0; }
+
+.still .nextcard.settled, .still .nextcard.settled .ti, .still .mtile.focusnow, .still #chg { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .nextcard.settled, .nextcard.settled .ti, .mtile.focusnow { animation: none; } }
+
+/* The gesture hint is a full-width note on a wide screen, like the banners: it is not one of the columns the cards flow into. */
+body.dash #view > .callout.hint { column-span: all; }
+
+/* ---------- You: the settings in three groups (view-me.js) ---------- */
+.mgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.mgrp { min-width: 0; }
+.mgrp > .eyebrow { margin: 0 2px 5px; font-size: 11px; line-height: 1.2; }
+.mrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.mrow .mtile { min-width: 0; }
+.mrow .mtile b, .mrow .mtile .sub { overflow-wrap: anywhere; }
+/* Grouped tiles on a phone stay as short as the old single grid: a smaller icon and less padding pay for the group names. */
+@media (max-width: 759px) {
+  .mgrid { gap: 6px; }
+  .mgrp > .eyebrow { margin-bottom: 3px; }
+  .mrow .mtile { padding: 6px 4px 5px; gap: 2px; }
+  .mrow .mtile .mi { width: 26px; height: 26px; border-radius: 9px; }
+  .mrow .mtile .mi svg { width: 15px; height: 15px; }
+}
+/* A wide screen: the three groups side by side, the plan and the app narrower than the data. */
+@media (min-width: 760px) {
+  .mgrid { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 2fr); gap: 14px; align-items: start; }
+  .mgrp:nth-child(1) .mrow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mgrp:nth-child(2) .mrow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .mgrp:nth-child(3) .mrow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 760px) and (max-width: 1099px) {
+  .mgrid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .mgrp:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Reminders, feel and updates on one page, each under its own heading. */
+.setgrp { margin: 8px 0 18px; scroll-margin-top: 72px; }
+.setgrp > .grph { font: 650 20px/1.2 var(--sans); margin: 18px 0 2px; letter-spacing: -.01em; }
+/* A page of settings on a wide screen: two columns, a section never split between them. */
+@media (min-width: 900px) {
+  body.setting main:has(.setpage.cols) { max-width: 1240px; }
+  .setpage.cols { columns: 2 360px; column-gap: 26px; }
+  .setpage.cols > :is(.block, .setgrp > .block, .note, p), .setpage.cols .setgrp > * { break-inside: avoid; }
+  .setpage.cols > .jumps { column-span: all; }
+  .setpage.cols .setgrp > .grph { break-after: avoid; }
+}

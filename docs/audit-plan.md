@@ -53,7 +53,8 @@ The trouble is in what the app tells the user, and in how much of it there is.**
 7. **Every name is global**: about 45 scripts load in order into one global scope, with 30–76 top-level names each (`store.js` 76,
    `h9.js` 75). The order of `index.html` holds the whole dependency graph, and the same list is copied by hand into `sw.js`.
 8. **`styles.css` is 151 KB** (1,764 lines). No one has measured how much of it is unused.
-9. **Errors swallowed silently** in 28 places (`catch {}` / `.catch(() => {})`), the most in `h9.js` (6) and `store.js` (5).
+9. **Errors swallowed silently** in 28 places (`catch {}` / `.catch(() => {})`), the most in `h9.js` (6) and `store.js` (5). *Done in Wave 4 (data safety): each now goes to the error log with where it happened; the ones that touch your data are
+   marked and counted in Storage health. The few left quiet (sound, vibration, wake lock, share sheet) are expected and commented.*
 
 ### D. Product weaknesses (things that should be better)
 
@@ -71,6 +72,13 @@ Work in waves. Each wave is one PR, has its own tests, and can ship by itself. W
 make sure it can't come back.
 
 ### Wave 1: Make every number agree (A1–A6), about 1 day
+
+*Done (Batch 1, Dec 2026): `facts.js` holds one function per shared figure (burn, burn used for the target, kcal and protein
+targets, recovery, verdict, HRV range, sleep, weight trend, data-check count), each returning `{ value, lo, hi, n, sources,
+confidence, word }`. Screens print `fact(key)`, marked `data-fact`, and `test/browser.js` renders every screen and fails if
+one figure prints two ways. Also from one real backup: the watch is named by the app that supplies sleep and heart rate,
+steps far below the watch's own walks are caught and a better source used, confirmed outliers stay out of baselines,
+weigh-ins are not bridged across gaps over 30 days, partial days stay out of the burn, and openGym can be switched off.*
 
 The idea is **one source of truth for each figure**. Add `facts.js` with one function per figure the user sees
 (`fact.burn()`, `fact.recovery()`, `fact.range()` …). Each returns `{ value, lo, hi, n, sources, confidence, word }`. Every

@@ -1,0 +1,70 @@
+{
+ "expect": {
+  "checks": [
+   [
+    "All 5 passed",
+    "All 5 passed"
+   ],
+   [
+    "All 5 passed · 2 need more data",
+    "All 5 passed"
+   ],
+   [
+    "1 off · 3 passed",
+    "1 off"
+   ],
+   [
+    "2 worth a look · 3 passed",
+    "2 worth a look"
+   ],
+   [
+    "1 off · 1 worth a look · 0 passed",
+    "1 off · 1 worth a look"
+   ],
+   [
+    "2 off · 1 worth a look · 4 passed",
+    "2 off · 1 worth a look"
+   ]
+  ],
+  "bmi": [
+   [
+    "BMI 17 (Asian cut-offs)",
+    "In under 18.5, the underweight band. Your waist says more about risk than BMI does."
+   ],
+   [
+    "BMI 18.5 (Asian cut-offs)",
+    "In under 18.5, the underweight band. Your waist says more about risk than BMI does."
+   ],
+   [
+    "BMI 18.5 (Asian cut-offs)",
+    "In the healthy band (18.5 to 23). Your waist says more about risk than BMI does."
+   ],
+   [
+    "BMI 23 (Asian cut-offs)",
+    "In the healthy band (18.5 to 23). Your waist says more about risk than BMI does."
+   ],
+   [
+    "BMI 23 (Asian cut-offs)",
+    "In the overweight band (23 to 25). Your waist says more about risk than BMI does."
+   ],
+   [
+    "BMI 25 (Asian cut-offs)",
+    "In the overweight band (23 to 25). Your waist says more about risk than BMI does."
+   ],
+   [
+    "BMI 25 (Asian cut-offs)",
+    "In the obese band (25 and over). Your waist says more about risk than BMI does."
+   ],
+   [
+    "BMI 31.3 (Asian cut-offs)",
+    "In the obese band (25 and over). Your waist says more about risk than BMI does."
+   ]
+  ],
+  "upper": [
+   "",
+   "A",
+   "Your usual",
+   "Ready"
+  ]
+ }
+}

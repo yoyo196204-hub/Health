@@ -23,10 +23,9 @@ function coach(T, t, k = day) {
   if (!pick.length) return `${lead}${Math.round(pLeft)} g protein short with ${fmt(Math.max(0, kLeft))} kcal left. Whey in water is the leanest fix: 24 g for 120 kcal.`;
   return `${lead}${Math.round(pLeft)} g protein to go. ${pick.map(f => `${f.u.replace(/ \(.*/, '')} ${f.n.toLowerCase()}`).join(' + ')} gives ${Math.round(p)} g for ${fmt(kc)} kcal.`;
 }
-function nextMeal() { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 18 ? 'snack' : 'dinner'; }
 const mealName = m => MEALS.find(x => x[0] === m)?.[1] || m;
 // The colour a day earns: green within 10% of the target, red more than 10% over, saffron under.
-function dayColor(k, T = targets()) { const t = totals(k), f = t.k / T.kcal; return !t.n ? 'var(--track)' : f > 1 + OK.kcal ? 'var(--bad)' : f >= 1 - OK.kcal ? 'var(--good)' : 'var(--fuel)'; }
+function dayColor(k, T = targets()) { const t = totals(k), f = t.k / T.kcal; return !t.n ? 'var(--track)' : f > 1 + OK.kcal ? 'var(--mid)' : f >= 1 - OK.kcal ? 'var(--good)' : 'var(--fuel)'; }
 
 // ---------- the diary ----------
 // The week the day sits in, Monday first: each day a ring of its calories against the target. Tap one to go to it;
@@ -42,30 +41,62 @@ function dayStrip() {
   }).join('')}</nav>`;
 }
 // The day at a glance: what is left as a ring, eaten / target / burn beside it, the four macros, and one suggestion.
+// The day's summary folds to one row on a phone, so the meals are on screen without scrolling. A tap opens the whole
+// card (ring, macros, burn); the choice is kept. On a wide screen it starts open.
+const FSUM_KEY = 'health.fsum';
+function fsumOpen() { try { const v = localStorage.getItem(FSUM_KEY); return v !== 'shut'; } catch (e) { return true; } }
+function foodMini(T, t) {
+  const left = T.kcal - t.k, over = left < 0, pf = T.protein ? clamp(t.p / T.protein * 100, 0, 100) : 0;
+  return `<section class="card fsum mini" id="fuel">
+    <button class="fsmini" data-act="fsumtog" aria-expanded="false" aria-label="${fmt(Math.abs(left))} kcal ${over ? 'over' : 'left'}, protein ${Math.round(t.p)} of ${T.protein} g. Show the whole day">
+      ${ring('fuelmini' + day, t.k / T.kcal, { c: over ? 'var(--mid)' : 'var(--fuel)', size: 46, stroke: 11, over: t.k > T.kcal })}
+      <span class="grow fsk"><b class="num">${fmt(Math.abs(left))}</b><span class="sub">kcal ${over ? 'over' : 'left'} · ${fmt(t.k)} of ${fact('kcal')}</span></span>
+      <span class="fsp"><b class="num">${Math.round(t.p)}<i> / ${T.protein} g</i></b><span class="pmeter"><i style="width:${pf.toFixed(0)}%;background:var(--pro)"></i></span></span>
+      <span class="chev" aria-hidden="true">${ic('fwd')}</span></button>
+    <p class="coach">${coach(T, t)}</p></section>`;
+}
 function foodSummary(T, t) {
+  if (!fsumOpen()) return foodMini(T, t);
   const left = T.kcal - t.k, over = left < 0, M = T.model, lastLeft = foodSummary.last?.[day];
   (foodSummary.last ||= {})[day] = Math.abs(Math.round(left));
   const carbRef = Math.max(50, (T.kcal - 4 * T.protein - 0.3 * T.kcal) / 4), fatRef = 0.3 * T.kcal / 9;
   const LM = foodSummary.mac ||= {};
   const mac = (label, c, v, of, unit, tick) => { const key = day + label, now = Math.round(v), was = LM[key] ?? now; LM[key] = now;
     return `<div class="mac" style="--c:${c}"><span class="ml">${label}</span><b class="num"><span data-from="${was}" data-to="${now}" data-fmt="int">${now}</span><i>${of ? ` / ${of}` : ''} ${unit}</i></b>${meter2(v / (tick || of), c, null, false, 'mac' + key)}</div>`; };
-  const burn = M.unclean ? `${DASH}${burnSure(M)}` : `${fmt(M.E != null && M.conf !== 'calibrating' ? M.E : T.formula)}${burnSure(M, T.formula)}`;
+  const burn = `${fact('burn')}${burnSure(M, T.formula)}`;
   return `<section class="card fsum" id="fuel">
-    <div class="fs-top">${ring('fuel' + day, t.k / T.kcal, { c: over ? 'var(--bad)' : 'var(--fuel)', size: 118, stroke: 9, over: t.k > T.kcal, glow: true,
+    <div class="fs-top">${ring('fuel' + day, t.k / T.kcal, { c: over ? 'var(--mid)' : 'var(--fuel)', size: 118, stroke: 9, over: t.k > T.kcal, glow: true,
       inner: `<b class="num" data-from="${lastLeft ?? Math.abs(Math.round(left))}" data-to="${Math.abs(Math.round(left))}" data-fmt="int">${fmt(Math.abs(left))}</b><span>kcal ${over ? 'over' : 'left'}</span>` })}
-      <div class="fs-kv"><div><span>Eaten</span><b class="num">${fmt(t.k)}</b></div><div><span>Target ${info('kcal', 'Why this target')}</span><b class="num">${fmt(T.kcal)}</b></div><div><span>You burn ${info('burn', 'How your burn is worked out')}</span><b class="num">${burn}</b></div></div></div>
+      <div class="fs-kv"><div><span>Eaten</span><b class="num">${fmt(t.k)}</b></div><div><span>Target ${info('kcal', 'Why this target')}</span><b class="num">${fact('kcal')}</b>${sureOf('kcal')}</div><div><span>You burn ${info('burn', 'How your burn is worked out')}</span><b class="num">${burn}</b>${sureOf('burn')}</div></div></div>
     <div class="macs">${mac('Protein', 'var(--pro)', t.p, T.protein, 'g')}${mac('Carbs', 'var(--carb)', t.c, null, 'g', carbRef)}${mac('Fat', 'var(--fat)', t.ft, null, 'g', fatRef)}${mac('Fibre', 'var(--fibre)', t.fb, T.fibre, 'g')}</div>
+    ${proteinBlocks(t.p, T.protein, `Protein ${Math.round(t.p)} of ${T.protein} g`)}
     ${t.n && t.kn < t.k * 0.97 ? `<p class="sub small" style="margin:6px 0 0">Carbs and fat known for ${Math.round(t.kn / t.k * 100)}% of the day's energy.</p>` : ''}
-    <p class="coach">${coach(T, t)}</p></section>`;
+    <div class="fsfold"><p class="coach">${coach(T, t)}</p><button class="mini fsfoldb" data-act="fsumtog" aria-expanded="true" aria-label="Fold the day to one row">${ic('fwd')}</button></div></section>`;
+}
+// Find or type in a food from the top of Food, for the meal of the hour; and a day like yesterday in one tap.
+function foodFind(t) {
+  const y = shift(day, -1), yt = totals(y), m = nextMeal(), canCopy = !t.n && yt.n && day <= todayKey();
+  // When the card above already says this meal is not logged, its button opens the same search: one way in, not two.
+  const due = typeof DUE !== 'undefined' && DUE.food(), dupe = due && due.id === 'meal' && due.m === m;
+  return `${dupe ? '' : `<div class="ffind"><button class="ffbox" data-act="addto" data-m="${m}" data-k="${day}" data-c="find">${ic('search')}<span>Find ${mealName(m).toLowerCase()}</span></button>
+    <button class="ffq" data-act="addto" data-m="${m}" data-k="${day}" data-c="quick" aria-label="Quick add: just the calories and protein">${ic('plus')}</button></div>`}
+    ${canCopy ? `<div class="chips ffcopy"><button data-act="copyday">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Same as yesterday · ${fmt(yt.k)} kcal</button></div>` : ''}`;
 }
 // The foods you log most at a meal, for one tap from the diary.
 function usualFor(m, n = 3) {
   const fr = S.freq[m] || {}, logged = new Set((S.food[day] || []).filter(e => e.m === m).map(e => e.id));
   return [...new Set([...Object.keys(fr).sort((a, b) => fr[b] - fr[a]), ...USUAL[m]])].map(id => food(id)).filter(f => f && !logged.has(f.id)).slice(0, n);
 }
+// One line: yesterday's meal again and your most usual food for it (the + opens the rest). Also on Today's Next card.
+function mealChips(m, y, mt = totals(day, m), max = 3) {
+  const yt = totals(y, m), chips = [];
+  if (!mt.n && yt.n) chips.push(`<button class="chip" data-act="copy" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Yesterday’s · ${fmt(yt.k)}</button>`);
+  for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push(`<button class="chip" data-act="q" data-m="${m}" data-id="${esc(f.id)}" data-d="1">+ ${esc(f.n.replace(/ \(.*| \/.*/, ''))} <span class="muted">${fmt(f.k)}</span></button>`);
+  return chips.slice(0, max);
+}
 function mealCard(T, m, label, y) {
   const mt = totals(day, m), main = m !== 'snack', list = S.food[day] || [];
-  const rows = list.map((e, i) => [e, i]).filter(([e]) => e.m === m).map(([e, i]) => `<li data-flash="${esc(m + e.id)}" data-swipe="fdelrow" data-i="${i}" data-press="fentry">` +
+  const rows = list.map((e, i) => [e, i]).filter(([e]) => e.m === m).map(([e, i]) => `<li data-flash="${esc(m + e.id)}" data-swipe="fdelrow" data-again="fagain" data-l="${day < todayKey() ? 'Add today' : 'Again'}" data-i="${i}" data-press="fentry">` +
     `<button class="rowbtn grow" data-act="fedit" data-i="${i}"><span class="nm">${esc(e.n)}</span>` +
     `<span class="sub">${esc(portion(e))} · ${r1(e.p * e.q)} g protein</span></button><span class="kc num">${fmt(e.k * e.q)}<i>kcal</i>` +
     `</span></li>`);
@@ -73,14 +104,14 @@ function mealCard(T, m, label, y) {
   const pm = main && mt.n ? `<span class="pm" title="Protein against ${T.perMeal} g for a main meal">` +
     `<span class="${pOk ? 'ok' : ''}">${Math.round(mt.p)} / ${T.perMeal} g</span><span class="pmeter">` +
     `<i style="width:${clamp(mt.p / T.perMeal * 100, 0, 100).toFixed(0)}%" class="${pOk ? 'ok' : ''}"></i></span></span>` : '';
-  const yt = totals(y, m), chips = [];
-  if (!mt.n && yt.n) chips.push(`<button class="chip" data-act="copy" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Yesterday’s · ${fmt(yt.k)}</button>`);
-  // One line: yesterday's meal again and your most usual food for it (the + opens the rest).
-  for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push(`<button class="chip" data-act="q" data-m="${m}" data-id="${esc(f.id)}" data-d="1">+ ${esc(f.n.replace(/ \(.*| \/.*/, ''))} <span class="muted">${fmt(f.k)}</span></button>`);
-  return `<section class="meal card ${mt.n ? '' : 'empty'}" id="meal-${m}">
+  // An empty main meal on a day that has begun: one tap says you skipped it (skipped is not the same as not logged).
+  const sk = main && !mt.n && mealSkipped(day, m), chips = sk ? [] : mealChips(m, y, mt);
+  if (main && !mt.n && day <= todayKey()) chips.push(`<button class="chip ${sk ? 'on' : ''}" data-act="skip" data-m="${m}" aria-pressed="${sk}">${sk ? '✓ Skipped' : 'Skipped'}</button>`);
+  return `<section class="meal card ${mt.n ? '' : 'empty'}${paneMeal() === m ? ' adding' : ''}" id="meal-${m}">
     <div class="mh"><span class="ico" style="--c:var(--fuel)">${ic(MEAL_IC[m])}</span><h2>${label}${mt.n ? `<span class="sub num">` +
       `<span data-from="${(mealCard.last ||= {})[day + m] ?? Math.round(mt.k)}" data-to="${(mealCard.last[day + m] = Math.round(mt.k))}" data-fmt="int">${fmt(mt.k)}</span> kcal</span>`
-          : chips.length ? '' : '<span class="sub num">Nothing yet</span>'}</h2>${pm}<a class="plus" href="#add-${m}" aria-label="Add to ${label}">${ic('plus')}</a>` +
+          : chips.length > 1 || sk ? '' : '<span class="sub num">Nothing yet</span>'}</h2>${pm}${paneMeal() ? `<button class="plus" data-act="addmeal" data-v="${m}" aria-label="Add to ${label}" aria-pressed="${m === PANE.m}">${ic('plus')}</button>`
+        : `<a class="plus" href="#add-${m}" aria-label="Add to ${label}">${ic('plus')}</a>`}` +
       `</div>
     ${rows.length ? `<ul class="mlist">${rows.join('')}</ul>` : ''}
     ${chips.length ? `<div class="mempty">${chips.join('')}</div>` : ''}
@@ -91,7 +122,7 @@ function fullLine() {
   const done = isComplete(day);
   return `<div class="fullline">` +
     `<button class="chip ${done ? 'on' : ''}" data-act="full" aria-pressed="${done}">${done ? '✓ ' : ''}Complete day</button>` +
-    `<span class="grow">${done ? 'Counts toward learning your burn.' : 'Looks incomplete, so it is left out of learning your burn.'} ${why('logging', 'why')}</span>` +
+    `<span class="grow">${done ? 'Counts toward learning your burn.' : day === todayKey() && mealsMissing(day).length ? 'Still going: left out of your burn until each meal is logged or skipped.' : 'Looks incomplete, so it is left out of learning your burn.'} ${why('logging', 'why')}</span>` +
     `</div>`;
 }
 // Where the day's protein and energy went, meal by meal.
@@ -110,23 +141,30 @@ function nutritionCard(T, t) {
 // short most often, and foods from your own log that would close its usual gap. (Insights › Brief has the same in a
 // line; the grid that used to sit in Insights showed nothing more.)
 function proteinLine() {
+  const L = proteinLineText();
+  return L ? `<div class="navrow pmeal"><span class="grow"><span class="nm">Protein at each meal, 14 days</span><span class="sub"><b>${L.hit} of ${L.tot}</b> main meals reached ${L.target} g.${esc(L.tip)} ${why('spread', 'why')}</span></span></div>` : '';
+}
+// The same row in words (native.js shellFoodLines reads it): the count, and the meal that falls short most.
+function proteinLineText() {
   const P = proteinMeals(todayKey(), 14);
-  if (P.tot < 3) return '';
+  if (P.tot < 3) return null;
   const S1 = P.short;
-  const tip = !S1 ? '' : ` ${S1.label} short most, by about ${Math.round(S1.gap)} g: ${P.fix.length ? esc(fixText(P.fix)) : 'whey, usal, dahi or eggs'}.`;
-  return `<div class="navrow pmeal"><span class="grow"><span class="nm">Protein at each meal, 14 days</span><span class="sub"><b>${P.hit} of ${P.tot}</b> main meals reached ${P.target} g.${tip} ${why('spread', 'why')}</span></span></div>`;
+  const tip = !S1 ? '' : ` ${S1.label} short most, by about ${Math.round(S1.gap)} g${P.fix.length ? `: ${fixText(P.fix)}` : ''}.`;
+  return { hit: P.hit, tot: P.tot, target: P.target, tip, s: `${P.hit} of ${P.tot} main meals reached ${P.target} g.${tip}` };
 }
 function vFood() {
   const T = targets(), t = totals(day), isToday = day === todayKey(), y = shift(day, -1);
   const title = isToday ? 'Today' : day === shift(todayKey(), -1) ? 'Yesterday' : dateLabel(day, { weekday: 'long' });
   const right = isToday ? '' : '<button class="mini" data-act="today">Today ›</button>';
-  return `${appbar(title, `Food · ${dateLabel(day, { day: 'numeric', month: 'long' })}`, right)}
-    ${dayStrip()}
-    ${part(foodSummary, T, t)}
+  const diary = `${part(foodSummary, T, t)}
     <div class="meals">${MEALS.map(([m, label]) => part(mealCard, T, m, label, y)).join('')}</div>
     ${fullLine()}
     ${part(nutritionCard, T, t)}
-    ${foodLines()}`;
+    ${foodLines()}`, pm = paneMeal();
+  // On a tablet the diary and adding sit side by side: nothing to open, nothing to close.
+  return `${appbar(title, `Food · ${dateLabel(day, { day: 'numeric', month: 'long' })}`, right + tlLink(day))}
+    ${dayStrip()}${part(dueCard, 'food')}${pm ? '' : part(foodFind, t)}
+    ${pm ? `<div class="fsplit"><div class="fdiary">${diary}</div>${part(addPane, pm)}</div>` : diary}`;
 }
 // What 14 days of eating and your mornings say, as two rows of one card under the day.
 function foodLines() {
@@ -138,6 +176,11 @@ function foodLines() {
 // correction). One row: the effect with its 95% interval, or how many more mornings each side still needs. With
 // last night's dinner named, so the number is about something you can still see.
 function foodHrvLine() {
+  const s = foodHrvText();
+  return s ? `<a class="navrow fhrv" href="#review-links"><span class="ic" style="--c:var(--heart)">${ic('heart')}</span><span class="grow"><span class="nm">Food and your mornings</span><span class="sub">${esc(s)}</span></span><span class="chev">›</span></a>` : '';
+}
+// The same row in words (native.js shellFoodLines reads it).
+function foodHrvText() {
   if (!Object.keys(S.hrv).length) return '';
   const D = hrvDrivers(), F = id => D.factors.find(f => f.id === id), lines = [];
   const need = [];
@@ -151,7 +194,7 @@ function foodHrvLine() {
   else for (const [short, a, b] of need) lines.push(`${short}: ${a} more such and ${b} other mornings to read`);
   if (!lines.length) return '';
   const y = shift(todayKey(), -1), h = lastMealHour(y), last = h != null ? `Last eaten yesterday at ${hm(Math.round((h % 24) * 60))}${h >= 21 ? ' (late)' : ''}. ` : '';
-  return `<a class="navrow fhrv" href="#review-links"><span class="ic" style="--c:var(--heart)">${ic('heart')}</span><span class="grow"><span class="nm">Food and your mornings</span><span class="sub">${last}${lines.map(esc).join('. ')}.</span></span><span class="chev">›</span></a>`;
+  return `${last}${lines.join('. ')}.`;
 }
 
 // ---------- failsafes ----------
@@ -213,7 +256,6 @@ function lev(a, b) {
   }
   return prev[b.length];
 }
-const fnorm = x => String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 function searchFoods(q) {
   const words = fnorm(q).split(' ').filter(Boolean);
   if (!words.length) return [];
@@ -242,15 +284,6 @@ function searchFoods(q) {
   // Near-spellings are offered only when the exact words find little: they are for typos, not for widening a search.
   const exact = out.filter(x => !x[2]);
   return (exact.length >= 5 ? exact : out).sort((a, b) => b[0] - a[0]).slice(0, 60).map(x => x[1]);
-}
-// Every different food logged in the last three weeks, newest first, with its numbers as you last logged it, so an
-// edited entry or a quick add comes back exactly as it was.
-function recentFoods() {
-  return cached('recentFoods', () => {
-    const seen = new Map();
-    for (const k of Object.keys(S.food).sort().reverse().slice(0, 21)) for (const e of [...S.food[k]].reverse()) if (!seen.has(e.id)) seen.set(e.id, e);
-    return [...seen.values()].slice(0, 40);
-  });
 }
 // The food behind a row: the library, your own foods, then what you logged recently.
 function pickFood(id) { return food(id) || (S.food[day] || []).find(x => x.id === id) || recentFoods().find(x => x.id === id); }
@@ -329,25 +362,32 @@ function addRows(meal) {
   }
   return allFoods().filter(f => f.cat === cat).map(f => row(f, f.cat === 'mine')).join('');
 }
-function addFoot(meal) {
+function addFoot(meal, pane) {
   const t = totals(day, meal), T = targets(), all = totals(day), left = T.kcal - all.k;
   const bar = t.n && t.kn ? `<div class="mbar"><i class="mp" style="flex:${4 * t.p}"></i><i class="mc" style="flex:${4 * t.c}"></i><i class="mf" style="flex:${9 * t.ft}"></i></div>` : '<div class="mbar"></div>';
   return `<div><b class="num">${t.n ? `${mealName(meal)} · ${fmt(t.k)} kcal · ${Math.round(t.p)} g protein` : `Nothing in ${mealName(meal).toLowerCase()} yet`}</b>${bar}<span class="sub num">` +
     `<span class="${left < 0 ? 'down' : ''}">${fmt(Math.abs(left))} kcal ${left < 0 ? 'over' : 'left'} today</span> · protein ${Math.round(all.p)}/${T.protein} g</span>` +
-    `</div><button class="solid" data-act="close">Done</button>`;
+    `</div>${pane ? '' : '<button class="solid" data-act="close">Done</button>'}`;
 }
-function vAdd(meal) {
+// The search, the meal and the lists: the add page on a phone, the pane beside the diary on a tablet (wide.js).
+function addHead(meal) {
   const counts = { recent: recentFoods().length, thali: S.plates.length + THALI.length, mine: S.custom.length };
-  const when = day === todayKey() ? 'today' : dateLabel(day, { weekday: 'short', day: 'numeric', month: 'short' });
-  return `${masthead(`Add to ${mealName(meal).toLowerCase()}`, `Food · ${when}`, { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>` })}
-    <div class="addhead">${seg('addmeal', MEALS, meal, 'tight')}<div class="searchbar">${ic('search', 'class="mag"')}<input id="q" type="search" placeholder="Search: roti, dal, anda…" value="${esc(query)}" autocomplete="off" enterkeyhint="search" aria-label="Search foods">` +
+  return `<div class="addhead">${seg('addmeal', MEALS, meal, 'tight')}<div class="searchbar">${ic('search', 'class="mag"')}<input id="q" type="search" placeholder="Search: roti, dal, anda…" value="${esc(query)}" autocomplete="off" enterkeyhint="search" aria-label="Search foods">` +
       `<button class="clr" data-act="qclear" aria-label="Clear the search" ${query ? '' : 'hidden'}>×</button>` +
       `<button class="scanbtn" data-act="scango" data-m="${meal}" data-k="${day}" aria-label="Look up a barcode">${ic('scan')}</button>` +
       `</div>
     <div class="chips" id="chips">${CATS.map(([c, l]) => `<button class="${c === cat && !query ? 'on' : ''}" data-act="cat" data-c="${c}">${l}${counts[c] ? `<i class="cnt">${counts[c]}</i>` : ''}</button>`).join('')}</div>
     </div><p class="hint">Tap to add one · hold, or swipe right, for any amount</p>
-    <ul class="foods" id="rows">${addRows(meal)}</ul>
+    <ul class="foods" id="rows">${addRows(meal)}</ul>`;
+}
+function vAdd(meal) {
+  const when = day === todayKey() ? 'today' : dateLabel(day, { weekday: 'short', day: 'numeric', month: 'short' });
+  return `${masthead(`Add to ${mealName(meal).toLowerCase()}`, `Food · ${when}`, { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>` })}
+    ${addHead(meal)}
     <footer class="addfoot" id="foot">${addFoot(meal)}</footer>`;
+}
+function addPane(meal) {
+  return `<aside class="addpane" id="addpane" aria-label="Add to ${mealName(meal).toLowerCase()}">${addHead(meal)}<footer class="addfoot" id="foot">${addFoot(meal, true)}</footer></aside>`;
 }
 function bump(meal, f, d) {
   if (!f) return;
@@ -381,7 +421,11 @@ function milestones() {
   if (!w) return;
   if (FS.held && Date.now() - FS.held < 300) { FS.held = 0; bump.was = w; return void setTimeout(milestones, 4600); }
   const T = targets(), b = w.t, a = totals(w.day);
-  if (b.p < T.protein && a.p >= T.protein) { buzz('done'); toast(`Protein target reached: ${Math.round(a.p)} of ${T.protein} g`, 3200); }
+  if (b.p < T.protein && a.p >= T.protein) {
+    buzz('done'); toast(`Protein target reached: ${Math.round(a.p)} of ${T.protein} g`, 3200);
+    // The line lights up the first time it is crossed in a day; confetti only for the first protein target of a week.
+    if (w.day === todayKey()) { proteinGlow(); if (firstProteinOfWeek(w.day, T.protein, k => totals(k).p, weekStart, shift)) celebrate('protein'); }
+  }
   else if (b.k <= T.kcal && a.k > T.kcal) { buzz('warn'); toast(`${fmt(a.k - T.kcal)} kcal past the target. The weekly average is what counts.`, 4200); }
   else if (b.k <= T.kcal * FS.dayX && a.k > T.kcal * FS.dayX) { buzz('warn'); toast(`${fmt(a.k)} kcal on ${w.day === todayKey() ? 'today' : dateLabel(w.day, { weekday: 'long' })}: more than twice the target. Worth a look for an entry logged twice.`, 6000); }
 }
@@ -512,12 +556,39 @@ SWIPE.fdelrow = el => {
   save(); render();
   undoable(`${e.n} removed`, () => { (S.food[k] ||= []).splice(i, 0, e); });
 };
+// Swiped right: the same again. On today the same amount goes into the same meal once more (a second cup of tea); on
+// a day gone it is logged for today at the same meal, which is how a breakfast eaten every day is logged.
+SWIPE.fagain = el => {
+  const e = (S.food[day] || [])[+el.dataset.i];
+  if (!e) return render();
+  const was = day, k = day < todayKey() ? todayKey() : day;
+  day = k;
+  const sn = snapDay(k);
+  bump(e.m, e, e.q);
+  day = was;
+  buzz('ok'); render();
+  addedToast(`${e.n} again · ${k === was ? whereTo(e.m, k) : `${mealName(e.m).toLowerCase()}, today`}`, sn, e.k * e.q, e.q);
+};
 function foodAct(a, el) {
+  if (a === 'fsumtog') { try { localStorage.setItem(FSUM_KEY, fsumOpen() ? 'shut' : 'open'); } catch (e) { /* kept for this session only */ } buzz('tick'); render(); return true; }
+  if (a === 'copyday') {
+    const y = shift(day, -1), k = day;
+    if ((S.food[k] || []).length || !(S.food[y] || []).length) return true;
+    const added = S.food[y].map(x => ({ ...x }));
+    S.food[k] = added; save(); render();
+    doneToast(`${plural(added.length, 'food')} copied from yesterday`, () => { if (S.food[k] === added) delete S.food[k]; });
+    return true;
+  }
   if (a === 'gday') { const k = el.dataset.k; if (!k || k > todayKey()) return true; if (tab !== 'food') { day = k; location.hash = 'food'; return true; } if (k === day) return true; transition(k < day ? 'back' : 'fwd', () => { day = k; buzz('tick'); render(); }); return true; }
-  if (a === 'addmeal') { const m = el.dataset.v; if (m && overlay?.type === 'add' && m !== overlay.key) { buzz('tick'); location.replace(`#add-${m}`); } return true; }
-  if (a === 'qweigh') { const i = document.querySelector('input[data-log="weights"]'); if (i) { i.scrollIntoView({ block: 'center', behavior: motionOK() ? 'smooth' : 'auto' }); setTimeout(() => i.focus(), motionOK() ? 350 : 0); } return true; }
+  if (a === 'addmeal') {
+    const m = el.dataset.v;
+    if (m && overlay?.type === 'add' && m !== overlay.key) { buzz('tick'); location.replace(`#add-${m}`); }
+    else if (m && paneMeal() && m !== PANE.m) { PANE.m = m; ADDORDER.meal = null; buzz('tick'); render(); }
+    return true;
+  }
+  if (a === 'qweigh') { const i = document.querySelector('input[data-log="weights"]'); if (i) { i.scrollIntoView({ block: 'center', behavior: motionOK() ? 'smooth' : 'auto' }); setTimeout(() => typeIn(i), motionOK() ? 350 : 0); } return true; }
   if (a === 'fedit') { openPop({ kind: 'fedit', i: +el.dataset.i }); return true; }
-  if (a === 'qclear') { query = ''; const q = $('#q'); if (q) { q.value = ''; q.focus(); } el.hidden = true; $('#rows').innerHTML = addRows(overlay.key); $$('#chips button').forEach(b => b.classList.toggle('on', b.dataset.c === cat)); buzz('tick'); return true; }
+  if (a === 'qclear') { query = ''; const q = $('#q'); if (q) { q.value = ''; typeIn(q); } el.hidden = true; $('#rows').innerHTML = addRows(addMeal()); $$('#chips button').forEach(b => b.classList.toggle('on', b.dataset.c === cat)); buzz('tick'); return true; }
   if (a === 'cedit') { openPop({ kind: 'cedit', id: el.dataset.id }); return true; }
   if (a === 'psaveopen') { openPop({ kind: 'plate', m: el.dataset.m }); return true; }
   if (a === 'csave') {

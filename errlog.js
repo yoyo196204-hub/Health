@@ -29,22 +29,23 @@ function errVersion() {
   return v;
 }
 // err: an Error, an ErrorEvent-like {message, filename, lineno} or a string; o: options, or a place name
-// ('h9:draft') shown before the file:line. Never throws.
-function logError(err, o = {}) {
+// ('h9:draft') shown before the file:line; data: the error touches your data (a copy not written or not read), so
+// Storage health counts it (safe.js). Never throws.
+function logError(err, o = {}, data = false) {
   try {
     if (typeof o === 'string') { const w = errWhere(err?.stack); o = { at: w ? `${o} · ${w}` : o }; }
     const m = String(err?.message ?? err?.reason ?? err ?? 'Unknown error').slice(0, 300) || 'Unknown error';
     const at = o.at || errWhere(err?.stack, o.file, o.line), now = o.t || Date.now();
     const list = errList(), last = list[0];
     if (last && last.m === m && last.at === at && now - last.t < 60e3) { last.n = (last.n || 1) + 1; last.t = now; }
-    else list.unshift({ m, at, s: o.s || errScreen(), t: now, v: o.v || errVersion() });
+    else list.unshift(Object.assign({ m, at, s: o.s || errScreen(), t: now, v: o.v || errVersion() }, data || o.d ? { d: 1 } : {}));
     localStorage.setItem(ERRKEY, JSON.stringify(list.slice(0, ERRMAX)));
   } catch (e) { /* storage full or blocked: nothing more can be done */ }
 }
 function errClear() { try { localStorage.removeItem(ERRKEY); } catch (e) { /* storage blocked: there is no log to clear */ } }
 // Plain text for Copy: newest first, one error to a line.
 function errText(list = errList()) {
-  return list.map(e => `${new Date(e.t).toISOString()} | ${e.v} | ${e.s} | ${e.at || '?'} | ${e.m}${e.n > 1 ? ` (×${e.n})` : ''}`).join('\n');
+  return list.map(e => `${new Date(e.t).toISOString()} | ${e.v} | ${e.s} | ${e.at || '?'} | ${e.d ? '[data] ' : ''}${e.m}${e.n > 1 ? ` (×${e.n})` : ''}`).join('\n');
 }
 if (typeof addEventListener === 'function') {
   addEventListener('error', e => {

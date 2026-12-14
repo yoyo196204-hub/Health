@@ -2,6 +2,9 @@
 // Everything the app concludes from your data. Each function says what it uses; the evidence
 // behind each choice is in EVID (data.js) and is one tap away wherever the number is shown.
 
+// Training days a week: the programme's while openGym is in use (it is what you train), else the days you gave on Profile.
+// One figure, so the plan, the burn formula and the week's count never disagree.
+function trainDays() { return typeof ogOn === 'function' && ogOn() && PROGRAMS[S.settings.prog] ? PROGRAMS[S.settings.prog].per : S.profile.days; }
 function ageYears() { return (Date.now() - Date.parse(S.profile.dob)) / (365.25 * DAY); }
 
 // ---------- food ----------
@@ -50,23 +53,61 @@ function portion(e) {
   const ml = / ml\b/.test(e.u) ? 'ml' : 'g', u = e.q === 1 ? e.u : /^1 [a-z]/i.test(e.u) ? e.u.slice(2) : e.u;
   return `${e.q === 1 && /^1 /.test(e.u) ? '' : `${qtxt(e.q)} × `}${u}${g != null && !/\(\d/.test(e.u) ? ` · about ${Math.round(g)} ${ml}` : g != null && e.q !== 1 ? ` · ${Math.round(g)} ${ml}` : ''}`;
 }
-function mainMeals(k) { return ['breakfast', 'lunch', 'dinner'].filter(m => (S.food[k] || []).some(e => e.m === m)).length; }
-// A day counts toward the burn estimate only if it looks complete, unless you say otherwise.
+const mealLogged = (k, m) => (S.food[k] || []).some(e => e.m === m), mealSkipped = (k, m) => !!S.skip?.[k]?.includes(m);
+function mainMeals(k) { return MAIN_MEALS.filter(m => mealLogged(k, m)).length; }
+// Main meals neither logged nor marked skipped: missing, not zero.
+function mealsMissing(k) { return MAIN_MEALS.filter(m => !mealLogged(k, m) && !mealSkipped(k, m)); }
+// The main meals you usually eat: logged on at least half of the days with food within four weeks either side of k
+// (up to today), once there are 5 such days; before that, all three.
+function usualMeals(k) {
+  return cached('UM' + k, () => {
+    const now = todayKey(), ds = range(57, shift(k, 28)).filter(d => d !== k && d <= now && S.food[d]);
+    return ds.length < 5 ? MAIN_MEALS.slice() : MAIN_MEALS.filter(m => ds.filter(d => mealLogged(d, m)).length >= ds.length / 2);
+  });
+}
+// A day counts toward the burn estimate only if it looks complete, unless you say otherwise. Complete: at least 1,000
+// kcal, and every main meal logged or marked skipped, except that a past day may lack one meal you do not usually
+// log (someone who skips breakfast need not say so daily). Today is never complete until each main meal is logged or
+// skipped: a day with only lunch so far is partial, and a partial day would teach the burn that you eat little.
 function isComplete(k) {
   // A day past the plausible total (sane.js) stays on Food but counts toward nothing, unless you said it is right.
   if (!dayKcalOk(k)) return false;
   if (S.full[k] != null) return S.full[k];
-  return cached('IC' + k, () => totals(k).k >= 1000 && mainMeals(k) >= 2);
+  return cached('IC' + k, () => {
+    if (totals(k).k < 1000) return false;
+    const miss = mealsMissing(k);
+    if (!miss.length) return true;
+    if (k >= todayKey()) return false;
+    return miss.length === 1 && mainMeals(k) >= 2 && !usualMeals(k).includes(miss[0]);
+  });
 }
 
 // ---------- weight ----------
+// Weigh-ins more than GAP_DAYS apart are two stretches, not one: nothing is known about the weeks between, so no
+// trend, slope or burn is drawn across them. The trend starts again from the first weigh-in after the gap.
+const GAP_DAYS = 30;
+// Follow my measured burn (You › Goal): the target uses your own burn once it rests on this many complete days and its 95%
+// interval is this narrow (sd in kcal; 200 is where the model calls itself 'good').
+const BURN_FOLLOW = { days: 14, sd: 200 };
+function weightGaps() {
+  return cached('wGaps', () => {
+    const ks = Object.keys(S.weights).filter(k => sane('weights', S.weights[k])).sort(), out = [];
+    for (let i = 1; i < ks.length; i++) { const d = gapDays(ks[i - 1], ks[i]); if (d > GAP_DAYS) out.push({ from: ks[i - 1], to: ks[i], days: d }); }
+    return out;
+  });
+}
+// The first weigh-in of the stretch that `end` falls in: where every trend and the burn model start.
+function segStart(end = todayKey()) {
+  const g = weightGaps().filter(x => x.to <= end).pop();
+  return g ? g.to : null;
+}
 // Smoothed weight: scale readings swing 1–2 kg on water and gut contents alone.
 function series() {
   return cached('series', () => {
     let t = null, prev = null;
     return Object.keys(S.weights).filter(k => sane('weights', S.weights[k])).sort().map(k => {
       const w = S.weights[k], gap = prev ? gapDays(prev, k) : 1;
-      t = t == null ? w : t + (1 - Math.pow(0.9, gap)) * (w - t);
+      t = t == null || gap > GAP_DAYS ? w : t + (1 - Math.pow(0.9, gap)) * (w - t);
       prev = k;
       return { k, w, t };
     });
@@ -76,7 +117,7 @@ function trendOn(k) { let t = null; for (const s of series()) { if (s.k <= k) t 
 // kg per day over the last 21 days: Theil–Sen through the raw weigh-ins; null until there is enough.
 function slope() {
   return cached('slope', () => {
-    const from = shift(todayKey(), -21);
+    const from = [shift(todayKey(), -21), segStart() || ''].sort().pop();
     const pts = Object.keys(S.weights).filter(k => k >= from && sane('weights', S.weights[k])).map(k => [Date.parse(k + 'T12:00') / DAY, S.weights[k]]);
     if (pts.length < 6) return null;
     const xs = pts.map(p => p[0]);
@@ -87,15 +128,16 @@ function slope() {
 // The same slope with its 95% interval, kg per day, for how sure a projected date is.
 function slopeCI() {
   return cached('slopeCI', () => {
-    const from = shift(todayKey(), -21);
+    const from = [shift(todayKey(), -21), segStart() || ''].sort().pop();
     const pts = Object.keys(S.weights).filter(k => k >= from && sane('weights', S.weights[k])).map(k => [Date.parse(k + 'T12:00') / DAY, S.weights[k]]);
     return pts.length >= 6 ? theilSenCI(pts) : null;
   });
 }
 // A weigh-in far from the trend is usually a typo or a heavy meal; ask before trusting it.
 function weighCheck(k, v) {
-  const t = trendOn(shift(k, -1));
-  if (t == null) return null;
+  const t = trendOn(shift(k, -1)), last = series().filter(x => x.k < k).pop();
+  // After a long gap there is no trend to be far from.
+  if (t == null || gapDays(last.k, k) > GAP_DAYS) return null;
   const d = v - t;
   return Math.abs(d) > Math.max(2.5, t * 0.03) ? d : null;
 }
@@ -110,17 +152,20 @@ function liveTargets() {
     const steps = st.length ? mean(st) : 2000;
     // Lifting sessions a week: what you actually did over the last four weeks once there is that much history,
     // otherwise the days you said you train.
-    const firstLift = Object.keys(S.lifts).sort()[0], perWk = firstLift && gapDays(firstLift, todayKey()) >= 28 ? range(28).filter(liftedOn).length / 4 : p.days;
+    const firstLift = Object.keys(S.lifts).sort()[0], perWk = firstLift && gapDays(firstLift, todayKey()) >= 28 ? range(28).filter(liftedOn).length / 4 : trainDays();
     const F = formulaBurn(wt, steps, perWk), bmr = F.bmr, formula = F.tdee;
     // Your own burn, from the energy model (energy.js): the scale and the complete days of food, together.
     const full = range(21).filter(k => S.food[k] && isComplete(k));
     const intake = full.length ? mean(full.map(k => totals(k).k)) : null, sl = slope(), M = energyModel();
     const measured = M.E != null && M.conf !== 'calibrating' ? M.E : null;
+    // "Follow my measured burn" (You › Targets): on, the target leans on your own burn once it is reliable (enough complete
+    // days and a narrow interval, BURN_FOLLOW); off, it stays on the formula and the measured burn is only shown.
+    const follow = set.followBurn !== 'off', reliable = measured != null && M.nI >= BURN_FOLLOW.days && M.sd <= BURN_FOLLOW.sd;
     // Lean on your data as its interval narrows: none at sd 300 kcal (the formula's own error), fully at sd 150. While
     // it is still narrowing, the data may pull the burn at most 25% from the formula: early weeks are noisy. Once the
     // model is that sure (sd ≤ 150) your own burn is used as measured; a figure below the formula is not wrong for
     // being low, and holding it would show one burn on Food and use another for the target.
-    const trust = measured == null ? 0 : clamp((300 - M.sd) / 150, 0, 1);
+    const trust = measured == null || !follow || !reliable ? 0 : clamp((300 - M.sd) / 150, 0, 1);
     const pulled = measured == null ? formula : trust >= 1 ? measured : clamp(measured, formula * 0.75, formula * 1.25);
     const held = measured != null && pulled !== measured;
     const tdee = formula + trust * (pulled - formula);
@@ -129,23 +174,32 @@ function liveTargets() {
     const live = Math.max(p.sex === 'm' ? 1600 : 1400, Math.round((tdee - deficit) / 50) * 50);
     const ref = 25 * (p.h / 100) ** 2, adj = wt > ref ? ref + 0.25 * (wt - ref) : wt, pf = set.protein === 'high' ? 2.0 : 1.6;
     const base = Math.round((steps + 1000) / 500) * 500;
+    // The step target that grows with you (stepPlan); the fixed rule it replaces is only the start until there are 7 days.
+    const oldGoal = steps >= 8000 ? clamp(Math.round(steps / 500) * 500, 8000, 10000) : clamp(base, 3000, 8000), SP = stepPlan(oldGoal);
     return {
-      wt, bmr, formula, tdee, perWk, measured, trust, held, complete: full.length, intake, deficit, live, adj, slope: sl, steps, pf, rho, model: M,
+      wt, bmr, formula, tdee, perWk, measured, trust, held, follow, reliable, complete: full.length, intake, deficit, live, adj, slope: sl, steps, pf, rho, model: M, stepPlan: SP,
       liveProtein: Math.round(pf * adj / 5) * 5, perMeal: Math.round(0.4 * adj / 5) * 5,
-      stepGoal: steps >= 8000 ? clamp(Math.round(steps / 500) * 500, 8000, 10000) : clamp(base, 3000, 8000),
+      stepGoal: SP.t,
       bmi: wt / (p.h / 100) ** 2,
     };
   });
 }
-function targetSig() { const p = S.profile, s = S.settings; return [s.pace, s.protein, p.sex, p.dob, p.h, p.days].join('|'); }
+function targetSig() { const p = S.profile, s = S.settings; return [s.pace, s.protein, p.sex, p.dob, p.h, trainDays()].join('|'); }
 function weekStart(k = todayKey()) { const d = new Date(k + 'T12:00'); return shift(k, -((d.getDay() + 6) % 7)); }
-// Recalculated on Mondays; one update moves calories by 150 kcal at most. A changed profile or goal applies at once.
+// Recalculated on Mondays; one update moves calories by 150 kcal at most. A changed profile or goal applies at once. A
+// move is remembered with its reason (S.meta.tnote) so the app can say what changed and why (factOf('kcalNote')).
+const TARGET_STEP = 150;
 function settleTargets() {
   const t = S.meta.tgt, sig = targetSig();
   if (t && t.sig === sig && t.at >= weekStart()) return false;
-  const L = liveTargets();
-  const k = t && t.sig === sig ? Math.round(clamp(L.live, t.k - 150, t.k + 150) / 50) * 50 : L.live;
-  S.meta.tgt = { k, p: L.liveProtein, at: todayKey(), sig };
+  const L = liveTargets(), same = t && t.sig === sig;
+  const k = same ? Math.round(clamp(L.live, t.k - TARGET_STEP, t.k + TARGET_STEP) / 50) * 50 : L.live;
+  S.meta.tgt = { k, p: L.liveProtein, at: todayKey(), sig, d: Math.round(L.tdee) };
+  if (same && k !== t.k) {
+    // Burn-led when your own burn is in the target and it moved the same way; otherwise the formula's steps and training.
+    const dBurn = t.d != null ? L.tdee - t.d : 0, burn = L.trust > 0 && Math.sign(dBurn) === Math.sign(k - t.k) && Math.abs(dBurn) >= 25;
+    S.meta.tnote = { from: t.k, to: k, at: todayKey(), why: burn ? 'burn' : 'steps', capped: Math.abs(L.live - t.k) > TARGET_STEP, seen: false };
+  }
   save();
   return true;
 }
@@ -161,10 +215,109 @@ function targets() {
 // the target uses that same figure, the formula, a blend of the two, or the measured figure held near the formula.
 function burnUsed(T = targets()) {
   const v = T.tdee, m = T.measured;
-  if (m == null || !T.trust) return { v, label: 'Burn, formula', note: m != null ? `Measured burn ${fmt(m)} is not sure enough yet to use` : '' };
+  if (m == null || !T.trust) return { v, label: 'Burn, formula', note: m == null ? '' : !T.follow ? `Your measured ${fmt(m)} is shown, not used: Follow my measured burn is off` : `Measured burn ${fmt(m)} is not sure enough yet to use` };
   if (T.held) return { v, label: 'Burn used', note: `Your measured ${fmt(m)} is held within 25% of the formula (${fmt(T.formula)}) until the model is surer` };
   if (T.trust >= 1) return { v, label: 'Burn, yours', note: '' };
   return { v, label: 'Burn, blended', note: `${Math.round(T.trust * 100)}% your measured ${fmt(m)}, the rest the formula ${fmt(T.formula)}` };
+}
+
+// ---------- the step target that grows with you ----------
+// It starts at your own median of the last 28 days (days the watch was off, or whose count looks broken, are left out:
+// stepsOn). About a fortnight later, if you met it on most of those days, it rises by an eighth (STEP.grow); if not, it
+// holds and the fortnight starts again. It never falls below where it started, and never passes STEP.ceil, where the
+// benefit flattens (Paluch 2022). A fixed target you set yourself (You › Goal) replaces all of this.
+const STEP = { min: 1000, ceil: 10000, grow: 0.125, days: 14, most: 0.6, need: 7, enough: 10 };
+function stepMedian() {
+  const v = stepRun(range(28, shift(todayKey(), -1))).vals;
+  return v.length >= STEP.need ? median(v) : null;
+}
+const stepStart = med => clamp(Math.round(med / 100) * 100, STEP.min, STEP.ceil);
+// { mode, t (the target), base (where it started), med (your median now), at, next, last } for the screens and settleSteps.
+function stepPlan(fallback) {
+  const s = S.settings, st = S.meta.stp, med = stepMedian();
+  if (s.stepMode === 'fixed' && s.stepFixed) return { mode: 'fixed', t: s.stepFixed, base: st?.base ?? null, med };
+  if (st) return { mode: 'auto', t: st.t, base: st.base, med, at: st.at, next: shift(st.at, STEP.days), last: st.last || null };
+  if (med == null) return { mode: 'start', t: fallback, base: null, med };
+  const b = stepStart(med);
+  return { mode: 'auto', t: b, base: b, med, at: todayKey(), next: shift(todayKey(), STEP.days), last: null };
+}
+// Run on every draw (cheap): starts the plan, and at the end of each fortnight raises the target or holds it.
+function settleSteps() {
+  const k = todayKey(), st = S.meta.stp;
+  if (!st) {
+    const med = stepMedian();
+    if (med == null) return false;
+    const b = stepStart(med);
+    S.meta.stp = { t: b, base: b, at: k, last: null };
+    save();
+    return true;
+  }
+  if (gapDays(st.at, k) < STEP.days) return false;
+  const days = range(gapDays(st.at, k), shift(k, -1)).map(stepsOn).filter(v => v != null), hit = days.filter(v => v >= st.t).length;
+  const met = days.length >= STEP.enough && hit / days.length >= STEP.most, raise = met && st.t < STEP.ceil;
+  const t = raise ? Math.min(STEP.ceil, Math.max(st.t + 100, Math.round(st.t * (1 + STEP.grow) / 100) * 100)) : st.t;
+  S.meta.stp = { t: Math.max(t, st.base), base: st.base, at: k, last: { from: st.t, hit, of: days.length, raised: raise, at: k } };
+  save();
+  return true;
+}
+
+// ---------- closing the protein gap ----------
+// What is left of the day's protein, and three foods you can log at the next meal that would do most of it. The next
+// meal is the first still to come that is neither logged nor marked skipped (a skipped main meal is not eaten, so it is
+// never offered); the gap is shared over the meals left, at least 15 g and at most 40 g a meal (a meal's response to
+// protein levels off, so more than that at once adds little: model.js, spread). Each food is sized to that share. Foods
+// you log often come first; the rest are the Indian protein foods the app carries.
+// The meal the hour belongs to: breakfast to 11, lunch to 15, a snack to 18, then dinner.
+function nextMeal() { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 18 ? 'snack' : 'dinner'; }
+// Every different food logged in the last three weeks, newest first, with its numbers as you last logged it, so an
+// edited entry or a quick add comes back exactly as it was.
+function recentFoods() {
+  return cached('recentFoods', () => {
+    const seen = new Map();
+    for (const k of Object.keys(S.food).sort().reverse().slice(0, 21)) for (const e of [...S.food[k]].reverse()) if (!seen.has(e.id)) seen.set(e.id, e);
+    return [...seen.values()].slice(0, 40);
+  });
+}
+const PCLOSE = { min: 15, max: 40, done: 8 };
+const CLOSERS = { dairy: ['paneer', 'amul_hp_paneer', 'curd', 'amul_dahi', 'greek', 'amul_hp_milk', 'amul_pbm', 'amul_pshake', 'epigamia'], egg: ['egg', 'omelette', 'egg_white_omelette'],
+  legume: ['soya', 'soya_bhaji', 'moong_chilla', 'sprouts', 'usal', 'sattu', 'chana', 'tofu'], powder: ['whey'] };
+const MEAL_ORDER = ['breakfast', 'lunch', 'snack', 'dinner'];
+// A main meal marked skipped is not due, whatever the hour.
+function mealDue(k, m = nextMeal()) { return !totals(k, m).n && !(MAIN_MEALS.includes(m) && mealSkipped(k, m)); }
+function proteinClose(k = todayKey(), h = new Date().getHours()) {
+  const T = targets(), t = totals(k), have = t.p, gap = Math.max(0, T.protein - have), want = Math.round(T.protein * clamp((h - 7) / 14, 0, 1));
+  const out = { have: Math.round(have), target: T.protein, gap: Math.round(gap), want, behind: h >= 11 && Math.round(have) < want - 20, m: null, left: 0, share: 0, picks: [], kcalLeft: Math.round(T.kcal - t.k) };
+  const order = MEAL_ORDER.slice(MEAL_ORDER.indexOf(nextMeal())), open = order.filter(m => !totals(k, m).n && !(MAIN_MEALS.includes(m) && mealSkipped(k, m)));
+  out.m = open[0] || order.find(m => !(MAIN_MEALS.includes(m) && mealSkipped(k, m))) || null;
+  out.left = Math.max(1, open.length);
+  if (!out.m || gap <= PCLOSE.done) return out;
+  const share = out.share = Math.round(Math.min(gap, clamp(gap / out.left, PCLOSE.min, PCLOSE.max)));
+  const own = {}, kind = {};
+  for (const m in S.freq) for (const id in S.freq[m]) own[id] = (own[id] || 0) + S.freq[m][id];
+  for (const kd in CLOSERS) for (const id of CLOSERS[kd]) kind[id] = kd;
+  const recent = new Set(recentFoods().map(e => e.id));
+  // Foods you log often that are mostly protein are offered too, as their own kind.
+  const pool = new Set(Object.keys(kind));
+  for (const id of Object.keys(own).sort((a, b) => own[b] - own[a]).slice(0, 12)) { const f = food(id); if (f && f.cat !== 'quick' && f.p >= 8 && f.k && f.p * 4 / f.k >= 0.2) pool.add(id); }
+  const cands = [];
+  for (const id of pool) {
+    const f = food(id);
+    if (!f || !f.k || !(f.p > 0)) continue;
+    let q = 1, best = 1e9;
+    for (const x of [0.5, 1, 1.5, 2, 2.5, 3]) { const d = Math.abs(f.p * x - share); if (f.p * x >= 8 && d < best - 1e-9) { best = d; q = x; } }
+    if (best === 1e9) continue;
+    const p = f.p * q, kc = f.k * q, dens = p * 4 / kc, over = kc > Math.max(0, out.kcalLeft) + 150;
+    const score = 1.5 * Math.log1p(own[id] || 0) + (recent.has(id) ? 0.5 : 0) + 2 * dens + (1 - Math.min(1, Math.abs(p - share) / share)) - (over ? 1.5 : 0);
+    cands.push({ id, n: f.n.replace(/ \(.*| \/.*/, ''), kind: kind[id] || 'own', q, p: Math.round(p), k: Math.round(kc), score, own: own[id] || 0 });
+  }
+  cands.sort((a, b) => b.score - a.score);
+  const used = new Set();
+  for (const c of cands) {
+    if (out.picks.length === 3) break;
+    if (used.has(c.kind) && c.kind !== 'own') continue;
+    used.add(c.kind); out.picks.push(c);
+  }
+  return out;
 }
 
 // ---------- heart: personal zones and calibration ----------
@@ -172,7 +325,7 @@ function burnUsed(T = targets()) {
 function calibration() {
   return cached('C', () => {
     const now = todayKey();
-    const rest = Object.keys(S.hrv).filter(k => S.rhr[k] != null && gapDays(k, now) <= 180).map(k => [S.rhr[k], S.hrv[k].hr]);
+    const rest = Object.keys(S.hrv).filter(k => rhrBase(k) != null && gapDays(k, now) <= 180).map(k => [S.rhr[k], S.hrv[k].hr]);
     const ex = [];
     for (const k in S.cardio) for (const c of S.cardio[k]) { const p = c.t && S.pairs[c.t]; if (p && p.n >= 20) ex.push([p.a, c.avg]); }
     const R = agreement(rest), E = agreement(ex), L = exLine(ex);
@@ -199,15 +352,18 @@ function watchFix(bpm, C = calibration()) { return C.lineOn ? C.line.m * bpm + C
 function rhrMode() {
   return cached('rhrMode', () => {
     if (calibration().restOn) return 'both';
-    const d = range(28), strap = d.filter(k => S.hrv[k]).length, watch = d.filter(k => S.rhr[k] != null).length;
+    const d = range(28), strap = d.filter(k => S.hrv[k]).length, watch = d.filter(k => rhrBase(k) != null).length;
     return watch > strap ? 'watch' : 'strap';
   });
 }
-function restingHR(k) {
+// For any conclusion: a value outside what a resting rate can be (rhrBase, sane.js) is left out, even one you confirmed.
+// show: for drawing the day itself, where a confirmed value is kept (marked odd).
+function restingHR(k, show = false) {
   const mode = rhrMode(), C = calibration();
-  if (mode !== 'watch' && saneHrv(S.hrv[k])) return { v: S.hrv[k].hr, src: 'strap' };
+  if (mode !== 'watch' && saneHrv(S.hrv[k]) && baseOk('hrvHr', S.hrv[k].hr)) return { v: S.hrv[k].hr, src: 'strap' };
+  if (show && S.rhr[k] != null && !baseOk('rhr', S.rhr[k]) && S.ok?.rhr?.[k] === S.rhr[k]) return { v: S.rhr[k], src: 'watch', odd: true };
   // The watch's figure only from a day it was worn long enough to know your resting rate (or not known).
-  if (mode !== 'strap' && sane('rhr', S.rhr[k]) && validDay(k) !== false) return mode === 'both' ? { v: S.rhr[k] - C.rest.bias, src: 'watch', adj: true } : { v: S.rhr[k], src: 'watch' };
+  if (mode !== 'strap' && rhrBase(k) != null && validDay(k) !== false) return mode === 'both' ? { v: S.rhr[k] - C.rest.bias, src: 'watch', adj: true } : { v: S.rhr[k], src: 'watch' };
   return null;
 }
 function hrProfile() {
@@ -215,16 +371,16 @@ function hrProfile() {
     const est = Math.round(208 - 0.7 * ageYears()), now = todayKey(), peaks = [];
     for (const k in S.cardio) if (gapDays(k, now) <= 365) for (const c of S.cardio[k]) if (c.max) peaks.push(c.max);
     const seen = peaks.length ? Math.max(...peaks) : null, useSeen = seen != null && seen > est;
-    const strap = range(21).map(k => S.hrv[k]?.hr).filter(Boolean), C = calibration();
+    const strap = range(21).map(k => S.hrv[k]?.hr).filter(v => v && baseOk('hrvHr', v)), C = calibration();
     let rest = 70, restSrc = 'a default until there are 3 morning checks';
     if (strap.length >= 3) { rest = median(strap); restSrc = `median of ${strap.length} morning checks with the strap`; }
     else {
-      const w = range(21).map(k => S.rhr[k]).filter(v => v != null);
+      const w = range(21).map(rhrBase).filter(v => v != null);
       if (w.length >= 3) { rest = median(w) - (C.restOn ? C.rest.bias : 0); restSrc = C.restOn ? 'from the watch, corrected to the strap' : 'from the watch'; }
     }
     rest = Math.round(rest);
     const max = useSeen ? seen : est;
-    return { est, max, maxSrc: useSeen ? 'seen' : 'formula', rest, restSrc, zones: [0.4, 0.6, 0.9].map(f => Math.round(rest + f * (max - rest))) };
+    return { est, max, maxSrc: useSeen ? 'seen' : 'formula', rest, restSrc, restDefault: restSrc.startsWith('a default'), zones: [0.4, 0.6, 0.9].map(f => Math.round(rest + f * (max - rest))) };
   });
 }
 function zoneOf(bpm, H = hrProfile()) { return bpm < H.zones[0] ? 0 : bpm < H.zones[1] ? 1 : bpm < H.zones[2] ? 2 : 3; }
@@ -277,6 +433,21 @@ function rhrTrend(k = todayKey()) {
   const now = vals(range(7, k)), base = vals(range(21, shift(k, -7)));
   return { now: now.length ? mean(now) : null, delta: now.length >= 3 && base.length >= 7 ? mean(now) - mean(base) : null, n: now.length };
 }
+// The strap counts as in use when it is connected now, a morning check was saved in the last 10 days, or it was paired
+// in the last 10 days. Having paired it once is not enough: someone who wears a watch every day and the strap now and
+// then is not asked for a strap check every morning, and the watch's own nights stand in for it.
+const STRAP_DAYS = 10;
+function strapInUse(k = todayKey()) {
+  if (typeof HR !== 'undefined' && HR.conn === 'on') return true;
+  if (S.meta.h9?.t && Date.now() - S.meta.h9.t < STRAP_DAYS * 864e5) return true;
+  return Object.keys(S.hrv).some(d => d <= k && gapDays(d, k) < STRAP_DAYS);
+}
+// Whether the watch passes a kind of night data at all: Health Connect's last read saw some, or a night in the last
+// 30 days carries it. Used to say "Zepp sends none" instead of asking for something that will never come.
+function watchSends(kind, field) {
+  if (S.meta.fresh?.k?.[kind]) return true;
+  return Object.keys(S.wx).some(d => S.wx[d]?.[field] != null && gapDays(d, todayKey()) < 30);
+}
 // One verdict for the day from everything that bears on recovery. Each reason carries its weight and evidence.
 function readiness(k = todayKey()) {
   return cached('R' + k, () => {
@@ -296,9 +467,10 @@ function readiness(k = todayKey()) {
     const sx = S.sleepx[k], sh = sleepStats(28, shift(k, -1));
     const shr = sleepHrOn(k);
     if (shr && sh.hr && shr - sh.hr >= 4) why.push([1, `Sleeping heart rate ${Math.round(shr)}, ${Math.round(shr - sh.hr)} above your 4-week average`, 'rhr']);
-    // The watch overnight: only when the strap has no verdict of its own this week, and never more than a nudge.
+    // The watch overnight: only when the strap has no verdict of its own this week. A low week weighs like resting heart
+    // rate 5 bpm up; a single low night stays a nudge.
     const WH = nightly('hv', k, true), BR = nightly('br', k);
-    if (!V.state && WH.state === 'low') why.push([1, `The watch's overnight HRV, 7-day average ${Math.round(WH.roll)} ms, is below its own range of ${Math.round(WH.lo)}–${Math.round(WH.hi)}`, 'night']);
+    if (!V.state && WH.state === 'low') why.push([2, `The watch's overnight HRV, 7-day average ${Math.round(WH.roll)} ms, is below its own range of ${Math.round(WH.lo)}–${Math.round(WH.hi)}`, 'night']);
     // A day without a morning check: last night stands in, read against the watch's own nights, and still only a nudge.
     else if (!V.now && WH.z != null && WH.z <= -1.5) why.push([1, `No morning check today, and the watch's overnight HRV last night (${Math.round(WH.now)} ms) is well below its usual ${Math.round(WH.base)}`, 'night']);
     // Breathing rate during sleep rises with fever and infection, often before you feel it (Natarajan 2020).
@@ -306,7 +478,7 @@ function readiness(k = todayKey()) {
     // Skin temperature in sleep raised above your own usual: like breathing rate, a nudge only (Smarr 2020).
     const SK = skinDev(k);
     if (SK?.up) why.push([1, `Skin temperature in sleep ${sign(SK.dev, 1)} °C from your usual`, 'night']);
-    const score = why.reduce((a, w) => a + w[0], 0), known = V.state || WH.state || R.delta != null || sl != null;
+    const score = why.reduce((a, w) => a + w[0], 0), known = !!(V.state || WH.state || R.delta != null); // a heart signal; sleep alone is no verdict
     const level = !known ? 'unknown' : score >= 3 ? 'easy' : score >= 1 ? 'care' : 'go';
     const src = { strap: !!V.now, week: !!V.state, night: sl != null || !!sx || !!S.wx[k] };
     return { level, why: why.sort((a, b) => b[0] - a[0]), V, R, WH, BR, src };
@@ -436,7 +608,89 @@ function validDay(k) {
   return w.min >= WEAR_H * 60 ? true : w.today ? null : false;
 }
 // The day's steps for any trend or model: none from a day the watch was worn under 10 h. A count you typed stands.
-function stepsOn(k) { const v = S.steps[k]; return v == null || !sane('steps', v) ? null : S.manual.steps[k] || validDay(k) !== false ? v : null; }
+// A count far below the walks the watch itself recorded (stepsLow) is left out too, and listed in Data checks.
+function stepsOn(k) { const v = S.steps[k]; return v == null || !sane('steps', v) ? null : S.manual.steps[k] ? v : validDay(k) !== false && stepsLow(k) == null ? v : null; }
+// ---------- sources: which app is the watch, and which source each metric comes from ----------
+// Health Connect names the apps that wrote data by package; the app shows a friendly name, and an id it does not know
+// (a long opaque string) as "another app". Known apps only: never a guess from the id itself.
+const APP_NAMES = { Zepp: 'Zepp', Gadgetbridge: 'Gadgetbridge', FitbitMobile: 'Fitbit', Fitbit: 'Fitbit', 'Google Fit': 'Google Fit', Fitness: 'Google Fit',
+  'Samsung Health': 'Samsung Health', Shealth: 'Samsung Health', 'Mi Fitness': 'Mi Fitness', 'Polar Flow': 'Polar Flow', Polarflow: 'Polar Flow',
+  'Health Connect': 'Health Connect', Healthdata: 'Health Connect', openGym: 'openGym', Connectmobile: 'Garmin Connect', 'Garmin Connect': 'Garmin Connect' };
+const WATCH_APPS = ['Zepp', 'Gadgetbridge', 'Mi Fitness', 'Polar Flow', 'Garmin Connect', 'Fitbit', 'Samsung Health'];
+function appLabel(x) {
+  if (!x) return 'another app';
+  if (APP_NAMES[x]) return APP_NAMES[x];
+  // A plain word or two (an app named after itself) reads as it is; anything with digits or past 20 letters is an id.
+  return /^[A-Za-z][A-Za-z ]{1,19}$/.test(x) ? x : 'another app';
+}
+// The watch you wear: the app that supplies your sleep and heart rate, not whichever app wrote last. A phone app can
+// write steps, or nothing, and still have written most recently. Falls back to the watch app Health Connect named,
+// then to the app behind most watch workouts.
+const WORN_KINDS = ['sleep', 'heart', 'resting', 'hrv', 'spo2', 'breathing', 'exercise'];
+function wornWatch() {
+  return cached('wornWatch', () => {
+    const F = S.meta.fresh, n = {};
+    for (const kd of WORN_KINDS) { const a = appLabel(F?.k?.[kd]?.src); if (WATCH_APPS.includes(a)) n[a] = (n[a] || 0) + 1; }
+    const best = Object.keys(n).sort((a, b) => n[b] - n[a])[0];
+    if (best) return best;
+    const ex = {};
+    for (const k of range(60)) for (const e of S.ex[k] || []) { const a = appLabel(e.src); if (WATCH_APPS.includes(a)) ex[a] = (ex[a] || 0) + 1; }
+    const exb = Object.keys(ex).sort((a, b) => ex[b] - ex[a])[0];
+    if (exb) return exb;
+    const w = appLabel(F?.watch);
+    return WATCH_APPS.includes(w) ? w : null;
+  });
+}
+// Every app that passed data, in friendly names, the watch first.
+function dataApps() {
+  const w = wornWatch(), names = [...new Set((S.meta.fresh?.apps || []).map(appLabel))];
+  return w ? [w, ...names.filter(x => x !== w)] : names;
+}
+// The sources that gave steps on any day in the last 90, for the choice in Data sources.
+function stepSources() {
+  const n = {};
+  for (const k of range(90)) for (const a of Object.keys(S.stb[k] || {})) n[a] = (n[a] || 0) + 1;
+  return Object.keys(n).sort((a, b) => n[b] - n[a]);
+}
+// Implausibly few steps for what the watch itself saw that day: walks, runs and hikes it recorded (at least 50 steps a
+// minute walking, 120 running), and minutes at 100 steps a minute or more. Only with enough of that evidence to
+// expect 1,000 steps or more, and only when the count is under half of it. Today is read only against what has
+// already happened. Returns the steps expected, or null when the count is plausible.
+const STEP_RATE = { Walk: 50, Hike: 50, Run: 120 };
+function stepsExpected(k) {
+  let e = 0;
+  for (const x of S.ex[k] || []) { const r = STEP_RATE[x.k]; if (r) e += r * (x.e - x.s) / 6e4; }
+  const bm = S.wx[k]?.bm;
+  if (bm) e = Math.max(e, 100 * bm);
+  return e;
+}
+function stepsLow(k, v = S.steps[k]) {
+  if (v == null) return null;
+  const e = stepsExpected(k);
+  return e >= 1000 && v < 0.5 * e ? Math.round(e) : null;
+}
+// The day's steps from its sources ({ app: steps }): the one you chose, else the watch you wear, else the most any one
+// source counted. Never a sum: two sources count the same steps. A source that plainly undercounts (stepsLow) gives
+// way to one that does not.
+function stepPick(k, by = S.stb[k], fallback = null) {
+  if (!by || !Object.keys(by).length) return fallback;
+  const pref = S.settings.stepSrc;
+  if (pref && pref !== 'auto' && by[pref] != null) return by[pref];
+  const w = wornWatch(), order = Object.keys(by).sort((a, b) => by[b] - by[a]);
+  const first = w && by[w] != null ? w : order[0];
+  if (stepsLow(k, by[first]) != null) { const better = order.find(a => stepsLow(k, by[a]) == null); if (better) return by[better]; }
+  return by[first];
+}
+// After the choice changes: every synced day takes its steps from the chosen source again. Typed days stand.
+function stepsRepick() {
+  let n = 0;
+  for (const k of Object.keys(S.stb)) {
+    if (S.manual.steps[k] || S.gone?.steps?.[k]) continue;
+    const v = stepPick(k);
+    if (v != null && v !== S.steps[k]) { S.steps[k] = v; n++; }
+  }
+  return n;
+}
 // A run of days read for steps: the values that count, and how many were left out for wear.
 function stepRun(days) {
   const vals = [], out = [];
@@ -583,10 +837,10 @@ function projection() {
     const pts = [[p.w0, p.waist0], ...Object.keys(S.waist).sort().map(k => [trendOn(k), S.waist[k]]).filter(x => x[0] != null)];
     const spread = Math.max(...pts.map(x => x[0])) - Math.min(...pts.map(x => x[0]));
     const fit = pts.length >= 3 && spread >= 2 ? linfit(pts) : null, perKg = fit && fit.m > 0.2 && fit.m < 3 ? fit.m : null;
-    const waistNow = S.waist[Object.keys(S.waist).sort().pop()] ?? p.waist0, rate = T.slope == null ? null : T.slope * 7;
+    const waistNow = S.waist[Object.keys(S.waist).sort().pop()] ?? null, rate = T.slope == null ? null : T.slope * 7;
     const h2 = (p.h / 100) ** 2, goals = [];
     const next = Math.floor(T.wt / 5) * 5; if (T.wt - next >= 0.5) goals.push([`${next} kg`, next]);
-    if (perKg && waistNow > cut) goals.push([`Waist ${cut} cm`, T.wt - (waistNow - cut) / perKg]);
+    if (perKg && waistNow != null && waistNow > cut) goals.push([`Waist ${cut} cm`, T.wt - (waistNow - cut) / perKg]);
     for (const b of [25, 23]) if (T.bmi > b) goals.push([`BMI ${b}`, b * h2]);
     const items = goals.filter(g => g[1] < T.wt).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([label, kg]) => {
       const weeks = rate != null && rate < -0.05 ? (T.wt - kg) / -rate : null, CI = slopeCI();

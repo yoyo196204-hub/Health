@@ -61,7 +61,7 @@ function dayGroups(list, max = 400, mine = false) {
 // ---------- the studio ----------
 // Without Bluetooth (a desktop browser, Firefox, iOS), there is nothing to connect: said once, in one line, on Live,
 // and on no other part of the strap's page. Everything recorded is still here to read.
-function stuNoBt() { return `<p class="nobt"><i aria-hidden="true"></i><span>No Bluetooth here. Connect in the Android app; recordings still open here.</span></p>`; }
+function stuNoBt() { return `<p class="nobt"><i aria-hidden="true"></i><span>No Bluetooth here: connect in the Android app. Recordings still open.</span></p>`; }
 // Body sensor location (0x2A38), as the strap reports it.
 const SENSOR_LOC = ['body', 'chest', 'wrist', 'finger', 'hand', 'ear lobe', 'foot'];
 function stuDevice() {

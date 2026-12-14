@@ -6,14 +6,15 @@
 // A small vocabulary, used consistently: press = a finger lands on something that responds; tick = a value or choice
 // changed, or a gesture crossed its threshold; swipe = a swipe committed; ok = something was saved; done = a whole
 // session or check finished; warn = refused, out of range, or a cue that needs you; heavy = data was removed;
-// inhale, exhale, hold = the breathing pacer. Inside the app the phone's own haptic engine plays them, composed from
+// notch = a whole unit passing on a dial (firmer than the detent of a tick), inhale, exhale, hold = the breathing pacer. Inside the app the phone's own haptic engine plays them, composed from
 // its haptic primitives where it has them; in Chrome, short vibrations of the same shape.
 // One touch never buzzes twice: a lighter haptic within 90 ms of another is dropped.
 const ACT_HOLD = {};   // actions that need a press and hold, filled in by each screen
 const SWIPE = {};      // what a committed swipe on [data-swipe] does, filled in by each screen
-const HAPTIC = { press: [5], detent: [4], tick: [9], swipe: [8, 30, 12], ok: [18], done: [16, 60, 16, 60, 40], warn: [34, 50, 34], heavy: [40],
+const HAPTIC = { press: [5], detent: [4], notch: [15], tick: [9], swipe: [8, 30, 12], ok: [18], done: [16, 60, 16, 60, 40], warn: [34, 50, 34], heavy: [40],
   inhale: [8, 40, 12, 40, 16, 40, 22], exhale: [22, 40, 16, 40, 10], hold: [6] };
-const HAPTIC_RANK = { press: 0, hold: 0, detent: 1, tick: 1, swipe: 2, inhale: 2, exhale: 2, ok: 3, warn: 4, heavy: 4, done: 5 };
+const HAPTIC_RANK = { press: 0, hold: 0, detent: 1, tick: 1, notch: 2, swipe: 2, inhale: 2, exhale: 2, ok: 3, warn: 4, heavy: 4, done: 5 };
+const HAPTIC_OUTCOME = new Set(['ok', 'done', 'warn', 'heavy', 'inhale', 'exhale']);
 let lastBuzz = { t: 0, r: -1 };
 function buzz(kind) {
   const mode = S?.settings?.haptics || 'full';
@@ -23,7 +24,11 @@ function buzz(kind) {
   if (kind === 'tick' && lastBuzz.r === 0 && now - lastBuzz.t < 320) return;
   lastBuzz = { t: now, r };
   sfx(kind);
-  if (mode === 'off' || (mode === 'subtle' && (kind === 'tick' || kind === 'press' || kind === 'detent'))) return;
+  // A buzz is kept for something that happened (saved, finished, refused, removed) and for a dial passing a step under
+  // the finger. A finger landing on a button and a choice changing are seen, not felt: buzzing for them made every
+  // touch vibrate. Subtle keeps only the outcomes.
+  if (kind === 'press' || kind === 'tick' || kind === 'hold') return;
+  if (mode === 'off' || (mode === 'subtle' && !HAPTIC_OUTCOME.has(kind))) return;
   if (NATIVE && nat('haptic', kind) === true) return;
   try { navigator.vibrate?.(HAPTIC[kind] || 8); } catch (e) { /* no vibration here */ }
 }
@@ -42,6 +47,7 @@ function buzz(kind) {
 const SFX = {
   press: [[2400, 0, .018, .05, 'triangle']],
   detent: [[3000, 0, .014, .035, 'triangle']],
+  notch: [[2000, 0, .022, .07, 'triangle']],
   hold: [[1200, 0, .03, .04, 'sine']],
   tick: [[1760, 0, .03, .06, 'sine']],
   swipe: [[880, 0, .1, .07, 'sine', 1480]],
@@ -99,6 +105,11 @@ function sfx(kind) {
 // A silent sample is played so the phone's audio path is already awake when the first real tone comes.
 function audioUnlock() {
   if (S?.settings?.sound === 'off' || (actx && actx.state === 'running')) return;
+  // Where audio stays suspended (no output, a WebView that refuses), not tried again on every tap: making the context
+  // is a long task inside the touch handler.
+  const now = performance.now();
+  if (actx && now - (audioUnlock.t || 0) < 3000) return;
+  audioUnlock.t = now;
   try {
     actx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
     actx.resume().catch(() => {}); // refused until a tap: the next sound tries again
@@ -106,13 +117,50 @@ function audioUnlock() {
     src.buffer = b; src.connect(actx.destination); src.start(0);
   } catch (e) { /* no audio here */ }
 }
-for (const t of ['pointerup', 'touchend', 'keydown', 'click']) document.addEventListener(t, audioUnlock, { capture: true, passive: true });
-// A light press under the finger the moment it lands on anything that navigates or acts, before the click.
-document.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'mouse') return;
-  const el = e.target.closest('a[href], button:not(:disabled), [data-act], .tile, label.toggle, label.check');
-  if (el && !el.closest('[data-hold], [data-repeat], input')) buzz('press');
-}, { passive: true });
+// Done once the tap's movement has settled and the phone is idle, not inside it or during the movement: Chromium lets a page start sound at any time after a tap (sticky
+// activation), and making the audio context is a long task that would delay what the tap shows.
+for (const t of ['pointerup', 'touchend', 'keydown', 'click']) document.addEventListener(t, () => { if (!(actx && actx.state === 'running') && !audioUnlock.q) { audioUnlock.q = true; whenStill(() => { audioUnlock.q = false; audioUnlock(); }); } }, { capture: true, passive: true });
+// Work a touch asks for (a save, a redraw) runs after the next frame has been drawn, so what the finger did shows
+// first and the work never sits inside the touch handler.
+// Focus a field from a script and bring up the keyboard with it (the app asks Android for it: Bridge.kt keyboard).
+function typeIn(el) {
+  if (!el) return;
+  try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  if (document.activeElement === el && typeof nat === 'function') nat('keyboard');
+}
+function afterFrame(fn) { requestAnimationFrame(() => setTimeout(fn, 0)); }
+// Whether something on screen is moving: a spring or a number counting (they mark MOVE.t on each frame) or a CSS
+// transition or animation that ends. Work that can wait (the other tabs worked out ahead, the save's write) waits
+// for it, since a long task in the middle of a movement is a visible stutter.
+const MOVE = { t: 0 };
+function moving() {
+  const now = performance.now();
+  if (now - MOVE.t < 120) return true;
+  // Asking the page for its animations walks every element: the answer is kept for 100 ms.
+  if (now - (MOVE.askedAt || 0) < 100) return MOVE.css;
+  MOVE.askedAt = now;
+  try { MOVE.css = document.getAnimations().some(a => a.playState === 'running' && a.effect?.getComputedTiming?.().iterations !== Infinity); } catch (e) { MOVE.css = false; }
+  return MOVE.css;
+}
+// Work that can wait, done once nothing is moving and the phone is idle (at most `most` ms later).
+function whenStill(fn, most = 2000) {
+  const t0 = performance.now(), idle = self.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 50));
+  const go = () => idle(() => { if (moving() && performance.now() - t0 < most) go(); else fn(); }, { timeout: 400 });
+  go();
+}
+// A long list worked through in slices of a few milliseconds, each in an idle moment with nothing moving, so building
+// an index of thousands of foods never holds up a frame. Resolves when every item is done.
+function sliced(items, each, ms = 6) {
+  return new Promise(ok => {
+    let i = 0;
+    const step = () => {
+      const end = performance.now() + ms;
+      while (i < items.length && performance.now() < end) each(items[i++]);
+      if (i < items.length) whenStill(step, 600); else ok();
+    };
+    whenStill(step, 600);
+  });
+}
 function motionOK() {
   const m = S?.settings?.motion || 'system';
   return m === 'full' || (m === 'system' && !matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -123,6 +171,8 @@ function motionOK() {
 // whole screen before it can draw the new one, which a phone feels as lag). It fades in over a sixth of a second;
 // a page pushed on top slides in a little from the side it came from. dir is 'fwd', 'back', 'push' or 'pop'.
 function transition(dir, fn) {
+  // A tap on a ring or card that opens this screen morphs into it instead (depth.js).
+  if (typeof morphRun === 'function' && morphRun(fn)) return;
   fn();
   if (motionOK() && !document.hidden) fresh(dir);
 }
@@ -155,120 +205,150 @@ document.addEventListener('click', e => {
 // A sheet that is not its own address (editing an entry, a confirmation) sits on the history stack, so the
 // phone's back gesture closes it like any other screen.
 let pop = null, popKey = '';
-function openPop(p) { pop = p; history.pushState({ pop: 1 }, ''); buzz('tick'); renderView(); }
+// A sheet opened while one is up (the next night, beside the list on a tablet) takes its place in history.
+function openPop(p) { if (pop && history.state?.pop) history.replaceState({ pop: 1 }, ''); else history.pushState({ pop: 1 }, ''); pop = p; buzz('tick'); if (!(typeof morphRun === 'function' && morphRun(renderSheet))) renderSheet(); }
 function closePop() { if (!pop) return; if (history.state?.pop) history.back(); else { pop = null; render(); } }
-addEventListener('popstate', () => { if (pop) { pop = null; render(); } });
+// Closing a sheet changes no figure (a sheet that saved something has already cleared them, in save()): the page is
+// drawn again from the figures it already had, not worked out afresh.
+addEventListener('popstate', () => { if (pop) { pop = null; renderView(); } });
 // The sheet slides in only when it first appears, not on every re-render while it is open.
 function sheetEntered() {
   const sh = $('#sheet .sheet'), key = sh ? (sh.dataset.key || sh.getAttribute('aria-label')) : '';
-  if (sh && key !== popKey && motionOK()) sh.classList.add('enter');
+  // A sheet a card morphs into (depth.js) grows from the card instead of rising.
+  // A sheet that peeks out of a held card (zones.js) is moved by the finger instead.
+  if (sh && key !== popKey && motionOK() && !(typeof morphing === 'function' && morphing()) && !(typeof PEEK !== 'undefined' && PEEK.on)) { sheetOrigin(sh); sh.classList.add('enter'); }
   popKey = key;
 }
 // Dragging a sheet down to dismiss it lives in motion.js, with the rest of the physics.
 
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (pop) closePop(); else if (overlay) goBack(); } });
 
-// ---------- swipes ----------
-// Sideways on a tab: the next or previous tab, the screen following the finger. Sideways right on a page (a setting,
-// adding food, a Lab session): back. On a row marked data-swipe: drag it left past a third of its width and it goes
-// (with undo); a result card goes either way. A toast can be flicked away. Nothing starts at the very edges, which
-// belong to the phone's own back gesture, or on anything that scrolls sideways itself.
+// ---------- swipes in the content ----------
+// Sideways in the content belongs to the thing under the finger, never to the page: the page itself moves only from
+// its header band (zones.js). One rule for every row: left takes it away, right adds. Left past a third of a row
+// marked data-swipe removes it, with Undo; right on a row that also has data-again (a logged food) logs it again, and
+// right on a food in the add list opens any amount. What a swipe will do shows behind the row as it moves, in its
+// colour, and turns solid with a detent when letting go would do it. The row follows the finger exactly; let go and
+// it carries the finger's speed into a spring, so a flick travels and a slow drag settles; a finger landing on a row
+// that is still moving catches it where it is. Nothing starts at the very edges, which belong to the phone's own back
+// gesture.
+// Android 15's back gesture (OxygenOS included) takes about 24 dp in from either edge, wider at its higher
+// sensitivities: nothing of the app's starts there, rows included, so a back swipe never also deletes a row.
+const EDGE = 28;
+function edgeTouch(x) { return x < EDGE || x > innerWidth - EDGE; }
 (() => {
   let st = null;
-  const NOGO = 'input, textarea, select, [data-fling], .callout, .banner, .chips, .jumps, .seg.scroll, .cards, .todo, .wave, .trace, .orb, .rfbars, .bx, .scrub, .sheet, #tabs, #fab';
-  const pageOpen = () => overlay && ['add', 'set', 'lab', 'beats'].includes(overlay.type);
-  // Android 15's back gesture (OxygenOS included) takes about 24 dp in from either edge, wider at its higher
-  // sensitivities: nothing of the app's starts there, rows included, so a back swipe never also deletes a row.
-  const EDGE = 28;
+  const place = (el, x) => { el._x = x; el.style.transition = 'none'; el.style.transform = Math.abs(x) > 0.1 ? `translate3d(${x.toFixed(1)}px, 0, 0)` : ''; };
+  const home = (el, v, after) => {
+    el._anim = springRun({ from: el._x || 0, to: 0, v, w: 'medium', onUpdate: x => place(el, x),
+      onDone: () => { el._anim = null; el.style.transform = ''; requestAnimationFrame(() => { if (!el._anim) el.style.transition = ''; }); el.classList.remove('swiping'); after?.(); } });
+  };
   document.addEventListener('touchstart', e => {
     st = null;
     if (e.touches.length !== 1) return;
-    const t = e.touches[0], x = t.clientX, w = innerWidth;
-    if (x < EDGE || x > w - EDGE) return;
-    const row = e.target.closest('[data-swipe]'), food = e.target.closest('.foods li[data-press]');
-    if (e.target.closest('#toast')) return;   // the toast is flung in motion.js
-    if (row && !e.target.closest('input, select, textarea')) { st = { kind: 'row', el: row, x0: x, y0: t.clientY, t0: performance.now() }; return; }
-    if (food && !e.target.closest('button')) { st = { kind: 'amount', el: food, x0: x, y0: t.clientY, t0: performance.now() }; return; }
-    if (pop || document.body.classList.contains('sheet-open') || e.target.closest(NOGO)) return;
-    if (HR.mode && !overlay) return;   // a live recording is never swiped away from
-    st = { kind: pageOpen() ? 'back' : overlay ? null : tab === 'food' ? 'day' : TABS.includes(tab) ? 'tab' : tab === 'me' ? 'back' : null, x0: x, y0: t.clientY, t0: performance.now() };
-    if (!st.kind) st = null;
+    const t = e.touches[0], x = t.clientX;
+    // A finger landing while the page is being turned catches the page (zones.js), not the row under it.
+    if (edgeTouch(x) || pagerBusy() || e.target.closest('#toast, input, select, textarea')) return;
+    const row = e.target.closest('[data-swipe]'), food = !row && e.target.closest('.foods li[data-press]');
+    const el = row || (food && !e.target.closest('button') ? food : null);
+    if (!el) return;
+    // Caught on its way home: it stops under the finger.
+    const caught = !!el._anim && Math.abs(el._x || 0) > 1;
+    el._anim?.stop(); el._anim = null;
+    el.getAnimations?.().forEach(a => a.cancel());
+    st = { kind: row ? 'row' : 'amount', el, x0: x - (caught ? el._x : 0), y0: t.clientY, tr: tracker(), axis: caught ? 'x' : null };
+    if (caught) { st.w = el.offsetWidth; el.style.transition = 'none'; el.classList.add('swiping'); }
+    st.tr.add(x, t.clientY);
   }, { passive: true });
   document.addEventListener('touchmove', e => {
     if (!st) return;
     const t = e.touches[0], dx = t.clientX - st.x0, dy = t.clientY - st.y0;
+    st.tr.add(t.clientX, t.clientY);
     if (!st.axis) {
       if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
       st.axis = Math.abs(dx) > Math.abs(dy) * 1.4 ? 'x' : 'y';
       if (st.axis === 'y') { st = null; return; }
-      st.el ||= $('#view');
       st.el.style.transition = 'none';
+      // Read once: a size read on every move after the row has moved would make the browser lay the page out again
+      // for each touch event, which is what drops frames on a phone.
+      if (st.kind === 'row') { st.w = st.el.offsetWidth; st.el.classList.add('swiping'); }
     }
     st.dx = dx;
-    if (st.kind === 'tab') {
-      const i = TABS.indexOf(tab), edge = (dx > 0 && i === 0) || (dx < 0 && i === TABS.length - 1);
-      st.el.style.transform = `translate3d(${(edge ? dx * 0.12 : dx * 0.45).toFixed(1)}px, 0, 0)`;
-      st.el.style.opacity = (1 - Math.min(0.35, Math.abs(dx) / 900)).toFixed(3);
-      const now = Math.abs(dx) > 80 && !edge;
-      if (now !== !!st.armed) { st.armed = now; buzz('tick'); }
-    } else if (st.kind === 'day') {
-      const fut = dx < 0 && day >= todayKey();
-      st.el.style.transform = `translate3d(${(fut ? dx * 0.1 : dx * 0.5).toFixed(1)}px, 0, 0)`;
-      st.el.style.opacity = (1 - Math.min(0.3, Math.abs(dx) / 900)).toFixed(3);
-      const now = Math.abs(dx) > 70 && !fut;
-      if (now !== !!st.armed) { st.armed = now; buzz('tick'); }
-    } else if (st.kind === 'amount') {
-      const d = Math.max(0, dx), r = d < 70 ? d : 70 + (d - 70) * 0.25;
-      st.el.style.transform = `translate3d(${r.toFixed(1)}px, 0, 0)`;
+    if (st.kind === 'amount') {
+      const d = Math.max(0, dx), r = d < 70 ? d : 70 + rubber(d - 70, 120);
+      place(st.el, r);
       const now = d > 64;
-      if (now !== !!st.armed) { st.armed = now; st.el.classList.toggle('pressing', now); buzz('tick'); }
-    } else if (st.kind === 'back') {
-      const d = Math.max(0, dx);
-      st.el.style.transform = `translate3d(${(d * 0.6).toFixed(1)}px, 0, 0)`;
-      st.el.style.opacity = (1 - Math.min(0.4, d / 700)).toFixed(3);
-      const now = d > 90;
-      if (now !== !!st.armed) { st.armed = now; buzz('tick'); }
-    } else if (st.kind === 'row') {
-      const two = st.el.dataset.swipe === 'hrresdone', d = two ? dx : Math.min(0, dx);
-      st.el.style.transform = `translate3d(${d.toFixed(1)}px, 0, 0)`;
-      st.el.classList.add('swiping');
-      const now = Math.abs(d) > st.el.offsetWidth * (two ? 0.28 : 0.33);
-      st.el.classList.toggle('armed', now);
-      if (now !== !!st.armed) { st.armed = now; buzz('tick'); }
+      if (now !== !!st.armed) { st.armed = now; st.el.classList.toggle('pressing', now); buzz('detent'); }
+    } else {
+      const two = st.el.dataset.swipe === 'hrresdone', w = st.w, again = !two && dx > 0 && st.el.dataset.again;
+      // Right on a row that adds: it follows to the line, then gives like a rubber band (the row stays; only its copy
+      // is logged). Right on a row that only removes: a short stretch, nothing more.
+      const d = two || dx < 0 ? dx : again ? (dx < w * 0.33 ? dx : w * 0.33 + rubber(dx - w * 0.33, 160)) : rubber(dx, 60);
+      place(st.el, d);
+      const now = Math.abs(dx) > w * (two ? 0.28 : 0.33) && (two || again || dx < 0);
+      st.el.classList.toggle('armed', now && !again);
+      st.el.classList.toggle('armr', now && !!again);
+      if (now !== !!st.armed) { st.armed = now; buzz('detent'); }
     }
   }, { passive: true });
-  const end = () => {
+  const end = cancel => {
     if (!st || !st.axis) { st = null; return; }
-    const { kind, el, dx = 0 } = st, v = Math.abs(dx) / Math.max(1, performance.now() - st.t0), fast = v > 0.6 && Math.abs(dx) > 40;
+    const { kind, el, dx = el._x || 0, w = 0 } = st, v = cancel ? 0 : st.tr.v()[0], to = dx + project(v);
     st = null;
-    el.style.transition = '';
-    if (kind === 'tab') {
-      const i = TABS.indexOf(tab), to = TABS[i + (dx < 0 ? 1 : -1)];
-      if ((Math.abs(dx) > 80 || fast) && to) { el.style.transform = ''; el.style.opacity = ''; buzz('swipe'); location.hash = to; }
-      else { el.style.transform = ''; el.style.opacity = ''; }
-    } else if (kind === 'day') {
-      el.style.transform = ''; el.style.opacity = '';
-      const d = dx < 0 ? 1 : -1;
-      if ((Math.abs(dx) > 70 || fast) && !(d > 0 && day >= todayKey())) { buzz('swipe'); transition(d > 0 ? 'fwd' : 'back', () => { day = shift(day, d); render(); }); }
-    } else if (kind === 'amount') {
-      el.style.transform = ''; el.classList.remove('pressing');
-      if (dx > 64 && PRESS.food) { buzz('ok'); PRESS.food(el); }
-    } else if (kind === 'back') {
-      el.style.transform = ''; el.style.opacity = '';
-      if (dx > 90 || (fast && dx > 0)) { buzz('swipe'); goBack(); }
-    } else if (kind === 'row') {
-      const two = el.dataset.swipe === 'hrresdone', go = two ? Math.abs(dx) > el.offsetWidth * 0.28 || fast : dx < -el.offsetWidth * 0.33 || (fast && dx < 0);
-      el.classList.remove('armed');
-      if (go) {
-        el.style.transform = `translateX(${dx < 0 ? '-' : ''}110%)`; el.style.opacity = '0';
-        buzz('swipe');
-        setTimeout(() => { el.classList.remove('swiping'); const f = SWIPE[el.dataset.swipe]; if (f) f(el); else el.style.transform = el.style.opacity = ''; }, 200);
-      } else { el.style.transform = ''; setTimeout(() => el.classList.remove('swiping'), 250); }
+    if (kind === 'amount') {
+      el.classList.remove('pressing');
+      const go = !cancel && dx > 64;
+      home(el, v);
+      if (go && PRESS.food) { buzz('ok'); PRESS.food(el); }
+      return;
     }
+    const two = el.dataset.swipe === 'hrresdone', again = !two && dx > 0 && el.dataset.again;
+    // Where the flick would carry it decides, so a short fast flick commits and a long slow drag let go early does not.
+    const go = !cancel && (two ? Math.abs(to) > w * 0.4 : again ? dx > w * 0.33 || (to > w * 0.5 && dx > 40) : dismissed(-dx, -v, w) && dx < -20);
+    el.classList.remove('armed', 'armr');
+    if (go && again) {
+      // The row springs home and its copy is logged: it stays, so there is nothing to put back but the new entry.
+      // The save and the redraw wait until it is home, so they never cost a frame of the spring.
+      buzz('swipe');
+      home(el, v, () => { if (el.isConnected) SWIPE[el.dataset.again]?.(el); });
+    } else if (go) {
+      buzz('swipe');
+      const dir = Math.sign(to) || -1, fire = () => { el.classList.remove('swiping'); if (!el.isConnected) return; const f = SWIPE[el.dataset.swipe]; if (f) f(el); else el.style.transform = el.style.opacity = ''; };
+      // Off the side at the flick's speed, then the space it leaves closes up, as a flung card's does, and only then
+      // does it leave the data (and the redraw that follows lands when nothing is moving).
+      el._anim = springRun({ from: dx, to: dir * w * 1.1, v: dir < 0 ? Math.min(v, -900) : Math.max(v, 900), w: 'medium', out: true, eps: 3,
+        onUpdate: x => { place(el, x); el.style.opacity = (1 - Math.min(1, Math.abs(x) / w)).toFixed(3); },
+        onDone: () => {
+          el._anim = null;
+          if (el.tagName !== 'LI' || !el.isConnected || !motionOK()) return fire();
+          // The row leaves the layout at once and the rows below glide up (FLIP), then it leaves the data.
+          flipRun(() => { el.style.display = 'none'; });
+          fire();
+        } });
+    } else home(el, v);
   };
-  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+  document.addEventListener('touchend', () => end(false));
+  // A touch the phone took back (its own back gesture, a call) is not a release: whatever moved springs home.
+  document.addEventListener('touchcancel', () => end(true));
 })();
 SWIPE.hrresdone = () => hrAct('hrresdone');
+// The first time a row that goes both ways is on screen, it shows once what is behind it: a nudge left, then right,
+// and never again on this phone. A touch on it stops the nudge at once.
+function swipePeek() {
+  if (swipePeek.done || !motionOK() || document.hidden) return;
+  try { if (localStorage.getItem('health.peek')) { swipePeek.done = true; return; } } catch (e) { return; }
+  const el = document.querySelector('#view li[data-again]');
+  if (!el?.animate) return;
+  const r = el.getBoundingClientRect();
+  if (r.top < 60 || r.bottom > innerHeight - 90) return;
+  swipePeek.done = true;
+  try { localStorage.setItem('health.peek', '1'); } catch (e) { /* shown again next time, nothing worse */ }
+  el.classList.add('swiping');
+  const a = el.animate([{ transform: 'none' }, { transform: 'translateX(-54px)', offset: 0.28 }, { transform: 'none', offset: 0.5 },
+    { transform: 'translateX(54px)', offset: 0.78 }, { transform: 'none' }], { duration: 1700, delay: 700, easing: 'cubic-bezier(.45, 0, .25, 1)' });
+  const off = () => el.classList.remove('swiping');
+  a.onfinish = off; a.oncancel = off;
+}
 
 // ---------- the ruler ----------
 // [data-scrub] is a tape of ticks under a fixed needle. Dragging moves the tape; each step that passes the needle
@@ -339,41 +419,85 @@ function scrubTo(kind, v) {
   });
 })();
 
+// ---------- reading a chart ----------
+// A chart drawn with read (ui.js chart) can be touched or dragged: a cursor follows the finger from day to day, ticks
+// on each one, and the top line reads that day. Arrow keys step it.
+(() => {
+  let g = null;
+  const at = (el, i) => {
+    const R = JSON.parse(el.dataset.read), [l, r] = el.dataset.x.split(',').map(Number), n = R.length;
+    i = clamp(i, 0, n - 1);
+    if (i === +el.dataset.i) return;
+    el.dataset.i = i;
+    el.querySelector('.cur').style.transform = `translateX(${(l + (n > 1 ? i / (n - 1) : 0.5) * (r - l)).toFixed(1)}px)`;
+    el.querySelector('.rdout').textContent = R[i]; buzz('detent');
+  };
+  const fromX = (el, x) => {
+    const b = el.getBoundingClientRect(), [l, r, w] = el.dataset.x.split(',').map(Number), n = JSON.parse(el.dataset.read).length;
+    return Math.round(((x - b.left) / b.width * w - l) / (r - l) * (n - 1));
+  };
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest?.('svg.rd');
+    if (!el) return;
+    g = { el, id: e.pointerId }; el.classList.add('on');
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
+    at(el, fromX(el, e.clientX));
+  });
+  document.addEventListener('pointermove', e => { if (g && e.pointerId === g.id) at(g.el, fromX(g.el, e.clientX)); });
+  const end = e => { if (g && e.pointerId === g.id) { g.el.classList.remove('on'); g = null; } };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('keydown', e => {
+    const el = e.target.closest?.('svg.rd');
+    if (!el || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault(); at(el, +el.dataset.i + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+})();
+
 // ---------- pull to refresh ----------
-// From the top of any tab, pull down: past the line it ticks, and letting go fetches everything at once.
+// From the top of any tab, pull down: the page stretches after the finger on a rubber band, a ring fills as it nears
+// the line and ticks when it crosses it, and letting go there fetches everything at once while the page holds open
+// a little. What came in shows in the indicator itself (depth.js ptrDone). Only transforms move.
 const PTR_AT = 64;
 (() => {
-  let y0 = null, x0 = 0, armed = false, active = false;
+  let y0 = null, x0 = 0, armed = false, active = false, pull = 0;
   const el = () => $('#ptr');
   const blocked = t => document.body.classList.contains('sheet-open') || document.body.classList.contains('adding') || document.body.classList.contains('setting')
-    || t.closest('input, textarea, select, [data-fling], .callout, .banner, #toast, .chips, .jumps, .seg, .sheet, .wave, .trace, .cards, .todo, [data-swipe], .orb, .bx, .scrub');
+    || t.closest('input, textarea, select, [data-fling], .callout, .banner, #toast, .chips, .jumps, .seg, .sheet, .wave, .trace, .cards, .todo, [data-swipe], .orb, .bx, .scrub, svg.rd, .dial, canvas.liq, #fab, #quick');
   document.addEventListener('touchstart', e => {
     y0 = null;
-    if (scrollY > 2 || e.touches.length > 1 || blocked(e.target) || REFRESH.on) return;
-    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; armed = false; active = false;
+    if (scrollY > 2 || e.touches.length > 1 || blocked(e.target) || REFRESH.on || pagerBusy()) return;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; armed = false; active = false; pull = 0;
   }, { passive: true });
   document.addEventListener('touchmove', e => {
     if (y0 == null) return;
-    const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0), p = el();
+    // The header band's pager has the finger (zones.js): this is a page turn, not a pull.
+    if (PG.g?.axis === 'x') { y0 = null; return; }
+    const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0), p = el(), v = $('#view');
     if (!active) {
-      if (dy > 10 && dy > dx * 1.6 && scrollY <= 2) { active = true; p.classList.add('pull'); }
+      if (dy > 10 && dy > dx * 1.6 && scrollY <= 2) { active = true; p.classList.add('pull'); if (v) v.style.transition = 'none'; }
       else if (dy < -4 || dx > 14) { y0 = null; return; }
       else return;
     }
-    const pull = Math.min(120, Math.max(0, dy - 10) * 0.55);
-    p.style.transform = `translate(-50%, ${pull.toFixed(1)}px)`;
-    p.style.opacity = Math.min(1, pull / 36).toFixed(2);
-    p.style.setProperty('--turn', `${(pull / PTR_AT * 300).toFixed(0)}deg`);
+    // The further it goes the harder it pulls back, so it never just stops.
+    pull = rubber(Math.max(0, dy - 10), 200, 0.9);
+    const k = Math.min(1, pull / PTR_AT);
+    if (motionOK() && v) v.style.transform = pull > 0.5 ? `translate3d(0, ${(pull * 0.85).toFixed(1)}px, 0)` : '';
+    p.style.transform = `translate(-50%, ${pull.toFixed(1)}px) scale(${(0.6 + 0.4 * k).toFixed(3)})`;
+    p.style.opacity = Math.min(1, pull / 30).toFixed(2);
+    p.style.setProperty('--p', k.toFixed(3));
+    p.style.setProperty('--turn', `${(pull / PTR_AT * 220).toFixed(0)}deg`);
     const now = pull >= PTR_AT;
-    if (now !== armed) { armed = now; p.classList.toggle('armed', armed); buzz('tick'); }
+    if (now !== armed) { armed = now; p.classList.toggle('armed', armed); buzz('detent'); }
   }, { passive: true });
   const end = () => {
     if (y0 == null) return;
     y0 = null;
-    const p = el();
+    const p = el(), v = $('#view');
     if (!active) return;
     active = false; p.classList.remove('pull', 'armed');
-    if (armed) refreshAll(); else ptrSpin(false);
+    if (v) v.style.transition = '';
+    if (armed) { if (motionOK() && v) v.style.transform = `translate3d(0, ${PTR_AT - 8}px, 0)`; refreshAll(); }
+    else { if (v) v.style.transform = ''; ptrSpin(false); }
     armed = false;
   };
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
@@ -384,6 +508,9 @@ function ptrSpin(on) {
   p.classList.toggle('spin', on);
   p.style.transform = on ? `translate(-50%, ${PTR_AT - 8}px)` : '';
   p.style.opacity = on ? '1' : '';
+  if (on) p.style.setProperty('--p', '1');
+  // Done: the page springs back up from where the pull held it.
+  if (!on && !p.classList.contains('said')) { const v = $('#view'); if (v && v.style.transform.startsWith('translate3d(0,')) v.style.transform = ''; }
 }
 
 // ---------- press and hold ----------
@@ -420,7 +547,7 @@ let pressed = false;
     if (!b || e.target.closest('button.step, .x, input, select, textarea') || e.button > 0) return;
     stop(); el = b; x0 = e.clientX; y0 = e.clientY; pressed = false;
     b.classList.add('pressing');
-    t = setTimeout(() => { const f = PRESS[b.dataset.press]; stop(); if (!f) return; pressed = true; buzz('ok'); f(b); }, 450);
+    t = setTimeout(() => { const f = PRESS[b.dataset.press]; stop(); if (!f) return; pressed = true; buzz(f.buzz || 'ok'); f(b); }, 450);
   }, { passive: true });
   document.addEventListener('pointermove', e => { if (el && Math.hypot(e.clientX - x0, e.clientY - y0) > 9) stop(); }, { passive: true });
   ['pointerup', 'pointercancel', 'scroll'].forEach(x => document.addEventListener(x, stop, { capture: true, passive: true }));
@@ -459,7 +586,7 @@ function settle() {
     if (!Number.isFinite(from) || from === to) continue;
     const t0 = performance.now(), D = 520;
     el.textContent = fmtf(from);
-    const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - (1 - k) ** 3; el.textContent = fmtf(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+    const step = t => { MOVE.t = performance.now(); const k = Math.min(1, (t - t0) / D), e = 1 - (1 - k) ** 3; el.textContent = fmtf(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
   for (const el of $$('[data-dash]')) {
@@ -469,6 +596,7 @@ function settle() {
   for (const el of $$('[data-w]')) { const w = el.dataset.w; delete el.dataset.w; requestAnimationFrame(() => requestAnimationFrame(() => { el.style.width = w + '%'; })); }
   for (const el of $$('[data-flash]')) if (el.dataset.flash === FLASH) el.classList.add('flash');
   FLASH = '';
+  swipePeek();
 }
 let FLASH = '';
 function flash(id) { FLASH = id; }

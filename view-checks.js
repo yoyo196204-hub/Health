@@ -61,7 +61,7 @@ function runChecks() {
         'Complete days teach the app your real burn. One that is half logged, or double logged, pulls that estimate off.'));
       let kAll = 0, kKnown = 0;
       for (const k of range(14)) { const t = totals(k); kAll += t.k; kKnown += t.kn; }
-      if (kAll) out.push(chk('f-mac', 'Food', 'Carbs and fat known', pct(kKnown, kAll) >= 90 ? 'ok' : 'look', `For ${pct(kKnown, kAll)}% of the energy logged in the last two weeks.`, [],
+      if (kAll) out.push(chk('f-mac', 'Food', 'Carbs and fat known', pct(kKnown, kAll) >= 90 ? 'ok' : 'look', `For ${pct(kKnown, kAll)}% of the energy logged in two weeks.`, [],
         'Entries from before carbs and fat were kept, quick adds and foods whose maker states only energy and protein have no split.'));
     }
     // ---------- weight ----------
@@ -89,7 +89,7 @@ function runChecks() {
       }
       out.push(chk('s-stage', 'Sleep', 'Stages add up to the night', !nights.length ? 'na' : mism.length || bed.length ? 'bad' : 'ok',
         !nights.length ? 'No nights with stages yet.' : mism.length || bed.length ? `${plural(mism.length + bed.length, 'night')} where the parts don’t sum to the total.` : `${plural(nights.length, 'night')}: deep + light + REM equals the total, and fits inside time in bed.`,
-        mism.concat(bed), 'Deep, light and REM must add up to the night’s total and cannot be longer than the time in bed.'));
+        mism.concat(bed), 'Deep, light and REM must add up to the night and fit in the time in bed.'));
       out.push(chk('s-typed', 'Sleep', 'Typed sleep and the watch agree', !typed.length ? 'ok' : 'look',
         typed.length ? `${plural(typed.length, 'night')} where what you typed differs from the watch by over an hour. What you typed is used.` : 'No night where your entry and the watch differ by over an hour.', typed));
     }
@@ -108,7 +108,13 @@ function runChecks() {
           : `${plural(L.n, 'shared workout')} over ${Math.round(L.span)} bpm; a line needs 6 over at least 30 bpm. Until then the fixed shift is used${C.exOn ? '' : ' (from 3)'}.`, [],
         'A wrist reads blood flow with light, and its error grows with effort and arm movement (Bent 2020), so one offset can fit easy sessions and miss hard ones. With enough workouts across easy to hard, a line from watch to strap (least squares) takes that into account; its residual error is what is left. Heart › Cardio has a three-session protocol that covers the range.'));
       const vals = Object.keys(S.rhr).filter(inWin).sort(), odd = [];
-      vals.forEach((k, i) => { const h = vals.slice(Math.max(0, i - 28), i).map(j => S.rhr[j]); if (h.length >= 10) { const m = median(h), s = sd(h) || 1; if (Math.abs(S.rhr[k] - m) > Math.max(3 * s, 8)) odd.push({ k, t: `${S.rhr[k]} bpm against a usual ${Math.round(m)}`, s: 'rhr' }); } });
+      // A value above what a resting rate can be is never part of "the 4 weeks before", and is named even when you
+      // confirmed it: it stays on screen, but out of your usual (rhrBase, sane.js).
+      vals.forEach((k, i) => {
+        if (rhrBase(k) == null) { odd.push({ k, t: `${S.rhr[k]} bpm: kept on screen, left out of ${USUAL_WORD}`, s: 'rhr' }); return; }
+        const h = vals.slice(Math.max(0, i - 28), i).map(rhrBase).filter(v => v != null);
+        if (h.length >= 10) { const m = median(h), s = sd(h) || 1; if (Math.abs(S.rhr[k] - m) > Math.max(3 * s, 8)) odd.push({ k, t: `${S.rhr[k]} bpm against a usual ${Math.round(m)}`, s: 'rhr' }); }
+      });
       out.push(chk('h-jump', 'Heart', 'Resting heart rate without sudden jumps', vals.length < 11 ? 'na' : odd.length ? 'look' : 'ok',
         vals.length < 11 ? 'Needs 11 days.' : odd.length ? `${plural(odd.length, 'day')} more than 3 SD (and 8 bpm) from the 4 weeks before.` : `${plural(vals.length, 'day')}, none far from the weeks before.`, odd,
         'Illness, alcohol or a hard day move resting heart rate a few beats; a jump far beyond your own spread is more often a loose watch or a missing night of readings.'));
@@ -161,6 +167,15 @@ function runChecks() {
       out.push(chk('a-merge', 'Movement', 'The watch’s steps against Health Connect’s merge', merged.length ? 'look' : 'ok',
         merged.length ? `${plural(merged.length, 'day')} where the watch's own count and Health Connect's merged total differ by over 10%. The watch's own count is used, so it matches the watch app.` : 'The watch’s own count and Health Connect’s merge agree, or only the watch counts steps.', merged,
         'Health Connect merges every app that counts steps by its priority list; on recent Android the phone counts too. That merged figure is why another app can show a different total.'));
+      // Steps far below the walks the watch recorded that day (stepsLow, model.js): the step source undercounted. Such a
+      // day counts toward nothing until it is fixed; where another source counted it properly, that one is used.
+      const low = days.filter(k => S.steps[k] != null && !S.manual.steps[k] && stepsLow(k) != null)
+        .map(k => ({ k, t: `${fmt(S.steps[k])} steps, against at least ${fmt(stepsLow(k))} from the watch's own walks`, s: 'steps' }));
+      const walked = days.filter(k => stepsExpected(k) >= 1000).length;
+      // Shown only once the watch has recorded walks to compare with: a check that cannot run is words for nothing.
+      if (walked) out.push(chk('a-low', 'Movement', 'Steps match the walks the watch recorded', !walked ? 'na' : low.length ? 'look' : 'ok',
+        !walked ? 'No recorded walks yet.' : low.length ? `${plural(low.length, 'day')} under half the steps the watch's own walks imply. Left out of step averages.` : `${plural(walked, 'day')} with walks, each with steps to match.`, low,
+        'A walk the watch recorded implies at least 50 steps a minute. A day under half of that means the step source missed them: choose another in You › Data sources.'));
       // Wear time: a day counts at 10 h on the wrist, a week at 4 such days (Troiano 2008).
       const known = days.filter(k => k < todayKey() && wear(k)), short = known.filter(k => !validDay(k)), unknown = days.filter(k => k < todayKey() && S.steps[k] != null && !wear(k));
       const nk = days.filter(k => S.sleepx[k] && nightWorn(k) != null), off = nk.filter(k => nightWorn(k) === false);
@@ -183,7 +198,7 @@ function runChecks() {
           : 'No overlapping workouts.', over));
     }
     // ---------- lifting ----------
-    {
+    if (ogOn()) {
       const ks = Object.keys(S.lifts).sort(), seen = {}, odd = [];
       for (const k of ks) for (const [id, sets] of Object.entries(S.lifts[k].ex)) {
         const top = Math.max(0, ...sets.map(s => s[0] || 0)), prev = seen[id] || [];
@@ -199,7 +214,7 @@ function runChecks() {
     if (NATIVE || S.meta.fresh) {
       const W = watchWrote(), F = S.meta.fresh;
       out.push(chk('sync', 'Sources', 'Watch data is current', !F ? 'na' : watchLagging() ? 'look' : F.err?.length ? 'look' : 'ok',
-        !F ? 'Not read from Health Connect yet.' : `${W ? `${esc(W.src)} last passed data to Health Connect ${ago(W.w)}` : 'Nothing from a watch app yet'}; Health read it ${ago(F.read)}.${F.apps?.length ? ` Apps writing: ${F.apps.map(esc).join(', ')}.` : ''}`,
+        !F ? 'Not read from Health Connect yet.' : `${W ? `${esc(appLabel(W.src))} last passed data to Health Connect ${ago(W.w)}` : 'Nothing from a watch app yet'}; Health read it ${ago(F.read)}.${F.apps?.length ? ` Apps writing: ${dataApps().map(esc).join(', ')}.` : ''}`,
         (F?.err || []).map(e => ({ t: esc(e) })), `${watchApp()} passes the watch’s data to Health Connect only when it syncs with the watch. Health reads Health Connect when it opens, every five minutes while open, and when you pull down.`));
       const B = S.meta.back, hist = SYNC.status?.history;
       if (F) out.push(chk('back', 'Sources', 'History read from Health Connect', B?.done ? 'ok' : 'na',
@@ -212,7 +227,7 @@ function runChecks() {
   });
 }
 // One line for You and Insights (checksLine in words.js), and a banner on Insights only when a check is off.
-function checkLine() { return checksLine(checkSummary()); }
+function checkLine() { return fact('checks'); }
 // At the top of Insights only when a check is off; "worth a look" waits at the bottom (checkRow).
 function checkBanner() {
   const s = checkSummary();
@@ -239,6 +254,26 @@ function storageChecks(out) {
         ? `The last write failed: ${esc(VAULT.err)}. The app keeps retrying.`
         : `Last saved ${V.saved ? ago(V.saved) : 'not yet'}, ${bytes(V.state || 0)}, read back after writing.`, [],
         'Each save goes to a new file that is forced to the disk and then swapped in, so a crash keeps the last whole copy. The size on the disk is compared with what was sent.'));
+    // The phone's own engine reading your data the same way as this one (store.js vaultHandover).
+    const H = V.handover, HR = H?.result;
+    if (H !== undefined) out.push(chk('s-native', 'Storage', 'The app’s own engine reads your data the same way', !HR ? 'na' : HR.ok ? 'ok' : 'look', !HR
+        ? 'Checked a few seconds after the app opens.' : HR.ok ? `Every value matched ${ago(H.at)}; a copy was kept first.`
+        : `${plural((HR.diffs || []).length, 'difference')} found ${ago(H.at)}. Nothing was changed, and the check runs again at the next start.`, (HR?.diffs || []).map(d => ({ t: esc(d) })),
+        'The app is moving from a web page to a fully native app. Before the native engine may use your data, it reads the saved file itself, and every value must match what this engine reads.'));
+    // Today as the app's own engine works it out, checked against this page's each time Today is drawn (NativeToday.kt).
+    const T = V.today;
+    if (T !== undefined) out.push(chk('s-today', 'Storage', 'The app’s own engine works out Today the same way', !T?.n ? 'na' : T.n > T.same ? 'look' : 'ok', !T?.n
+        ? 'Checked each time Today is drawn, once the reading above has matched.' : T.n === T.same
+        ? `${plural(T.n, 'Today')} checked, every figure the same; last ${ago(T.at)}.`
+        : `${plural(T.n - T.same, 'difference')} in ${plural(T.n, 'check')}; the last ${ago(T.diffAt)}. This page’s figures are the ones shown.`, (T.n > T.same ? T.diffs || [] : []).map(d => ({ t: esc(d) })),
+        'Today is drawn by the app itself the moment it opens. Each Today this page works out is compared with the app’s own, figure by figure, before the page can be removed.'));
+    // Food, the same way: each Food this page draws against the app's own (NativeToday.kt).
+    const FC = V.food;
+    if (FC !== undefined) out.push(chk('s-food', 'Storage', 'The app’s own engine works out Food the same way', !FC?.n ? 'na' : FC.n > FC.same ? 'look' : 'ok', !FC?.n
+        ? 'Checked each time Food is drawn, once the reading above has matched.' : FC.n === FC.same
+        ? `${plural(FC.n, 'Food day')} checked, every figure the same; last ${ago(FC.at)}.`
+        : `${plural(FC.n - FC.same, 'difference')} in ${plural(FC.n, 'check')}; the last ${ago(FC.diffAt)}. This page’s figures are the ones shown.`, (FC.n > FC.same ? FC.diffs || [] : []).map(d => ({ t: esc(d) })),
+        'Food is ready from the app itself before you first open it. Each Food this page works out is compared with the app’s own, figure by figure, before the page can be removed.'));
     const pts = vaultPoints();
     out.push(chk('s-points', 'Storage', 'Restore points are being kept', pts.length ? 'ok' : 'na', pts.length
         ? `${plural(pts.filter(x => x.kind === 'day').length, 'daily point')}, ${plural(pts.filter(x => x.kind === 'month').length,
@@ -277,7 +312,8 @@ function vChecks() {
       <details ${c.status === 'bad' ? 'open' : ''}><summary><i class="ckdot" aria-hidden="true"></i><span class="grow"><b>${c.title}</b>${needs(c) ? `<span class="sub">${c.result}</span>` : ''}</span><span class="ckw">${CHECKW[c.status]}</span></summary>
       ${needs(c) ? '' : `<p class="sub">${c.result}</p>`}${items(c)}
       ${c.why ? `<p class="sub small">${c.why}</p>` : ''}</details></li>`).join('')}</ul>`)).join('')}
-    ${vErrors()}`;
+    ${vErrors()}
+    <p class="sub"><a href="#set-usage">Usage log ›</a></p>`;
 }
 // The error log (errlog.js): what went wrong in the app itself, newest first. Copy puts it on the clipboard as text;
 // nothing is sent anywhere.
@@ -307,9 +343,9 @@ function checkAct(a, el) {
   if (a === 'helduse' || a === 'helddrop') {
     const s = el.dataset.s, k = el.dataset.k;
     if (!DATE.test(k) || !(HELD.includes(s) || s === 'day')) return true;
-    snapshot(a === 'helduse' ? 'Before using a held value' : 'Before deleting a held value');
+    const sid = snapshot(a === 'helduse' ? 'Before using a held value' : 'Before deleting a held value');
     (a === 'helduse' ? heldUse : heldDrop)(s, k); save(); buzz('ok'); render();
-    toast(a === 'helduse' ? 'Used from now on' : 'Deleted', 6000, { label: 'Undo', fn: () => { restoreSnapshot(); render(); } });
+    toast(a === 'helduse' ? 'Used from now on' : 'Deleted', 6000, { label: 'Undo', fn: () => { restoreSnapshot(sid); render(); } });
     return true;
   }
   if (a === 'errclear') { errClear(); render(); return true; }

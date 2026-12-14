@@ -14,9 +14,9 @@ const HEAD = 6, BODY = 25;
 // A fixed day, so the counts do not move with the weekday the test runs on.
 const DAY = [2026, 11, 8];
 const RUNS = [
-  ['07:30', ['today', 'food', 'recovery-rec', 'recovery-sleep', 'recovery-cardio', 'review-brief', 'review-energy', 'review-week', 'review-body', 'review-long', 'review-links', 'me',
-    'set-goal', 'set-train', 'set-profile', 'set-sources', 'set-data', 'set-remind', 'set-feel', 'set-records', 'set-update', 'set-checks',
-    'strap-live', 'strap-sessions', 'strap-trends', 'strap-cal', 'strap-people', 'lab-breathe', 'lab-rf', 'lab-ortho', 'watch']],
+  ['07:30', ['today', 'food', 'recovery-rec', 'recovery-sleep', 'recovery-cardio', 'review-brief', 'review-energy', 'review-week', 'review-body', 'review-long', 'review-links', 'review-tests', 'me',
+    'set-goal', 'set-train', 'set-profile', 'set-sources', 'set-data', 'set-app', 'set-records', 'set-checks',
+    'strap-live', 'strap-sessions', 'strap-trends', 'strap-cal', 'strap-people', 'lab-breathe', 'lab-rf', 'lab-ortho', 'watch', 'day', 'day-20261207']],
   ['13:00', ['today']],
   ['21:00', ['today']],
 ];
@@ -34,7 +34,7 @@ const RUNS = [
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
     await p.clock.install({ time: now });
-    await p.addInitScript(s => { if (!localStorage.getItem('health.v1')) { const S = JSON.parse(s); S.meta.welcomed = true; localStorage.setItem('health.v1', JSON.stringify(S)); } }, JSON.stringify(seedV3(now)));
+    await p.addInitScript(([s, eve]) => { if (!localStorage.getItem('health.v1')) { const S = JSON.parse(s); S.meta.welcomed = true; S.settings = { ...S.settings, evening: eve ? '21' : 'off' }; localStorage.setItem('health.v1', JSON.stringify(S)); localStorage.setItem('health.gesthint2', '1'); } }, [JSON.stringify(seedV3(now)), h >= 21]);
     await p.goto(`http://localhost:${srv.address().port}/index.html`); await p.waitForSelector('#view header');
     for (const hash of hashes) {
       await p.evaluate(x => { location.hash = x; }, hash); await p.waitForTimeout(400);
@@ -45,6 +45,7 @@ const RUNS = [
   }
   await browser.close(); srv.close();
 
+  if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify(found));   // DUMP=file: every card's counts, to compare two versions
   const total = Object.values(found).reduce((n, c) => n + c.head + c.body, 0);
   const over = Object.fromEntries(Object.entries(found).filter(([, c]) => c.head > HEAD || c.body > BODY).map(([k, c]) => [k, { head: c.head, body: c.body }]));
   if (process.env.UPDATE) {
@@ -70,7 +71,7 @@ const RUNS = [
 // what a person reads as copy: data tables, charts, form controls and lists of records are not counted; button and
 // link labels are.
 function count() {
-  const SKIP = 'header, nav.mgrid, table, svg, canvas, select, input, textarea, ul.list, .stats, .wk, .mnumg, .num, .jumps, .chips, .seg, .subnav, .subnav2, script, style';
+  const SKIP = '.vh, header, nav.mgrid, table, svg, canvas, select, input, textarea, ul.list, .stats, .wk, .mnumg, .num, .jumps, .chips, .seg, .subnav, .subnav2, script, style';
   const cards = [...document.querySelectorAll('#view .card, #view .block')];
   const seen = el => el.checkVisibility ? el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true }) : !!el.getClientRects().length;
   const words = s => (s.match(/\S+/g) || []).filter(w => /\p{L}/u.test(w)).length;

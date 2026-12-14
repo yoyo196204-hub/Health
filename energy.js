@@ -25,7 +25,7 @@ const RHO_FAT = 9440, RHO_LEAN = 1816, FORBES_C = 10.4;
 function bodyFat(k = todayKey()) {
   return cached('BF' + k, () => {
     const p = S.profile, wk = Object.keys(S.waist).filter(d => d <= k).sort().pop();
-    const waist = wk ? S.waist[wk] : p.waist0;
+    const waist = wk ? S.waist[wk] : null;
     if (waist) {
       const v = 64 - 20 * p.h / waist + (p.sex === 'f' ? 12 : 0);
       if (v > 3 && v < 65) return { pct: v, src: 'rfm', waist, at: wk || null };
@@ -62,9 +62,10 @@ function scaleNoise(keys) {
 function energyModel(end = todayKey()) {
   return cached('EM' + end, () => {
     const p = S.profile, wkeys = Object.keys(S.weights).filter(k => k <= end).sort();
-    const startCap = shift(end, -180), first = wkeys.find(k => k >= startCap);
+    // From the start of the current stretch of weigh-ins (segStart, model.js), never across a gap of a month or more.
+    const startCap = [shift(end, -180), segStart(end) || ''].sort().pop(), first = wkeys.find(k => k >= startCap);
     const stepsAll = stepRun(range(28, end)).vals, stepMean = stepsAll.length ? mean(stepsAll) : 4000;
-    const firstLift = Object.keys(S.lifts).sort()[0], perWk = firstLift && gapDays(firstLift, end) >= 28 ? range(28, end).filter(liftedOn).length / 4 : p.days;
+    const firstLift = Object.keys(S.lifts).sort()[0], perWk = firstLift && gapDays(firstLift, end) >= 28 ? range(28, end).filter(liftedOn).length / 4 : trainDays();
     const wNow = trendOn(end) ?? p.w0, F = formulaBurn(wNow, stepMean, perWk);
     const out = { formula: F.tdee, bmr: F.bmr, perWk, stepMean, hist: [], nW: 0, nI: 0, days: 0 };
     if (!first) return Object.assign(out, { E: null, conf: 'none' });

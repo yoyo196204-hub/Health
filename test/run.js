@@ -4,6 +4,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const { seedV3 } = require('./seed.js');
 const { strapSynth } = require('./strap-synth.js');
+const { trustState, OPAQUE } = require('./trust-fixture.js');
 const root = path.join(__dirname, '..');
 
 function sandbox() {
@@ -15,12 +16,14 @@ function sandbox() {
   };
   ctx.self = ctx;
   vm.createContext(ctx);
-  for (const f of ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'energy.js', 'insights.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
+  for (const f of ['lib.js', 'errlog.js', 'words.js', 'hrv.js', 'analysis.js', 'data.js', 'exercises.js', 'opengym-ids.js', 'body-data.js', 'sane.js', 'store.js', 'rec.js', 'model.js', 'foods.js', 'energy.js', 'insights.js', 'facts.js', 'timeline.js', 'experiments.js', 'play.js', 'train.js', 'markers.js', 'strap-trends.js', 'strap-read.js'])
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   // What native.js would define outside the app, then the openGym link, which uses it.
   ctx.window = ctx; ctx.location = { origin: 'https://x', pathname: '/' };
   vm.runInContext(fs.readFileSync(path.join(root, 'native.js'), 'utf8'), ctx, { filename: 'native.js' });
   vm.runInContext(fs.readFileSync(path.join(root, 'opengym.js'), 'utf8'), ctx, { filename: 'opengym.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'sync.js'), 'utf8'), ctx, { filename: 'sync.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'safe.js'), 'utf8'), ctx, { filename: 'safe.js' });
   // The globals app.js would normally define.
   vm.runInContext("var S = sanitize({}); var day = todayKey(); var trainDay = null;", ctx);
   return ctx;
@@ -34,6 +37,15 @@ function test(name, fn) {
   try { fn(sandbox()); passed++; console.log('  ok  ', name); }
   catch (e) { failed++; console.log('  FAIL', name, '\n       ', e.message); }
 }
+
+test('every sheet closes from a tap on its dim background', () => {
+  const open = [];
+  for (const f of fs.readdirSync(root).filter(f => f.endsWith('.js'))) {
+    const src = fs.readFileSync(path.join(root, f), 'utf8');
+    for (const m of src.matchAll(/<div class="scrim"(?![^>]*data-act=)[^>]*>/g)) open.push(`${f}: ${m[0]}`);
+  }
+  assert.deepStrictEqual(open, []);
+});
 
 test('old lifts stored by name migrate to library ids, with nothing lost', c => {
   c.raw = seedV3();
@@ -246,16 +258,29 @@ test('an openGym workout from Health Connect counts as a lifting day, with its r
 });
 
 // ---- recovery ----
-test('the watch’s overnight HRV can only nudge the day, and only without a strap verdict', c => {
+test('the watch’s overnight HRV weighs a low week, never a single night, and only without a strap verdict', c => {
   for (let i = 1; i <= 30; i++) run(c, `S.wx[shift(todayKey(), -${i})] = { hv: ${i <= 6 ? 30 : 50 + (i % 3)}, br: 14 + ${(i % 2) * 0.2} }`);
   run(c, 'S.wx[todayKey()] = { hv: 30, br: 16.5 }; S.sleep[todayKey()] = 7.5; memo.clear()');
   const R = run(c, 'readiness()');
   assert.strictEqual(R.WH.state, 'low');
   assert.ok(R.why.some(w => w[2] === 'night' && /overnight HRV/.test(w[1])));
   assert.ok(R.why.some(w => /Breathing rate/.test(w[1])), 'breathing 2.4 above usual is flagged');
-  assert.strictEqual(R.level, 'care', 'the watch can only ever nudge: never "keep it easy" on its own');
+  assert.strictEqual(R.level, 'easy', 'a low watch week with breathing up in sleep: keep it easy');
   run(c, 'S.wx[todayKey()].br = 14.2; memo.clear()');
-  assert.ok(!run(c, 'readiness()').why.some(w => /Breathing/.test(w[1])), 'a usual night is not flagged');
+  const R2 = run(c, 'readiness()');
+  assert.ok(!R2.why.some(w => /Breathing/.test(w[1])), 'a usual night is not flagged');
+  assert.strictEqual(R2.level, 'care', 'a low watch week alone is "train, but listen", not "keep it easy"');
+});
+test('a strap used a week ago gives way to last night’s watch HRV; a paired but unused strap is not in use', c => {
+  for (let i = 0; i <= 30; i++) run(c, `S.wx[shift(todayKey(), -${i})] = { hv: ${50 + (i % 3)} }`);
+  for (let i = 6; i <= 30; i++) run(c, `S.hrv[shift(todayKey(), -${i})] = { rmssd: ${60 + (i % 4)}, hr: 55 }`);
+  run(c, "S.meta.h9 = { id: 'x', name: 'H9' }; memo.clear()");
+  assert.strictEqual(run(c, 'strapInUse()'), true, 'a check 6 days ago counts as in use');
+  assert.ok(run(c, 'recoveryScore().parts').some(p => p.id === 'whrv'), 'last night’s watch reading, not the old strap average');
+  run(c, `for (const d of Object.keys(S.hrv)) if (gapDays(d, todayKey()) < 10) delete S.hrv[d]; memo.clear()`);
+  assert.strictEqual(run(c, 'strapInUse()'), false, 'paired long ago, no check in 10 days');
+  run(c, 'S.hrv[todayKey()] = { rmssd: 61, hr: 55 }; memo.clear()');
+  assert.ok(run(c, 'recoveryScore().parts').some(p => p.id === 'hrv'), 'a check this morning leads again');
 });
 test('HRV read with morning heart rate', c => {
   for (let i = 0; i < 35; i++) run(c, `S.hrv[shift(todayKey(), -${i})] = { rmssd: ${i < 5 ? 30 : 60 + (i % 4)}, hr: ${i < 5 ? 62 : 55} }`);
@@ -281,9 +306,17 @@ test('reminders skip what is already done today', c => {
   const Real = c.Date, noon = new Real(); noon.setHours(12, 0, 0, 0);
   c.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [noon.getTime()])); } static now() { return noon.getTime(); } };
   try {
-  run(c, "S.settings.remAm = '23:59'; S.settings.remPm = '23:58'; S.meta.h9 = { id: 'x', name: 'H9' }");
+  // No strap at all asks for no strap check: the watch's nights stand in for it. A strap that is paired is asked for even
+  // when it has not been used for weeks, because a lapse is when the reminder helps most.
+  run(c, "S.settings.remAm = '23:59'; S.settings.remPm = '23:58'");
   const tk = run(c, 'todayKey()');
   let it = run(c, 'remindItems()').filter(x => x.id.endsWith(tk));
+  assert.deepStrictEqual(it.map(x => x.title).sort(), ['Food log', 'Weigh in']);
+  run(c, "S.meta.h9 = { id: 'x', name: 'H9' }; memo.clear()");
+  it = run(c, 'remindItems()').filter(x => x.id.endsWith(tk));
+  assert.deepStrictEqual(it.map(x => x.title).sort(), ['Food log', 'Morning check']);
+  run(c, "S.meta.h9.t = Date.now()");
+  it = run(c, 'remindItems()').filter(x => x.id.endsWith(tk));
   assert.deepStrictEqual(it.map(x => x.title).sort(), ['Food log', 'Morning check']);
   run(c, "S.hrv[todayKey()] = { rmssd: 50, hr: 55 }; S.weights[todayKey()] = 90");
   it = run(c, 'remindItems()').filter(x => x.id.endsWith(tk));
@@ -641,6 +674,21 @@ test('sleep regularity index: identical nights score 100, shifted nights score l
   const v = run(c, 'sri().v');
   assert.ok(Math.abs(v - (-100 + 200 * (1440 - 240) / 1440)) < 1, `SRI ${v}`);
 });
+test('late phone use: a night is cleaned to 32 steps, and heavier nights are compared with lighter ones only from 14', c => {
+  run(c, 'S = sanitize({}); var SCRUB = {}, PRESS = {}, SWIPE = {};');
+  for (const f of ['ui.js', 'view-watch.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  if (!run(c, 'typeof scrLink')?.startsWith('f')) vm.runInContext(fs.readFileSync(path.join(root, 'view-recovery.js'), 'utf8'), c, { filename: 'view-recovery.js' });
+  assert.strictEqual(run(c, 'cleanScr({ b: [1, 2] })'), null);
+  assert.strictEqual(run(c, 'JSON.stringify(cleanScr({ b: Array(32).fill(12.4), a: { Instagram: 40.4, x: -3 } }))'), JSON.stringify({ b: Array(32).fill(12), a: { Instagram: 40 } }));
+  // 20 nights: on heavy nights (an hour on the phone after 10) sleep starts 45 minutes later.
+  run(c, `for (let n = 1; n <= 20; n++) { const k = shift(todayKey(), -n), heavy = n % 2; S.scr[k] = cleanScr({ b: Array(32).fill(0).map((_, i) => i >= 8 && i < 12 && heavy ? 15 : 0), a: {} }); S.sleepx[k] = { d: 80, l: 250, r: 100, w: 20, on: (heavy ? 15 : -30) + (n % 3) }; }`);
+  const L = run(c, 'scrLink()');
+  assert.deepStrictEqual([L.n, L.hi, L.lo], [20, 10, 10]);
+  assert.ok(L.on.clear && Math.abs(L.on.d - 45) < 3, `later by ${L.on.d}`);
+  assert.strictEqual(L.hv, null, 'no overnight HRV, no comparison');
+  run(c, `for (const k of Object.keys(S.scr).slice(0, 8)) delete S.scr[k];`);
+  assert.strictEqual(run(c, 'scrLink()').on, undefined, 'under 14 nights: no comparison');
+});
 test('recovery number sits inside the zone the verdict chose', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); memo.clear()');
   const R = run(c, 'recoveryScore(shift(todayKey(), -1))'), lv = R.level;
@@ -713,7 +761,10 @@ test('the long game: every marker is graded from 0 to 2 or not yet read, on full
   c.raw = seedV3(); run(c, 'S = sanitize(raw); memo.clear()');
   for (const st of [run(c, 'markers().map(m => m.st)'), (run(c, 'S = sanitize({}); memo.clear()'), run(c, 'markers().map(m => m.st)'))])
     for (const v of st) assert.ok(v === null || [0, 1, 2].includes(v), String(v));
-  assert.ok(run(c, 'markers().length') >= 3, 'the ones that need no history still show');
+  // With no data at all nothing is graded: no lifting log, no heart-rate session and no tape reading is never a red zero.
+  assert.deepStrictEqual(run(c, 'markers().map(m => m.id)').filter(id => ['str', 'aer', 'whtr'].includes(id)), [], 'nothing graded from no records');
+  run(c, 'S = sanitize(raw); memo.clear()');
+  assert.ok(run(c, 'markers().length') >= 3, 'on real data the markers show');
 });
 atest('a Zepp zip, unlocked: each kind is recognised by its columns, and the profile and workouts are left aside', async c => {
   const fx = zipBox(c), r = await zipKinds(c, fx('zepp-plain.zip'), null);
@@ -1082,7 +1133,7 @@ test('recovery shows each part of its number, each against your usual and linked
   // Short sleep counts against the day: its dot sits left of centre.
   const sl = R.parts.find(p => p.id === 'sleep');
   assert.ok(sl.z < 0, `sleep z ${sl.z}`);
-  if (R.score != null) { assert.match(html, new RegExp(`>${R.score}</b><span>recovery`)); assert.doesNotMatch(html, /<small>%/); }
+  if (R.score != null) { assert.match(html, new RegExp(`>${R.score}(</span>)?</b><span>recovery`)); assert.doesNotMatch(html, /<small>%/); }
 });
 test('the brief: at most three lines a list, each tied to evidence, and every stream that was read counted', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
@@ -1214,6 +1265,9 @@ test('no two things the app says on one day disagree, over 300 generated days', 
   // It does catch one: a strap read that says train as planned beside a day that says keep it easy.
   assert.strictEqual(clashes([{ src: 'a', subj: 'train', stance: 'go', text: 'Train as planned' }, { src: 'b', subj: 'train', stance: 'easy', text: 'Keep today easy' }]).length, 1);
 });
+test('the Kotlin engine\'s parity fixtures still hold what the web engine works out (node test/parity.js rewrites them)', () => {
+  assert.deepStrictEqual(require('./parity.js').check(), []);
+});
 test('how sure a figure is: one thin bar everywhere, no ±/95% text, no confidence pill, the exact interval in its label', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
   for (const f of ['ui.js', 'view-watch.js', 'view-review.js', 'week.js', 'view-food.js', 'view-recovery.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
@@ -1249,18 +1303,25 @@ test('what changed on the brief: each grade carries an arrow and last week\'s fi
   assert.match(run(c, 'briefChange({ t: "X", n: { v: 100 } }, { all: { X: { v: "101", n: { v: 101, s: "101" } } } }, "up")'), /→ same/);
   assert.match(run(c, 'briefChange({ t: "Y", n: { v: 1 } }, { all: {} }, "up")'), /new/);
 });
-test('the week in review: what moved is only a change clear of the spread, what held the rest, then the week focus', c => {
+test('the week in review: what moved is only a change clear of the spread, then the week focus; the rest held', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
   for (const f of ['ui.js', 'view-watch.js', 'week.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
   run(c, 'memo.clear()');
   const C = run(c, 'weekReview(weekEnd())'), R = run(c, 'weekRows(weekEnd())');
-  assert.deepStrictEqual(C.map(x => x.k), ['moved', 'held', 'focus']);
-  assert.strictEqual(C[2].body, run(c, 'esc(weekFocus(weekRows(weekEnd())).t)'));
+  assert.deepStrictEqual(C.map(x => x.k), ['moved', 'focus']);
+  // What held is everything with two weeks to compare that did not move clearly: never in both.
+  const Mv = run(c, 'weekMoves(weekEnd())');
+  for (const h of Mv.held) assert.ok(!Mv.moved.some(m => m.t === h.t), h.t);
+  assert.strictEqual(C[1].body, run(c, 'esc(weekFocus(weekRows(weekEnd())).t)'));
   const clear = R.rows.filter(r => r.now != null && r.C?.clear).map(r => r.key);
   for (const r of R.rows.filter(r => r.now != null && r.was != null && !r.C?.clear)) assert.doesNotMatch(C[0].body, new RegExp(`>${r.label}\\b`), `${r.key} did not move clearly`);
   assert.ok(clear.length || /Weight|Nothing past/.test(C[0].body));
-  // Shown until put away, never after the week is over; read is per week.
-  assert.match(run(c, 'weekDue()'), /<dt>Moved<\/dt>[\s\S]*<dt>Held<\/dt>[\s\S]*<dt>Next week<\/dt>/);
+  // Shown until put away, never after the week is over; read is per week. On a Sunday before 17:00 last week's card
+  // has gone (seven days past its end) and this week's has not come: nothing is shown then, by design.
+  const now = new Date();
+  if (now.getDay() === 0 && now.getHours() < 17) { assert.strictEqual(run(c, 'weekDue()'), ''); return; }
+  assert.match(run(c, 'weekDue()'), /data-act="ritual"[\s\S]*<dt>Moved<\/dt>[\s\S]*<dt>Next week<\/dt>/);
+  assert.doesNotMatch(run(c, 'weekDue()'), /<dt>Held<\/dt>/);
   run(c, 'S.meta.wk = weekEnd()'); assert.strictEqual(run(c, 'weekDue()'), '');
 });
 test('no dead code: every top-level function in the app is used somewhere else', () => {
@@ -1324,7 +1385,6 @@ test('the scanner list: real barcodes, panels that add up, India covered, and a 
   assert.ok(india > 10000, `${india} Indian packs`);
   const c = sandbox();
   vm.runInContext(fs.readFileSync(path.join(root, 'products.js'), 'utf8').replace('self.OFFDB', 'var OFFDB'), c);
-  vm.runInContext(fs.readFileSync(path.join(root, 'view-food.js'), 'utf8').match(/^const fnorm = .*$/m)[0], c);
   vm.runInContext(fs.readFileSync(path.join(root, 'scan.js'), 'utf8').replace("FLING.scanagain", "var FLING = {}; FLING.scanagain"), c);
   const f = run(c, `(() => { const map = new Map(); for (const l of OFFDB.split('\\n')) map.set(l.slice(0, l.indexOf('|')), l); OFF = { map, rows: [] }; return food('b8901262010023'); })()`);
   assert.ok(f && f.k > 0 && f.g > 0 && f.c != null && /amul/i.test(f.n), JSON.stringify(f));
@@ -1637,6 +1697,156 @@ test('error log: caught failures in a screen part and in a native event are logg
   assert.ok(fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("'errlog.js'"));
 });
 
+test('the weigh-in dial: ticks of 0.1 kg, a notch each kg, nothing implausible, a spin that slows to rest', c => {
+  assert.strictEqual(run(c, "dialSnap('weights', 81.3000001)"), 81.3);
+  assert.strictEqual(run(c, "dialSnap('weights', 81.26)"), 81.3);
+  assert.strictEqual(run(c, "dialSnap('weights', 12)"), 30, 'below the plausible range it stops at the lowest');
+  assert.strictEqual(run(c, "dialSnap('weights', 900)"), 300);
+  assert.strictEqual(run(c, "dialSnap('weights', NaN)"), null);
+  assert.strictEqual(run(c, "dialSnap('weights', '81')"), null);
+  assert.strictEqual(run(c, "dialSnap('waist', 20)"), 45, 'the tape follows the waist bounds of sane.js');
+  assert.strictEqual(run(c, "dialSnap('waist', 84.74)"), 84.5);
+  assert.deepStrictEqual(run(c, "[dialRange('weights'), dialRange('waist')]"), [[300, 3000], [90, 400]], 'the wheel runs 30.0 to 300.0 kg and 45 to 200 cm, the plausible range of sane.js');
+  assert.deepStrictEqual(run(c, "[dialClamp('weights', 5), dialClamp('weights', 99999), dialClamp('weights', 814)]"), [300, 3000, 814]);
+  // every tick is a tick, a whole kg is a notch
+  assert.deepStrictEqual(run(c, "dialCross('weights', 813, 814)"), { ticks: 1, notches: 0 });
+  assert.deepStrictEqual(run(c, "dialCross('weights', 819, 820)"), { ticks: 1, notches: 1 });
+  assert.deepStrictEqual(run(c, "dialCross('weights', 805, 835)"), { ticks: 30, notches: 3 });
+  assert.deepStrictEqual(run(c, "dialCross('weights', 820, 819)"), { ticks: 1, notches: 1 });
+  // the wheel turns through one notch at most, and is continuous where a notch hands over to the next
+  const a = run(c, "dialPose('weights', 819.999)"), b = run(c, "dialPose('weights', 820)");
+  assert.ok(Math.abs(a.deg - (-25)) < 0.01 && b.deg === 0 && b.n === a.n + 1);
+  // a spin: speed decays, distance is the same whatever the frame time, it stops at the ends
+  const dist = dt => { let t = 500, v = 120, n = Math.round(1 / dt); for (let i = 0; i < n; i++) ({ t, v } = run(c, `dialGlide('weights', ${t}, ${v}, ${dt})`)); return t - 500; };
+  assert.ok(Math.abs(dist(1 / 60) - dist(1 / 30)) < 1e-6, 'frame rate does not change how far it spins');
+  assert.ok(dist(1 / 60) < 120 / 4 && dist(1 / 60) > 20, 'less than the no-friction limit, more than nothing');
+  const end = run(c, "dialGlide('weights', 301, -500, 0.5)");
+  assert.deepStrictEqual([end.t, end.v, end.hit], [300, 0, true], 'a hard spin down stops at 30.0 kg');
+  assert.strictEqual(run(c, "dialLanding('weights', 800, 40)"), 810);
+  assert.strictEqual(run(c, "dialLanding('weights', 304, -400)"), 300);
+});
+test('portions: a pinch snaps to ½, 1, 1½ or 2 and the stepper moves through the same stops', c => {
+  assert.deepStrictEqual(run(c, "[0.2, 0.6, 0.76, 1.24, 1.26, 1.74, 1.76, 5].map(portionSnap)"), [0.5, 0.5, 1, 1, 1.5, 1.5, 2, 2]);
+  assert.deepStrictEqual(run(c, "[portionPinch(1, 1.6), portionPinch(1, 0.4), portionPinch(1.5, 0.66), portionPinch(2, 1.2), portionPinch(3, 0.5), portionPinch(0.25, 4)]"), [1.5, 0.5, 1, 2, 1.5, 1]);
+  assert.deepStrictEqual(run(c, "[portionStep(1, 1), portionStep(1, -1), portionStep(2, 1), portionStep(0.5, -1), portionStep(1.25, 1), portionStep(1.25, -1), portionStep(3, -1), portionStep(0.25, 1)]"), [1.5, 0.5, 2, 0.5, 1.5, 1, 2, 0.5]);
+  assert.strictEqual(run(c, "portionSnap(NaN)"), 1);
+  // live figures are the entry's own, scaled
+  assert.deepStrictEqual(run(c, "portionMacros({ k: 210, p: 11.3 }, 1.5)"), { k: 315, p: 17 });
+  // the food bounds still apply (a 5,000 kcal portion doubled is held back)
+  assert.deepStrictEqual(run(c, "[portionOk({ k: 400 }, 2), portionOk({ k: 4000 }, 2)]"), [true, false]);
+  assert.deepStrictEqual(run(c, "[0.5, 1, 1.5, 2].map(qtext)"), ['½', '1', '1½', '2']);
+});
+test('protein blocks: ten grams each, a part for the rest, the target line between them, new ones counted', c => {
+  assert.deepStrictEqual(run(c, "blockPlan(84, 150)"), { size: 10, slots: 15, full: 8, part: 0.4, at: 15, crossed: false });
+  const done = run(c, "blockPlan(150, 150)");
+  assert.deepStrictEqual([done.full, done.part, done.crossed], [15, 0, true]);
+  const over = run(c, "blockPlan(171, 150)");
+  assert.deepStrictEqual([over.slots, over.full, over.part], [18, 17, 0.1], 'blocks go on past the line');
+  assert.strictEqual(run(c, "blockPlan(900, 150).slots"), 19, 'a few past the line, no more');
+  assert.strictEqual(run(c, "blockPlan(0, 150).full"), 0);
+  assert.strictEqual(run(c, "blockPlan(100, 300).size"), 20);
+  assert.deepStrictEqual(run(c, "[blocksNew(null, 8), blocksNew(5, 8), blocksNew(8, 5)]"), [0, 3, 0]);
+});
+test('milestones: confetti only for the first protein target of a week and a weekly goal kept', c => {
+  // Wednesday 2025-01-08: Monday and Tuesday of that week are 6 and 7 January
+  const first = (day, hits, T = 150) => run(c, `(() => { const P = ${JSON.stringify(hits)}; return firstProteinOfWeek('${day}', ${T}, k => P[k] || 0, weekStart, shift); })()`);
+  assert.strictEqual(first('2025-01-08', { '2025-01-08': 152 }), true, 'nothing earlier in the week');
+  assert.strictEqual(first('2025-01-08', { '2025-01-07': 155, '2025-01-08': 152 }), false, 'Tuesday already hit it');
+  assert.strictEqual(first('2025-01-08', { '2025-01-05': 160, '2025-01-08': 152 }), true, 'a Sunday of the week before does not count');
+  assert.strictEqual(first('2025-01-08', { '2025-01-08': 140 }), false, 'under the target is nothing');
+  assert.strictEqual(first('2025-01-06', { '2025-01-06': 150 }), true, 'Monday itself, exactly on the target');
+  assert.strictEqual(first('2025-01-08', { '2025-01-08': 152 }, 0), false, 'no target, no milestone');
+  // a weekly goal kept, by the kind of goal the week review set
+  const R = { rows: [{ key: 'protein', now: 140 }, { key: 'steps', now: 7000 }, { key: 'sleep', now: 6.9 }, { key: 'kcal', now: 1650 }], foodDays: 5, L: { per: 3, lifts: 3 } };
+  const T = { protein: 150, stepGoal: 9000, kcal: 1600 }, OKX = { share: 0.9, steps: 0.8, sleepAvg: 6.5, kcal: 0.1 };
+  const kept = why => run(c, `weekGoalKept('${why}', ${JSON.stringify(R)}, ${JSON.stringify(T)}, ${JSON.stringify(OKX)})`);
+  assert.deepStrictEqual(['protein', 'steps', 'sleep', 'kcal', 'logging', 'lift', 'rate', 'nope'].map(kept), [true, false, true, true, true, true, false, false]);
+  assert.strictEqual(run(c, `weekGoalKept('protein', { rows: [{ key: 'protein', now: null }], foodDays: 2, L: {} }, ${JSON.stringify(T)}, ${JSON.stringify(OKX)})`), false, 'a week without the days to say is not kept');
+});
+test('the liquid ring: tilt reads in the screen frame, is filtered, and the surface slops and settles', c => {
+  const ang = (x, y, o) => run(c, `tiltAngle(${x}, ${y}, ${o || 0})`);
+  assert.strictEqual(ang(0, 9.8), 0, 'upright');
+  assert.ok(Math.abs(ang(-4.9, 8.49) - 30) < 0.1, 'turned 30° clockwise: gravity moves to the left of the phone');
+  assert.ok(Math.abs(ang(4.9, 8.49) + 30) < 0.1);
+  assert.strictEqual(ang(0, 0.4), null, 'flat on a table the angle is noise: held');
+  assert.strictEqual(ang(NaN, 9), null);
+  // the same tilt, however the screen is turned, is the same angle of the phone to the world
+  assert.ok(Math.abs(ang(9.8, 0, 90)) < 0.1 && Math.abs(ang(0, -9.8, 180)) < 0.1 && Math.abs(ang(-9.8, 0, 270)) < 0.1, 'landscape and upside down read upright');
+  assert.ok(Math.abs(ang(-9.8, 0) - 90) < 0.1 && Math.abs(ang(0, 9.8, 360)) < 0.1);
+  // the filter moves part of the way, takes the short way round, and starts at the first sample
+  assert.strictEqual(run(c, "lowpass(null, 12, 0.016)"), 12);
+  const l = run(c, "lowpass(0, 40, 0.016)");
+  assert.ok(l > 0 && l < 40 && l < 10, `a jump of 40° is not followed at once (${l})`);
+  assert.ok(run(c, "lowpass(170, -170, 0.5)") > 170 || run(c, "lowpass(170, -170, 0.5)") < -170, 'across ±180 it goes the short way');
+  assert.ok(Math.abs(run(c, "lowpass(0, 40, 5)") - 40) < 1e-3, 'given time it arrives');
+  assert.ok(Math.abs(run(c, 'fluidSlope(30)') - Math.tan(Math.PI / 6)) < 1e-9 && run(c, 'fluidSlope(90)') < 2.3 && run(c, 'fluidSlope(null)') === 0, 'a tilt is a slope, held short of vertical');
+});
+// The water in the ring (fluidStep): helpers the tests read it with. The volume above the level, and the angle of the
+// best straight line through the surface.
+const FLUIDX = `const vol = F => F.h.reduce((a, b) => a + b, 0) * F.dx;
+  const ang = F => { let a = 0, b = 0; for (let i = 0; i < F.n; i++) { const x = fluidX(F, i); a += x * F.h[i]; b += x * x; } return Math.atan(a / b) * 180 / Math.PI; };
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;`;
+test('the liquid ring: the water settles level at the tilt, slopping past a little, the same at 60 and 120 Hz', c => {
+  const sim = hz => run(c, `(() => { ${FLUIDX} const F = fluidNew(); F.s = fluidSlope(20); let peak = 0;
+    for (let i = 0; i < 10 * ${hz}; i++) { fluidStep(F, 1 / ${hz}); peak = Math.max(peak, ang(F)); } return { a: ang(F), peak, e: fluidEnergy(F), v: vol(F) }; })()`);
+  for (const hz of [60, 120]) {
+    const s = sim(hz);
+    assert.ok(s.peak > 20.5 && s.peak < 34, `${hz} Hz: it slops past the tilt and back (peak ${s.peak.toFixed(1)}°)`);
+    assert.ok(Math.abs(s.a - 20) < 0.05 && s.e < 1e-6, `${hz} Hz: and comes to rest at it (${s.a.toFixed(3)}°, energy ${s.e})`);
+    assert.ok(Math.abs(s.v) < 1e-12, `${hz} Hz: with no water made or lost`);
+  }
+  const a = sim(60), b = sim(120);
+  assert.ok(Math.abs(a.peak - b.peak) < 1, `the frame rate does not change how it moves (${a.peak.toFixed(2)}° and ${b.peak.toFixed(2)}°)`);
+  // a push sideways (the phone flicked to the right): the water is left behind, piling up on the left, then settles back
+  const p = run(c, `(() => { ${FLUIDX} const F = fluidNew(); F.push = 0.5; for (let i = 0; i < 12; i++) fluidStep(F, 1 / 60); const during = ang(F);
+    F.push = 0; let past = 0; for (let i = 0; i < 600; i++) { fluidStep(F, 1 / 60); past = Math.max(past, ang(F)); } return { during, past, end: ang(F) }; })()`);
+  assert.ok(p.during < -5, `pushed right, the water heaps on the left (${p.during.toFixed(1)}°)`);
+  assert.ok(p.past > 2, `let go, it sloshes past level with its own momentum (${p.past.toFixed(1)}°)`);
+  assert.ok(Math.abs(p.end) < 0.05, 'and comes back to rest');
+});
+test('the liquid ring: with no input the energy only falls, and it stays bounded for any frame up to 50 ms', c => {
+  // a drop and a stir, then left alone at four frame rates: the energy never rises from one frame to the next, and dies
+  const r = run(c, `(() => { const out = [];
+    for (const dt of [1 / 120, 1 / 60, 1 / 30, 0.05, 0.2]) { const F = fluidNew(); fluidPoke(F, -0.4, 2); fluidStir(F, 0.3, 3, 0.05);
+      const e0 = fluidEnergy(F); let prev = e0, grew = 0;
+      for (let t = 0; t < 6; t += Math.min(dt, 0.05)) { fluidStep(F, dt); const e = fluidEnergy(F); if (e > prev * (1 + 1e-9)) grew++; prev = e; }
+      out.push({ dt, e0, grew, end: prev }); } return out; })()`);
+  for (const x of r) {
+    assert.strictEqual(x.grew, 0, `frames of ${(x.dt * 1000).toFixed(1)} ms: the energy never grew`);
+    assert.ok(x.end < x.e0 * 1e-3, `frames of ${(x.dt * 1000).toFixed(1)} ms: and died away (${x.end} of ${x.e0})`);
+  }
+  // anything at all, every frame, at random frame times up to 50 ms: finite, inside the ring, no water made or lost
+  const s = run(c, `(() => { ${FLUIDX} const F = fluidNew(); let top = 0;
+    for (let i = 0; i < 4000; i++) { if (rnd() < 0.2) fluidPoke(F, rnd() * 2 - 1, (rnd() - 0.5) * 20); if (rnd() < 0.2) fluidStir(F, rnd() * 2 - 1, (rnd() - 0.5) * 60, 0.05);
+      F.s = fluidSlope((rnd() - 0.5) * 200); F.push = (rnd() - 0.5) * 3; fluidStep(F, rnd() * 0.05); for (const h of F.h) top = Math.max(top, Math.abs(h)); }
+    return { top, v: vol(F), ok: F.h.every(Number.isFinite) && F.u.every(Number.isFinite) }; })()`);
+  assert.ok(s.ok && s.top < 4, `bounded (largest height ${s.top.toFixed(2)} radii)`);
+  assert.ok(Math.abs(s.v) < 1e-9, `the volume, so the kcal level, is kept through it all (${s.v})`);
+});
+test('the liquid ring: a drop sends a wave each way that meets the wall; a finger dragged through leaves a wake', c => {
+  const d = run(c, `(() => { ${FLUIDX} const F = fluidNew(); fluidPoke(F, 0, 1.2, 0.07); const dip = fluidAt(F, 0); let wall = 0, at = 0;
+    for (let i = 0; i < 90; i++) { fluidStep(F, 1 / 60); if (fluidWall(F) > wall) { wall = fluidWall(F); at = i; } } return { dip, wall, at, v: vol(F) }; })()`);
+  assert.ok(d.dip === 0, 'a drop moves the water, not its height at once');
+  assert.ok(d.wall > 0.02 && d.at > 3 && d.at < 40, `the wave reaches the wall some frames later (${d.at}, ${d.wall.toFixed(3)})`);
+  assert.ok(Math.abs(d.v) < 1e-12);
+  const after = run(c, `(() => { ${FLUIDX} const F = fluidNew(); fluidPoke(F, 0, 1.2, 0.07); fluidStep(F, 1 / 60); return fluidAt(F, 0) - fluidAt(F, 0.6); })()`);
+  assert.ok(after < -0.01, `where it fell, a dip (${after.toFixed(3)})`);
+  // a finger from left to right through the water, as the canvas feeds it: the water goes with it and heaps ahead of it
+  const w = run(c, `(() => { ${FLUIDX} const F = fluidNew(); for (let i = 0; i <= 20; i++) { const x = -0.6 + i * 0.06; fluidStir(F, x, 3.6, 1 / 60); fluidPoke(F, x, 1.1 / 60, 0.09); fluidStep(F, 1 / 60); }
+    let flow = 0; for (const u of F.u) flow += u; return { flow, ahead: fluidAt(F, 0.75), behind: fluidAt(F, -0.6), v: vol(F) }; })()`);
+  assert.ok(w.flow > 0.5, `the water flows the way the finger went (${w.flow.toFixed(2)})`);
+  assert.ok(w.ahead > 0.05 && w.behind < 0, `heaped ahead (${w.ahead.toFixed(2)}), a trough behind (${w.behind.toFixed(2)})`);
+  assert.ok(Math.abs(w.v) < 1e-12, 'and none made or lost');
+});
+test('the morning orb: the pacer sets its size, each beat adds a small pulse that falls away', c => {
+  assert.strictEqual(run(c, "orbSize(0, null, 800)"), 0.18);
+  assert.strictEqual(run(c, "orbSize(1, null, 800)"), 1);
+  assert.strictEqual(run(c, "orbSize(null, null, 800)"), 0.5, 'with no pacer it rests half open');
+  const r = run(c, "[0, 60, 150, 400, 900].map(a => orbSize(null, a, 800))");
+  assert.ok(r[1] > 0.5 && r[2] > r[0] && r[2] <= 0.5 + 0.046, `a beat lifts it a hair (${r})`);
+  assert.ok(r[3] < r[2] && r[4] === 0.5, 'and it falls back');
+  assert.ok(run(c, "orbSize(1, 100, 800)") <= 1, 'never past full');
+});
 test('one workout sent by two watch apps counts once, as the copy with more heart rate', c => {
   const k = run(c, 'todayKey()'), t = run(c, `Date.parse('${k}T07:00')`);
   run(c, `S.ex['${k}'] = [cleanEx({ s: ${t}, e: ${t + 36e5}, k: 'Running', src: 'Zepp', h: [[140, 3000]] }), cleanEx({ s: ${t + 6e4}, e: ${t + 36e5}, k: 'Running', src: 'Gadgetbridge', h: [[141, 1200], [150, 1200]] }), cleanEx({ s: ${t + 72e5}, e: ${t + 9e6}, k: 'Walking', src: 'Zepp', h: [] })]; memo.clear()`);
@@ -1669,6 +1879,50 @@ test('widget: the same three numbers as Today, as plain values, with kcal left o
   assert.ok(/NEV\.pause = \(\) => \{[^\n]*widgetPush\(\)/.test(nat));
   assert.ok(/NEV\['hc-data'\][^]*?save\(\);\s*widgetPush\(\);/.test(nat));
   assert.ok(fs.readFileSync(path.join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8').includes('android:name=".TodayWidget"'));
+});
+
+test('native shell: Today handed over as plain values, with a card\'s link or act as data the shell sends back', c => {
+  const k = run(c, 'todayKey()');
+  // Today's own pieces (view-today.js, ui.js) are not loaded here: stand-ins with their shape.
+  run(c, `var nextMeal = () => 'lunch', MEAL_IC = { breakfast: 'sunrise', lunch: 'sun', snack: 'cup', dinner: 'moon' }; function nextAction() { return { id: 'meal', c: 'var(--fuel)', icon: 'sun', t: 'Lunch not logged', s: '<b>x</b>', b: 'Log lunch', at: 'data-act="addto" data-m="lunch"' }; }`);
+  assert.deepStrictEqual(run(c, `shellGo('data-act="addto" data-m="lunch"')`), { act: 'addto', d: { m: 'lunch' } });
+  assert.deepStrictEqual(run(c, `shellGo('href="#review-brief"')`), { href: '#review-brief' });
+  assert.strictEqual(run(c, `shellGo('')`), null);
+  // An empty day: nothing measured is shown as a figure.
+  const E = run(c, 'shellToday()');
+  assert.deepStrictEqual([E.steps.v, E.weight.today, E.weight.spark.length, E.meals.length], [null, null, 0, 4]);
+  assert.ok(E.meals.every(m => m.n === 0 && m.k === 0));
+  assert.ok(E.next.t && E.next.b && (E.next.go.act || E.next.go.href));
+  // A logged lunch and steps reach it as they are.
+  run(c, `S.food['${k}'] = [{ id: 'a', n: 'Rice', u: '1', k: 600, p: 12, m: 'lunch', q: 1 }]; S.steps['${k}'] = 4210; memo.clear()`);
+  const D = run(c, 'shellToday()');
+  assert.deepStrictEqual(D.meals.find(m => m.m === 'lunch'), { m: 'lunch', l: 'Lunch', n: 1, k: 600, p: 12, due: D.meals.find(m => m.m === 'lunch').due, icon: 'sun' });
+  assert.strictEqual(D.steps.v, 4210); assert.strictEqual(D.fuel.eaten, 600);
+  assert.ok(!/[<>]/.test(JSON.stringify(D)), 'no markup reaches the shell');
+  // Every act the shell can send is one the page answers.
+  const nat = fs.readFileSync(path.join(root, 'native.js'), 'utf8'), app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  // The page tells the shell where it is after every drawing, even one that throws part way (a + that looked stuck).
+  assert.ok(/NEV\.act = /.test(nat) && /function render\(\) \{ try \{ renderPage\(\); \} finally \{ shellPush\(\); \} \}/.test(app));
+});
+
+test('widget: a second line with protein left, steps and the last HRV (a figure not there yet is left out), and each ring opens its own screen', c => {
+  const k = run(c, 'todayKey()'), T = run(c, 'targets()');
+  run(c, `S.food['${k}'] = [{ id: 'a', n: 'Dal', u: '1', k: 400, p: 20, m: 'lunch', q: 1 }]; S.steps['${k}'] = 4210; S.hrv['${run(c, `shift('${k}', -1)`)}'] = { rmssd: 52.4, hr: 60 }; memo.clear()`);
+  assert.strictEqual(run(c, 'widgetData().line2'), `Protein ${T.protein - 20} g left · 4,210 steps · HRV 52 yesterday`);
+  // A morning check older than two days is not shown as if it were current.
+  run(c, `S.hrv['${run(c, `shift('${k}', -5)`)}'] = S.hrv['${run(c, `shift('${k}', -1)`)}']; delete S.hrv['${run(c, `shift('${k}', -1)`)}']; memo.clear()`);
+  assert.strictEqual(run(c, 'widgetData().line2'), `Protein ${T.protein - 20} g left · 4,210 steps`);
+  run(c, `delete S.steps['${k}']; for (const d of Object.keys(S.hrv)) delete S.hrv[d]; S.food['${k}'][0].p = ${T.protein + 5}; memo.clear()`);
+  assert.strictEqual(run(c, 'widgetData().line2'), 'Protein done');
+  assert.ok(JSON.stringify(run(c, 'widgetData()')).length < 4000);
+  // The widget: a ring is a link to its screen, the second line is drawn, and every hash passes the app's own check.
+  const A = f => fs.readFileSync(path.join(root, 'android/app/src/main', f), 'utf8'), kt = A('java/app/health/TodayWidget.kt'), lay = A('res/layout/widget_today.xml'), main = A('java/app/health/MainActivity.kt');
+  for (const id of ['zone_rec', 'zone_fuel', 'zone_sleep', 'widget_line2']) { assert.ok(lay.includes(`@+id/${id}`), id); assert.ok(kt.includes(`R.id.${id}`), id); }
+  const hashes = [...kt.matchAll(/open\(c, \d+, "([^"]+)"\)/g)].map(m => m[1]);
+  assert.deepStrictEqual(hashes, ['today', 'recovery-rec', 'food', 'recovery-sleep']);
+  const re = new RegExp(main.match(/getStringExtra\("hash"\)\?\.takeIf \{ Regex\("([^"]+)"\)/)[1]);
+  for (const h of hashes) assert.ok(re.test(h), `${h} passes the hash check`);
+  assert.ok(A('java/app/health/HrvWidget.kt').includes('R.id.widget_line2, android.view.View.GONE'), 'the HRV widget has no second line');
 });
 
 test('shortcuts: the three the phone offers are exactly the three the page opens', () => {
@@ -1852,9 +2106,10 @@ test('standing up: heart rate rises, and the 30:15 ratio reads the pause around 
   assert.ok(pm[4].hr > pm[0].hr + 12 && pm[4].rmssd < pm[0].rmssd / 2, 'standing: faster and less variable');
 });
 test('a recording read against the same person\'s own: the smallest worthwhile change is half an SD', c => {
-  const O = run(c, 'ownRef(Math.log(40), [3.9, 4.0, 4.1, 4.0, 3.95, 4.05])');
-  assert.ok(Math.abs(O.swc - 0.5 * O.s) < 1e-9 && O.word === 'below' && O.n === 6, JSON.stringify(O));
-  assert.strictEqual(run(c, 'ownRef(4, [4, 4.1]).m'), undefined, 'under 5 earlier ones there is no usual');
+  const O = run(c, 'ownRef(Math.log(40), [3.9, 4.0, 4.1, 4.0, 3.95, 4.05, 4.0])');
+  assert.ok(Math.abs(O.swc - 0.5 * O.s) < 1e-9 && O.word === 'below' && O.n === 7, JSON.stringify(O));
+  // The same 7 earlier mornings Recovery needs to set your usual range (hrvState), so the two never disagree.
+  assert.strictEqual(run(c, 'ownRef(4, [4, 4.1, 4, 4.1, 4, 4.1]).m'), undefined, 'under 7 earlier ones there is no usual');
 });
 test('what a recording may hold: hostile or broken input is cut down to known, bounded fields', c => {
   c.bad = Object.assign(strapSynth('morning', T0), { id: 'r1763700000000', kind: 'evil', who: '<script>', ru: [500, 'x', 1e9, 1100].concat(Array(30).fill(1000)), __proto__: { x: 1 },
@@ -1936,10 +2191,32 @@ function screens(raw, native) {
 }
 const PARTS = ['vToday()', 'vFood()', "(SUB.recovery = 'rec', vRecovery())", "(SUB.recovery = 'sleep', vRecovery())", "(SUB.recovery = 'cardio', vRecovery())",
   "(SUB.review = 'energy', vReview())", "(SUB.review = 'week', vReview())", "(SUB.review = 'body', vReview())", "(SUB.review = 'long', vReview())", "(SUB.review = 'links', vReview())",
-  'vMe()', 'vLog()', "vStrap('live')", "vStrap('sessions')", "vStrap('trends')", "vStrap('cal')", 'vWatch()', 'vSetFeel()'];
+  'vMe()', 'vLog()', 'vDay()', 'vDay(tlCompact(shift(todayKey(), -1)))', "vStrap('live')", "vStrap('sessions')", "vStrap('trends')", "vStrap('cal')", 'vWatch()', 'vSetFeel()'];
 const drawAll = c => { for (const code of PARTS) { const h = vm.runInContext(code, c); assert.ok(typeof h === 'string' && h.length > 200, `${code} drew nothing`); assert.ok(!/could not be shown/.test(h), `${code}: ${(h.match(/could not be shown \([^)]*\)/) || [''])[0]}`); } };
 test('every tab and every part of it draws on six weeks of data, with nothing falling back to "could not be shown"', () => drawAll(screens(seedV3())));
 test('every tab and part draws on a first day with no data at all', () => drawAll(screens({})));
+test('the usage log: touches, jobs, ripples and warnings come to a summary, a Usage page and text for Claude', () => {
+  const c = screens(seedV3());
+  const r = run(c, `TR.on = true; const n = Date.now(), E = [{ k: 'life', e: 'open', t: n - 6e5 }, { k: 'tap', g: 'tap', a: 'q:lunch', s: 'today', ok: 1, fx: 'save', n: 9, cms: 20, c: [['readiness verdict', 1, 4]], r: [['kcal eaten', 100, 400]], t: n - 5e5 },
+    { k: 'tap', g: 'tap', a: 'dead touch', s: 'food', ok: 0, fx: '', dead: 'div.card in "Lunch"', t: n - 4e5 }, { k: 'job', j: 'log food', taps: 2, sec: 6, ok: 1, t: n - 3e5 },
+    { k: 'warn', w: 'watch-quiet', d: 'Zepp last wrote 4 h ago', t: n - 2e5 },
+    { k: 'tap', g: 'tap', a: 'q:dinner', s: 'add', ok: 1, fx: 'render', lat: 280, fr: 20, drop: 9, lf: 120, rn: 1, rms: 260, p: [['paint', 180], ['fitAfter', 50]], lo: [['refreshAdd', 240]], t: n - 1.5e5 },
+    { k: 'sheet', e: 'open', n: 'weigh', by: 'weigh', ms: 90, ok: 1, t: n - 1.4e5 }, { k: 'sheet', e: 'close', n: 'weigh', by: 'back gesture', sec: 4, t: n - 1.3e5 },
+    { k: 'sheet', e: 'open', n: 'log', by: 'log', ok: 0, t: n - 1.2e5 }, { k: 'life', e: 'hide', t: n }];
+    TRV.U = trSummary(E, 7); ({ text: trText(TRV.U), page: vUsage(), figs: trFigs(), U: TRV.U })`);
+  assert.strictEqual(r.U.minutes, 10);
+  assert.deepStrictEqual(r.U.jobs[0], { j: 'log food', n: 1, done: 1, taps: 2, sec: 6 });
+  assert.match(r.text, /q:lunch → kcal eaten: 1/);
+  assert.match(r.text, /watch-quiet: 1, Zepp last wrote/);
+  assert.match(r.page, /Copy for Claude/);
+  assert.match(r.page, /div\.card in &quot;Lunch&quot; on food/);
+  assert.ok(r.figs['kcal target'] > 0 && 'verdict' in r.figs);
+  // How it felt: the slow quick-add with where its time went, the sheet that showed and the one that did not.
+  assert.match(r.text, /- q:dinner: 1×, 280 \/ 280 ms, dropped 9, draw 260 ms; paint 180, fitAfter 50; long: refreshAdd 240/);
+  assert.match(r.text, /- sheet weigh: 1, shown 1, 90 \/ 90 ms; by weigh; closed back gesture 1; 4 s/);
+  assert.match(r.text, /- sheet log: 1, shown 0/);
+  assert.match(r.page, /1 did not show/);
+});
 test('the week: a change is called real only when its 95% interval is clear of zero', () => {
   const c = screens(seedV3());
   const end = run(c, 'weekEnd()');
@@ -2059,7 +2336,7 @@ test('recovery gives no number from one signal: it shows that signal, and which 
   R = run(c, 'recoveryScore()');
   assert.ok(R.score != null && R.parts.length >= 2);
   hero = run(c, 'recoveryHero()');
-  assert.match(hero, new RegExp(`>${R.score}</b><span>recovery`));
+  assert.match(hero, new RegExp(`>${R.score}(</span>)?</b><span>recovery`));
   assert.match(hero, new RegExp(`aria-label="${R.parts.length} of 4 signals`));
   assert.match(run(c, 'widgetData().rec.u'), /of 4 signals/);
 });
@@ -2067,9 +2344,11 @@ test('the verdict has one word on every screen, and data checks one count wordin
   assert.strictEqual(run(c, 'ZONE.go[0]'), run(c, 'VERDICT_WORD.go'));
   assert.strictEqual(run(c, 'checksLine({ bad: 1, look: 4, ok: 20, na: 0 })'), '1 off · 4 worth a look · 20 passed');
   const me = fs.readFileSync(path.join(root, 'view-me.js'), 'utf8'), ck = fs.readFileSync(path.join(root, 'view-checks.js'), 'utf8');
-  assert.match(me, /'Data checks', checksLine\(checkSummary\(\), true\)/);
+  // Both read the one fact (facts.js), so the count can only print one way.
+  assert.match(me, /'Data checks', fact\('checks'\)/);
   assert.strictEqual(run(c, 'checksLine({ bad: 1, look: 4, ok: 20, na: 0 }, true)'), '1 off · 4 worth a look');
-  assert.match(ck, /function checkLine\(\) \{ return checksLine\(checkSummary\(\)\); \}/);
+  assert.match(ck, /function checkLine\(\) \{ return fact\('checks'\); \}/);
+  assert.match(run(c, 'FACT_TEXT.checks({ word: checksLine({ bad: 1, look: 0, ok: 3, na: 0 }, true) })'), /^1 off$/);
 });
 test('a spread or interval over days that do not differ is not shown as a finding', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
@@ -2085,6 +2364,998 @@ test('a spread or interval over days that do not differ is not shown as a findin
   run(c, `Object.keys(S.food).sort().forEach((k, i) => { S.food[k][0].q = (S.food[k][0].q || 1) * (1 + (i % 5) * 0.2); }); memo.clear()`);
   const P2 = run(c, 'intakePatterns()');
   assert.ok(!P2.flat && P2.sd > 0, `sd ${P2.sd}`);
+});
+
+// ---------- your other device (sync.js) ----------
+test('a new tablet meeting the phone takes all its history and overwrites nothing on the phone', c => {
+  c.raw = seedV3();
+  run(c, `phone = sanitize(raw); pad = sanitize({}); pad.weights['2020-01-02'] = 80;
+    r1 = devMerge(pad, JSON.parse(JSON.stringify(phone)), null, 0); r2 = devMerge(phone, JSON.parse(JSON.stringify(pad)), null, 0)`);
+  assert.deepStrictEqual(run(c, 'pad.weights'), Object.assign({ '2020-01-02': 80 }, run(c, 'sanitize(raw).weights')));
+  assert.deepStrictEqual(run(c, 'pad.profile'), run(c, 'phone.profile'), 'the richer device wins the profile on a first meeting');
+  assert.strictEqual(run(c, "phone.weights['2020-01-02']"), 80, 'the tablet’s own record reaches the phone');
+  assert.strictEqual(run(c, 'r1.got.removed + r2.got.removed'), 0, 'a first meeting deletes nothing');
+  assert.strictEqual(run(c, 'devUnits(phone).size'), run(c, 'devUnits(pad).size'));
+});
+test('after meeting, an edit or a deletion on one device reaches the other, and the other’s edits survive', c => {
+  c.raw = seedV3();
+  run(c, `A = sanitize(raw); B = sanitize({}); clone = x => JSON.parse(JSON.stringify(x));
+    bB = devMerge(B, clone(A), null).base; bA = devMerge(A, clone(B), null).base;
+    k = Object.keys(A.weights).sort(); A.weights[k[0]] = 77.7; delete A.weights[k[1]]; A.meta.edit = 2e12;
+    B.weights[k[2]] = 66.6; B.meta.edit = 1.9e12;
+    bB = devMerge(B, clone(A), bB, A.meta.edit).base;   // the tablet reads the phone
+    bA = devMerge(A, clone(B), bA, B.meta.edit).base;   // then the phone reads the tablet`);
+  for (const who of ['A', 'B']) {
+    assert.strictEqual(run(c, `${who}.weights[k[0]]`), 77.7, who);
+    assert.strictEqual(run(c, `${who}.weights[k[1]]`), undefined, who + ': the deletion travels');
+    assert.strictEqual(run(c, `${who}.weights[k[2]]`), 66.6, who + ': the other device’s edit survives');
+  }
+  // Nothing changed since: meeting again changes nothing on either side.
+  assert.strictEqual(run(c, 'r = devMerge(A, clone(B), bA, 0).got; r.added + r.changed + r.removed'), 0);
+  assert.strictEqual(run(c, 'r = devMerge(B, clone(A), bB, 0).got; r.added + r.changed + r.removed'), 0);
+});
+test('a meal logged on each device the same day keeps both, and steps keep the higher count', c => {
+  run(c, `A = sanitize({}); B = sanitize({}); clone = x => JSON.parse(JSON.stringify(x)); d = '2026-03-03';
+    A.food[d] = [{ id: 'poha', n: 'Pohe', k: 270, q: 1, m: 'breakfast', t: 1.7e12 }]; A.steps[d] = 4000;
+    bA = devMerge(A, clone(B), null).base; bB = devMerge(B, clone(A), null).base;
+    A.food[d].push({ id: 'dahi', n: 'Dahi', k: 90, q: 1, m: 'lunch', t: 1.7e12 + 5 }); A.steps[d] = 6000;
+    B.food[d] = B.food[d].concat([{ id: 'usal', n: 'Usal', k: 200, q: 1, m: 'dinner', t: 1.7e12 + 9 }]); B.steps[d] = 5000;
+    devMerge(A, clone(B), bA, 0)`);
+  assert.deepStrictEqual(run(c, 'A.food[d].map(e => e.id)'), ['poha', 'dahi', 'usal']);
+  assert.strictEqual(run(c, 'A.steps[d]'), 6000);
+});
+test('the sync file is recognised and merged through the same path the app uses', c => {
+  c.raw = seedV3();
+  run(c, `S = sanitize({}); DEV.me = 'Pad'; P = { app: 'health-sync', v: 1, from: 'Nord CE 5', at: Date.now(), edit: 1, state: Object.assign(sanitize(raw), { recs: [] }) };
+    got = devTakeIn({ name: 'Health sync - Nord CE 5 abcd.json', at: 123, text: JSON.stringify(P) })`);
+  assert.strictEqual(run(c, 'got.who'), 'Nord CE 5');
+  assert.ok(run(c, 'got.days') > 30);
+  assert.strictEqual(run(c, 'Object.keys(S.weights).length'), Object.keys(run(c, 'sanitize(raw).weights')).length);
+  assert.strictEqual(run(c, "devMemo().seen['Health sync - Nord CE 5 abcd.json']"), 123);
+  assert.strictEqual(run(c, "devTakeIn({ name: 'x', at: 1, text: '{\"app\":\"other\"}' })"), null, 'any other file is left alone');
+  assert.strictEqual(run(c, "devTakeIn({ name: 'x', at: 1, text: '{\"app\":\"health-sy' })"), null, 'a file caught mid-copy waits');
+});
+
+test('looking in the sync folder every few seconds repaints only when something came in', () => {
+  const { N, st } = fakePhone();
+  const c = screens(seedV3(), N);
+  run(c, `paints = 0; renderSoft = () => { paints++ }; devInfo(); DEV.folder = 'Sync'`);
+  run(c, `NEV.devsync({ scanned: 0, files: [], peers: [] })`);
+  run(c, `paints = 0; NEV.devsync({ scanned: 0, files: [], peers: [] }); NEV.devsync({ scanned: 0, files: [], peers: [] })`);
+  assert.strictEqual(run(c, 'paints'), 0, 'nothing new: the screen is left alone');
+  run(c, `NEV.devsync({ scanned: 0, files: [{ name: 'Health sync - Nord CE 5 abcd.json', at: 5 }], peers: [] })`);
+  assert.strictEqual(run(c, 'paints'), 1, 'the other device wrote: painted');
+  const P = { app: 'health-sync', v: 1, from: 'Nord CE 5', at: Date.now(), edit: Date.now(), state: { weights: { '2026-01-05': 79.5 }, recs: [] } };
+  st.files.push(JSON.stringify({ name: 'Health sync - Nord CE 5 abcd.json', at: 6, text: JSON.stringify(P) }));
+  run(c, `paints = 0; NEV.devsync({ scanned: 1, files: [{ name: 'Health sync - Nord CE 5 abcd.json', at: 6 }], peers: [] })`);
+  assert.strictEqual(run(c, "S.weights['2026-01-05']"), 79.5);
+  assert.strictEqual(run(c, 'paints'), 1, 'merged: painted');
+  assert.ok(run(c, 'DEV_QUIET <= 3000 && DEV_LOOK <= 5000'), 'written within seconds, looked for within seconds');
+});
+test('a pull asked while older history is read back reads the last few days as soon as that chunk lands', () => {
+  const reads = [];
+  const { N } = fakePhone({ hcRead: j => reads.push(JSON.parse(j)) });
+  const c = screens(seedV3(), N);
+  c.reads = reads;
+  run(c, `renderSoft = () => {}; paintSync = () => {}; widgetPush = () => {}; SYNC.status = { granted: ['x'] }; S.meta.back = null; backStep()`);
+  assert.ok(run(c, 'SYNC.busy && SYNC.back'));
+  run(c, 'syncNow()');
+  assert.strictEqual(run(c, 'reads.length'), 1, 'not read twice at once');
+  assert.ok(run(c, 'SYNC.again'));
+  run(c, `NEV['hc-data']({ from: shift(todayKey(), -120), to: shift(todayKey(), -31), days: {}, ex: [], win: [], read: Date.now() })`);
+  assert.ok(!run(c, 'SYNC.back || SYNC.again'));
+});
+
+// ---------- restore points, reminders answered from the notification, the sync chip (batch A) ----------
+// A phone for the page: the calls the page makes into the Android side, recorded.
+function fakePhone(extra = {}) {
+  const st = { q: [], acked: [], notes: [], plans: [], files: [], dev: { folder: 'Sync', me: 'Pad 3 wxyz', peers: [], bg: 0, bgErr: '' } };
+  const N = Object.assign({
+    info: () => '{}', remindAllowed: () => true, remind: j => st.plans.push(JSON.parse(j)), notifyNow: (id, title, text, hash) => st.notes.push({ id, title, text, hash }),
+    actPeek: () => JSON.stringify(st.q), actAck: ids => { const d = JSON.parse(ids); st.acked.push(...d); st.q = st.q.filter(a => !d.includes(a.id)); },
+    devStatus: () => JSON.stringify(st.dev), devScan: () => {}, devWrite: () => {}, devTake: () => st.files.shift() ?? null,
+  }, extra);
+  return { N, st };
+}
+test('restore points: several are kept, each Undo goes back to its own copy, and an undo wipes none of the others', c => {
+  run(c, `S = sanitize({}); S.weights['2026-01-01'] = 80; a = snapshot('Before importing a backup');
+    S.weights['2026-01-02'] = 81; b = snapshot('Before syncing with Pad 3', true);
+    S.weights['2026-01-03'] = 82;`);
+  assert.deepStrictEqual(run(c, 'snapList().map(x => x.why)'), ['Before syncing with Pad 3', 'Before importing a backup']);
+  // The import's Undo, tapped after a sync took its own copy, still goes back to before the import.
+  assert.ok(run(c, 'restoreSnapshot(a)'));
+  assert.deepStrictEqual(run(c, 'Object.keys(S.weights)'), ['2026-01-01']);
+  assert.deepStrictEqual(run(c, 'snapList().map(x => x.why)'), ['Before undo', 'Before syncing with Pad 3', 'Before importing a backup'], 'the undo kept a copy and wiped none');
+  // And the undo itself can be undone.
+  assert.ok(run(c, 'restoreSnapshot(snapList()[0].id)'));
+  assert.deepStrictEqual(run(c, 'Object.keys(S.weights)'), ['2026-01-01', '2026-01-02', '2026-01-03']);
+  assert.strictEqual(run(c, "restoreSnapshot('nope')"), false);
+  // A browser holds the copies in localStorage beside the data: three at most, and fewer when they are large.
+  run(c, `for (let i = 0; i < 5; i++) snapshot('copy ' + i)`);
+  assert.strictEqual(run(c, 'snapList().length'), 3);
+  run(c, `S.profile.big = 'x'.repeat(1.4e6); snapshot('big one'); snapshot('big two')`);
+  assert.deepStrictEqual(run(c, 'snapList().map(x => x.why)'), ['big two'], 'only the newest when two would not fit');
+  // The single copy older versions kept becomes the first of the list.
+  run(c, `localStorage.setItem(SNAP, JSON.stringify({ at: 1.75e12, why: 'Before erasing everything', data: sanitize({ weights: { '2026-02-02': 70 } }) })); snapCache = undefined`);
+  assert.deepStrictEqual(run(c, 'snapList().map(x => x.why)'), ['Before erasing everything']);
+  assert.ok(run(c, 'restoreSnapshot()'));
+  assert.strictEqual(run(c, "S.weights['2026-02-02']"), 70);
+});
+test('restore points in the app: syncs are marked, kept apart from imports, and listed in Backup and data', () => {
+  const files = new Map();
+  const { N } = fakePhone({
+    vaultRead: () => null, vaultWrite: () => {}, vaultFlush: () => {}, vaultStats: () => '{}', vaultPoints: () => '[]', recAll: () => '[]', recBin: () => '[]',
+    // As Vault.kt: one file each, the newest 8, and of the "-sync" ones only the newest 4.
+    snapAdd: (j, sync) => { const at = JSON.parse(j).at; let n = at; while (files.has(`${n}${sync ? '-sync' : ''}.json`)) n++; const name = `${n}${sync ? '-sync' : ''}.json`; files.set(name, j);
+      const all = [...files.keys()].sort().reverse(); all.filter(x => x.includes('-sync')).slice(4).forEach(x => files.delete(x)); [...files.keys()].sort().reverse().slice(8).forEach(x => files.delete(x)); return name; },
+    snapList: () => JSON.stringify([...files.keys()].sort().reverse().map(name => ({ name, at: +name.slice(0, 13), why: JSON.parse(files.get(name)).why, bytes: files.get(name).length }))),
+    snapGet: name => files.get(name) ?? null,
+  });
+  const c = screens(seedV3(), N);
+  const imp = run(c, `S.profile.h = 171; snapshot('Before importing a backup')`);
+  run(c, `for (let i = 0; i < 6; i++) { S.steps['2026-01-0' + (i + 1)] = 1000 + i; P = { app: 'health-sync', v: 1, from: 'Nord CE 5 abcd', at: Date.now(), edit: Date.now(), state: Object.assign(sanitize({ steps: { ['2026-02-0' + (i + 1)]: 5000 } }), { recs: [] }) };
+    devTakeIn({ name: 'Health sync - Nord CE 5 abcd.json', at: 100 + i, text: JSON.stringify(P) }); }`);
+  const L = run(c, 'snapList()');
+  assert.strictEqual(L.filter(x => /^Before syncing with Nord CE 5$/.test(x.why)).length, 4, 'four sync copies kept');
+  assert.ok(L.some(x => x.id === imp), 'six syncs later, the import’s copy is still there');
+  assert.ok(run(c, `restoreSnapshot(${JSON.stringify(imp)})`));
+  assert.strictEqual(run(c, 'S.profile.h'), 171);
+  const html = run(c, 'vSetData()');
+  assert.match(html, /Before recent changes/);
+  assert.match(html, /Before importing a backup/);
+  assert.strictEqual((html.match(/data-hold="snaprestore"/g) || []).length, run(c, 'snapList().length'));
+  // A sync that changes nothing keeps no copy.
+  const n = run(c, 'snapList().length');
+  run(c, `devTakeIn({ name: 'Health sync - Nord CE 5 abcd.json', at: 999, text: JSON.stringify(P) })`);
+  assert.strictEqual(run(c, 'snapList().length'), n);
+});
+test('reminders: the weigh-in takes a typed weight, the food log offers yesterday’s breakfast, and what is done is told to the other device', () => {
+  const { N, st } = fakePhone();
+  const c = screens(seedV3(), N);
+  const k = run(c, 'todayKey()'), y = run(c, 'shift(todayKey(), -1)'), t1 = run(c, 'shift(todayKey(), 1)');
+  run(c, `S.settings.remAm = '06:00'; S.settings.remPm = '23:59'; delete S.weights['${k}']; delete S.manual.weights['${k}'];
+    S.food['${y}'] = [{ id: 'poha', n: 'Pohe (1 plate)', k: 270, q: 1, m: 'breakfast' }, { id: 'tea', n: 'Tea', k: 60, q: 1, m: 'breakfast' }, { id: 'dal', n: 'Dal', k: 200, q: 1, m: 'lunch' }];
+    S.food['${k}'] = []; delete S.food['${t1}']; save(); remindPlan()`);
+  const plan = st.plans.pop(), pm = plan.items.find(x => x.id === 'pm' + k), am = plan.items.find(x => x.id === 'am' + t1);
+  assert.deepStrictEqual([pm.act, pm.k, pm.from, pm.label], ['meal', k, y, 'Pohe, Tea']);
+  assert.strictEqual(plan.items.find(x => x.id === 'pm' + t1).act, undefined, 'tomorrow: today’s breakfast is not in yet');
+  assert.deepStrictEqual([am.act, am.k], ['weight', t1]);
+  assert.ok(!plan.done.includes('am' + k) && !plan.done.includes('pm' + k));
+  // Weighed in and three meals logged: today's reminders are done, and the plan says so for the other device.
+  run(c, `S.hrv['${k}'] = S.hrv[Object.keys(S.hrv).pop()] || null; if (!S.hrv['${k}']) delete S.hrv['${k}']; setManual('weights', '${k}', 81.2);
+    S.food['${k}'] = ['breakfast', 'lunch', 'dinner'].map(m => ({ id: 'dal', n: 'Dal', k: 200, q: 1, m })); save(); remindPlan()`);
+  const done = st.plans.pop().done;
+  assert.ok(done.includes('pm' + k), 'food log done');
+  assert.strictEqual(done.includes('am' + k), run(c, `!strapInUse() || !!S.hrv['${k}']`), 'the weigh-in, done when nothing else is due that morning');
+});
+test('answers from a notification are taken in once: saved before the queue drops them, never doubled, never lost', () => {
+  const { N, st } = fakePhone();
+  let atAck = null;
+  N.actAck = ids => { atAck = c.localStorage.getItem('health.v1'); const d = JSON.parse(ids); st.acked.push(...d); st.q = st.q.filter(a => !d.includes(a.id)); };
+  const c = screens(seedV3(), N);
+  const k = run(c, 'todayKey()'), y = run(c, 'shift(todayKey(), -1)'), t0 = Date.now();
+  run(c, `delete S.weights['${k}']; delete S.manual.weights['${k}']; S.food['${y}'] = [{ id: 'poha', n: 'Pohe', k: 270, q: 1, m: 'breakfast', t: 1.7e12 }]; S.food['${k}'] = []; save(); DEV.folder = null`);
+  st.q.push({ id: 'w' + t0, kind: 'weight', k, kg: 82.4, t: t0 }, { id: 'mpm' + k, kind: 'meal', m: 'breakfast', k, from: y, t: t0 + 5 });
+  assert.strictEqual(run(c, 'actIn()'), 2);
+  assert.strictEqual(run(c, `S.weights['${k}']`), 82.4);
+  assert.strictEqual(run(c, `S.manual.weights['${k}']`), 1, 'a typed weight, like one typed in the app');
+  assert.deepStrictEqual(run(c, `S.food['${k}'].map(e => [e.id, e.m, e.t])`), [['poha', 'breakfast', t0 + 5]]);
+  assert.deepStrictEqual(st.acked, ['w' + t0, 'mpm' + k]);
+  assert.ok(atAck && JSON.parse(atAck).weights[k] === 82.4 && JSON.parse(atAck).meta.acts['mpm' + k], 'on the disk before the queue let go');
+  // A crash after applying but before the queue dropped them: the same answers come again and change nothing.
+  st.q.push({ id: 'w' + t0, kind: 'weight', k, kg: 82.4, t: t0 }, { id: 'mpm' + k, kind: 'meal', m: 'breakfast', k, from: y, t: t0 + 5 });
+  assert.strictEqual(run(c, 'actIn()'), 0);
+  assert.strictEqual(run(c, `S.food['${k}'].length`), 1, 'no second breakfast');
+  assert.strictEqual(st.q.length, 0, 'and the queue is emptied');
+  // A second "same breakfast" (another reminder) once breakfast is in adds nothing; a later typed weight does not
+  // overwrite one already typed for the day.
+  st.q.push({ id: 'mpm-other', kind: 'meal', m: 'breakfast', k, from: y, t: t0 + 9 }, { id: 'w2', kind: 'weight', k, kg: 90, t: t0 + 9 });
+  run(c, 'actIn()');
+  assert.strictEqual(run(c, `S.food['${k}'].length`), 1);
+  assert.strictEqual(run(c, `S.weights['${k}']`), 82.4);
+  // Nonsense never gets in: a weight a body cannot have, a day in the future, a breakfast from nowhere.
+  st.q.push({ id: 'w3', kind: 'weight', k: '2099-01-01', kg: 80 }, { id: 'w4', kind: 'weight', k, kg: 900 }, { id: 'x', kind: 'rm -rf', k });
+  run(c, `delete S.weights['${k}']; delete S.manual.weights['${k}']; actIn()`);
+  assert.strictEqual(run(c, `S.weights['${k}']`), undefined);
+  assert.strictEqual(st.q.length, 0);
+});
+test('answers from a notification wait for the first look in the sync folder, and undoing that sync keeps them', () => {
+  const { N, st } = fakePhone();
+  const c = screens(seedV3(), N);
+  const k = run(c, 'todayKey()'), t0 = Date.now();
+  run(c, `var render = () => {}, renderSoft = () => {}; delete S.weights['${k}']; delete S.manual.weights['${k}']; save(); devInfo(); devScan(); TOASTS = []; toast = (m, ms, u) => TOASTS.push({ m, u })`);
+  st.q.push({ id: 'w' + t0, kind: 'weight', k, kg: 79.9, t: t0 });
+  assert.strictEqual(run(c, 'actIn()'), 0, 'waits while the folder is being read');
+  assert.strictEqual(st.q.length, 1);
+  const P = { app: 'health-sync', v: 1, from: 'Nord CE 5 abcd', at: Date.now(), edit: Date.now(), state: Object.assign(run(c, "sanitize({ steps: { '2026-02-02': 12345 } })"), { recs: [] }) };
+  st.files.push(JSON.stringify({ name: 'Health sync - Nord CE 5 abcd.json', at: 5, text: JSON.stringify(P) }));
+  run(c, `NEV.devsync({ scanned: 1, files: [{ name: 'Health sync - Nord CE 5 abcd.json', at: 5 }], peers: [{ who: 'Nord CE 5 abcd', at: Date.now(), fg: Date.now() }] })`);
+  assert.strictEqual(run(c, `S.weights['${k}']`), 79.9);
+  assert.strictEqual(run(c, "S.steps['2026-02-02']"), 12345);
+  const undo = run(c, 'TOASTS.findIndex(t => /^Synced with/.test(t.m))');
+  assert.ok(undo >= 0, 'the sync says what came in');
+  run(c, `TOASTS[${undo}].u.fn()`);
+  assert.strictEqual(run(c, "S.steps['2026-02-02']"), undefined, 'the sync is undone');
+  assert.strictEqual(run(c, `S.weights['${k}']`), 79.9, 'the weight typed into the reminder is not');
+});
+test('a morning check with the screen off ends in one notification, in the words Today uses', () => {
+  const { N, st } = fakePhone();
+  const c = screens(seedV3(), N);
+  const k = run(c, 'todayKey()');
+  run(c, `S.hrv['${k}'] = cleanHrv({ rmssd: 48.2, hr: 55, q: 98, t: Date.now() }); save()`);
+  assert.strictEqual(run(c, `checkNotify(true, '${k}')`), false, 'on screen: the result card says it');
+  run(c, 'document.hidden = true');
+  assert.strictEqual(run(c, `checkNotify(true, '${k}')`), true);
+  const R = run(c, `readiness('${k}').level`), W = run(c, `[VERDICT_WORD[readiness('${k}').level], VERDICT_DO[readiness('${k}').level][0]]`);
+  assert.deepStrictEqual(st.notes[0], { id: 'check' + k, title: `${W[0]}: ${W[1].charAt(0).toLowerCase()}${W[1].slice(1)}`, text: `HRV 48.2 ms. ${run(c, `VERDICT_DO['${R}'][1]`)}`, hash: 'recovery' });
+  run(c, `checkNotify(false, '${k}', 'Only 60% of beats were clean, so no result was saved.')`);
+  assert.deepStrictEqual([st.notes[1].title, st.notes[1].text], ['Morning check not saved', 'Only 60% of beats were clean, so no result was saved.']);
+  const h9 = fs.readFileSync(path.join(root, 'h9.js'), 'utf8');
+  assert.strictEqual((h9.match(/if \(me\) checkNotify\(/g) || []).length, 2, 'both ends of hrMorningDone notify');
+});
+test('the sync chip on Today: when this device last looked, with whom, and red when failing or stale', () => {
+  const { N, st } = fakePhone();
+  const c = screens(seedV3(), N);
+  const now = Date.now();
+  run(c, 'DEV.folder = null');
+  assert.strictEqual(run(c, 'devChip()'), '', 'only once sync is set up');
+  assert.doesNotMatch(run(c, 'vToday()'), /devchip/);
+  run(c, `DEV.folder = 'Sync'; DEV.ok = ${now - 120000}; DEV.peers = [{ name: 'Health sync - Nord CE 5 abcd.json', at: ${now - 3600e3} }]; DEV.status = []`);
+  assert.deepStrictEqual(run(c, 'devHealth()'), { bad: false, line: 'Synced 2 min ago with Nord CE 5' });
+  assert.match(run(c, 'vToday()'), /class="syncdot devchip "[^>]*><i><\/i>Synced 2 min ago with Nord CE 5/);
+  // The status file is newer than the sync file: it counts as heard from.
+  run(c, `DEV.peers[0].at = ${now - 5 * 864e5}; DEV.status = [{ who: 'Nord CE 5 abcd', at: ${now - 3600e3}, fg: 0 }]`);
+  assert.strictEqual(run(c, 'devHealth().bad'), false);
+  run(c, `DEV.status = []`);
+  assert.deepStrictEqual(run(c, 'devHealth()'), { bad: true, line: 'No sync from Nord CE 5 for 5 d' });
+  run(c, `DEV.peers[0].at = ${now}; DEV.err = 'Could not read the sync folder: gone'`);
+  assert.deepStrictEqual(run(c, 'devHealth()'), { bad: true, line: 'Sync failing', why: 'Could not read the sync folder: gone' });
+  assert.match(run(c, 'devChip()'), /devchip err/);
+  // A failure in the background counts until a look from the open app goes well.
+  run(c, `DEV.err = ''; DEV.bgErr = 'no permission'; DEV.bg = ${now - 60000}; DEV.ok = ${now - 120000}`);
+  assert.strictEqual(run(c, 'devHealth().bad'), true);
+  run(c, `DEV.ok = ${now}`);
+  assert.strictEqual(run(c, 'devHealth().bad'), false);
+  run(c, 'DEV.peers = []; DEV.status = []');
+  assert.deepStrictEqual(run(c, 'devHealth()'), { bad: false, line: 'Sync set up · no other device yet' });
+  // What the Android side reports reaches the chip.
+  st.dev = { folder: 'Sync', me: 'Pad 3 wxyz', peers: [{ who: 'Nord CE 5 abcd', at: now - 6e4, fg: now - 6e4 }], bg: now - 3e5, bgErr: '' };
+  run(c, 'devInfo()');
+  assert.deepStrictEqual(run(c, 'DEV.status.map(p => p.who)'), ['Nord CE 5 abcd']);
+});
+test('the Android side: internet only for GitHub updates, every new receiver private, and the bridge has what the page calls', () => {
+  const A = p => fs.readFileSync(path.join(root, 'android/app/src/main', p), 'utf8');
+  const man = A('AndroidManifest.xml'), bridge = A('java/app/health/Bridge.kt');
+  // The one use of the internet is Updater.kt asking GitHub for this repository's release, over https, to a fixed list of hosts.
+  const upd = A('java/app/health/Updater.kt'), main = A('java/app/health/MainActivity.kt'), net = A('res/xml/network_security_config.xml');
+  assert.match(man, /android:networkSecurityConfig="@xml\/network_security_config"/);
+  assert.match(net, /cleartextTrafficPermitted="false"/);
+  assert.match(net, /<certificates src="system" \/>/);
+  assert.doesNotMatch(net, /src="user"/);
+  assert.match(upd, /const val LATEST = "https:\/\/api\.github\.com\/repos\/yoyo196204-hub\/Health\/releases\/latest"/);
+  assert.match(upd, /url\.protocol != "https" \|\| url\.host !in HOSTS/);
+  assert.match(upd, /instanceFollowRedirects = false/);
+  assert.match(upd, /val v = verify\(part\)/);
+  const hosts = upd.match(/val HOSTS = setOf\(([^)]*)\)/)[1].match(/"[^"]+"/g).map(h => h.slice(1, -1)).sort();
+  assert.deepStrictEqual(hosts, ['api.github.com', 'github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']);
+  for (const kt of fs.readdirSync(path.join(root, 'android/app/src/main/java/app/health'), { recursive: true }).filter(f => f.endsWith('.kt') && f !== 'Updater.kt'))
+    assert.doesNotMatch(fs.readFileSync(path.join(root, 'android/app/src/main/java/app/health', kt), 'utf8'), /openConnection\(|HttpURLConnection|OkHttp|Socket\(/, kt);
+  // The page inside the app still reaches nothing outside it: every request is answered from the app's files or refused.
+  assert.match(main, /assets\.shouldInterceptRequest\(req\.url\)\s*\?: WebResourceResponse\("text\/plain", "utf-8", 404/);
+  assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /default-src 'self';[^"]*connect-src 'self'/);
+  for (const r of ['RemindReceiver', 'ActReceiver']) assert.match(man, new RegExp(`android:name="\\.${r}" android:exported="false"`));
+  for (const m of ['snapAdd', 'snapList', 'snapGet', 'actPeek', 'actAck', 'notifyNow', 'devStatus', 'devScan', 'devTake', 'remind'])
+    assert.match(bridge, new RegExp(`@JavascriptInterface fun ${m}\\(`), m);
+  // Kotlin allows one val per declaration: "val a = 1, b = 2" does not build.
+  for (const f of fs.readdirSync(path.join(root, 'android/app/src/main/java/app/health'), { recursive: true }).filter(f => f.endsWith('.kt')))
+    fs.readFileSync(path.join(root, 'android/app/src/main/java/app/health', f), 'utf8').split('\n').forEach((l, i) => assert.doesNotMatch(l, /^\s*(val|var) \w+(: [\w<>?]+)? = [^,()]+, \w+ =/, `${f}:${i + 1}`));
+});
+
+// ---------- data safety (safe.js): damaged copies on open, checked backups, and sync that cannot go backwards ----------
+// A saved copy as this version writes it: seeded data, cleaned, with a save counter.
+const saved = (c, seq = 20) => run(c, `JSON.stringify(Object.assign(sanitize(raw), { meta: Object.assign(sanitize(raw).meta, { seq: ${seq} }) }))`);
+function phoneWith(c0, { vault = null, points = {}, local = null }) {
+  const st = { state: vault, snaps: {} };
+  const N = {
+    info: () => '{}', vaultRead: () => st.state, vaultWrite: j => { st.state = j; }, vaultFlush: () => {}, vaultStats: () => '{}', recAll: () => '[]', recBin: () => '[]',
+    vaultPoints: () => JSON.stringify(Object.entries(points).map(([name, p]) => ({ kind: 'day', name, at: p.at, bytes: p.text.length }))),
+    vaultPoint: (k, name) => points[name]?.text ?? null,
+    snapAdd: j => { const n = `${1.7e12 + Object.keys(st.snaps).length}.json`; st.snaps[n] = j; return n; }, snapGet: n => st.snaps[n] ?? null,
+    snapList: () => JSON.stringify(Object.keys(st.snaps).map(name => ({ name, at: +name.slice(0, 13), why: JSON.parse(st.snaps[name]).why }))),
+  };
+  const c = screens(c0.raw, N);
+  run(c, local != null ? `localStorage.setItem(KEY, ${JSON.stringify(local)})` : 'localStorage.removeItem(KEY)');
+  return { c, st };
+}
+test('on open, a truncated file in the app is replaced by the newest good restore point, chosen by save counter not by file time', c => {
+  c.raw = seedV3();
+  const good = saved(c, 30), older = saved(c, 10), full = run(c, 'Object.keys(sanitize(raw).weights).length');
+  // A clock that jumped forward made the older point look newer by its file time.
+  const { c: p } = phoneWith(c, { vault: good.slice(0, good.length >> 1), points: { 'a.json': { at: 2e12, text: older }, 'b.json': { at: 1.7e12, text: good } } });
+  run(p, 'S = load()');
+  assert.strictEqual(run(p, 'Object.keys(S.weights).length'), full);
+  assert.strictEqual(run(p, 'S.meta.seq'), 30, 'the point with the higher save counter');
+  assert.match(run(p, 'loadNote'), /restore point/);
+  assert.ok(run(p, "errList().some(e => e.d && /vault copy was unreadable/.test(e.m))"), 'logged as a data problem');
+});
+test('on open, bad JSON with no daily backup comes back from the copy kept before the last change', c => {
+  c.raw = seedV3();
+  run(c, "S = sanitize(raw); S.meta.seq = 5; snapshot('Before importing a backup'); localStorage.setItem(KEY, '{\"v\":4,\"weights\":{');");
+  run(c, 'S = load()');
+  assert.ok(run(c, 'Object.keys(S.lifts).length') > 0);
+  assert.match(run(c, 'loadNote'), /unreadable/);
+  assert.strictEqual(run(c, "localStorage.getItem(KEY + '.corrupt')"), '{"v":4,"weights":{');
+});
+test('on open, half-written records are repaired from the restore point, newer records are kept, and the repair can be undone', c => {
+  c.raw = seedV3();
+  const whole = JSON.parse(saved(c, 40)), d = Object.keys(whole.hrv).sort().pop(), f = Object.keys(whole.food).sort()[0];
+  const damaged = JSON.parse(JSON.stringify(whole));
+  damaged.hrv[d] = { rmssd: 41 };                        // the heart rate never written
+  damaged.food[f] = [{ id: 'x' }];                        // an entry cut off
+  damaged.weights['2099-01-01'] = 80; delete damaged.weights['2099-01-01'];
+  const today = run(c, 'todayKey()'); damaged.waist[today] = 88.5; damaged.meta.seq = 41;   // made after the point
+  run(c, `localStorage.setItem(KEY + '.bak', ${JSON.stringify(JSON.stringify(whole))}); localStorage.setItem(KEY, ${JSON.stringify(JSON.stringify(damaged))})`);
+  run(c, 'S = load()');
+  assert.deepStrictEqual(run(c, `S.hrv['${d}']`), JSON.parse(JSON.stringify(whole.hrv[d])), 'the morning check is whole again');
+  assert.strictEqual(run(c, `S.food['${f}'].length`), whole.food[f].length);
+  assert.strictEqual(run(c, `S.waist['${today}']`), 88.5, 'what was written after the point stays');
+  assert.strictEqual(run(c, 'SAFE.report.n'), 2);
+  assert.match(run(c, 'loadNote'), /2 records brought back/);
+  assert.ok(run(c, 'SAFE.undo'));
+  assert.ok(run(c, 'restoreSnapshot(SAFE.undo)'));
+  assert.strictEqual(run(c, `S.hrv['${d}']`), undefined, 'Undo goes back to the copy as it was read');
+});
+test('on open, a copy missing records the last save counted is filled back in, and an ordinary open repairs nothing', c => {
+  c.raw = seedV3();
+  run(c, 'S = sanitize(raw); save(); saveFlush()');
+  run(c, "localStorage.setItem(KEY + '.bak', localStorage.getItem(KEY))");
+  run(c, 'S = load()');
+  assert.strictEqual(run(c, 'SAFE.report'), null, 'a whole copy is left alone');
+  assert.strictEqual(run(c, 'dataErrors().length'), 0);
+  // Something cut forty days of food from the copy without a save of the app's own.
+  run(c, "const o = JSON.parse(localStorage.getItem(KEY)); for (const k of Object.keys(o.food).slice(0, 40)) delete o.food[k]; localStorage.setItem(KEY, JSON.stringify(o))");
+  const before = run(c, 'Object.keys(S.food).length');
+  run(c, 'S = load()');
+  assert.strictEqual(run(c, 'Object.keys(S.food).length'), before);
+  assert.strictEqual(run(c, 'SAFE.report.n'), Math.min(40, before));
+});
+test('on open, a clock that jumped cannot leave the last edit in the future, and entries dated ahead are counted', () => {
+  const c = screens({}); c.raw = seedV3(); run(c, 'localStorage.removeItem(KEY)');
+  run(c, "S = sanitize(raw); S.meta.edit = Date.now() + 5 * 365 * DAY; S.weights[shift(todayKey(), 400)] = 80; save(); saveFlush(); S = load()");
+  assert.ok(run(c, 'S.meta.edit <= Date.now()'));
+  assert.strictEqual(run(c, 'SAFE.future'), 1);
+  assert.match(run(c, 'healthCard()'), /Dated after today/);
+});
+test('backups: one read back the same counts, one that differs is flagged, and one older than 3 days asks gently', () => {
+  const c = screens({}); c.raw = seedV3();
+  run(c, 'S = sanitize(raw)');
+  assert.deepStrictEqual(run(c, 'safeAttention().map(a => a.line)'), ['No backup yet']);
+  run(c, "bkDone(true, 'Documents', bkSum('x'))");
+  assert.deepStrictEqual(run(c, 'safeAttention()'), []);
+  assert.match(run(c, 'healthCard()'), /Documents/);
+  run(c, 'S.meta.bkv.at -= 4 * DAY');
+  assert.deepStrictEqual(run(c, 'safeAttention().map(a => a.line)'), ['Last checked backup 4 days ago']);
+  assert.match(run(c, 'storeDot()'), /href="#set-data"/);
+  run(c, "bkDone(false, 'Documents', 'x')");
+  assert.strictEqual(run(c, 'safeAttention()[0].line'), 'Last backup failed its check');
+  // A sum stays with the data through a save and a load.
+  run(c, 'save(); saveFlush(); S = load()');
+  assert.strictEqual(run(c, 'S.meta.bkv.ok'), false);
+});
+atest('backups: an export is read back from its file and compared before it counts', async c => {
+  c.raw = seedV3();
+  run(c, 'S = sanitize(raw); t = backupText()');
+  await vm.runInContext("bkCheckText(t, new Blob([t]), 'a file')", c);
+  assert.strictEqual(run(c, 'S.meta.bkv.ok'), true);
+  await vm.runInContext("bkCheckText(t, new Blob([t.slice(0, -40)]), 'a file')", c);
+  assert.strictEqual(run(c, 'S.meta.bkv.ok'), false, 'a cut-off file does not count');
+});
+test('backups: the app reads its backup back with the same checksum the page sends', c => {
+  const files = fs.readFileSync(path.join(root, 'android/app/src/main/java/app/health/Files.kt'), 'utf8');
+  const bridge = fs.readFileSync(path.join(root, 'android/app/src/main/java/app/health/Bridge.kt'), 'utf8');
+  assert.match(bridge, /fun backupWrite\(json: String, manual: Boolean, sum: String\)/);
+  assert.match(bridge, /fun saveFileChecked\(/);
+  // Files.sum, as Kotlin runs it: 32-bit FNV-1a over UTF-16 units, then the length, both in base 36.
+  assert.match(files, /var h = 0x811c9dc5\.toInt\(\)/); assert.match(files, /h = h xor c\.code; h \*= 16777619/);
+  assert.match(files, /\(h\.toLong\(\) and 0xffffffffL\)\.toString\(36\) \+ s\.length\.toString\(36\)/);
+  const kt = s => { let h = 0x811c9dc5 | 0; for (const ch of s.split('')) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length.toString(36); };
+  for (const t of ['', '{"a":1}', 'ünïcødé 🏋️ data', run(c, 'JSON.stringify(sanitize({}))')]) assert.strictEqual(run(c, `bkSum(${JSON.stringify(t)})`), kt(t));
+});
+test('errors that touch your data are logged with where they happened and counted in Storage health', () => {
+  const c = screens({});
+  run(c, "logError(new Error('x'), 'store:keep undo copy', true); logError(new Error('y'), 'ui:thing')");
+  assert.strictEqual(run(c, 'dataErrors().length'), 1);
+  assert.match(run(c, 'errText()'), /store:keep undo copy.*\[data\] x/);
+  assert.match(run(c, 'S = sanitize({}); healthCard()'), /Problems this week/);
+});
+// Two devices, each writing its own file; the files as the other reads them.
+function twoDevices(c) {
+  run(c, `devFile = (st, who, seq, inst = 'i-' + who) => { const state = JSON.stringify(Object.assign({}, st, { recs: [] }));
+    return JSON.stringify({ app: 'health-sync', v: 2, from: who, at: Date.now(), edit: st.meta.edit, seq, inst, sum: bkSum(state), state: JSON.parse(state) }); }`);
+}
+test('sync: two devices that change the same record in the same moment end up with the same value', c => {
+  run(c, `A = sanitize({ weights: { '2026-03-01': 80 } }); B = sanitize({ weights: { '2026-03-01': 80 } });
+    const bA = devMerge(A, JSON.parse(JSON.stringify(B)), null, 0, 'Tab', 'Phone').base, bB = devMerge(B, JSON.parse(JSON.stringify(A)), null, 0, 'Phone', 'Tab').base;
+    const t = Date.now(); A.weights['2026-03-01'] = 81; A.meta.edit = t; B.weights['2026-03-01'] = 82; B.meta.edit = t;
+    const a0 = JSON.parse(JSON.stringify(A)), b0 = JSON.parse(JSON.stringify(B));
+    devMerge(A, b0, bA, t, 'Tab', 'Phone'); devMerge(B, a0, bB, t, 'Phone', 'Tab');`);
+  assert.strictEqual(run(c, "A.weights['2026-03-01']"), run(c, "B.weights['2026-03-01']"));
+  // Also on a first meeting with as much history on each side.
+  run(c, `A = sanitize({ steps: { '2026-03-02': 100 } }); B = sanitize({ steps: { '2026-03-03': 5 } }); A.profile.h = 170; B.profile.h = 180;
+    const a1 = JSON.parse(JSON.stringify(A)); devMerge(A, JSON.parse(JSON.stringify(B)), null, 0, 'Tab', 'Phone'); devMerge(B, a1, null, 0, 'Phone', 'Tab');`);
+  assert.strictEqual(run(c, 'A.profile.h'), run(c, 'B.profile.h'));
+});
+test('sync: an edit from a clock in the future does not win over a later real edit', c => {
+  run(c, `A = sanitize({ weights: { '2026-03-01': 80 } }); B = sanitize({ weights: { '2026-03-01': 80 } });
+    const bA = devMerge(A, JSON.parse(JSON.stringify(B)), null, 0, 'Tab', 'Phone').base;
+    B.weights['2026-03-01'] = 70; B.meta.edit = Date.now() + 3 * 365 * DAY;   // the tablet's clock ran years ahead
+    A.weights['2026-03-01'] = 81; A.meta.edit = Date.now();
+    devMerge(A, JSON.parse(JSON.stringify(B)), bA, B.meta.edit, 'Tab', 'Phone');`);
+  assert.strictEqual(run(c, "A.weights['2026-03-01']"), 81);
+});
+test('sync: an older copy of the other device’s file is skipped, so it cannot undo newer data', () => {
+  const { N, st } = fakePhone();
+  const c = screens({}, N);
+  twoDevices(c);
+  run(c, `T = sanitize({ weights: { '2026-03-01': 80 } }); T.meta.edit = Date.now() - 1000;
+    old = devFile(T, 'Pad 3 wxyz', 10); T.weights['2026-03-01'] = 79; T.meta.edit = Date.now(); now = devFile(T, 'Pad 3 wxyz', 12);`);
+  run(c, "devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 1, text: old }); devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 2, text: now })");
+  assert.strictEqual(run(c, "S.weights['2026-03-01']"), 79);
+  // A folder-sync app puts the older file back.
+  const r = run(c, "devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 3, text: old })");
+  assert.strictEqual(r.stale, true);
+  assert.strictEqual(run(c, "S.weights['2026-03-01']"), 79, 'the newer weigh-in stays');
+  assert.strictEqual(run(c, 'devMemo().seen["Health sync - Pad 3 wxyz.json"]'), 3, 'not read again until it changes');
+  // A reinstalled tablet counts from zero again: its new install is met afresh, not skipped.
+  run(c, "T.weights['2026-03-04'] = 78; devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 4, text: devFile(T, 'Pad 3 wxyz', 1, 'fresh') })");
+  assert.strictEqual(run(c, "S.weights['2026-03-04']"), 78);
+  assert.ok(st);
+});
+test('sync: a file caught while it is still being written is not taken in, and is read again when it changes', () => {
+  const { N } = fakePhone();
+  const c = screens({}, N);
+  twoDevices(c);
+  run(c, "T = sanitize({ weights: { '2026-03-01': 80 } }); T.meta.edit = Date.now(); f = devFile(T, 'Pad 3 wxyz', 5)");
+  // Cut mid-file, and a whole file whose state does not match its checksum (two writers at once).
+  assert.strictEqual(run(c, "devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 1, text: f.slice(0, f.length - 30) })"), null);
+  assert.strictEqual(run(c, "devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 2, text: f.replace('\"2026-03-01\":80', '\"2026-03-01\":60') })"), null);
+  assert.strictEqual(run(c, "S.weights['2026-03-01']"), undefined);
+  assert.strictEqual(run(c, 'devMemo().seen?.["Health sync - Pad 3 wxyz.json"]'), undefined, 'left to be read again');
+  run(c, "devTakeIn({ name: 'Health sync - Pad 3 wxyz.json', at: 3, text: f })");
+  assert.strictEqual(run(c, "S.weights['2026-03-01']"), 80);
+  // This device's own file carries the same guards.
+  const P = JSON.parse(run(c, 'DEV.me = "Phone abcd"; devPayload()'));
+  assert.deepStrictEqual([P.v, typeof P.seq, typeof P.inst, run(c, `bkSum(${JSON.stringify(JSON.stringify(P.state))})`) === P.sum], [2, 'number', 'string', true]);
+});
+
+// ---------- trust in the numbers: the patterns of one real backup, rebuilt from synthetic data (trust-fixture.js) ----------
+const trust = c => { c.raw = trustState(); run(c, 'S = sanitize(raw); memo.clear()'); return c; };
+test('the watch is the app that supplies sleep and heart rate, with friendly names and unknown ids as "another app"', c => {
+  trust(c);
+  assert.strictEqual(run(c, 'wornWatch()'), 'Gadgetbridge');
+  assert.strictEqual(run(c, 'watchApp()'), 'Gadgetbridge');
+  assert.strictEqual(run(c, `appLabel('FitbitMobile')`), 'Fitbit');
+  assert.strictEqual(run(c, `appLabel(${JSON.stringify(OPAQUE)})`), 'another app');
+  assert.deepStrictEqual(run(c, 'dataApps()'), ['Gadgetbridge', 'Fitbit', 'another app']);
+});
+test('steps far below the walks the watch recorded are caught, left out, and the better source wins', c => {
+  trust(c);
+  const k = d => run(c, `shift(todayKey(), -${d})`);
+  // 114 to 599 steps on days with a 40-minute walk: under half of the 2,000 the walk implies.
+  for (const d of [0, 1, 2]) assert.ok(run(c, `stepsLow('${k(d)}')`) != null, `day -${d} flagged`);
+  for (const d of [3, 4]) assert.strictEqual(run(c, `stepsLow('${k(d)}')`), null, 'over half of what a 40-minute walk implies');
+  for (const d of [1, 2]) assert.strictEqual(run(c, `stepsOn('${k(d)}')`), null, 'left out of averages');
+  // Gadgetbridge's per-minute steps for the same days arrive: Auto takes them, and a chosen source is used as chosen.
+  run(c, `mergeSync({ days: { '${k(2)}': { st: 599, sb: { ${JSON.stringify(OPAQUE)}: 599, Gadgetbridge: 6100 } } } }); memo.clear()`);
+  assert.strictEqual(run(c, `S.steps['${k(2)}']`), 6100);
+  run(c, `S.settings.stepSrc = ${JSON.stringify(OPAQUE)}; stepsRepick(); memo.clear()`);
+  assert.strictEqual(run(c, `S.steps['${k(2)}']`), 599);
+  run(c, `S.settings.stepSrc = 'auto'; stepsRepick(); memo.clear()`);
+  assert.strictEqual(run(c, `S.steps['${k(2)}']`), 6100, 'never a sum of the two');
+  // Data checks list the remaining days.
+  vm.runInContext('var SETPAGES = {};', c);
+  vm.runInContext(fs.readFileSync(path.join(root, 'view-checks.js'), 'utf8'), c, { filename: 'view-checks.js' });
+  const C = run(c, "memo.clear(), runChecks().find(x => x.id === 'a-low')");
+  assert.strictEqual(C.status, 'look');
+  assert.ok(C.items.length >= 2 && C.items.every(i => i.k !== k(2)), 'the day fixed by the better source is not listed');
+});
+test('a confirmed resting heart rate above 100 stays on screen but never enters a baseline', c => {
+  trust(c);
+  const k = run(c, 'shift(todayKey(), -10)');
+  assert.strictEqual(run(c, `S.rhr['${k}']`), 119, 'kept as confirmed');
+  assert.strictEqual(run(c, `restingHR('${k}')`), null);
+  assert.strictEqual(run(c, `restingHR('${k}', true).odd`), true);
+  assert.ok(run(c, 'hrProfile().rest') < 70, 'resting rate from plausible days only');
+  const base = run(c, `range(28).map(d => restingHR(d)?.v).filter(v => v != null)`);
+  assert.ok(base.every(v => v <= 100));
+});
+test('weigh-ins more than 30 days apart are two stretches: no trend, slope or burn is drawn across the gap', c => {
+  trust(c);
+  const start = run(c, 'shift(todayKey(), -24)');
+  assert.strictEqual(run(c, 'segStart()'), start);
+  assert.strictEqual(run(c, 'weightGaps().length'), 1);
+  assert.strictEqual(run(c, `weighCheck('${start}', 95.15)`), null, 'the first weigh-in after a gap is not a typo');
+  assert.strictEqual(run(c, `series().find(x => x.k === '${start}').t`), 95.15, 'the trend starts again');
+  assert.strictEqual(run(c, 'energyModel().hist[0].k'), start);
+  const fW = run(c, 'factOf("weight")');
+  assert.ok(fW.value > 93.8 && fW.value < 95.2, `trend ${fW.value}`);
+  assert.strictEqual(fW.since, start);
+});
+test('a partial day is left out of the burn, skipped differs from not logged, and the burn learns from the pattern', c => {
+  trust(c);
+  assert.strictEqual(run(c, 'isComplete(todayKey())'), false, 'today has only lunch');
+  // Breakfast is logged on 4 of 24 days: a past day with lunch and dinner is complete without it.
+  assert.deepStrictEqual(run(c, 'usualMeals(todayKey())'), ['lunch', 'dinner']);
+  assert.strictEqual(run(c, 'isComplete(shift(todayKey(), -1))'), true);
+  // Skipping breakfast and dinner today still leaves today partial until dinner is logged or skipped.
+  run(c, "S.skip[todayKey()] = ['breakfast']; memo.clear()");
+  assert.deepStrictEqual(run(c, 'mealsMissing(todayKey())'), ['dinner']);
+  assert.strictEqual(run(c, 'isComplete(todayKey())'), false);
+  // Someone who logs breakfast every day: a day without it is missing a meal, not a light day.
+  run(c, "for (const k of range(20, shift(todayKey(), -2))) S.food[k].push({ id: 'b', n: 'b', u: '1', k: 300, p: 10, fb: 1, c: 30, ft: 10, q: 1, m: 'breakfast' }); memo.clear()");
+  assert.strictEqual(run(c, 'isComplete(shift(todayKey(), -1))'), false);
+  // The burn: about 1,900 kcal eaten while losing about 0.85 kg in 24 days is a burn near 2,150, not the formula, and
+  // nothing from the weigh-ins of a year ago.
+  trust(c);
+  const B = run(c, 'factOf("burn")'), M = run(c, '({ E: energyModel().E, conf: energyModel().conf, nI: energyModel().nI })');
+  assert.ok(M.nI >= 22 && M.nI <= 24, `complete days ${M.nI}`);
+  assert.notStrictEqual(B.confidence, 'formula');
+  assert.ok(B.value > 1950 && B.value < 2450, `burn ${B.value}`);
+  assert.ok(B.lo < B.value && B.hi > B.value);
+});
+test('openGym is off by default without openGym sets, hides what depends on it, and the training days agree', c => {
+  trust(c);
+  assert.strictEqual(run(c, 'ogOn()'), false);
+  assert.strictEqual(run(c, 'ogPlanStale()'), false);
+  assert.strictEqual(run(c, 'trainDays()'), 2, 'with openGym off, the days on Profile');
+  run(c, "var el = { dataset: { v: 'on' } }; S.settings.og = 'on'; S.profile.days = trainDays(); memo.clear()");
+  assert.strictEqual(run(c, 'trainDays()'), 3, 'with openGym on, the programme’s');
+  assert.strictEqual(run(c, 'S.profile.days'), 3, 'and Profile follows');
+  // Turning it on by hand is kept; 'auto' turns on once sets arrive.
+  run(c, "S.settings.og = 'auto'; S.lifts[shift(todayKey(), -1)] = { prog: 'ppl3', day: 'P', ex: {}, src: 'og' }; memo.clear()");
+  assert.strictEqual(run(c, 'ogOn()'), true);
+});
+test('facts: one shape for every figure, and recovery says plainly when the strap has not been used', c => {
+  trust(c);
+  for (const key of ['burn', 'burnUsed', 'kcal', 'protein', 'recovery', 'verdict', 'hrvRange', 'sleep', 'weight']) {
+    const F = run(c, `factOf('${key}')`);
+    for (const f of ['value', 'lo', 'hi', 'n', 'sources', 'confidence', 'word']) assert.ok(f in F, `${key}.${f}`);
+    assert.strictEqual(typeof run(c, `factText('${key}')`), 'string');
+  }
+  const R = run(c, 'factOf("recovery")');
+  assert.strictEqual(R.strap.stale, true);
+  assert.match(R.note, /no strap morning check since/i);
+  // A burn held near the formula is never labelled as yours (A1).
+  const U = run(c, 'factOf("burnUsed")');
+  if (U.confidence !== 'good') assert.notStrictEqual(U.word, 'Burn, yours');
+});
+
+// ---------- Batch 2: coaching ----------
+// A state like the one real backup (a heavy man eating about 1,900 kcal on logged days, breakfast on 4 of 24, today only lunch so
+// far), but with a KNOWN true burn, so the energy model can be checked against the truth. Every value is made up.
+function burnState({ trueBurn = 2300, days = 60, partial = 0 } = {}) {
+  const S0 = trustState(), dk = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const day = n => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - n); return dk(d); };
+  let r = 5; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  S0.weights = {}; S0.waist = {}; S0.food = {}; S0.steps = {}; S0.stb = {}; S0.ex = {}; S0.full = {}; S0.skip = {}; S0.hrv = {};
+  const meal = (m, kcal, p) => ({ id: 'x' + m, n: m, u: '1 plate', k: kcal, p, fb: 5, c: Math.round(kcal * 0.5 / 4), ft: Math.round(kcal * 0.3 / 9), q: 1, m });
+  let W = 98;
+  for (let n = days; n >= 0; n--) {
+    const k = day(n);
+    S0.weights[k] = Math.round((W + (rnd() - 0.5) * 0.7) * 10) / 10; S0.steps[k] = 8000; S0.stb[k] = { Gadgetbridge: 8000 };
+    const eaten = 1900 + (rnd() - 0.5) * 300;
+    W += (eaten - trueBurn) / 7400;
+    if (n === 0) continue;
+    // A partial day: only lunch was written down (the rest was eaten and not logged); the true intake is the same.
+    if (n % 6 === 3 && n / 6 < partial + 1) S0.food[k] = [meal('lunch', 950, 35)];
+    else { S0.food[k] = [meal('lunch', Math.round(eaten / 2), 35), meal('dinner', Math.round(eaten / 2), 35)]; if (n % 6 === 0) S0.food[k].push(meal('breakfast', 350, 15)); }
+  }
+  S0.meta.stp = null; S0.meta.tgt = null;
+  return S0;
+}
+const burn = (c, o) => { c.raw = burnState(o); run(c, 'S = sanitize(raw); memo.clear()'); return c; };
+test('the burn learned from logged days converges on the true burn, and partial days teach it nothing', c => {
+  burn(c);
+  const M = run(c, '({ E: energyModel().E, sd: energyModel().sd, nI: energyModel().nI, conf: energyModel().conf })');
+  assert.ok(Math.abs(M.E - 2300) < 200, `learned ${Math.round(M.E)} against a true 2,300`);
+  assert.ok(M.nI >= 40 && M.sd < 200, `${M.nI} complete days, sd ${Math.round(M.sd)}`);
+  // The same days with the partial ones (lunch only) logged at all, and with them not logged at all, learn exactly the same.
+  burn(c, { partial: 8 });
+  const withPartial = run(c, 'energyModel().E'), partialDays = run(c, 'Object.keys(S.food).filter(k => !isComplete(k)).length');
+  assert.ok(partialDays >= 8, `${partialDays} partial days`);
+  run(c, 'for (const k of Object.keys(S.food)) if (!isComplete(k)) delete S.food[k]; memo.clear()');
+  assert.ok(Math.abs(run(c, 'energyModel().E') - withPartial) < 1e-6, 'a partial day moves the burn by nothing');
+  // Counted as complete by mistake, they would teach the burn that this person eats far less than they do.
+  burn(c, { partial: 8 });
+  run(c, 'for (const k of Object.keys(S.food)) if (!isComplete(k)) S.full[k] = true; memo.clear()');
+  assert.ok(run(c, 'energyModel().E') < withPartial - 60, 'the guard matters: logged as complete, the same days pull the burn down');
+});
+test('the calorie target follows the measured burn once reliable, by at most 150 a week, says why, and has an off switch', c => {
+  burn(c);
+  const T = run(c, '({ r: targets().reliable, f: targets().follow, tr: targets().trust, formula: targets().formula, m: targets().measured, live: targets().live })');
+  assert.ok(T.r && T.f && T.tr > 0.6, `reliable ${T.r} trust ${T.tr}`);
+  // Last week's target was 1,550, built on a lower burn: it moves 150, not all the way, and the note says why.
+  run(c, "S.meta.tgt = { k: 1550, p: 150, at: shift(weekStart(), -7), sig: targetSig(), d: Math.round(targets().tdee) - 120 }; memo.clear(); settleTargets(); memo.clear()");
+  const k1 = run(c, 'S.meta.tgt.k'), N = run(c, 'factOf("kcalNote")');
+  assert.ok(T.live > 1700, `the live target ${T.live} is well above 1,550`);
+  assert.strictEqual(k1, 1700, 'capped at 150 a week');
+  assert.strictEqual(N.on, true);
+  assert.match(N.word, /Target moved 1,550 → 1,700: your logged days show you burn more\. It moves at most 150 a week\./);
+  // Off: the target is the formula's, whatever the measured burn says, and the measured figure is shown, not used.
+  run(c, "S.settings.followBurn = 'off'; S.meta.tgt = null; memo.clear(); settleTargets(); memo.clear()");
+  const off = run(c, '({ tr: targets().trust, tdee: targets().tdee, formula: targets().formula, label: burnUsed().label, note: burnUsed().note })');
+  assert.strictEqual(off.tr, 0); assert.strictEqual(off.tdee, off.formula); assert.strictEqual(off.label, 'Burn, formula');
+  assert.match(off.note, /Follow my measured burn is off/);
+  // Too few complete days: not reliable, so the formula stands even with the switch on.
+  burn(c, { days: 12 });
+  assert.strictEqual(run(c, 'targets().reliable'), false);
+  assert.strictEqual(run(c, 'targets().trust'), 0);
+});
+test('the step target starts at your own median without broken days, grows about an eighth a fortnight when met, never below its start', c => {
+  burn(c);
+  // Every draw settles the plan (app.js render), before the week's targets: without that the target never grows.
+  assert.match(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), /settleSteps\(\);\s*settleTargets\(\);/, 'render settles the step plan');
+  const k = d => run(c, `shift(todayKey(), -${d})`);
+  // 28 days around 2,600; the last three read 114–599 on days with long walks (broken), and one day the watch was off.
+  run(c, "for (let n = 1; n <= 28; n++) { const d = shift(todayKey(), -n); S.steps[d] = 2400 + (n % 5) * 100; S.stb[d] = { Gadgetbridge: S.steps[d] }; }");
+  for (const [n, v] of [[1, 114], [2, 352], [3, 599]]) run(c, `S.steps['${k(n)}'] = ${v}; S.ex['${k(n)}'] = [{ s: 1, e: 2400001, k: 'Walk', src: 'Gadgetbridge', h: [[105, 2400]] }]`);
+  run(c, "memo.clear()");
+  assert.strictEqual(run(c, 'stepRun(range(28, shift(todayKey(), -1))).vals.length') < 28, true, 'broken days are left out');
+  const med = run(c, 'stepMedian()');
+  assert.ok(med >= 2400 && med <= 2800, `median ${med}`);
+  assert.strictEqual(run(c, 'settleSteps()'), true);
+  const base = run(c, 'S.meta.stp.base');
+  assert.ok(base >= 2400 && base <= 2800 && base % 100 === 0, `start ${base}`);
+  assert.strictEqual(run(c, 'factOf("stepTarget").value'), base);
+  assert.strictEqual(run(c, 'targets().stepGoal'), base, 'one figure everywhere');
+  assert.match(run(c, 'factOf("stepTarget").word'), /median/); assert.match(run(c, 'factOf("stepTarget").long'), /Reviewed/);
+  // Not yet a fortnight: nothing moves.
+  assert.strictEqual(run(c, 'settleSteps()'), false);
+  // A fortnight met on most days: up by about an eighth.
+  run(c, `S.meta.stp.at = shift(todayKey(), -14); for (let n = 1; n <= 14; n++) { const d = shift(todayKey(), -n); S.steps[d] = ${base + 300}; S.stb[d] = { Gadgetbridge: ${base + 300} }; delete S.ex[d]; } memo.clear()`);
+  assert.strictEqual(run(c, 'settleSteps()'), true);
+  const up = run(c, 'S.meta.stp.t');
+  assert.ok(up / base >= 1.1 && up / base <= 1.15, `raised ${base} → ${up}`);
+  assert.strictEqual(run(c, 'S.meta.stp.last.raised'), true);
+  // A fortnight mostly missed: it holds, and the fortnight starts again.
+  run(c, `S.meta.stp.at = shift(todayKey(), -14); for (let n = 1; n <= 14; n++) { const d = shift(todayKey(), -n); S.steps[d] = ${base - 400}; S.stb[d] = { Gadgetbridge: ${base - 400} }; } memo.clear()`);
+  run(c, 'settleSteps()');
+  assert.strictEqual(run(c, 'S.meta.stp.t'), up, 'missed: held, never lowered');
+  assert.strictEqual(run(c, 'S.meta.stp.last.raised'), false);
+  assert.strictEqual(run(c, 'S.meta.stp.at'), run(c, 'todayKey()'));
+  // Too few good days to judge: it holds too. And the ceiling.
+  run(c, "S.meta.stp = { t: 9500, base: 9000, at: shift(todayKey(), -14), last: null }; for (let n = 1; n <= 14; n++) { const d = shift(todayKey(), -n); S.steps[d] = 12000; S.stb[d] = { Gadgetbridge: 12000 }; } memo.clear(); settleSteps()");
+  assert.strictEqual(run(c, 'S.meta.stp.t'), 10000, 'capped at the ceiling');
+  run(c, "S.meta.stp.at = shift(todayKey(), -14); memo.clear(); settleSteps()");
+  assert.strictEqual(run(c, 'S.meta.stp.t'), 10000);
+  assert.match(run(c, 'factOf("stepTarget").word'), /ceiling/);
+  // Fixed by you: that number, and the plan is left alone.
+  run(c, "S.settings.stepMode = 'fixed'; S.settings.stepFixed = 6000; memo.clear()");
+  assert.strictEqual(run(c, 'factOf("stepTarget").value'), 6000);
+  assert.strictEqual(run(c, 'targets().stepGoal'), 6000);
+  assert.match(run(c, 'factOf("stepTarget").word'), /Fixed by you/);
+});
+test('a step plan needs a week of steps to start, and stored plans survive a round trip', c => {
+  c.raw = burnState({ days: 3 }); run(c, 'S = sanitize(raw); memo.clear()');
+  run(c, 'S.steps = {}; S.stb = {}; memo.clear()');
+  assert.strictEqual(run(c, 'settleSteps()'), false);
+  assert.strictEqual(run(c, 'factOf("stepTarget").mode'), 'start');
+  burn(c);
+  run(c, 'settleSteps(); S.meta.tnote = { from: 1750, to: 1900, at: todayKey(), why: "burn", capped: true, seen: false }; S = sanitize(JSON.parse(JSON.stringify(S)))');
+  assert.ok(run(c, 'S.meta.stp.t') > 0 && run(c, 'S.meta.tnote.to') === 1900 && run(c, 'S.meta.tnote.capped') === true);
+});
+test('the protein closer offers three Indian foods sized to the gap, prefers what you log, and skips a skipped meal', c => {
+  trust(c);
+  // The parts of the app that live in the screens: the meal that is due and the foods you logged lately.
+  run(c, "var NEXT = 'snack'; function nextMeal() { return NEXT; } var mealName = m => m; function recentFoods() { return []; }");
+  const mealOf = m => run(c, `NEXT = '${m}'; memo.clear(); proteinClose(todayKey(), 15).m`);
+  const P = run(c, "memo.clear(), NEXT = 'snack', proteinClose(todayKey(), 15)");
+  assert.ok(P.gap > 80, `a gap of ${P.gap} g (35 g eaten of ${P.target})`);
+  assert.strictEqual(P.m, 'snack'); assert.strictEqual(P.left, 2, 'snack and dinner are still to come');
+  assert.strictEqual(P.picks.length, 3);
+  assert.strictEqual(new Set(P.picks.map(x => x.kind)).size, 3, 'three different kinds of food');
+  assert.strictEqual(P.share, Math.round(Math.min(P.gap, Math.max(15, Math.min(40, P.gap / 2)))));
+  for (const x of P.picks) {
+    assert.ok(x.p >= 8 && x.p <= P.share * 1.6, `${x.n} ${x.p} g against a share of ${P.share}`);
+    assert.ok(run(c, `!!food(${JSON.stringify(x.id)})`), x.id);
+  }
+  // The ones you log often come first, and a food that is mostly protein is offered even if the app did not list it.
+  run(c, "S.freq = { snack: { egg: 40 } }; memo.clear()");
+  assert.ok(run(c, "proteinClose(todayKey(), 15).picks.some(x => x.id === 'egg')"), 'eggs, logged often');
+  // Dinner is skipped: nothing is offered for it, and the gap is not shared with it.
+  run(c, "S.skip[todayKey()] = ['dinner']; memo.clear()");
+  const sk = run(c, "NEXT = 'snack', proteinClose(todayKey(), 15)");
+  assert.strictEqual(sk.left, 1);
+  assert.ok(sk.share >= P.share);
+  assert.strictEqual(mealOf('dinner'), null, 'a skipped dinner is never the meal to add to');
+  assert.strictEqual(run(c, "mealDue(todayKey(), 'dinner')"), false);
+  assert.strictEqual(run(c, "mealDue(todayKey(), 'snack')"), true);
+  // Logging one of the three shrinks the gap by about that much, and the figures come from the one fact.
+  const F0 = run(c, "NEXT = 'snack', memo.clear(), factOf('proteinGap')");
+  assert.strictEqual(typeof run(c, "factText('proteinGap')"), 'string');
+  assert.strictEqual(F0.value, F0.gap);
+  const pick = F0.picks[0];
+  run(c, `S.food[todayKey()].push({ id: ${JSON.stringify(pick.id)}, n: 'x', u: '1', k: ${pick.k}, p: ${pick.p}, fb: 0, q: 1, m: 'snack' }); memo.clear()`);
+  assert.strictEqual(run(c, "factOf('proteinGap').gap"), F0.gap - pick.p);
+  // Done: nothing to close.
+  run(c, "S.food[todayKey()].push({ id: 'big', n: 'x', u: '1', k: 100, p: 500, fb: 0, q: 1, m: 'dinner' }); memo.clear()");
+  assert.strictEqual(run(c, "proteinClose(todayKey(), 15).picks.length"), 0);
+  assert.match(run(c, "factOf('proteinGap').word"), /on track/);
+});
+test('the morning check fact: days since the last, and what a lapse costs, from the strap that is paired', c => {
+  trust(c);
+  const F = run(c, 'factOf("morningCheck")');
+  assert.strictEqual(F.owned, true); assert.strictEqual(F.value, 26); assert.strictEqual(F.lapsed, true); assert.strictEqual(F.confidence, 'low');
+  assert.match(F.word, /26 days since the last strap check: recovery runs on the watch's overnight HRV alone/);
+  run(c, "S.hrv[shift(todayKey(), -3)] = { rmssd: 48, hr: 58, q: 95 }; memo.clear()");
+  const G = run(c, 'factOf("morningCheck")');
+  assert.strictEqual(G.value, 3); assert.strictEqual(G.lapsed, false); assert.strictEqual(G.confidence, 'good'); assert.match(G.word, /3 days since the last/);
+  assert.doesNotMatch(G.word, /watch/);
+  run(c, "S.hrv[todayKey()] = { rmssd: 48, hr: 58, q: 95 }; memo.clear()");
+  assert.strictEqual(run(c, 'factOf("morningCheck").done'), true);
+  // No strap, no check ever: nothing to ask.
+  run(c, "S.hrv = {}; S.meta.h9 = null; memo.clear()");
+  assert.strictEqual(run(c, 'factOf("morningCheck").owned'), false); assert.strictEqual(run(c, 'factOf("morningCheck").confidence'), 'none');
+});
+
+// ---------- Batch 5: experiments, confidence in words, the weekly review ----------
+// A deterministic wobble, so the synthetic days are the same on every run.
+function wobble(seed = 7) { let x = seed; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648 - 0.5; }; }
+// Morning HRV (the strap's check) for `n` days ending `end` days ago, around `mu` ms.
+function hrvDays(c, from, to, mu, seed) {
+  const r = wobble(seed);
+  for (let i = from; i >= to; i--) run(c, `S.hrv[shift(todayKey(), -${i})] = { rmssd: ${(mu + r() * 8).toFixed(1)}, hr: 58, q: 95 }`);
+}
+test('an experiment reads the outcome against your own baseline: likely, no clear change, or too little data', c => {
+  // 28 baseline mornings around 40 ms, then a 14-day test that ended four days ago with mornings around 49.
+  hrvDays(c, 50, 19, 40, 3); hrvDays(c, 18, 0, 49, 5);
+  run(c, "S.exps[shift(todayKey(), -18)] = { c: 'bed', o: 'hrv', n: 14 }; memo.clear()");
+  const R = run(c, 'expRead(expList()[0])');
+  assert.strictEqual(R.done, true); assert.strictEqual(R.verdict, 'likely'); assert.strictEqual(R.good, true);
+  assert.strictEqual(R.nA, 14, 'each day of the test is read on the morning after');
+  assert.ok(R.nB >= 25, `baseline of ${R.nB}`);
+  assert.ok(R.lo > 0 && R.d > 5 && R.d < 13, `+${R.d} ms (${R.lo} to ${R.hi})`);
+  assert.ok(['moderate', 'large'].includes(R.size));
+  assert.match(run(c, 'expWords(expRead(expList()[0]))'), /^Likely change, (moderate|large) for the better: \d+ ms higher \(\d+ to \d+\), 14 days against \d+ before\.$/);
+  // The same test where nothing changed: the interval includes zero, and it says so.
+  run(c, "S.hrv = {}"); hrvDays(c, 50, 0, 40, 11); run(c, 'memo.clear()');
+  const N = run(c, 'expRead(expList()[0])');
+  assert.strictEqual(N.verdict, 'none'); assert.ok(N.lo < 0 && N.hi > 0);
+  assert.match(run(c, 'expWords(expRead(expList()[0]))'), /^No clear change: /);
+  // Too little: no baseline but the first morning (which still shows the day before the change).
+  run(c, "S.hrv = {}"); hrvDays(c, 18, 0, 49, 5); run(c, 'memo.clear()');
+  assert.strictEqual(run(c, 'expRead(expList()[0]).verdict'), 'few');
+  assert.match(run(c, 'expWords(expRead(expList()[0]))'), /^Too little data: 1 baseline day of 7\.$/);
+});
+test('while a test runs, a change that clears zero is only leaning: no verdict before the last day', c => {
+  hrvDays(c, 40, 10, 40, 3); hrvDays(c, 9, 0, 52, 5);
+  run(c, "S.exps[shift(todayKey(), -10)] = { c: 'bed', o: 'hrv', n: 21 }; memo.clear()");
+  const R = run(c, 'expRead(expActive())');
+  assert.strictEqual(R.done, false); assert.strictEqual(R.day, 11); assert.strictEqual(R.of, 21);
+  assert.strictEqual(R.verdict, 'lean');
+  assert.match(run(c, 'expWords(expRead(expActive()))'), /^Leaning better: .* Wait for day 21\.$/);
+  // Too early: two mornings in, there is nothing to say yet, and the words say how many there are.
+  run(c, "delete S.exps[shift(todayKey(), -10)]; S.exps[shift(todayKey(), -2)] = { c: 'bed', o: 'hrv', n: 14 }; memo.clear()");
+  assert.strictEqual(run(c, 'expRead(expActive()).verdict'), 'few');
+  assert.match(run(c, 'expWords(expRead(expActive()))'), /^Too little data: 2 of 7 days so far\.$/);
+});
+test('the weight outcome compares the trend, in kg a week, not single weigh-ins', c => {
+  const r = wobble(9);
+  for (let i = 45; i >= 15; i--) run(c, `S.weights[shift(todayKey(), -${i})] = ${(90 + r() * 0.8).toFixed(2)}`);
+  for (let i = 14; i >= 1; i--) run(c, `S.weights[shift(todayKey(), -${i})] = ${(90 - (14 - i) * 0.1 + r() * 0.8).toFixed(2)}`);
+  run(c, "S.exps[shift(todayKey(), -14)] = { c: 'pbreak', o: 'weight', n: 14 }; memo.clear()");
+  const R = run(c, 'expRead(expList()[0])');
+  assert.strictEqual(R.verdict, 'likely'); assert.strictEqual(R.good, true);
+  assert.ok(R.d < -0.4 && R.d > -1.1, `${R.d} kg a week`);
+  assert.match(run(c, 'expEffect(expRead(expList()[0]))'), /kg a week faster down/);
+});
+test('an experiment counts the days the change was kept, and a change kept on too few days is said to say little', c => {
+  hrvDays(c, 50, 0, 40, 3);
+  run(c, "S.exps[shift(todayKey(), -14)] = { c: 'caf', o: 'hrv', n: 14 }");
+  // Tags answered on 10 of the 14 days: late caffeine on 6 of them.
+  for (let i = 14; i >= 5; i--) run(c, `S.tags[shift(todayKey(), -${i})] = ${i % 5 < 3 ? "['caf']" : "['none']"}`);
+  run(c, 'memo.clear()');
+  const R = run(c, 'expRead(expList()[0])');
+  assert.strictEqual(R.told, 10); assert.strictEqual(R.yes + R.no, 10);
+  assert.strictEqual(R.no, 6); assert.strictEqual(R.lowKept, true);
+  assert.strictEqual(R.kept.filter(v => v === null).length, 4, 'unanswered days are unknown, never kept');
+  assert.strictEqual(run(c, "factOf('experiment').confidence"), 'low', 'a change kept on too few days cannot be sure');
+});
+test('starting and ending a test: one at a time, never without a baseline, and ended on day one it goes', c => {
+  assert.strictEqual(run(c, "expStart('bed', 'hrv', 14)"), false, 'no baseline: no start');
+  hrvDays(c, 30, 1, 40, 3); run(c, 'memo.clear()');
+  assert.strictEqual(run(c, "expStart('bed', 'hrv', 15)"), false, 'only 14, 21 or 28 days');
+  assert.strictEqual(run(c, "expStart('bed', 'hrv', 14)"), true);
+  assert.strictEqual(run(c, "expStart('dinner', 'hrv', 14)"), false, 'one at a time');
+  assert.strictEqual(run(c, 'expActive().start'), run(c, 'todayKey()'));
+  assert.strictEqual(run(c, 'expEnd(todayKey())'), 'gone');
+  assert.strictEqual(run(c, 'expList().length'), 0);
+  // Ended part way: kept, with its last day yesterday.
+  run(c, "S.exps[shift(todayKey(), -5)] = { c: 'dinner', o: 'rhr', n: 21 }");
+  assert.strictEqual(run(c, 'expEnd(shift(todayKey(), -5))'), true);
+  assert.strictEqual(run(c, 'S.exps[shift(todayKey(), -5)].end'), run(c, 'shift(todayKey(), -1)'));
+  assert.strictEqual(run(c, 'expActive()'), null); assert.strictEqual(run(c, 'expPast().length'), 1);
+  // The step target is fixed at the start.
+  run(c, "for (const k of range(30)) S.steps[k] = 9000; memo.clear()");
+  assert.strictEqual(run(c, "expStart('steps', 'steps', 21)"), true);
+  assert.strictEqual(run(c, 'S.exps[todayKey()].x'), run(c, "factOf('stepTarget').value"));
+});
+test('experiments and weekly reviews are stored, cleaned and merged like any other dated record', c => {
+  c.raw = { exps: { '2026-11-01': { c: 'bed', o: 'hrv', n: 14, x: -30, end: '2026-11-08' }, '2026-11-20': { c: 'nope', o: 'hrv', n: 14 }, '2026-11-21': { c: 'bed', o: 'hrv', n: 400 }, bad: { c: 'bed', o: 'hrv', n: 14 } },
+    reviews: { '2026-11-29': { at: 1764400000000, m: ['Weight −0.4 kg', '<b>x</b>'], l: { food: 5, wt: 9, sl: 7 }, keep: { t: 'Steps', ev: 'steps' }, change: { t: 'Protein to 135 g', ev: 'protein' } }, '2026-11-22': { m: [] } } };
+  run(c, 'S = sanitize(raw)');
+  assert.deepStrictEqual(run(c, 'S.exps'), { '2026-11-01': { c: 'bed', o: 'hrv', n: 14, x: -30, end: '2026-11-08' } });
+  const V = run(c, "S.reviews['2026-11-29']");
+  assert.deepStrictEqual(V.l, { food: 5, sl: 7 }, 'a count over 7 days is dropped');
+  assert.deepStrictEqual(V.keep, { t: 'Steps', ev: 'steps' });
+  assert.strictEqual(run(c, "S.reviews['2026-11-22']"), undefined, 'no time saved: not a review');
+  assert.strictEqual(run(c, 'JSON.stringify(sanitize(JSON.parse(JSON.stringify(S))))'), run(c, 'JSON.stringify(S)'));
+  assert.ok(run(c, "DEV_DATED.includes('exps') && DEV_DATED.includes('reviews')"), 'the other device gets them');
+});
+test('every derived figure says what stands behind it and how sure it is, in words, from the fact itself', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); memo.clear()');
+  for (const k of ['burn', 'burnUsed', 'kcal', 'weight', 'stepTarget', 'recovery', 'verdict', 'hrvRange', 'experiment']) {
+    const t = run(c, `sureText('${k}')`), F = run(c, `factOf('${k}')`);
+    assert.ok(typeof t === 'string' && t.length < 48, `${k}: "${t}"`);
+    if (F.confidence !== 'none' && F.value != null && F.confidence !== 'formula' && k !== 'verdict') assert.ok(t.startsWith(String(F.n)), `${k}: "${t}" from n ${F.n}`);
+    assert.match(run(c, `sureOf('${k}')`), new RegExp(`^<span class="fsure" data-sure="${k}">`));
+  }
+  assert.match(run(c, "sureText('weight')"), /^\d+ weigh-ins · (sure|a rough guide)$/);
+  assert.match(run(c, "sureText('verdict')"), /^\d of 4 signals · |^No data yet$/);
+  // The burn while it is still learning: the formula, said so.
+  run(c, 'const em1 = energyModel; energyModel = (...a) => Object.assign({}, em1(...a), { conf: "calibrating" }); memo.clear()');
+  assert.match(run(c, "sureText('burn')"), /^Textbook formula · \d+ complete days? so far$/);
+  // No test running: nothing to be sure of.
+  assert.strictEqual(run(c, "sureText('experiment')"), 'No data yet');
+});
+test('the weekly review: what moved, the days logged of seven, one thing to keep and one to change, saved as seen', c => {
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {};');
+  for (const f of ['ui.js', 'view-watch.js', 'view-review.js', 'week.js', 'view-tests.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  run(c, 'memo.clear()');
+  const end = run(c, 'weekEnd()'), W = run(c, 'weekRitual(weekEnd())');
+  assert.deepStrictEqual(W.logged.map(x => x.id).slice(0, 4), ['food', 'wt', 'sl', 'st']);
+  const days = run(c, 'range(7, weekEnd())');
+  assert.strictEqual(W.logged[1].n, days.filter(k => c.S.weights[k] != null).length, 'weigh-ins counted from the days themselves');
+  for (const x of W.logged) { assert.strictEqual(x.days.length, 7); assert.strictEqual(x.days.filter(Boolean).length, x.n); }
+  assert.ok(W.change && W.change.t === run(c, 'weekFocus(weekRows(weekEnd())).t'), 'change is the week focus');
+  assert.ok(!W.keep || W.keep.t !== W.change.t, 'never keep what is to change');
+  assert.ok(W.moved.length <= 3);
+  // Saved: as it was seen, and the card on Today goes.
+  run(c, 'weekSave(weekEnd())');
+  const V = run(c, 'S.reviews[weekEnd()]');
+  assert.strictEqual(run(c, 'S.meta.wk'), end);
+  assert.deepStrictEqual(V.change, W.change); assert.strictEqual(V.l.food, W.logged[0].n);
+  assert.strictEqual(run(c, 'weekDue()'), '');
+  // A later change to the data does not rewrite what was decided.
+  run(c, 'for (const k of range(7, weekEnd())) delete S.food[k]; memo.clear()');
+  assert.match(run(c, 'reviewSaved(weekEnd())'), new RegExp(W.change.t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(run(c, 'vRitual({ end: weekEnd() })'), /Save again/);
+  // A week with nothing saved offers the review.
+  assert.match(run(c, 'reviewSaved(shift(weekEnd(), -7))'), /data-act="ritual"/);
+});
+
+// ---------- the day's timeline (timeline.js) ----------
+// A day built by hand: woke 06:30, a timed breakfast, lunch and dinner, a strap session, hourly steps and the 5-minute curve.
+function tlSeed(c, k) {
+  run(c, `S = sanitize({}); memo.clear(); var TK = ${JSON.stringify(k)};
+    var at = (d, h, m) => tlAt(d, h * 60 + m);
+    S.sleepx[TK] = { d: 80, l: 250, r: 90, w: 20, on: -60, off: 390 };
+    S.sleepx[shift(TK, 1)] = { d: 80, l: 250, r: 90, w: 20, on: -45 };
+    S.food[TK] = [{ id: 'poha', n: 'Pohe', u: '1 plate', k: 270, p: 6, fb: 3, cat: 'x', q: 1, m: 'breakfast', t: at(TK, 7, 40) },
+      { id: 'whey', n: 'Whey', u: '1 scoop', k: 120, p: 24, fb: 0, cat: 'x', q: 1, m: 'breakfast', t: at(TK, 7, 55) },
+      { id: 'dal', n: 'Dal', u: '1 katori', k: 150, p: 16, fb: 3, cat: 'x', q: 1, m: 'lunch', t: at(TK, 13, 10) },
+      { id: 'paneer', n: 'Paneer', u: '100 g', k: 290, p: 18, fb: 0, cat: 'x', q: 1, m: 'dinner', t: at(TK, 20, 30) },
+      { id: 'chai', n: 'Chai', u: '1 cup', k: 90, p: 2, fb: 0, cat: 'x', q: 1, m: 'snack' }];
+    S.hrd[TK] = Array.from({ length: 288 }, (_, i) => i < 78 ? 55 : 70 + (i % 7));
+    S.sth[TK] = Array.from({ length: 24 }, (_, i) => i < 7 ? 0 : i === 18 ? 2400 : 300);
+    S.cardio[TK] = [{ t: at(TK, 18, 0), dur: 1800, avg: 128, max: 151, z: [0, 1200, 600, 0], tr: Array.from({ length: 360 }, (_, i) => 100 + (i === 200 ? 51 : i % 20)) }];
+    S.tags[TK] = ['caf'];`);
+}
+test('timeline: an empty day is nothing at all, not an empty chart', c => {
+  assert.strictEqual(run(c, `tlDay(todayKey())`), null);
+  // Only a day tag, with no time: still nothing to put on an axis.
+  run(c, `S.tags[todayKey()] = ['alc']`);
+  assert.strictEqual(run(c, `tlDay(todayKey())`), null);
+});
+test('timeline: events in time order, meals grouped, untimed food marked approximate, tags kept off the axis', c => {
+  const k = run(c, 'shift(todayKey(), -3)'); tlSeed(c, k);
+  const D = run(c, `tlDay(TK)`);
+  const ts = D.ev.map(e => e.t);
+  assert.deepStrictEqual(ts, ts.slice().sort((a, b) => a - b), 'sorted');
+  assert.deepStrictEqual(D.ev.map(e => e.kind).filter(x => x !== 'meal'), ['night', 'wake', 'cardio', 'bed']);
+  const meals = D.ev.filter(e => e.kind === 'meal');
+  assert.strictEqual(meals.length, 4, 'breakfast (two foods in 15 min) is one meal, plus lunch, the chai and dinner');
+  assert.deepStrictEqual(meals.map(m => [m.kcal, m.p]), [[390, 30], [150, 16], [90, 2], [290, 18]]);
+  assert.ok(meals[2].approx && !meals[0].approx, 'the untimed chai is approximate, at the usual snack time');
+  assert.deepStrictEqual(D.untimed, [{ kind: 'tag', tag: 'caf' }]);
+  assert.ok(D.a < D.wake && D.wake - D.a === 30 * 60000, 'the axis starts half an hour before waking');
+  assert.ok(D.steps.length > 10 && D.steps.every(s => s.v > 0), 'hours with no steps are not bars');
+});
+test('timeline: a day that runs past midnight keeps its night, its late session and the curve after twelve', c => {
+  const k = run(c, 'shift(todayKey(), -3)'); tlSeed(c, k);
+  run(c, `S.sleepx[shift(TK, 1)].on = 75; S.hrd[shift(TK, 1)] = Array.from({ length: 288 }, () => 61);
+    S.lifts[TK] = { prog: 'hfb', day: 'A', ex: { legpress: [[100, 9]] }, t0: at(TK, 23, 20), t1: at(shift(TK, 1), 0, 25) }; S.lifts[TK] = sanitize({ lifts: S.lifts }).lifts[TK] || S.lifts[TK]; memo.clear()`);
+  const D = run(c, `tlDay(TK)`);
+  assert.ok(D.bed > D.t1, 'going to sleep at 01:15 is after this day ends');
+  assert.ok(D.b >= D.bed + 30 * 60000, 'the axis reaches past it');
+  const lift = D.ev.find(e => e.kind === 'lift');
+  assert.ok(lift && lift.end > D.t1 && lift.t < D.t1, 'the session spans midnight as one block');
+  assert.ok(D.raw.t.some(t => t > D.t1 && t < D.bed), 'heart rate after midnight comes from the next day\'s curve');
+  assert.ok(D.raw.t.every((t, i, a) => !i || t > a[i - 1]), 'one line in time order');
+});
+test('timeline: a 23-hour and a 25-hour day are drawn to their real length', c => {
+  const was = process.env.TZ;
+  process.env.TZ = 'Europe/London';
+  try {
+    for (const [k, hours, skipped] of [['2026-03-29', 23, 12], ['2026-10-25', 25, 0]]) {
+      run(c, `S = sanitize({}); memo.clear(); S.hrd['${k}'] = Array.from({ length: 288 }, (_, i) => 60 + i % 30); S.sth['${k}'] = Array.from({ length: 24 }, () => 500);`);
+      const B = run(c, `tlBounds('${k}')`);
+      assert.strictEqual(B.hours, hours, k);
+      const D = run(c, `tlDay('${k}')`);
+      const all = run(c, `(() => { const t = [], v = []; tlHrd('${k}', -Infinity, Infinity, S, t, v); return t; })()`);
+      assert.strictEqual(all.length, 288 - skipped, `${k}: the bins the clock skipped have no moment`);
+      assert.ok(all.every((t, i, a) => !i || t > a[i - 1]), `${k}: no moment twice`);
+      assert.ok(D.raw.t.every((t, i, a) => !i || t > a[i - 1]), `${k}: the drawn line in time order`);
+      const hrs = run(c, `[...Array(24).keys()].filter(h => tlAt('${k}', h * 60) != null).length`);
+      assert.strictEqual(hrs, hours === 23 ? 23 : 24, `${k}: hourly steps by the clock`);
+      assert.ok(D.steps.every(s => s.t + 36e5 > D.a && s.t < D.b));
+      if (hours === 25) assert.ok(all.some((t, i, a) => i && t - a[i - 1] > 50 * 60000), 'the hour that happens twice shows once, then a gap');
+      assert.strictEqual(run(c, `tlAt('${k}', 90)`) === null, hours === 23, '01:30 does not exist the day the clocks go forward');
+    }
+  } finally { if (was === undefined) delete process.env.TZ; else process.env.TZ = was; }
+});
+test('timeline: a dense day is kept to a few hundred points with every peak and trough', c => {
+  const k = run(c, 'shift(todayKey(), -3)'); tlSeed(c, k);
+  run(c, `S.cardio[TK].push({ t: at(TK, 10, 0), dur: 7200, avg: 120, max: 187, z: [0, 0, 0, 0], tr: Array.from({ length: 1440 }, (_, i) => i === 777 ? 187 : i === 900 ? 41 : 110 + (i * 37) % 23) });
+    S.lab[TK] = [{ kind: 'live', t: at(TK, 15, 0), dur: 3600, rmssd: 40, hr: 70, ser: Array.from({ length: 720 }, (_, i) => [i * 5, 65 + i % 9]) }];`);
+  const D = run(c, `tlDay(TK)`);
+  assert.ok(D.raw.t.length > 2400, `raw ${D.raw.t.length}`);
+  assert.ok(D.hr.t.length <= 2 * 360, `kept ${D.hr.t.length}`);
+  assert.strictEqual(Math.max(...D.hr.v), Math.max(...D.raw.v), 'the highest beat survives');
+  assert.strictEqual(Math.min(...D.hr.v), Math.min(...D.raw.v), 'and the lowest');
+  assert.strictEqual(Math.max(...D.hr.v), 187);
+  assert.ok(D.hr.t.every((t, i, a) => !i || t >= a[i - 1]), 'still in time order');
+  // The 5-minute curve gives way to the strap inside its session, never both at once.
+  const s = run(c, 'at(TK, 10, 0)'), e = s + 7195000;
+  assert.ok(!D.raw.t.some((t, i) => t > s && t < e && (t - s) % 5000 !== 0), 'no watch points inside the strap session');
+  // tlDown on its own: a single spike in 100,000 points.
+  const r = run(c, `(() => { const t = [], v = []; for (let i = 0; i < 100000; i++) { t.push(i * 1000); v.push(i === 54321 ? 222 : i === 7 ? 1 : 60 + (i % 13)); } const o = tlDown(t, v, 300); return { n: o.t.length, max: Math.max(...o.v), min: Math.min(...o.v), at: o.t[o.v.indexOf(222)] }; })()`);
+  assert.ok(r.n <= 600 && r.max === 222 && r.min === 1 && r.at === 54321000, JSON.stringify(r));
+});
+test('timeline: the readout says what was so at a moment, and the cursor is drawn to events', c => {
+  const k = run(c, 'shift(todayKey(), -3)'); tlSeed(c, k);
+  const R = run(c, `tlRead(tlDay(TK), at(TK, 18, 10))`);
+  assert.strictEqual(R.steps.v, 2400);
+  assert.ok(R.hr && R.hr.v >= 100, 'the strap trace inside the session');
+  assert.deepStrictEqual(R.on.map(e => e.kind), ['cardio']);
+  assert.strictEqual(R.kcal, 390 + 150 + 90, 'what was eaten so far, the approximate chai at its usual time included');
+  const before = run(c, `tlRead(tlDay(TK), at(TK, 6, 0))`);
+  assert.strictEqual(before.kcal, 0); assert.strictEqual(before.steps, null);
+  assert.strictEqual(run(c, `tlSnap(tlDay(TK), at(TK, 13, 0), 20 * 60000).e.kind`), 'meal');
+  assert.strictEqual(run(c, `tlSnap(tlDay(TK), at(TK, 11, 0), 20 * 60000)`), null, 'nothing near: no detent');
+});
+test('timeline: the one sentence needs a real gap, and says how sure only against a week of your own days', c => {
+  const k = run(c, 'shift(todayKey(), -3)'); tlSeed(c, k);
+  const I = run(c, `tlDay(TK).insight`);
+  assert.strictEqual(I.kind, 'protein');
+  assert.match(I.text, /^Longest stretch without protein: 7 h 20, from 13:10\.$/);
+  assert.strictEqual(I.usual, null, 'no usual from a single day');
+  // Two weeks of days with the same meals: now it is said against them, with how sure.
+  run(c, `for (let i = 1; i <= 14; i++) { const d = shift(TK, -i), o = tlAt(d, 0) - tlAt(TK, 0); S.food[d] = S.food[TK].map(f => f.t ? Object.assign({}, f, { t: f.t + o }) : f); S.sleepx[d] = S.sleepx[TK]; } memo.clear()`);
+  assert.match(run(c, `tlDay(TK).insight.usual`), /^Usually 7 h 20 · 14 days · fairly sure$/);
+  // A day with a protein meal every few hours: nothing worth saying about protein (the still hours come next).
+  run(c, `for (const [h, m] of [[10, 30], [17, 0]]) S.food[TK].push({ id: 'dahi', n: 'Dahi', u: '1 katori', k: 100, p: 12, fb: 0, cat: 'x', q: 1, m: 'snack', t: at(TK, h, m) }); S.sth[TK] = S.sth[TK].map(() => 900); memo.clear()`);
+  assert.strictEqual(run(c, `tlDay(TK).insight`), null);
+  // Three still afternoon hours.
+  run(c, `S.sth[TK][14] = S.sth[TK][15] = S.sth[TK][16] = 120; memo.clear()`);
+  assert.match(run(c, `tlDay(TK).insight.text`), /^3 hours under 250 steps, from 14:00\.$/);
+});
+test('timeline: hourly steps are stored, cleaned and deletable like the curve', c => {
+  const k = run(c, 'todayKey()');
+  const S2 = run(c, `sanitize({ sth: { '${k}': Array.from({ length: 24 }, (_, i) => i === 3 ? -5 : i === 4 ? 99999 : i * 10), 'x': [1], '2026-01-01': [1, 2] } })`);
+  assert.deepStrictEqual(Object.keys(S2.sth), [k]);
+  assert.strictEqual(S2.sth[k][3], 0); assert.strictEqual(S2.sth[k][4], 0); assert.strictEqual(S2.sth[k][23], 230);
+  assert.ok('sth' in S2.gone, 'a deleted day is remembered so a sync cannot bring it back');
 });
 
 (async () => {

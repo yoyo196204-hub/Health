@@ -1,7 +1,8 @@
 // The stylesheet's shape: node test/css.js (also run by test/run.js). A browser drops a whole rule, @media block
 // included, when a stray declaration or brace sits where a selector should be, and says nothing. One stray line once
 // switched off every phone-width rule. This walks styles.css outside comments and strings and fails on: a declaration
-// at the top level or directly inside an @media/@supports block, a closing brace with nothing open, a block left open.
+// at the top level or directly inside an @media/@supports block, a closing brace with nothing open, a block left open,
+// and a font shorthand size.js cannot read back (below).
 'use strict';
 const fs = require('fs'), path = require('path');
 function cssProblems(src) {
@@ -37,6 +38,15 @@ function cssProblems(src) {
     pre += ch;
   }
   if (stack.length) out.push(`end of file: ${stack.length} block(s) never closed`);
+  // The phone's font size is applied by size.js, which reads each rule's font size back through the browser. A `font:`
+  // shorthand holding var() in a rule that also sets another font-* property cannot be read back, so that rule's text
+  // would stay small: such a rule spells its font out in longhands.
+  const noComments = src.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
+  for (const m of noComments.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+    const body = m[2];
+    if (/(^|[;\s])font:[^;}]*var\(/.test(body) && /(^|[;\s])font-[a-z-]+\s*:/.test(body))
+      out.push(`line ${noComments.slice(0, m.index + m[1].length).split('\n').length}: "${m[1].trim().slice(0, 50)}" mixes a font: shorthand holding var() with another font-* property (size.js cannot scale it)`);
+  }
   return out;
 }
 if (require.main === module) {

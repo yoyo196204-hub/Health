@@ -5,7 +5,7 @@ const NATIVE = window.HealthNative || null;
 const NEV = {};
 window.__fromNative = (ev, data) => { try { NEV[ev]?.(data); } catch (e) { console.error(e); logError(e); } };
 function nat(method, ...args) { try { return NATIVE?.[method]?.(...args) ?? null; } catch (e) { console.error(e); logError(e); return null; } }
-function parse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+function parse(s) { try { return JSON.parse(s); } catch (e) { if (s != null) logError(e, 'native:answer'); return null; } }
 const APP = NATIVE ? parse(nat('info')) || {} : null;
 // A crash in the app's Kotlin code during the last run goes into the error log (errlog.js).
 function crashIn() {
@@ -39,7 +39,7 @@ function batteryBlock(why) {
 NEV.vault = r => { if (vaultDone(r)) render(); };
 
 // ---------- Health Connect ----------
-const SYNC = { busy: false, err: '', status: null, got: null, at: 0, zepp: 0, timer: null };
+const SYNC = { back: false, again: false, busy: false, err: '', status: null, got: null, at: 0, zepp: 0, timer: null };
 // How long Health Connect may take before the read counts as failed: a read that never answers must not leave the
 // app saying "Syncing…" forever and refusing every later sync.
 const SYNC_WAIT = 45000;
@@ -66,6 +66,8 @@ function calWindows(days) {
   return out;
 }
 function syncNow(days) {
+  // Asked while older history is being read back: the last few days are read as soon as that chunk is in.
+  if (NATIVE && SYNC.busy && SYNC.back) SYNC.again = true;
   if (!NATIVE || SYNC.busy) return;
   const last = S.meta.sync;
   days = days || (last ? clamp(Math.ceil((Date.now() - last) / DAY) + 2, 3, 30) : 30);
@@ -86,7 +88,7 @@ function autoSync(force) {
 }
 // The watch's own app: the one that last passed data to Health Connect, else whichever is on this phone.
 function watchApp() {
-  const w = S.meta.fresh?.watch;
+  const w = wornWatch();
   if (w === 'Gadgetbridge' || w === 'Zepp') return w;
   return APP?.gb && !APP?.zepp ? 'Gadgetbridge' : 'Zepp';
 }
@@ -134,7 +136,8 @@ NEV['hc-write'] = R => {
 };
 NEV['hc-status'] = st => { SYNC.status = st; autoSync(); hcwSoon(); renderSoft(); };
 NEV['hc-data'] = P => {
-  SYNC.busy = false; clearTimeout(SYNC.timer);
+  SYNC.busy = SYNC.back = false; clearTimeout(SYNC.timer);
+  if (SYNC.again) { SYNC.again = false; setTimeout(() => syncNow(), 0); }
   if (P && !P.error && DATE.test(P.to) && P.to < todayKey()) return backIn(P);
   if (!P || P.error) SYNC.err = P?.error || 'Health Connect did not answer.';
   else {
@@ -161,9 +164,9 @@ function backStep() {
   const oldest = B?.to ? shift(B.to, -1) : shift(todayKey(), -30);
   const end = gapDays(oldest, todayKey());
   if (end > 3650) { S.meta.back = { ...B, done: true }; return save(); }
-  Object.assign(SYNC, { busy: true, err: '', at: Date.now() });
+  Object.assign(SYNC, { busy: true, back: true, err: '', at: Date.now() });
   clearTimeout(SYNC.timer);
-  SYNC.timer = setTimeout(() => { if (SYNC.busy) SYNC.busy = false; }, SYNC_WAIT * 2);
+  SYNC.timer = setTimeout(() => { if (SYNC.busy) SYNC.busy = SYNC.back = false; }, SYNC_WAIT * 2);
   nat('hcRead', JSON.stringify({ days: BACK_DAYS, end, windows: [] }));
 }
 function backIn(P) {
@@ -198,8 +201,8 @@ function hcBgIn() {
   if (n) save();
   return n;
 }
-NEV.resume = () => { batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); autoBackup(); ogAuto(); renderSoft(); };
-NEV.pause = () => { remindPlan(); flushMirror(); widgetPush(); };
+NEV.resume = () => { sheetSettle(); batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); autoBackup(); ogAuto(); devInfo(); devScan(); actIn(); renderSoft(); };
+NEV.pause = () => { if (QUICK.on) quickClose(); PEEK.cancel?.(); remindPlan(); flushMirror(); widgetPush(); devWrite(); };
 // The home-screen widget (TodayWidget.kt) shows today's three rings and the kcal left. The page hands it plain
 // values when the app goes to the background and after each sync; the widget does no sums of its own.
 // The HRV widget (HrvWidget.kt): 28 mornings, the 7-day average under each, and the usual range. Only real
@@ -226,7 +229,8 @@ function watchWrote() {
   const F = S.meta.fresh;
   if (!F) return null;
   let best = null;
-  for (const [k, x] of Object.entries(F.k)) if (x.w && (!F.watch || x.src === F.watch) && (!best || x.w > best.w)) best = { k, ...x };
+  const W = wornWatch();
+  for (const [k, x] of Object.entries(F.k)) if (x.w && (!W || appLabel(x.src) === W) && (!best || x.w > best.w)) best = { k, ...x };
   return best;
 }
 // Plain words for the freshness of each stream: "steps up to 14:05", "last night", "heart rate up to 13:58".
@@ -258,7 +262,10 @@ function mergeSync(P, back = false) {
     const d = obj(days[k]);
     if (!DATE.test(k) || k > today || !d) continue;
     let any = false;
-    const st = reading(d.st);
+    // Each source's own count, kept, and the day's count picked from them (stepPick, model.js).
+    const sb = obj(d.sb) ? Object.fromEntries(Object.entries(d.sb).slice(0, 8).map(([a, v]) => [str(a, 40).trim(), reading(v)]).filter(([a, v]) => a && v != null && v >= 1).map(([a, v]) => [a, Math.round(v)])) : null;
+    if (sb && Object.keys(sb).length && !no('steps', k)) S.stb[k] = Object.assign({}, S.stb[k], sb);
+    const st0 = reading(d.st), st = st0 == null ? null : stepPick(k, S.stb[k], Math.round(st0));
     if (st != null) { any = true; got.steps++; if (!S.manual.steps[k] && !no('steps', k)) S.steps[k] = Math.round(st); }
     const sx = cleanSleepx(d.sl), tot = sx ? sx.d + sx.l + sx.r + (sx.nap || 0) : 0;
     if (sx && tot >= 30 && tot <= 1440) { any = true; got.sleep++; if (!no('sleepx', k)) S.sleepx[k] = sx; if (!S.manual.sleep[k] && !no('sleep', k)) S.sleep[k] = Math.round(tot / 6) / 10; }
@@ -272,6 +279,8 @@ function mergeSync(P, back = false) {
     if (x && !no('wx', k)) S.wx[k] = x;
     // The day's heart rate in 5-minute steps, for the 24-hour curve.
     if (Array.isArray(d.hd) && d.hd.length === 288 && !no('hrd', k)) { const h = d.hd.map(v => Math.round(num(v, 25, 230) || 0)); if (h.filter(Boolean).length >= 12) S.hrd[k] = h; }
+    // The watch's steps hour by hour, for the day's timeline.
+    if (Array.isArray(d.sh) && d.sh.length === 24 && !no('sth', k)) { const h = d.sh.map(v => Math.round(num(v, 0, 30000) || 0)); if (h.some(Boolean)) S.sth[k] = h; }
     if (any) { got.days++; if (k > last) last = k; }
   }
   // Workouts: the synced range is replaced as a whole, so a workout deleted in Zepp disappears here too. Reading back
@@ -297,18 +306,24 @@ function mergeSync(P, back = false) {
   S.meta.watch = last || null;
   // Only the last 45 days of 24-hour curves are kept: they are for looking at days, not for long trends.
   for (const k of Object.keys(S.hrd)) if (gapDays(k, today) > 45) delete S.hrd[k];
+  for (const k of Object.keys(S.sth)) if (gapDays(k, today) > 45) delete S.sth[k];
   return got;
 }
 
 // ---------- files, sharing and backup ----------
 function saveText(name, text, mime = 'application/json') {
   if (NATIVE) return nat('saveFile', name, mime, text);
-  const url = URL.createObjectURL(new Blob([text], { type: mime }));
+  const blob = new Blob([text], { type: mime }), url = URL.createObjectURL(blob);
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+  return blob;
 }
-NEV['file-saved'] = r => toast(r?.ok ? `Saved ${r.name || ''}`.trim() : r?.msg || 'Not saved');
+NEV['file-saved'] = r => {
+  // An export of your data, read back and compared by Files.kt, counts as a checked backup.
+  if (r?.ok && /^health-.*\.json$/.test(r.name || '') && r.sum) bkDone(r.verified === true, 'a file', r.sum);
+  toast(r?.ok ? `Saved ${r.name || ''}${r.verified === false ? ', but it did not read back the same' : ''}`.trim() : r?.msg || 'Not saved');
+};
 function shareText(title, text) {
   if (NATIVE) return nat('share', title, text);
   if (navigator.share) return navigator.share({ title, text }).catch(() => {}); // rejects when you close the share sheet
@@ -317,13 +332,18 @@ function shareText(title, text) {
 // The app writes a copy of everything to a folder you choose, once a day. It survives uninstalling the app.
 const BACKUP = { folder: null };
 function backupInfo() { if (NATIVE) BACKUP.folder = parse(nat('backupStatus'))?.folder || null; }
+// Each backup is read back by Files.kt and compared with the checksum sent with it before it counts (safe.js).
 function autoBackup(force) {
   if (!NATIVE || !BACKUP.folder || (!force && S.meta.backup === todayKey())) return;
-  nat('backupWrite', backupText(), !!force);
+  const text = backupText();
+  nat('backupWrite', text, !!force, bkSum(text));
 }
 NEV.backup = r => {
   if (r?.folder !== undefined) BACKUP.folder = r.folder;
-  if (r?.written) { S.meta.backup = todayKey(); save(); if (r.manual) toast('Backed up'); }
+  if (r?.written) {
+    S.meta.backup = todayKey(); bkDone(r.verified === true, r.folder || BACKUP.folder || 'the backup folder', r.sum);
+    if (r.manual) toast(r.verified ? 'Backed up and checked' : 'Backed up, but it did not read back the same. Try again.');
+  }
   if (r?.msg) toast(r.msg);
   if (r?.picked) { S.meta.welcomed = true; save(); autoBackup(true); }
   renderSoft();
@@ -343,21 +363,31 @@ function refreshLine(a, b) {
   if (SYNC.err) return SYNC.err;
   return parts.length ? `New: ${parts.join(', ')}` : NATIVE ? `Up to date${S.meta.sync ? ` · synced ${ago(S.meta.sync)}` : ''}` : 'Up to date. In Chrome, everything here is already on this phone.';
 }
+const REFRESH_WAIT = 5000;
 function refreshAll() {
   if (REFRESH.on) return;
-  Object.assign(REFRESH, { on: true, t: Date.now(), before: dataCounts() });
+  Object.assign(REFRESH, { on: true, t: Date.now(), before: dataCounts(), snap: chgSnap() });
   rollDay();
   ptrSpin(true);
   if (NATIVE) {
     SYNC.err = '';
     if (SYNC.status?.granted?.length) syncNow(); else hcCheck();
-    ogAuto(true); autoBackup();
+    ogAuto(true); autoBackup(); devScan();
   }
   const finish = () => {
-    if (NATIVE && (SYNC.busy || OGF.busy) && Date.now() - REFRESH.t < 15000) return setTimeout(finish, 250);
-    REFRESH.on = false; ptrSpin(false); render();
-    const line = refreshLine(REFRESH.before, dataCounts());
-    buzz(SYNC.err ? 'warn' : 'ok'); toast(line, 3200);
+    // Waits for what this pull started, a few seconds at most: anything slower shows up on its own when it lands.
+    const busy = NATIVE && ((SYNC.busy && !SYNC.back) || SYNC.again || OGF.busy || DEV.busy);
+    if (busy && Date.now() - REFRESH.t < REFRESH_WAIT) return setTimeout(finish, 150);
+    REFRESH.on = false; render();
+    const line = busy ? 'Still syncing. New data shows up as it arrives.' : refreshLine(REFRESH.before, dataCounts());
+    buzz(SYNC.err ? 'warn' : 'ok');
+    // Pulled on a screen the shell draws: the page's indicator and strip are under it, so the shell says it.
+    if (SHELL.drawn) { ptrSpin(false); toast(busy || SYNC.err ? line : refreshShort(REFRESH.before, dataCounts()), 2600); return; }
+    // Something came in: a strip of it, each a tap from where it is shown (flow.js). Otherwise one line says so.
+    if (!busy && !SYNC.err && chgShow(REFRESH.snap)) return;
+    // The pull indicator says it in place when it is short; anything longer (an error, still syncing) is a toast.
+    const short = busy || SYNC.err || typeof ptrDone !== 'function' ? '' : refreshShort(REFRESH.before, dataCounts());
+    if (!(short && ptrDone(short, true))) { ptrSpin(false); toast(line, 3200); }
   };
   setTimeout(finish, 650);
 }
@@ -367,30 +397,118 @@ function refreshAll() {
 // opened or left, the list is worked out again, so a check already done today is not reminded about.
 function remindItems() {
   const s = S.settings, out = [], now = Date.now(), at = (k, t) => Date.parse(`${k}T${t}`);
-  const strap = S.meta.h9 || Object.keys(S.hrv).length;
+  // A strap that is paired is reminded about even when its last check is old: a lapse is when it helps most.
+  const strap = strapState().owned, MC = factOf('morningCheck');
   for (const k of range(8, shift(todayKey(), 7))) {
     const today = k === todayKey();
     if (s.remAm !== 'off') {
       const hrv = strap && !(today && S.hrv[k]), wt = !(today && S.weights[k] != null);
+      // The weight can be typed into the notification itself (Remind.kt).
       if (hrv || wt) out.push({ id: 'am' + k, at: at(k, s.remAm), title: hrv ? 'Morning check' : 'Weigh in',
-        text: hrv ? `Before getting up: wet the H9, two minutes lying still.${wt ? ' Then weigh in.' : ''}` : 'After the toilet, before food or water.', hash: hrv ? 'recovery' : 'today' });
+        text: hrv ? `Before getting up: wet the H9, two minutes lying still.${wt ? ' Then weigh in.' : ''}${MC.lapsed && MC.value ? ` It has been ${plural(MC.value, 'day')}.` : ''}` : 'After the toilet, before food or water.', hash: hrv ? 'recovery' : 'today',
+        ...(wt ? { act: 'weight', k } : {}) });
     }
     if (s.remWk !== 'off' && new Date(k + 'T12:00').getDay() === +s.remWk) {
       const last = Object.keys(S.waist).sort().pop();
       if (!last || gapDays(last, k) >= 6) out.push({ id: 'wk' + k, at: at(k, s.remAm !== 'off' ? s.remAm : '08:00') + 15 * 6e4, title: 'Waist, once a week', text: 'Midway between the lowest rib and the hip bone, after breathing out.', hash: 'today' });
     }
     if (s.remPm !== 'off' && !(today && mainMeals(k) >= 3)) {
-      const t = today ? totals(k) : null;
-      out.push({ id: 'pm' + k, at: at(k, s.remPm), title: 'Food log', text: t && t.n ? `${fmt(t.k)} kcal and ${Math.round(t.p)} g protein logged today. Anything missing?` : 'Log today’s meals while you remember them: whole days are what the burn estimate learns from.', hash: 'today' });
+      const t = today ? totals(k) : null, again = breakfastAgain(k);
+      out.push({ id: 'pm' + k, at: at(k, s.remPm), title: 'Food log', text: t && t.n ? `${fmt(t.k)} kcal and ${Math.round(t.p)} g protein logged today. Anything missing?` : 'Log today’s meals while you remember them: whole days are what the burn estimate learns from.', hash: 'today',
+        ...again });
     }
   }
   return out.filter(x => x.at > now + 6e4).slice(0, 24);
 }
-function remindPlan() { if (NATIVE && typeof NATIVE.remind === 'function') nat('remind', JSON.stringify(remindItems())); }
+// "Same breakfast as yesterday" on the food-log reminder of day k: offered when k has no breakfast yet and the day
+// before has one that is already known (today's reminder, or tomorrow's once today's breakfast is in).
+function breakfastAgain(k) {
+  const y = shift(k, -1), was = (S.food[y] || []).filter(e => e.m === 'breakfast');
+  if (!was.length || (S.food[k] || []).some(e => e.m === 'breakfast')) return {};
+  return { act: 'meal', k, from: y, label: str(was.map(e => e.n.replace(/ \(.*| \/.*/, '')).join(', '), 60) };
+}
+// Today's reminders no longer needed: told to the other device through the sync folder, which clears them there.
+// The same tests as remindItems(), the other way round.
+function remindDone(k = todayKey()) {
+  const out = [], wk = Object.keys(S.waist).sort().pop();
+  if (S.weights[k] != null && !(strapState().owned && !S.hrv[k])) out.push('am' + k);
+  if (wk && gapDays(wk, k) < 6) out.push('wk' + k);
+  if (mainMeals(k) >= 3) out.push('pm' + k);
+  return out;
+}
+function remindPlan() { if (NATIVE && typeof NATIVE.remind === 'function') nat('remind', JSON.stringify({ items: remindItems(), done: remindDone() })); }
 function remindOn() { return ['remAm', 'remWk', 'remPm'].some(k => S.settings[k] !== 'off'); }
 const REMIND = { allowed: null };
 function remindStatus() { if (NATIVE && typeof NATIVE.remindAllowed === 'function') REMIND.allowed = nat('remindAllowed') === true; }
 NEV.remind = r => { REMIND.allowed = !!r?.allowed; if (!REMIND.allowed) toast('Notifications are off for Health in the phone’s settings', 5000); remindPlan(); renderSoft(); };
+
+// ---------- answers given from a notification ----------
+// A weight typed into the weigh-in reminder, or the same breakfast as yesterday from the food-log reminder, while the
+// app was closed: each waits in the app's queue (Acts.kt) and is taken in here once. The ids applied are kept in the
+// data (meta.acts) and saved to the disk before the queue is told to drop them, so an answer is never lost (a crash
+// leaves it queued) and never applied twice (a queued one already applied is skipped). With a sync folder, answers
+// wait for the first look in the folder, so a weight typed on the other device since is seen before this one is.
+function actApply(a, today = todayKey()) {
+  const k = DATE.test(a.k) && a.k <= today ? a.k : null;
+  if (!k) return null;
+  if (a.kind === 'weight') {
+    const w = num(a.kg, 30, 300);
+    if (w == null) return null;
+    // A weigh-in you typed for that day already (here, or on the other device) stays: say so instead.
+    if (S.manual.weights[k] && S.weights[k] != null) return `Kept ${kg(S.weights[k])} kg already logged`;
+    setManual('weights', k, r1(w));
+    return `${kg(r1(w))} kg for ${k === today ? 'today' : dateLabel(k)}`;
+  }
+  if (a.kind === 'meal') {
+    const was = DATE.test(a.from) ? (S.food[a.from] || []).filter(e => e.m === 'breakfast') : [];
+    if ((S.food[k] || []).some(e => e.m === 'breakfast')) return 'Breakfast was already logged';
+    if (!was.length) return 'Yesterday’s breakfast is gone, so nothing was added';
+    const t0 = num(a.t, 1e12, 1e13) || Date.now();
+    // Each copy's time comes from the answer, so the same answer can never add a second copy anywhere.
+    (S.food[k] ||= []).push(...was.map((e, i) => cleanFood({ ...e, t: t0 + i }, true)).filter(Boolean));
+    return `Breakfast: ${plural(was.length, 'food')} as yesterday`;
+  }
+  return null;
+}
+// wait: held until the first look in the sync folder. took: the answers applied last time, so undoing the sync
+// they came in with puts them back.
+const ACTS = { wait: false, took: [] };
+function actTake(list) {
+  const seen = S.meta.acts, lines = [];
+  for (const a of list) {
+    const id = obj(a) && str(a.id, 40);
+    if (!id || seen[id]) continue;
+    seen[id] = Date.now();
+    const line = actApply(a);
+    if (line) { lines.push(line); ACTS.took.push(a); }
+  }
+  return lines;
+}
+function actIn() {
+  if (!NATIVE || typeof NATIVE.actPeek !== 'function') return 0;
+  if (typeof DEV !== 'undefined' && DEV.folder && DEV.busy) { ACTS.wait = true; return 0; }
+  ACTS.wait = false;
+  const list = parse(nat('actPeek'));
+  if (!Array.isArray(list) || !list.length) return 0;
+  ACTS.took = [];
+  const ids = list.slice(0, 40).map(a => obj(a) && str(a.id, 40)).filter(Boolean), lines = actTake(list.slice(0, 40));
+  save(); flushMirror();
+  nat('actAck', JSON.stringify(ids));
+  if (lines.length) { remindPlan(); toast(`From the reminder: ${lines.join(' · ')}`, 5000); }
+  return lines.length;
+}
+NEV.acts = () => { if (actIn()) renderSoft(); };
+
+// ---------- the morning check's result, when the screen is off ----------
+// A check run with the screen off ends with one notification: the day's verdict in the words Today uses (words.js),
+// or why nothing was saved. With the app on screen the result card says it already.
+function checkNotify(ok, k, why = '') {
+  if (!NATIVE || typeof NATIVE.notifyNow !== 'function' || !document.hidden) return false;
+  if (!ok) { nat('notifyNow', 'check' + k, 'Morning check not saved', str(why, 200), 'recovery'); return true; }
+  const R = readiness(k), x = S.hrv[k], [act, more] = VERDICT_DO[R.level];
+  nat('notifyNow', 'check' + k, `${VERDICT_WORD[R.level]}: ${act.charAt(0).toLowerCase()}${act.slice(1)}`, `${x ? `HRV ${r1(x.rmssd)} ms. ` : ''}${more}`, 'recovery');
+  return true;
+}
 NEV.shortcut = r => { if (['food', 'weigh', 'check'].includes(r?.to)) shortcut(r.to); };
 NEV.goto = r => { if (r?.hash && /^[a-z-]+$/.test(r.hash)) location.hash = r.hash; };
 
@@ -425,5 +543,367 @@ function countDays(days) {
   for (const d of Object.values(days)) { if (d.st != null) c.steps++; if (d.sl) c.sleep++; if (d.rp != null || d.rh != null) c.hr++; }
   return c;
 }
+// ---------- the native shell ----------
+// The Android app draws the tab bar and Today itself, in Compose (android/app/src/main/java/app/health/Shell.kt). The
+// page still works every figure out and hands the shell plain values after each drawing, ready to show: the shell does
+// no sums of its own until the engine moves to Kotlin. A tap there comes back as an act, run here exactly as the same
+// tap on the page would run, so there is one way each thing is done.
+const SHELL = { on: !!(NATIVE && typeof NATIVE.shell === 'function'), last: '', queued: false, wrapped: false, toastFn: null, drawn: false };
+if (SHELL.on) document.documentElement.classList.add('nshell');
+const plainText = s => String(s ?? '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+// A card's link or act ('href="#x"', 'data-act="addto" data-m="lunch"') as data the shell can send back.
+function shellGo(at) {
+  const o = {};
+  String(at || '').replace(/([a-z-]+)="([^"]*)"/g, (_, a, v) => { o[a] = v; return ''; });
+  if (o.href) return { href: o.href };
+  const d = {};
+  for (const [a, v] of Object.entries(o)) if (a.startsWith('data-') && a !== 'data-act') d[a.slice(5)] = v;
+  return o['data-act'] ? { act: o['data-act'], d } : null;
+}
+const colourOf = c => String(c || '').match(/--([a-z]+)/)?.[1] || 'accent';
+function shellToday() {
+  const k = todayKey(), h = new Date().getHours(), W = widgetData(k), T = targets(), N = nextAction(), M = T.model;
+  const ser = series().filter(x => gapDays(x.k, k) < 30), w = S.weights[k], rate = M.rate ?? (T.slope != null ? T.slope * 7 : null);
+  const A = activityWeek(), early = dataDays() < DATA_MIN, H = early ? [] : headline(), due = nextMeal();
+  return {
+    greet: h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening',
+    date: dateLabel(k, { weekday: 'long', day: 'numeric', month: 'long' }),
+    next: { id: N.id, c: colourOf(N.c), icon: N.icon, t: plainText(N.t), s: plainText(N.s), b: plainText(N.b), go: shellGo(N.at) },
+    rec: W.rec, fuel: { ...W.fuel, eaten: Math.round(totals(k).k), target: T.kcal }, sleep: W.sleep, line2: W.line2,
+    meals: MEALS.map(([m, l]) => { const t = totals(k, m); return { m, l, n: t.n || 0, k: Math.round(t.k), p: Math.round(t.p), due: m === due, icon: MEAL_IC[m] }; }),
+    weight: { today: w != null ? r1(w) : null, trend: plainText(factText('weight')), rate: rate != null ? `${sign(rate, 2)} kg a week` : null, spark: ser.map(x => [gapDays(ser[0].k, x.k), Math.round(x.t * 100) / 100]), span: ser.length ? Math.max(1, gapDays(ser[0].k, k)) : 1 },
+    steps: { v: S.steps[k] ?? null, goal: factOf('stepTarget').value, active: A.n ? Math.round(A.who) : null },
+    insights: H.map(x => ({ t: plainText(x.t), c: colourOf({ food: '--fuel', heart: '--heart', sleep: '--sleep', body: '--body', move: '--move', train: '--move' }[x.dom]), href: x.href })),
+    start: early ? { left: DATA_MIN - dataDays(), strap: strapInUse() } : null,
+  };
+}
+// Food, drawn by the shell (android/app/src/main/java/app/health/Food.kt): the diary of the day being shown, as plain
+// values. Every word and figure is the one the page's own Food would show (view-food.js), so the two never disagree.
+// On a wide screen the page's Food (diary and adding side by side) stays.
+const dcol = c => String(c).match(/--([a-z]+)/)?.[1] || 'track';
+function shellFood() {
+  if (typeof paneMeal === 'function' && paneMeal()) return null;
+  const T = targets(), t = totals(day), now = todayKey(), isToday = day === now, y = shift(day, -1), ws = weekStart(day);
+  const left = T.kcal - t.k, M = T.model;
+  const carbRef = Math.max(50, (T.kcal - 4 * T.protein - 0.3 * T.kcal) / 4), fatRef = 0.3 * T.kcal / 9;
+  const B = blockPlan(t.p, T.protein);
+  // The card at the top: what is due, or what was just done (flow.js keeps the same state for the page's card).
+  const N = DUE.food?.(), D = FLOW.show.food, done = D && D.until > Date.now() ? D.N : null, w = done && DONE_WORDS[done.id];
+  const picks = N?.picks && isToday ? N.picks.map(x => ({ t: `+ ${x.n}${x.q === 1 ? '' : ` ×${qtxt(x.q)}`}`, s: `${x.p} g`, go: { act: 'q', d: { m: N.m, id: x.id, d: String(x.q) } } })) : [];
+  const ym = nextMeal(), dupe = N && N.id === 'meal' && N.m === ym, yt = totals(y);
+  return {
+    k: day, isToday,
+    title: isToday ? 'Today' : day === shift(now, -1) ? 'Yesterday' : dateLabel(day, { weekday: 'long' }),
+    sub: `Food · ${dateLabel(day, { day: 'numeric', month: 'long' })}`, tl: `#day-${tlCompact(day)}`,
+    prev: shift(day, -1), next: day < now ? shift(day, 1) : null,
+    week: range(7, shift(ws, 6)).map(k => { const x = totals(k); return { k, w: weekday(k), n: +k.slice(8), f: x.n ? Math.min(1, x.k / T.kcal) : 0, c: dcol(dayColor(k, T)), on: k === day, today: k === now, fut: k > now, full: !!(S.food[k] && isComplete(k)) }; }),
+    sum: {
+      left: Math.abs(Math.round(left)), over: left < 0, eaten: Math.round(t.k), target: T.kcal, f: t.k / T.kcal,
+      targetTxt: plainText(fact('kcal')), targetSure: plainText(sureOf('kcal')), burn: plainText(fact('burn') + burnSure(M, T.formula)), burnSure: plainText(sureOf('burn')),
+      macs: [['Protein', 'pro', t.p, T.protein, T.protein], ['Carbs', 'carb', t.c, null, carbRef], ['Fat', 'fat', t.ft, null, fatRef], ['Fibre', 'fibre', t.fb, T.fibre, T.fibre]]
+        .map(([l, c, v, of, ref]) => ({ l, c, v: Math.round(v), of, f: ref ? v / ref : 0 })),
+      known: t.n && t.kn < t.k * 0.97 ? `Carbs and fat known for ${Math.round(t.kn / t.k * 100)}% of the day's energy.` : '',
+      coach: plainText(coach(T, t)), open: fsumOpen(),
+    },
+    blocks: { slots: B.slots, full: B.full, part: B.part, at: B.at, crossed: B.crossed, p: Math.round(t.p), target: T.protein },
+    due: done ? { done: true, c: dcol(done.c), t: typeof w === 'function' ? w(done.m) : w || 'Done', undo: !!FLOW.undo }
+      : N ? { done: false, id: N.id, c: dcol(N.c), icon: N.icon, t: plainText(N.t), s: plainText(N.s || ''), b: plainText(N.b), go: shellGo(N.at), picks } : null,
+    find: dupe ? null : { m: ym, l: `Find ${mealName(ym).toLowerCase()}` },
+    copy: !t.n && yt.n && day <= now ? Math.round(yt.k) : null,
+    meals: MEALS.map(([m, l]) => {
+      const mt = totals(day, m), main = m !== 'snack', list = S.food[day] || [], my = totals(y, m), sk = main && !mt.n && mealSkipped(day, m);
+      const chips = [];
+      if (!sk) {
+        if (!mt.n && my.n) chips.push({ t: 'Yesterday’s', s: fmt(my.k), icon: 'copy', go: { act: 'copy', d: { m } } });
+        for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push({ t: `+ ${f.n.replace(/ \(.*| \/.*/, '')}`, s: fmt(f.k), go: { act: 'q', d: { m, id: f.id, d: '1' } } });
+        chips.splice(3);
+      }
+      if (main && !mt.n && day <= now) chips.push({ t: sk ? '✓ Skipped' : 'Skipped', s: '', on: sk, go: { act: 'skip', d: { m } } });
+      return {
+        m, l, icon: MEAL_IC[m], k: Math.round(mt.k), p: Math.round(mt.p), per: main ? T.perMeal : 0, pOk: main && mt.p >= T.perMeal * PM_OK, n: mt.n || 0,
+        rows: list.map((e, i) => [e, i]).filter(([e]) => e.m === m).map(([e, i]) => ({ i, id: e.id, n: e.n, s: `${portion(e)} · ${r1(e.p * e.q)} g protein`, kc: Math.round(e.k * e.q), k1: e.k, p1: e.p, q: e.q, u: e.u })),
+        chips, plate: list.filter(e => e.m === m).length >= 2,
+      };
+    }),
+    again: day < now ? 'Add today' : 'Again',
+    full: S.food[day] ? { done: isComplete(day), t: isComplete(day) ? 'Counts toward learning your burn.' : isToday && mealsMissing(day).length ? 'Still going: left out of your burn until each meal is logged or skipped.' : 'Looks incomplete, so it is left out of learning your burn.' } : null,
+    split: t.n ? {
+      per: T.perMeal,
+      pbars: MEALS.filter(([m]) => m !== 'snack').map(([m, l]) => { const p = totals(day, m).p; return { l, p: Math.round(p), f: p / T.perMeal }; }),
+      kcal: MEALS.filter(([m]) => totals(day, m).n).map(([m, l]) => ({ l, k: Math.round(totals(day, m).k), pct: Math.round(totals(day, m).k / t.k * 100) })),
+    } : null,
+    lines: shellFoodLines(),
+  };
+}
+// The two rows under the day (protein at each meal over 14 days, food and your mornings), as plain text.
+function shellFoodLines() {
+  const out = [];
+  try {
+    const pl = proteinLineText(), hl = foodHrvText();
+    if (pl) out.push({ t: 'Protein at each meal, 14 days', s: plainText(pl.s), href: '', icon: 'bolt', c: 'pro' });
+    if (hl) out.push({ t: 'Food and your mornings', s: plainText(hl), href: '#review-links', icon: 'heart', c: 'heart' });
+  } catch (e) { logError(e); }
+  return out;
+}
+// Heart, drawn by the shell (android/app/src/main/java/app/health/Heart.kt): Recovery and Sleep as plain values,
+// from the same figures and words the page's Heart is drawn from (view-recovery.js), so the two never disagree. Cardio,
+// a morning check that is due or running, and a tablet's two columns stay the page's.
+const noWhy = s => plainText(String(s ?? '').replace(/<a class="why"[^>]*>[\s\S]*?<\/a>/g, ''));
+// A chart as its series: points by day index, the band, the goal, and the words for each day under the finger.
+function shellChart({ days, dots = {}, line = {}, bars = {}, band = null, goal = null, zero = false, dp = 0, read = null, c = null, now = false }) {
+  const val = x => typeof x === 'object' && x ? x.v : x, at = (o, f) => days.map((k, i) => Number.isFinite(val(o[k])) ? f(i, o[k]) : null).filter(Boolean);
+  const D = at(dots, (i, x) => [i, val(x), x?.hollow ? 1 : 0]), L = at(line, (i, x) => [i, val(x)]), B = at(bars, (i, x) => [i, val(x), x?.cls || '']);
+  if (D.length + L.length + B.length < 2) return null;
+  const n = days.length, rd = read ? days.map(k => plainText(read(k) || '')) : null;
+  return {
+    n, x: [0, (n - 1) >> 1, n - 1].map(i => dateLabel(days[i])), dots: D, line: L, bars: B, band, goal, zero, dp, c, now,
+    read: rd ? rd.map((t, i) => t || `${dateLabel(days[i])}: ${DASH}`) : null, last: rd ? rd.findLastIndex(Boolean) : -1,
+  };
+}
+const shellWhy = (key, t) => (EVID[key] ? { t, href: `#why-${key}` } : null);
+function shellDue(t) {
+  const N = DUE[t]?.(), D = FLOW.show[t], done = D && D.until > Date.now() ? D.N : null, w = done && DONE_WORDS[done.id];
+  return done ? { done: true, c: dcol(done.c), t: typeof w === 'function' ? w(done.m) : w || 'Done', undo: !!FLOW.undo }
+    : N ? { done: false, id: N.id, c: dcol(N.c), icon: N.icon, t: plainText(N.t), s: plainText(N.s || ''), b: plainText(N.b), go: shellGo(N.at), picks: [] } : null;
+}
+function shellHeart() {
+  if (WIDE.matches || SUB.recovery === 'cardio' || amCardDue() || ctxLine()) return null;
+  const H = hrProfile(), RS = recoveryScore(), R = RS.R, [head, sub] = VERDICT[R.level], k = todayKey(), O = RS.only;
+  const st = SYNC.status, W = watchWrote();
+  // The top of the hero: the ring, and what the number rests on.
+  const note = factOf('recovery').note, rests = `${plainText(sureOf('verdict'))}.${O && RS.score == null ? ` ${O.label} ${O.val}, ${O.word}.` : ''}${note ? ` ${plainText(note)}` : ''}`;
+  const hero = {
+    level: R.level, zone: plainText(fact('verdict')), head, sub,
+    ring: RS.score != null ? { f: RS.score / 100, v: plainText(fact('recovery')), u: '', l: 'recovery' }
+      : O ? { f: 0, v: String(O.n), u: O.u === 'hours' ? '' : O.u, l: O.id === 'whrv' ? 'HRV' : O.label } : { f: 0, v: DASH, u: '', l: 'learning' },
+    pips: RS.score != null || O ? (RS.signals || []).map(x => ({ l: x.label, on: x.on })) : [],
+    parts: heroParts(RS),
+    why: R.why.map(([, t, ev]) => ({ t: plainText(t), href: `#why-${ev}` })),
+    note: `${rests} ${S.hrv[k] ? `Morning check done · ${r1(S.hrv[k].rmssd)} ms.` : ''}`.trim(), how: shellWhy('score', 'How the number is made'),
+    btn: S.hrv[k] ? null : strapState().owned ? { t: 'Start morning check', go: { act: 'amstart', d: {} } }
+      : NATIVE && watchAppHere() && !R.src.night ? { t: `Sync ${watchApp()}`, go: { act: 'zepp', d: {} } } : null,
+    hint: R.src.night || !NATIVE ? null : { t: `No night synced. Open ${watchApp()}, then pull down here.`, b: watchAppHere() ? `Open ${watchApp()}` : '' },
+  };
+  // The 30 days: morning HRV and resting heart rate, either one at a time.
+  const hv = hrvData(), V = hv.V, rh = rhrData();
+  const hrv = {
+    stats: [[V.now ? String(r1(V.now.rmssd)) : DASH, 'today, ms'], [V.roll ? String(r1(V.roll)) : DASH, '7-day average'], [V.lo ? plainText(factText('hrvRange')) : DASH, 'usual range']],
+    sure: V.lo ? { f: clamp(hrvRangeSure(V), 0.08, 1), l: `${upper1(RANGE)} ${r1(V.lo)} to ${r1(V.hi)} ms, from ${plural(V.n, 'morning check')}${V.provisional ? ', provisional' : ''}` } : null,
+    chart: shellChart({ days: hv.days, dots: hv.dots, line: hv.line, band: V.lo ? [V.lo, V.hi] : null, now: true, read: hv.read, c: 'heart' }),
+    key: [['dot', 'daily'], ['line', '7-day average'], ['band', RANGE]], text: noWhy(hv.text), flag: hv.flag,
+    hist: hv.hist.map(([d, t]) => ({ k: d, d: dateLabel(d, { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' }), t })),
+    how: shellWhy('hrv', 'How it is read'),
+  };
+  const rhr = {
+    stats: rh.st.map(([v, l]) => [String(v), l]), sure: null,
+    chart: shellChart({ days: rh.days, dots: rh.dots, line: rh.sleepHr, read: rh.read, c: 'heart' }),
+    key: [['dot', 'resting, strap'], ['hollow', 'resting, watch'], ['line', 'sleeping, watch']], text: rh.mode === 'both' ? '' : rh.note, flag: false, hist: [],
+    how: shellWhy('rhr', 'What moves it'),
+  };
+  const I = illness();
+  const ill = { on: !!I.on, t: I.on ? `Seen two nights in a row. ${illReasons(I).join('. ')}.` : I.ready ? 'Not seen in the last two nights.' : `Not read yet: ${I.missing.join('; ')}.`, how: shellWhy('ill', 'How') };
+  // Sleep: 14 nights, their timing over 30, the last seven one by one; then the phone and the watch's nights.
+  const sl = sleepData(), tm = sleepTimingData(), nd = nightData(), sc = screenData();
+  const sleep = {
+    chart: shellChart({ days: sl.days, bars: sl.bars, goal: 7, zero: true, dp: 1, read: sl.read, c: 'sleep' }), text: noWhy(sl.line), how: shellWhy('sleep', 'Why it matters'), regular: shellWhy('regular', 'Timing'),
+    timing: tm ? { n: tm.days.length, x: [0, (tm.days.length - 1) >> 1, tm.days.length - 1].map(i => dateLabel(tm.days[i])), y0: tm.y0, y1: tm.y1, step: tm.step, on: tm.on, off: tm.off,
+      bars: tm.days.map((d, i) => tm.N[d] ? [i, tm.N[d][0], tm.N[d][1], Math.abs(tm.N[d][0] - tm.on) > 60 ? 1 : 0] : null).filter(Boolean), read: tm.rd, last: tm.last,
+      usual: `usual ${hm(tm.on)}–${hm(tm.off)}` } : null,
+    nights: sl.nights.map(({ k: d, x, V: vs, d: dl, h, t }) => ({
+      k: d, d: dl, h, t, vw: vs.word && vs.word !== 'usual' ? vs.word : '', bad: vs.z < 0,
+      st: !x ? null : x.seg?.length ? { seg: x.seg.map(([o, l, c]) => [o, l, c]) } : { w: x.w || 0, l: x.l || 0, d: x.d || 0, r: x.r || 0 },
+    })),
+    screen: !sc ? null : sc.ask ? { ask: SCR_ASK } : (() => {
+      const c = shellChart({ days: sc.days, bars: sc.bars, zero: true, read: sc.read, c: 'sleep' });
+      return { chart: c, text: c ? noWhy(sc.line) : SCR_WAIT, how: shellWhy('screen', 'The evidence') };
+    })(),
+    night: !nd ? null : {
+      hv: shellChart({ days: nd.days, dots: nd.hv, band: nd.hvBand, read: nd.hvRead, c: 'sleep' }), hvText: noWhy(nd.hvText),
+      br: shellChart({ days: nd.days, dots: nd.br, band: nd.brBand, dp: 1, read: nd.brRead, c: 'sleep' }), brText: noWhy(nd.brText),
+      more: noWhy(nd.more), how: shellWhy('night', 'How these are read'),
+    },
+  };
+  const n = Object.keys(S.wx).length + Object.keys(S.steps).length ? Math.max(Object.keys(S.wx).length, Object.keys(S.steps).length) : 0;
+  return {
+    sub: SUB.recovery === 'sleep' ? 'sleep' : 'rec',
+    rest: H.rest,
+    eyebrow: `Resting ${H.restDefault ? '~' : ''}${H.rest} · max ${H.maxSrc === 'formula' ? '~' : ''}${H.max} bpm${H.restDefault || H.maxSrc === 'formula' ? ' (est.)' : ''}`,
+    strap: { on: HR.conn === 'on', rec: !!HR.mode, bpm: HR.bpm ?? null },
+    sync: NATIVE ? { busy: !!SYNC.busy, bad: !!(SYNC.err || (st && st.sdk !== 'ok')), lag: watchLagging(), t: SYNC.busy ? 'Syncing' : !S.meta.sync ? 'Not synced' : (W ? ago(W.w) : ago(S.meta.sync)).replace(/ ago$/, '') } : null,
+    pulling: !!REFRESH.on,
+    due: shellDue('recovery'), hero, trend: HT.k === 'rhr' ? 'rhr' : 'hrv', hrv, rhr, ill, sleep,
+    watch: n ? plural(n, 'day') : 'Once the watch syncs',
+  };
+}
+// Insights, drawn by the shell (android/app/src/main/java/app/health/Insights.kt): the Brief and the Body as plain values.
+// The words are read out of the page's own parts (view-review.js), so the two never disagree. Long run, Links and the
+// full Eating, Week and Tests pages stay the page's, and so does a tablet's two columns.
+const shellDom = html => { const d = document.createElement('div'); d.innerHTML = html || ''; return d; };
+const shellTxt = (el, sel) => plainText(sel ? el?.querySelector(sel)?.textContent : el?.textContent);
+// A "sure" bar as its width and its words: <span class="sure" aria-label="…"><i style="width:49%">.
+function shellSure(el) {
+  const s = el?.querySelector('.sure'); if (!s) return null;
+  const w = parseFloat(s.querySelector('i')?.style.width); return { f: Number.isFinite(w) ? w / 100 : 0, l: s.getAttribute('aria-label') || '' };
+}
+function shellBrief() {
+  const W = shellDom(part(briefWeek)), B = shellDom(part(briefCard));
+  const tiles = [...W.querySelectorAll('.wkt')].map(a => {
+    const b = a.querySelector('b.num'), u = shellTxt(b, 'i'), c = a.querySelector('.wkchg');
+    const v = plainText([...(b?.childNodes || [])].filter(n => n.nodeName !== 'I').map(n => n.textContent).join(''));
+    return { href: a.getAttribute('href'), l: shellTxt(a, '.wkl'), v: v || DASH, u, muted: a.classList.contains('muted'),
+      chg: c ? { t: plainText(c.textContent), cls: ['good', 'bad', 'same'].find(x => c.classList.contains(x)) || '' } : null,
+      sure: shellSure(a), fs: shellTxt(a, '.fsure') };
+  });
+  const lists = [...B.querySelectorAll('.bl.more, .bl.cut')].map(bl => ({
+    cls: bl.classList.contains('cut') ? 'cut' : 'more', h: plainText(bl.querySelector('h3')?.firstChild?.textContent), of: shellTxt(bl, 'h3 .sub'), empty: shellTxt(bl, 'p.sub'),
+    items: [...bl.querySelectorAll('li a')].map(a => {
+      const c = a.querySelector('.bchg'), v = a.querySelector('.bv')?.cloneNode(true); v?.querySelector('.bchg')?.remove();
+      return { href: a.getAttribute('href'), t: shellTxt(a, '.bt'), v: plainText(v?.textContent), lv: +(shellTxt(a, '.lv') || 0),
+        chg: c ? { t: plainText(c.textContent), cls: ['good', 'bad', 'same', 'new'].find(x => c.classList.contains(x)) || '', was: plainText(c.getAttribute('title') || '') } : null };
+    }),
+  }));
+  const kb = B.querySelector('.bl.keep');
+  const keep = { items: [...(kb?.querySelectorAll('.bkeep a') || [])].map(a => ({ href: a.getAttribute('href'), t: plainText(a.firstChild?.textContent), s: plainText(a.getAttribute('title')), arr: shellTxt(a, '.karr') })),
+    more: shellTxt(kb, '.bkeep .sub'), empty: shellTxt(kb, 'p.sub') };
+  const lines = [part(expLine), linksHold() ? '' : part(linksLine)].filter(Boolean).map(h => { const a = shellDom(h).querySelector('a'); return a && { t: shellTxt(a, 'b'), s: shellTxt(a, '.grow > .sub'), href: a.getAttribute('href') }; }).filter(Boolean);
+  return { range: shellTxt(W, '.bwh .eyebrow'), tiles, lists, keep, bread: shellTxt(B, '.bread'), lines, grades: shellWhy('markers', 'Grades') };
+}
+function shellBody() {
+  const { M, p, St, P, G, since, read, waist, cut, days, dots, line, look, bf } = bodyParts();
+  const hl = (stream, keys, t) => keys.map(k => ({ k, d: dateLabel(k, { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' }), t: t(k) }));
+  return {
+    chart: days.length >= 7 ? shellChart({ days, dots, line, now: true, read: look, dp: 1, c: 'body' }) : null,
+    empty: 'Weigh in on two mornings and the trend line starts here.',
+    gap: G ? `No weigh-ins ${dateLabel(G.from)} to ${dateLabel(G.to)}. The trend starts again from ${dateLabel(G.to)}.` : '',
+    stats: [
+      { v: plainText(fact('weight')), u: 'kg', l: M.rate != null ? `trend, ${sign(M.rate, 2)} kg a week` : 'trend', s: plainText(sureText('weight')) },
+      { v: String(r1(bf.pct)), u: '%', l: bf.src === 'rfm' ? 'body fat, from waist' : 'body fat, from BMI', s: '' },
+      { v: St ? sign(St.pct, 0) : DASH, u: St ? '%' : '', l: St ? `strength, ${plural(St.n, 'lift')}` : 'strength', s: '' },
+    ],
+    read: `${read}. ${G ? `Since ${dateLabel(G.to)}` : 'Since the start'}: ${since}.`, flag: read.includes('risk'),
+    waist: shellWhy('waist', waist != null ? `Waist ÷ height ${(waist / p.h).toFixed(2)}${waist > cut ? `, ${r1(waist - cut)} cm above ${cut}` : ''}` : 'Waist not measured yet'),
+    ahead: P.items.map(i => ({ l: i.label, togo: `${r1(i.togo)} kg to go`, date: i.date ? `≈ ${dateLabel(i.date, { month: 'short', year: 'numeric' })}` : DASH, span: i.date && i.early && (i.late || i.open) ? monthSpan(i.early, i.late) : '' })),
+    rate: P.items.length ? (P.rate != null && P.rate < -0.05 ? `At ${r1(-P.rate)} kg a week.` : 'Dates appear once the trend is falling.') : '',
+    project: P.items.length ? shellWhy('project', 'How projected') : null, how: shellWhy('comp', 'How to read it'),
+    weights: hl('weights', Object.keys(S.weights).sort().reverse().slice(0, 120), k => `${kg(S.weights[k])} kg${S.manual.weights[k] ? '' : ' · from the watch or scale'}`),
+    waists: hl('waist', Object.keys(S.waist).sort().reverse(), k => `${kg(S.waist[k])} cm`),
+  };
+}
+function shellInsights() {
+  if (WIDE.matches || !['brief', 'body'].includes(SUB.review)) return null;
+  const holds = linksHold(), parts = [['brief', 'Brief'], ['body', 'Body'], ['long', 'Long run'], ...(holds ? [['links', 'Links']] : [])];
+  const C = checkSummary(), cl = plainText(checkLine());
+  return {
+    sub: SUB.review, parts, due: shellDue('review'),
+    checks: { bad: !!C.bad, t: 'Data checks', s: cl },
+    // Both parts, so the switch between them moves at once and the page's answer only confirms it.
+    brief: shellBrief(), body: shellBody(),
+  };
+}
+// You, drawn by the shell (android/app/src/main/java/app/health/You.kt): your targets and every setting, read out of the
+// page's own You (view-me.js vMe), so the two never disagree. Every setting's own page is still the page's.
+const YOU_IC = { 'set-goal': 'goal', 'set-train': 'lift', 'set-profile': 'person', 'set-sources': 'link', watch: 'watch', 'set-checks': 'checks', 'set-records': 'list', 'set-data': 'box', 'set-app': 'gear', 'set-evid': 'book' };
+function shellYou() {
+  if (WIDE.matches) return null;
+  const D = shellDom(part(vMe)), num = b => plainText([...(b?.childNodes || [])].map(n => n.nodeName === 'I' ? (n.textContent === '/' ? '/' : '') : n.textContent).join(''));
+  const banner = D.querySelector('.flag.banner');
+  return {
+    eyebrow: shellTxt(D, 'header .eyebrow'),
+    stale: banner ? { t: plainText([...banner.childNodes].filter(n => n.nodeName !== 'A').map(n => n.textContent).join('')), b: shellTxt(banner, 'a').replace(/\s*›$/, ''), href: banner.querySelector('a')?.getAttribute('href') || '#set-data' } : null,
+    nums: [...D.querySelectorAll('.mnum')].map(a => {
+      const b = a.querySelector('b.num'), is = [...(b?.querySelectorAll(':scope > i') || [])];
+      return { href: a.getAttribute('href'), l: shellTxt(a, ':scope > span'), v: num(b), u: is.length === 1 ? plainText(is[0].textContent) : '', hi: a.classList.contains('hi'), s: shellTxt(a, '.fsure') };
+    }),
+    note: shellTxt(D, '.mnums p.sub').replace(/\s*Why$/, ''),
+    groups: [...D.querySelectorAll('.mgrp')].map(g => ({ h: shellTxt(g, 'h2'), tiles: [...g.querySelectorAll('.mtile')].map(a => ({
+      href: a.getAttribute('href'), l: shellTxt(a, 'b'), s: shellTxt(a, '.sub'), warn: a.classList.contains('warn'), icon: YOU_IC[a.getAttribute('href').slice(1)] || 'spark' })) })),
+    build: shellTxt(D, '.buildno'),
+  };
+}
+// The weigh-in and the waist, drawn by the shell (android/app/src/main/java/app/health/Sheet.kt) over a native tab: its
+// words read out of the page's own sheet (view-today.js vWeigh), its figures from the same places it takes them.
+function shellSheet() {
+  if (pop?.kind !== 'weigh' || WIDE.matches) return null;
+  const s = WG.s, isW = s === 'weights', k = WG.k || todayKey(), D = shellDom(part(vWeigh));
+  const v = WG.v ?? S[s][k] ?? wgStart(s, k), last = Object.keys(S[s]).filter(x => x < k).sort().pop();
+  return {
+    kind: 'weigh', s, k, title: shellTxt(D, 'h1'), hint: shellTxt(D, '.eyebrow'),
+    days: [...D.querySelectorAll('.seg button')].map(b => [b.dataset.v, plainText(b.textContent)]),
+    v: r1(v), base: r1(wgBase(s)), step: isW ? 0.1 : 0.5, unit: isW ? 'kg' : 'cm', lo: LIMITS[s][0], hi: LIMITS[s][1],
+    first: !Object.keys(S[s]).length && WG.v == null, last: last ? dateLabel(last, { weekday: 'short', day: 'numeric', month: 'short' }) : '',
+    has: !!D.querySelector('[data-act="wgdel"]'), save: shellTxt(D, '[data-act="wgsave"]'),
+  };
+}
+// A row swiped in the shell: the same as the page's own swipe (view-food.js SWIPE), on the same entry.
+NEV.swipe = r => {
+  if (!r || !/^(fdelrow|fagain)$/.test(r.s) || !Number.isInteger(r.i) || !SWIPE[r.s]) return;
+  const e = (S.food[day] || [])[r.i];
+  if (!e || (r.id && e.id !== r.id)) { render(); return; }
+  SWIPE[r.s]({ dataset: { i: String(r.i) } });
+};
+// A row pinched in the shell: its portion, committed with Undo exactly as the page's own pinch (toys.js).
+NEV.portion = r => {
+  const list = S.food[day] || [], i = r?.i, e = Number.isInteger(i) ? list[i] : null, q = +r?.q;
+  if (!e || (r.id && e.id !== r.id) || !PORTIONS.includes(q)) return;
+  if (portionCommit(e, q, list, i)) buzz('notch');
+};
+// Called after each drawing, and when the quick log opens or closes: where the page is, and Today's figures.
+function shellPush() {
+  if (!SHELL.on || SHELL.queued) return;
+  if (!SHELL.wrapped && typeof toast === 'function') {
+    // A toast raised while the shell's Today is on top would be hidden under it: the shell shows it instead.
+    const was = toast;
+    // eslint-disable-next-line no-global-assign
+    toast = function (msg, ms, action) { const r = was.apply(this, arguments); shellToast(msg, ms, action); return r; };
+    SHELL.wrapped = true;
+  }
+  SHELL.queued = true;
+  Promise.resolve().then(() => {
+    SHELL.queued = false;
+    let today = null, food = null, heart = null, insights = null, you = null, sheet = null;
+    if (tab === 'today' && !overlay) try { today = shellToday(); } catch (e) { logError(e); }
+    if (tab === 'food' && !overlay) try { food = shellFood(); } catch (e) { logError(e); }
+    if (tab === 'recovery' && !overlay) try { heart = shellHeart(); } catch (e) { logError(e); }
+    if (tab === 'review' && !overlay) try { insights = shellInsights(); } catch (e) { logError(e); }
+    if (tab === 'me' && !overlay) try { you = shellYou(); } catch (e) { logError(e); }
+    const screen = !!(today && tab === 'today' || food || heart || insights || you);
+    // The weigh-in over a native screen is the shell's too (Sheet.kt); over any other it is the page's.
+    if (screen && pop?.kind === 'weigh' && !overlay && !QUICK.on) try { sheet = shellSheet(); } catch (e) { logError(e); }
+    // While the page's own copy of a sheet the shell drew is still leaving, it is not a cover either.
+    const leaving = !pop && /^weigh-/.test(document.querySelector('#sheet .sheet')?.dataset.key || '') && SHELL.sheet;
+    const cover = !!overlay || QUICK.on || (!!pop && !sheet) || (document.body.classList.contains('sheet-open') && !sheet && !leaving);
+    SHELL.sheet = !!sheet || !!leaving;
+    SHELL.drawn = !cover && screen;
+    const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, sheet, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
+    if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
+  });
+}
+function shellToast(msg, ms, action) {
+  if (!SHELL.on || !SHELL.drawn || overlay || QUICK.on || typeof NATIVE.shellToast !== 'function') return;
+  SHELL.toastFn = action && typeof action.fn === 'function' ? action.fn : null;
+  nat('shellToast', JSON.stringify({ msg: plainText(msg), ms: ms || 2400, label: SHELL.toastFn ? plainText(action.label) : '' }));
+}
+// A tap in the shell: the same act as the page's own button, or a link.
+// The frame's + always opens the log: a second tap that arrives while it is opening (or one queued while the page
+// was still loading) must not shut it again, as the page's own + does. Whatever happens, the frame is then told
+// afresh where the page is, so it never keeps its screen over a sheet that opened.
+NEV.act = r => {
+  try {
+    if (r?.act === 'log' && pop?.kind === 'log') { /* already open */ }
+    else if (r?.act && /^[a-z]{1,20}$/.test(r.act)) {
+      const el = document.createElement('button');
+      el.dataset.act = r.act;
+      for (const [a, v] of Object.entries(r.d || {})) if (/^[a-z]{1,12}$/.test(a)) el.dataset[a] = String(v).slice(0, 60);
+      el.hidden = true; document.body.appendChild(el);
+      try { el.click(); } finally { el.remove(); }
+    }
+    if (r?.href && /^#[a-z-]{1,30}$/.test(r.href)) location.hash = r.href;
+  } catch (e) { logError(e, 'shell:act'); }
+  shellSync();
+};
+// The frame asks again when what it was waiting for has not come (Shell.kt): the same message is sent even if unchanged.
+function shellSync() { SHELL.last = ''; shellPush(); }
+NEV.shellSync = shellSync;
+NEV.toastAct = () => { const f = SHELL.toastFn; SHELL.toastFn = null; if (f) f(); };
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('native.js');

@@ -41,8 +41,8 @@ function paIndex(end = todayKey()) {
     return { pa: f * ii * d, f, i: ii, d, perWk, min: md, n: all.length, est: all.some(x => x.est) };
   });
 }
-// The latest waist at or before a day, else the starting one.
-function waistOn(k) { const w = Object.keys(S.waist).filter(x => x <= k).sort().pop(); return w ? S.waist[w] : S.profile.waist0; }
+// The latest measured waist at or before a day; none without a tape reading (the profile's start waist is not a reading).
+function waistOn(k) { const w = Object.keys(S.waist).filter(x => x <= k).sort().pop(); return w ? S.waist[w] : null; }
 // Resting heart rate over four weeks, on one consistent scale (strap, or the watch corrected to it).
 function rhr28(end = todayKey()) {
   const v = range(28, end).map(k => restingHR(k)?.v).filter(x => Number.isFinite(x));
@@ -64,7 +64,7 @@ function fitness(end = todayKey()) {
         dv: c[2] * ((nextF > P.f ? nextF * P.i * Math.max(P.d, 0.75) : nextD > P.d ? P.f * P.i * nextD : P.f * 10 * P.d) - P.pa), how: 'Counts lifting and cardio alike: how often, how long and how hard.' },
     ].filter(l => l.t && l.dv > 0.05).map(l => Object.assign(l, { rr: RR_MET ** (l.dv / MET) })).sort((a, b) => b.dv - a.dv);
     // Eight weeks ago, the same way, for the change.
-    const k8 = shift(end, -56), R8 = rhr28(k8), was = R8 ? vo2Of(p.sex, age - 56 / 365.25, paIndex(k8).pa, waistOn(k8), R8.v) : null;
+    const k8 = shift(end, -56), R8 = rhr28(k8), w8 = waistOn(k8), was = R8 && w8 ? vo2Of(p.sex, age - 56 / 365.25, paIndex(k8).pa, w8, R8.v) : null;
     return { v, lo: v - 1.96 * c[5], hi: v + 1.96 * c[5], see: c[5], mets, band, rhr: R.v, nR: R.n, waist: wc, age, P, levers, was, dv: was != null ? v - was : null };
   });
 }
@@ -129,7 +129,7 @@ function markers(end = todayKey()) {
         st: R.v < 60 ? 2 : R.v <= 80 ? 1 : 0, scale: [[95, 'var(--bad)'], [80, 'var(--mid)'], [60, 'var(--good)'], [40]], at: R.v,
         s: `Each 10 bpm higher went with 9% higher mortality in 1.2 million adults. ${R.v >= 60 ? `At yours: ${Math.round((rr - 1) * 100)}% above a resting rate of 60.` : 'Below 60: the lowest band.'}` });
     }
-    const wc = waistOn(end), whtr = wc / p.h;
+    const wc = waistOn(end), whtr = wc ? wc / p.h : null;
     if (wc && p.h) out.push({ id: 'whtr', ic: 'tape', c: 'var(--body)', t: 'Waist ÷ height', v: whtr.toFixed(2), u: '', ev: 'waist',
       st: whtr < 0.5 ? 2 : whtr < 0.6 ? 1 : 0, scale: [[0.7, 'var(--bad)'], [0.6, 'var(--mid)'], [0.5, 'var(--good)'], [0.4]], at: whtr,
       s: whtr < 0.5 ? 'Under 0.5: "keep your waist to less than half your height".' : `${r1(wc - 0.5 * p.h)} cm of waist above half your height; it predicted heart and metabolic risk better than BMI.` });
@@ -148,14 +148,15 @@ function markers(end = todayKey()) {
     if (J.v != null) out.push({ id: 'sjl', ic: 'moon', c: 'var(--sleep)', t: 'Social jetlag', v: J.v.toFixed(1), u: 'h', ev: 'sjl',
       st: J.v < 1 ? 2 : J.v < 2 ? 1 : 0, scale: [[3, 'var(--bad)'], [2, 'var(--mid)'], [1, 'var(--good)'], [0]], at: J.v,
       s: `Weekend nights centre ${hm(J.msf)}, weekdays ${hm(J.msw)}. ${J.v >= 1 ? 'Each hour of this went with a higher BMI beyond sleep length. Keep weekend wake-up within an hour of weekdays.' : 'Within an hour: your body clock is not being shifted each weekend.'}` });
-    const SM = strengthMin(end);
-    out.push({ id: 'str', ic: 'train', c: 'var(--move)', t: 'Strength training', v: Math.round(SM.perWk), u: `min a week${SM.est ? ', est.' : ''}`, ev: 'msa',
+    const SM = strengthMin(end), anyLift = Object.keys(S.lifts).length > 0 || range(28, end).some(k => sessions(k).some(s => s.strength));
+    if (anyLift) out.push({ id: 'str', ic: 'train', c: 'var(--move)', t: 'Strength training', v: Math.round(SM.perWk), u: `min a week${SM.est ? ', est.' : ''}`, ev: 'msa',
       // No grade down for more: the cohort curve flattens past 60–140 minutes, it does not turn harmful, and the app's own
       // plan can reach that. Grading it down told people to cut what the plan prescribes.
       st: SM.perWk >= 30 ? 2 : SM.perWk > 0 ? 1 : 0, scale: [[0, 'var(--bad)'], [10, 'var(--mid)'], [30, 'var(--good)'], [180]], at: SM.perWk,
       s: SM.perWk < 30 ? `Most of the benefit came by 30–60 minutes a week (10–20% lower mortality); ${fmt(30 - SM.perWk)} more minutes reach it.` : SM.perWk <= 60 ? 'In the 30–60 minutes a week where cohorts saw the most benefit.' : 'Above 60 a week the extra mortality benefit fades; the gain is in strength and muscle.' });
-    const W = range(28, end).length ? [0, 1, 2, 3].map(i => activityWeek(shift(end, -7 * i)).who) : [], who = W.length ? mean(W) : 0;
-    out.push({ id: 'aer', ic: 'bolt', c: 'var(--move)', t: 'Active minutes', v: Math.round(who), u: 'a week, 4-week avg', ev: 'zones',
+    // Active minutes come from heart-rate sessions only; with none in four weeks there is nothing to grade.
+    const AW = [0, 1, 2, 3].map(i => activityWeek(shift(end, -7 * i))), W = AW.map(a => a.who), who = mean(W);
+    if (AW.some(a => a.n)) out.push({ id: 'aer', ic: 'bolt', c: 'var(--move)', t: 'Active minutes', v: Math.round(who), u: 'a week, 4-week avg', ev: 'zones',
       st: who >= 150 ? 2 : who >= 75 ? 1 : 0, scale: [[0, 'var(--bad)'], [75, 'var(--mid)'], [150, 'var(--good)'], [300, 'var(--good)'], [400]], at: who,
       s: who >= 150 ? 'Meets the WHO 150–300 (vigorous counting double).' : `${Math.round(150 - who)} short of the WHO 150. Walks with the strap count when they reach your moderate zone.` });
     return out;

@@ -8,6 +8,10 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const LIMITS = { weights: [30, 250], waist: [40, 200], steps: [1, 100000], sleep: [0.5, 24], rhr: [25, 150] };
 const MANUAL = ['weights', 'steps', 'sleep'];   // streams the watch can fill; what you type always wins
 const BAD = new Set(['__proto__', 'constructor', 'prototype']);
+// A date where a value is expected: a string in date form (a list holding one is not one, though it reads as one).
+function isDay(v) { return typeof v === 'string' && DATE.test(v); }
+// A known id: one of the table's own keys, never one every object has (toString, valueOf).
+function own(o, k) { return typeof k === 'string' && Object.hasOwn(o, k); }
 const SETTINGS = {
   pace: [Object.keys(PACE), 'steady'], protein: [['std', 'high'], 'std'], prog: [Object.keys(PROGRAMS), 'hfb'],
   rest: [[0, 60, 90, 120, 150, 180, 240], 0], dbStep: [[1, 2, 2.5], 2.5],
@@ -18,12 +22,24 @@ const SETTINGS = {
   strapAuto: [['on', 'off'], 'on'], amAuto: [['on', 'off'], 'on'],
   // Weigh-ins typed in this app are written to Health Connect too, so other apps and devices see them.
   hcWrite: [['on', 'off'], 'on'],
+  amPace: [['off', 'on'], 'off'],
   hrvDur: [[60, 120, 180, 300], 60], hrvPos: [['lying', 'sitting'], 'lying'],
   brPat: [['rf', 'sigh', 'box'], 'rf'], brRate: [[4.5, 5, 5.5, 6, 6.5, 7], 6], brMin: [[2, 3, 5, 10, 15, 20], 5], brHaptic: [['on', 'off'], 'on'],
   spDur: [[60, 120, 180, 300], 120], spPos: [['sitting', 'lying', 'standing'], 'sitting'],
   haptics: [['full', 'subtle', 'off'], 'full'], sound: [['key', 'all', 'off'], 'key'], sndRing: [['follow', 'always'], 'follow'], sndVol: [['soft', 'normal', 'loud'], 'normal'], motion: [['system', 'full', 'reduced'], 'system'], theme: [['system', 'light', 'dark'], 'system'],
+  // Evening (view-today.js): from this hour (or from 18:00 with the phone dark) until 5 in the morning Today is the calm one.
+  evening: [['off', '20', '21', '22'], '21'],
+  // Gestures and opening where you need it (flow.js). Shake to undo is off unless turned on (it replaced 'shake',
+  // which was on for everyone who never chose).
+  shakeUndo: [['on', 'off'], 'off'], amOpen: [['on', 'off'], 'on'], mealOpen: [['on', 'off'], 'on'],
+  // openGym: 'auto' is on once any openGym sets or workouts have arrived, off before (ogOn, opengym.js).
+  og: [['auto', 'on', 'off'], 'auto'],
+  // The calorie target follows your measured burn once it is reliable (model.js, BURN_FOLLOW); the step target grows with you or is fixed.
+  followBurn: [['on', 'off'], 'on'], stepMode: [['auto', 'fixed'], 'auto'],
 };
 let loadNote = '', saveFailed = false, loadedMain = false, recovered = '';
+// When this device last wrote the data, for Storage health (safe.js).
+const SAVED = { at: 0 };
 // Day tags (insights.js hrvFactors; their words are DAYTAGS in words.js): what the day held that the rest of the data
 // cannot show. A day with any tag, or with None, is answered, and what was not tapped on it counts as absent; a day never
 // answered stays unknown.
@@ -31,6 +47,28 @@ function cleanTags(a) {
   if (!Array.isArray(a)) return null;
   const t = DAYTAGS.map(x => x[0]).filter(x => a.includes(x));
   return t.length > 1 ? t.filter(x => x !== 'none') : t.length ? t : null;
+}
+
+// An experiment: the change, the outcome, how many days, the figure fixed at the start (a step target, a bedtime) and
+// the day it was ended early. Ids are checked against experiments.js once it is loaded.
+function cleanExp(v) {
+  if (!obj(v)) return null;
+  const known = (o, id) => typeof id === 'string' && /^[a-z]{2,12}$/.test(id) && (!o || Object.hasOwn(o, id));
+  const C = typeof EXP_CHANGES === 'undefined' ? null : EXP_CHANGES, O = typeof EXP_OUT === 'undefined' ? null : EXP_OUT;
+  const n = num(v.n, 7, 56);
+  if (!known(C, v.c) || !known(O, v.o) || n == null) return null;
+  const r = { c: v.c, o: v.o, n: Math.round(n) }, x = num(v.x, -720, 30000);
+  if (x != null) r.x = Math.round(x);
+  if (isDay(v.end)) r.end = v.end;
+  return r;
+}
+// A weekly review as it was saved: what moved, the days logged of seven, one thing to keep and one to change.
+function cleanReview(v) {
+  if (!obj(v) || num(v.at, 1e12, 1e13) == null) return null;
+  const line = x => obj(x) && str(x.t, 80).trim() ? Object.assign({ t: str(x.t, 80).trim() }, typeof x.ev === 'string' && /^[a-z0-9]{1,16}$/i.test(x.ev) ? { ev: x.ev } : {}) : null;
+  const l = {};
+  if (obj(v.l)) for (const k of ['food', 'wt', 'sl', 'st', 'hrv']) { const n = num(v.l[k], 0, 7); if (n != null) l[k] = Math.round(n); }
+  return { at: Math.round(+v.at), m: Array.isArray(v.m) ? v.m.slice(0, 4).map(x => str(x, 60).trim()).filter(Boolean) : [], l, keep: line(v.keep), change: line(v.change), exp: str(v.exp, 120).trim() || null };
 }
 
 function num(v, lo, hi) {
@@ -73,8 +111,8 @@ function cleanPlate(x) {
 // anything else the library does not know.
 function liftId(name) {
   if (typeof name !== 'string' || BAD.has(name) || !name || name.length > 64) return null;
-  if (EXD[name] || /^x:./.test(name) || (/^og:\d{1,6}$/.test(name) && ogx(name.slice(3)))) return name;
-  return OLDNAMES[name] || 'x:' + name.slice(0, 50);
+  if (own(EXD, name) || /^x:./s.test(name) || (/^og:\d{1,6}$/.test(name) && ogx(name.slice(3)))) return name;
+  return (own(OLDNAMES, name) && OLDNAMES[name]) || 'x:' + name.slice(0, 50);
 }
 function cleanLift(v) {
   if (!obj(v) || !obj(v.ex)) return null;
@@ -86,10 +124,10 @@ function cleanLift(v) {
     if (sets.some(s => s[0] != null || s[1] != null)) ex[id] = (ex[id] || []).concat(sets).slice(0, 12);
   }
   if (!Object.keys(ex).length) return null;   // an emptied session is not a session
-  const prog = PROGRAMS[v.prog] ? v.prog : 'hfb', day = str(v.day, 8);
-  const r = { prog, day: PROGRAMS[prog].days[day] ? day : Object.keys(PROGRAMS[prog].days)[0], ex };
+  const prog = own(PROGRAMS, v.prog) ? v.prog : 'hfb', day = str(v.day, 8);
+  const r = { prog, day: own(PROGRAMS[prog].days, day) ? day : Object.keys(PROGRAMS[prog].days)[0], ex };
   const sx = {};
-  if (obj(v.sx)) for (const id of Object.keys(v.sx).slice(0, 30)) if (ex[id] && SX[v.sx[id]]) sx[id] = v.sx[id];
+  if (obj(v.sx)) for (const id of Object.keys(v.sx).slice(0, 30)) if (own(ex, id) && own(SX, v.sx[id])) sx[id] = v.sx[id];
   if (Object.keys(sx).length) r.sx = sx;
   const t0 = num(v.t0, 1e12, 1e13), t1 = num(v.t1, 1e12, 1e13);
   if (t0 != null) r.t0 = t0;
@@ -178,7 +216,7 @@ function cleanLab(v) {
     const rr = keepRR(v.rr, RR_KEEP_LIVE); if (rr) r.rr = rr;
     // ser: [seconds in, heart rate, RMSSD of the minute before]; seg: [tag, start s, length s, bpm, RMSSD, breaths/min, % clean, α1].
     if (Array.isArray(v.ser)) { const ser = v.ser.slice(0, 720).filter(x => Array.isArray(x) && num(x[0], 0, 36000) != null && num(x[1], 25, 230) != null).map(x => [Math.round(x[0]), Math.round(x[1]), num(x[2], 1, 400) != null ? r1(x[2]) : null]); if (ser.length) r.ser = ser; }
-    if (Array.isArray(v.seg)) { const seg = v.seg.slice(0, 16).filter(x => Array.isArray(x) && LIVETAGS[x[0]] && num(x[1], 0, 36000) != null && num(x[2], 1, 36000) != null)
+    if (Array.isArray(v.seg)) { const seg = v.seg.slice(0, 16).filter(x => Array.isArray(x) && own(LIVETAGS, x[0]) && num(x[1], 0, 36000) != null && num(x[2], 1, 36000) != null)
       .map(x => [x[0], Math.round(x[1]), Math.round(x[2]), num(x[3], 25, 230), num(x[4], 1, 400), num(x[5], 3, 40), num(x[6], 0, 100), num(x[7], 0.1, 2.5)]); if (seg.length) r.seg = seg; }
   }
   return r;
@@ -219,6 +257,13 @@ function cleanFresh(v) {
   if (Array.isArray(v.err)) r.err = v.err.slice(0, 8).map(x => str(x, 160)).filter(Boolean);
   return r;
 }
+// One night of phone use: minutes in each 15-minute step from 20:00 to 04:00, and the five apps used most.
+function cleanScr(v) {
+  if (!obj(v) || !Array.isArray(v.b) || v.b.length !== 32) return null;
+  const a = {};
+  if (obj(v.a)) for (const n of Object.keys(v.a).slice(0, 5)) { const m = num(v.a[n], 0, 480); if (m != null && str(n, 30).trim()) a[str(n, 30).trim()] = Math.round(m); }
+  return { b: v.b.map(x => Math.round(num(x, 0, 15) || 0)), a };
+}
 function cleanWx(v) {
   if (!obj(v)) return null;
   const r = {};
@@ -241,9 +286,13 @@ function cleanSettings(v) {
   v = obj(v) || {};
   const r = {};
   for (const [k, [allowed, def]] of Object.entries(SETTINGS)) r[k] = allowed.includes(v[k]) ? v[k] : def;
+  // Where steps come from: 'auto' (the watch you wear, unless it plainly undercounts), or one source by name.
+  r.stepSrc = str(v.stepSrc, 40).trim() || 'auto';
+  // A step target you fixed yourself.
+  r.stepFixed = num(v.stepFixed, 1000, 30000) != null ? Math.round(v.stepFixed / 100) * 100 : null;
   return r;
 }
-const GONE = ['steps', 'sleep', 'rhr', 'weights', 'wx', 'sleepx', 'hrd', 'ex'];
+const GONE = ['steps', 'sleep', 'rhr', 'weights', 'wx', 'sleepx', 'hrd', 'sth', 'ex'];
 function gone(v) {
   const r = {};
   for (const s of GONE) {
@@ -292,11 +341,11 @@ function sanitize(raw) {
     if (/^\d{13}$/.test(t) && Array.isArray(a) && a.length && a.length <= 600) { const m = a.map(x => num(x, 30, 230)); if (m.some(x => x != null)) wmin[t] = m.map(x => x == null ? null : Math.round(x * 10) / 10); }
   }
   const h9 = obj(meta.h9), tg = obj(meta.tgt);
-  const ids = o => { const r = {}; if (obj(o)) for (const id of Object.keys(o).slice(0, 60)) if (EXD[id] && DATE.test(o[id])) r[id] = o[id]; return r; };
+  const ids = o => { const r = {}; if (obj(o)) for (const id of Object.keys(o).slice(0, 60)) if (own(EXD, id) && isDay(o[id])) r[id] = o[id]; return r; };
   const R = {
     v: VERSION,
     profile: {
-      sex: p.sex === 'f' || p.sex === 'm' ? p.sex : ME.sex, dob: DATE.test(p.dob) ? p.dob : ME.dob,
+      sex: p.sex === 'f' || p.sex === 'm' ? p.sex : ME.sex, dob: isDay(p.dob) ? p.dob : ME.dob,
       h: num(p.h, 120, 230) ?? ME.h, w0: num(p.w0, 30, 250) ?? ME.w0, waist0: num(p.waist0, 40, 200) ?? ME.waist0,
       days: num(p.days, 2, 6) ?? ME.days, equip: p.equip === 'home' || p.equip === 'gym' ? p.equip : ME.equip,
       shoulder: typeof p.shoulder === 'boolean' ? p.shoulder : ME.shoulder,
@@ -307,38 +356,56 @@ function sanitize(raw) {
     steps: dated(raw.steps, reading), sleep: dated(raw.sleep, reading),
     rhr: dated(raw.rhr, reading), sleepx: dated(raw.sleepx, cleanSleepx), manual,
     wx: dated(raw.wx, cleanWx),
+    // Phone use from 20:00 to 04:00, keyed by the morning it ends on (view-recovery.js screenSection), kept a year.
+    scr: dated(raw.scr, cleanScr, 366),
     ex: dated(raw.ex, a => { const x = list(a, 20, cleanEx); return x.length ? x : null; }),
     food: dated(raw.food, a => { const x = list(a, 80, e => cleanFood(e, true)); return x.length ? x : null; }),
     full: dated(raw.full, v => v === false || v === true ? v : null),
+    // Main meals you said you skipped that day: skipped is not the same as not logged (which is missing, never zero).
+    skip: dated(raw.skip, v => { const x = Array.isArray(v) ? [...new Set(v.filter(m => MAIN_MEALS.includes(m)))] : []; return x.length ? x : null; }),
     lifts: dated(raw.lifts, cleanLift), prehab: dated(raw.prehab, v => v === true ? true : null),
-    swaps: dated(raw.swaps, v => { const r = {}; if (obj(v)) for (const a of Object.keys(v).slice(0, 12)) if (EXD[a] && EXD[v[a]]) r[a] = v[a]; return Object.keys(r).length ? r : null; }, 30),
+    swaps: dated(raw.swaps, v => { const r = {}; if (obj(v)) for (const a of Object.keys(v).slice(0, 12)) if (own(EXD, a) && own(EXD, v[a])) r[a] = v[a]; return Object.keys(r).length ? r : null; }, 30),
     cleared: ids(raw.cleared),
     hrv: dated(raw.hrv, cleanHrv),
     tags: dated(raw.tags, cleanTags),
+    // Experiments (experiments.js), by the day each started, and the weekly reviews (week.js), by the Sunday ending each week.
+    exps: dated(raw.exps, cleanExp, 200), reviews: dated(raw.reviews, cleanReview, 520),
     lab: dated(raw.lab, a => { const x = list(a, 30, cleanLab); return x.length ? x : null; }),
     // The watch's heart rate through each day, in 5-minute steps (288 a day, 0 where there was none); kept for a year, for the Watch page’s day curves and HR baselines.
     hrd: dated(raw.hrd, a => Array.isArray(a) && a.length === 288 ? a.map(x => Math.round(num(x, 25, 230) || 0)) : null, 366),
+    // The watch's steps in each hour of the day by the clock (24, 0 where there were none), for the day's timeline (timeline.js).
+    sth: dated(raw.sth, a => Array.isArray(a) && a.length === 24 && a.some(x => num(x, 1, 30000) != null) ? a.map(x => Math.round(num(x, 0, 30000) || 0)) : null, 366),
     // Data you deleted that came from the watch or a scale: a later sync must not bring it back.
     gone: gone(raw.gone),
     cardio: dated(raw.cardio, a => { const x = list(a, 10, cleanCardio); return x.length ? x : null; }),
     pairs, calr, wmin,
+    // Each source's own step count for the day ({ app: steps }), so a source can be chosen per metric (stepPick, model.js).
+    stb: dated(raw.stb, v => { if (!obj(v)) return null; const r = {}; for (const a of Object.keys(v).slice(0, 8)) { const n = num(v[a], 1, 1e6), nm = str(a, 40).trim(); if (n != null && nm) r[nm] = Math.round(n); } return Object.keys(r).length ? r : null; }),
     custom: list(raw.custom, 300, e => cleanFood(e, false)), freq,
     // Your own plates: a meal saved under a name, logged again in one tap. Each item keeps its own numbers.
     plates: list(raw.plates, 40, cleanPlate),
     // Other people who wear the strap (rec.js): their recordings never touch your own data.
     people: typeof cleanPerson === 'function' ? list(raw.people, 40, cleanPerson) : [],
     meta: {
-      exported: DATE.test(meta.exported) ? meta.exported : null, watch: DATE.test(meta.watch) ? meta.watch : null,
-      sync: num(meta.sync, 1e12, 1e13), fresh: cleanFresh(meta.fresh), backup: DATE.test(meta.backup) ? meta.backup : null,
-      h9: h9 && str(h9.id, 64) ? { id: str(h9.id, 64), name: str(h9.name, 40) } : null,
-      tgt: tg && num(tg.k, 800, 6000) != null && DATE.test(tg.at) ? { k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) } : null,
-      welcomed: meta.welcomed === true, seq: num(meta.seq, 0, 1e12) || 0, ver: str(meta.ver, 12) || null, wk: DATE.test(meta.wk) ? meta.wk : null, imported: str(meta.imported, 40) || null,
+      exported: isDay(meta.exported) ? meta.exported : null, watch: isDay(meta.watch) ? meta.watch : null,
+      sync: num(meta.sync, 1e12, 1e13), fresh: cleanFresh(meta.fresh), backup: isDay(meta.backup) ? meta.backup : null,
+      // The last backup read back after writing (safe.js): when, where, whether it matched, its checksum.
+      bkv: obj(meta.bkv) && num(meta.bkv.at, 1e12, 1e13) != null ? { at: +meta.bkv.at, ok: meta.bkv.ok === true, where: str(meta.bkv.where, 60), sum: str(meta.bkv.sum, 24) } : null,
+      h9: h9 && str(h9.id, 64) ? Object.assign({ id: str(h9.id, 64), name: str(h9.name, 40) }, num(h9.t, 1e12, 1e13) ? { t: num(h9.t, 1e12, 1e13) } : {}) : null,
+      tgt: tg && num(tg.k, 800, 6000) != null && isDay(tg.at) ? Object.assign({ k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) }, num(tg.d, 500, 9000) != null ? { d: +tg.d } : {}) : null,
+      // Why the calorie target last moved, and the step target's start and fortnightly review (model.js).
+      tnote: obj(meta.tnote) && num(meta.tnote.from, 800, 6000) != null && num(meta.tnote.to, 800, 6000) != null && isDay(meta.tnote.at) ? { from: +meta.tnote.from, to: +meta.tnote.to, at: meta.tnote.at, why: meta.tnote.why === 'burn' ? 'burn' : 'steps', capped: meta.tnote.capped === true, seen: meta.tnote.seen === true } : null,
+      stp: obj(meta.stp) && num(meta.stp.t, 1000, 30000) != null && num(meta.stp.base, 1000, 30000) != null && isDay(meta.stp.at)
+        ? { t: +meta.stp.t, base: +meta.stp.base, at: meta.stp.at, last: obj(meta.stp.last) && isDay(meta.stp.last.at) ? { from: num(meta.stp.last.from, 0, 30000) || 0, hit: num(meta.stp.last.hit, 0, 400) || 0, of: num(meta.stp.last.of, 0, 400) || 0, raised: meta.stp.last.raised === true, at: meta.stp.last.at } : null } : null,
+      edit: num(meta.edit, 1e12, 1e13), welcomed: meta.welcomed === true, seq: num(meta.seq, 0, 1e12) || 0, ver: str(meta.ver, 12) || null, wk: isDay(meta.wk) ? meta.wk : null, imported: str(meta.imported, 40) || null,
       // Reading back through Health Connect's history: the oldest day read so far, empty chunks in a row, and whether it is done.
-      back: obj(meta.back) && DATE.test(meta.back.to) ? { to: meta.back.to, empty: num(meta.back.empty, 0, 99) || 0, done: meta.back.done === true, at: num(meta.back.at, 1e12, 1e13) } : null,
+      back: obj(meta.back) && isDay(meta.back.to) ? { to: meta.back.to, empty: num(meta.back.empty, 0, 99) || 0, done: meta.back.done === true, at: num(meta.back.at, 1e12, 1e13) } : null,
       og: obj(meta.og) && num(meta.og.at, 1e12, 1e13) != null ? { at: +meta.og.at, file: str(meta.og.file, 60), seen: str(meta.og.seen, 90) } : null,
-      rf: obj(meta.rf) && num(meta.rf.rate, 3, 10) != null && DATE.test(meta.rf.at) ? { rate: +meta.rf.rate, at: meta.rf.at } : null,
-      ogplan: obj(meta.ogplan) && DATE.test(meta.ogplan.at) ? { sig: str(meta.ogplan.sig, 16), at: meta.ogplan.at } : null,
+      rf: obj(meta.rf) && num(meta.rf.rate, 3, 10) != null && isDay(meta.rf.at) ? { rate: +meta.rf.rate, at: meta.rf.at } : null,
+      ogplan: obj(meta.ogplan) && isDay(meta.ogplan.at) ? { sig: str(meta.ogplan.sig, 16), at: meta.ogplan.at } : null,
       // Each day's weight as last written to Health Connect: what to add, change or take back next time.
+      // Answers from a notification already taken in (native.js): id → when, the newest 60.
+      acts: obj(meta.acts) ? Object.fromEntries(Object.entries(meta.acts).filter(([k, v]) => /^[\w-]{1,40}$/.test(k) && num(v, 1e12, 1e13) != null).sort((a, b) => b[1] - a[1]).slice(0, 60)) : {},
       hcw: obj(meta.hcw) ? Object.fromEntries(Object.entries(meta.hcw).filter(([k, v]) => DATE.test(k) && num(v, 20, 400) != null).map(([k, v]) => [k, +v])) : {},
     },
     held: cleanHeld(raw.held), ok: cleanOk(raw.ok),
@@ -373,30 +440,42 @@ function cleanOk(v) {
 const VH = typeof window !== 'undefined' && window.HealthNative && typeof window.HealthNative.vaultRead === 'function' ? window.HealthNative : null;
 const SEQ = { hi: 0 };
 const VAULT = { on: !!VH, ok: null, at: 0, bytes: 0, err: '', seq: 0, timer: null, src: '', fails: 0 };
-function readKey(key) {
-  const raw = localStorage.getItem(key);
-  return raw == null ? undefined : sanitize(JSON.parse(raw));
-}
-function vaultText() { try { return VH ? VH.vaultRead() : null; } catch (e) { return null; } }
+function vaultText() { try { return VH ? VH.vaultRead() : null; } catch (e) { logError(e, 'store:read vault', true); return null; } }
+// On open: every copy is checked (safe.js) and the newest whole one is used. A damaged one is repaired from the newest
+// good restore point; with none whole, the newest good restore point is used, and the damaged text is set aside.
 function load() {
-  let main, vault;
-  try {
-    try { main = readKey(KEY); }
-    catch (e) { try { localStorage.setItem(KEY + '.corrupt', String(localStorage.getItem(KEY)).slice(0, 4e6)); } catch (_) { /* no room */ } main = null; }
-  } catch (e) { main = undefined; }
-  if (VH) {
-    const t = vaultText();
-    if (t) try { vault = sanitize(JSON.parse(t)); } catch (e) { vault = null; logError?.(new Error('The vault copy could not be read')); }
+  let lsText, blocked = false;
+  try { lsText = localStorage.getItem(KEY); } catch (e) { blocked = true; }
+  const census = censusGet();
+  const main = lsText == null ? null : checkCopy(lsText, 'local');
+  const vault = VH ? checkCopy(vaultText(), 'vault') : null;
+  if (main && !main.ok) {
+    try { localStorage.setItem(KEY + '.corrupt', String(lsText).slice(0, 4e6)); } catch (e) { logError(e, 'store:set aside', true); }
+    logError(new Error(`This phone’s quick copy was ${main.why}`), 'store:open', true);
   }
+  if (vault && !vault.ok && vault.why !== 'missing') logError(new Error(`The vault copy was ${vault.why}`), 'store:open', true);
+  const vOk = vault?.ok ? vault : null, mOk = main?.ok ? main : null;
+  let pick = null;
   // The newest of the two; on a tie the vault, which is written atomically.
-  if (vault && (!main || (vault.meta.seq || 0) >= (main.meta.seq || 0))) { loadedMain = true; VAULT.src = 'vault'; VAULT.seq = vault.meta.seq || 0; SEQ.hi = Math.max(VAULT.seq, main?.meta.seq || 0); if (main === null) loadNote = 'This phone’s quick copy was damaged; the app’s own files were complete, so nothing was lost.'; return vault; }
-  if (main) { loadedMain = true; VAULT.src = 'local'; SEQ.hi = Math.max(main.meta.seq || 0, vault?.meta.seq || 0); if (VH && vault !== undefined) recovered = 'local'; return main; }
-  try {
-    const bak = readKey(KEY + '.bak');
-    if (bak) { recovered = 'bak'; loadNote = 'Saved data was unreadable. Restored the automatic backup from the day before.'; return bak; }
-  } catch (e) { logError(e, 'store:read backup'); }
-  if (main === null || vault === null) loadNote = 'Saved data was unreadable and has been set aside. Restore a point from You › Backup and data, or import your last backup.';
-  else if (main === undefined && !VH) { try { localStorage.getItem('x'); } catch (e) { loadNote = 'This browser is blocking storage. Nothing you enter will be kept.'; } }
+  if (vOk && (!mOk || vOk.seq >= mOk.seq)) {
+    pick = vOk; VAULT.src = 'vault'; VAULT.seq = vOk.seq; SEQ.hi = Math.max(vOk.seq, mOk?.seq || 0);
+    if (main && !main.ok) loadNote = 'This phone’s quick copy was damaged; the app’s own files were complete, so nothing was lost.';
+  } else if (mOk) {
+    pick = mOk; VAULT.src = 'local'; SEQ.hi = Math.max(mOk.seq, vOk?.seq || 0);
+    if (VH && vault?.why !== 'missing') recovered = 'local';
+  }
+  if (pick) { loadedMain = true; return clockCheck(damaged(pick, census) ? safeRepair(pick, census) : pick.st); }
+  // Nothing whole: the newest good restore point.
+  const from = (main || vault) ? repairSources()[0] : null;
+  if (from) {
+    recovered = 'bak'; SEQ.hi = Math.max(SEQ.hi, from.seq);
+    loadNote = from.src === 'bak' ? 'Saved data was unreadable. Restored the automatic backup from the day before.'
+      : 'Saved data was unreadable. Restored the newest good restore point.';
+    logError(new Error(`Restored from ${from.src}`), 'store:open', true);
+    return clockCheck(from.st);
+  }
+  if (main || (vault && vault.why !== 'missing')) loadNote = 'Saved data was unreadable and has been set aside. Restore a point from You › Backup and data, or import your last backup.';
+  else if (blocked && !VH) loadNote = 'This browser is blocking storage. Nothing you enter will be kept.';
   return sanitize({});
 }
 // A save is two parts. The counter moves at once, so nothing can be written over by an older copy; the writing
@@ -410,21 +489,54 @@ function save() {
   if (typeof hcwSoon === 'function') hcwSoon();
   // Always higher than any copy seen, even after an import or an undo brings in an older counter.
   S.meta.seq = SEQ.hi = Math.max(S.meta.seq || 0, SEQ.hi, VAULT.seq || 0) + 1;
+  // When this device last changed anything (not a merge from your other device), and its sync file to write (sync.js).
+  if (typeof DEV === 'undefined' || !DEV.merging) S.meta.edit = Date.now();
+  if (typeof devSoon === 'function') devSoon();
   if (typeof requestAnimationFrame !== 'function' || typeof document === 'undefined' || document.hidden) return saveWrite();
   if (SAVEQ.on) return;
-  SAVEQ.on = true;
+  SAVEQ.on = true; SAVEQ.since = performance.now();
   // After the next frame; and at the latest in 300 ms, since a phone may hold frames back.
-  requestAnimationFrame(() => setTimeout(saveFlush, 0));
-  SAVEQ.t = setTimeout(saveFlush, 300);
+  requestAnimationFrame(() => setTimeout(saveQuiet, 0));
+  SAVEQ.t = setTimeout(saveQuiet, 300);
+}
+// The write is one long task (the whole of S as text), which nothing can cut into: while a finger is on the screen
+// (a drag begun just after a tap that saved) it waits for the finger to lift, for at most 2 s (app.js WARM.down).
+function saveQuiet() {
+  if (!SAVEQ.on) return;
+  if (typeof WARM !== 'undefined' && WARM.down && performance.now() - SAVEQ.since < 2000) { clearTimeout(SAVEQ.t); SAVEQ.t = setTimeout(saveQuiet, 120); return; }
+  saveWrite();
 }
 // Write now whatever save() has queued.
 function saveFlush() { if (SAVEQ.on) saveWrite(); }
+// S as text. The watch's heart rate by the minute (S.hrd) is most of it, and a day's array is only ever replaced
+// whole (native.js, a merge, a repair), never changed in place: each day's text is kept with the array it came from
+// and made again only for a new array, so a save after logging a food does not turn every heart-rate day into text.
+const HRDJ = new Map();
+function stateText() {
+  const h = S.hrd;
+  if (!h || typeof h !== 'object' || Array.isArray(h)) return JSON.stringify(S);
+  const parts = [];
+  for (const k of Object.keys(h)) {
+    const v = h[k];
+    if (v === undefined || typeof v === 'function') continue;
+    let c = HRDJ.get(k);
+    if (!c || c[0] !== v) { c = [v, JSON.stringify(v)]; HRDJ.set(k, c); }
+    parts.push(`${JSON.stringify(k)}:${c[1]}`);
+  }
+  for (const k of HRDJ.keys()) if (!(k in h)) HRDJ.delete(k);
+  let body;
+  S.hrd = undefined;
+  try { body = JSON.stringify(S); } finally { S.hrd = h; }
+  return `${body.slice(0, -1)}${body.length > 2 ? ',' : ''}"hrd":{${parts.join(',')}}}`;
+}
 function saveWrite() {
   SAVEQ.on = false; clearTimeout(SAVEQ.t);
   let text;
-  try { text = JSON.stringify(S); } catch (e) { logError?.(e); return; }
+  try { text = stateText(); } catch (e) { logError?.(e); return; }
   let local = true;
-  try { localStorage.setItem(KEY, text); } catch (e) { local = false; }
+  try { localStorage.setItem(KEY, text); } catch (e) { local = false; if (!VH) logError(e, 'store:write', true); }
+  if (local || VH) censusPut(S);
+  if (local) SAVED.at = Date.now();
   if (VH) {
     // The vault is the main copy: a full localStorage only means the quick copy lags. The start always picks the newest.
     if (!local) try { localStorage.removeItem(KEY); } catch (e) { /* storage blocked: nothing to free */ }
@@ -441,9 +553,9 @@ function saveWrite() {
 }
 function vaultPush() {
   VAULT.timer = null; saveFlush();
-  const text = VAULT.textSeq === S.meta.seq && VAULT.text ? VAULT.text : JSON.stringify(S);
+  const text = VAULT.textSeq === S.meta.seq && VAULT.text ? VAULT.text : stateText();
   VAULT.text = null;
-  try { VH.vaultWrite(text, S.meta.seq || 0); } catch (e) { VAULT.ok = false; VAULT.err = String(e.message || e); VAULT.fails++; }
+  try { VH.vaultWrite(text, S.meta.seq || 0); } catch (e) { VAULT.ok = false; VAULT.err = String(e.message || e); VAULT.fails++; logError(e, 'store:vault write', true); }
 }
 // Called when the app goes to the background: everything queued reaches the disk now.
 function flushMirror() {
@@ -471,11 +583,25 @@ function vaultSettle() {
     localStorage.setItem(KEY + '.vault', '1');
   } catch (e) { logError(e, 'store:vault settle'); }
 }
-function vaultStats() { try { return VH ? JSON.parse(VH.vaultStats()) : null; } catch (e) { return null; } }
-function vaultPoints() { try { return VH ? JSON.parse(VH.vaultPoints()) : []; } catch (e) { return []; } }
+// The phone's own engine reads your data too (android engine/Handover.kt). Once per app version, a few seconds after
+// the start, it is handed the saved text and this engine's reading of it, keeps a copy, and compares value by value.
+// Nothing is changed either way; a difference only means the web side stays in charge, and is logged to be fixed.
+function vaultHandover() {
+  if (!VH || typeof VH.vaultHandover !== 'function') return null;
+  try {
+    if (!VH.vaultHandoverDue()) return null;
+    const raw = vaultText();
+    if (!raw || raw.length < 2) return null;
+    const r = JSON.parse(VH.vaultHandover(raw, JSON.stringify(sanitize(JSON.parse(raw)))));
+    if (!r.ok) logError(new Error(`The native engine read the data differently (${r.step}): ${(r.diffs || []).slice(0, 3).join('; ')}`), 'store:handover', true);
+    return r;
+  } catch (e) { logError(e, 'store:handover', true); return null; }
+}
+function vaultStats() { try { return VH ? JSON.parse(VH.vaultStats()) : null; } catch (e) { logError(e, 'store:vault stats'); return null; } }
+function vaultPoints() { try { return VH ? JSON.parse(VH.vaultPoints()) : []; } catch (e) { logError(e, 'store:restore points', true); return []; } }
 // A restore point, read and checked before anything is replaced.
 function vaultPoint(kind, name) {
-  try { const t = VH?.vaultPoint(kind, name); return t ? sanitize(JSON.parse(t)) : null; } catch (e) { return null; }
+  try { const t = VH?.vaultPoint(kind, name); return t ? sanitize(JSON.parse(t)) : null; } catch (e) { logError(e, 'store:read point ' + name, true); return null; }
 }
 
 // ---------- the browser's second copy: IndexedDB ----------
@@ -487,8 +613,8 @@ function idbOpen() {
       const rq = indexedDB.open('health-state', 1);
       rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
       rq.onsuccess = () => { IDBS.db = rq.result; IDBS.ok = true; res(IDBS.db); };
-      rq.onerror = () => res(null);
-    } catch (e) { res(null); }
+      rq.onerror = () => { logError(rq.error || 'IndexedDB would not open', 'store:second copy'); res(null); };
+    } catch (e) { logError(e, 'store:second copy'); res(null); }
   });
 }
 function idbQueue(text, seq) { IDBS.text = text; IDBS.seq = seq; clearTimeout(IDBS.timer); IDBS.timer = setTimeout(idbFlush, 800); }
@@ -498,7 +624,7 @@ async function idbFlush() {
   const db = await idbOpen(), text = IDBS.text, seq = IDBS.seq;
   IDBS.text = null;
   if (!db) { IDBS.ok = false; return; }
-  try { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ seq, text, at: Date.now() }, 'state'); tx.onerror = () => { IDBS.ok = false; }; } catch (e) { IDBS.ok = false; }
+  try { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ seq, text, at: Date.now() }, 'state'); tx.oncomplete = () => { SAVED.at = Date.now(); }; tx.onerror = () => { IDBS.ok = false; logError(tx.error || 'write failed', 'store:second copy', true); }; } catch (e) { IDBS.ok = false; logError(e, 'store:second copy', true); }
 }
 // On start in a browser: if IndexedDB has a newer copy than localStorage (localStorage was full or cleared), use it.
 async function idbNewer() {
@@ -508,9 +634,9 @@ async function idbNewer() {
   return new Promise(res => {
     try {
       const rq = db.transaction('kv').objectStore('kv').get('state');
-      rq.onsuccess = () => { const v = rq.result; if (!v || (v.seq || 0) <= (S.meta.seq || 0)) return res(null); try { res(sanitize(JSON.parse(v.text))); } catch (e) { res(null); } };
-      rq.onerror = () => res(null);
-    } catch (e) { res(null); }
+      rq.onsuccess = () => { const v = rq.result; if (!v || (v.seq || 0) <= (S.meta.seq || 0)) return res(null); const c = checkCopy(v.text, 'second copy'); if (!c.ok) logError(new Error(`The browser’s second copy was ${c.why}`), 'store:second copy', true); res(c.ok && !c.lost.length ? c.st : null); };
+      rq.onerror = () => { logError(rq.error || 'read failed', 'store:second copy'); res(null); };
+    } catch (e) { logError(e, 'store:second copy'); res(null); }
   });
 }
 // Once a day, before anything is written, keep a copy of the last good state (the browser only: the vault keeps its own).
@@ -533,42 +659,69 @@ function setManual(stream, k, v) {
 }
 
 // ---------- snapshots: every destructive action can be undone ----------
-// In the app the copy is a file in the vault (no size limit); in a browser it is in localStorage.
+// Before a sync, an import, a restore or a clean-up, the whole state is kept as a copy. Several are kept, newest first,
+// so undoing one change never wipes the copy kept before an earlier one, and each Undo goes back to its own copy even
+// if another was taken since. In the app each copy is a file in the vault (Vault.kt keeps 8, at most 4 of them from
+// syncs); in a browser they share localStorage with the data, so 3 at most and about 2.5 MB together.
+const SNAP_N = 3, SNAP_CHARS = 2.5e6;
 let snapCache;
-function snapPut(o) {
-  const t = JSON.stringify(o);
-  snapCache = undefined;
-  if (VH) { try { return VH.snapWrite(t) === true; } catch (e) { return false; } }
-  try { localStorage.setItem(SNAP, t); return true; } catch (e) { return false; }
-}
-function snapGet() {
-  if (snapCache !== undefined) return snapCache;
-  try { snapCache = JSON.parse((VH ? VH.snapRead() : localStorage.getItem(SNAP)) || 'null'); } catch (e) { snapCache = null; }
-  return snapCache;
-}
-function snapshot(why) { return snapPut({ at: Date.now(), why: str(why, 80), data: S }); }
-function snapInfo() { const s = snapGet(); return s && num(s.at, 1e12, 1e13) ? { at: s.at, why: str(s.why, 80) } : null; }
-function restoreSnapshot() {
+function snapLocal() {
   try {
-    const s = snapGet();
+    const v = JSON.parse(localStorage.getItem(SNAP) || 'null');
+    // One copy, as earlier versions kept it, becomes a list of one.
+    return Array.isArray(v) ? v.filter(obj) : obj(v) && obj(v.data) ? [Object.assign({ id: 's' + v.at }, v)] : [];
+  } catch (e) { logError(e, 'store:undo copies', true); return []; }
+}
+// The copies, newest first: [{ id, at, why }].
+function snapList() {
+  if (snapCache) return snapCache;
+  let L = [];
+  if (VH && typeof VH.snapList === 'function') { try { L = JSON.parse(VH.snapList()).map(x => ({ id: str(x.name, 40), at: x.at, why: x.why })); } catch (e) { L = []; logError(e, 'store:undo copies', true); } }
+  else L = snapLocal().map(x => ({ id: str(x.id, 40), at: x.at, why: x.why }));
+  return (snapCache = L.filter(x => x.id && num(x.at, 1e12, 1e13)).map(x => ({ id: x.id, at: +x.at, why: str(x.why, 80) })).sort((a, b) => b.at - a.at));
+}
+// Keeps a copy; its id, for that change's Undo, or null if it could not be kept. text: the data already as JSON.
+function snapPut(o, sync = false, text = null) {
+  snapCache = undefined;
+  if (VH) {
+    const t = text ? `{"at":${o.at},"why":${JSON.stringify(o.why)},"data":${text}}` : JSON.stringify(o);
+    try { return VH.snapAdd(t, !!sync) || null; } catch (e) { logError(e, 'store:keep undo copy', true); return null; }
+  }
+  const id = `s${o.at}${Math.random().toString(36).slice(2, 6)}`;
+  let L = [Object.assign({ id }, o, text ? { data: JSON.parse(text) } : {}), ...snapLocal()].slice(0, SNAP_N);
+  while (L.length > 1 && JSON.stringify(L).length > SNAP_CHARS) L.pop();
+  for (;;) {
+    try { localStorage.setItem(SNAP, JSON.stringify(L)); return id; } catch (e) { if (L.length <= 1) { logError(e, 'store:keep undo copy', true); return null; } L.pop(); }
+  }
+}
+function snapData(id) {
+  if (!id) return null;
+  if (VH) { try { return JSON.parse(VH.snapGet(id) || 'null'); } catch (e) { logError(e, 'store:read undo copy', true); return null; } }
+  return snapLocal().find(x => x.id === id) || null;
+}
+function snapshot(why, sync = false) { return snapPut({ at: Date.now(), why: str(why, 80), data: S }, sync); }
+// Back to one copy (the newest if none is named). What was there is kept as a new copy, so this can be undone too.
+function restoreSnapshot(id) {
+  try {
+    const s = snapData(id || snapList()[0]?.id);
     if (!s || !obj(s.data)) return false;
     const before = S, seq = S.meta.seq || 0;
     S = sanitize(s.data); S.meta.seq = seq; save();
     snapPut({ at: Date.now(), why: 'Before undo', data: before });
     return true;
-  } catch (e) { return false; }
+  } catch (e) { logError(e, 'store:undo', true); return false; }
 }
 
 // ---------- what is stored, and cutting old data ----------
 const STREAMS = {
-  food: ['Food log', ['food', 'full']],
+  food: ['Food log', ['food', 'full', 'skip']],
   body: ['Weigh-ins and waist', ['weights', 'waist']],
-  activity: ['Watch and recovery', ['steps', 'sleep', 'sleepx', 'rhr', 'wx', 'ex', 'hrv', 'hrd', 'lab']],
+  activity: ['Watch and recovery', ['steps', 'stb', 'sleep', 'sleepx', 'rhr', 'wx', 'ex', 'hrv', 'hrd', 'sth', 'lab', 'scr']],
   training: ['Training', ['lifts', 'cardio', 'prehab', 'swaps']],
 };
 function usage() {
   let bytes = 0;
-  try { bytes = new Blob([JSON.stringify(S)]).size; } catch (e) { bytes = JSON.stringify(S).length; }
+  try { bytes = new Blob([JSON.stringify(S)]).size; } catch (e) { bytes = JSON.stringify(S).length; /* no Blob here: characters are close enough */ }
   const groups = Object.entries(STREAMS).map(([g, [label, keys]]) => {
     const days = new Set();
     for (const k of keys) for (const d of Object.keys(S[k] || {})) days.add(d);

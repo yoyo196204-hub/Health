@@ -50,7 +50,7 @@ async function webAttach(dev) {
   if (!ch.__h) { ch.__h = e => hrData(e.target.value, Date.now()); ch.addEventListener('characteristicvaluechanged', ch.__h); }
   await ch.startNotifications();
   Object.assign(HR, { conn: 'on', name: dev.name || 'Strap', gatt, dev });
-  try { HR.battery = (await (await (await gatt.getPrimaryService('battery_service')).getCharacteristic('battery_level')).readValue()).getUint8(0); } catch (e) { /* no battery service */ }
+  try { HR.battery = (await (await (await gatt.getPrimaryService('battery_service')).getCharacteristic('battery_level')).readValue()).getUint8(0); } catch (e) { logError(e, 'h9:battery'); }
   try { HR.loc = (await svc.getCharacteristic('body_sensor_location').then(c => c.readValue())).getUint8(0); } catch (e) { /* not reported */ }
 }
 // The strap dropped in Chrome. Unless you disconnected it, it is called back as on Android: at once, then with a
@@ -126,7 +126,7 @@ NEV.ble = e => {
     HR.userOff = false;
     if (HR.conn !== 'on') { buzz('ok'); sfx('connect'); HR.amTry = Date.now(); }
     Object.assign(HR, { conn: 'on', name: e.name || 'Strap' });
-    if (e.id && S.meta.h9?.id !== e.id) { S.meta.h9 = { id: e.id, name: e.name || 'Strap' }; save(); }
+    if (e.id && S.meta.h9?.id !== e.id) { S.meta.h9 = { id: e.id, name: e.name || 'Strap', t: Date.now() }; save(); }
   } else if (e.state === 'connecting' || e.state === 'scanning') HR.conn = 'connecting';
   else if (e.state === 'disconnected') return strapLost(e.msg);
   else if (e.state === 'error') { HR.conn = 'idle'; setMsg(e.msg || 'Bluetooth error'); buzz('warn'); }
@@ -423,7 +423,7 @@ function cardioNow() {
   return { t: HR.t0, kind: HR.kind, dur: Math.round(dur), avg: HR.n ? Math.round(HR.sum / HR.n) : null, max: HR.max, z: HR.z.map(Math.round), tr: HR.tr, a1: HR.a1 };
 }
 function draftWrite() { try { localStorage.setItem(DRAFT, JSON.stringify(Object.assign(cardioNow(), { at: Date.now() }))); } catch (e) { logError(e, 'h9:draft'); } }
-function draftDrop() { try { localStorage.removeItem(DRAFT); } catch (e) { /* storage blocked: there is no draft to drop */ } }
+function draftDrop() { try { localStorage.removeItem(DRAFT); } catch (e) { logError(e, 'h9:drop draft'); } }
 // A session interrupted by a crash or a killed app, still unsaved: offered back once.
 function draftFound() {
   if (HR.mode === 'workout') return null;
@@ -431,7 +431,7 @@ function draftFound() {
     const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
     if (!d || !(d.dur >= 60) || !d.avg || Date.now() - d.at > 36 * 36e5) return null;
     return d;
-  } catch (e) { return null; }
+  } catch (e) { logError(e, 'h9:read draft', true); return null; }
 }
 function cardioSave(x) {
   const th = hrvThreshold(x.a1), k = dk(new Date(x.t));
@@ -495,11 +495,14 @@ function hrMorningDone() {
     buzz('done');
     if (me && typeof widgetPush === 'function') setTimeout(widgetPush, 0);   // the HRV widget shows the new morning at once
     HR.result = { type: 'morning', ok: true, k, m, replaced: me && !!before, rid: rec?.id, who: WEAR.who };
+    // With the screen off, the verdict comes as one notification (native.js).
+    if (me) checkNotify(true, k);
   } else {
     const kept = recKeepFailed('morning');
     hrEnd();
     buzz('warn');
     HR.result = { type: 'morning', ok: false, why: (m ? (m.q < 80 ? `Only ${m.q}% of beats were clean, so no result was saved. Lie still, wet the electrodes and try again.` : `Only ${Math.round(m.dur)} seconds of beats arrived. Keep the phone near and try again.`) : 'The signal was too noisy. Wet the strap electrodes, lie still and try again.') + kept };
+    if (me) checkNotify(false, k, HR.result.why);
   }
   render();
 }
@@ -526,6 +529,7 @@ function hrAct(a, el) {
   if (a === 'strapauto' || a === 'amauto') { S.settings[a === 'amauto' ? 'amAuto' : 'strapAuto'] = el.dataset.v; save(); buzz('ok'); return render(); }
   if (a === 'hrkind') { HR.kind = el.dataset.k; buzz('tick'); return render(); }
   if (a === 'hrdur') { S.settings.hrvDur = +el.dataset.v; save(); buzz('tick'); return render(); }
+  if (a === 'hrampace') { S.settings.amPace = el.dataset.v; save(); buzz('tick'); return render(); }
   if (a === 'hrpos') { S.settings.hrvPos = el.dataset.v; save(); buzz('tick'); return render(); }
   if (a === 'hrstop') { hrStop(); return render(); }
   if (a === 'hrcancel') { if (HR.mode === 'workout') draftDrop(); if (HR.mode) recDrop(); hrEnd(); setMsg(''); buzz('tick'); return render(); }
@@ -572,17 +576,19 @@ function strapBlock(purpose) {
     <p class="sub center">Stand or sit still and breathe normally. Stopped at <b>${Math.round(HR.stopHr)}</b> bpm; since then <b id="hrrdrop">${sign(HR.bpm - HR.stopHr)}</b>.</p><button class="ghost wide" data-act="hrcancel">Skip</button></div>`;
   if (HR.mode === 'morning' && purpose === 'morning') {
     const el = (Date.now() - HR.t0) / 1000, rec = S.settings.hrvDur;
-    return `<div class="strap ${el < SETTLE ? 'st-settle' : 'st-record'}"><div class="mring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="16" pathLength="100"/><circle id="ring" class="fg" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray="${clamp(el / (SETTLE + rec) * 100, 0, 100).toFixed(1)} 100"/></svg>
+    return `<div class="strap ${el < SETTLE ? 'st-settle' : 'st-record'}"><div class="mring">${orbHtml()}<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="16" pathLength="100"/><circle id="ring" class="fg" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray="${clamp(el / (SETTLE + rec) * 100, 0, 100).toFixed(1)} 100"/></svg>
       <div>${liveHead()}</div></div>
       <div class="eyebrow center" id="clock">${el < SETTLE ? `Settling · ${clock(SETTLE - el)}` : `Recording · ${clock(SETTLE + rec - el)}`}</div>
-      <p class="sub center">Stay still, breathe normally, don't talk. The first minute settles, then ${dur(rec / 60)} is recorded: <b id="beats">0</b> beats so far.</p><button class="ghost wide" data-act="hrcancel">Cancel</button></div>`;
+      <p class="sub center">${S.settings.amPace === 'on' ? 'Breathe in as the orb opens, out as it closes. ' : 'Stay still, breathe normally, don\'t talk. '}The first minute settles, then ${dur(rec / 60)} is recorded: <b id="beats">0</b> beats so far.</p><button class="ghost wide" data-act="hrcancel">Cancel</button></div>`;
   }
   if (HR.mode && HR.mode !== 'workout' && HR.mode !== 'morning') return `<div class="strap st-live">${liveHead()}<p class="sub center">${HR.mode === 'hrr' ? 'Measuring heart-rate recovery on Heart.' : 'A Lab session is running.'} <a href="#${HR.mode === 'hrr' ? 'recovery' : 'lab-' + HR.mode}">Go to it</a></p></div>`;
   if (purpose === 'morning') {
     const s = S.settings;
     return `<div class="strap st-live">${liveHead()}
       <div class="opts"><span class="sub">Record</span>${seg('hrdur', [[60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']], s.hrvDur, 'tight')}
-      <span class="sub">Position</span>${seg('hrpos', [['lying', 'Lying'], ['sitting', 'Sitting']], s.hrvPos, 'tight')}</div>
+      <span class="sub">Position</span>${seg('hrpos', [['lying', 'Lying'], ['sitting', 'Sitting']], s.hrvPos, 'tight')}
+      <span class="sub">Breathing guide</span>${seg('hrampace', [['off', 'Off'], ['on', 'On']], s.amPace, 'tight')}</div>
+      ${s.amPace === 'on' ? '<p class="sub small center">Guided breathing reads higher than natural breathing. Keep it the same every morning.</p>' : ''}
       <button class="solid wide" data-act="hrmorning">Start morning check · ${dur((SETTLE + s.hrvDur) / 60)}</button>
       ${autoOpts()}
       <p class="sub center small">${s.hrvDur >= 120 ? 'Two minutes or more adds the low-frequency band and a steadier breathing rate.' : 'One minute agrees closely with longer recordings for RMSSD.'} Keep the same length and position every morning. ${why('hrv', 'Why')}</p></div>`;

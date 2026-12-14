@@ -31,9 +31,9 @@ const VIEWS = { today: vToday, food: vFood, recovery: vRecovery, review: vReview
 const TABS = ['today', 'food', 'recovery', 'review'];
 const ALIAS = { heart: 'recovery', trend: 'review', insights: 'review', train: 'today', training: 'today', diary: 'food' };
 const POPS = { fedit: p => vFoodEdit(p.i), portion: p => vPortion(p), cedit: p => vCustomEdit(p), plate: p => vPlateSave(p), exinfo: p => vExInfo(p.id), cardioadd: () => vCardioAdd(), cardioinfo: p => vCardioInfo(p), sess: p => vSession(p), next: () => vNext(), train: () => vTrain(),
-  hrvinfo: p => vHrvInfo(p), labinfo: p => vLabInfo(p), person: p => vPersonEdit(p), recmark: p => vRecMark(p), recedit: p => vRecEdit(p), dayx: p => vDayDetail(p), log: p => vLog(p), weigh: p => vWeigh(p) };
-const PAGES = ['add', 'why', 'set', 'lab', 'beats', 'scan', 'strap', 'rec', 'person', 'watch'];
-const FULL = ['set', 'lab', 'beats', 'scan', 'strap', 'rec', 'person', 'watch'];
+  hrvinfo: p => vHrvInfo(p), labinfo: p => vLabInfo(p), person: p => vPersonEdit(p), recmark: p => vRecMark(p), recedit: p => vRecEdit(p), dayx: p => vDayDetail(p), log: p => vLog(p), weigh: p => vWeigh(p), ritual: p => vRitual(p) };
+const PAGES = ['add', 'why', 'set', 'lab', 'beats', 'scan', 'strap', 'rec', 'person', 'watch', 'day'];
+const FULL = ['set', 'lab', 'beats', 'scan', 'strap', 'rec', 'person', 'watch', 'day'];
 const scrollMem = {};
 const BUILD = (document.querySelector('script[src^="app.js"]')?.getAttribute('src').split('v=')[1]) || 'dev';
 
@@ -83,7 +83,10 @@ function paint(el, html, fresh) {
   if (fresh || !el.firstChild) { el.innerHTML = html; return; }
   const t = document.createElement('template');
   t.innerHTML = html;
+  // Whatever changes place in the view (a row removed, a card inserted) glides there on a spring instead of jumping.
+  const fl = el.id === 'view' ? flipRead(el) : null;
   morphKids(el, t.content);
+  flipPlay(fl);
 }
 let screenKey = '';
 
@@ -92,8 +95,12 @@ let screenKey = '';
 // changes the data goes through save(), which clears it; so does a new day.
 let viewOnly = false, memoDay = todayKey();
 function renderView() { viewOnly = true; render(); }
+// Opening a sheet changes nothing on the page under it: only the sheet is drawn, not the whole screen again (which
+// on a slow phone is most of the time a sheet took to appear). Anything that changes data still goes through render().
+let sheetOnly = false;
+function renderSheet() { sheetOnly = true; renderView(); }
 // The page a full-screen overlay opens, by its type; anything else is a tab.
-const PAGE_VIEWS = { lab: vLab, beats: vBeatsGone, strap: vStrap, rec: vRec, person: vPerson, watch: vWatch, scan: vScan };
+const PAGE_VIEWS = { lab: vLab, beats: vBeatsGone, strap: vStrap, rec: vRec, person: vPerson, watch: vWatch, scan: vScan, day: vDay };
 function pageView(base, adding, setting) {
   if (adding) return vAdd(base.key);
   const page = PAGE_VIEWS[base?.type];
@@ -104,27 +111,37 @@ const IMPORT_VIEWS = { halftone: vHalftone, opengym: vOpenGym, strap: vStrapImpo
 function sheetView() {
   if (pending) return (IMPORT_VIEWS[pending.type] || vImport)(pending);
   if (pop && POPS[pop.kind]) return part(POPS[pop.kind], pop);
-  return overlay?.type === 'why' ? vWhy(overlay.key) : '';
+  return overlay?.type === 'why' ? vWhy(overlay.key) : overSide() ? sidePage(overlay.key) : '';
 }
 function banners() {
-  const note = loadNote ? `<p class="flag banner">${loadNote} <button class="link" data-act="dismissnote" data-dismiss>OK</button></p>` : '';
+  const note = loadNote ? `<p class="flag banner">${loadNote} ${SAFE.undo ? '<button class="link" data-act="repairundo">Undo</button> ' : ''}<button class="link" data-act="dismissnote" data-dismiss>OK</button></p>` : '';
   const failed = !saveFailed ? '' : VH
     ? `Your changes could not be written to the app’s files (${esc(VAULT.err || 'unknown error')}). Free some space on the phone; the app keeps trying.`
     : 'Storage is full or blocked: changes are not being kept. Export a backup from You › Backup and data.';
   return note + (failed ? `<p class="flag banner">${failed}</p>` : '');
 }
 // A failure in one screen must never blank the app or touch stored data.
-function render() {
+// The frame (Shell.kt) is told where the page is after every drawing, even one that failed part way: a drawing that
+// threw before telling it left the frame's own screen on top of a sheet that had opened underneath, so + looked stuck.
+function render() { try { renderPage(); } finally { shellPush(); } }
+function renderPage() {
   if (!viewOnly || memoDay !== todayKey()) memo.clear();
   viewOnly = false; memoDay = todayKey(); softQueued = false;
+  // The step target's fortnightly look, then the week's calorie target (model.js).
+  settleSteps();
   settleTargets();
-  // An evidence sheet opened from a page keeps that page underneath it.
-  const base = overlay?.type === 'why' ? overlay.under : overlay;
+  // An evidence sheet (or, in landscape, a recording) opened from a page keeps that page underneath it.
+  const base = underOf(overlay);
   const adding = base?.type === 'add' && MEALS.some(m => m[0] === base.key), setting = FULL.includes(base?.type);
   const key = base ? `${base.type}-${base.key}` : tab + (tab === 'food' ? day : '');
+  const only = sheetOnly && key === screenKey && !!$('#view').firstChild;
+  sheetOnly = false;
+  const docked = document.body.classList.contains('docked');
   try {
-    paint($('#view'), banners() + pageView(base, adding, setting), key !== screenKey);
-    paint($('#sheet'), sheetView(), !$('#sheet .sheet'));
+    if (!only) paint($('#view'), banners() + pageView(base, adding, setting), key !== screenKey);
+    const sv = sheetView();
+    // A sheet that was closed is kept while it leaves (motion.js); one opened over it starts from where it is.
+    if (!sv && leaveSheet()) { /* leaving */ } else { if (sv) sheetTakeBefore(); paint($('#sheet'), sv, !$('#sheet .sheet')); }
     screenKey = key;
   } catch (err) {
     console.error(err);
@@ -141,18 +158,33 @@ function render() {
   // Black behind the page while a sheet is up, so the page recedes onto it (a class, not :has(), so it costs nothing).
   document.documentElement.classList.toggle('sheet-up', sheetUp && !adding && !setting);
   document.body.classList.toggle('noFab', tab === 'me' && !overlay);
+  // A tab (not a page over it): on a wide screen its cards flow into columns (styles.css, tablets).
+  document.body.classList.toggle('dash', !adding && !setting && !(base && base.type !== 'why'));
+  // A tab part with a single card (Insights › Long run) is drawn as one column, not half an empty screen.
+  const dash = document.body.classList.contains('dash') && matchMedia('(min-width: 900px)').matches;
+  if (!only) colsOne($('#view'), dash);
   $$('#tabs a').forEach(a => a.classList.toggle('on', !overlay && a.hash === '#' + tab));
   $('#tabs').style.setProperty('--i', Math.max(0, TABS.indexOf(tab)));
   $('#tabs').style.setProperty('--on', TABS.includes(tab) ? 1 : 0);
-  $('#tabs').style.setProperty('--tc', { today: 'var(--accent)', food: 'var(--fuel)', recovery: 'var(--heart)', review: 'var(--sleep)' }[tab] || 'var(--accent)');
+  $('#tabs').style.setProperty('--tc', TABC[tab] || 'var(--accent)');
   document.documentElement.classList.toggle('still', !motionOK());
-  sheetEntered(); sheetLift(); settle(); liveKick(); labKick(); bxKick(); stuKick();
-  warm();
+  // Each finishing touch on its own: one that throws is logged and the rest still run (a sheet left without its
+  // entrance, or the frame left untold, is a sheet that never appears).
+  const fit = () => { if (only && docked === document.body.classList.contains('docked')) fitNums($('#sheet')); else fitAfter(); };
+  for (const f of [wideAfter, fit, sheetEntered, sheetTakeAfter, sheetLift, settle, ctxAfter, depthAfter, zonesAfter, liveKick, labKick, bxKick, stuKick, toysAfter, tlAfter, warm]) {
+    try { f(); } catch (e) { logError(e, 'render:after'); }
+  }
 }
 // The other tabs, worked out ahead in the phone's idle moments after a screen is drawn: their figures land in the
 // cache, so moving to them later is a redraw, not a recalculation. One part per idle moment, and only while the
 // phone is idle; any change to the data starts it again.
-const WARM = { gen: -1, todo: [] };
+const WARM = { gen: -1, todo: [], input: 0, down: false };
+// A part can take a tenth of a second on a slow phone, and nothing can cut in while it runs: so none starts while a
+// finger is on the screen (a drag that follows it would stutter) or in the moment after it lifts, while what it let
+// go of springs home. A scroll is left alone: the browser moves the page without waiting for the app.
+for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'keydown']) {
+  addEventListener(t, () => { WARM.input = performance.now(); if (t.startsWith('pointer')) WARM.down = t === 'pointerdown'; }, { capture: true, passive: true });
+}
 function warm() {
   if (typeof requestIdleCallback !== 'function' || WARM.gen === memo.gen) return;
   WARM.gen = memo.gen;
@@ -163,6 +195,10 @@ function warm() {
     // A page or a recording is up: stop, and start again with the next drawing.
     if (overlay || pop || HR.mode) { WARM.gen = -1; return; }
     if (dl.timeRemaining() < 20) return requestIdleCallback(step);
+    // (A finger held past 4 s, or one whose lifting was never seen, no longer holds it back.)
+    // Nor while something on screen is still moving (a spring, a number counting, a toast sliding in), for up to 3 s.
+    const quiet = performance.now() - WARM.input;
+    if (quiet < 350 || (WARM.down && quiet < 4000) || (moving() && quiet < 3000)) return setTimeout(() => requestIdleCallback(step), 200);
     const [t, p] = WARM.todo.shift(), was = SUB[t];
     try { if (p) SUB[t] = p; VIEWS[t](); } catch (e) { /* shown, and logged, when the screen is opened */ }
     if (p) SUB[t] = was;
@@ -197,33 +233,53 @@ function route() {
     if (b && a in SUB) SUB[a] = b;
     else if (a === 'recovery' && nextTab !== wasTab && HR.mode) SUB.recovery = HR.mode === 'morning' ? 'rec' : HR.mode === 'workout' || HR.mode === 'hrr' ? 'cardio' : SUB.recovery;
   }
-  if (next?.type === 'why' && was) next.under = was.type === 'why' ? was.under : was;
+  if (next?.type === 'why' && was) next.under = underOf(was);
+  // On a tablet: a recording opens beside the list in landscape, and adding food is Food's own pane (wide.js).
+  if (next?.type === 'rec' && SIDEQ.matches) next.under = was ? underOf(was) : null;
+  if (next?.type === 'add' && WIDE.matches && MEALS.some(m => m[0] === next.key)) {
+    history.replaceState(history.state, '', '#food');
+    if (!paneMeal() || PANE.m !== next.key) { query = ''; cat = addNext && addNext !== 'find' ? addNext : 'usual'; ADDORDER.meal = null; }
+    PANE.m = next.key; next = null; nextTab = 'food';
+  }
+  // The pane's whole foods load in an idle moment once the tab is drawn; the large pack list waits for the search (wide.js).
+  if (!next && nextTab === 'food' && WIDE.matches) (self.requestIdleCallback || setTimeout)(() => wholeLoad().catch(e => logError(e, 'app:food lists')), { timeout: 1500 });
   if (next?.type === 'add') { offLoad().catch(e => logError(e, 'app:food lists')); wholeLoad().catch(e => logError(e, 'app:food lists')); }
   if (next?.type === 'add' && was?.type !== 'add') { query = ''; cat = addNext && addNext !== 'find' ? addNext : 'usual'; ADDORDER.meal = null; }
   const page = o => o && (o.type === 'add' || FULL.includes(o.type));
+  // A page turned by the header band, the tab bar or the arrow keys has already moved there under the finger: it is
+  // drawn in place, with no transition of its own (zones.js). Anything else that moves the screen ends a page turn.
+  const landing = pagerLanding();
+  if (!landing && (PG.kind || PG.anim)) pagerDone();
   let dir = null, top = false;
-  if (next?.type === 'why' || was?.type === 'why') dir = null;
+  if (overSide(next) || overSide(was)) dir = null;
   else if (page(next) && was?.type === 'add' && next.type === 'add') { dir = null; }
   else if (page(next) && !(page(was) && was.key === next.key)) { dir = 'push'; top = true; if (!page(was)) scrollMem[wasTab] = scrollY; }
   else if (!page(next) && page(was)) dir = 'pop';
   else if (!next && !was && nextTab !== wasTab) {
     if (nextTab === 'me') { dir = 'push'; scrollMem[wasTab] = scrollY; top = true; }
     else if (wasTab === 'me') dir = 'pop';
-    else { dir = TABS.indexOf(nextTab) > TABS.indexOf(wasTab) ? 'fwd' : 'back'; top = true; buzz('tick'); }
+    else { dir = TABS.indexOf(nextTab) > TABS.indexOf(wasTab) ? 'fwd' : 'back'; top = true; if (!landing) buzz('tick'); }
   }
+  // What a page opened from a tab (or from You) lies over, for the header band's Back (zones.js).
+  if (dir === 'push') UNDER[next ? `${next.type}-${next.key}` : nextTab] = page(was) ? null : { tab: wasTab };
   const go = () => {
     if (seq !== routeSeq) return;
     overlay = next; tab = nextTab; pop = null;
     renderView();
     if (top) scrollTo(0, 0);
     else if (dir === 'pop') scrollTo(0, scrollMem[tab] || 0);
-    if (addNext === 'find' && overlay?.type === 'add') setTimeout(() => $('#q')?.focus(), 60);
+    if (addNext === 'find' && addMeal()) setTimeout(() => typeIn($('#q')), 60);
     addNext = null;
+    if (landing) pagerLanded();
   };
-  dir ? transition(dir, go) : go();
+  // From tab to tab on a phone (a tap or the tab bar's slide): drawn at once, sliding in from its side (zones.js),
+  // unless a tapped ring is morphing into it.
+  const morphs = typeof MORPH !== 'undefined' && MORPH.src && performance.now() - MORPH.src.t < 600;
+  if ((dir === 'fwd' || dir === 'back') && !landing && !morphs && !WIDE.matches) { go(); slideIn(dir === 'fwd' ? 1 : -1); }
+  else dir && !landing ? transition(dir, go) : go();
 }
 function goBack() { if (history.length > 1) history.back(); else location.hash = tab; }
-function refreshAdd() { const m = overlay.key; paint($('#rows'), addRows(m)); $('#foot').innerHTML = addFoot(m); settle(); }
+function refreshAdd() { if (paneMeal()) return render(); const m = overlay.key; paint($('#rows'), addRows(m)); $('#foot').innerHTML = addFoot(m); settle(); }
 // The app may stay open past midnight: the view moves on with the date if you were looking at today.
 function rollDay() { const t = todayKey(); if (t !== lastToday) { if (day === lastToday) day = t; lastToday = t; return true; } return false; }
 function applyTheme() {
@@ -233,6 +289,7 @@ function applyTheme() {
   nat('setTheme', dark);
   // Each meta keeps its own scheme's colour under 'system'; a chosen theme puts its colour on both.
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', t === 'system' ? (/dark/.test(m.media) ? '#0c0c0b' : '#f6f5f2') : dark ? '#0c0c0b' : '#f6f5f2'));
+  applyEvening();
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 
@@ -243,12 +300,13 @@ const ACT = {
   dismissnote: () => { loadNote = ''; render(); },
   q: el => {
     const m = el.dataset.m, f = pickFood(el.dataset.id), d = +el.dataset.d, was = (S.food[day] || []).some(x => x.m === m && x.id === f?.id);
+    const inAdd = overlay?.type === 'add' || !!el.closest('#addpane');
     // From the diary, a chip pressed twice in a moment is one press (in the add list, + and − repeat on purpose).
-    if (overlay?.type !== 'add' && d > 0 && doubleTap(`${day}|${m}|${el.dataset.id}`)) return;
+    if (!inAdd && d > 0 && doubleTap(`${day}|${m}|${el.dataset.id}`)) return;
     const sn = snapDay();
     bump(m, f, d);
-    if (overlay?.type !== 'add' && f && d > 0 && !was) addedToast(`${f.n} · ${whereTo(m)}`, sn, f.k * d, d);
-    return overlay?.type === 'add' ? refreshAdd() : render();
+    if (!inAdd && f && d > 0 && !was) addedToast(`${f.n} · ${whereTo(m)}`, sn, f.k * d, d);
+    return inAdd ? refreshAdd() : render();
   },
   thali: el => { const [name, parts] = THALI[+el.dataset.i], sn = snapDay(), b = totals(day).k; for (const [id, n] of parts) bump(el.dataset.m, food(id), n); buzz('ok'); addedToast(`${name} · ${whereTo(el.dataset.m)}`, sn, totals(day).k - b); refreshAdd(); },
   cat: el => {
@@ -296,12 +354,21 @@ const ACT = {
     // A day marked complete teaches the burn model what you eat: one with too little in it teaches it wrong.
     if (on && k < T.kcal * FS.thin) { buzz('warn'); toast(`Only ${fmt(k)} kcal logged. Marked complete, it would teach your burn that you eat this little.`, 7000, { label: 'Undo', fn: () => { if (was === undefined) delete S.full[day]; else S.full[day] = was; save(); render(); } }); }
   },
+  // One tap on an empty main meal: you skipped it, so the day can be complete without it. A second tap takes it back.
+  skip: el => {
+    const m = el.dataset.m;
+    if (!MAIN_MEALS.includes(m)) return;
+    const L = S.skip[day] || [], on = !L.includes(m);
+    S.skip[day] = on ? [...L, m] : L.filter(x => x !== m);
+    if (!S.skip[day].length) delete S.skip[day];
+    save(); buzz('tick'); render();
+  },
   profile: () => {
     const dob = $('#p_dob').value, age = (Date.now() - Date.parse(dob)) / (365.25 * DAY);
     Object.assign(S.profile, {
       sex: $('#p_sex').value, dob: DATE.test(dob) && age >= 12 && age <= 100 ? dob : S.profile.dob,
       h: num($('#p_h').value, 120, 230) ?? S.profile.h, w0: num($('#p_w0').value, 30, 250) ?? S.profile.w0,
-      waist0: num($('#p_waist0').value, 40, 200) ?? S.profile.waist0, days: +$('#p_days').value,
+      waist0: num($('#p_waist0').value, 40, 200) ?? S.profile.waist0, days: $('#p_days') ? +$('#p_days').value : trainDays(),
     });
     save(); buzz('ok'); render(); toast('Profile saved');
   },
@@ -318,26 +385,39 @@ const ACT = {
   },
   refresh: () => refreshAll(),
   install: () => { installEvt?.prompt(); installEvt = null; },
-  export: () => { S.meta.exported = todayKey(); save(); saveText(`health-${todayKey()}.json`, backupText()); render(); },
+  // In a browser the text handed to the download is read back from its Blob and checked (safe.js); in the app,
+  // Files.kt reads the file back.
+  export: () => {
+    S.meta.exported = todayKey(); save();
+    const text = backupText(), name = `health-${todayKey()}.json`;
+    if (NATIVE) nat('saveFileChecked', name, 'application/json', text, bkSum(text));
+    else { const blob = saveText(name, text); bkCheckText(text, blob, 'a downloaded file').then(() => { render(); toast('Exported and checked'); }); }
+    render();
+  },
+  // The repair made on open, undone: the data goes back to the copy as it was read.
+  repairundo: () => { if (SAFE.undo && restoreSnapshot(SAFE.undo)) { SAFE.undo = null; SAFE.report = null; loadNote = ''; render(); toast('Repair undone'); } else toast('That copy could not be read'); },
   import: () => $('#imp').click(),
   importok: () => {
-    snapshot('Before importing a backup');
+    const sid = snapshot('Before importing a backup');
     const recs = pending.recs;
     S = sanitize(pending.data); S.meta.welcomed = true; pending = null; save(); applyTheme(); buzz('done');
     // The backup's recordings join the ones here: nothing here is removed, and a newer edit wins.
     if (Array.isArray(recs)) recMerge(recs);
     recMigrate();
     render();
-    toast('Imported', 7000, { label: 'Undo', fn: () => { restoreSnapshot(); applyTheme(); render(); toast('Import undone'); } });
+    toast('Imported', 7000, { label: 'Undo', fn: () => { restoreSnapshot(sid); applyTheme(); render(); toast('Import undone'); } });
     syncNow();
   },
   importno: () => { pending = null; render(); },
   move: () => moveToApp(),
-  sync: () => { buzz('tick'); syncNow(); },
+  // The button turns to Syncing… at once (the read itself takes a few seconds); a tap while one runs says so.
+  sync: () => { buzz('tick'); if (NATIVE && SYNC.busy) return toast('Already reading Health Connect'); syncNow(); if (NATIVE) renderSoft(); },
+  stepsrc: el => { S.settings.stepSrc = el.dataset.v; const n = stepsRepick(); save(); buzz('ok'); render(); if (n) toast(`Steps taken again for ${plural(n, 'day')}`); },
   hcwrite: el => { S.settings.hcWrite = el.dataset.v; save(); buzz('ok'); render(); if (el.dataset.v === 'on') hcwPush(); },
   fullsync: () => syncNow(90),
   hcask: () => hcAsk(),
   zepp: () => openZepp(),
+  scrallow: () => { buzz('tick'); nat('scrOpen'); },
   htr: el => { if (HT.k === el.dataset.v) return; HT.k = el.dataset.v; buzz('tick'); renderView(); },
   jump: el => {
     const id = el.dataset.to, owner = SUBOF[id];
@@ -364,6 +444,15 @@ const ACT = {
 };
 
 SWIPE.rmread = el => ACT.rmread(el);
+// A link to the address already open fires no hashchange: it goes back to the top of that screen or part, so a tap
+// on Today from Today, or on a review tile that names the part already shown, still answers.
+document.addEventListener('click', e => {
+  const l = e.target.closest?.('a[href^="#"]');
+  if (!l || e.defaultPrevented || l.closest('[data-act]') || l.getAttribute('href') !== (location.hash || '#today')) return;
+  e.preventDefault(); buzz('tick');
+  scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' });
+  route();
+});
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el || el.tagName === 'INPUT') return;
@@ -373,7 +462,7 @@ document.addEventListener('click', e => {
   if (ACT[a]) return ACT[a](el);
   const ta = todayAct(a, el);
   if (ta === 'nav') { e.preventDefault(); return; }
-  if (ta || scanAct(a, el) || trainAct(a, el) || foodAct(a, el) || setAct(a, el) || ogAct(a, el) || labAct(a, el) || stuAct(a, el) || recAct(a, el) || bxAct(a, el) || checkAct(a, el) || wvAct(a, el) || weekAct(a, el)) return;
+  if (ta || flowAct(a, el) || scanAct(a, el) || trainAct(a, el) || foodAct(a, el) || setAct(a, el) || ogAct(a, el) || devAct(a) || labAct(a, el) || stuAct(a, el) || recAct(a, el) || bxAct(a, el) || checkAct(a, el) || wvAct(a, el) || weekAct(a, el) || expAct(a, el) || tlAct(a, el)) return;
   if (a.startsWith('hr')) return hrAct(a, el);
   if (a.startsWith('w')) return watchAct(a);
 });
@@ -401,7 +490,7 @@ document.addEventListener('input', e => {
   if (/^c_/.test(e.target.id)) { customCheck(); return; }
   if (e.target.id !== 'q') return;
   query = e.target.value;
-  paint($('#rows'), addRows(overlay.key));
+  paint($('#rows'), addRows(addMeal()));
   const clr = $('.searchbar .clr'); if (clr) clr.hidden = !query;
   $$('#chips button').forEach(b => b.classList.toggle('on', !query && b.dataset.c === cat));
 });
@@ -452,6 +541,11 @@ document.addEventListener('change', e => {
 });
 
 addEventListener('hashchange', route);
+// Turning a tablet (or resizing a window) across 900 px swaps the bottom bar for the rail: draw the columns again.
+// The add page open as the window widens becomes Food's pane.
+// Across the line between a phone's layout and a tablet's (a pop-up or split window can cross it), the + button moves
+// from the tab bar to the rail: the quick log held open beside its old place closes, and any sheet is settled.
+WIDE.addEventListener?.('change', () => { if (QUICK.on) quickClose(); sheetSettle(); overlay?.type === 'add' && WIDE.matches ? route() : renderSoft(); });
 // Closing the page or the app: anything save() queued is written now.
 addEventListener('pagehide', () => { recDraftNow(); flushMirror(); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab === 'me' && !overlay) render(); });
@@ -468,13 +562,17 @@ applyTheme();
 if (backfillMacros()) save();
 dailyBackup();
 navigator.storage?.persist?.().catch(() => {}); // the browser may refuse: storage is then best effort, which the app already handles
-if (NATIVE) { document.documentElement.classList.add('native'); crashIn(); hcCheck(); backupInfo(); autoBackup(); ogInfo(); ogAuto(); remindStatus(); remindPlan(); strapAuto(); }
+if (NATIVE) { document.documentElement.classList.add('native'); crashIn(); hcCheck(); backupInfo(); autoBackup(); ogInfo(); ogAuto(); remindStatus(); remindPlan(); strapAuto(); devInfo(); devScan(); actIn(); setInterval(() => { if (!document.hidden) devScan(); }, DEV_LOOK); }
 if (recovered) save();
 updatedNotice();
 // In a browser, IndexedDB may hold a newer copy than localStorage (localStorage was full or cleared).
 idbNewer().then(n => { if (n) { S = n; loadNote = 'Restored your latest data from the browser’s second copy.'; save(); render(); } });
 recInit().catch(e => { logError(e); RSTORE.ready = true; });
+// Opened on Today: the morning check or the meal that is due may come first (flow.js).
+ctxOpen();
 route();
+// Once the first screen is up and the phone is idle: the native engine's check of your data (store.js).
+if (NATIVE) setTimeout(() => (self.requestIdleCallback || setTimeout)(vaultHandover, { timeout: 8000 }), 3000);
 fresh('fwd');
 if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 // Loaded: this file ran to the end.
