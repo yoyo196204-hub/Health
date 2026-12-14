@@ -5064,6 +5064,7 @@
    "motion": "system",
    "theme": "system",
    "evening": "off",
+   "pet": "on",
    "shakeUndo": "off",
    "amOpen": "on",
    "mealOpen": "on",

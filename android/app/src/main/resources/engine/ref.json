@@ -492,6 +492,13 @@
    ],
    "def": "21"
   },
+  "pet": {
+   "allowed": [
+    "on",
+    "off"
+   ],
+   "def": "on"
+  },
   "shakeUndo": {
    "allowed": [
     "on",

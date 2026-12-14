@@ -157,7 +157,7 @@ function vSetFeel() {
   const s = S.settings;
   return `${sec('Haptics', seg('haptics', [['full', 'Full'], ['subtle', 'Subtle'], ['off', 'Off']],
       s.haptics) + para(s.haptics === 'off' ? 'No vibration at all.' : s.haptics === 'subtle'
-      ? 'Only for saves, finished sets, removals and warnings.' : 'Saves, finishes and warnings, plus a detent as a dial turns. Taps never vibrate.') +
+      ? 'Only for saves, finished sets, removals and warnings.' : 'Saves, finishes, warnings and dial detents. Taps never vibrate.') +
       `<div class="rowb tight">${['detent', 'ok', 'done', 'warn'].map(k => `<button class="mini" data-act="trybuzz" data-v="${k}">${{ detent: 'Dial', ok: 'Saved', done: 'Finished', warn: 'Refused' }[k]}</button>`).join('')}</div>`)}
     ${sec('Sound', seg('sound', [['key', 'Key moments'], ['all', 'Every touch'], ['off', 'Off']], s.sound) + para(s.sound === 'off' ? 'No sounds.' : s.sound === 'all' ? 'A sound with every haptic.' : 'Saves, finishes, the strap and the pacer. Taps stay silent.') +
       (s.sound === 'off' ? '' : `<h3>Loudness</h3>${seg('sndVol', [['soft', 'Soft'], ['normal', 'Normal'], ['loud', 'Loud']],
@@ -170,6 +170,7 @@ function vSetFeel() {
     ${sec('Motion', seg('motion', [['system', 'As the phone'], ['full', 'Full'], ['reduced', 'Reduced']], s.motion) + para('Reduced: no motion.'))}
     ${sec('Theme', seg('theme', [['system', 'As the phone'], ['light', 'Light'], ['dark', 'Dark']], s.theme))}
     ${sec('Evening', seg('evening', [['off', 'Off'], ['20', '8 pm'], ['21', '9 pm'], ['22', '10 pm']], s.evening))}
+    ${sec('Pet', seg('pet', [['on', 'On'], ['off', 'Off']], s.pet))}
     ${meterSection()}`;
 }
 
@@ -388,6 +389,7 @@ function setAct(a, el) {
     case 'battask': nat('batteryAsk'); buzz('tick'); return true;
     case 'trybuzz': { const was = s.haptics; if (was === 'off') toast('Haptics are off'); buzz(v); return true; }
     case 'motion': return set('motion', v);
+    case 'pet': return set('pet', v);
     case 'devmeter': meterDevSet(v === 'on'); buzz('tick'); render(); return true;
     case 'meterstart': meterStart(); buzz('tick'); render(); return true;
     case 'meterstop': meterStop(true); return true;

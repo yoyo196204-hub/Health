@@ -770,7 +770,9 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       await p2.evaluate(([a, x]) => __fromNative('act', { act: a, d: x }), [act, d]); await p2.waitForTimeout(450);
       // The weigh-in is the shell's own sheet (Sheet.kt), drawn over its Today: no cover, and its figures handed over.
       // So is the log (+): its groups and tiles handed over, each with the act the page's own tile carries.
-      if (act === 'weigh' || act === 'log') { const m = await p2.evaluate(() => window.__sh[window.__sh.length - 1]); assert.strictEqual(m.cover, false, `the ${act} sheet is drawn by the shell`); assert.strictEqual(m.sheet?.kind, act); assert.ok(m.today, 'over the shell\'s Today'); }
+      if (act === 'weigh' || act === 'log') { const m = await p2.evaluate(() => window.__sh[window.__sh.length - 1]); assert.strictEqual(m.cover, false, `the ${act} sheet is drawn by the shell`); assert.strictEqual(m.sheet?.kind, act); assert.ok(m.today, 'over the shell\'s Today');
+        if (act === 'weigh') { assert.strictEqual(m.today.pet, true, 'Bean is on unless turned off');
+        const off = await p2.evaluate(async () => { const tick = () => new Promise(r => setTimeout(r, 30)); S.settings.pet = 'off'; shellPush(); await tick(); const x = window.__sh[window.__sh.length - 1].today?.pet; S.settings.pet = 'on'; shellPush(); await tick(); return x; }); assert.strictEqual(off, false, 'Me > Feel > Pet off hides Bean'); } }
       else assert.strictEqual(await cover(), true, `${act}: the sheet covers the shell's Today`);
       // A meal's + opens that meal's add page; the others open a sheet.
       if (kind) { assert.ok(await p2.evaluate(() => !!document.querySelector('#sheet .sheet')), `${act}: a sheet is up`); assert.strictEqual(await p2.evaluate(() => pop?.kind), kind); }
@@ -801,6 +803,29 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
         await p2.evaluate(() => __fromNative('act', { act: 'log', d: {} })); await p2.waitForTimeout(450);
       }
       if (!kind) assert.deepStrictEqual(await p2.evaluate(() => [overlay?.type, overlay?.key]), ['add', 'breakfast']);
+      // Adding food is drawn by the shell too (Add.kt): a search typed there runs here, and a row's tap adds it.
+      if (!kind) {
+        const last = () => p2.evaluate(() => window.__sh[window.__sh.length - 1].add);
+        let A = await last();
+        assert.ok(A && A.m === 'breakfast' && A.rows.length > 3 && A.cats.some(c => c.on), 'the add page is handed over');
+        assert.ok(!/[<>]/.test(JSON.stringify(A)), 'no markup reaches the shell');
+        await p2.evaluate(() => __fromNative('query', { q: 'dal' })); await p2.waitForTimeout(250);
+        A = await last();
+        const r = A.rows.find(x => x.kind === 'food' && /dal/i.test(x.l));
+        assert.ok(A.q === 'dal' && r && r.act === 'q' && r.d.id && r.d.m === 'breakfast', 'the search runs on the page');
+        const n0 = await p2.evaluate(() => (S.food[day] || []).length);
+        await p2.evaluate(x => __fromNative('act', { act: 'q', d: { ...x.d, d: '1' } }), r); await p2.waitForTimeout(250);
+        assert.strictEqual(await p2.evaluate(() => (S.food[day] || []).length), n0 + 1, 'a tap in the shell adds it');
+        A = await last();
+        assert.ok(A.rows.find(x => x.d.id === r.d.id)?.qty, 'and the row shows how many');
+        await p2.evaluate(x => __fromNative('act', { act: 'q', d: { ...x.d, d: '-1' } }), r); await p2.waitForTimeout(150);
+        // A hold opens the portion sheet, which is the page's: the shell's add page steps aside for it.
+        await p2.evaluate(x => __fromNative('act', { act: 'portionof', d: { id: x.d.id, m: 'breakfast' } }), r); await p2.waitForTimeout(300);
+        assert.strictEqual(await p2.evaluate(() => pop?.kind), 'portion');
+        assert.strictEqual(await last(), null, 'the portion sheet is the page\'s');
+        await p2.evaluate(() => closePop()); await p2.waitForTimeout(300);
+        await p2.evaluate(() => __fromNative('query', { q: '' })); await p2.waitForTimeout(150);
+      }
       if (act === 'weigh') {
         const v0 = await p2.evaluate(() => +document.querySelector('#wgin').value);
         await p2.tap('#sheet .step[data-d="1"]'); await p2.waitForTimeout(150);

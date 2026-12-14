@@ -40,6 +40,7 @@
    "motion": "system",
    "theme": "system",
    "evening": "21",
+   "pet": "on",
    "shakeUndo": "off",
    "amOpen": "on",
    "mealOpen": "on",
@@ -13990,7 +13991,8 @@
        "href": "#food"
       }
      ],
-     "start": null
+     "start": null,
+     "pet": true
     },
     "food": {
      "k": "2026-11-20",
@@ -18820,7 +18822,8 @@
        "href": "#food"
       }
      ],
-     "start": null
+     "start": null,
+     "pet": true
     },
     "food": {
      "k": "2026-11-20",
@@ -23650,7 +23653,8 @@
        "href": "#food"
       }
      ],
-     "start": null
+     "start": null,
+     "pet": true
     },
     "food": {
      "k": "2026-11-20",
@@ -28483,7 +28487,8 @@
        "href": "#food"
       }
      ],
-     "start": null
+     "start": null,
+     "pet": true
     },
     "food": {
      "k": "2026-11-20",
@@ -33368,7 +33373,8 @@
        "href": "#food"
       }
      ],
-     "start": null
+     "start": null,
+     "pet": true
     },
     "food": {
      "k": "2026-11-20",
@@ -38217,7 +38223,8 @@
        "href": "#food"
       }
      ],
-     "start": null
+     "start": null,
+     "pet": true
     },
     "food": {
      "k": "2026-11-20",

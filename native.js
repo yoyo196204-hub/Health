@@ -548,7 +548,7 @@ function countDays(days) {
 // page still works every figure out and hands the shell plain values after each drawing, ready to show: the shell does
 // no sums of its own until the engine moves to Kotlin. A tap there comes back as an act, run here exactly as the same
 // tap on the page would run, so there is one way each thing is done.
-const SHELL = { on: !!(NATIVE && typeof NATIVE.shell === 'function'), last: '', queued: false, wrapped: false, toastFn: null, drawn: false };
+const SHELL = { on: !!(NATIVE && typeof NATIVE.shell === 'function'), last: '', queued: false, wrapped: false, toastFn: null, drawn: false, find: 0 };
 if (SHELL.on) document.documentElement.classList.add('nshell');
 const plainText = s => String(s ?? '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 // A card's link or act ('href="#x"', 'data-act="addto" data-m="lunch"') as data the shell can send back.
@@ -575,6 +575,7 @@ function shellToday() {
     steps: { v: S.steps[k] ?? null, goal: factOf('stepTarget').value, active: A.n ? Math.round(A.who) : null },
     insights: H.map(x => ({ t: plainText(x.t), c: colourOf({ food: '--fuel', heart: '--heart', sleep: '--sleep', body: '--body', move: '--move', train: '--move' }[x.dom]), href: x.href })),
     start: early ? { left: DATA_MIN - dataDays(), strap: strapInUse() } : null,
+    pet: S.settings.pet !== 'off',
   };
 }
 // Food, drawn by the shell (android/app/src/main/java/app/health/Food.kt): the diary of the day being shown, as plain
@@ -812,7 +813,7 @@ function shellSheet() {
 }
 // The log sheet (+), drawn by the shell too (Sheet.kt LogSheet): its groups, tiles and day tags read out of the page's
 // own sheet (view-today.js vLog), so a tap on one does exactly what the page's tile does (NEV.act).
-const SHELL_DATA = /^(m|k|c|s|v|now)$/;
+const SHELL_DATA = /^(m|k|c|s|v|now|id|d|i)$/;
 function shellLog() {
   if (pop?.kind !== 'log' || WIDE.matches) return null;
   const D = shellDom(part(vLog)), groups = [];
@@ -832,6 +833,44 @@ function shellLog() {
   }
   return { kind: 'log', title: shellTxt(D, 'h1'), hint: shellTxt(D, '.eyebrow'), groups };
 }
+// Adding food, drawn by the shell (Food.kt AddScreen) on a phone: the meal, the search, the lists and what the meal
+// comes to, read out of the page's own add page (view-food.js addHead, addRows, addFoot). The two forms (Quick add
+// and Mine) and any sheet over the list stay the page's. The search is typed in the shell and run here (NEV.query).
+function shellAdd() {
+  if (overlay?.type !== 'add' || WIDE.matches || pop || QUICK.on) return null;
+  if (!query.trim() && (cat === 'quick' || cat === 'mine')) return null;
+  const m = overlay.key, D = shellDom(`${addHead(m)}<footer>${addFoot(m)}</footer>`), acts = el => {
+    const d = {}; for (const [a, v] of Object.entries(el?.dataset || {})) if (SHELL_DATA.test(a)) d[a] = v; return d;
+  };
+  const rows = [...D.querySelectorAll('#rows > li')].map(li => {
+    if (li.classList.contains('subhead')) return { kind: 'head', l: shellTxt(li) };
+    if (li.classList.contains('empty')) return { kind: 'empty', l: shellTxt(li, '.nm') || shellTxt(li), s: shellTxt(li, '.nm') ? shellTxt(li, '.grow > .sub') : '',
+      btns: [...li.querySelectorAll('button[data-act]')].map(b => ({ l: plainText(b.textContent), act: b.dataset.act, d: acts(b) })) };
+    if (li.classList.contains('form')) return null;
+    const main = li.querySelector('[data-act]') || li, subs = [...li.querySelectorAll('.grow > .sub')].map(x => plainText(x.textContent)).filter(Boolean);
+    const plate = li.dataset.act === 'plate' || li.dataset.act === 'thali';
+    return {
+      kind: plate ? 'plate' : 'food', l: shellTxt(li, '.nm'), s: subs.join(' · '), k: shellTxt(li, '.fk b'), qty: shellTxt(li, '.qty'),
+      act: plate ? li.dataset.act : main.dataset.act || '', d: acts(plate ? li : main), id: li.dataset.id || '', yours: !!li.querySelector('.tag'),
+      edit: li.querySelector('[data-act="cedit"]') ? 1 : 0, del: plate && li.querySelector('[data-act="delplate"]') ? acts(li.querySelector('[data-act="delplate"]')) : null,
+    };
+  }).filter(Boolean);
+  const F = D.querySelector('footer');
+  return {
+    m, title: `Add to ${mealName(m).toLowerCase()}`, sub: day === todayKey() ? 'Food · today' : `Food · ${dateLabel(day, { weekday: 'short', day: 'numeric', month: 'short' })}`, k: day,
+    meals: MEALS.map(([v, l]) => [v, l]), q: query, find: SHELL.find,
+    cats: [...D.querySelectorAll('#chips button')].map(b => ({ c: b.dataset.c, l: plainText(b.firstChild?.textContent || b.textContent), n: shellTxt(b, '.cnt'), on: b.classList.contains('on') })),
+    rows, foot: { t: shellTxt(F, 'b'), s: shellTxt(F, '.sub'), over: !!F?.querySelector('.down') },
+  };
+}
+// The search typed in the shell: the same as typing in the page's own box.
+NEV.query = r => {
+  if (typeof r?.q !== 'string' || overlay?.type !== 'add') return;
+  query = r.q.slice(0, 60);
+  const q = $('#q'); if (q && q.value !== query) q.value = query;
+  const rows = $('#rows'); if (rows) paint(rows, addRows(addMeal()));
+  shellPush();
+};
 // A row swiped in the shell: the same as the page's own swipe (view-food.js SWIPE), on the same entry.
 NEV.swipe = r => {
   if (!r || !/^(fdelrow|fagain)$/.test(r.s) || !Number.isInteger(r.i) || !SWIPE[r.s]) return;
@@ -858,7 +897,8 @@ function shellPush() {
   SHELL.queued = true;
   Promise.resolve().then(() => {
     SHELL.queued = false;
-    let today = null, food = null, heart = null, insights = null, you = null, sheet = null;
+    let today = null, food = null, heart = null, insights = null, you = null, sheet = null, add = null;
+    if (overlay?.type === 'add') try { add = shellAdd(); } catch (e) { logError(e); }
     if (tab === 'today' && !overlay) try { today = shellToday(); } catch (e) { logError(e); }
     if (tab === 'food' && !overlay) try { food = shellFood(); } catch (e) { logError(e); }
     if (tab === 'recovery' && !overlay) try { heart = shellHeart(); } catch (e) { logError(e); }
@@ -872,15 +912,16 @@ function shellPush() {
     const cover = !!overlay || QUICK.on || (!!pop && !sheet) || (document.body.classList.contains('sheet-open') && !sheet && !leaving);
     SHELL.sheet = !!sheet || !!leaving;
     SHELL.drawn = !cover && screen;
+    SHELL.add = !!add;
     // With Insights or You, what only the phone knows, so the app's own engine can work out the same screen (NativeToday.kt).
     const phone = insights || you ? { ck: checkSummary(), backup: !!BACKUP.folder, synced: !!SYNC.status?.granted?.length, version: APP?.version || '', build: BUILD,
       update: buildAge() >= 21 || !!UPD.up, og: ogPlanStale() } : null;
-    const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, phone, sheet, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
+    const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, phone, sheet, add, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
   });
 }
 function shellToast(msg, ms, action) {
-  if (!SHELL.on || !SHELL.drawn || overlay || QUICK.on || typeof NATIVE.shellToast !== 'function') return;
+  if (!SHELL.on || !(SHELL.drawn && !overlay || SHELL.add) || QUICK.on || typeof NATIVE.shellToast !== 'function') return;
   SHELL.toastFn = action && typeof action.fn === 'function' ? action.fn : null;
   nat('shellToast', JSON.stringify({ msg: plainText(msg), ms: ms || 2400, label: SHELL.toastFn ? plainText(action.label) : '' }));
 }

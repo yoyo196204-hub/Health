@@ -269,6 +269,7 @@ function route() {
     if (top) scrollTo(0, 0);
     else if (dir === 'pop') scrollTo(0, scrollMem[tab] || 0);
     if (addNext === 'find' && addMeal()) setTimeout(() => typeIn($('#q')), 60);
+    if (addNext === 'find' && addMeal()) SHELL.find++;
     addNext = null;
     if (landing) pagerLanded();
   };
@@ -308,6 +309,8 @@ const ACT = {
     if (!inAdd && f && d > 0 && !was) addedToast(`${f.n} · ${whereTo(m)}`, sn, f.k * d, d);
     return inAdd ? refreshAdd() : render();
   },
+  // Held in the shell's add list: the same portion sheet as a hold on the page's row.
+  portionof: el => { if (el.dataset.id && el.dataset.m) PRESS.food(el); },
   thali: el => { const [name, parts] = THALI[+el.dataset.i], sn = snapDay(), b = totals(day).k; for (const [id, n] of parts) bump(el.dataset.m, food(id), n); buzz('ok'); addedToast(`${name} · ${whereTo(el.dataset.m)}`, sn, totals(day).k - b); refreshAdd(); },
   cat: el => {
     cat = el.dataset.c; if (cat !== 'quick') query = ''; buzz('tick'); render();
