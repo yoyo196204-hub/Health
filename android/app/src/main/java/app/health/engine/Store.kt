@@ -598,6 +598,11 @@ class Ref private constructor(m: J) {
     /** The foods each meal offers before you have your own (data.js USUAL), and the veg protein the coach reaches for, in order (GAP). */
     val usual = (m["usual"] as J).mapValues { it.value as List<String> }
     val gap = m["gap"] as List<String>
+    /** The evidence sheets there are (data.js EVID), so a "Why" link is offered only where one exists; and the words of
+     *  the phone-at-night card before it can read (view-recovery.js SCR_ASK, SCR_WAIT). */
+    val evid = (m["evid"] as List<String>).toHashSet()
+    val scrAsk = m["scrAsk"] as String
+    val scrWait = m["scrWait"] as String
 
     companion object {
         val get: Ref by lazy {

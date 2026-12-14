@@ -38,6 +38,33 @@ piece('play.js', /^function blockPlan[\s\S]*?\n}\n/m);
 piece('flow.js', /^const DUE = [\s\S]*?\n};\n/m);
 piece('flow.js', /^const DONE_WORDS = .*$/m);
 piece('view-timeline.js', /^function tlCompact.*$/m);
+// Heart as the shell draws it (native.js shellHeart): the recovery hero, the HRV and resting charts, illness, sleep, its
+// timing and the watch's nights (view-recovery.js), the illness reasons (view-today.js) and the Why link (ui.js), from the
+// page's files. Page state a phone would hold (the strap, the sync, which sub-tab) is set to a closed app's: idle.
+piece('ui.js', /^function why\(.*$/m);
+piece('ui.js', /^const SUB = .*$/m);
+piece('view-today.js', /^function illReasons[\s\S]*?\n}\n/m);
+piece('view-recovery.js', /^const VERDICT = .*$/m);
+piece('view-recovery.js', /^function heroParts[\s\S]*?\n}\n/m);
+piece('view-recovery.js', /^function hrvRangeSure.*$/m);
+piece('view-recovery.js', /^function hrvData[\s\S]*?\n}\n/m);
+piece('view-recovery.js', /^function rhrData[\s\S]*?\n}\n/m);
+piece('view-recovery.js', /^function sleepData[\s\S]*?\n}\n/m);
+piece('view-recovery.js', /^function sleepTimingData[\s\S]*?\n}\n/m);
+piece('view-recovery.js', /^const scrLate = [\s\S]*?(?=\nfunction screenSection)/m);
+piece('view-recovery.js', /^function screenLine[\s\S]*?\n}\n/m);
+piece('view-recovery.js', /^function nightData[\s\S]*?\n}\n/m);
+piece('view-recovery.js', /^function o2Line[\s\S]*?\n}\n/m);
+piece('view-recovery.js', /^function V7.*$/m);
+piece('view-recovery.js', /^const HT = .*$/m);
+piece('view-recovery.js', /^function amCardDue.*$/m);
+piece('flow.js', /^function ctxLine[\s\S]*?\n}\n/m);
+piece('native.js', /^function watchWrote[\s\S]*?\n}\n/m);
+piece('native.js', /^function watchApp\(\)[\s\S]*?\n}\n/m);
+piece('native.js', /^const watchAppHere = .*$/m);
+piece('native.js', /^\/\/ Heart, drawn by the shell[\s\S]*?(?=\n\/\/ Insights, drawn by the shell)/m);
+SCRIPTS.push(new vm.Script(`var NATIVE = null, APP = null, WIDE = { matches: false }, CTX = {}, tab = 'recovery', REFRESH = { on: false };
+  var HR = { conn: 'idle', mode: null, bpm: null, msg: '' }, SYNC = { busy: false, err: '', status: null };`, { filename: 'heart-idle' }));
 
 // The engine on a page without a browser, whose clock reads noon on `today` (or the time given).
 function engine(today, hm = '12:00') {
@@ -828,6 +855,7 @@ function ref() {
     progDays: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, p.days])),
     exd: Object.fromEntries(Object.entries(EXD).map(([k, e]) => [k, { n: e.n, eq: e.eq, demand: e.demand, sh: e.sh, hits: e.hits }])),
     home: HOME, shoulderSub: SHOULDER_SUB, mealIcon: MEAL_IC, usual: USUAL, gap: GAP,
+    evid: Object.keys(EVID), scrAsk: SCR_ASK, scrWait: SCR_WAIT,
     openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
   })`, c)));
 }
@@ -1070,7 +1098,7 @@ function frontAt(state, hm) {
   c.raw = JSON.parse(JSON.stringify(state));
   const get = code => JSON.parse(JSON.stringify(vm.runInContext(code, c)));
   // Food for today, and for yesterday (a day gone: no Due card, Again reads Add today, the day after is open).
-  return { hm, today: get('var S = sanitize(raw); var day = todayKey(); shellToday()'), food: get('shellFood()'), past: get('day = shift(todayKey(), -1); shellFood()') };
+  return { hm, today: get('var S = sanitize(raw); var day = todayKey(); shellToday()'), food: get('shellFood()'), past: get('day = shift(todayKey(), -1); shellFood()'), heart: get('day = todayKey(); shellHeart()') };
 }
 function expectedModel(raw, prep = '') {
   const c = engine(TODAY);

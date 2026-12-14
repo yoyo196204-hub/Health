@@ -104,6 +104,8 @@ class ParityTest {
             // Food (native.js shellFood) for today and for yesterday, at the same clock.
             close("$name food $hm", f["food"], jv(Fr.food()))
             close("$name food past $hm", f["past"], jv(Fr.food(Days.shift(today, -1))))
+            // Heart (native.js shellHeart) as a closed app would show it: no strap connected, no sync running.
+            close("$name heart $hm", f["heart"], jv(Fr.heart()))
         }
     }
     private fun tot(t: Model.Tot) = o("k" to t.k, "p" to t.p, "fb" to t.fb, "c" to t.c, "ft" to t.ft, "kn" to t.kn, "n" to n(t.n))

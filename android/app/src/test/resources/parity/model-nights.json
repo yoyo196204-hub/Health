@@ -14922,6 +14922,1617 @@
        "c": "heart"
       }
      ]
+    },
+    "heart": {
+     "sub": "rec",
+     "rest": 58,
+     "eyebrow": "Resting 58 · max ~182 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "easy",
+      "zone": "Take it easy",
+      "head": "Keep today easy",
+      "sub": "Walk, mobility or a light session. Rule out illness if it lasts.",
+      "ring": {
+       "f": 0.05,
+       "v": "5",
+       "u": "",
+       "l": "recovery"
+      },
+      "pips": [
+       {
+        "l": "HRV",
+        "on": true
+       },
+       {
+        "l": "Resting HR",
+        "on": true
+       },
+       {
+        "l": "Sleep",
+        "on": true
+       },
+       {
+        "l": "Breathing",
+        "on": true
+       }
+      ],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "this morning",
+        "v": "26 ms",
+        "z": -2.5,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "strap",
+        "v": "67 bpm",
+        "z": -2.5,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "need about 7.1 h",
+        "v": "5h 36m",
+        "z": -1.7103174603174616,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "asleep",
+        "v": "17.5 /min",
+        "z": -2.5,
+        "to": "rc-night"
+       }
+      ],
+      "why": [
+       {
+        "t": "HRV 7-day average 36 ms, below your usual range of 46–49, with morning heart rate +5 bpm: the usual pattern of fatigue, illness, short sleep or alcohol",
+        "href": "#why-hrv"
+       },
+       {
+        "t": "Resting heart rate +3 bpm above the previous three weeks",
+        "href": "#why-rhr"
+       },
+       {
+        "t": "5.6 h of sleep last night",
+        "href": "#why-sleep"
+       },
+       {
+        "t": "Sleeping heart rate 60, 7 above your 4-week average",
+        "href": "#why-rhr"
+       },
+       {
+        "t": "Breathing rate in sleep 17.5 a minute, 3 above your usual 14.5",
+        "href": "#why-night"
+       },
+       {
+        "t": "Skin temperature in sleep +0.9 °C from your usual",
+        "href": "#why-night"
+       }
+      ],
+      "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": null,
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "26",
+        "today, ms"
+       ],
+       [
+        "35.8",
+        "7-day average"
+       ],
+       [
+        "46–49",
+        "usual range"
+       ]
+      ],
+      "sure": {
+       "f": 0.3175267733670502,
+       "l": "Your usual range 46 to 49.1 ms, from 16 morning checks"
+      },
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         2,
+         51.1,
+         0
+        ],
+        [
+         5,
+         50.8,
+         0
+        ],
+        [
+         8,
+         47,
+         0
+        ],
+        [
+         11,
+         44.6,
+         0
+        ],
+        [
+         14,
+         50.5,
+         0
+        ],
+        [
+         17,
+         44.1,
+         0
+        ],
+        [
+         20,
+         53,
+         0
+        ],
+        [
+         23,
+         53.6,
+         0
+        ],
+        [
+         26,
+         45.2,
+         0
+        ],
+        [
+         28,
+         26,
+         0
+        ],
+        [
+         29,
+         26,
+         0
+        ]
+       ],
+       "line": [
+        [
+         5,
+         49.243337671457326
+        ],
+        [
+         8,
+         49.59761846872641
+        ],
+        [
+         11,
+         47.398595862433154
+        ],
+        [
+         14,
+         47.30510726496867
+        ],
+        [
+         17,
+         46.31143897103128
+        ],
+        [
+         20,
+         49.05334326795623
+        ],
+        [
+         23,
+         50.03720963532493
+        ],
+        [
+         26,
+         50.44982894230375
+        ],
+        [
+         28,
+         39.78861824488421
+        ],
+        [
+         29,
+         35.77358628210744
+        ]
+       ],
+       "bars": [],
+       "band": [
+        46.025607531822146,
+        49.1068879655073
+       ],
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": true,
+       "read": [
+        "22 Oct: –",
+        "23 Oct: –",
+        "24 Oct · 51.1 ms",
+        "25 Oct: –",
+        "26 Oct: –",
+        "27 Oct · 50.8 ms · 7-day 49.2",
+        "28 Oct: –",
+        "29 Oct: –",
+        "30 Oct · 47 ms · 7-day 49.6",
+        "31 Oct: –",
+        "1 Nov: –",
+        "2 Nov · 44.6 ms · 7-day 47.4",
+        "3 Nov: –",
+        "4 Nov: –",
+        "5 Nov · 50.5 ms · 7-day 47.3",
+        "6 Nov: –",
+        "7 Nov: –",
+        "8 Nov · 44.1 ms · 7-day 46.3",
+        "9 Nov: –",
+        "10 Nov: –",
+        "11 Nov · 53 ms · 7-day 49.1",
+        "12 Nov: –",
+        "13 Nov: –",
+        "14 Nov · 53.6 ms · 7-day 50",
+        "15 Nov: –",
+        "16 Nov: –",
+        "17 Nov · 45.2 ms · 7-day 50.4",
+        "18 Nov: –",
+        "19 Nov · 26 ms · 7-day 39.8",
+        "20 Nov · 26 ms · 7-day 35.8"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "7-day average 35.8 ms is below your usual range of 46–49 ms. Morning heart rate over the same days: +5.3 bpm against the baseline weeks, the pattern that usually means fatigue, illness, short sleep or alcohol.",
+      "flag": true,
+      "hist": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov, 26",
+        "t": "26 ms · 67 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov, 26",
+        "t": "26 ms · 66 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov, 26",
+        "t": "45.2 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov, 26",
+        "t": "53.6 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-11",
+        "d": "Wed, 11 Nov, 26",
+        "t": "53 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-08",
+        "d": "Sun, 8 Nov, 26",
+        "t": "44.1 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-05",
+        "d": "Thu, 5 Nov, 26",
+        "t": "50.5 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-02",
+        "d": "Mon, 2 Nov, 26",
+        "t": "44.6 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-30",
+        "d": "Fri, 30 Oct, 26",
+        "t": "47 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-27",
+        "d": "Tue, 27 Oct, 26",
+        "t": "50.8 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-24",
+        "d": "Sat, 24 Oct, 26",
+        "t": "51.1 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-21",
+        "d": "Wed, 21 Oct, 26",
+        "t": "46 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-18",
+        "d": "Sun, 18 Oct, 26",
+        "t": "44.4 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-15",
+        "d": "Thu, 15 Oct, 26",
+        "t": "44.2 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-12",
+        "d": "Mon, 12 Oct, 26",
+        "t": "48.2 ms · 55 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-09",
+        "d": "Fri, 9 Oct, 26",
+        "t": "47.7 ms · 56 bpm · 90% clean"
+       }
+      ],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "60",
+        "resting, 7 days"
+       ],
+       [
+        "+3.4",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "55",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         56.25,
+         1
+        ],
+        [
+         1,
+         55.25,
+         1
+        ],
+        [
+         2,
+         57,
+         0
+        ],
+        [
+         3,
+         56.25,
+         1
+        ],
+        [
+         4,
+         56.25,
+         1
+        ],
+        [
+         5,
+         56,
+         0
+        ],
+        [
+         6,
+         55.25,
+         1
+        ],
+        [
+         7,
+         56.25,
+         1
+        ],
+        [
+         8,
+         56,
+         0
+        ],
+        [
+         9,
+         55.25,
+         1
+        ],
+        [
+         10,
+         56.25,
+         1
+        ],
+        [
+         11,
+         58,
+         0
+        ],
+        [
+         12,
+         55.25,
+         1
+        ],
+        [
+         13,
+         58.25,
+         1
+        ],
+        [
+         14,
+         58,
+         0
+        ],
+        [
+         15,
+         57.25,
+         1
+        ],
+        [
+         16,
+         56.25,
+         1
+        ],
+        [
+         17,
+         58,
+         0
+        ],
+        [
+         18,
+         55.25,
+         1
+        ],
+        [
+         19,
+         57.25,
+         1
+        ],
+        [
+         20,
+         58,
+         0
+        ],
+        [
+         21,
+         56.25,
+         1
+        ],
+        [
+         22,
+         56.25,
+         1
+        ],
+        [
+         23,
+         57,
+         0
+        ],
+        [
+         24,
+         58.25,
+         1
+        ],
+        [
+         25,
+         57.25,
+         1
+        ],
+        [
+         26,
+         58,
+         0
+        ],
+        [
+         27,
+         56.25,
+         1
+        ],
+        [
+         28,
+         66,
+         0
+        ],
+        [
+         29,
+         67,
+         0
+        ]
+       ],
+       "line": [
+        [
+         0,
+         53
+        ],
+        [
+         1,
+         54
+        ],
+        [
+         2,
+         53
+        ],
+        [
+         3,
+         53
+        ],
+        [
+         4,
+         52
+        ],
+        [
+         5,
+         52
+        ],
+        [
+         6,
+         54
+        ],
+        [
+         7,
+         52
+        ],
+        [
+         8,
+         54
+        ],
+        [
+         9,
+         54
+        ],
+        [
+         10,
+         53
+        ],
+        [
+         11,
+         52
+        ],
+        [
+         12,
+         53
+        ],
+        [
+         13,
+         53
+        ],
+        [
+         14,
+         53
+        ],
+        [
+         15,
+         54
+        ],
+        [
+         16,
+         54
+        ],
+        [
+         17,
+         53
+        ],
+        [
+         18,
+         52
+        ],
+        [
+         19,
+         53
+        ],
+        [
+         20,
+         52
+        ],
+        [
+         21,
+         54
+        ],
+        [
+         22,
+         52
+        ],
+        [
+         23,
+         54
+        ],
+        [
+         24,
+         53
+        ],
+        [
+         25,
+         54
+        ],
+        [
+         26,
+         52
+        ],
+        [
+         27,
+         53
+        ],
+        [
+         28,
+         62
+        ],
+        [
+         29,
+         60
+        ]
+       ],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": false,
+       "read": [
+        "22 Oct · resting 56 · asleep 53 bpm",
+        "23 Oct · resting 55 · asleep 54 bpm",
+        "24 Oct · resting 57 · asleep 53 bpm",
+        "25 Oct · resting 56 · asleep 53 bpm",
+        "26 Oct · resting 56 · asleep 52 bpm",
+        "27 Oct · resting 56 · asleep 52 bpm",
+        "28 Oct · resting 55 · asleep 54 bpm",
+        "29 Oct · resting 56 · asleep 52 bpm",
+        "30 Oct · resting 56 · asleep 54 bpm",
+        "31 Oct · resting 55 · asleep 54 bpm",
+        "1 Nov · resting 56 · asleep 53 bpm",
+        "2 Nov · resting 58 · asleep 52 bpm",
+        "3 Nov · resting 55 · asleep 53 bpm",
+        "4 Nov · resting 58 · asleep 53 bpm",
+        "5 Nov · resting 58 · asleep 53 bpm",
+        "6 Nov · resting 57 · asleep 54 bpm",
+        "7 Nov · resting 56 · asleep 54 bpm",
+        "8 Nov · resting 58 · asleep 53 bpm",
+        "9 Nov · resting 55 · asleep 52 bpm",
+        "10 Nov · resting 57 · asleep 53 bpm",
+        "11 Nov · resting 58 · asleep 52 bpm",
+        "12 Nov · resting 56 · asleep 54 bpm",
+        "13 Nov · resting 56 · asleep 52 bpm",
+        "14 Nov · resting 57 · asleep 54 bpm",
+        "15 Nov · resting 58 · asleep 53 bpm",
+        "16 Nov · resting 57 · asleep 54 bpm",
+        "17 Nov · resting 58 · asleep 52 bpm",
+        "18 Nov · resting 56 · asleep 53 bpm",
+        "19 Nov · resting 66 · asleep 62 bpm",
+        "20 Nov · resting 67 · asleep 60 bpm"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: resting heart rate needs 5 more days of baseline.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": {
+       "n": 14,
+       "x": [
+        "7 Nov",
+        "13 Nov",
+        "20 Nov"
+       ],
+       "dots": [],
+       "line": [],
+       "bars": [
+        [
+         0,
+         7.1,
+         "ok"
+        ],
+        [
+         1,
+         7.4,
+         "ok"
+        ],
+        [
+         2,
+         7.2,
+         "ok"
+        ],
+        [
+         3,
+         6.9,
+         ""
+        ],
+        [
+         4,
+         7.5,
+         "ok"
+        ],
+        [
+         5,
+         7.4,
+         "ok"
+        ],
+        [
+         6,
+         7.2,
+         "ok"
+        ],
+        [
+         7,
+         6.8,
+         ""
+        ],
+        [
+         8,
+         7.5,
+         "ok"
+        ],
+        [
+         9,
+         7.5,
+         "ok"
+        ],
+        [
+         10,
+         7.6,
+         "ok"
+        ],
+        [
+         11,
+         7.3,
+         "ok"
+        ],
+        [
+         12,
+         5.6,
+         "low"
+        ],
+        [
+         13,
+         5.6,
+         "low"
+        ]
+       ],
+       "band": null,
+       "goal": 7,
+       "zero": true,
+       "dp": 1,
+       "c": "sleep",
+       "now": false,
+       "read": [
+        "Sat, 7 Nov · 7.1 h",
+        "Sun, 8 Nov · 7.4 h",
+        "Mon, 9 Nov · 7.2 h",
+        "Tue, 10 Nov · 6.9 h",
+        "Wed, 11 Nov · 7.5 h",
+        "Thu, 12 Nov · 7.4 h",
+        "Fri, 13 Nov · 7.2 h",
+        "Sat, 14 Nov · 6.8 h",
+        "Sun, 15 Nov · 7.5 h",
+        "Mon, 16 Nov · 7.5 h",
+        "Tue, 17 Nov · 7.6 h",
+        "Wed, 18 Nov · 7.3 h",
+        "Thu, 19 Nov · 5.6 h",
+        "Fri, 20 Nov · 5.6 h"
+       ],
+       "last": 13
+      },
+      "text": "7 h a night · regularity 99 (more regular than most).",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "y0": -60,
+       "y1": 420,
+       "step": 120,
+       "on": -36.5,
+       "off": 380,
+       "bars": [
+        [
+         0,
+         -39,
+         380,
+         0
+        ],
+        [
+         1,
+         -45,
+         380,
+         0
+        ],
+        [
+         2,
+         -43,
+         380,
+         0
+        ],
+        [
+         3,
+         -25,
+         380,
+         0
+        ],
+        [
+         4,
+         -30,
+         380,
+         0
+        ],
+        [
+         5,
+         -36,
+         380,
+         0
+        ],
+        [
+         6,
+         -28,
+         380,
+         0
+        ],
+        [
+         7,
+         -33,
+         380,
+         0
+        ],
+        [
+         8,
+         -49,
+         380,
+         0
+        ],
+        [
+         9,
+         -35,
+         380,
+         0
+        ],
+        [
+         10,
+         -45,
+         380,
+         0
+        ],
+        [
+         11,
+         -25,
+         380,
+         0
+        ],
+        [
+         12,
+         -48,
+         380,
+         0
+        ],
+        [
+         13,
+         -46,
+         380,
+         0
+        ],
+        [
+         14,
+         -40,
+         380,
+         0
+        ],
+        [
+         15,
+         -22,
+         380,
+         0
+        ],
+        [
+         16,
+         -29,
+         380,
+         0
+        ],
+        [
+         17,
+         -36,
+         380,
+         0
+        ],
+        [
+         18,
+         -47,
+         380,
+         0
+        ],
+        [
+         19,
+         -31,
+         380,
+         0
+        ],
+        [
+         20,
+         -38,
+         380,
+         0
+        ],
+        [
+         21,
+         -25,
+         380,
+         0
+        ],
+        [
+         22,
+         -33,
+         380,
+         0
+        ],
+        [
+         23,
+         -29,
+         380,
+         0
+        ],
+        [
+         24,
+         -45,
+         380,
+         0
+        ],
+        [
+         25,
+         -48,
+         380,
+         0
+        ],
+        [
+         26,
+         -39,
+         380,
+         0
+        ],
+        [
+         27,
+         -24,
+         380,
+         0
+        ],
+        [
+         28,
+         -37,
+         380,
+         0
+        ],
+        [
+         29,
+         -49,
+         380,
+         0
+        ]
+       ],
+       "read": [
+        "Thu, 22 Oct · 23:21–06:20",
+        "Fri, 23 Oct · 23:15–06:20",
+        "Sat, 24 Oct · 23:17–06:20",
+        "Sun, 25 Oct · 23:35–06:20",
+        "Mon, 26 Oct · 23:30–06:20",
+        "Tue, 27 Oct · 23:24–06:20",
+        "Wed, 28 Oct · 23:32–06:20",
+        "Thu, 29 Oct · 23:27–06:20",
+        "Fri, 30 Oct · 23:11–06:20",
+        "Sat, 31 Oct · 23:25–06:20",
+        "Sun, 1 Nov · 23:15–06:20",
+        "Mon, 2 Nov · 23:35–06:20",
+        "Tue, 3 Nov · 23:12–06:20",
+        "Wed, 4 Nov · 23:14–06:20",
+        "Thu, 5 Nov · 23:20–06:20",
+        "Fri, 6 Nov · 23:38–06:20",
+        "Sat, 7 Nov · 23:31–06:20",
+        "Sun, 8 Nov · 23:24–06:20",
+        "Mon, 9 Nov · 23:13–06:20",
+        "Tue, 10 Nov · 23:29–06:20",
+        "Wed, 11 Nov · 23:22–06:20",
+        "Thu, 12 Nov · 23:35–06:20",
+        "Fri, 13 Nov · 23:27–06:20",
+        "Sat, 14 Nov · 23:31–06:20",
+        "Sun, 15 Nov · 23:15–06:20",
+        "Mon, 16 Nov · 23:12–06:20",
+        "Tue, 17 Nov · 23:21–06:20",
+        "Wed, 18 Nov · 23:36–06:20",
+        "Thu, 19 Nov · 23:23–06:20",
+        "Fri, 20 Nov · 23:11–06:20"
+       ],
+       "last": 29,
+       "usual": "usual 23:24–06:20"
+      },
+      "nights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov",
+        "h": "5.6 h",
+        "t": "23:11–06:20 · sleeping 60 bpm",
+        "vw": "very low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov",
+        "h": "5.6 h",
+        "t": "23:23–06:20 · sleeping 62 bpm",
+        "vw": "very low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov",
+        "h": "7.3 h",
+        "t": "23:36–06:20 · sleeping 53 bpm",
+        "vw": "",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov",
+        "h": "7.6 h",
+        "t": "23:21–06:20 · sleeping 52 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov",
+        "h": "7.5 h",
+        "t": "23:12–06:20 · sleeping 54 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov",
+        "h": "7.5 h",
+        "t": "23:15–06:20 · sleeping 53 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov",
+        "h": "6.8 h",
+        "t": "23:31–06:20 · sleeping 54 bpm",
+        "vw": "low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       }
+      ],
+      "screen": null,
+      "night": {
+       "hv": {
+        "n": 30,
+        "x": [
+         "22 Oct",
+         "5 Nov",
+         "20 Nov"
+        ],
+        "dots": [
+         [
+          0,
+          48.7,
+          0
+         ],
+         [
+          1,
+          52.6,
+          0
+         ],
+         [
+          2,
+          48.1,
+          0
+         ],
+         [
+          3,
+          49.4,
+          0
+         ],
+         [
+          4,
+          49,
+          0
+         ],
+         [
+          5,
+          51.6,
+          0
+         ],
+         [
+          6,
+          52.5,
+          0
+         ],
+         [
+          7,
+          52.6,
+          0
+         ],
+         [
+          8,
+          48.3,
+          0
+         ],
+         [
+          9,
+          55.7,
+          0
+         ],
+         [
+          10,
+          53.2,
+          0
+         ],
+         [
+          11,
+          54.2,
+          0
+         ],
+         [
+          12,
+          48.1,
+          0
+         ],
+         [
+          13,
+          52.6,
+          0
+         ],
+         [
+          14,
+          54.4,
+          0
+         ],
+         [
+          15,
+          51.6,
+          0
+         ],
+         [
+          16,
+          52.3,
+          0
+         ],
+         [
+          17,
+          54,
+          0
+         ],
+         [
+          18,
+          55.5,
+          0
+         ],
+         [
+          19,
+          53.9,
+          0
+         ],
+         [
+          20,
+          52,
+          0
+         ],
+         [
+          21,
+          53.7,
+          0
+         ],
+         [
+          22,
+          48.7,
+          0
+         ],
+         [
+          23,
+          53.5,
+          0
+         ],
+         [
+          24,
+          49.4,
+          0
+         ],
+         [
+          25,
+          52.7,
+          0
+         ],
+         [
+          26,
+          50.9,
+          0
+         ],
+         [
+          27,
+          53.8,
+          0
+         ],
+         [
+          28,
+          30,
+          0
+         ],
+         [
+          29,
+          30,
+          0
+         ]
+        ],
+        "line": [],
+        "bars": [],
+        "band": [
+         50.264440067117185,
+         53.3726194549039
+        ],
+        "goal": null,
+        "zero": false,
+        "dp": 0,
+        "c": "sleep",
+        "now": false,
+        "read": [
+         "22 Oct · 49 ms",
+         "23 Oct · 53 ms",
+         "24 Oct · 48 ms",
+         "25 Oct · 49 ms",
+         "26 Oct · 49 ms",
+         "27 Oct · 52 ms",
+         "28 Oct · 53 ms",
+         "29 Oct · 53 ms",
+         "30 Oct · 48 ms",
+         "31 Oct · 56 ms",
+         "1 Nov · 53 ms",
+         "2 Nov · 54 ms",
+         "3 Nov · 48 ms",
+         "4 Nov · 53 ms",
+         "5 Nov · 54 ms",
+         "6 Nov · 52 ms",
+         "7 Nov · 52 ms",
+         "8 Nov · 54 ms",
+         "9 Nov · 56 ms",
+         "10 Nov · 54 ms",
+         "11 Nov · 52 ms",
+         "12 Nov · 54 ms",
+         "13 Nov · 49 ms",
+         "14 Nov · 54 ms",
+         "15 Nov · 49 ms",
+         "16 Nov · 53 ms",
+         "17 Nov · 51 ms",
+         "18 Nov · 54 ms",
+         "19 Nov · 30 ms",
+         "20 Nov · 30 ms"
+        ],
+        "last": 29
+       },
+       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "br": {
+        "n": 30,
+        "x": [
+         "22 Oct",
+         "5 Nov",
+         "20 Nov"
+        ],
+        "dots": [
+         [
+          0,
+          14.7,
+          0
+         ],
+         [
+          1,
+          14.6,
+          0
+         ],
+         [
+          2,
+          14.2,
+          0
+         ],
+         [
+          3,
+          14.6,
+          0
+         ],
+         [
+          4,
+          14.3,
+          0
+         ],
+         [
+          5,
+          14.5,
+          0
+         ],
+         [
+          6,
+          14.7,
+          0
+         ],
+         [
+          7,
+          14.4,
+          0
+         ],
+         [
+          8,
+          14.2,
+          0
+         ],
+         [
+          9,
+          14.7,
+          0
+         ],
+         [
+          10,
+          14.5,
+          0
+         ],
+         [
+          11,
+          14.7,
+          0
+         ],
+         [
+          12,
+          14.4,
+          0
+         ],
+         [
+          13,
+          14.4,
+          0
+         ],
+         [
+          14,
+          14.5,
+          0
+         ],
+         [
+          15,
+          14.7,
+          0
+         ],
+         [
+          16,
+          14.2,
+          0
+         ],
+         [
+          17,
+          14.4,
+          0
+         ],
+         [
+          18,
+          14.7,
+          0
+         ],
+         [
+          19,
+          14.6,
+          0
+         ],
+         [
+          20,
+          14.4,
+          0
+         ],
+         [
+          21,
+          14.5,
+          0
+         ],
+         [
+          22,
+          14.6,
+          0
+         ],
+         [
+          23,
+          14.6,
+          0
+         ],
+         [
+          24,
+          14.3,
+          0
+         ],
+         [
+          25,
+          14.3,
+          0
+         ],
+         [
+          26,
+          14.6,
+          0
+         ],
+         [
+          27,
+          14.8,
+          0
+         ],
+         [
+          28,
+          17.5,
+          0
+         ],
+         [
+          29,
+          17.5,
+          0
+         ]
+        ],
+        "line": [],
+        "bars": [],
+        "band": [
+         13.496428571428568,
+         15.496428571428568
+        ],
+        "goal": null,
+        "zero": false,
+        "dp": 1,
+        "c": "sleep",
+        "now": false,
+        "read": [
+         "22 Oct · 14.7 a minute",
+         "23 Oct · 14.6 a minute",
+         "24 Oct · 14.2 a minute",
+         "25 Oct · 14.6 a minute",
+         "26 Oct · 14.3 a minute",
+         "27 Oct · 14.5 a minute",
+         "28 Oct · 14.7 a minute",
+         "29 Oct · 14.4 a minute",
+         "30 Oct · 14.2 a minute",
+         "31 Oct · 14.7 a minute",
+         "1 Nov · 14.5 a minute",
+         "2 Nov · 14.7 a minute",
+         "3 Nov · 14.4 a minute",
+         "4 Nov · 14.4 a minute",
+         "5 Nov · 14.5 a minute",
+         "6 Nov · 14.7 a minute",
+         "7 Nov · 14.2 a minute",
+         "8 Nov · 14.4 a minute",
+         "9 Nov · 14.7 a minute",
+         "10 Nov · 14.6 a minute",
+         "11 Nov · 14.4 a minute",
+         "12 Nov · 14.5 a minute",
+         "13 Nov · 14.6 a minute",
+         "14 Nov · 14.6 a minute",
+         "15 Nov · 14.3 a minute",
+         "16 Nov · 14.3 a minute",
+         "17 Nov · 14.6 a minute",
+         "18 Nov · 14.8 a minute",
+         "19 Nov · 17.5 a minute",
+         "20 Nov · 17.5 a minute"
+        ],
+        "last": 29
+       },
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
+       "how": {
+        "t": "How these are read",
+        "href": "#why-night"
+       }
+      }
+     },
+     "watch": "45 days"
     }
    },
    {
@@ -15858,6 +17469,1617 @@
        "c": "heart"
       }
      ]
+    },
+    "heart": {
+     "sub": "rec",
+     "rest": 58,
+     "eyebrow": "Resting 58 · max ~182 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "easy",
+      "zone": "Take it easy",
+      "head": "Keep today easy",
+      "sub": "Walk, mobility or a light session. Rule out illness if it lasts.",
+      "ring": {
+       "f": 0.05,
+       "v": "5",
+       "u": "",
+       "l": "recovery"
+      },
+      "pips": [
+       {
+        "l": "HRV",
+        "on": true
+       },
+       {
+        "l": "Resting HR",
+        "on": true
+       },
+       {
+        "l": "Sleep",
+        "on": true
+       },
+       {
+        "l": "Breathing",
+        "on": true
+       }
+      ],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "this morning",
+        "v": "26 ms",
+        "z": -2.5,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "strap",
+        "v": "67 bpm",
+        "z": -2.5,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "need about 7.1 h",
+        "v": "5h 36m",
+        "z": -1.7103174603174616,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "asleep",
+        "v": "17.5 /min",
+        "z": -2.5,
+        "to": "rc-night"
+       }
+      ],
+      "why": [
+       {
+        "t": "HRV 7-day average 36 ms, below your usual range of 46–49, with morning heart rate +5 bpm: the usual pattern of fatigue, illness, short sleep or alcohol",
+        "href": "#why-hrv"
+       },
+       {
+        "t": "Resting heart rate +3 bpm above the previous three weeks",
+        "href": "#why-rhr"
+       },
+       {
+        "t": "5.6 h of sleep last night",
+        "href": "#why-sleep"
+       },
+       {
+        "t": "Sleeping heart rate 60, 7 above your 4-week average",
+        "href": "#why-rhr"
+       },
+       {
+        "t": "Breathing rate in sleep 17.5 a minute, 3 above your usual 14.5",
+        "href": "#why-night"
+       },
+       {
+        "t": "Skin temperature in sleep +0.9 °C from your usual",
+        "href": "#why-night"
+       }
+      ],
+      "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": null,
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "26",
+        "today, ms"
+       ],
+       [
+        "35.8",
+        "7-day average"
+       ],
+       [
+        "46–49",
+        "usual range"
+       ]
+      ],
+      "sure": {
+       "f": 0.3175267733670502,
+       "l": "Your usual range 46 to 49.1 ms, from 16 morning checks"
+      },
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         2,
+         51.1,
+         0
+        ],
+        [
+         5,
+         50.8,
+         0
+        ],
+        [
+         8,
+         47,
+         0
+        ],
+        [
+         11,
+         44.6,
+         0
+        ],
+        [
+         14,
+         50.5,
+         0
+        ],
+        [
+         17,
+         44.1,
+         0
+        ],
+        [
+         20,
+         53,
+         0
+        ],
+        [
+         23,
+         53.6,
+         0
+        ],
+        [
+         26,
+         45.2,
+         0
+        ],
+        [
+         28,
+         26,
+         0
+        ],
+        [
+         29,
+         26,
+         0
+        ]
+       ],
+       "line": [
+        [
+         5,
+         49.243337671457326
+        ],
+        [
+         8,
+         49.59761846872641
+        ],
+        [
+         11,
+         47.398595862433154
+        ],
+        [
+         14,
+         47.30510726496867
+        ],
+        [
+         17,
+         46.31143897103128
+        ],
+        [
+         20,
+         49.05334326795623
+        ],
+        [
+         23,
+         50.03720963532493
+        ],
+        [
+         26,
+         50.44982894230375
+        ],
+        [
+         28,
+         39.78861824488421
+        ],
+        [
+         29,
+         35.77358628210744
+        ]
+       ],
+       "bars": [],
+       "band": [
+        46.025607531822146,
+        49.1068879655073
+       ],
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": true,
+       "read": [
+        "22 Oct: –",
+        "23 Oct: –",
+        "24 Oct · 51.1 ms",
+        "25 Oct: –",
+        "26 Oct: –",
+        "27 Oct · 50.8 ms · 7-day 49.2",
+        "28 Oct: –",
+        "29 Oct: –",
+        "30 Oct · 47 ms · 7-day 49.6",
+        "31 Oct: –",
+        "1 Nov: –",
+        "2 Nov · 44.6 ms · 7-day 47.4",
+        "3 Nov: –",
+        "4 Nov: –",
+        "5 Nov · 50.5 ms · 7-day 47.3",
+        "6 Nov: –",
+        "7 Nov: –",
+        "8 Nov · 44.1 ms · 7-day 46.3",
+        "9 Nov: –",
+        "10 Nov: –",
+        "11 Nov · 53 ms · 7-day 49.1",
+        "12 Nov: –",
+        "13 Nov: –",
+        "14 Nov · 53.6 ms · 7-day 50",
+        "15 Nov: –",
+        "16 Nov: –",
+        "17 Nov · 45.2 ms · 7-day 50.4",
+        "18 Nov: –",
+        "19 Nov · 26 ms · 7-day 39.8",
+        "20 Nov · 26 ms · 7-day 35.8"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "7-day average 35.8 ms is below your usual range of 46–49 ms. Morning heart rate over the same days: +5.3 bpm against the baseline weeks, the pattern that usually means fatigue, illness, short sleep or alcohol.",
+      "flag": true,
+      "hist": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov, 26",
+        "t": "26 ms · 67 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov, 26",
+        "t": "26 ms · 66 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov, 26",
+        "t": "45.2 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov, 26",
+        "t": "53.6 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-11",
+        "d": "Wed, 11 Nov, 26",
+        "t": "53 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-08",
+        "d": "Sun, 8 Nov, 26",
+        "t": "44.1 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-05",
+        "d": "Thu, 5 Nov, 26",
+        "t": "50.5 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-02",
+        "d": "Mon, 2 Nov, 26",
+        "t": "44.6 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-30",
+        "d": "Fri, 30 Oct, 26",
+        "t": "47 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-27",
+        "d": "Tue, 27 Oct, 26",
+        "t": "50.8 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-24",
+        "d": "Sat, 24 Oct, 26",
+        "t": "51.1 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-21",
+        "d": "Wed, 21 Oct, 26",
+        "t": "46 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-18",
+        "d": "Sun, 18 Oct, 26",
+        "t": "44.4 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-15",
+        "d": "Thu, 15 Oct, 26",
+        "t": "44.2 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-12",
+        "d": "Mon, 12 Oct, 26",
+        "t": "48.2 ms · 55 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-09",
+        "d": "Fri, 9 Oct, 26",
+        "t": "47.7 ms · 56 bpm · 90% clean"
+       }
+      ],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "60",
+        "resting, 7 days"
+       ],
+       [
+        "+3.4",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "55",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         56.25,
+         1
+        ],
+        [
+         1,
+         55.25,
+         1
+        ],
+        [
+         2,
+         57,
+         0
+        ],
+        [
+         3,
+         56.25,
+         1
+        ],
+        [
+         4,
+         56.25,
+         1
+        ],
+        [
+         5,
+         56,
+         0
+        ],
+        [
+         6,
+         55.25,
+         1
+        ],
+        [
+         7,
+         56.25,
+         1
+        ],
+        [
+         8,
+         56,
+         0
+        ],
+        [
+         9,
+         55.25,
+         1
+        ],
+        [
+         10,
+         56.25,
+         1
+        ],
+        [
+         11,
+         58,
+         0
+        ],
+        [
+         12,
+         55.25,
+         1
+        ],
+        [
+         13,
+         58.25,
+         1
+        ],
+        [
+         14,
+         58,
+         0
+        ],
+        [
+         15,
+         57.25,
+         1
+        ],
+        [
+         16,
+         56.25,
+         1
+        ],
+        [
+         17,
+         58,
+         0
+        ],
+        [
+         18,
+         55.25,
+         1
+        ],
+        [
+         19,
+         57.25,
+         1
+        ],
+        [
+         20,
+         58,
+         0
+        ],
+        [
+         21,
+         56.25,
+         1
+        ],
+        [
+         22,
+         56.25,
+         1
+        ],
+        [
+         23,
+         57,
+         0
+        ],
+        [
+         24,
+         58.25,
+         1
+        ],
+        [
+         25,
+         57.25,
+         1
+        ],
+        [
+         26,
+         58,
+         0
+        ],
+        [
+         27,
+         56.25,
+         1
+        ],
+        [
+         28,
+         66,
+         0
+        ],
+        [
+         29,
+         67,
+         0
+        ]
+       ],
+       "line": [
+        [
+         0,
+         53
+        ],
+        [
+         1,
+         54
+        ],
+        [
+         2,
+         53
+        ],
+        [
+         3,
+         53
+        ],
+        [
+         4,
+         52
+        ],
+        [
+         5,
+         52
+        ],
+        [
+         6,
+         54
+        ],
+        [
+         7,
+         52
+        ],
+        [
+         8,
+         54
+        ],
+        [
+         9,
+         54
+        ],
+        [
+         10,
+         53
+        ],
+        [
+         11,
+         52
+        ],
+        [
+         12,
+         53
+        ],
+        [
+         13,
+         53
+        ],
+        [
+         14,
+         53
+        ],
+        [
+         15,
+         54
+        ],
+        [
+         16,
+         54
+        ],
+        [
+         17,
+         53
+        ],
+        [
+         18,
+         52
+        ],
+        [
+         19,
+         53
+        ],
+        [
+         20,
+         52
+        ],
+        [
+         21,
+         54
+        ],
+        [
+         22,
+         52
+        ],
+        [
+         23,
+         54
+        ],
+        [
+         24,
+         53
+        ],
+        [
+         25,
+         54
+        ],
+        [
+         26,
+         52
+        ],
+        [
+         27,
+         53
+        ],
+        [
+         28,
+         62
+        ],
+        [
+         29,
+         60
+        ]
+       ],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": false,
+       "read": [
+        "22 Oct · resting 56 · asleep 53 bpm",
+        "23 Oct · resting 55 · asleep 54 bpm",
+        "24 Oct · resting 57 · asleep 53 bpm",
+        "25 Oct · resting 56 · asleep 53 bpm",
+        "26 Oct · resting 56 · asleep 52 bpm",
+        "27 Oct · resting 56 · asleep 52 bpm",
+        "28 Oct · resting 55 · asleep 54 bpm",
+        "29 Oct · resting 56 · asleep 52 bpm",
+        "30 Oct · resting 56 · asleep 54 bpm",
+        "31 Oct · resting 55 · asleep 54 bpm",
+        "1 Nov · resting 56 · asleep 53 bpm",
+        "2 Nov · resting 58 · asleep 52 bpm",
+        "3 Nov · resting 55 · asleep 53 bpm",
+        "4 Nov · resting 58 · asleep 53 bpm",
+        "5 Nov · resting 58 · asleep 53 bpm",
+        "6 Nov · resting 57 · asleep 54 bpm",
+        "7 Nov · resting 56 · asleep 54 bpm",
+        "8 Nov · resting 58 · asleep 53 bpm",
+        "9 Nov · resting 55 · asleep 52 bpm",
+        "10 Nov · resting 57 · asleep 53 bpm",
+        "11 Nov · resting 58 · asleep 52 bpm",
+        "12 Nov · resting 56 · asleep 54 bpm",
+        "13 Nov · resting 56 · asleep 52 bpm",
+        "14 Nov · resting 57 · asleep 54 bpm",
+        "15 Nov · resting 58 · asleep 53 bpm",
+        "16 Nov · resting 57 · asleep 54 bpm",
+        "17 Nov · resting 58 · asleep 52 bpm",
+        "18 Nov · resting 56 · asleep 53 bpm",
+        "19 Nov · resting 66 · asleep 62 bpm",
+        "20 Nov · resting 67 · asleep 60 bpm"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: resting heart rate needs 5 more days of baseline.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": {
+       "n": 14,
+       "x": [
+        "7 Nov",
+        "13 Nov",
+        "20 Nov"
+       ],
+       "dots": [],
+       "line": [],
+       "bars": [
+        [
+         0,
+         7.1,
+         "ok"
+        ],
+        [
+         1,
+         7.4,
+         "ok"
+        ],
+        [
+         2,
+         7.2,
+         "ok"
+        ],
+        [
+         3,
+         6.9,
+         ""
+        ],
+        [
+         4,
+         7.5,
+         "ok"
+        ],
+        [
+         5,
+         7.4,
+         "ok"
+        ],
+        [
+         6,
+         7.2,
+         "ok"
+        ],
+        [
+         7,
+         6.8,
+         ""
+        ],
+        [
+         8,
+         7.5,
+         "ok"
+        ],
+        [
+         9,
+         7.5,
+         "ok"
+        ],
+        [
+         10,
+         7.6,
+         "ok"
+        ],
+        [
+         11,
+         7.3,
+         "ok"
+        ],
+        [
+         12,
+         5.6,
+         "low"
+        ],
+        [
+         13,
+         5.6,
+         "low"
+        ]
+       ],
+       "band": null,
+       "goal": 7,
+       "zero": true,
+       "dp": 1,
+       "c": "sleep",
+       "now": false,
+       "read": [
+        "Sat, 7 Nov · 7.1 h",
+        "Sun, 8 Nov · 7.4 h",
+        "Mon, 9 Nov · 7.2 h",
+        "Tue, 10 Nov · 6.9 h",
+        "Wed, 11 Nov · 7.5 h",
+        "Thu, 12 Nov · 7.4 h",
+        "Fri, 13 Nov · 7.2 h",
+        "Sat, 14 Nov · 6.8 h",
+        "Sun, 15 Nov · 7.5 h",
+        "Mon, 16 Nov · 7.5 h",
+        "Tue, 17 Nov · 7.6 h",
+        "Wed, 18 Nov · 7.3 h",
+        "Thu, 19 Nov · 5.6 h",
+        "Fri, 20 Nov · 5.6 h"
+       ],
+       "last": 13
+      },
+      "text": "7 h a night · regularity 99 (more regular than most).",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "y0": -60,
+       "y1": 420,
+       "step": 120,
+       "on": -36.5,
+       "off": 380,
+       "bars": [
+        [
+         0,
+         -39,
+         380,
+         0
+        ],
+        [
+         1,
+         -45,
+         380,
+         0
+        ],
+        [
+         2,
+         -43,
+         380,
+         0
+        ],
+        [
+         3,
+         -25,
+         380,
+         0
+        ],
+        [
+         4,
+         -30,
+         380,
+         0
+        ],
+        [
+         5,
+         -36,
+         380,
+         0
+        ],
+        [
+         6,
+         -28,
+         380,
+         0
+        ],
+        [
+         7,
+         -33,
+         380,
+         0
+        ],
+        [
+         8,
+         -49,
+         380,
+         0
+        ],
+        [
+         9,
+         -35,
+         380,
+         0
+        ],
+        [
+         10,
+         -45,
+         380,
+         0
+        ],
+        [
+         11,
+         -25,
+         380,
+         0
+        ],
+        [
+         12,
+         -48,
+         380,
+         0
+        ],
+        [
+         13,
+         -46,
+         380,
+         0
+        ],
+        [
+         14,
+         -40,
+         380,
+         0
+        ],
+        [
+         15,
+         -22,
+         380,
+         0
+        ],
+        [
+         16,
+         -29,
+         380,
+         0
+        ],
+        [
+         17,
+         -36,
+         380,
+         0
+        ],
+        [
+         18,
+         -47,
+         380,
+         0
+        ],
+        [
+         19,
+         -31,
+         380,
+         0
+        ],
+        [
+         20,
+         -38,
+         380,
+         0
+        ],
+        [
+         21,
+         -25,
+         380,
+         0
+        ],
+        [
+         22,
+         -33,
+         380,
+         0
+        ],
+        [
+         23,
+         -29,
+         380,
+         0
+        ],
+        [
+         24,
+         -45,
+         380,
+         0
+        ],
+        [
+         25,
+         -48,
+         380,
+         0
+        ],
+        [
+         26,
+         -39,
+         380,
+         0
+        ],
+        [
+         27,
+         -24,
+         380,
+         0
+        ],
+        [
+         28,
+         -37,
+         380,
+         0
+        ],
+        [
+         29,
+         -49,
+         380,
+         0
+        ]
+       ],
+       "read": [
+        "Thu, 22 Oct · 23:21–06:20",
+        "Fri, 23 Oct · 23:15–06:20",
+        "Sat, 24 Oct · 23:17–06:20",
+        "Sun, 25 Oct · 23:35–06:20",
+        "Mon, 26 Oct · 23:30–06:20",
+        "Tue, 27 Oct · 23:24–06:20",
+        "Wed, 28 Oct · 23:32–06:20",
+        "Thu, 29 Oct · 23:27–06:20",
+        "Fri, 30 Oct · 23:11–06:20",
+        "Sat, 31 Oct · 23:25–06:20",
+        "Sun, 1 Nov · 23:15–06:20",
+        "Mon, 2 Nov · 23:35–06:20",
+        "Tue, 3 Nov · 23:12–06:20",
+        "Wed, 4 Nov · 23:14–06:20",
+        "Thu, 5 Nov · 23:20–06:20",
+        "Fri, 6 Nov · 23:38–06:20",
+        "Sat, 7 Nov · 23:31–06:20",
+        "Sun, 8 Nov · 23:24–06:20",
+        "Mon, 9 Nov · 23:13–06:20",
+        "Tue, 10 Nov · 23:29–06:20",
+        "Wed, 11 Nov · 23:22–06:20",
+        "Thu, 12 Nov · 23:35–06:20",
+        "Fri, 13 Nov · 23:27–06:20",
+        "Sat, 14 Nov · 23:31–06:20",
+        "Sun, 15 Nov · 23:15–06:20",
+        "Mon, 16 Nov · 23:12–06:20",
+        "Tue, 17 Nov · 23:21–06:20",
+        "Wed, 18 Nov · 23:36–06:20",
+        "Thu, 19 Nov · 23:23–06:20",
+        "Fri, 20 Nov · 23:11–06:20"
+       ],
+       "last": 29,
+       "usual": "usual 23:24–06:20"
+      },
+      "nights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov",
+        "h": "5.6 h",
+        "t": "23:11–06:20 · sleeping 60 bpm",
+        "vw": "very low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov",
+        "h": "5.6 h",
+        "t": "23:23–06:20 · sleeping 62 bpm",
+        "vw": "very low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov",
+        "h": "7.3 h",
+        "t": "23:36–06:20 · sleeping 53 bpm",
+        "vw": "",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov",
+        "h": "7.6 h",
+        "t": "23:21–06:20 · sleeping 52 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov",
+        "h": "7.5 h",
+        "t": "23:12–06:20 · sleeping 54 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov",
+        "h": "7.5 h",
+        "t": "23:15–06:20 · sleeping 53 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov",
+        "h": "6.8 h",
+        "t": "23:31–06:20 · sleeping 54 bpm",
+        "vw": "low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       }
+      ],
+      "screen": null,
+      "night": {
+       "hv": {
+        "n": 30,
+        "x": [
+         "22 Oct",
+         "5 Nov",
+         "20 Nov"
+        ],
+        "dots": [
+         [
+          0,
+          48.7,
+          0
+         ],
+         [
+          1,
+          52.6,
+          0
+         ],
+         [
+          2,
+          48.1,
+          0
+         ],
+         [
+          3,
+          49.4,
+          0
+         ],
+         [
+          4,
+          49,
+          0
+         ],
+         [
+          5,
+          51.6,
+          0
+         ],
+         [
+          6,
+          52.5,
+          0
+         ],
+         [
+          7,
+          52.6,
+          0
+         ],
+         [
+          8,
+          48.3,
+          0
+         ],
+         [
+          9,
+          55.7,
+          0
+         ],
+         [
+          10,
+          53.2,
+          0
+         ],
+         [
+          11,
+          54.2,
+          0
+         ],
+         [
+          12,
+          48.1,
+          0
+         ],
+         [
+          13,
+          52.6,
+          0
+         ],
+         [
+          14,
+          54.4,
+          0
+         ],
+         [
+          15,
+          51.6,
+          0
+         ],
+         [
+          16,
+          52.3,
+          0
+         ],
+         [
+          17,
+          54,
+          0
+         ],
+         [
+          18,
+          55.5,
+          0
+         ],
+         [
+          19,
+          53.9,
+          0
+         ],
+         [
+          20,
+          52,
+          0
+         ],
+         [
+          21,
+          53.7,
+          0
+         ],
+         [
+          22,
+          48.7,
+          0
+         ],
+         [
+          23,
+          53.5,
+          0
+         ],
+         [
+          24,
+          49.4,
+          0
+         ],
+         [
+          25,
+          52.7,
+          0
+         ],
+         [
+          26,
+          50.9,
+          0
+         ],
+         [
+          27,
+          53.8,
+          0
+         ],
+         [
+          28,
+          30,
+          0
+         ],
+         [
+          29,
+          30,
+          0
+         ]
+        ],
+        "line": [],
+        "bars": [],
+        "band": [
+         50.264440067117185,
+         53.3726194549039
+        ],
+        "goal": null,
+        "zero": false,
+        "dp": 0,
+        "c": "sleep",
+        "now": false,
+        "read": [
+         "22 Oct · 49 ms",
+         "23 Oct · 53 ms",
+         "24 Oct · 48 ms",
+         "25 Oct · 49 ms",
+         "26 Oct · 49 ms",
+         "27 Oct · 52 ms",
+         "28 Oct · 53 ms",
+         "29 Oct · 53 ms",
+         "30 Oct · 48 ms",
+         "31 Oct · 56 ms",
+         "1 Nov · 53 ms",
+         "2 Nov · 54 ms",
+         "3 Nov · 48 ms",
+         "4 Nov · 53 ms",
+         "5 Nov · 54 ms",
+         "6 Nov · 52 ms",
+         "7 Nov · 52 ms",
+         "8 Nov · 54 ms",
+         "9 Nov · 56 ms",
+         "10 Nov · 54 ms",
+         "11 Nov · 52 ms",
+         "12 Nov · 54 ms",
+         "13 Nov · 49 ms",
+         "14 Nov · 54 ms",
+         "15 Nov · 49 ms",
+         "16 Nov · 53 ms",
+         "17 Nov · 51 ms",
+         "18 Nov · 54 ms",
+         "19 Nov · 30 ms",
+         "20 Nov · 30 ms"
+        ],
+        "last": 29
+       },
+       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "br": {
+        "n": 30,
+        "x": [
+         "22 Oct",
+         "5 Nov",
+         "20 Nov"
+        ],
+        "dots": [
+         [
+          0,
+          14.7,
+          0
+         ],
+         [
+          1,
+          14.6,
+          0
+         ],
+         [
+          2,
+          14.2,
+          0
+         ],
+         [
+          3,
+          14.6,
+          0
+         ],
+         [
+          4,
+          14.3,
+          0
+         ],
+         [
+          5,
+          14.5,
+          0
+         ],
+         [
+          6,
+          14.7,
+          0
+         ],
+         [
+          7,
+          14.4,
+          0
+         ],
+         [
+          8,
+          14.2,
+          0
+         ],
+         [
+          9,
+          14.7,
+          0
+         ],
+         [
+          10,
+          14.5,
+          0
+         ],
+         [
+          11,
+          14.7,
+          0
+         ],
+         [
+          12,
+          14.4,
+          0
+         ],
+         [
+          13,
+          14.4,
+          0
+         ],
+         [
+          14,
+          14.5,
+          0
+         ],
+         [
+          15,
+          14.7,
+          0
+         ],
+         [
+          16,
+          14.2,
+          0
+         ],
+         [
+          17,
+          14.4,
+          0
+         ],
+         [
+          18,
+          14.7,
+          0
+         ],
+         [
+          19,
+          14.6,
+          0
+         ],
+         [
+          20,
+          14.4,
+          0
+         ],
+         [
+          21,
+          14.5,
+          0
+         ],
+         [
+          22,
+          14.6,
+          0
+         ],
+         [
+          23,
+          14.6,
+          0
+         ],
+         [
+          24,
+          14.3,
+          0
+         ],
+         [
+          25,
+          14.3,
+          0
+         ],
+         [
+          26,
+          14.6,
+          0
+         ],
+         [
+          27,
+          14.8,
+          0
+         ],
+         [
+          28,
+          17.5,
+          0
+         ],
+         [
+          29,
+          17.5,
+          0
+         ]
+        ],
+        "line": [],
+        "bars": [],
+        "band": [
+         13.496428571428568,
+         15.496428571428568
+        ],
+        "goal": null,
+        "zero": false,
+        "dp": 1,
+        "c": "sleep",
+        "now": false,
+        "read": [
+         "22 Oct · 14.7 a minute",
+         "23 Oct · 14.6 a minute",
+         "24 Oct · 14.2 a minute",
+         "25 Oct · 14.6 a minute",
+         "26 Oct · 14.3 a minute",
+         "27 Oct · 14.5 a minute",
+         "28 Oct · 14.7 a minute",
+         "29 Oct · 14.4 a minute",
+         "30 Oct · 14.2 a minute",
+         "31 Oct · 14.7 a minute",
+         "1 Nov · 14.5 a minute",
+         "2 Nov · 14.7 a minute",
+         "3 Nov · 14.4 a minute",
+         "4 Nov · 14.4 a minute",
+         "5 Nov · 14.5 a minute",
+         "6 Nov · 14.7 a minute",
+         "7 Nov · 14.2 a minute",
+         "8 Nov · 14.4 a minute",
+         "9 Nov · 14.7 a minute",
+         "10 Nov · 14.6 a minute",
+         "11 Nov · 14.4 a minute",
+         "12 Nov · 14.5 a minute",
+         "13 Nov · 14.6 a minute",
+         "14 Nov · 14.6 a minute",
+         "15 Nov · 14.3 a minute",
+         "16 Nov · 14.3 a minute",
+         "17 Nov · 14.6 a minute",
+         "18 Nov · 14.8 a minute",
+         "19 Nov · 17.5 a minute",
+         "20 Nov · 17.5 a minute"
+        ],
+        "last": 29
+       },
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
+       "how": {
+        "t": "How these are read",
+        "href": "#why-night"
+       }
+      }
+     },
+     "watch": "45 days"
     }
    },
    {
@@ -16794,6 +20016,1617 @@
        "c": "heart"
       }
      ]
+    },
+    "heart": {
+     "sub": "rec",
+     "rest": 58,
+     "eyebrow": "Resting 58 · max ~182 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "easy",
+      "zone": "Take it easy",
+      "head": "Keep today easy",
+      "sub": "Walk, mobility or a light session. Rule out illness if it lasts.",
+      "ring": {
+       "f": 0.05,
+       "v": "5",
+       "u": "",
+       "l": "recovery"
+      },
+      "pips": [
+       {
+        "l": "HRV",
+        "on": true
+       },
+       {
+        "l": "Resting HR",
+        "on": true
+       },
+       {
+        "l": "Sleep",
+        "on": true
+       },
+       {
+        "l": "Breathing",
+        "on": true
+       }
+      ],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "this morning",
+        "v": "26 ms",
+        "z": -2.5,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "strap",
+        "v": "67 bpm",
+        "z": -2.5,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "need about 7.1 h",
+        "v": "5h 36m",
+        "z": -1.7103174603174616,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "asleep",
+        "v": "17.5 /min",
+        "z": -2.5,
+        "to": "rc-night"
+       }
+      ],
+      "why": [
+       {
+        "t": "HRV 7-day average 36 ms, below your usual range of 46–49, with morning heart rate +5 bpm: the usual pattern of fatigue, illness, short sleep or alcohol",
+        "href": "#why-hrv"
+       },
+       {
+        "t": "Resting heart rate +3 bpm above the previous three weeks",
+        "href": "#why-rhr"
+       },
+       {
+        "t": "5.6 h of sleep last night",
+        "href": "#why-sleep"
+       },
+       {
+        "t": "Sleeping heart rate 60, 7 above your 4-week average",
+        "href": "#why-rhr"
+       },
+       {
+        "t": "Breathing rate in sleep 17.5 a minute, 3 above your usual 14.5",
+        "href": "#why-night"
+       },
+       {
+        "t": "Skin temperature in sleep +0.9 °C from your usual",
+        "href": "#why-night"
+       }
+      ],
+      "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": null,
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "26",
+        "today, ms"
+       ],
+       [
+        "35.8",
+        "7-day average"
+       ],
+       [
+        "46–49",
+        "usual range"
+       ]
+      ],
+      "sure": {
+       "f": 0.3175267733670502,
+       "l": "Your usual range 46 to 49.1 ms, from 16 morning checks"
+      },
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         2,
+         51.1,
+         0
+        ],
+        [
+         5,
+         50.8,
+         0
+        ],
+        [
+         8,
+         47,
+         0
+        ],
+        [
+         11,
+         44.6,
+         0
+        ],
+        [
+         14,
+         50.5,
+         0
+        ],
+        [
+         17,
+         44.1,
+         0
+        ],
+        [
+         20,
+         53,
+         0
+        ],
+        [
+         23,
+         53.6,
+         0
+        ],
+        [
+         26,
+         45.2,
+         0
+        ],
+        [
+         28,
+         26,
+         0
+        ],
+        [
+         29,
+         26,
+         0
+        ]
+       ],
+       "line": [
+        [
+         5,
+         49.243337671457326
+        ],
+        [
+         8,
+         49.59761846872641
+        ],
+        [
+         11,
+         47.398595862433154
+        ],
+        [
+         14,
+         47.30510726496867
+        ],
+        [
+         17,
+         46.31143897103128
+        ],
+        [
+         20,
+         49.05334326795623
+        ],
+        [
+         23,
+         50.03720963532493
+        ],
+        [
+         26,
+         50.44982894230375
+        ],
+        [
+         28,
+         39.78861824488421
+        ],
+        [
+         29,
+         35.77358628210744
+        ]
+       ],
+       "bars": [],
+       "band": [
+        46.025607531822146,
+        49.1068879655073
+       ],
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": true,
+       "read": [
+        "22 Oct: –",
+        "23 Oct: –",
+        "24 Oct · 51.1 ms",
+        "25 Oct: –",
+        "26 Oct: –",
+        "27 Oct · 50.8 ms · 7-day 49.2",
+        "28 Oct: –",
+        "29 Oct: –",
+        "30 Oct · 47 ms · 7-day 49.6",
+        "31 Oct: –",
+        "1 Nov: –",
+        "2 Nov · 44.6 ms · 7-day 47.4",
+        "3 Nov: –",
+        "4 Nov: –",
+        "5 Nov · 50.5 ms · 7-day 47.3",
+        "6 Nov: –",
+        "7 Nov: –",
+        "8 Nov · 44.1 ms · 7-day 46.3",
+        "9 Nov: –",
+        "10 Nov: –",
+        "11 Nov · 53 ms · 7-day 49.1",
+        "12 Nov: –",
+        "13 Nov: –",
+        "14 Nov · 53.6 ms · 7-day 50",
+        "15 Nov: –",
+        "16 Nov: –",
+        "17 Nov · 45.2 ms · 7-day 50.4",
+        "18 Nov: –",
+        "19 Nov · 26 ms · 7-day 39.8",
+        "20 Nov · 26 ms · 7-day 35.8"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "7-day average 35.8 ms is below your usual range of 46–49 ms. Morning heart rate over the same days: +5.3 bpm against the baseline weeks, the pattern that usually means fatigue, illness, short sleep or alcohol.",
+      "flag": true,
+      "hist": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov, 26",
+        "t": "26 ms · 67 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov, 26",
+        "t": "26 ms · 66 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov, 26",
+        "t": "45.2 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov, 26",
+        "t": "53.6 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-11",
+        "d": "Wed, 11 Nov, 26",
+        "t": "53 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-08",
+        "d": "Sun, 8 Nov, 26",
+        "t": "44.1 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-05",
+        "d": "Thu, 5 Nov, 26",
+        "t": "50.5 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-02",
+        "d": "Mon, 2 Nov, 26",
+        "t": "44.6 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-30",
+        "d": "Fri, 30 Oct, 26",
+        "t": "47 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-27",
+        "d": "Tue, 27 Oct, 26",
+        "t": "50.8 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-24",
+        "d": "Sat, 24 Oct, 26",
+        "t": "51.1 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-21",
+        "d": "Wed, 21 Oct, 26",
+        "t": "46 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-18",
+        "d": "Sun, 18 Oct, 26",
+        "t": "44.4 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-15",
+        "d": "Thu, 15 Oct, 26",
+        "t": "44.2 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-12",
+        "d": "Mon, 12 Oct, 26",
+        "t": "48.2 ms · 55 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-09",
+        "d": "Fri, 9 Oct, 26",
+        "t": "47.7 ms · 56 bpm · 90% clean"
+       }
+      ],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "60",
+        "resting, 7 days"
+       ],
+       [
+        "+3.4",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "55",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         56.25,
+         1
+        ],
+        [
+         1,
+         55.25,
+         1
+        ],
+        [
+         2,
+         57,
+         0
+        ],
+        [
+         3,
+         56.25,
+         1
+        ],
+        [
+         4,
+         56.25,
+         1
+        ],
+        [
+         5,
+         56,
+         0
+        ],
+        [
+         6,
+         55.25,
+         1
+        ],
+        [
+         7,
+         56.25,
+         1
+        ],
+        [
+         8,
+         56,
+         0
+        ],
+        [
+         9,
+         55.25,
+         1
+        ],
+        [
+         10,
+         56.25,
+         1
+        ],
+        [
+         11,
+         58,
+         0
+        ],
+        [
+         12,
+         55.25,
+         1
+        ],
+        [
+         13,
+         58.25,
+         1
+        ],
+        [
+         14,
+         58,
+         0
+        ],
+        [
+         15,
+         57.25,
+         1
+        ],
+        [
+         16,
+         56.25,
+         1
+        ],
+        [
+         17,
+         58,
+         0
+        ],
+        [
+         18,
+         55.25,
+         1
+        ],
+        [
+         19,
+         57.25,
+         1
+        ],
+        [
+         20,
+         58,
+         0
+        ],
+        [
+         21,
+         56.25,
+         1
+        ],
+        [
+         22,
+         56.25,
+         1
+        ],
+        [
+         23,
+         57,
+         0
+        ],
+        [
+         24,
+         58.25,
+         1
+        ],
+        [
+         25,
+         57.25,
+         1
+        ],
+        [
+         26,
+         58,
+         0
+        ],
+        [
+         27,
+         56.25,
+         1
+        ],
+        [
+         28,
+         66,
+         0
+        ],
+        [
+         29,
+         67,
+         0
+        ]
+       ],
+       "line": [
+        [
+         0,
+         53
+        ],
+        [
+         1,
+         54
+        ],
+        [
+         2,
+         53
+        ],
+        [
+         3,
+         53
+        ],
+        [
+         4,
+         52
+        ],
+        [
+         5,
+         52
+        ],
+        [
+         6,
+         54
+        ],
+        [
+         7,
+         52
+        ],
+        [
+         8,
+         54
+        ],
+        [
+         9,
+         54
+        ],
+        [
+         10,
+         53
+        ],
+        [
+         11,
+         52
+        ],
+        [
+         12,
+         53
+        ],
+        [
+         13,
+         53
+        ],
+        [
+         14,
+         53
+        ],
+        [
+         15,
+         54
+        ],
+        [
+         16,
+         54
+        ],
+        [
+         17,
+         53
+        ],
+        [
+         18,
+         52
+        ],
+        [
+         19,
+         53
+        ],
+        [
+         20,
+         52
+        ],
+        [
+         21,
+         54
+        ],
+        [
+         22,
+         52
+        ],
+        [
+         23,
+         54
+        ],
+        [
+         24,
+         53
+        ],
+        [
+         25,
+         54
+        ],
+        [
+         26,
+         52
+        ],
+        [
+         27,
+         53
+        ],
+        [
+         28,
+         62
+        ],
+        [
+         29,
+         60
+        ]
+       ],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": false,
+       "read": [
+        "22 Oct · resting 56 · asleep 53 bpm",
+        "23 Oct · resting 55 · asleep 54 bpm",
+        "24 Oct · resting 57 · asleep 53 bpm",
+        "25 Oct · resting 56 · asleep 53 bpm",
+        "26 Oct · resting 56 · asleep 52 bpm",
+        "27 Oct · resting 56 · asleep 52 bpm",
+        "28 Oct · resting 55 · asleep 54 bpm",
+        "29 Oct · resting 56 · asleep 52 bpm",
+        "30 Oct · resting 56 · asleep 54 bpm",
+        "31 Oct · resting 55 · asleep 54 bpm",
+        "1 Nov · resting 56 · asleep 53 bpm",
+        "2 Nov · resting 58 · asleep 52 bpm",
+        "3 Nov · resting 55 · asleep 53 bpm",
+        "4 Nov · resting 58 · asleep 53 bpm",
+        "5 Nov · resting 58 · asleep 53 bpm",
+        "6 Nov · resting 57 · asleep 54 bpm",
+        "7 Nov · resting 56 · asleep 54 bpm",
+        "8 Nov · resting 58 · asleep 53 bpm",
+        "9 Nov · resting 55 · asleep 52 bpm",
+        "10 Nov · resting 57 · asleep 53 bpm",
+        "11 Nov · resting 58 · asleep 52 bpm",
+        "12 Nov · resting 56 · asleep 54 bpm",
+        "13 Nov · resting 56 · asleep 52 bpm",
+        "14 Nov · resting 57 · asleep 54 bpm",
+        "15 Nov · resting 58 · asleep 53 bpm",
+        "16 Nov · resting 57 · asleep 54 bpm",
+        "17 Nov · resting 58 · asleep 52 bpm",
+        "18 Nov · resting 56 · asleep 53 bpm",
+        "19 Nov · resting 66 · asleep 62 bpm",
+        "20 Nov · resting 67 · asleep 60 bpm"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: resting heart rate needs 5 more days of baseline.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": {
+       "n": 14,
+       "x": [
+        "7 Nov",
+        "13 Nov",
+        "20 Nov"
+       ],
+       "dots": [],
+       "line": [],
+       "bars": [
+        [
+         0,
+         7.1,
+         "ok"
+        ],
+        [
+         1,
+         7.4,
+         "ok"
+        ],
+        [
+         2,
+         7.2,
+         "ok"
+        ],
+        [
+         3,
+         6.9,
+         ""
+        ],
+        [
+         4,
+         7.5,
+         "ok"
+        ],
+        [
+         5,
+         7.4,
+         "ok"
+        ],
+        [
+         6,
+         7.2,
+         "ok"
+        ],
+        [
+         7,
+         6.8,
+         ""
+        ],
+        [
+         8,
+         7.5,
+         "ok"
+        ],
+        [
+         9,
+         7.5,
+         "ok"
+        ],
+        [
+         10,
+         7.6,
+         "ok"
+        ],
+        [
+         11,
+         7.3,
+         "ok"
+        ],
+        [
+         12,
+         5.6,
+         "low"
+        ],
+        [
+         13,
+         5.6,
+         "low"
+        ]
+       ],
+       "band": null,
+       "goal": 7,
+       "zero": true,
+       "dp": 1,
+       "c": "sleep",
+       "now": false,
+       "read": [
+        "Sat, 7 Nov · 7.1 h",
+        "Sun, 8 Nov · 7.4 h",
+        "Mon, 9 Nov · 7.2 h",
+        "Tue, 10 Nov · 6.9 h",
+        "Wed, 11 Nov · 7.5 h",
+        "Thu, 12 Nov · 7.4 h",
+        "Fri, 13 Nov · 7.2 h",
+        "Sat, 14 Nov · 6.8 h",
+        "Sun, 15 Nov · 7.5 h",
+        "Mon, 16 Nov · 7.5 h",
+        "Tue, 17 Nov · 7.6 h",
+        "Wed, 18 Nov · 7.3 h",
+        "Thu, 19 Nov · 5.6 h",
+        "Fri, 20 Nov · 5.6 h"
+       ],
+       "last": 13
+      },
+      "text": "7 h a night · regularity 99 (more regular than most).",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "y0": -60,
+       "y1": 420,
+       "step": 120,
+       "on": -36.5,
+       "off": 380,
+       "bars": [
+        [
+         0,
+         -39,
+         380,
+         0
+        ],
+        [
+         1,
+         -45,
+         380,
+         0
+        ],
+        [
+         2,
+         -43,
+         380,
+         0
+        ],
+        [
+         3,
+         -25,
+         380,
+         0
+        ],
+        [
+         4,
+         -30,
+         380,
+         0
+        ],
+        [
+         5,
+         -36,
+         380,
+         0
+        ],
+        [
+         6,
+         -28,
+         380,
+         0
+        ],
+        [
+         7,
+         -33,
+         380,
+         0
+        ],
+        [
+         8,
+         -49,
+         380,
+         0
+        ],
+        [
+         9,
+         -35,
+         380,
+         0
+        ],
+        [
+         10,
+         -45,
+         380,
+         0
+        ],
+        [
+         11,
+         -25,
+         380,
+         0
+        ],
+        [
+         12,
+         -48,
+         380,
+         0
+        ],
+        [
+         13,
+         -46,
+         380,
+         0
+        ],
+        [
+         14,
+         -40,
+         380,
+         0
+        ],
+        [
+         15,
+         -22,
+         380,
+         0
+        ],
+        [
+         16,
+         -29,
+         380,
+         0
+        ],
+        [
+         17,
+         -36,
+         380,
+         0
+        ],
+        [
+         18,
+         -47,
+         380,
+         0
+        ],
+        [
+         19,
+         -31,
+         380,
+         0
+        ],
+        [
+         20,
+         -38,
+         380,
+         0
+        ],
+        [
+         21,
+         -25,
+         380,
+         0
+        ],
+        [
+         22,
+         -33,
+         380,
+         0
+        ],
+        [
+         23,
+         -29,
+         380,
+         0
+        ],
+        [
+         24,
+         -45,
+         380,
+         0
+        ],
+        [
+         25,
+         -48,
+         380,
+         0
+        ],
+        [
+         26,
+         -39,
+         380,
+         0
+        ],
+        [
+         27,
+         -24,
+         380,
+         0
+        ],
+        [
+         28,
+         -37,
+         380,
+         0
+        ],
+        [
+         29,
+         -49,
+         380,
+         0
+        ]
+       ],
+       "read": [
+        "Thu, 22 Oct · 23:21–06:20",
+        "Fri, 23 Oct · 23:15–06:20",
+        "Sat, 24 Oct · 23:17–06:20",
+        "Sun, 25 Oct · 23:35–06:20",
+        "Mon, 26 Oct · 23:30–06:20",
+        "Tue, 27 Oct · 23:24–06:20",
+        "Wed, 28 Oct · 23:32–06:20",
+        "Thu, 29 Oct · 23:27–06:20",
+        "Fri, 30 Oct · 23:11–06:20",
+        "Sat, 31 Oct · 23:25–06:20",
+        "Sun, 1 Nov · 23:15–06:20",
+        "Mon, 2 Nov · 23:35–06:20",
+        "Tue, 3 Nov · 23:12–06:20",
+        "Wed, 4 Nov · 23:14–06:20",
+        "Thu, 5 Nov · 23:20–06:20",
+        "Fri, 6 Nov · 23:38–06:20",
+        "Sat, 7 Nov · 23:31–06:20",
+        "Sun, 8 Nov · 23:24–06:20",
+        "Mon, 9 Nov · 23:13–06:20",
+        "Tue, 10 Nov · 23:29–06:20",
+        "Wed, 11 Nov · 23:22–06:20",
+        "Thu, 12 Nov · 23:35–06:20",
+        "Fri, 13 Nov · 23:27–06:20",
+        "Sat, 14 Nov · 23:31–06:20",
+        "Sun, 15 Nov · 23:15–06:20",
+        "Mon, 16 Nov · 23:12–06:20",
+        "Tue, 17 Nov · 23:21–06:20",
+        "Wed, 18 Nov · 23:36–06:20",
+        "Thu, 19 Nov · 23:23–06:20",
+        "Fri, 20 Nov · 23:11–06:20"
+       ],
+       "last": 29,
+       "usual": "usual 23:24–06:20"
+      },
+      "nights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov",
+        "h": "5.6 h",
+        "t": "23:11–06:20 · sleeping 60 bpm",
+        "vw": "very low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov",
+        "h": "5.6 h",
+        "t": "23:23–06:20 · sleeping 62 bpm",
+        "vw": "very low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov",
+        "h": "7.3 h",
+        "t": "23:36–06:20 · sleeping 53 bpm",
+        "vw": "",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov",
+        "h": "7.6 h",
+        "t": "23:21–06:20 · sleeping 52 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov",
+        "h": "7.5 h",
+        "t": "23:12–06:20 · sleeping 54 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov",
+        "h": "7.5 h",
+        "t": "23:15–06:20 · sleeping 53 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov",
+        "h": "6.8 h",
+        "t": "23:31–06:20 · sleeping 54 bpm",
+        "vw": "low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       }
+      ],
+      "screen": null,
+      "night": {
+       "hv": {
+        "n": 30,
+        "x": [
+         "22 Oct",
+         "5 Nov",
+         "20 Nov"
+        ],
+        "dots": [
+         [
+          0,
+          48.7,
+          0
+         ],
+         [
+          1,
+          52.6,
+          0
+         ],
+         [
+          2,
+          48.1,
+          0
+         ],
+         [
+          3,
+          49.4,
+          0
+         ],
+         [
+          4,
+          49,
+          0
+         ],
+         [
+          5,
+          51.6,
+          0
+         ],
+         [
+          6,
+          52.5,
+          0
+         ],
+         [
+          7,
+          52.6,
+          0
+         ],
+         [
+          8,
+          48.3,
+          0
+         ],
+         [
+          9,
+          55.7,
+          0
+         ],
+         [
+          10,
+          53.2,
+          0
+         ],
+         [
+          11,
+          54.2,
+          0
+         ],
+         [
+          12,
+          48.1,
+          0
+         ],
+         [
+          13,
+          52.6,
+          0
+         ],
+         [
+          14,
+          54.4,
+          0
+         ],
+         [
+          15,
+          51.6,
+          0
+         ],
+         [
+          16,
+          52.3,
+          0
+         ],
+         [
+          17,
+          54,
+          0
+         ],
+         [
+          18,
+          55.5,
+          0
+         ],
+         [
+          19,
+          53.9,
+          0
+         ],
+         [
+          20,
+          52,
+          0
+         ],
+         [
+          21,
+          53.7,
+          0
+         ],
+         [
+          22,
+          48.7,
+          0
+         ],
+         [
+          23,
+          53.5,
+          0
+         ],
+         [
+          24,
+          49.4,
+          0
+         ],
+         [
+          25,
+          52.7,
+          0
+         ],
+         [
+          26,
+          50.9,
+          0
+         ],
+         [
+          27,
+          53.8,
+          0
+         ],
+         [
+          28,
+          30,
+          0
+         ],
+         [
+          29,
+          30,
+          0
+         ]
+        ],
+        "line": [],
+        "bars": [],
+        "band": [
+         50.264440067117185,
+         53.3726194549039
+        ],
+        "goal": null,
+        "zero": false,
+        "dp": 0,
+        "c": "sleep",
+        "now": false,
+        "read": [
+         "22 Oct · 49 ms",
+         "23 Oct · 53 ms",
+         "24 Oct · 48 ms",
+         "25 Oct · 49 ms",
+         "26 Oct · 49 ms",
+         "27 Oct · 52 ms",
+         "28 Oct · 53 ms",
+         "29 Oct · 53 ms",
+         "30 Oct · 48 ms",
+         "31 Oct · 56 ms",
+         "1 Nov · 53 ms",
+         "2 Nov · 54 ms",
+         "3 Nov · 48 ms",
+         "4 Nov · 53 ms",
+         "5 Nov · 54 ms",
+         "6 Nov · 52 ms",
+         "7 Nov · 52 ms",
+         "8 Nov · 54 ms",
+         "9 Nov · 56 ms",
+         "10 Nov · 54 ms",
+         "11 Nov · 52 ms",
+         "12 Nov · 54 ms",
+         "13 Nov · 49 ms",
+         "14 Nov · 54 ms",
+         "15 Nov · 49 ms",
+         "16 Nov · 53 ms",
+         "17 Nov · 51 ms",
+         "18 Nov · 54 ms",
+         "19 Nov · 30 ms",
+         "20 Nov · 30 ms"
+        ],
+        "last": 29
+       },
+       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "br": {
+        "n": 30,
+        "x": [
+         "22 Oct",
+         "5 Nov",
+         "20 Nov"
+        ],
+        "dots": [
+         [
+          0,
+          14.7,
+          0
+         ],
+         [
+          1,
+          14.6,
+          0
+         ],
+         [
+          2,
+          14.2,
+          0
+         ],
+         [
+          3,
+          14.6,
+          0
+         ],
+         [
+          4,
+          14.3,
+          0
+         ],
+         [
+          5,
+          14.5,
+          0
+         ],
+         [
+          6,
+          14.7,
+          0
+         ],
+         [
+          7,
+          14.4,
+          0
+         ],
+         [
+          8,
+          14.2,
+          0
+         ],
+         [
+          9,
+          14.7,
+          0
+         ],
+         [
+          10,
+          14.5,
+          0
+         ],
+         [
+          11,
+          14.7,
+          0
+         ],
+         [
+          12,
+          14.4,
+          0
+         ],
+         [
+          13,
+          14.4,
+          0
+         ],
+         [
+          14,
+          14.5,
+          0
+         ],
+         [
+          15,
+          14.7,
+          0
+         ],
+         [
+          16,
+          14.2,
+          0
+         ],
+         [
+          17,
+          14.4,
+          0
+         ],
+         [
+          18,
+          14.7,
+          0
+         ],
+         [
+          19,
+          14.6,
+          0
+         ],
+         [
+          20,
+          14.4,
+          0
+         ],
+         [
+          21,
+          14.5,
+          0
+         ],
+         [
+          22,
+          14.6,
+          0
+         ],
+         [
+          23,
+          14.6,
+          0
+         ],
+         [
+          24,
+          14.3,
+          0
+         ],
+         [
+          25,
+          14.3,
+          0
+         ],
+         [
+          26,
+          14.6,
+          0
+         ],
+         [
+          27,
+          14.8,
+          0
+         ],
+         [
+          28,
+          17.5,
+          0
+         ],
+         [
+          29,
+          17.5,
+          0
+         ]
+        ],
+        "line": [],
+        "bars": [],
+        "band": [
+         13.496428571428568,
+         15.496428571428568
+        ],
+        "goal": null,
+        "zero": false,
+        "dp": 1,
+        "c": "sleep",
+        "now": false,
+        "read": [
+         "22 Oct · 14.7 a minute",
+         "23 Oct · 14.6 a minute",
+         "24 Oct · 14.2 a minute",
+         "25 Oct · 14.6 a minute",
+         "26 Oct · 14.3 a minute",
+         "27 Oct · 14.5 a minute",
+         "28 Oct · 14.7 a minute",
+         "29 Oct · 14.4 a minute",
+         "30 Oct · 14.2 a minute",
+         "31 Oct · 14.7 a minute",
+         "1 Nov · 14.5 a minute",
+         "2 Nov · 14.7 a minute",
+         "3 Nov · 14.4 a minute",
+         "4 Nov · 14.4 a minute",
+         "5 Nov · 14.5 a minute",
+         "6 Nov · 14.7 a minute",
+         "7 Nov · 14.2 a minute",
+         "8 Nov · 14.4 a minute",
+         "9 Nov · 14.7 a minute",
+         "10 Nov · 14.6 a minute",
+         "11 Nov · 14.4 a minute",
+         "12 Nov · 14.5 a minute",
+         "13 Nov · 14.6 a minute",
+         "14 Nov · 14.6 a minute",
+         "15 Nov · 14.3 a minute",
+         "16 Nov · 14.3 a minute",
+         "17 Nov · 14.6 a minute",
+         "18 Nov · 14.8 a minute",
+         "19 Nov · 17.5 a minute",
+         "20 Nov · 17.5 a minute"
+        ],
+        "last": 29
+       },
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
+       "how": {
+        "t": "How these are read",
+        "href": "#why-night"
+       }
+      }
+     },
+     "watch": "45 days"
     }
    },
    {
@@ -17785,6 +22618,1617 @@
        "c": "heart"
       }
      ]
+    },
+    "heart": {
+     "sub": "rec",
+     "rest": 58,
+     "eyebrow": "Resting 58 · max ~182 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "easy",
+      "zone": "Take it easy",
+      "head": "Keep today easy",
+      "sub": "Walk, mobility or a light session. Rule out illness if it lasts.",
+      "ring": {
+       "f": 0.05,
+       "v": "5",
+       "u": "",
+       "l": "recovery"
+      },
+      "pips": [
+       {
+        "l": "HRV",
+        "on": true
+       },
+       {
+        "l": "Resting HR",
+        "on": true
+       },
+       {
+        "l": "Sleep",
+        "on": true
+       },
+       {
+        "l": "Breathing",
+        "on": true
+       }
+      ],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "this morning",
+        "v": "26 ms",
+        "z": -2.5,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "strap",
+        "v": "67 bpm",
+        "z": -2.5,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "need about 7.1 h",
+        "v": "5h 36m",
+        "z": -1.7103174603174616,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "asleep",
+        "v": "17.5 /min",
+        "z": -2.5,
+        "to": "rc-night"
+       }
+      ],
+      "why": [
+       {
+        "t": "HRV 7-day average 36 ms, below your usual range of 46–49, with morning heart rate +5 bpm: the usual pattern of fatigue, illness, short sleep or alcohol",
+        "href": "#why-hrv"
+       },
+       {
+        "t": "Resting heart rate +3 bpm above the previous three weeks",
+        "href": "#why-rhr"
+       },
+       {
+        "t": "5.6 h of sleep last night",
+        "href": "#why-sleep"
+       },
+       {
+        "t": "Sleeping heart rate 60, 7 above your 4-week average",
+        "href": "#why-rhr"
+       },
+       {
+        "t": "Breathing rate in sleep 17.5 a minute, 3 above your usual 14.5",
+        "href": "#why-night"
+       },
+       {
+        "t": "Skin temperature in sleep +0.9 °C from your usual",
+        "href": "#why-night"
+       }
+      ],
+      "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": null,
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "26",
+        "today, ms"
+       ],
+       [
+        "35.8",
+        "7-day average"
+       ],
+       [
+        "46–49",
+        "usual range"
+       ]
+      ],
+      "sure": {
+       "f": 0.3175267733670502,
+       "l": "Your usual range 46 to 49.1 ms, from 16 morning checks"
+      },
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         2,
+         51.1,
+         0
+        ],
+        [
+         5,
+         50.8,
+         0
+        ],
+        [
+         8,
+         47,
+         0
+        ],
+        [
+         11,
+         44.6,
+         0
+        ],
+        [
+         14,
+         50.5,
+         0
+        ],
+        [
+         17,
+         44.1,
+         0
+        ],
+        [
+         20,
+         53,
+         0
+        ],
+        [
+         23,
+         53.6,
+         0
+        ],
+        [
+         26,
+         45.2,
+         0
+        ],
+        [
+         28,
+         26,
+         0
+        ],
+        [
+         29,
+         26,
+         0
+        ]
+       ],
+       "line": [
+        [
+         5,
+         49.243337671457326
+        ],
+        [
+         8,
+         49.59761846872641
+        ],
+        [
+         11,
+         47.398595862433154
+        ],
+        [
+         14,
+         47.30510726496867
+        ],
+        [
+         17,
+         46.31143897103128
+        ],
+        [
+         20,
+         49.05334326795623
+        ],
+        [
+         23,
+         50.03720963532493
+        ],
+        [
+         26,
+         50.44982894230375
+        ],
+        [
+         28,
+         39.78861824488421
+        ],
+        [
+         29,
+         35.77358628210744
+        ]
+       ],
+       "bars": [],
+       "band": [
+        46.025607531822146,
+        49.1068879655073
+       ],
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": true,
+       "read": [
+        "22 Oct: –",
+        "23 Oct: –",
+        "24 Oct · 51.1 ms",
+        "25 Oct: –",
+        "26 Oct: –",
+        "27 Oct · 50.8 ms · 7-day 49.2",
+        "28 Oct: –",
+        "29 Oct: –",
+        "30 Oct · 47 ms · 7-day 49.6",
+        "31 Oct: –",
+        "1 Nov: –",
+        "2 Nov · 44.6 ms · 7-day 47.4",
+        "3 Nov: –",
+        "4 Nov: –",
+        "5 Nov · 50.5 ms · 7-day 47.3",
+        "6 Nov: –",
+        "7 Nov: –",
+        "8 Nov · 44.1 ms · 7-day 46.3",
+        "9 Nov: –",
+        "10 Nov: –",
+        "11 Nov · 53 ms · 7-day 49.1",
+        "12 Nov: –",
+        "13 Nov: –",
+        "14 Nov · 53.6 ms · 7-day 50",
+        "15 Nov: –",
+        "16 Nov: –",
+        "17 Nov · 45.2 ms · 7-day 50.4",
+        "18 Nov: –",
+        "19 Nov · 26 ms · 7-day 39.8",
+        "20 Nov · 26 ms · 7-day 35.8"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "7-day average 35.8 ms is below your usual range of 46–49 ms. Morning heart rate over the same days: +5.3 bpm against the baseline weeks, the pattern that usually means fatigue, illness, short sleep or alcohol.",
+      "flag": true,
+      "hist": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov, 26",
+        "t": "26 ms · 67 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov, 26",
+        "t": "26 ms · 66 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov, 26",
+        "t": "45.2 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov, 26",
+        "t": "53.6 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-11",
+        "d": "Wed, 11 Nov, 26",
+        "t": "53 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-08",
+        "d": "Sun, 8 Nov, 26",
+        "t": "44.1 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-05",
+        "d": "Thu, 5 Nov, 26",
+        "t": "50.5 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-02",
+        "d": "Mon, 2 Nov, 26",
+        "t": "44.6 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-30",
+        "d": "Fri, 30 Oct, 26",
+        "t": "47 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-27",
+        "d": "Tue, 27 Oct, 26",
+        "t": "50.8 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-24",
+        "d": "Sat, 24 Oct, 26",
+        "t": "51.1 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-21",
+        "d": "Wed, 21 Oct, 26",
+        "t": "46 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-18",
+        "d": "Sun, 18 Oct, 26",
+        "t": "44.4 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-15",
+        "d": "Thu, 15 Oct, 26",
+        "t": "44.2 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-12",
+        "d": "Mon, 12 Oct, 26",
+        "t": "48.2 ms · 55 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-09",
+        "d": "Fri, 9 Oct, 26",
+        "t": "47.7 ms · 56 bpm · 90% clean"
+       }
+      ],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "60",
+        "resting, 7 days"
+       ],
+       [
+        "+3.4",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "55",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         56.25,
+         1
+        ],
+        [
+         1,
+         55.25,
+         1
+        ],
+        [
+         2,
+         57,
+         0
+        ],
+        [
+         3,
+         56.25,
+         1
+        ],
+        [
+         4,
+         56.25,
+         1
+        ],
+        [
+         5,
+         56,
+         0
+        ],
+        [
+         6,
+         55.25,
+         1
+        ],
+        [
+         7,
+         56.25,
+         1
+        ],
+        [
+         8,
+         56,
+         0
+        ],
+        [
+         9,
+         55.25,
+         1
+        ],
+        [
+         10,
+         56.25,
+         1
+        ],
+        [
+         11,
+         58,
+         0
+        ],
+        [
+         12,
+         55.25,
+         1
+        ],
+        [
+         13,
+         58.25,
+         1
+        ],
+        [
+         14,
+         58,
+         0
+        ],
+        [
+         15,
+         57.25,
+         1
+        ],
+        [
+         16,
+         56.25,
+         1
+        ],
+        [
+         17,
+         58,
+         0
+        ],
+        [
+         18,
+         55.25,
+         1
+        ],
+        [
+         19,
+         57.25,
+         1
+        ],
+        [
+         20,
+         58,
+         0
+        ],
+        [
+         21,
+         56.25,
+         1
+        ],
+        [
+         22,
+         56.25,
+         1
+        ],
+        [
+         23,
+         57,
+         0
+        ],
+        [
+         24,
+         58.25,
+         1
+        ],
+        [
+         25,
+         57.25,
+         1
+        ],
+        [
+         26,
+         58,
+         0
+        ],
+        [
+         27,
+         56.25,
+         1
+        ],
+        [
+         28,
+         66,
+         0
+        ],
+        [
+         29,
+         67,
+         0
+        ]
+       ],
+       "line": [
+        [
+         0,
+         53
+        ],
+        [
+         1,
+         54
+        ],
+        [
+         2,
+         53
+        ],
+        [
+         3,
+         53
+        ],
+        [
+         4,
+         52
+        ],
+        [
+         5,
+         52
+        ],
+        [
+         6,
+         54
+        ],
+        [
+         7,
+         52
+        ],
+        [
+         8,
+         54
+        ],
+        [
+         9,
+         54
+        ],
+        [
+         10,
+         53
+        ],
+        [
+         11,
+         52
+        ],
+        [
+         12,
+         53
+        ],
+        [
+         13,
+         53
+        ],
+        [
+         14,
+         53
+        ],
+        [
+         15,
+         54
+        ],
+        [
+         16,
+         54
+        ],
+        [
+         17,
+         53
+        ],
+        [
+         18,
+         52
+        ],
+        [
+         19,
+         53
+        ],
+        [
+         20,
+         52
+        ],
+        [
+         21,
+         54
+        ],
+        [
+         22,
+         52
+        ],
+        [
+         23,
+         54
+        ],
+        [
+         24,
+         53
+        ],
+        [
+         25,
+         54
+        ],
+        [
+         26,
+         52
+        ],
+        [
+         27,
+         53
+        ],
+        [
+         28,
+         62
+        ],
+        [
+         29,
+         60
+        ]
+       ],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": false,
+       "read": [
+        "22 Oct · resting 56 · asleep 53 bpm",
+        "23 Oct · resting 55 · asleep 54 bpm",
+        "24 Oct · resting 57 · asleep 53 bpm",
+        "25 Oct · resting 56 · asleep 53 bpm",
+        "26 Oct · resting 56 · asleep 52 bpm",
+        "27 Oct · resting 56 · asleep 52 bpm",
+        "28 Oct · resting 55 · asleep 54 bpm",
+        "29 Oct · resting 56 · asleep 52 bpm",
+        "30 Oct · resting 56 · asleep 54 bpm",
+        "31 Oct · resting 55 · asleep 54 bpm",
+        "1 Nov · resting 56 · asleep 53 bpm",
+        "2 Nov · resting 58 · asleep 52 bpm",
+        "3 Nov · resting 55 · asleep 53 bpm",
+        "4 Nov · resting 58 · asleep 53 bpm",
+        "5 Nov · resting 58 · asleep 53 bpm",
+        "6 Nov · resting 57 · asleep 54 bpm",
+        "7 Nov · resting 56 · asleep 54 bpm",
+        "8 Nov · resting 58 · asleep 53 bpm",
+        "9 Nov · resting 55 · asleep 52 bpm",
+        "10 Nov · resting 57 · asleep 53 bpm",
+        "11 Nov · resting 58 · asleep 52 bpm",
+        "12 Nov · resting 56 · asleep 54 bpm",
+        "13 Nov · resting 56 · asleep 52 bpm",
+        "14 Nov · resting 57 · asleep 54 bpm",
+        "15 Nov · resting 58 · asleep 53 bpm",
+        "16 Nov · resting 57 · asleep 54 bpm",
+        "17 Nov · resting 58 · asleep 52 bpm",
+        "18 Nov · resting 56 · asleep 53 bpm",
+        "19 Nov · resting 66 · asleep 62 bpm",
+        "20 Nov · resting 67 · asleep 60 bpm"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: resting heart rate needs 5 more days of baseline.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": {
+       "n": 14,
+       "x": [
+        "7 Nov",
+        "13 Nov",
+        "20 Nov"
+       ],
+       "dots": [],
+       "line": [],
+       "bars": [
+        [
+         0,
+         7.1,
+         "ok"
+        ],
+        [
+         1,
+         7.4,
+         "ok"
+        ],
+        [
+         2,
+         7.2,
+         "ok"
+        ],
+        [
+         3,
+         6.9,
+         ""
+        ],
+        [
+         4,
+         7.5,
+         "ok"
+        ],
+        [
+         5,
+         7.4,
+         "ok"
+        ],
+        [
+         6,
+         7.2,
+         "ok"
+        ],
+        [
+         7,
+         6.8,
+         ""
+        ],
+        [
+         8,
+         7.5,
+         "ok"
+        ],
+        [
+         9,
+         7.5,
+         "ok"
+        ],
+        [
+         10,
+         7.6,
+         "ok"
+        ],
+        [
+         11,
+         7.3,
+         "ok"
+        ],
+        [
+         12,
+         5.6,
+         "low"
+        ],
+        [
+         13,
+         5.6,
+         "low"
+        ]
+       ],
+       "band": null,
+       "goal": 7,
+       "zero": true,
+       "dp": 1,
+       "c": "sleep",
+       "now": false,
+       "read": [
+        "Sat, 7 Nov · 7.1 h",
+        "Sun, 8 Nov · 7.4 h",
+        "Mon, 9 Nov · 7.2 h",
+        "Tue, 10 Nov · 6.9 h",
+        "Wed, 11 Nov · 7.5 h",
+        "Thu, 12 Nov · 7.4 h",
+        "Fri, 13 Nov · 7.2 h",
+        "Sat, 14 Nov · 6.8 h",
+        "Sun, 15 Nov · 7.5 h",
+        "Mon, 16 Nov · 7.5 h",
+        "Tue, 17 Nov · 7.6 h",
+        "Wed, 18 Nov · 7.3 h",
+        "Thu, 19 Nov · 5.6 h",
+        "Fri, 20 Nov · 5.6 h"
+       ],
+       "last": 13
+      },
+      "text": "7 h a night · regularity 99 (more regular than most).",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "y0": -60,
+       "y1": 420,
+       "step": 120,
+       "on": -36.5,
+       "off": 380,
+       "bars": [
+        [
+         0,
+         -39,
+         380,
+         0
+        ],
+        [
+         1,
+         -45,
+         380,
+         0
+        ],
+        [
+         2,
+         -43,
+         380,
+         0
+        ],
+        [
+         3,
+         -25,
+         380,
+         0
+        ],
+        [
+         4,
+         -30,
+         380,
+         0
+        ],
+        [
+         5,
+         -36,
+         380,
+         0
+        ],
+        [
+         6,
+         -28,
+         380,
+         0
+        ],
+        [
+         7,
+         -33,
+         380,
+         0
+        ],
+        [
+         8,
+         -49,
+         380,
+         0
+        ],
+        [
+         9,
+         -35,
+         380,
+         0
+        ],
+        [
+         10,
+         -45,
+         380,
+         0
+        ],
+        [
+         11,
+         -25,
+         380,
+         0
+        ],
+        [
+         12,
+         -48,
+         380,
+         0
+        ],
+        [
+         13,
+         -46,
+         380,
+         0
+        ],
+        [
+         14,
+         -40,
+         380,
+         0
+        ],
+        [
+         15,
+         -22,
+         380,
+         0
+        ],
+        [
+         16,
+         -29,
+         380,
+         0
+        ],
+        [
+         17,
+         -36,
+         380,
+         0
+        ],
+        [
+         18,
+         -47,
+         380,
+         0
+        ],
+        [
+         19,
+         -31,
+         380,
+         0
+        ],
+        [
+         20,
+         -38,
+         380,
+         0
+        ],
+        [
+         21,
+         -25,
+         380,
+         0
+        ],
+        [
+         22,
+         -33,
+         380,
+         0
+        ],
+        [
+         23,
+         -29,
+         380,
+         0
+        ],
+        [
+         24,
+         -45,
+         380,
+         0
+        ],
+        [
+         25,
+         -48,
+         380,
+         0
+        ],
+        [
+         26,
+         -39,
+         380,
+         0
+        ],
+        [
+         27,
+         -24,
+         380,
+         0
+        ],
+        [
+         28,
+         -37,
+         380,
+         0
+        ],
+        [
+         29,
+         -49,
+         380,
+         0
+        ]
+       ],
+       "read": [
+        "Thu, 22 Oct · 23:21–06:20",
+        "Fri, 23 Oct · 23:15–06:20",
+        "Sat, 24 Oct · 23:17–06:20",
+        "Sun, 25 Oct · 23:35–06:20",
+        "Mon, 26 Oct · 23:30–06:20",
+        "Tue, 27 Oct · 23:24–06:20",
+        "Wed, 28 Oct · 23:32–06:20",
+        "Thu, 29 Oct · 23:27–06:20",
+        "Fri, 30 Oct · 23:11–06:20",
+        "Sat, 31 Oct · 23:25–06:20",
+        "Sun, 1 Nov · 23:15–06:20",
+        "Mon, 2 Nov · 23:35–06:20",
+        "Tue, 3 Nov · 23:12–06:20",
+        "Wed, 4 Nov · 23:14–06:20",
+        "Thu, 5 Nov · 23:20–06:20",
+        "Fri, 6 Nov · 23:38–06:20",
+        "Sat, 7 Nov · 23:31–06:20",
+        "Sun, 8 Nov · 23:24–06:20",
+        "Mon, 9 Nov · 23:13–06:20",
+        "Tue, 10 Nov · 23:29–06:20",
+        "Wed, 11 Nov · 23:22–06:20",
+        "Thu, 12 Nov · 23:35–06:20",
+        "Fri, 13 Nov · 23:27–06:20",
+        "Sat, 14 Nov · 23:31–06:20",
+        "Sun, 15 Nov · 23:15–06:20",
+        "Mon, 16 Nov · 23:12–06:20",
+        "Tue, 17 Nov · 23:21–06:20",
+        "Wed, 18 Nov · 23:36–06:20",
+        "Thu, 19 Nov · 23:23–06:20",
+        "Fri, 20 Nov · 23:11–06:20"
+       ],
+       "last": 29,
+       "usual": "usual 23:24–06:20"
+      },
+      "nights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov",
+        "h": "5.6 h",
+        "t": "23:11–06:20 · sleeping 60 bpm",
+        "vw": "very low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov",
+        "h": "5.6 h",
+        "t": "23:23–06:20 · sleeping 62 bpm",
+        "vw": "very low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov",
+        "h": "7.3 h",
+        "t": "23:36–06:20 · sleeping 53 bpm",
+        "vw": "",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov",
+        "h": "7.6 h",
+        "t": "23:21–06:20 · sleeping 52 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov",
+        "h": "7.5 h",
+        "t": "23:12–06:20 · sleeping 54 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov",
+        "h": "7.5 h",
+        "t": "23:15–06:20 · sleeping 53 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov",
+        "h": "6.8 h",
+        "t": "23:31–06:20 · sleeping 54 bpm",
+        "vw": "low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       }
+      ],
+      "screen": null,
+      "night": {
+       "hv": {
+        "n": 30,
+        "x": [
+         "22 Oct",
+         "5 Nov",
+         "20 Nov"
+        ],
+        "dots": [
+         [
+          0,
+          48.7,
+          0
+         ],
+         [
+          1,
+          52.6,
+          0
+         ],
+         [
+          2,
+          48.1,
+          0
+         ],
+         [
+          3,
+          49.4,
+          0
+         ],
+         [
+          4,
+          49,
+          0
+         ],
+         [
+          5,
+          51.6,
+          0
+         ],
+         [
+          6,
+          52.5,
+          0
+         ],
+         [
+          7,
+          52.6,
+          0
+         ],
+         [
+          8,
+          48.3,
+          0
+         ],
+         [
+          9,
+          55.7,
+          0
+         ],
+         [
+          10,
+          53.2,
+          0
+         ],
+         [
+          11,
+          54.2,
+          0
+         ],
+         [
+          12,
+          48.1,
+          0
+         ],
+         [
+          13,
+          52.6,
+          0
+         ],
+         [
+          14,
+          54.4,
+          0
+         ],
+         [
+          15,
+          51.6,
+          0
+         ],
+         [
+          16,
+          52.3,
+          0
+         ],
+         [
+          17,
+          54,
+          0
+         ],
+         [
+          18,
+          55.5,
+          0
+         ],
+         [
+          19,
+          53.9,
+          0
+         ],
+         [
+          20,
+          52,
+          0
+         ],
+         [
+          21,
+          53.7,
+          0
+         ],
+         [
+          22,
+          48.7,
+          0
+         ],
+         [
+          23,
+          53.5,
+          0
+         ],
+         [
+          24,
+          49.4,
+          0
+         ],
+         [
+          25,
+          52.7,
+          0
+         ],
+         [
+          26,
+          50.9,
+          0
+         ],
+         [
+          27,
+          53.8,
+          0
+         ],
+         [
+          28,
+          30,
+          0
+         ],
+         [
+          29,
+          30,
+          0
+         ]
+        ],
+        "line": [],
+        "bars": [],
+        "band": [
+         50.264440067117185,
+         53.3726194549039
+        ],
+        "goal": null,
+        "zero": false,
+        "dp": 0,
+        "c": "sleep",
+        "now": false,
+        "read": [
+         "22 Oct · 49 ms",
+         "23 Oct · 53 ms",
+         "24 Oct · 48 ms",
+         "25 Oct · 49 ms",
+         "26 Oct · 49 ms",
+         "27 Oct · 52 ms",
+         "28 Oct · 53 ms",
+         "29 Oct · 53 ms",
+         "30 Oct · 48 ms",
+         "31 Oct · 56 ms",
+         "1 Nov · 53 ms",
+         "2 Nov · 54 ms",
+         "3 Nov · 48 ms",
+         "4 Nov · 53 ms",
+         "5 Nov · 54 ms",
+         "6 Nov · 52 ms",
+         "7 Nov · 52 ms",
+         "8 Nov · 54 ms",
+         "9 Nov · 56 ms",
+         "10 Nov · 54 ms",
+         "11 Nov · 52 ms",
+         "12 Nov · 54 ms",
+         "13 Nov · 49 ms",
+         "14 Nov · 54 ms",
+         "15 Nov · 49 ms",
+         "16 Nov · 53 ms",
+         "17 Nov · 51 ms",
+         "18 Nov · 54 ms",
+         "19 Nov · 30 ms",
+         "20 Nov · 30 ms"
+        ],
+        "last": 29
+       },
+       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "br": {
+        "n": 30,
+        "x": [
+         "22 Oct",
+         "5 Nov",
+         "20 Nov"
+        ],
+        "dots": [
+         [
+          0,
+          14.7,
+          0
+         ],
+         [
+          1,
+          14.6,
+          0
+         ],
+         [
+          2,
+          14.2,
+          0
+         ],
+         [
+          3,
+          14.6,
+          0
+         ],
+         [
+          4,
+          14.3,
+          0
+         ],
+         [
+          5,
+          14.5,
+          0
+         ],
+         [
+          6,
+          14.7,
+          0
+         ],
+         [
+          7,
+          14.4,
+          0
+         ],
+         [
+          8,
+          14.2,
+          0
+         ],
+         [
+          9,
+          14.7,
+          0
+         ],
+         [
+          10,
+          14.5,
+          0
+         ],
+         [
+          11,
+          14.7,
+          0
+         ],
+         [
+          12,
+          14.4,
+          0
+         ],
+         [
+          13,
+          14.4,
+          0
+         ],
+         [
+          14,
+          14.5,
+          0
+         ],
+         [
+          15,
+          14.7,
+          0
+         ],
+         [
+          16,
+          14.2,
+          0
+         ],
+         [
+          17,
+          14.4,
+          0
+         ],
+         [
+          18,
+          14.7,
+          0
+         ],
+         [
+          19,
+          14.6,
+          0
+         ],
+         [
+          20,
+          14.4,
+          0
+         ],
+         [
+          21,
+          14.5,
+          0
+         ],
+         [
+          22,
+          14.6,
+          0
+         ],
+         [
+          23,
+          14.6,
+          0
+         ],
+         [
+          24,
+          14.3,
+          0
+         ],
+         [
+          25,
+          14.3,
+          0
+         ],
+         [
+          26,
+          14.6,
+          0
+         ],
+         [
+          27,
+          14.8,
+          0
+         ],
+         [
+          28,
+          17.5,
+          0
+         ],
+         [
+          29,
+          17.5,
+          0
+         ]
+        ],
+        "line": [],
+        "bars": [],
+        "band": [
+         13.496428571428568,
+         15.496428571428568
+        ],
+        "goal": null,
+        "zero": false,
+        "dp": 1,
+        "c": "sleep",
+        "now": false,
+        "read": [
+         "22 Oct · 14.7 a minute",
+         "23 Oct · 14.6 a minute",
+         "24 Oct · 14.2 a minute",
+         "25 Oct · 14.6 a minute",
+         "26 Oct · 14.3 a minute",
+         "27 Oct · 14.5 a minute",
+         "28 Oct · 14.7 a minute",
+         "29 Oct · 14.4 a minute",
+         "30 Oct · 14.2 a minute",
+         "31 Oct · 14.7 a minute",
+         "1 Nov · 14.5 a minute",
+         "2 Nov · 14.7 a minute",
+         "3 Nov · 14.4 a minute",
+         "4 Nov · 14.4 a minute",
+         "5 Nov · 14.5 a minute",
+         "6 Nov · 14.7 a minute",
+         "7 Nov · 14.2 a minute",
+         "8 Nov · 14.4 a minute",
+         "9 Nov · 14.7 a minute",
+         "10 Nov · 14.6 a minute",
+         "11 Nov · 14.4 a minute",
+         "12 Nov · 14.5 a minute",
+         "13 Nov · 14.6 a minute",
+         "14 Nov · 14.6 a minute",
+         "15 Nov · 14.3 a minute",
+         "16 Nov · 14.3 a minute",
+         "17 Nov · 14.6 a minute",
+         "18 Nov · 14.8 a minute",
+         "19 Nov · 17.5 a minute",
+         "20 Nov · 17.5 a minute"
+        ],
+        "last": 29
+       },
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
+       "how": {
+        "t": "How these are read",
+        "href": "#why-night"
+       }
+      }
+     },
+     "watch": "45 days"
     }
    },
    {
@@ -18736,6 +25180,1617 @@
        "c": "heart"
       }
      ]
+    },
+    "heart": {
+     "sub": "rec",
+     "rest": 58,
+     "eyebrow": "Resting 58 · max ~182 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "easy",
+      "zone": "Take it easy",
+      "head": "Keep today easy",
+      "sub": "Walk, mobility or a light session. Rule out illness if it lasts.",
+      "ring": {
+       "f": 0.05,
+       "v": "5",
+       "u": "",
+       "l": "recovery"
+      },
+      "pips": [
+       {
+        "l": "HRV",
+        "on": true
+       },
+       {
+        "l": "Resting HR",
+        "on": true
+       },
+       {
+        "l": "Sleep",
+        "on": true
+       },
+       {
+        "l": "Breathing",
+        "on": true
+       }
+      ],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "this morning",
+        "v": "26 ms",
+        "z": -2.5,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "strap",
+        "v": "67 bpm",
+        "z": -2.5,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "need about 7.1 h",
+        "v": "5h 36m",
+        "z": -1.7103174603174616,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "asleep",
+        "v": "17.5 /min",
+        "z": -2.5,
+        "to": "rc-night"
+       }
+      ],
+      "why": [
+       {
+        "t": "HRV 7-day average 36 ms, below your usual range of 46–49, with morning heart rate +5 bpm: the usual pattern of fatigue, illness, short sleep or alcohol",
+        "href": "#why-hrv"
+       },
+       {
+        "t": "Resting heart rate +3 bpm above the previous three weeks",
+        "href": "#why-rhr"
+       },
+       {
+        "t": "5.6 h of sleep last night",
+        "href": "#why-sleep"
+       },
+       {
+        "t": "Sleeping heart rate 60, 7 above your 4-week average",
+        "href": "#why-rhr"
+       },
+       {
+        "t": "Breathing rate in sleep 17.5 a minute, 3 above your usual 14.5",
+        "href": "#why-night"
+       },
+       {
+        "t": "Skin temperature in sleep +0.9 °C from your usual",
+        "href": "#why-night"
+       }
+      ],
+      "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": null,
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "26",
+        "today, ms"
+       ],
+       [
+        "35.8",
+        "7-day average"
+       ],
+       [
+        "46–49",
+        "usual range"
+       ]
+      ],
+      "sure": {
+       "f": 0.3175267733670502,
+       "l": "Your usual range 46 to 49.1 ms, from 16 morning checks"
+      },
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         2,
+         51.1,
+         0
+        ],
+        [
+         5,
+         50.8,
+         0
+        ],
+        [
+         8,
+         47,
+         0
+        ],
+        [
+         11,
+         44.6,
+         0
+        ],
+        [
+         14,
+         50.5,
+         0
+        ],
+        [
+         17,
+         44.1,
+         0
+        ],
+        [
+         20,
+         53,
+         0
+        ],
+        [
+         23,
+         53.6,
+         0
+        ],
+        [
+         26,
+         45.2,
+         0
+        ],
+        [
+         28,
+         26,
+         0
+        ],
+        [
+         29,
+         26,
+         0
+        ]
+       ],
+       "line": [
+        [
+         5,
+         49.243337671457326
+        ],
+        [
+         8,
+         49.59761846872641
+        ],
+        [
+         11,
+         47.398595862433154
+        ],
+        [
+         14,
+         47.30510726496867
+        ],
+        [
+         17,
+         46.31143897103128
+        ],
+        [
+         20,
+         49.05334326795623
+        ],
+        [
+         23,
+         50.03720963532493
+        ],
+        [
+         26,
+         50.44982894230375
+        ],
+        [
+         28,
+         39.78861824488421
+        ],
+        [
+         29,
+         35.77358628210744
+        ]
+       ],
+       "bars": [],
+       "band": [
+        46.025607531822146,
+        49.1068879655073
+       ],
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": true,
+       "read": [
+        "22 Oct: –",
+        "23 Oct: –",
+        "24 Oct · 51.1 ms",
+        "25 Oct: –",
+        "26 Oct: –",
+        "27 Oct · 50.8 ms · 7-day 49.2",
+        "28 Oct: –",
+        "29 Oct: –",
+        "30 Oct · 47 ms · 7-day 49.6",
+        "31 Oct: –",
+        "1 Nov: –",
+        "2 Nov · 44.6 ms · 7-day 47.4",
+        "3 Nov: –",
+        "4 Nov: –",
+        "5 Nov · 50.5 ms · 7-day 47.3",
+        "6 Nov: –",
+        "7 Nov: –",
+        "8 Nov · 44.1 ms · 7-day 46.3",
+        "9 Nov: –",
+        "10 Nov: –",
+        "11 Nov · 53 ms · 7-day 49.1",
+        "12 Nov: –",
+        "13 Nov: –",
+        "14 Nov · 53.6 ms · 7-day 50",
+        "15 Nov: –",
+        "16 Nov: –",
+        "17 Nov · 45.2 ms · 7-day 50.4",
+        "18 Nov: –",
+        "19 Nov · 26 ms · 7-day 39.8",
+        "20 Nov · 26 ms · 7-day 35.8"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "7-day average 35.8 ms is below your usual range of 46–49 ms. Morning heart rate over the same days: +5.3 bpm against the baseline weeks, the pattern that usually means fatigue, illness, short sleep or alcohol.",
+      "flag": true,
+      "hist": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov, 26",
+        "t": "26 ms · 67 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov, 26",
+        "t": "26 ms · 66 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov, 26",
+        "t": "45.2 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov, 26",
+        "t": "53.6 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-11",
+        "d": "Wed, 11 Nov, 26",
+        "t": "53 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-08",
+        "d": "Sun, 8 Nov, 26",
+        "t": "44.1 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-05",
+        "d": "Thu, 5 Nov, 26",
+        "t": "50.5 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-02",
+        "d": "Mon, 2 Nov, 26",
+        "t": "44.6 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-30",
+        "d": "Fri, 30 Oct, 26",
+        "t": "47 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-27",
+        "d": "Tue, 27 Oct, 26",
+        "t": "50.8 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-24",
+        "d": "Sat, 24 Oct, 26",
+        "t": "51.1 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-21",
+        "d": "Wed, 21 Oct, 26",
+        "t": "46 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-18",
+        "d": "Sun, 18 Oct, 26",
+        "t": "44.4 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-15",
+        "d": "Thu, 15 Oct, 26",
+        "t": "44.2 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-12",
+        "d": "Mon, 12 Oct, 26",
+        "t": "48.2 ms · 55 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-09",
+        "d": "Fri, 9 Oct, 26",
+        "t": "47.7 ms · 56 bpm · 90% clean"
+       }
+      ],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "60",
+        "resting, 7 days"
+       ],
+       [
+        "+3.4",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "55",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         56.25,
+         1
+        ],
+        [
+         1,
+         55.25,
+         1
+        ],
+        [
+         2,
+         57,
+         0
+        ],
+        [
+         3,
+         56.25,
+         1
+        ],
+        [
+         4,
+         56.25,
+         1
+        ],
+        [
+         5,
+         56,
+         0
+        ],
+        [
+         6,
+         55.25,
+         1
+        ],
+        [
+         7,
+         56.25,
+         1
+        ],
+        [
+         8,
+         56,
+         0
+        ],
+        [
+         9,
+         55.25,
+         1
+        ],
+        [
+         10,
+         56.25,
+         1
+        ],
+        [
+         11,
+         58,
+         0
+        ],
+        [
+         12,
+         55.25,
+         1
+        ],
+        [
+         13,
+         58.25,
+         1
+        ],
+        [
+         14,
+         58,
+         0
+        ],
+        [
+         15,
+         57.25,
+         1
+        ],
+        [
+         16,
+         56.25,
+         1
+        ],
+        [
+         17,
+         58,
+         0
+        ],
+        [
+         18,
+         55.25,
+         1
+        ],
+        [
+         19,
+         57.25,
+         1
+        ],
+        [
+         20,
+         58,
+         0
+        ],
+        [
+         21,
+         56.25,
+         1
+        ],
+        [
+         22,
+         56.25,
+         1
+        ],
+        [
+         23,
+         57,
+         0
+        ],
+        [
+         24,
+         58.25,
+         1
+        ],
+        [
+         25,
+         57.25,
+         1
+        ],
+        [
+         26,
+         58,
+         0
+        ],
+        [
+         27,
+         56.25,
+         1
+        ],
+        [
+         28,
+         66,
+         0
+        ],
+        [
+         29,
+         67,
+         0
+        ]
+       ],
+       "line": [
+        [
+         0,
+         53
+        ],
+        [
+         1,
+         54
+        ],
+        [
+         2,
+         53
+        ],
+        [
+         3,
+         53
+        ],
+        [
+         4,
+         52
+        ],
+        [
+         5,
+         52
+        ],
+        [
+         6,
+         54
+        ],
+        [
+         7,
+         52
+        ],
+        [
+         8,
+         54
+        ],
+        [
+         9,
+         54
+        ],
+        [
+         10,
+         53
+        ],
+        [
+         11,
+         52
+        ],
+        [
+         12,
+         53
+        ],
+        [
+         13,
+         53
+        ],
+        [
+         14,
+         53
+        ],
+        [
+         15,
+         54
+        ],
+        [
+         16,
+         54
+        ],
+        [
+         17,
+         53
+        ],
+        [
+         18,
+         52
+        ],
+        [
+         19,
+         53
+        ],
+        [
+         20,
+         52
+        ],
+        [
+         21,
+         54
+        ],
+        [
+         22,
+         52
+        ],
+        [
+         23,
+         54
+        ],
+        [
+         24,
+         53
+        ],
+        [
+         25,
+         54
+        ],
+        [
+         26,
+         52
+        ],
+        [
+         27,
+         53
+        ],
+        [
+         28,
+         62
+        ],
+        [
+         29,
+         60
+        ]
+       ],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": false,
+       "read": [
+        "22 Oct · resting 56 · asleep 53 bpm",
+        "23 Oct · resting 55 · asleep 54 bpm",
+        "24 Oct · resting 57 · asleep 53 bpm",
+        "25 Oct · resting 56 · asleep 53 bpm",
+        "26 Oct · resting 56 · asleep 52 bpm",
+        "27 Oct · resting 56 · asleep 52 bpm",
+        "28 Oct · resting 55 · asleep 54 bpm",
+        "29 Oct · resting 56 · asleep 52 bpm",
+        "30 Oct · resting 56 · asleep 54 bpm",
+        "31 Oct · resting 55 · asleep 54 bpm",
+        "1 Nov · resting 56 · asleep 53 bpm",
+        "2 Nov · resting 58 · asleep 52 bpm",
+        "3 Nov · resting 55 · asleep 53 bpm",
+        "4 Nov · resting 58 · asleep 53 bpm",
+        "5 Nov · resting 58 · asleep 53 bpm",
+        "6 Nov · resting 57 · asleep 54 bpm",
+        "7 Nov · resting 56 · asleep 54 bpm",
+        "8 Nov · resting 58 · asleep 53 bpm",
+        "9 Nov · resting 55 · asleep 52 bpm",
+        "10 Nov · resting 57 · asleep 53 bpm",
+        "11 Nov · resting 58 · asleep 52 bpm",
+        "12 Nov · resting 56 · asleep 54 bpm",
+        "13 Nov · resting 56 · asleep 52 bpm",
+        "14 Nov · resting 57 · asleep 54 bpm",
+        "15 Nov · resting 58 · asleep 53 bpm",
+        "16 Nov · resting 57 · asleep 54 bpm",
+        "17 Nov · resting 58 · asleep 52 bpm",
+        "18 Nov · resting 56 · asleep 53 bpm",
+        "19 Nov · resting 66 · asleep 62 bpm",
+        "20 Nov · resting 67 · asleep 60 bpm"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: resting heart rate needs 5 more days of baseline.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": {
+       "n": 14,
+       "x": [
+        "7 Nov",
+        "13 Nov",
+        "20 Nov"
+       ],
+       "dots": [],
+       "line": [],
+       "bars": [
+        [
+         0,
+         7.1,
+         "ok"
+        ],
+        [
+         1,
+         7.4,
+         "ok"
+        ],
+        [
+         2,
+         7.2,
+         "ok"
+        ],
+        [
+         3,
+         6.9,
+         ""
+        ],
+        [
+         4,
+         7.5,
+         "ok"
+        ],
+        [
+         5,
+         7.4,
+         "ok"
+        ],
+        [
+         6,
+         7.2,
+         "ok"
+        ],
+        [
+         7,
+         6.8,
+         ""
+        ],
+        [
+         8,
+         7.5,
+         "ok"
+        ],
+        [
+         9,
+         7.5,
+         "ok"
+        ],
+        [
+         10,
+         7.6,
+         "ok"
+        ],
+        [
+         11,
+         7.3,
+         "ok"
+        ],
+        [
+         12,
+         5.6,
+         "low"
+        ],
+        [
+         13,
+         5.6,
+         "low"
+        ]
+       ],
+       "band": null,
+       "goal": 7,
+       "zero": true,
+       "dp": 1,
+       "c": "sleep",
+       "now": false,
+       "read": [
+        "Sat, 7 Nov · 7.1 h",
+        "Sun, 8 Nov · 7.4 h",
+        "Mon, 9 Nov · 7.2 h",
+        "Tue, 10 Nov · 6.9 h",
+        "Wed, 11 Nov · 7.5 h",
+        "Thu, 12 Nov · 7.4 h",
+        "Fri, 13 Nov · 7.2 h",
+        "Sat, 14 Nov · 6.8 h",
+        "Sun, 15 Nov · 7.5 h",
+        "Mon, 16 Nov · 7.5 h",
+        "Tue, 17 Nov · 7.6 h",
+        "Wed, 18 Nov · 7.3 h",
+        "Thu, 19 Nov · 5.6 h",
+        "Fri, 20 Nov · 5.6 h"
+       ],
+       "last": 13
+      },
+      "text": "7 h a night · regularity 99 (more regular than most).",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "y0": -60,
+       "y1": 420,
+       "step": 120,
+       "on": -36.5,
+       "off": 380,
+       "bars": [
+        [
+         0,
+         -39,
+         380,
+         0
+        ],
+        [
+         1,
+         -45,
+         380,
+         0
+        ],
+        [
+         2,
+         -43,
+         380,
+         0
+        ],
+        [
+         3,
+         -25,
+         380,
+         0
+        ],
+        [
+         4,
+         -30,
+         380,
+         0
+        ],
+        [
+         5,
+         -36,
+         380,
+         0
+        ],
+        [
+         6,
+         -28,
+         380,
+         0
+        ],
+        [
+         7,
+         -33,
+         380,
+         0
+        ],
+        [
+         8,
+         -49,
+         380,
+         0
+        ],
+        [
+         9,
+         -35,
+         380,
+         0
+        ],
+        [
+         10,
+         -45,
+         380,
+         0
+        ],
+        [
+         11,
+         -25,
+         380,
+         0
+        ],
+        [
+         12,
+         -48,
+         380,
+         0
+        ],
+        [
+         13,
+         -46,
+         380,
+         0
+        ],
+        [
+         14,
+         -40,
+         380,
+         0
+        ],
+        [
+         15,
+         -22,
+         380,
+         0
+        ],
+        [
+         16,
+         -29,
+         380,
+         0
+        ],
+        [
+         17,
+         -36,
+         380,
+         0
+        ],
+        [
+         18,
+         -47,
+         380,
+         0
+        ],
+        [
+         19,
+         -31,
+         380,
+         0
+        ],
+        [
+         20,
+         -38,
+         380,
+         0
+        ],
+        [
+         21,
+         -25,
+         380,
+         0
+        ],
+        [
+         22,
+         -33,
+         380,
+         0
+        ],
+        [
+         23,
+         -29,
+         380,
+         0
+        ],
+        [
+         24,
+         -45,
+         380,
+         0
+        ],
+        [
+         25,
+         -48,
+         380,
+         0
+        ],
+        [
+         26,
+         -39,
+         380,
+         0
+        ],
+        [
+         27,
+         -24,
+         380,
+         0
+        ],
+        [
+         28,
+         -37,
+         380,
+         0
+        ],
+        [
+         29,
+         -49,
+         380,
+         0
+        ]
+       ],
+       "read": [
+        "Thu, 22 Oct · 23:21–06:20",
+        "Fri, 23 Oct · 23:15–06:20",
+        "Sat, 24 Oct · 23:17–06:20",
+        "Sun, 25 Oct · 23:35–06:20",
+        "Mon, 26 Oct · 23:30–06:20",
+        "Tue, 27 Oct · 23:24–06:20",
+        "Wed, 28 Oct · 23:32–06:20",
+        "Thu, 29 Oct · 23:27–06:20",
+        "Fri, 30 Oct · 23:11–06:20",
+        "Sat, 31 Oct · 23:25–06:20",
+        "Sun, 1 Nov · 23:15–06:20",
+        "Mon, 2 Nov · 23:35–06:20",
+        "Tue, 3 Nov · 23:12–06:20",
+        "Wed, 4 Nov · 23:14–06:20",
+        "Thu, 5 Nov · 23:20–06:20",
+        "Fri, 6 Nov · 23:38–06:20",
+        "Sat, 7 Nov · 23:31–06:20",
+        "Sun, 8 Nov · 23:24–06:20",
+        "Mon, 9 Nov · 23:13–06:20",
+        "Tue, 10 Nov · 23:29–06:20",
+        "Wed, 11 Nov · 23:22–06:20",
+        "Thu, 12 Nov · 23:35–06:20",
+        "Fri, 13 Nov · 23:27–06:20",
+        "Sat, 14 Nov · 23:31–06:20",
+        "Sun, 15 Nov · 23:15–06:20",
+        "Mon, 16 Nov · 23:12–06:20",
+        "Tue, 17 Nov · 23:21–06:20",
+        "Wed, 18 Nov · 23:36–06:20",
+        "Thu, 19 Nov · 23:23–06:20",
+        "Fri, 20 Nov · 23:11–06:20"
+       ],
+       "last": 29,
+       "usual": "usual 23:24–06:20"
+      },
+      "nights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov",
+        "h": "5.6 h",
+        "t": "23:11–06:20 · sleeping 60 bpm",
+        "vw": "very low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov",
+        "h": "5.6 h",
+        "t": "23:23–06:20 · sleeping 62 bpm",
+        "vw": "very low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov",
+        "h": "7.3 h",
+        "t": "23:36–06:20 · sleeping 53 bpm",
+        "vw": "",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov",
+        "h": "7.6 h",
+        "t": "23:21–06:20 · sleeping 52 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov",
+        "h": "7.5 h",
+        "t": "23:12–06:20 · sleeping 54 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov",
+        "h": "7.5 h",
+        "t": "23:15–06:20 · sleeping 53 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov",
+        "h": "6.8 h",
+        "t": "23:31–06:20 · sleeping 54 bpm",
+        "vw": "low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       }
+      ],
+      "screen": null,
+      "night": {
+       "hv": {
+        "n": 30,
+        "x": [
+         "22 Oct",
+         "5 Nov",
+         "20 Nov"
+        ],
+        "dots": [
+         [
+          0,
+          48.7,
+          0
+         ],
+         [
+          1,
+          52.6,
+          0
+         ],
+         [
+          2,
+          48.1,
+          0
+         ],
+         [
+          3,
+          49.4,
+          0
+         ],
+         [
+          4,
+          49,
+          0
+         ],
+         [
+          5,
+          51.6,
+          0
+         ],
+         [
+          6,
+          52.5,
+          0
+         ],
+         [
+          7,
+          52.6,
+          0
+         ],
+         [
+          8,
+          48.3,
+          0
+         ],
+         [
+          9,
+          55.7,
+          0
+         ],
+         [
+          10,
+          53.2,
+          0
+         ],
+         [
+          11,
+          54.2,
+          0
+         ],
+         [
+          12,
+          48.1,
+          0
+         ],
+         [
+          13,
+          52.6,
+          0
+         ],
+         [
+          14,
+          54.4,
+          0
+         ],
+         [
+          15,
+          51.6,
+          0
+         ],
+         [
+          16,
+          52.3,
+          0
+         ],
+         [
+          17,
+          54,
+          0
+         ],
+         [
+          18,
+          55.5,
+          0
+         ],
+         [
+          19,
+          53.9,
+          0
+         ],
+         [
+          20,
+          52,
+          0
+         ],
+         [
+          21,
+          53.7,
+          0
+         ],
+         [
+          22,
+          48.7,
+          0
+         ],
+         [
+          23,
+          53.5,
+          0
+         ],
+         [
+          24,
+          49.4,
+          0
+         ],
+         [
+          25,
+          52.7,
+          0
+         ],
+         [
+          26,
+          50.9,
+          0
+         ],
+         [
+          27,
+          53.8,
+          0
+         ],
+         [
+          28,
+          30,
+          0
+         ],
+         [
+          29,
+          30,
+          0
+         ]
+        ],
+        "line": [],
+        "bars": [],
+        "band": [
+         50.264440067117185,
+         53.3726194549039
+        ],
+        "goal": null,
+        "zero": false,
+        "dp": 0,
+        "c": "sleep",
+        "now": false,
+        "read": [
+         "22 Oct · 49 ms",
+         "23 Oct · 53 ms",
+         "24 Oct · 48 ms",
+         "25 Oct · 49 ms",
+         "26 Oct · 49 ms",
+         "27 Oct · 52 ms",
+         "28 Oct · 53 ms",
+         "29 Oct · 53 ms",
+         "30 Oct · 48 ms",
+         "31 Oct · 56 ms",
+         "1 Nov · 53 ms",
+         "2 Nov · 54 ms",
+         "3 Nov · 48 ms",
+         "4 Nov · 53 ms",
+         "5 Nov · 54 ms",
+         "6 Nov · 52 ms",
+         "7 Nov · 52 ms",
+         "8 Nov · 54 ms",
+         "9 Nov · 56 ms",
+         "10 Nov · 54 ms",
+         "11 Nov · 52 ms",
+         "12 Nov · 54 ms",
+         "13 Nov · 49 ms",
+         "14 Nov · 54 ms",
+         "15 Nov · 49 ms",
+         "16 Nov · 53 ms",
+         "17 Nov · 51 ms",
+         "18 Nov · 54 ms",
+         "19 Nov · 30 ms",
+         "20 Nov · 30 ms"
+        ],
+        "last": 29
+       },
+       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "br": {
+        "n": 30,
+        "x": [
+         "22 Oct",
+         "5 Nov",
+         "20 Nov"
+        ],
+        "dots": [
+         [
+          0,
+          14.7,
+          0
+         ],
+         [
+          1,
+          14.6,
+          0
+         ],
+         [
+          2,
+          14.2,
+          0
+         ],
+         [
+          3,
+          14.6,
+          0
+         ],
+         [
+          4,
+          14.3,
+          0
+         ],
+         [
+          5,
+          14.5,
+          0
+         ],
+         [
+          6,
+          14.7,
+          0
+         ],
+         [
+          7,
+          14.4,
+          0
+         ],
+         [
+          8,
+          14.2,
+          0
+         ],
+         [
+          9,
+          14.7,
+          0
+         ],
+         [
+          10,
+          14.5,
+          0
+         ],
+         [
+          11,
+          14.7,
+          0
+         ],
+         [
+          12,
+          14.4,
+          0
+         ],
+         [
+          13,
+          14.4,
+          0
+         ],
+         [
+          14,
+          14.5,
+          0
+         ],
+         [
+          15,
+          14.7,
+          0
+         ],
+         [
+          16,
+          14.2,
+          0
+         ],
+         [
+          17,
+          14.4,
+          0
+         ],
+         [
+          18,
+          14.7,
+          0
+         ],
+         [
+          19,
+          14.6,
+          0
+         ],
+         [
+          20,
+          14.4,
+          0
+         ],
+         [
+          21,
+          14.5,
+          0
+         ],
+         [
+          22,
+          14.6,
+          0
+         ],
+         [
+          23,
+          14.6,
+          0
+         ],
+         [
+          24,
+          14.3,
+          0
+         ],
+         [
+          25,
+          14.3,
+          0
+         ],
+         [
+          26,
+          14.6,
+          0
+         ],
+         [
+          27,
+          14.8,
+          0
+         ],
+         [
+          28,
+          17.5,
+          0
+         ],
+         [
+          29,
+          17.5,
+          0
+         ]
+        ],
+        "line": [],
+        "bars": [],
+        "band": [
+         13.496428571428568,
+         15.496428571428568
+        ],
+        "goal": null,
+        "zero": false,
+        "dp": 1,
+        "c": "sleep",
+        "now": false,
+        "read": [
+         "22 Oct · 14.7 a minute",
+         "23 Oct · 14.6 a minute",
+         "24 Oct · 14.2 a minute",
+         "25 Oct · 14.6 a minute",
+         "26 Oct · 14.3 a minute",
+         "27 Oct · 14.5 a minute",
+         "28 Oct · 14.7 a minute",
+         "29 Oct · 14.4 a minute",
+         "30 Oct · 14.2 a minute",
+         "31 Oct · 14.7 a minute",
+         "1 Nov · 14.5 a minute",
+         "2 Nov · 14.7 a minute",
+         "3 Nov · 14.4 a minute",
+         "4 Nov · 14.4 a minute",
+         "5 Nov · 14.5 a minute",
+         "6 Nov · 14.7 a minute",
+         "7 Nov · 14.2 a minute",
+         "8 Nov · 14.4 a minute",
+         "9 Nov · 14.7 a minute",
+         "10 Nov · 14.6 a minute",
+         "11 Nov · 14.4 a minute",
+         "12 Nov · 14.5 a minute",
+         "13 Nov · 14.6 a minute",
+         "14 Nov · 14.6 a minute",
+         "15 Nov · 14.3 a minute",
+         "16 Nov · 14.3 a minute",
+         "17 Nov · 14.6 a minute",
+         "18 Nov · 14.8 a minute",
+         "19 Nov · 17.5 a minute",
+         "20 Nov · 17.5 a minute"
+        ],
+        "last": 29
+       },
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
+       "how": {
+        "t": "How these are read",
+        "href": "#why-night"
+       }
+      }
+     },
+     "watch": "45 days"
     }
    },
    {
@@ -19687,6 +27742,1617 @@
        "c": "heart"
       }
      ]
+    },
+    "heart": {
+     "sub": "rec",
+     "rest": 58,
+     "eyebrow": "Resting 58 · max ~182 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "easy",
+      "zone": "Take it easy",
+      "head": "Keep today easy",
+      "sub": "Walk, mobility or a light session. Rule out illness if it lasts.",
+      "ring": {
+       "f": 0.05,
+       "v": "5",
+       "u": "",
+       "l": "recovery"
+      },
+      "pips": [
+       {
+        "l": "HRV",
+        "on": true
+       },
+       {
+        "l": "Resting HR",
+        "on": true
+       },
+       {
+        "l": "Sleep",
+        "on": true
+       },
+       {
+        "l": "Breathing",
+        "on": true
+       }
+      ],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "this morning",
+        "v": "26 ms",
+        "z": -2.5,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "strap",
+        "v": "67 bpm",
+        "z": -2.5,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "need about 7.1 h",
+        "v": "5h 36m",
+        "z": -1.7103174603174616,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "asleep",
+        "v": "17.5 /min",
+        "z": -2.5,
+        "to": "rc-night"
+       }
+      ],
+      "why": [
+       {
+        "t": "HRV 7-day average 36 ms, below your usual range of 46–49, with morning heart rate +5 bpm: the usual pattern of fatigue, illness, short sleep or alcohol",
+        "href": "#why-hrv"
+       },
+       {
+        "t": "Resting heart rate +3 bpm above the previous three weeks",
+        "href": "#why-rhr"
+       },
+       {
+        "t": "5.6 h of sleep last night",
+        "href": "#why-sleep"
+       },
+       {
+        "t": "Sleeping heart rate 60, 7 above your 4-week average",
+        "href": "#why-rhr"
+       },
+       {
+        "t": "Breathing rate in sleep 17.5 a minute, 3 above your usual 14.5",
+        "href": "#why-night"
+       },
+       {
+        "t": "Skin temperature in sleep +0.9 °C from your usual",
+        "href": "#why-night"
+       }
+      ],
+      "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": null,
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "26",
+        "today, ms"
+       ],
+       [
+        "35.8",
+        "7-day average"
+       ],
+       [
+        "46–49",
+        "usual range"
+       ]
+      ],
+      "sure": {
+       "f": 0.3175267733670502,
+       "l": "Your usual range 46 to 49.1 ms, from 16 morning checks"
+      },
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         2,
+         51.1,
+         0
+        ],
+        [
+         5,
+         50.8,
+         0
+        ],
+        [
+         8,
+         47,
+         0
+        ],
+        [
+         11,
+         44.6,
+         0
+        ],
+        [
+         14,
+         50.5,
+         0
+        ],
+        [
+         17,
+         44.1,
+         0
+        ],
+        [
+         20,
+         53,
+         0
+        ],
+        [
+         23,
+         53.6,
+         0
+        ],
+        [
+         26,
+         45.2,
+         0
+        ],
+        [
+         28,
+         26,
+         0
+        ],
+        [
+         29,
+         26,
+         0
+        ]
+       ],
+       "line": [
+        [
+         5,
+         49.243337671457326
+        ],
+        [
+         8,
+         49.59761846872641
+        ],
+        [
+         11,
+         47.398595862433154
+        ],
+        [
+         14,
+         47.30510726496867
+        ],
+        [
+         17,
+         46.31143897103128
+        ],
+        [
+         20,
+         49.05334326795623
+        ],
+        [
+         23,
+         50.03720963532493
+        ],
+        [
+         26,
+         50.44982894230375
+        ],
+        [
+         28,
+         39.78861824488421
+        ],
+        [
+         29,
+         35.77358628210744
+        ]
+       ],
+       "bars": [],
+       "band": [
+        46.025607531822146,
+        49.1068879655073
+       ],
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": true,
+       "read": [
+        "22 Oct: –",
+        "23 Oct: –",
+        "24 Oct · 51.1 ms",
+        "25 Oct: –",
+        "26 Oct: –",
+        "27 Oct · 50.8 ms · 7-day 49.2",
+        "28 Oct: –",
+        "29 Oct: –",
+        "30 Oct · 47 ms · 7-day 49.6",
+        "31 Oct: –",
+        "1 Nov: –",
+        "2 Nov · 44.6 ms · 7-day 47.4",
+        "3 Nov: –",
+        "4 Nov: –",
+        "5 Nov · 50.5 ms · 7-day 47.3",
+        "6 Nov: –",
+        "7 Nov: –",
+        "8 Nov · 44.1 ms · 7-day 46.3",
+        "9 Nov: –",
+        "10 Nov: –",
+        "11 Nov · 53 ms · 7-day 49.1",
+        "12 Nov: –",
+        "13 Nov: –",
+        "14 Nov · 53.6 ms · 7-day 50",
+        "15 Nov: –",
+        "16 Nov: –",
+        "17 Nov · 45.2 ms · 7-day 50.4",
+        "18 Nov: –",
+        "19 Nov · 26 ms · 7-day 39.8",
+        "20 Nov · 26 ms · 7-day 35.8"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "7-day average 35.8 ms is below your usual range of 46–49 ms. Morning heart rate over the same days: +5.3 bpm against the baseline weeks, the pattern that usually means fatigue, illness, short sleep or alcohol.",
+      "flag": true,
+      "hist": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov, 26",
+        "t": "26 ms · 67 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov, 26",
+        "t": "26 ms · 66 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov, 26",
+        "t": "45.2 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov, 26",
+        "t": "53.6 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-11",
+        "d": "Wed, 11 Nov, 26",
+        "t": "53 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-08",
+        "d": "Sun, 8 Nov, 26",
+        "t": "44.1 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-05",
+        "d": "Thu, 5 Nov, 26",
+        "t": "50.5 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-11-02",
+        "d": "Mon, 2 Nov, 26",
+        "t": "44.6 ms · 58 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-30",
+        "d": "Fri, 30 Oct, 26",
+        "t": "47 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-27",
+        "d": "Tue, 27 Oct, 26",
+        "t": "50.8 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-24",
+        "d": "Sat, 24 Oct, 26",
+        "t": "51.1 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-21",
+        "d": "Wed, 21 Oct, 26",
+        "t": "46 ms · 57 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-18",
+        "d": "Sun, 18 Oct, 26",
+        "t": "44.4 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-15",
+        "d": "Thu, 15 Oct, 26",
+        "t": "44.2 ms · 56 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-12",
+        "d": "Mon, 12 Oct, 26",
+        "t": "48.2 ms · 55 bpm · 90% clean"
+       },
+       {
+        "k": "2026-10-09",
+        "d": "Fri, 9 Oct, 26",
+        "t": "47.7 ms · 56 bpm · 90% clean"
+       }
+      ],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "60",
+        "resting, 7 days"
+       ],
+       [
+        "+3.4",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "55",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         56.25,
+         1
+        ],
+        [
+         1,
+         55.25,
+         1
+        ],
+        [
+         2,
+         57,
+         0
+        ],
+        [
+         3,
+         56.25,
+         1
+        ],
+        [
+         4,
+         56.25,
+         1
+        ],
+        [
+         5,
+         56,
+         0
+        ],
+        [
+         6,
+         55.25,
+         1
+        ],
+        [
+         7,
+         56.25,
+         1
+        ],
+        [
+         8,
+         56,
+         0
+        ],
+        [
+         9,
+         55.25,
+         1
+        ],
+        [
+         10,
+         56.25,
+         1
+        ],
+        [
+         11,
+         58,
+         0
+        ],
+        [
+         12,
+         55.25,
+         1
+        ],
+        [
+         13,
+         58.25,
+         1
+        ],
+        [
+         14,
+         58,
+         0
+        ],
+        [
+         15,
+         57.25,
+         1
+        ],
+        [
+         16,
+         56.25,
+         1
+        ],
+        [
+         17,
+         58,
+         0
+        ],
+        [
+         18,
+         55.25,
+         1
+        ],
+        [
+         19,
+         57.25,
+         1
+        ],
+        [
+         20,
+         58,
+         0
+        ],
+        [
+         21,
+         56.25,
+         1
+        ],
+        [
+         22,
+         56.25,
+         1
+        ],
+        [
+         23,
+         57,
+         0
+        ],
+        [
+         24,
+         58.25,
+         1
+        ],
+        [
+         25,
+         57.25,
+         1
+        ],
+        [
+         26,
+         58,
+         0
+        ],
+        [
+         27,
+         56.25,
+         1
+        ],
+        [
+         28,
+         66,
+         0
+        ],
+        [
+         29,
+         67,
+         0
+        ]
+       ],
+       "line": [
+        [
+         0,
+         53
+        ],
+        [
+         1,
+         54
+        ],
+        [
+         2,
+         53
+        ],
+        [
+         3,
+         53
+        ],
+        [
+         4,
+         52
+        ],
+        [
+         5,
+         52
+        ],
+        [
+         6,
+         54
+        ],
+        [
+         7,
+         52
+        ],
+        [
+         8,
+         54
+        ],
+        [
+         9,
+         54
+        ],
+        [
+         10,
+         53
+        ],
+        [
+         11,
+         52
+        ],
+        [
+         12,
+         53
+        ],
+        [
+         13,
+         53
+        ],
+        [
+         14,
+         53
+        ],
+        [
+         15,
+         54
+        ],
+        [
+         16,
+         54
+        ],
+        [
+         17,
+         53
+        ],
+        [
+         18,
+         52
+        ],
+        [
+         19,
+         53
+        ],
+        [
+         20,
+         52
+        ],
+        [
+         21,
+         54
+        ],
+        [
+         22,
+         52
+        ],
+        [
+         23,
+         54
+        ],
+        [
+         24,
+         53
+        ],
+        [
+         25,
+         54
+        ],
+        [
+         26,
+         52
+        ],
+        [
+         27,
+         53
+        ],
+        [
+         28,
+         62
+        ],
+        [
+         29,
+         60
+        ]
+       ],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": false,
+       "read": [
+        "22 Oct · resting 56 · asleep 53 bpm",
+        "23 Oct · resting 55 · asleep 54 bpm",
+        "24 Oct · resting 57 · asleep 53 bpm",
+        "25 Oct · resting 56 · asleep 53 bpm",
+        "26 Oct · resting 56 · asleep 52 bpm",
+        "27 Oct · resting 56 · asleep 52 bpm",
+        "28 Oct · resting 55 · asleep 54 bpm",
+        "29 Oct · resting 56 · asleep 52 bpm",
+        "30 Oct · resting 56 · asleep 54 bpm",
+        "31 Oct · resting 55 · asleep 54 bpm",
+        "1 Nov · resting 56 · asleep 53 bpm",
+        "2 Nov · resting 58 · asleep 52 bpm",
+        "3 Nov · resting 55 · asleep 53 bpm",
+        "4 Nov · resting 58 · asleep 53 bpm",
+        "5 Nov · resting 58 · asleep 53 bpm",
+        "6 Nov · resting 57 · asleep 54 bpm",
+        "7 Nov · resting 56 · asleep 54 bpm",
+        "8 Nov · resting 58 · asleep 53 bpm",
+        "9 Nov · resting 55 · asleep 52 bpm",
+        "10 Nov · resting 57 · asleep 53 bpm",
+        "11 Nov · resting 58 · asleep 52 bpm",
+        "12 Nov · resting 56 · asleep 54 bpm",
+        "13 Nov · resting 56 · asleep 52 bpm",
+        "14 Nov · resting 57 · asleep 54 bpm",
+        "15 Nov · resting 58 · asleep 53 bpm",
+        "16 Nov · resting 57 · asleep 54 bpm",
+        "17 Nov · resting 58 · asleep 52 bpm",
+        "18 Nov · resting 56 · asleep 53 bpm",
+        "19 Nov · resting 66 · asleep 62 bpm",
+        "20 Nov · resting 67 · asleep 60 bpm"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: resting heart rate needs 5 more days of baseline.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": {
+       "n": 14,
+       "x": [
+        "7 Nov",
+        "13 Nov",
+        "20 Nov"
+       ],
+       "dots": [],
+       "line": [],
+       "bars": [
+        [
+         0,
+         7.1,
+         "ok"
+        ],
+        [
+         1,
+         7.4,
+         "ok"
+        ],
+        [
+         2,
+         7.2,
+         "ok"
+        ],
+        [
+         3,
+         6.9,
+         ""
+        ],
+        [
+         4,
+         7.5,
+         "ok"
+        ],
+        [
+         5,
+         7.4,
+         "ok"
+        ],
+        [
+         6,
+         7.2,
+         "ok"
+        ],
+        [
+         7,
+         6.8,
+         ""
+        ],
+        [
+         8,
+         7.5,
+         "ok"
+        ],
+        [
+         9,
+         7.5,
+         "ok"
+        ],
+        [
+         10,
+         7.6,
+         "ok"
+        ],
+        [
+         11,
+         7.3,
+         "ok"
+        ],
+        [
+         12,
+         5.6,
+         "low"
+        ],
+        [
+         13,
+         5.6,
+         "low"
+        ]
+       ],
+       "band": null,
+       "goal": 7,
+       "zero": true,
+       "dp": 1,
+       "c": "sleep",
+       "now": false,
+       "read": [
+        "Sat, 7 Nov · 7.1 h",
+        "Sun, 8 Nov · 7.4 h",
+        "Mon, 9 Nov · 7.2 h",
+        "Tue, 10 Nov · 6.9 h",
+        "Wed, 11 Nov · 7.5 h",
+        "Thu, 12 Nov · 7.4 h",
+        "Fri, 13 Nov · 7.2 h",
+        "Sat, 14 Nov · 6.8 h",
+        "Sun, 15 Nov · 7.5 h",
+        "Mon, 16 Nov · 7.5 h",
+        "Tue, 17 Nov · 7.6 h",
+        "Wed, 18 Nov · 7.3 h",
+        "Thu, 19 Nov · 5.6 h",
+        "Fri, 20 Nov · 5.6 h"
+       ],
+       "last": 13
+      },
+      "text": "7 h a night · regularity 99 (more regular than most).",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "y0": -60,
+       "y1": 420,
+       "step": 120,
+       "on": -36.5,
+       "off": 380,
+       "bars": [
+        [
+         0,
+         -39,
+         380,
+         0
+        ],
+        [
+         1,
+         -45,
+         380,
+         0
+        ],
+        [
+         2,
+         -43,
+         380,
+         0
+        ],
+        [
+         3,
+         -25,
+         380,
+         0
+        ],
+        [
+         4,
+         -30,
+         380,
+         0
+        ],
+        [
+         5,
+         -36,
+         380,
+         0
+        ],
+        [
+         6,
+         -28,
+         380,
+         0
+        ],
+        [
+         7,
+         -33,
+         380,
+         0
+        ],
+        [
+         8,
+         -49,
+         380,
+         0
+        ],
+        [
+         9,
+         -35,
+         380,
+         0
+        ],
+        [
+         10,
+         -45,
+         380,
+         0
+        ],
+        [
+         11,
+         -25,
+         380,
+         0
+        ],
+        [
+         12,
+         -48,
+         380,
+         0
+        ],
+        [
+         13,
+         -46,
+         380,
+         0
+        ],
+        [
+         14,
+         -40,
+         380,
+         0
+        ],
+        [
+         15,
+         -22,
+         380,
+         0
+        ],
+        [
+         16,
+         -29,
+         380,
+         0
+        ],
+        [
+         17,
+         -36,
+         380,
+         0
+        ],
+        [
+         18,
+         -47,
+         380,
+         0
+        ],
+        [
+         19,
+         -31,
+         380,
+         0
+        ],
+        [
+         20,
+         -38,
+         380,
+         0
+        ],
+        [
+         21,
+         -25,
+         380,
+         0
+        ],
+        [
+         22,
+         -33,
+         380,
+         0
+        ],
+        [
+         23,
+         -29,
+         380,
+         0
+        ],
+        [
+         24,
+         -45,
+         380,
+         0
+        ],
+        [
+         25,
+         -48,
+         380,
+         0
+        ],
+        [
+         26,
+         -39,
+         380,
+         0
+        ],
+        [
+         27,
+         -24,
+         380,
+         0
+        ],
+        [
+         28,
+         -37,
+         380,
+         0
+        ],
+        [
+         29,
+         -49,
+         380,
+         0
+        ]
+       ],
+       "read": [
+        "Thu, 22 Oct · 23:21–06:20",
+        "Fri, 23 Oct · 23:15–06:20",
+        "Sat, 24 Oct · 23:17–06:20",
+        "Sun, 25 Oct · 23:35–06:20",
+        "Mon, 26 Oct · 23:30–06:20",
+        "Tue, 27 Oct · 23:24–06:20",
+        "Wed, 28 Oct · 23:32–06:20",
+        "Thu, 29 Oct · 23:27–06:20",
+        "Fri, 30 Oct · 23:11–06:20",
+        "Sat, 31 Oct · 23:25–06:20",
+        "Sun, 1 Nov · 23:15–06:20",
+        "Mon, 2 Nov · 23:35–06:20",
+        "Tue, 3 Nov · 23:12–06:20",
+        "Wed, 4 Nov · 23:14–06:20",
+        "Thu, 5 Nov · 23:20–06:20",
+        "Fri, 6 Nov · 23:38–06:20",
+        "Sat, 7 Nov · 23:31–06:20",
+        "Sun, 8 Nov · 23:24–06:20",
+        "Mon, 9 Nov · 23:13–06:20",
+        "Tue, 10 Nov · 23:29–06:20",
+        "Wed, 11 Nov · 23:22–06:20",
+        "Thu, 12 Nov · 23:35–06:20",
+        "Fri, 13 Nov · 23:27–06:20",
+        "Sat, 14 Nov · 23:31–06:20",
+        "Sun, 15 Nov · 23:15–06:20",
+        "Mon, 16 Nov · 23:12–06:20",
+        "Tue, 17 Nov · 23:21–06:20",
+        "Wed, 18 Nov · 23:36–06:20",
+        "Thu, 19 Nov · 23:23–06:20",
+        "Fri, 20 Nov · 23:11–06:20"
+       ],
+       "last": 29,
+       "usual": "usual 23:24–06:20"
+      },
+      "nights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov",
+        "h": "5.6 h",
+        "t": "23:11–06:20 · sleeping 60 bpm",
+        "vw": "very low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov",
+        "h": "5.6 h",
+        "t": "23:23–06:20 · sleeping 62 bpm",
+        "vw": "very low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov",
+        "h": "7.3 h",
+        "t": "23:36–06:20 · sleeping 53 bpm",
+        "vw": "",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov",
+        "h": "7.6 h",
+        "t": "23:21–06:20 · sleeping 52 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov",
+        "h": "7.5 h",
+        "t": "23:12–06:20 · sleeping 54 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov",
+        "h": "7.5 h",
+        "t": "23:15–06:20 · sleeping 53 bpm",
+        "vw": "high",
+        "bad": false,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov",
+        "h": "6.8 h",
+        "t": "23:31–06:20 · sleeping 54 bpm",
+        "vw": "low",
+        "bad": true,
+        "st": {
+         "w": 15,
+         "l": 220,
+         "d": 60,
+         "r": 80
+        }
+       }
+      ],
+      "screen": null,
+      "night": {
+       "hv": {
+        "n": 30,
+        "x": [
+         "22 Oct",
+         "5 Nov",
+         "20 Nov"
+        ],
+        "dots": [
+         [
+          0,
+          48.7,
+          0
+         ],
+         [
+          1,
+          52.6,
+          0
+         ],
+         [
+          2,
+          48.1,
+          0
+         ],
+         [
+          3,
+          49.4,
+          0
+         ],
+         [
+          4,
+          49,
+          0
+         ],
+         [
+          5,
+          51.6,
+          0
+         ],
+         [
+          6,
+          52.5,
+          0
+         ],
+         [
+          7,
+          52.6,
+          0
+         ],
+         [
+          8,
+          48.3,
+          0
+         ],
+         [
+          9,
+          55.7,
+          0
+         ],
+         [
+          10,
+          53.2,
+          0
+         ],
+         [
+          11,
+          54.2,
+          0
+         ],
+         [
+          12,
+          48.1,
+          0
+         ],
+         [
+          13,
+          52.6,
+          0
+         ],
+         [
+          14,
+          54.4,
+          0
+         ],
+         [
+          15,
+          51.6,
+          0
+         ],
+         [
+          16,
+          52.3,
+          0
+         ],
+         [
+          17,
+          54,
+          0
+         ],
+         [
+          18,
+          55.5,
+          0
+         ],
+         [
+          19,
+          53.9,
+          0
+         ],
+         [
+          20,
+          52,
+          0
+         ],
+         [
+          21,
+          53.7,
+          0
+         ],
+         [
+          22,
+          48.7,
+          0
+         ],
+         [
+          23,
+          53.5,
+          0
+         ],
+         [
+          24,
+          49.4,
+          0
+         ],
+         [
+          25,
+          52.7,
+          0
+         ],
+         [
+          26,
+          50.9,
+          0
+         ],
+         [
+          27,
+          53.8,
+          0
+         ],
+         [
+          28,
+          30,
+          0
+         ],
+         [
+          29,
+          30,
+          0
+         ]
+        ],
+        "line": [],
+        "bars": [],
+        "band": [
+         50.264440067117185,
+         53.3726194549039
+        ],
+        "goal": null,
+        "zero": false,
+        "dp": 0,
+        "c": "sleep",
+        "now": false,
+        "read": [
+         "22 Oct · 49 ms",
+         "23 Oct · 53 ms",
+         "24 Oct · 48 ms",
+         "25 Oct · 49 ms",
+         "26 Oct · 49 ms",
+         "27 Oct · 52 ms",
+         "28 Oct · 53 ms",
+         "29 Oct · 53 ms",
+         "30 Oct · 48 ms",
+         "31 Oct · 56 ms",
+         "1 Nov · 53 ms",
+         "2 Nov · 54 ms",
+         "3 Nov · 48 ms",
+         "4 Nov · 53 ms",
+         "5 Nov · 54 ms",
+         "6 Nov · 52 ms",
+         "7 Nov · 52 ms",
+         "8 Nov · 54 ms",
+         "9 Nov · 56 ms",
+         "10 Nov · 54 ms",
+         "11 Nov · 52 ms",
+         "12 Nov · 54 ms",
+         "13 Nov · 49 ms",
+         "14 Nov · 54 ms",
+         "15 Nov · 49 ms",
+         "16 Nov · 53 ms",
+         "17 Nov · 51 ms",
+         "18 Nov · 54 ms",
+         "19 Nov · 30 ms",
+         "20 Nov · 30 ms"
+        ],
+        "last": 29
+       },
+       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "br": {
+        "n": 30,
+        "x": [
+         "22 Oct",
+         "5 Nov",
+         "20 Nov"
+        ],
+        "dots": [
+         [
+          0,
+          14.7,
+          0
+         ],
+         [
+          1,
+          14.6,
+          0
+         ],
+         [
+          2,
+          14.2,
+          0
+         ],
+         [
+          3,
+          14.6,
+          0
+         ],
+         [
+          4,
+          14.3,
+          0
+         ],
+         [
+          5,
+          14.5,
+          0
+         ],
+         [
+          6,
+          14.7,
+          0
+         ],
+         [
+          7,
+          14.4,
+          0
+         ],
+         [
+          8,
+          14.2,
+          0
+         ],
+         [
+          9,
+          14.7,
+          0
+         ],
+         [
+          10,
+          14.5,
+          0
+         ],
+         [
+          11,
+          14.7,
+          0
+         ],
+         [
+          12,
+          14.4,
+          0
+         ],
+         [
+          13,
+          14.4,
+          0
+         ],
+         [
+          14,
+          14.5,
+          0
+         ],
+         [
+          15,
+          14.7,
+          0
+         ],
+         [
+          16,
+          14.2,
+          0
+         ],
+         [
+          17,
+          14.4,
+          0
+         ],
+         [
+          18,
+          14.7,
+          0
+         ],
+         [
+          19,
+          14.6,
+          0
+         ],
+         [
+          20,
+          14.4,
+          0
+         ],
+         [
+          21,
+          14.5,
+          0
+         ],
+         [
+          22,
+          14.6,
+          0
+         ],
+         [
+          23,
+          14.6,
+          0
+         ],
+         [
+          24,
+          14.3,
+          0
+         ],
+         [
+          25,
+          14.3,
+          0
+         ],
+         [
+          26,
+          14.6,
+          0
+         ],
+         [
+          27,
+          14.8,
+          0
+         ],
+         [
+          28,
+          17.5,
+          0
+         ],
+         [
+          29,
+          17.5,
+          0
+         ]
+        ],
+        "line": [],
+        "bars": [],
+        "band": [
+         13.496428571428568,
+         15.496428571428568
+        ],
+        "goal": null,
+        "zero": false,
+        "dp": 1,
+        "c": "sleep",
+        "now": false,
+        "read": [
+         "22 Oct · 14.7 a minute",
+         "23 Oct · 14.6 a minute",
+         "24 Oct · 14.2 a minute",
+         "25 Oct · 14.6 a minute",
+         "26 Oct · 14.3 a minute",
+         "27 Oct · 14.5 a minute",
+         "28 Oct · 14.7 a minute",
+         "29 Oct · 14.4 a minute",
+         "30 Oct · 14.2 a minute",
+         "31 Oct · 14.7 a minute",
+         "1 Nov · 14.5 a minute",
+         "2 Nov · 14.7 a minute",
+         "3 Nov · 14.4 a minute",
+         "4 Nov · 14.4 a minute",
+         "5 Nov · 14.5 a minute",
+         "6 Nov · 14.7 a minute",
+         "7 Nov · 14.2 a minute",
+         "8 Nov · 14.4 a minute",
+         "9 Nov · 14.7 a minute",
+         "10 Nov · 14.6 a minute",
+         "11 Nov · 14.4 a minute",
+         "12 Nov · 14.5 a minute",
+         "13 Nov · 14.6 a minute",
+         "14 Nov · 14.6 a minute",
+         "15 Nov · 14.3 a minute",
+         "16 Nov · 14.3 a minute",
+         "17 Nov · 14.6 a minute",
+         "18 Nov · 14.8 a minute",
+         "19 Nov · 17.5 a minute",
+         "20 Nov · 17.5 a minute"
+        ],
+        "last": 29
+       },
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
+       "how": {
+        "t": "How these are read",
+        "href": "#why-night"
+       }
+      }
+     },
+     "watch": "45 days"
     }
    }
   ],
