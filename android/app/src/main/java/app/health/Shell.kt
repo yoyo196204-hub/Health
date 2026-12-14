@@ -247,7 +247,7 @@ fun Shell(a: MainActivity, s: ShellState) {
             val today = s.today; val food = s.food
             // On a tablet the page's own wide layout is shown whole, its rail and + included (the frame's screens are
             // drawn for a phone). Until the page says, the screen's own width decides, as the page's will (wide.js).
-            val wide = s.wide ?: (LocalConfiguration.current.screenWidthDp >= 900)
+            val wide = s.wide ?: (LocalConfiguration.current.screenWidthDp >= 700)
             // Which screen the frame draws itself: Today and Food. Any other tab, and anything the page has up over a
             // tab (a sheet, a page, adding food), is the page's.
             val which = when {

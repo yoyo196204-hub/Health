@@ -6,7 +6,7 @@
 //   capped at 1.3×: the size test/fit.js checks every screen at, so a larger phone font never breaks a layout. In
 //   Chrome the browser handles its own text size and this does nothing. (test/fit.js sets self.HEALTH_TS to try it.)
 // - Numbers. A figure that would not fit its box is made smaller until it does (at most to 70%), never cut off with "…".
-// - Columns. On a tab at 900 px and wider the cards are laid out as balanced columns (as wide as a phone, 340 px at
+// - Columns. On a tab at 700 px and wider the cards are laid out as balanced columns (as wide as a phone, 340 px at
 //   least): each card goes into the column that is shortest so far, so no column ends far below the other. A card
 //   marked full width in styles.css (column-span: all) runs across all of them; one with --span: 2 across two.
 

@@ -2483,7 +2483,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
   // ---------- the Pad: Today as a dashboard, and the evening ----------
   // A fresh page at a size and a time of day, with the app's own clock; mutate() edits the stored state first.
   const openAt = async ({ w, h, time = [7, 30], dark = false, motion = false, evening = 'off', mutate }) => {
-    const c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 900, hasTouch: true, reducedMotion: motion ? 'no-preference' : 'reduce', colorScheme: dark ? 'dark' : 'light' });
+    const c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: true, reducedMotion: motion ? 'no-preference' : 'reduce', colorScheme: dark ? 'dark' : 'light' });
     const p = await c.newPage(); p.on('pageerror', e => errors.push(e.message));
     const d = new Date(); d.setHours(time[0], time[1], 0, 0); await p.clock.install({ time: d });
     const st = seedV3(d); st.meta.welcomed = true; st.settings = { ...st.settings, evening }; if (mutate) mutate(st);
@@ -2527,9 +2527,9 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.strictEqual(await p.evaluate(() => tab), 'food');
     await c.close();
   });
-  for (const [w, h] of [[412, 915], [800, 1280]]) await test(`under 900 px (${w} × ${h}) Today is the phone's: the live tiles are not drawn and nothing scrolls sideways`, async () => {
+  for (const [w, h] of [[412, 915], [600, 960]]) await test(`under 700 px (${w} × ${h}) Today is the phone's: the live tiles are not drawn and nothing scrolls sideways`, async () => {
     const [c, p] = await openAt({ w, h });
-    const r = await p.evaluate(() => [document.documentElement.scrollWidth <= innerWidth + 1, getComputedStyle(document.querySelector('.live')).display, document.body.classList.contains('dash') && matchMedia('(min-width: 900px)').matches]);
+    const r = await p.evaluate(() => [document.documentElement.scrollWidth <= innerWidth + 1, getComputedStyle(document.querySelector('.live')).display, document.body.classList.contains('dash') && matchMedia('(min-width: 700px)').matches]);
     assert.deepStrictEqual(r, [true, 'none', false]);
     await c.close();
   });
@@ -2725,7 +2725,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       return { side: document.documentElement.scrollWidth <= innerWidth + 1, w: Math.abs(b.width - m.width) < 2, px: Math.abs(cv.width - b.width * Math.min(3, devicePixelRatio)) <= Math.min(3, devicePixelRatio), head: hd.right <= innerWidth + 1, wide: b.width, cw: cv.width };
     });
     assert.ok(r.side && r.w && r.px && r.head, JSON.stringify(r));
-    if (w >= 900) assert.ok(r.wide > 800, `the Pad uses its width: ${r.wide}`);
+    if (w >= 1000) assert.ok(r.wide > 800, `the Pad uses its width: ${r.wide}`);
     await c.close();
   });
   await test('no errors were thrown on any screen, and none were caught and logged', async () => {

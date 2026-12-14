@@ -161,7 +161,7 @@ function renderPage() {
   // A tab (not a page over it): on a wide screen its cards flow into columns (styles.css, tablets).
   document.body.classList.toggle('dash', !adding && !setting && !(base && base.type !== 'why'));
   // A tab part with a single card (Insights › Long run) is drawn as one column, not half an empty screen.
-  const dash = document.body.classList.contains('dash') && matchMedia('(min-width: 900px)').matches;
+  const dash = document.body.classList.contains('dash') && matchMedia('(min-width: 700px)').matches;
   if (!only) colsOne($('#view'), dash);
   $$('#tabs a').forEach(a => a.classList.toggle('on', !overlay && a.hash === '#' + tab));
   $('#tabs').style.setProperty('--i', Math.max(0, TABS.indexOf(tab)));
@@ -544,7 +544,7 @@ document.addEventListener('change', e => {
 });
 
 addEventListener('hashchange', route);
-// Turning a tablet (or resizing a window) across 900 px swaps the bottom bar for the rail: draw the columns again.
+// Turning a tablet (or resizing a window) across 700 px swaps the bottom bar for the rail: draw the columns again.
 // The add page open as the window widens becomes Food's pane.
 // Across the line between a phone's layout and a tablet's (a pop-up or split window can cross it), the + button moves
 // from the tab bar to the rail: the quick log held open beside its old place closes, and any sheet is settled.
