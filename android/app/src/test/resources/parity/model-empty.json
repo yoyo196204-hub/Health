@@ -8111,6 +8111,86 @@
       "night": null
      },
      "watch": "Once the watch syncs"
+    },
+    "insights": {
+     "sub": "body",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "body": {
+      "chart": null,
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "",
+      "stats": [
+       {
+        "v": "–",
+        "u": "kg",
+        "l": "trend",
+        "s": "No data yet"
+       },
+       {
+        "v": "23.9",
+        "u": "%",
+        "l": "body fat, from BMI",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since the start: no weigh-ins yet.",
+      "flag": false,
+      "waist": {
+       "t": "Waist not measured yet",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "4.5 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "10.8 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "17.5 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [],
+      "waists": []
+     }
     }
    },
    {
@@ -9269,6 +9349,86 @@
       "night": null
      },
      "watch": "Once the watch syncs"
+    },
+    "insights": {
+     "sub": "body",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "body": {
+      "chart": null,
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "",
+      "stats": [
+       {
+        "v": "–",
+        "u": "kg",
+        "l": "trend",
+        "s": "No data yet"
+       },
+       {
+        "v": "23.9",
+        "u": "%",
+        "l": "body fat, from BMI",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since the start: no weigh-ins yet.",
+      "flag": false,
+      "waist": {
+       "t": "Waist not measured yet",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "4.5 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "10.8 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "17.5 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [],
+      "waists": []
+     }
     }
    },
    {
@@ -10427,6 +10587,86 @@
       "night": null
      },
      "watch": "Once the watch syncs"
+    },
+    "insights": {
+     "sub": "body",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "body": {
+      "chart": null,
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "",
+      "stats": [
+       {
+        "v": "–",
+        "u": "kg",
+        "l": "trend",
+        "s": "No data yet"
+       },
+       {
+        "v": "23.9",
+        "u": "%",
+        "l": "body fat, from BMI",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since the start: no weigh-ins yet.",
+      "flag": false,
+      "waist": {
+       "t": "Waist not measured yet",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "4.5 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "10.8 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "17.5 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [],
+      "waists": []
+     }
     }
    },
    {
@@ -11585,6 +11825,86 @@
       "night": null
      },
      "watch": "Once the watch syncs"
+    },
+    "insights": {
+     "sub": "body",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "body": {
+      "chart": null,
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "",
+      "stats": [
+       {
+        "v": "–",
+        "u": "kg",
+        "l": "trend",
+        "s": "No data yet"
+       },
+       {
+        "v": "23.9",
+        "u": "%",
+        "l": "body fat, from BMI",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since the start: no weigh-ins yet.",
+      "flag": false,
+      "waist": {
+       "t": "Waist not measured yet",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "4.5 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "10.8 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "17.5 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [],
+      "waists": []
+     }
     }
    },
    {
@@ -12730,6 +13050,86 @@
       "night": null
      },
      "watch": "Once the watch syncs"
+    },
+    "insights": {
+     "sub": "body",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "body": {
+      "chart": null,
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "",
+      "stats": [
+       {
+        "v": "–",
+        "u": "kg",
+        "l": "trend",
+        "s": "No data yet"
+       },
+       {
+        "v": "23.9",
+        "u": "%",
+        "l": "body fat, from BMI",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since the start: no weigh-ins yet.",
+      "flag": false,
+      "waist": {
+       "t": "Waist not measured yet",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "4.5 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "10.8 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "17.5 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [],
+      "waists": []
+     }
     }
    },
    {
@@ -13882,6 +14282,86 @@
      "how": {
       "t": "The evidence",
       "href": "#why-screen"
+     }
+    },
+    "insights": {
+     "sub": "body",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "body": {
+      "chart": null,
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "",
+      "stats": [
+       {
+        "v": "–",
+        "u": "kg",
+        "l": "trend",
+        "s": "No data yet"
+       },
+       {
+        "v": "23.9",
+        "u": "%",
+        "l": "body fat, from BMI",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since the start: no weigh-ins yet.",
+      "flag": false,
+      "waist": {
+       "t": "Waist not measured yet",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "4.5 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "10.8 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "17.5 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [],
+      "waists": []
      }
     }
    }

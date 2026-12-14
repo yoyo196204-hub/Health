@@ -18512,6 +18512,1034 @@
       }
      },
      "watch": "121 days"
+    },
+    "insights": {
+     "sub": "body",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "body": {
+      "chart": {
+       "n": 55,
+       "x": [
+        "27 Sept",
+        "24 Oct",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         93.8,
+         0
+        ],
+        [
+         1,
+         96.3,
+         0
+        ],
+        [
+         3,
+         93.9,
+         0
+        ],
+        [
+         4,
+         93.3,
+         0
+        ],
+        [
+         5,
+         95.3,
+         0
+        ],
+        [
+         6,
+         93.6,
+         0
+        ],
+        [
+         7,
+         95.8,
+         0
+        ],
+        [
+         8,
+         93.2,
+         0
+        ],
+        [
+         9,
+         92.9,
+         0
+        ],
+        [
+         10,
+         96.6,
+         0
+        ],
+        [
+         11,
+         95.8,
+         0
+        ],
+        [
+         12,
+         93.2,
+         0
+        ],
+        [
+         13,
+         96.1,
+         0
+        ],
+        [
+         14,
+         93,
+         0
+        ],
+        [
+         15,
+         95.6,
+         0
+        ],
+        [
+         16,
+         96,
+         0
+        ],
+        [
+         17,
+         92.8,
+         0
+        ],
+        [
+         19,
+         93.2,
+         0
+        ],
+        [
+         20,
+         96,
+         0
+        ],
+        [
+         21,
+         93.2,
+         0
+        ],
+        [
+         22,
+         96.2,
+         0
+        ],
+        [
+         23,
+         94.5,
+         0
+        ],
+        [
+         24,
+         95.8,
+         0
+        ],
+        [
+         25,
+         93.4,
+         0
+        ],
+        [
+         26,
+         93.1,
+         0
+        ],
+        [
+         27,
+         94.1,
+         0
+        ],
+        [
+         28,
+         94.9,
+         0
+        ],
+        [
+         29,
+         95.3,
+         0
+        ],
+        [
+         30,
+         92.2,
+         0
+        ],
+        [
+         32,
+         94.4,
+         0
+        ],
+        [
+         33,
+         94.1,
+         0
+        ],
+        [
+         34,
+         94.6,
+         0
+        ],
+        [
+         35,
+         95.2,
+         0
+        ],
+        [
+         36,
+         92.9,
+         0
+        ],
+        [
+         37,
+         94.6,
+         0
+        ],
+        [
+         38,
+         93.8,
+         0
+        ],
+        [
+         39,
+         94,
+         0
+        ],
+        [
+         40,
+         95.7,
+         0
+        ],
+        [
+         41,
+         96,
+         0
+        ],
+        [
+         42,
+         93.4,
+         0
+        ],
+        [
+         43,
+         95.4,
+         0
+        ],
+        [
+         44,
+         93.3,
+         0
+        ],
+        [
+         46,
+         95,
+         0
+        ],
+        [
+         48,
+         92.9,
+         0
+        ],
+        [
+         49,
+         93.6,
+         0
+        ],
+        [
+         50,
+         91.9,
+         0
+        ],
+        [
+         51,
+         94.6,
+         0
+        ],
+        [
+         52,
+         94.3,
+         0
+        ],
+        [
+         53,
+         93.8,
+         0
+        ],
+        [
+         54,
+         92.9,
+         0
+        ]
+       ],
+       "line": [
+        [
+         0,
+         93.8
+        ],
+        [
+         1,
+         94.64151498155192
+        ],
+        [
+         2,
+         94.64479956815292
+        ],
+        [
+         3,
+         94.44873239453236
+        ],
+        [
+         4,
+         94.20715077394978
+        ],
+        [
+         5,
+         94.40505486297606
+        ],
+        [
+         6,
+         94.27554319021739
+        ],
+        [
+         7,
+         94.49841416999669
+        ],
+        [
+         8,
+         94.32206648184484
+        ],
+        [
+         9,
+         94.1352262183453
+        ],
+        [
+         10,
+         94.4400485637086
+        ],
+        [
+         11,
+         94.60343809303336
+        ],
+        [
+         12,
+         94.43482981713072
+        ],
+        [
+         13,
+         94.6285722385175
+        ],
+        [
+         14,
+         94.4389107364642
+        ],
+        [
+         15,
+         94.56883650001717
+        ],
+        [
+         16,
+         94.73632883236999
+        ],
+        [
+         17,
+         94.51508671462415
+        ],
+        [
+         18,
+         94.5109672397736
+        ],
+        [
+         19,
+         94.34389664954308
+        ],
+        [
+         20,
+         94.54998454771372
+        ],
+        [
+         21,
+         94.38656299348756
+        ],
+        [
+         22,
+         94.60844777595784
+        ],
+        [
+         23,
+         94.59617406554035
+        ],
+        [
+         24,
+         94.73761431696029
+        ],
+        [
+         25,
+         94.57823584355984
+        ],
+        [
+         26,
+         94.40500316977268
+        ],
+        [
+         27,
+         94.36950830460599
+        ],
+        [
+         28,
+         94.42920145000548
+        ],
+        [
+         29,
+         94.52865508273753
+        ],
+        [
+         30,
+         94.26843600485431
+        ],
+        [
+         31,
+         94.26954295740211
+        ],
+        [
+         32,
+         94.28413108732042
+        ],
+        [
+         33,
+         94.2614975897236
+        ],
+        [
+         34,
+         94.30316941912085
+        ],
+        [
+         35,
+         94.38557170270086
+        ],
+        [
+         36,
+         94.25305546257431
+        ],
+        [
+         37,
+         94.19654721047212
+        ],
+        [
+         38,
+         94.06854895382699
+        ],
+        [
+         39,
+         93.9952901501338
+        ],
+        [
+         40,
+         94.07253565488519
+        ],
+        [
+         41,
+         94.19578563661051
+        ],
+        [
+         42,
+         94.145106620024
+        ],
+        [
+         43,
+         94.27489644881425
+        ],
+        [
+         44,
+         94.12080606287493
+        ],
+        [
+         45,
+         94.03329093638804
+        ],
+        [
+         46,
+         94.05688125585708
+        ],
+        [
+         47,
+         93.96747394073927
+        ],
+        [
+         48,
+         93.80147371353775
+        ],
+        [
+         49,
+         93.78910312437311
+        ],
+        [
+         50,
+         93.59569750566261
+        ],
+        [
+         51,
+         93.61827040573853
+        ],
+        [
+         52,
+         93.62310036533704
+        ],
+        [
+         53,
+         93.57689103575088
+        ],
+        [
+         54,
+         93.4472125912894
+        ]
+       ],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 1,
+       "c": "body",
+       "now": true,
+       "read": [
+        "27 Sept · 93.8 kg · trend 93.8",
+        "28 Sept · 96.3 kg · trend 94.6",
+        "29 Sept · trend 94.6",
+        "30 Sept · 93.9 kg · trend 94.4",
+        "1 Oct · 93.3 kg · trend 94.2",
+        "2 Oct · 95.3 kg · trend 94.4",
+        "3 Oct · 93.6 kg · trend 94.3",
+        "4 Oct · 95.8 kg · trend 94.5",
+        "5 Oct · 93.2 kg · trend 94.3",
+        "6 Oct · 92.9 kg · trend 94.1",
+        "7 Oct · 96.6 kg · trend 94.4",
+        "8 Oct · 95.8 kg · trend 94.6",
+        "9 Oct · 93.2 kg · trend 94.4",
+        "10 Oct · 96.1 kg · trend 94.6",
+        "11 Oct · 93 kg · trend 94.4",
+        "12 Oct · 95.6 kg · trend 94.6",
+        "13 Oct · 96 kg · trend 94.7",
+        "14 Oct · 92.8 kg · trend 94.5",
+        "15 Oct · trend 94.5",
+        "16 Oct · 93.2 kg · trend 94.3",
+        "17 Oct · 96 kg · trend 94.5",
+        "18 Oct · 93.2 kg · trend 94.4",
+        "19 Oct · 96.2 kg · trend 94.6",
+        "20 Oct · 94.5 kg · trend 94.6",
+        "21 Oct · 95.8 kg · trend 94.7",
+        "22 Oct · 93.4 kg · trend 94.6",
+        "23 Oct · 93.1 kg · trend 94.4",
+        "24 Oct · 94.1 kg · trend 94.4",
+        "25 Oct · 94.9 kg · trend 94.4",
+        "26 Oct · 95.3 kg · trend 94.5",
+        "27 Oct · 92.2 kg · trend 94.3",
+        "28 Oct · trend 94.3",
+        "29 Oct · 94.4 kg · trend 94.3",
+        "30 Oct · 94.1 kg · trend 94.3",
+        "31 Oct · 94.6 kg · trend 94.3",
+        "1 Nov · 95.2 kg · trend 94.4",
+        "2 Nov · 92.9 kg · trend 94.3",
+        "3 Nov · 94.6 kg · trend 94.2",
+        "4 Nov · 93.8 kg · trend 94.1",
+        "5 Nov · 94 kg · trend 94",
+        "6 Nov · 95.7 kg · trend 94.1",
+        "7 Nov · 96 kg · trend 94.2",
+        "8 Nov · 93.4 kg · trend 94.1",
+        "9 Nov · 95.4 kg · trend 94.3",
+        "10 Nov · 93.3 kg · trend 94.1",
+        "11 Nov · trend 94",
+        "12 Nov · 95 kg · trend 94.1",
+        "13 Nov · trend 94",
+        "14 Nov · 92.9 kg · trend 93.8",
+        "15 Nov · 93.6 kg · trend 93.8",
+        "16 Nov · 91.9 kg · trend 93.6",
+        "17 Nov · 94.6 kg · trend 93.6",
+        "18 Nov · 94.3 kg · trend 93.6",
+        "19 Nov · 93.8 kg · trend 93.6",
+        "20 Nov · 92.9 kg · trend 93.4"
+       ],
+       "last": 54
+      },
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "No weigh-ins 21 Aug to 27 Sept. The trend starts again from 27 Sept.",
+      "stats": [
+       {
+        "v": "93.4",
+        "u": "kg",
+        "l": "trend, −0.31 kg a week",
+        "s": "50 weigh-ins · sure"
+       },
+       {
+        "v": "35.3",
+        "u": "%",
+        "l": "body fat, from waist",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since 27 Sept: −0.4 kg, −0.5 cm waist.",
+      "flag": false,
+      "waist": {
+       "t": "Waist ÷ height 0.70, 28.5 cm above 90",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "3.9 kg to go",
+        "date": "≈ Jan 2027",
+        "span": "Dec 2026 or later"
+       },
+       {
+        "l": "BMI 25",
+        "togo": "21.6 kg to go",
+        "date": "≈ Nov 2027",
+        "span": "May 2027 or later"
+       },
+       {
+        "l": "BMI 23",
+        "togo": "27.4 kg to go",
+        "date": "≈ Mar 2028",
+        "span": "Jun 2027 or later"
+       }
+      ],
+      "rate": "At 0.4 kg a week.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov, 26",
+        "t": "91.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov, 26",
+        "t": "93.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-12",
+        "d": "Thu, 12 Nov, 26",
+        "t": "95 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-10",
+        "d": "Tue, 10 Nov, 26",
+        "t": "93.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-09",
+        "d": "Mon, 9 Nov, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-08",
+        "d": "Sun, 8 Nov, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-07",
+        "d": "Sat, 7 Nov, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-06",
+        "d": "Fri, 6 Nov, 26",
+        "t": "95.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-05",
+        "d": "Thu, 5 Nov, 26",
+        "t": "94 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-04",
+        "d": "Wed, 4 Nov, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-03",
+        "d": "Tue, 3 Nov, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-02",
+        "d": "Mon, 2 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-01",
+        "d": "Sun, 1 Nov, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-31",
+        "d": "Sat, 31 Oct, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-30",
+        "d": "Fri, 30 Oct, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-29",
+        "d": "Thu, 29 Oct, 26",
+        "t": "94.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-27",
+        "d": "Tue, 27 Oct, 26",
+        "t": "92.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-26",
+        "d": "Mon, 26 Oct, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-25",
+        "d": "Sun, 25 Oct, 26",
+        "t": "94.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-24",
+        "d": "Sat, 24 Oct, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-23",
+        "d": "Fri, 23 Oct, 26",
+        "t": "93.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-22",
+        "d": "Thu, 22 Oct, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-21",
+        "d": "Wed, 21 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-20",
+        "d": "Tue, 20 Oct, 26",
+        "t": "94.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-19",
+        "d": "Mon, 19 Oct, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-18",
+        "d": "Sun, 18 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-17",
+        "d": "Sat, 17 Oct, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-16",
+        "d": "Fri, 16 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-14",
+        "d": "Wed, 14 Oct, 26",
+        "t": "92.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-13",
+        "d": "Tue, 13 Oct, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-12",
+        "d": "Mon, 12 Oct, 26",
+        "t": "95.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-11",
+        "d": "Sun, 11 Oct, 26",
+        "t": "93 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-10",
+        "d": "Sat, 10 Oct, 26",
+        "t": "96.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-09",
+        "d": "Fri, 9 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-08",
+        "d": "Thu, 8 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-07",
+        "d": "Wed, 7 Oct, 26",
+        "t": "96.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-06",
+        "d": "Tue, 6 Oct, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-05",
+        "d": "Mon, 5 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-04",
+        "d": "Sun, 4 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-03",
+        "d": "Sat, 3 Oct, 26",
+        "t": "93.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-02",
+        "d": "Fri, 2 Oct, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-01",
+        "d": "Thu, 1 Oct, 26",
+        "t": "93.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-30",
+        "d": "Wed, 30 Sept, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-28",
+        "d": "Mon, 28 Sept, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-27",
+        "d": "Sun, 27 Sept, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-21",
+        "d": "Fri, 21 Aug, 26",
+        "t": "95.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-20",
+        "d": "Thu, 20 Aug, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-19",
+        "d": "Wed, 19 Aug, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-18",
+        "d": "Tue, 18 Aug, 26",
+        "t": "96.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-17",
+        "d": "Mon, 17 Aug, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-16",
+        "d": "Sun, 16 Aug, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-15",
+        "d": "Sat, 15 Aug, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-13",
+        "d": "Thu, 13 Aug, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-11",
+        "d": "Tue, 11 Aug, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-09",
+        "d": "Sun, 9 Aug, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-08",
+        "d": "Sat, 8 Aug, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-07",
+        "d": "Fri, 7 Aug, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-06",
+        "d": "Thu, 6 Aug, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-05",
+        "d": "Wed, 5 Aug, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-04",
+        "d": "Tue, 4 Aug, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-03",
+        "d": "Mon, 3 Aug, 26",
+        "t": "94.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-02",
+        "d": "Sun, 2 Aug, 26",
+        "t": "97.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-01",
+        "d": "Sat, 1 Aug, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-31",
+        "d": "Fri, 31 Jul, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-30",
+        "d": "Thu, 30 Jul, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-29",
+        "d": "Wed, 29 Jul, 26",
+        "t": "96.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-28",
+        "d": "Tue, 28 Jul, 26",
+        "t": "96.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-27",
+        "d": "Mon, 27 Jul, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-26",
+        "d": "Sun, 26 Jul, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-25",
+        "d": "Sat, 25 Jul, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-23",
+        "d": "Thu, 23 Jul, 26",
+        "t": "93.8 kg · from the watch or scale"
+       }
+      ],
+      "waists": [
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov, 26",
+        "t": "118.5 cm"
+       },
+       {
+        "k": "2026-10-31",
+        "d": "Sat, 31 Oct, 26",
+        "t": "119 cm"
+       },
+       {
+        "k": "2026-09-21",
+        "d": "Mon, 21 Sept, 26",
+        "t": "120 cm"
+       },
+       {
+        "k": "2026-08-12",
+        "d": "Wed, 12 Aug, 26",
+        "t": "121 cm"
+       }
+      ]
+     }
     }
    },
    {
@@ -22078,6 +23106,1034 @@
       }
      },
      "watch": "121 days"
+    },
+    "insights": {
+     "sub": "body",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "body": {
+      "chart": {
+       "n": 55,
+       "x": [
+        "27 Sept",
+        "24 Oct",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         93.8,
+         0
+        ],
+        [
+         1,
+         96.3,
+         0
+        ],
+        [
+         3,
+         93.9,
+         0
+        ],
+        [
+         4,
+         93.3,
+         0
+        ],
+        [
+         5,
+         95.3,
+         0
+        ],
+        [
+         6,
+         93.6,
+         0
+        ],
+        [
+         7,
+         95.8,
+         0
+        ],
+        [
+         8,
+         93.2,
+         0
+        ],
+        [
+         9,
+         92.9,
+         0
+        ],
+        [
+         10,
+         96.6,
+         0
+        ],
+        [
+         11,
+         95.8,
+         0
+        ],
+        [
+         12,
+         93.2,
+         0
+        ],
+        [
+         13,
+         96.1,
+         0
+        ],
+        [
+         14,
+         93,
+         0
+        ],
+        [
+         15,
+         95.6,
+         0
+        ],
+        [
+         16,
+         96,
+         0
+        ],
+        [
+         17,
+         92.8,
+         0
+        ],
+        [
+         19,
+         93.2,
+         0
+        ],
+        [
+         20,
+         96,
+         0
+        ],
+        [
+         21,
+         93.2,
+         0
+        ],
+        [
+         22,
+         96.2,
+         0
+        ],
+        [
+         23,
+         94.5,
+         0
+        ],
+        [
+         24,
+         95.8,
+         0
+        ],
+        [
+         25,
+         93.4,
+         0
+        ],
+        [
+         26,
+         93.1,
+         0
+        ],
+        [
+         27,
+         94.1,
+         0
+        ],
+        [
+         28,
+         94.9,
+         0
+        ],
+        [
+         29,
+         95.3,
+         0
+        ],
+        [
+         30,
+         92.2,
+         0
+        ],
+        [
+         32,
+         94.4,
+         0
+        ],
+        [
+         33,
+         94.1,
+         0
+        ],
+        [
+         34,
+         94.6,
+         0
+        ],
+        [
+         35,
+         95.2,
+         0
+        ],
+        [
+         36,
+         92.9,
+         0
+        ],
+        [
+         37,
+         94.6,
+         0
+        ],
+        [
+         38,
+         93.8,
+         0
+        ],
+        [
+         39,
+         94,
+         0
+        ],
+        [
+         40,
+         95.7,
+         0
+        ],
+        [
+         41,
+         96,
+         0
+        ],
+        [
+         42,
+         93.4,
+         0
+        ],
+        [
+         43,
+         95.4,
+         0
+        ],
+        [
+         44,
+         93.3,
+         0
+        ],
+        [
+         46,
+         95,
+         0
+        ],
+        [
+         48,
+         92.9,
+         0
+        ],
+        [
+         49,
+         93.6,
+         0
+        ],
+        [
+         50,
+         91.9,
+         0
+        ],
+        [
+         51,
+         94.6,
+         0
+        ],
+        [
+         52,
+         94.3,
+         0
+        ],
+        [
+         53,
+         93.8,
+         0
+        ],
+        [
+         54,
+         92.9,
+         0
+        ]
+       ],
+       "line": [
+        [
+         0,
+         93.8
+        ],
+        [
+         1,
+         94.64151498155192
+        ],
+        [
+         2,
+         94.64479956815292
+        ],
+        [
+         3,
+         94.44873239453236
+        ],
+        [
+         4,
+         94.20715077394978
+        ],
+        [
+         5,
+         94.40505486297606
+        ],
+        [
+         6,
+         94.27554319021739
+        ],
+        [
+         7,
+         94.49841416999669
+        ],
+        [
+         8,
+         94.32206648184484
+        ],
+        [
+         9,
+         94.1352262183453
+        ],
+        [
+         10,
+         94.4400485637086
+        ],
+        [
+         11,
+         94.60343809303336
+        ],
+        [
+         12,
+         94.43482981713072
+        ],
+        [
+         13,
+         94.6285722385175
+        ],
+        [
+         14,
+         94.4389107364642
+        ],
+        [
+         15,
+         94.56883650001717
+        ],
+        [
+         16,
+         94.73632883236999
+        ],
+        [
+         17,
+         94.51508671462415
+        ],
+        [
+         18,
+         94.5109672397736
+        ],
+        [
+         19,
+         94.34389664954308
+        ],
+        [
+         20,
+         94.54998454771372
+        ],
+        [
+         21,
+         94.38656299348756
+        ],
+        [
+         22,
+         94.60844777595784
+        ],
+        [
+         23,
+         94.59617406554035
+        ],
+        [
+         24,
+         94.73761431696029
+        ],
+        [
+         25,
+         94.57823584355984
+        ],
+        [
+         26,
+         94.40500316977268
+        ],
+        [
+         27,
+         94.36950830460599
+        ],
+        [
+         28,
+         94.42920145000548
+        ],
+        [
+         29,
+         94.52865508273753
+        ],
+        [
+         30,
+         94.26843600485431
+        ],
+        [
+         31,
+         94.26954295740211
+        ],
+        [
+         32,
+         94.28413108732042
+        ],
+        [
+         33,
+         94.2614975897236
+        ],
+        [
+         34,
+         94.30316941912085
+        ],
+        [
+         35,
+         94.3855720010536
+        ],
+        [
+         36,
+         94.25305602711472
+        ],
+        [
+         37,
+         94.19654801361129
+        ],
+        [
+         38,
+         94.06854997117901
+        ],
+        [
+         39,
+         93.99529135979454
+        ],
+        [
+         40,
+         94.07253703699627
+        ],
+        [
+         41,
+         94.19578717280493
+        ],
+        [
+         42,
+         94.1451082933688
+        ],
+        [
+         43,
+         94.2748982437641
+        ],
+        [
+         44,
+         94.12080796540349
+        ],
+        [
+         45,
+         94.0332931296566
+        ],
+        [
+         46,
+         94.05688350035922
+        ],
+        [
+         47,
+         93.9674764674339
+        ],
+        [
+         48,
+         93.80147623750557
+        ],
+        [
+         49,
+         93.78910564364801
+        ],
+        [
+         50,
+         93.59570001884806
+        ],
+        [
+         51,
+         93.61827291056527
+        ],
+        [
+         52,
+         93.62310285946364
+        ],
+        [
+         53,
+         93.57689351689747
+        ],
+        [
+         54,
+         93.44721505741319
+        ]
+       ],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 1,
+       "c": "body",
+       "now": true,
+       "read": [
+        "27 Sept · 93.8 kg · trend 93.8",
+        "28 Sept · 96.3 kg · trend 94.6",
+        "29 Sept · trend 94.6",
+        "30 Sept · 93.9 kg · trend 94.4",
+        "1 Oct · 93.3 kg · trend 94.2",
+        "2 Oct · 95.3 kg · trend 94.4",
+        "3 Oct · 93.6 kg · trend 94.3",
+        "4 Oct · 95.8 kg · trend 94.5",
+        "5 Oct · 93.2 kg · trend 94.3",
+        "6 Oct · 92.9 kg · trend 94.1",
+        "7 Oct · 96.6 kg · trend 94.4",
+        "8 Oct · 95.8 kg · trend 94.6",
+        "9 Oct · 93.2 kg · trend 94.4",
+        "10 Oct · 96.1 kg · trend 94.6",
+        "11 Oct · 93 kg · trend 94.4",
+        "12 Oct · 95.6 kg · trend 94.6",
+        "13 Oct · 96 kg · trend 94.7",
+        "14 Oct · 92.8 kg · trend 94.5",
+        "15 Oct · trend 94.5",
+        "16 Oct · 93.2 kg · trend 94.3",
+        "17 Oct · 96 kg · trend 94.5",
+        "18 Oct · 93.2 kg · trend 94.4",
+        "19 Oct · 96.2 kg · trend 94.6",
+        "20 Oct · 94.5 kg · trend 94.6",
+        "21 Oct · 95.8 kg · trend 94.7",
+        "22 Oct · 93.4 kg · trend 94.6",
+        "23 Oct · 93.1 kg · trend 94.4",
+        "24 Oct · 94.1 kg · trend 94.4",
+        "25 Oct · 94.9 kg · trend 94.4",
+        "26 Oct · 95.3 kg · trend 94.5",
+        "27 Oct · 92.2 kg · trend 94.3",
+        "28 Oct · trend 94.3",
+        "29 Oct · 94.4 kg · trend 94.3",
+        "30 Oct · 94.1 kg · trend 94.3",
+        "31 Oct · 94.6 kg · trend 94.3",
+        "1 Nov · 95.2 kg · trend 94.4",
+        "2 Nov · 92.9 kg · trend 94.3",
+        "3 Nov · 94.6 kg · trend 94.2",
+        "4 Nov · 93.8 kg · trend 94.1",
+        "5 Nov · 94 kg · trend 94",
+        "6 Nov · 95.7 kg · trend 94.1",
+        "7 Nov · 96 kg · trend 94.2",
+        "8 Nov · 93.4 kg · trend 94.1",
+        "9 Nov · 95.4 kg · trend 94.3",
+        "10 Nov · 93.3 kg · trend 94.1",
+        "11 Nov · trend 94",
+        "12 Nov · 95 kg · trend 94.1",
+        "13 Nov · trend 94",
+        "14 Nov · 92.9 kg · trend 93.8",
+        "15 Nov · 93.6 kg · trend 93.8",
+        "16 Nov · 91.9 kg · trend 93.6",
+        "17 Nov · 94.6 kg · trend 93.6",
+        "18 Nov · 94.3 kg · trend 93.6",
+        "19 Nov · 93.8 kg · trend 93.6",
+        "20 Nov · 92.9 kg · trend 93.4"
+       ],
+       "last": 54
+      },
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "No weigh-ins 21 Aug to 27 Sept. The trend starts again from 27 Sept.",
+      "stats": [
+       {
+        "v": "93.4",
+        "u": "kg",
+        "l": "trend, −0.31 kg a week",
+        "s": "50 weigh-ins · sure"
+       },
+       {
+        "v": "35.3",
+        "u": "%",
+        "l": "body fat, from waist",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since 27 Sept: −0.4 kg, −0.5 cm waist.",
+      "flag": false,
+      "waist": {
+       "t": "Waist ÷ height 0.70, 28.5 cm above 90",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "3.9 kg to go",
+        "date": "≈ Jan 2027",
+        "span": "Dec 2026 or later"
+       },
+       {
+        "l": "BMI 25",
+        "togo": "21.6 kg to go",
+        "date": "≈ Nov 2027",
+        "span": "May 2027 or later"
+       },
+       {
+        "l": "BMI 23",
+        "togo": "27.4 kg to go",
+        "date": "≈ Mar 2028",
+        "span": "Jun 2027 or later"
+       }
+      ],
+      "rate": "At 0.4 kg a week.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov, 26",
+        "t": "91.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov, 26",
+        "t": "93.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-12",
+        "d": "Thu, 12 Nov, 26",
+        "t": "95 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-10",
+        "d": "Tue, 10 Nov, 26",
+        "t": "93.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-09",
+        "d": "Mon, 9 Nov, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-08",
+        "d": "Sun, 8 Nov, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-07",
+        "d": "Sat, 7 Nov, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-06",
+        "d": "Fri, 6 Nov, 26",
+        "t": "95.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-05",
+        "d": "Thu, 5 Nov, 26",
+        "t": "94 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-04",
+        "d": "Wed, 4 Nov, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-03",
+        "d": "Tue, 3 Nov, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-02",
+        "d": "Mon, 2 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-01",
+        "d": "Sun, 1 Nov, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-31",
+        "d": "Sat, 31 Oct, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-30",
+        "d": "Fri, 30 Oct, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-29",
+        "d": "Thu, 29 Oct, 26",
+        "t": "94.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-27",
+        "d": "Tue, 27 Oct, 26",
+        "t": "92.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-26",
+        "d": "Mon, 26 Oct, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-25",
+        "d": "Sun, 25 Oct, 26",
+        "t": "94.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-24",
+        "d": "Sat, 24 Oct, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-23",
+        "d": "Fri, 23 Oct, 26",
+        "t": "93.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-22",
+        "d": "Thu, 22 Oct, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-21",
+        "d": "Wed, 21 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-20",
+        "d": "Tue, 20 Oct, 26",
+        "t": "94.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-19",
+        "d": "Mon, 19 Oct, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-18",
+        "d": "Sun, 18 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-17",
+        "d": "Sat, 17 Oct, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-16",
+        "d": "Fri, 16 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-14",
+        "d": "Wed, 14 Oct, 26",
+        "t": "92.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-13",
+        "d": "Tue, 13 Oct, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-12",
+        "d": "Mon, 12 Oct, 26",
+        "t": "95.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-11",
+        "d": "Sun, 11 Oct, 26",
+        "t": "93 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-10",
+        "d": "Sat, 10 Oct, 26",
+        "t": "96.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-09",
+        "d": "Fri, 9 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-08",
+        "d": "Thu, 8 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-07",
+        "d": "Wed, 7 Oct, 26",
+        "t": "96.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-06",
+        "d": "Tue, 6 Oct, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-05",
+        "d": "Mon, 5 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-04",
+        "d": "Sun, 4 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-03",
+        "d": "Sat, 3 Oct, 26",
+        "t": "93.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-02",
+        "d": "Fri, 2 Oct, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-01",
+        "d": "Thu, 1 Oct, 26",
+        "t": "93.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-30",
+        "d": "Wed, 30 Sept, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-28",
+        "d": "Mon, 28 Sept, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-27",
+        "d": "Sun, 27 Sept, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-21",
+        "d": "Fri, 21 Aug, 26",
+        "t": "95.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-20",
+        "d": "Thu, 20 Aug, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-19",
+        "d": "Wed, 19 Aug, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-18",
+        "d": "Tue, 18 Aug, 26",
+        "t": "96.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-17",
+        "d": "Mon, 17 Aug, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-16",
+        "d": "Sun, 16 Aug, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-15",
+        "d": "Sat, 15 Aug, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-13",
+        "d": "Thu, 13 Aug, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-11",
+        "d": "Tue, 11 Aug, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-09",
+        "d": "Sun, 9 Aug, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-08",
+        "d": "Sat, 8 Aug, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-07",
+        "d": "Fri, 7 Aug, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-06",
+        "d": "Thu, 6 Aug, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-05",
+        "d": "Wed, 5 Aug, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-04",
+        "d": "Tue, 4 Aug, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-03",
+        "d": "Mon, 3 Aug, 26",
+        "t": "94.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-02",
+        "d": "Sun, 2 Aug, 26",
+        "t": "97.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-01",
+        "d": "Sat, 1 Aug, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-31",
+        "d": "Fri, 31 Jul, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-30",
+        "d": "Thu, 30 Jul, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-29",
+        "d": "Wed, 29 Jul, 26",
+        "t": "96.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-28",
+        "d": "Tue, 28 Jul, 26",
+        "t": "96.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-27",
+        "d": "Mon, 27 Jul, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-26",
+        "d": "Sun, 26 Jul, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-25",
+        "d": "Sat, 25 Jul, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-23",
+        "d": "Thu, 23 Jul, 26",
+        "t": "93.8 kg · from the watch or scale"
+       }
+      ],
+      "waists": [
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov, 26",
+        "t": "118.5 cm"
+       },
+       {
+        "k": "2026-10-31",
+        "d": "Sat, 31 Oct, 26",
+        "t": "119 cm"
+       },
+       {
+        "k": "2026-09-21",
+        "d": "Mon, 21 Sept, 26",
+        "t": "120 cm"
+       },
+       {
+        "k": "2026-08-12",
+        "d": "Wed, 12 Aug, 26",
+        "t": "121 cm"
+       }
+      ]
+     }
     }
    },
    {
@@ -25644,6 +27700,1034 @@
       }
      },
      "watch": "121 days"
+    },
+    "insights": {
+     "sub": "body",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "body": {
+      "chart": {
+       "n": 55,
+       "x": [
+        "27 Sept",
+        "24 Oct",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         93.8,
+         0
+        ],
+        [
+         1,
+         96.3,
+         0
+        ],
+        [
+         3,
+         93.9,
+         0
+        ],
+        [
+         4,
+         93.3,
+         0
+        ],
+        [
+         5,
+         95.3,
+         0
+        ],
+        [
+         6,
+         93.6,
+         0
+        ],
+        [
+         7,
+         95.8,
+         0
+        ],
+        [
+         8,
+         93.2,
+         0
+        ],
+        [
+         9,
+         92.9,
+         0
+        ],
+        [
+         10,
+         96.6,
+         0
+        ],
+        [
+         11,
+         95.8,
+         0
+        ],
+        [
+         12,
+         93.2,
+         0
+        ],
+        [
+         13,
+         96.1,
+         0
+        ],
+        [
+         14,
+         93,
+         0
+        ],
+        [
+         15,
+         95.6,
+         0
+        ],
+        [
+         16,
+         96,
+         0
+        ],
+        [
+         17,
+         92.8,
+         0
+        ],
+        [
+         19,
+         93.2,
+         0
+        ],
+        [
+         20,
+         96,
+         0
+        ],
+        [
+         21,
+         93.2,
+         0
+        ],
+        [
+         22,
+         96.2,
+         0
+        ],
+        [
+         23,
+         94.5,
+         0
+        ],
+        [
+         24,
+         95.8,
+         0
+        ],
+        [
+         25,
+         93.4,
+         0
+        ],
+        [
+         26,
+         93.1,
+         0
+        ],
+        [
+         27,
+         94.1,
+         0
+        ],
+        [
+         28,
+         94.9,
+         0
+        ],
+        [
+         29,
+         95.3,
+         0
+        ],
+        [
+         30,
+         92.2,
+         0
+        ],
+        [
+         32,
+         94.4,
+         0
+        ],
+        [
+         33,
+         94.1,
+         0
+        ],
+        [
+         34,
+         94.6,
+         0
+        ],
+        [
+         35,
+         95.2,
+         0
+        ],
+        [
+         36,
+         92.9,
+         0
+        ],
+        [
+         37,
+         94.6,
+         0
+        ],
+        [
+         38,
+         93.8,
+         0
+        ],
+        [
+         39,
+         94,
+         0
+        ],
+        [
+         40,
+         95.7,
+         0
+        ],
+        [
+         41,
+         96,
+         0
+        ],
+        [
+         42,
+         93.4,
+         0
+        ],
+        [
+         43,
+         95.4,
+         0
+        ],
+        [
+         44,
+         93.3,
+         0
+        ],
+        [
+         46,
+         95,
+         0
+        ],
+        [
+         48,
+         92.9,
+         0
+        ],
+        [
+         49,
+         93.6,
+         0
+        ],
+        [
+         50,
+         91.9,
+         0
+        ],
+        [
+         51,
+         94.6,
+         0
+        ],
+        [
+         52,
+         94.3,
+         0
+        ],
+        [
+         53,
+         93.8,
+         0
+        ],
+        [
+         54,
+         92.9,
+         0
+        ]
+       ],
+       "line": [
+        [
+         0,
+         93.8
+        ],
+        [
+         1,
+         94.64151498155192
+        ],
+        [
+         2,
+         94.64479956815292
+        ],
+        [
+         3,
+         94.44873239453236
+        ],
+        [
+         4,
+         94.20715077394978
+        ],
+        [
+         5,
+         94.40505486297606
+        ],
+        [
+         6,
+         94.27554319021739
+        ],
+        [
+         7,
+         94.49841416999669
+        ],
+        [
+         8,
+         94.32206648184484
+        ],
+        [
+         9,
+         94.1352262183453
+        ],
+        [
+         10,
+         94.4400485637086
+        ],
+        [
+         11,
+         94.60343809303336
+        ],
+        [
+         12,
+         94.43482981713072
+        ],
+        [
+         13,
+         94.6285722385175
+        ],
+        [
+         14,
+         94.4389107364642
+        ],
+        [
+         15,
+         94.56883650001717
+        ],
+        [
+         16,
+         94.73632883236999
+        ],
+        [
+         17,
+         94.51508671462415
+        ],
+        [
+         18,
+         94.5109672397736
+        ],
+        [
+         19,
+         94.34389664954308
+        ],
+        [
+         20,
+         94.54998454771372
+        ],
+        [
+         21,
+         94.38656299348756
+        ],
+        [
+         22,
+         94.60844777595784
+        ],
+        [
+         23,
+         94.59617406554035
+        ],
+        [
+         24,
+         94.73761431696029
+        ],
+        [
+         25,
+         94.57823584355984
+        ],
+        [
+         26,
+         94.40500316977268
+        ],
+        [
+         27,
+         94.36950830460599
+        ],
+        [
+         28,
+         94.42920145000548
+        ],
+        [
+         29,
+         94.52865508273753
+        ],
+        [
+         30,
+         94.26843600485431
+        ],
+        [
+         31,
+         94.26954295740211
+        ],
+        [
+         32,
+         94.28413108732042
+        ],
+        [
+         33,
+         94.2614975897236
+        ],
+        [
+         34,
+         94.30316941912085
+        ],
+        [
+         35,
+         94.38557221984563
+        ],
+        [
+         36,
+         94.25305644111103
+        ],
+        [
+         37,
+         94.19654860258001
+        ],
+        [
+         38,
+         94.06855071723716
+        ],
+        [
+         39,
+         93.99529224687907
+        ],
+        [
+         40,
+         94.07253805054438
+        ],
+        [
+         41,
+         94.1957882993475
+        ],
+        [
+         42,
+         94.14510952048833
+        ],
+        [
+         43,
+         94.27489956006066
+        ],
+        [
+         44,
+         94.1208093605911
+        ],
+        [
+         45,
+         94.03329473805354
+        ],
+        [
+         46,
+         94.05688514632746
+        ],
+        [
+         47,
+         93.9674783203433
+        ],
+        [
+         48,
+         93.80147808841531
+        ],
+        [
+         49,
+         93.78910749111625
+        ],
+        [
+         50,
+         93.5957018618507
+        ],
+        [
+         51,
+         93.61827474743816
+        ],
+        [
+         52,
+         93.62310468848978
+        ],
+        [
+         53,
+         93.57689533640492
+        ],
+        [
+         54,
+         93.44721686590391
+        ]
+       ],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 1,
+       "c": "body",
+       "now": true,
+       "read": [
+        "27 Sept · 93.8 kg · trend 93.8",
+        "28 Sept · 96.3 kg · trend 94.6",
+        "29 Sept · trend 94.6",
+        "30 Sept · 93.9 kg · trend 94.4",
+        "1 Oct · 93.3 kg · trend 94.2",
+        "2 Oct · 95.3 kg · trend 94.4",
+        "3 Oct · 93.6 kg · trend 94.3",
+        "4 Oct · 95.8 kg · trend 94.5",
+        "5 Oct · 93.2 kg · trend 94.3",
+        "6 Oct · 92.9 kg · trend 94.1",
+        "7 Oct · 96.6 kg · trend 94.4",
+        "8 Oct · 95.8 kg · trend 94.6",
+        "9 Oct · 93.2 kg · trend 94.4",
+        "10 Oct · 96.1 kg · trend 94.6",
+        "11 Oct · 93 kg · trend 94.4",
+        "12 Oct · 95.6 kg · trend 94.6",
+        "13 Oct · 96 kg · trend 94.7",
+        "14 Oct · 92.8 kg · trend 94.5",
+        "15 Oct · trend 94.5",
+        "16 Oct · 93.2 kg · trend 94.3",
+        "17 Oct · 96 kg · trend 94.5",
+        "18 Oct · 93.2 kg · trend 94.4",
+        "19 Oct · 96.2 kg · trend 94.6",
+        "20 Oct · 94.5 kg · trend 94.6",
+        "21 Oct · 95.8 kg · trend 94.7",
+        "22 Oct · 93.4 kg · trend 94.6",
+        "23 Oct · 93.1 kg · trend 94.4",
+        "24 Oct · 94.1 kg · trend 94.4",
+        "25 Oct · 94.9 kg · trend 94.4",
+        "26 Oct · 95.3 kg · trend 94.5",
+        "27 Oct · 92.2 kg · trend 94.3",
+        "28 Oct · trend 94.3",
+        "29 Oct · 94.4 kg · trend 94.3",
+        "30 Oct · 94.1 kg · trend 94.3",
+        "31 Oct · 94.6 kg · trend 94.3",
+        "1 Nov · 95.2 kg · trend 94.4",
+        "2 Nov · 92.9 kg · trend 94.3",
+        "3 Nov · 94.6 kg · trend 94.2",
+        "4 Nov · 93.8 kg · trend 94.1",
+        "5 Nov · 94 kg · trend 94",
+        "6 Nov · 95.7 kg · trend 94.1",
+        "7 Nov · 96 kg · trend 94.2",
+        "8 Nov · 93.4 kg · trend 94.1",
+        "9 Nov · 95.4 kg · trend 94.3",
+        "10 Nov · 93.3 kg · trend 94.1",
+        "11 Nov · trend 94",
+        "12 Nov · 95 kg · trend 94.1",
+        "13 Nov · trend 94",
+        "14 Nov · 92.9 kg · trend 93.8",
+        "15 Nov · 93.6 kg · trend 93.8",
+        "16 Nov · 91.9 kg · trend 93.6",
+        "17 Nov · 94.6 kg · trend 93.6",
+        "18 Nov · 94.3 kg · trend 93.6",
+        "19 Nov · 93.8 kg · trend 93.6",
+        "20 Nov · 92.9 kg · trend 93.4"
+       ],
+       "last": 54
+      },
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "No weigh-ins 21 Aug to 27 Sept. The trend starts again from 27 Sept.",
+      "stats": [
+       {
+        "v": "93.4",
+        "u": "kg",
+        "l": "trend, −0.31 kg a week",
+        "s": "50 weigh-ins · sure"
+       },
+       {
+        "v": "35.3",
+        "u": "%",
+        "l": "body fat, from waist",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since 27 Sept: −0.4 kg, −0.5 cm waist.",
+      "flag": false,
+      "waist": {
+       "t": "Waist ÷ height 0.70, 28.5 cm above 90",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "3.9 kg to go",
+        "date": "≈ Jan 2027",
+        "span": "Dec 2026 or later"
+       },
+       {
+        "l": "BMI 25",
+        "togo": "21.6 kg to go",
+        "date": "≈ Nov 2027",
+        "span": "May 2027 or later"
+       },
+       {
+        "l": "BMI 23",
+        "togo": "27.4 kg to go",
+        "date": "≈ Mar 2028",
+        "span": "Jun 2027 or later"
+       }
+      ],
+      "rate": "At 0.4 kg a week.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov, 26",
+        "t": "91.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov, 26",
+        "t": "93.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-12",
+        "d": "Thu, 12 Nov, 26",
+        "t": "95 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-10",
+        "d": "Tue, 10 Nov, 26",
+        "t": "93.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-09",
+        "d": "Mon, 9 Nov, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-08",
+        "d": "Sun, 8 Nov, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-07",
+        "d": "Sat, 7 Nov, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-06",
+        "d": "Fri, 6 Nov, 26",
+        "t": "95.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-05",
+        "d": "Thu, 5 Nov, 26",
+        "t": "94 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-04",
+        "d": "Wed, 4 Nov, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-03",
+        "d": "Tue, 3 Nov, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-02",
+        "d": "Mon, 2 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-01",
+        "d": "Sun, 1 Nov, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-31",
+        "d": "Sat, 31 Oct, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-30",
+        "d": "Fri, 30 Oct, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-29",
+        "d": "Thu, 29 Oct, 26",
+        "t": "94.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-27",
+        "d": "Tue, 27 Oct, 26",
+        "t": "92.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-26",
+        "d": "Mon, 26 Oct, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-25",
+        "d": "Sun, 25 Oct, 26",
+        "t": "94.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-24",
+        "d": "Sat, 24 Oct, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-23",
+        "d": "Fri, 23 Oct, 26",
+        "t": "93.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-22",
+        "d": "Thu, 22 Oct, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-21",
+        "d": "Wed, 21 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-20",
+        "d": "Tue, 20 Oct, 26",
+        "t": "94.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-19",
+        "d": "Mon, 19 Oct, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-18",
+        "d": "Sun, 18 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-17",
+        "d": "Sat, 17 Oct, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-16",
+        "d": "Fri, 16 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-14",
+        "d": "Wed, 14 Oct, 26",
+        "t": "92.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-13",
+        "d": "Tue, 13 Oct, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-12",
+        "d": "Mon, 12 Oct, 26",
+        "t": "95.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-11",
+        "d": "Sun, 11 Oct, 26",
+        "t": "93 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-10",
+        "d": "Sat, 10 Oct, 26",
+        "t": "96.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-09",
+        "d": "Fri, 9 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-08",
+        "d": "Thu, 8 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-07",
+        "d": "Wed, 7 Oct, 26",
+        "t": "96.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-06",
+        "d": "Tue, 6 Oct, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-05",
+        "d": "Mon, 5 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-04",
+        "d": "Sun, 4 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-03",
+        "d": "Sat, 3 Oct, 26",
+        "t": "93.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-02",
+        "d": "Fri, 2 Oct, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-01",
+        "d": "Thu, 1 Oct, 26",
+        "t": "93.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-30",
+        "d": "Wed, 30 Sept, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-28",
+        "d": "Mon, 28 Sept, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-27",
+        "d": "Sun, 27 Sept, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-21",
+        "d": "Fri, 21 Aug, 26",
+        "t": "95.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-20",
+        "d": "Thu, 20 Aug, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-19",
+        "d": "Wed, 19 Aug, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-18",
+        "d": "Tue, 18 Aug, 26",
+        "t": "96.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-17",
+        "d": "Mon, 17 Aug, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-16",
+        "d": "Sun, 16 Aug, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-15",
+        "d": "Sat, 15 Aug, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-13",
+        "d": "Thu, 13 Aug, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-11",
+        "d": "Tue, 11 Aug, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-09",
+        "d": "Sun, 9 Aug, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-08",
+        "d": "Sat, 8 Aug, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-07",
+        "d": "Fri, 7 Aug, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-06",
+        "d": "Thu, 6 Aug, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-05",
+        "d": "Wed, 5 Aug, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-04",
+        "d": "Tue, 4 Aug, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-03",
+        "d": "Mon, 3 Aug, 26",
+        "t": "94.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-02",
+        "d": "Sun, 2 Aug, 26",
+        "t": "97.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-01",
+        "d": "Sat, 1 Aug, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-31",
+        "d": "Fri, 31 Jul, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-30",
+        "d": "Thu, 30 Jul, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-29",
+        "d": "Wed, 29 Jul, 26",
+        "t": "96.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-28",
+        "d": "Tue, 28 Jul, 26",
+        "t": "96.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-27",
+        "d": "Mon, 27 Jul, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-26",
+        "d": "Sun, 26 Jul, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-25",
+        "d": "Sat, 25 Jul, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-23",
+        "d": "Thu, 23 Jul, 26",
+        "t": "93.8 kg · from the watch or scale"
+       }
+      ],
+      "waists": [
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov, 26",
+        "t": "118.5 cm"
+       },
+       {
+        "k": "2026-10-31",
+        "d": "Sat, 31 Oct, 26",
+        "t": "119 cm"
+       },
+       {
+        "k": "2026-09-21",
+        "d": "Mon, 21 Sept, 26",
+        "t": "120 cm"
+       },
+       {
+        "k": "2026-08-12",
+        "d": "Wed, 12 Aug, 26",
+        "t": "121 cm"
+       }
+      ]
+     }
     }
    },
    {
@@ -29210,6 +32294,1034 @@
       }
      },
      "watch": "121 days"
+    },
+    "insights": {
+     "sub": "body",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "body": {
+      "chart": {
+       "n": 55,
+       "x": [
+        "27 Sept",
+        "24 Oct",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         93.8,
+         0
+        ],
+        [
+         1,
+         96.3,
+         0
+        ],
+        [
+         3,
+         93.9,
+         0
+        ],
+        [
+         4,
+         93.3,
+         0
+        ],
+        [
+         5,
+         95.3,
+         0
+        ],
+        [
+         6,
+         93.6,
+         0
+        ],
+        [
+         7,
+         95.8,
+         0
+        ],
+        [
+         8,
+         93.2,
+         0
+        ],
+        [
+         9,
+         92.9,
+         0
+        ],
+        [
+         10,
+         96.6,
+         0
+        ],
+        [
+         11,
+         95.8,
+         0
+        ],
+        [
+         12,
+         93.2,
+         0
+        ],
+        [
+         13,
+         96.1,
+         0
+        ],
+        [
+         14,
+         93,
+         0
+        ],
+        [
+         15,
+         95.6,
+         0
+        ],
+        [
+         16,
+         96,
+         0
+        ],
+        [
+         17,
+         92.8,
+         0
+        ],
+        [
+         19,
+         93.2,
+         0
+        ],
+        [
+         20,
+         96,
+         0
+        ],
+        [
+         21,
+         93.2,
+         0
+        ],
+        [
+         22,
+         96.2,
+         0
+        ],
+        [
+         23,
+         94.5,
+         0
+        ],
+        [
+         24,
+         95.8,
+         0
+        ],
+        [
+         25,
+         93.4,
+         0
+        ],
+        [
+         26,
+         93.1,
+         0
+        ],
+        [
+         27,
+         94.1,
+         0
+        ],
+        [
+         28,
+         94.9,
+         0
+        ],
+        [
+         29,
+         95.3,
+         0
+        ],
+        [
+         30,
+         92.2,
+         0
+        ],
+        [
+         32,
+         94.4,
+         0
+        ],
+        [
+         33,
+         94.1,
+         0
+        ],
+        [
+         34,
+         94.6,
+         0
+        ],
+        [
+         35,
+         95.2,
+         0
+        ],
+        [
+         36,
+         92.9,
+         0
+        ],
+        [
+         37,
+         94.6,
+         0
+        ],
+        [
+         38,
+         93.8,
+         0
+        ],
+        [
+         39,
+         94,
+         0
+        ],
+        [
+         40,
+         95.7,
+         0
+        ],
+        [
+         41,
+         96,
+         0
+        ],
+        [
+         42,
+         93.4,
+         0
+        ],
+        [
+         43,
+         95.4,
+         0
+        ],
+        [
+         44,
+         93.3,
+         0
+        ],
+        [
+         46,
+         95,
+         0
+        ],
+        [
+         48,
+         92.9,
+         0
+        ],
+        [
+         49,
+         93.6,
+         0
+        ],
+        [
+         50,
+         91.9,
+         0
+        ],
+        [
+         51,
+         94.6,
+         0
+        ],
+        [
+         52,
+         94.3,
+         0
+        ],
+        [
+         53,
+         93.8,
+         0
+        ],
+        [
+         54,
+         92.9,
+         0
+        ]
+       ],
+       "line": [
+        [
+         0,
+         93.8
+        ],
+        [
+         1,
+         94.64151498155192
+        ],
+        [
+         2,
+         94.64479956815292
+        ],
+        [
+         3,
+         94.44873239453236
+        ],
+        [
+         4,
+         94.20715077394978
+        ],
+        [
+         5,
+         94.40505486297606
+        ],
+        [
+         6,
+         94.27554319021739
+        ],
+        [
+         7,
+         94.49841416999669
+        ],
+        [
+         8,
+         94.32206648184484
+        ],
+        [
+         9,
+         94.1352262183453
+        ],
+        [
+         10,
+         94.4400485637086
+        ],
+        [
+         11,
+         94.60343809303336
+        ],
+        [
+         12,
+         94.43482981713072
+        ],
+        [
+         13,
+         94.6285722385175
+        ],
+        [
+         14,
+         94.4389107364642
+        ],
+        [
+         15,
+         94.56883650001717
+        ],
+        [
+         16,
+         94.73632883236999
+        ],
+        [
+         17,
+         94.51508671462415
+        ],
+        [
+         18,
+         94.5109672397736
+        ],
+        [
+         19,
+         94.34389664954308
+        ],
+        [
+         20,
+         94.54998454771372
+        ],
+        [
+         21,
+         94.38656299348756
+        ],
+        [
+         22,
+         94.60844777595784
+        ],
+        [
+         23,
+         94.59617406554035
+        ],
+        [
+         24,
+         94.73761431696029
+        ],
+        [
+         25,
+         94.57823584355984
+        ],
+        [
+         26,
+         94.40500316977268
+        ],
+        [
+         27,
+         94.36950830460599
+        ],
+        [
+         28,
+         94.42920145000548
+        ],
+        [
+         29,
+         94.52865508273753
+        ],
+        [
+         30,
+         94.26843600485431
+        ],
+        [
+         31,
+         94.26954295740211
+        ],
+        [
+         32,
+         94.28413108732042
+        ],
+        [
+         33,
+         94.2614975897236
+        ],
+        [
+         34,
+         94.30316941912085
+        ],
+        [
+         35,
+         94.38557245852783
+        ],
+        [
+         36,
+         94.25305689274337
+        ],
+        [
+         37,
+         94.19654924509138
+        ],
+        [
+         38,
+         94.06855153111881
+        ],
+        [
+         39,
+         93.9952932146077
+        ],
+        [
+         40,
+         94.07253915623326
+        ],
+        [
+         41,
+         94.19578952830304
+        ],
+        [
+         42,
+         94.14511085916418
+        ],
+        [
+         43,
+         94.27490099602052
+        ],
+        [
+         44,
+         94.12081088261392
+        ],
+        [
+         45,
+         94.03329649266837
+        ],
+        [
+         46,
+         94.05688694192916
+        ],
+        [
+         47,
+         93.967480341699
+        ],
+        [
+         48,
+         93.80148010758955
+        ],
+        [
+         49,
+         93.78910950653616
+        ],
+        [
+         50,
+         93.59570387239904
+        ],
+        [
+         51,
+         93.61827675129953
+        ],
+        [
+         52,
+         93.62310668379102
+        ],
+        [
+         53,
+         93.57689732132215
+        ],
+        [
+         54,
+         93.44721883880291
+        ]
+       ],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 1,
+       "c": "body",
+       "now": true,
+       "read": [
+        "27 Sept · 93.8 kg · trend 93.8",
+        "28 Sept · 96.3 kg · trend 94.6",
+        "29 Sept · trend 94.6",
+        "30 Sept · 93.9 kg · trend 94.4",
+        "1 Oct · 93.3 kg · trend 94.2",
+        "2 Oct · 95.3 kg · trend 94.4",
+        "3 Oct · 93.6 kg · trend 94.3",
+        "4 Oct · 95.8 kg · trend 94.5",
+        "5 Oct · 93.2 kg · trend 94.3",
+        "6 Oct · 92.9 kg · trend 94.1",
+        "7 Oct · 96.6 kg · trend 94.4",
+        "8 Oct · 95.8 kg · trend 94.6",
+        "9 Oct · 93.2 kg · trend 94.4",
+        "10 Oct · 96.1 kg · trend 94.6",
+        "11 Oct · 93 kg · trend 94.4",
+        "12 Oct · 95.6 kg · trend 94.6",
+        "13 Oct · 96 kg · trend 94.7",
+        "14 Oct · 92.8 kg · trend 94.5",
+        "15 Oct · trend 94.5",
+        "16 Oct · 93.2 kg · trend 94.3",
+        "17 Oct · 96 kg · trend 94.5",
+        "18 Oct · 93.2 kg · trend 94.4",
+        "19 Oct · 96.2 kg · trend 94.6",
+        "20 Oct · 94.5 kg · trend 94.6",
+        "21 Oct · 95.8 kg · trend 94.7",
+        "22 Oct · 93.4 kg · trend 94.6",
+        "23 Oct · 93.1 kg · trend 94.4",
+        "24 Oct · 94.1 kg · trend 94.4",
+        "25 Oct · 94.9 kg · trend 94.4",
+        "26 Oct · 95.3 kg · trend 94.5",
+        "27 Oct · 92.2 kg · trend 94.3",
+        "28 Oct · trend 94.3",
+        "29 Oct · 94.4 kg · trend 94.3",
+        "30 Oct · 94.1 kg · trend 94.3",
+        "31 Oct · 94.6 kg · trend 94.3",
+        "1 Nov · 95.2 kg · trend 94.4",
+        "2 Nov · 92.9 kg · trend 94.3",
+        "3 Nov · 94.6 kg · trend 94.2",
+        "4 Nov · 93.8 kg · trend 94.1",
+        "5 Nov · 94 kg · trend 94",
+        "6 Nov · 95.7 kg · trend 94.1",
+        "7 Nov · 96 kg · trend 94.2",
+        "8 Nov · 93.4 kg · trend 94.1",
+        "9 Nov · 95.4 kg · trend 94.3",
+        "10 Nov · 93.3 kg · trend 94.1",
+        "11 Nov · trend 94",
+        "12 Nov · 95 kg · trend 94.1",
+        "13 Nov · trend 94",
+        "14 Nov · 92.9 kg · trend 93.8",
+        "15 Nov · 93.6 kg · trend 93.8",
+        "16 Nov · 91.9 kg · trend 93.6",
+        "17 Nov · 94.6 kg · trend 93.6",
+        "18 Nov · 94.3 kg · trend 93.6",
+        "19 Nov · 93.8 kg · trend 93.6",
+        "20 Nov · 92.9 kg · trend 93.4"
+       ],
+       "last": 54
+      },
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "No weigh-ins 21 Aug to 27 Sept. The trend starts again from 27 Sept.",
+      "stats": [
+       {
+        "v": "93.4",
+        "u": "kg",
+        "l": "trend, −0.31 kg a week",
+        "s": "50 weigh-ins · sure"
+       },
+       {
+        "v": "35.3",
+        "u": "%",
+        "l": "body fat, from waist",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since 27 Sept: −0.4 kg, −0.5 cm waist.",
+      "flag": false,
+      "waist": {
+       "t": "Waist ÷ height 0.70, 28.5 cm above 90",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "3.9 kg to go",
+        "date": "≈ Jan 2027",
+        "span": "Dec 2026 or later"
+       },
+       {
+        "l": "BMI 25",
+        "togo": "21.6 kg to go",
+        "date": "≈ Nov 2027",
+        "span": "May 2027 or later"
+       },
+       {
+        "l": "BMI 23",
+        "togo": "27.4 kg to go",
+        "date": "≈ Mar 2028",
+        "span": "Jun 2027 or later"
+       }
+      ],
+      "rate": "At 0.4 kg a week.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov, 26",
+        "t": "91.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov, 26",
+        "t": "93.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-12",
+        "d": "Thu, 12 Nov, 26",
+        "t": "95 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-10",
+        "d": "Tue, 10 Nov, 26",
+        "t": "93.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-09",
+        "d": "Mon, 9 Nov, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-08",
+        "d": "Sun, 8 Nov, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-07",
+        "d": "Sat, 7 Nov, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-06",
+        "d": "Fri, 6 Nov, 26",
+        "t": "95.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-05",
+        "d": "Thu, 5 Nov, 26",
+        "t": "94 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-04",
+        "d": "Wed, 4 Nov, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-03",
+        "d": "Tue, 3 Nov, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-02",
+        "d": "Mon, 2 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-01",
+        "d": "Sun, 1 Nov, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-31",
+        "d": "Sat, 31 Oct, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-30",
+        "d": "Fri, 30 Oct, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-29",
+        "d": "Thu, 29 Oct, 26",
+        "t": "94.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-27",
+        "d": "Tue, 27 Oct, 26",
+        "t": "92.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-26",
+        "d": "Mon, 26 Oct, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-25",
+        "d": "Sun, 25 Oct, 26",
+        "t": "94.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-24",
+        "d": "Sat, 24 Oct, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-23",
+        "d": "Fri, 23 Oct, 26",
+        "t": "93.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-22",
+        "d": "Thu, 22 Oct, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-21",
+        "d": "Wed, 21 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-20",
+        "d": "Tue, 20 Oct, 26",
+        "t": "94.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-19",
+        "d": "Mon, 19 Oct, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-18",
+        "d": "Sun, 18 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-17",
+        "d": "Sat, 17 Oct, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-16",
+        "d": "Fri, 16 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-14",
+        "d": "Wed, 14 Oct, 26",
+        "t": "92.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-13",
+        "d": "Tue, 13 Oct, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-12",
+        "d": "Mon, 12 Oct, 26",
+        "t": "95.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-11",
+        "d": "Sun, 11 Oct, 26",
+        "t": "93 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-10",
+        "d": "Sat, 10 Oct, 26",
+        "t": "96.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-09",
+        "d": "Fri, 9 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-08",
+        "d": "Thu, 8 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-07",
+        "d": "Wed, 7 Oct, 26",
+        "t": "96.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-06",
+        "d": "Tue, 6 Oct, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-05",
+        "d": "Mon, 5 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-04",
+        "d": "Sun, 4 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-03",
+        "d": "Sat, 3 Oct, 26",
+        "t": "93.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-02",
+        "d": "Fri, 2 Oct, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-01",
+        "d": "Thu, 1 Oct, 26",
+        "t": "93.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-30",
+        "d": "Wed, 30 Sept, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-28",
+        "d": "Mon, 28 Sept, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-27",
+        "d": "Sun, 27 Sept, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-21",
+        "d": "Fri, 21 Aug, 26",
+        "t": "95.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-20",
+        "d": "Thu, 20 Aug, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-19",
+        "d": "Wed, 19 Aug, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-18",
+        "d": "Tue, 18 Aug, 26",
+        "t": "96.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-17",
+        "d": "Mon, 17 Aug, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-16",
+        "d": "Sun, 16 Aug, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-15",
+        "d": "Sat, 15 Aug, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-13",
+        "d": "Thu, 13 Aug, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-11",
+        "d": "Tue, 11 Aug, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-09",
+        "d": "Sun, 9 Aug, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-08",
+        "d": "Sat, 8 Aug, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-07",
+        "d": "Fri, 7 Aug, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-06",
+        "d": "Thu, 6 Aug, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-05",
+        "d": "Wed, 5 Aug, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-04",
+        "d": "Tue, 4 Aug, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-03",
+        "d": "Mon, 3 Aug, 26",
+        "t": "94.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-02",
+        "d": "Sun, 2 Aug, 26",
+        "t": "97.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-01",
+        "d": "Sat, 1 Aug, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-31",
+        "d": "Fri, 31 Jul, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-30",
+        "d": "Thu, 30 Jul, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-29",
+        "d": "Wed, 29 Jul, 26",
+        "t": "96.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-28",
+        "d": "Tue, 28 Jul, 26",
+        "t": "96.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-27",
+        "d": "Mon, 27 Jul, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-26",
+        "d": "Sun, 26 Jul, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-25",
+        "d": "Sat, 25 Jul, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-23",
+        "d": "Thu, 23 Jul, 26",
+        "t": "93.8 kg · from the watch or scale"
+       }
+      ],
+      "waists": [
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov, 26",
+        "t": "118.5 cm"
+       },
+       {
+        "k": "2026-10-31",
+        "d": "Sat, 31 Oct, 26",
+        "t": "119 cm"
+       },
+       {
+        "k": "2026-09-21",
+        "d": "Mon, 21 Sept, 26",
+        "t": "120 cm"
+       },
+       {
+        "k": "2026-08-12",
+        "d": "Wed, 12 Aug, 26",
+        "t": "121 cm"
+       }
+      ]
+     }
     }
    },
    {
@@ -32830,6 +36942,1034 @@
       }
      },
      "watch": "121 days"
+    },
+    "insights": {
+     "sub": "body",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "body": {
+      "chart": {
+       "n": 55,
+       "x": [
+        "27 Sept",
+        "24 Oct",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         93.8,
+         0
+        ],
+        [
+         1,
+         96.3,
+         0
+        ],
+        [
+         3,
+         93.9,
+         0
+        ],
+        [
+         4,
+         93.3,
+         0
+        ],
+        [
+         5,
+         95.3,
+         0
+        ],
+        [
+         6,
+         93.6,
+         0
+        ],
+        [
+         7,
+         95.8,
+         0
+        ],
+        [
+         8,
+         93.2,
+         0
+        ],
+        [
+         9,
+         92.9,
+         0
+        ],
+        [
+         10,
+         96.6,
+         0
+        ],
+        [
+         11,
+         95.8,
+         0
+        ],
+        [
+         12,
+         93.2,
+         0
+        ],
+        [
+         13,
+         96.1,
+         0
+        ],
+        [
+         14,
+         93,
+         0
+        ],
+        [
+         15,
+         95.6,
+         0
+        ],
+        [
+         16,
+         96,
+         0
+        ],
+        [
+         17,
+         92.8,
+         0
+        ],
+        [
+         19,
+         93.2,
+         0
+        ],
+        [
+         20,
+         96,
+         0
+        ],
+        [
+         21,
+         93.2,
+         0
+        ],
+        [
+         22,
+         96.2,
+         0
+        ],
+        [
+         23,
+         94.5,
+         0
+        ],
+        [
+         24,
+         95.8,
+         0
+        ],
+        [
+         25,
+         93.4,
+         0
+        ],
+        [
+         26,
+         93.1,
+         0
+        ],
+        [
+         27,
+         94.1,
+         0
+        ],
+        [
+         28,
+         94.9,
+         0
+        ],
+        [
+         29,
+         95.3,
+         0
+        ],
+        [
+         30,
+         92.2,
+         0
+        ],
+        [
+         32,
+         94.4,
+         0
+        ],
+        [
+         33,
+         94.1,
+         0
+        ],
+        [
+         34,
+         94.6,
+         0
+        ],
+        [
+         35,
+         95.2,
+         0
+        ],
+        [
+         36,
+         92.9,
+         0
+        ],
+        [
+         37,
+         94.6,
+         0
+        ],
+        [
+         38,
+         93.8,
+         0
+        ],
+        [
+         39,
+         94,
+         0
+        ],
+        [
+         40,
+         95.7,
+         0
+        ],
+        [
+         41,
+         96,
+         0
+        ],
+        [
+         42,
+         93.4,
+         0
+        ],
+        [
+         43,
+         95.4,
+         0
+        ],
+        [
+         44,
+         93.3,
+         0
+        ],
+        [
+         46,
+         95,
+         0
+        ],
+        [
+         48,
+         92.9,
+         0
+        ],
+        [
+         49,
+         93.6,
+         0
+        ],
+        [
+         50,
+         91.9,
+         0
+        ],
+        [
+         51,
+         94.6,
+         0
+        ],
+        [
+         52,
+         94.3,
+         0
+        ],
+        [
+         53,
+         93.8,
+         0
+        ],
+        [
+         54,
+         92.9,
+         0
+        ]
+       ],
+       "line": [
+        [
+         0,
+         93.8
+        ],
+        [
+         1,
+         94.64151498155192
+        ],
+        [
+         2,
+         94.64479956815292
+        ],
+        [
+         3,
+         94.44873239453236
+        ],
+        [
+         4,
+         94.20715077394978
+        ],
+        [
+         5,
+         94.40505486297606
+        ],
+        [
+         6,
+         94.27554319021739
+        ],
+        [
+         7,
+         94.49841416999669
+        ],
+        [
+         8,
+         94.32206648184484
+        ],
+        [
+         9,
+         94.1352262183453
+        ],
+        [
+         10,
+         94.4400485637086
+        ],
+        [
+         11,
+         94.60343809303336
+        ],
+        [
+         12,
+         94.43482981713072
+        ],
+        [
+         13,
+         94.6285722385175
+        ],
+        [
+         14,
+         94.4389107364642
+        ],
+        [
+         15,
+         94.56883650001717
+        ],
+        [
+         16,
+         94.73632883236999
+        ],
+        [
+         17,
+         94.51508671462415
+        ],
+        [
+         18,
+         94.5109672397736
+        ],
+        [
+         19,
+         94.34389664954308
+        ],
+        [
+         20,
+         94.54998454771372
+        ],
+        [
+         21,
+         94.38656299348756
+        ],
+        [
+         22,
+         94.60844777595784
+        ],
+        [
+         23,
+         94.59617406554035
+        ],
+        [
+         24,
+         94.73761431696029
+        ],
+        [
+         25,
+         94.57823584355984
+        ],
+        [
+         26,
+         94.40500316977268
+        ],
+        [
+         27,
+         94.36950830460599
+        ],
+        [
+         28,
+         94.42920145000548
+        ],
+        [
+         29,
+         94.52865508273753
+        ],
+        [
+         30,
+         94.26843600485431
+        ],
+        [
+         31,
+         94.26954295740211
+        ],
+        [
+         32,
+         94.28413108732042
+        ],
+        [
+         33,
+         94.2614975897236
+        ],
+        [
+         34,
+         94.30316941912085
+        ],
+        [
+         35,
+         94.3855729756726
+        ],
+        [
+         36,
+         94.2530578712801
+        ],
+        [
+         37,
+         94.1965506371993
+        ],
+        [
+         38,
+         94.06855329452902
+        ],
+        [
+         39,
+         93.99529531135302
+        ],
+        [
+         40,
+         94.07254155189248
+        ],
+        [
+         41,
+         94.19579219104004
+        ],
+        [
+         42,
+         94.14511375962852
+        ],
+        [
+         43,
+         94.27490410726692
+        ],
+        [
+         44,
+         94.12081418033006
+        ],
+        [
+         45,
+         94.03330029433383
+        ],
+        [
+         46,
+         94.0568908323995
+        ],
+        [
+         47,
+         93.967484721303
+        ],
+        [
+         48,
+         93.80148448246706
+        ],
+        [
+         49,
+         93.78911387327925
+        ],
+        [
+         50,
+         93.59570822858709
+        ],
+        [
+         51,
+         93.61828109299913
+        ],
+        [
+         52,
+         93.6231110069437
+        ],
+        [
+         53,
+         93.57690162197612
+        ],
+        [
+         54,
+         93.44722311341737
+        ]
+       ],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 1,
+       "c": "body",
+       "now": true,
+       "read": [
+        "27 Sept · 93.8 kg · trend 93.8",
+        "28 Sept · 96.3 kg · trend 94.6",
+        "29 Sept · trend 94.6",
+        "30 Sept · 93.9 kg · trend 94.4",
+        "1 Oct · 93.3 kg · trend 94.2",
+        "2 Oct · 95.3 kg · trend 94.4",
+        "3 Oct · 93.6 kg · trend 94.3",
+        "4 Oct · 95.8 kg · trend 94.5",
+        "5 Oct · 93.2 kg · trend 94.3",
+        "6 Oct · 92.9 kg · trend 94.1",
+        "7 Oct · 96.6 kg · trend 94.4",
+        "8 Oct · 95.8 kg · trend 94.6",
+        "9 Oct · 93.2 kg · trend 94.4",
+        "10 Oct · 96.1 kg · trend 94.6",
+        "11 Oct · 93 kg · trend 94.4",
+        "12 Oct · 95.6 kg · trend 94.6",
+        "13 Oct · 96 kg · trend 94.7",
+        "14 Oct · 92.8 kg · trend 94.5",
+        "15 Oct · trend 94.5",
+        "16 Oct · 93.2 kg · trend 94.3",
+        "17 Oct · 96 kg · trend 94.5",
+        "18 Oct · 93.2 kg · trend 94.4",
+        "19 Oct · 96.2 kg · trend 94.6",
+        "20 Oct · 94.5 kg · trend 94.6",
+        "21 Oct · 95.8 kg · trend 94.7",
+        "22 Oct · 93.4 kg · trend 94.6",
+        "23 Oct · 93.1 kg · trend 94.4",
+        "24 Oct · 94.1 kg · trend 94.4",
+        "25 Oct · 94.9 kg · trend 94.4",
+        "26 Oct · 95.3 kg · trend 94.5",
+        "27 Oct · 92.2 kg · trend 94.3",
+        "28 Oct · trend 94.3",
+        "29 Oct · 94.4 kg · trend 94.3",
+        "30 Oct · 94.1 kg · trend 94.3",
+        "31 Oct · 94.6 kg · trend 94.3",
+        "1 Nov · 95.2 kg · trend 94.4",
+        "2 Nov · 92.9 kg · trend 94.3",
+        "3 Nov · 94.6 kg · trend 94.2",
+        "4 Nov · 93.8 kg · trend 94.1",
+        "5 Nov · 94 kg · trend 94",
+        "6 Nov · 95.7 kg · trend 94.1",
+        "7 Nov · 96 kg · trend 94.2",
+        "8 Nov · 93.4 kg · trend 94.1",
+        "9 Nov · 95.4 kg · trend 94.3",
+        "10 Nov · 93.3 kg · trend 94.1",
+        "11 Nov · trend 94",
+        "12 Nov · 95 kg · trend 94.1",
+        "13 Nov · trend 94",
+        "14 Nov · 92.9 kg · trend 93.8",
+        "15 Nov · 93.6 kg · trend 93.8",
+        "16 Nov · 91.9 kg · trend 93.6",
+        "17 Nov · 94.6 kg · trend 93.6",
+        "18 Nov · 94.3 kg · trend 93.6",
+        "19 Nov · 93.8 kg · trend 93.6",
+        "20 Nov · 92.9 kg · trend 93.4"
+       ],
+       "last": 54
+      },
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "No weigh-ins 21 Aug to 27 Sept. The trend starts again from 27 Sept.",
+      "stats": [
+       {
+        "v": "93.4",
+        "u": "kg",
+        "l": "trend, −0.31 kg a week",
+        "s": "50 weigh-ins · sure"
+       },
+       {
+        "v": "35.3",
+        "u": "%",
+        "l": "body fat, from waist",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since 27 Sept: −0.4 kg, −0.5 cm waist.",
+      "flag": false,
+      "waist": {
+       "t": "Waist ÷ height 0.70, 28.5 cm above 90",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "3.9 kg to go",
+        "date": "≈ Jan 2027",
+        "span": "Dec 2026 or later"
+       },
+       {
+        "l": "BMI 25",
+        "togo": "21.6 kg to go",
+        "date": "≈ Nov 2027",
+        "span": "May 2027 or later"
+       },
+       {
+        "l": "BMI 23",
+        "togo": "27.4 kg to go",
+        "date": "≈ Mar 2028",
+        "span": "Jun 2027 or later"
+       }
+      ],
+      "rate": "At 0.4 kg a week.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov, 26",
+        "t": "91.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov, 26",
+        "t": "93.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-12",
+        "d": "Thu, 12 Nov, 26",
+        "t": "95 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-10",
+        "d": "Tue, 10 Nov, 26",
+        "t": "93.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-09",
+        "d": "Mon, 9 Nov, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-08",
+        "d": "Sun, 8 Nov, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-07",
+        "d": "Sat, 7 Nov, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-06",
+        "d": "Fri, 6 Nov, 26",
+        "t": "95.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-05",
+        "d": "Thu, 5 Nov, 26",
+        "t": "94 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-04",
+        "d": "Wed, 4 Nov, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-03",
+        "d": "Tue, 3 Nov, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-02",
+        "d": "Mon, 2 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-01",
+        "d": "Sun, 1 Nov, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-31",
+        "d": "Sat, 31 Oct, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-30",
+        "d": "Fri, 30 Oct, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-29",
+        "d": "Thu, 29 Oct, 26",
+        "t": "94.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-27",
+        "d": "Tue, 27 Oct, 26",
+        "t": "92.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-26",
+        "d": "Mon, 26 Oct, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-25",
+        "d": "Sun, 25 Oct, 26",
+        "t": "94.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-24",
+        "d": "Sat, 24 Oct, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-23",
+        "d": "Fri, 23 Oct, 26",
+        "t": "93.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-22",
+        "d": "Thu, 22 Oct, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-21",
+        "d": "Wed, 21 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-20",
+        "d": "Tue, 20 Oct, 26",
+        "t": "94.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-19",
+        "d": "Mon, 19 Oct, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-18",
+        "d": "Sun, 18 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-17",
+        "d": "Sat, 17 Oct, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-16",
+        "d": "Fri, 16 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-14",
+        "d": "Wed, 14 Oct, 26",
+        "t": "92.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-13",
+        "d": "Tue, 13 Oct, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-12",
+        "d": "Mon, 12 Oct, 26",
+        "t": "95.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-11",
+        "d": "Sun, 11 Oct, 26",
+        "t": "93 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-10",
+        "d": "Sat, 10 Oct, 26",
+        "t": "96.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-09",
+        "d": "Fri, 9 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-08",
+        "d": "Thu, 8 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-07",
+        "d": "Wed, 7 Oct, 26",
+        "t": "96.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-06",
+        "d": "Tue, 6 Oct, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-05",
+        "d": "Mon, 5 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-04",
+        "d": "Sun, 4 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-03",
+        "d": "Sat, 3 Oct, 26",
+        "t": "93.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-02",
+        "d": "Fri, 2 Oct, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-01",
+        "d": "Thu, 1 Oct, 26",
+        "t": "93.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-30",
+        "d": "Wed, 30 Sept, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-28",
+        "d": "Mon, 28 Sept, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-27",
+        "d": "Sun, 27 Sept, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-21",
+        "d": "Fri, 21 Aug, 26",
+        "t": "95.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-20",
+        "d": "Thu, 20 Aug, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-19",
+        "d": "Wed, 19 Aug, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-18",
+        "d": "Tue, 18 Aug, 26",
+        "t": "96.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-17",
+        "d": "Mon, 17 Aug, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-16",
+        "d": "Sun, 16 Aug, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-15",
+        "d": "Sat, 15 Aug, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-13",
+        "d": "Thu, 13 Aug, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-11",
+        "d": "Tue, 11 Aug, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-09",
+        "d": "Sun, 9 Aug, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-08",
+        "d": "Sat, 8 Aug, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-07",
+        "d": "Fri, 7 Aug, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-06",
+        "d": "Thu, 6 Aug, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-05",
+        "d": "Wed, 5 Aug, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-04",
+        "d": "Tue, 4 Aug, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-03",
+        "d": "Mon, 3 Aug, 26",
+        "t": "94.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-02",
+        "d": "Sun, 2 Aug, 26",
+        "t": "97.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-01",
+        "d": "Sat, 1 Aug, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-31",
+        "d": "Fri, 31 Jul, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-30",
+        "d": "Thu, 30 Jul, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-29",
+        "d": "Wed, 29 Jul, 26",
+        "t": "96.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-28",
+        "d": "Tue, 28 Jul, 26",
+        "t": "96.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-27",
+        "d": "Mon, 27 Jul, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-26",
+        "d": "Sun, 26 Jul, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-25",
+        "d": "Sat, 25 Jul, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-23",
+        "d": "Thu, 23 Jul, 26",
+        "t": "93.8 kg · from the watch or scale"
+       }
+      ],
+      "waists": [
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov, 26",
+        "t": "118.5 cm"
+       },
+       {
+        "k": "2026-10-31",
+        "d": "Sat, 31 Oct, 26",
+        "t": "119 cm"
+       },
+       {
+        "k": "2026-09-21",
+        "d": "Mon, 21 Sept, 26",
+        "t": "120 cm"
+       },
+       {
+        "k": "2026-08-12",
+        "d": "Wed, 12 Aug, 26",
+        "t": "121 cm"
+       }
+      ]
+     }
     }
    },
    {
@@ -36657,6 +41797,1034 @@
      "how": {
       "t": "The evidence",
       "href": "#why-screen"
+     }
+    },
+    "insights": {
+     "sub": "body",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "body": {
+      "chart": {
+       "n": 55,
+       "x": [
+        "27 Sept",
+        "24 Oct",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         93.8,
+         0
+        ],
+        [
+         1,
+         96.3,
+         0
+        ],
+        [
+         3,
+         93.9,
+         0
+        ],
+        [
+         4,
+         93.3,
+         0
+        ],
+        [
+         5,
+         95.3,
+         0
+        ],
+        [
+         6,
+         93.6,
+         0
+        ],
+        [
+         7,
+         95.8,
+         0
+        ],
+        [
+         8,
+         93.2,
+         0
+        ],
+        [
+         9,
+         92.9,
+         0
+        ],
+        [
+         10,
+         96.6,
+         0
+        ],
+        [
+         11,
+         95.8,
+         0
+        ],
+        [
+         12,
+         93.2,
+         0
+        ],
+        [
+         13,
+         96.1,
+         0
+        ],
+        [
+         14,
+         93,
+         0
+        ],
+        [
+         15,
+         95.6,
+         0
+        ],
+        [
+         16,
+         96,
+         0
+        ],
+        [
+         17,
+         92.8,
+         0
+        ],
+        [
+         19,
+         93.2,
+         0
+        ],
+        [
+         20,
+         96,
+         0
+        ],
+        [
+         21,
+         93.2,
+         0
+        ],
+        [
+         22,
+         96.2,
+         0
+        ],
+        [
+         23,
+         94.5,
+         0
+        ],
+        [
+         24,
+         95.8,
+         0
+        ],
+        [
+         25,
+         93.4,
+         0
+        ],
+        [
+         26,
+         93.1,
+         0
+        ],
+        [
+         27,
+         94.1,
+         0
+        ],
+        [
+         28,
+         94.9,
+         0
+        ],
+        [
+         29,
+         95.3,
+         0
+        ],
+        [
+         30,
+         92.2,
+         0
+        ],
+        [
+         32,
+         94.4,
+         0
+        ],
+        [
+         33,
+         94.1,
+         0
+        ],
+        [
+         34,
+         94.6,
+         0
+        ],
+        [
+         35,
+         95.2,
+         0
+        ],
+        [
+         36,
+         92.9,
+         0
+        ],
+        [
+         37,
+         94.6,
+         0
+        ],
+        [
+         38,
+         93.8,
+         0
+        ],
+        [
+         39,
+         94,
+         0
+        ],
+        [
+         40,
+         95.7,
+         0
+        ],
+        [
+         41,
+         96,
+         0
+        ],
+        [
+         42,
+         93.4,
+         0
+        ],
+        [
+         43,
+         95.4,
+         0
+        ],
+        [
+         44,
+         93.3,
+         0
+        ],
+        [
+         46,
+         95,
+         0
+        ],
+        [
+         48,
+         92.9,
+         0
+        ],
+        [
+         49,
+         93.6,
+         0
+        ],
+        [
+         50,
+         91.9,
+         0
+        ],
+        [
+         51,
+         94.6,
+         0
+        ],
+        [
+         52,
+         94.3,
+         0
+        ],
+        [
+         53,
+         93.8,
+         0
+        ],
+        [
+         54,
+         92.9,
+         0
+        ]
+       ],
+       "line": [
+        [
+         0,
+         93.8
+        ],
+        [
+         1,
+         94.64151498155192
+        ],
+        [
+         2,
+         94.64479956815292
+        ],
+        [
+         3,
+         94.44873239453236
+        ],
+        [
+         4,
+         94.20715077394978
+        ],
+        [
+         5,
+         94.40505486297606
+        ],
+        [
+         6,
+         94.27554319021739
+        ],
+        [
+         7,
+         94.49841416999669
+        ],
+        [
+         8,
+         94.32206648184484
+        ],
+        [
+         9,
+         94.1352262183453
+        ],
+        [
+         10,
+         94.4400485637086
+        ],
+        [
+         11,
+         94.60343809303336
+        ],
+        [
+         12,
+         94.43482981713072
+        ],
+        [
+         13,
+         94.6285722385175
+        ],
+        [
+         14,
+         94.4389107364642
+        ],
+        [
+         15,
+         94.56883650001717
+        ],
+        [
+         16,
+         94.73632883236999
+        ],
+        [
+         17,
+         94.51508671462415
+        ],
+        [
+         18,
+         94.5109672397736
+        ],
+        [
+         19,
+         94.34389664954308
+        ],
+        [
+         20,
+         94.54998454771372
+        ],
+        [
+         21,
+         94.38656299348756
+        ],
+        [
+         22,
+         94.60844777595784
+        ],
+        [
+         23,
+         94.59617406554035
+        ],
+        [
+         24,
+         94.73761431696029
+        ],
+        [
+         25,
+         94.57823584355984
+        ],
+        [
+         26,
+         94.40500316977268
+        ],
+        [
+         27,
+         94.36950830460599
+        ],
+        [
+         28,
+         94.42920145000548
+        ],
+        [
+         29,
+         94.52865508273753
+        ],
+        [
+         30,
+         94.26843600485431
+        ],
+        [
+         31,
+         94.26954295740211
+        ],
+        [
+         32,
+         94.28413108732042
+        ],
+        [
+         33,
+         94.2614975897236
+        ],
+        [
+         34,
+         94.30316941912085
+        ],
+        [
+         35,
+         94.385573234245
+        ],
+        [
+         36,
+         94.25305836054848
+        ],
+        [
+         37,
+         94.19655133325324
+        ],
+        [
+         38,
+         94.06855417623412
+        ],
+        [
+         39,
+         93.99529635972566
+        ],
+        [
+         40,
+         94.07254274972207
+        ],
+        [
+         41,
+         94.19579352240852
+        ],
+        [
+         42,
+         94.14511520986066
+        ],
+        [
+         43,
+         94.2749056628901
+        ],
+        [
+         44,
+         94.12081582918812
+        ],
+        [
+         45,
+         94.03330219516656
+        ],
+        [
+         46,
+         94.05689277763466
+        ],
+        [
+         47,
+         93.96748691110497
+        ],
+        [
+         48,
+         93.80148666990578
+        ],
+        [
+         49,
+         93.78911605665076
+        ],
+        [
+         50,
+         93.59571040668106
+        ],
+        [
+         51,
+         93.6182832638489
+        ],
+        [
+         52,
+         93.62311316852
+        ],
+        [
+         53,
+         93.57690377230308
+        ],
+        [
+         54,
+         93.44722525072457
+        ]
+       ],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 1,
+       "c": "body",
+       "now": true,
+       "read": [
+        "27 Sept · 93.8 kg · trend 93.8",
+        "28 Sept · 96.3 kg · trend 94.6",
+        "29 Sept · trend 94.6",
+        "30 Sept · 93.9 kg · trend 94.4",
+        "1 Oct · 93.3 kg · trend 94.2",
+        "2 Oct · 95.3 kg · trend 94.4",
+        "3 Oct · 93.6 kg · trend 94.3",
+        "4 Oct · 95.8 kg · trend 94.5",
+        "5 Oct · 93.2 kg · trend 94.3",
+        "6 Oct · 92.9 kg · trend 94.1",
+        "7 Oct · 96.6 kg · trend 94.4",
+        "8 Oct · 95.8 kg · trend 94.6",
+        "9 Oct · 93.2 kg · trend 94.4",
+        "10 Oct · 96.1 kg · trend 94.6",
+        "11 Oct · 93 kg · trend 94.4",
+        "12 Oct · 95.6 kg · trend 94.6",
+        "13 Oct · 96 kg · trend 94.7",
+        "14 Oct · 92.8 kg · trend 94.5",
+        "15 Oct · trend 94.5",
+        "16 Oct · 93.2 kg · trend 94.3",
+        "17 Oct · 96 kg · trend 94.5",
+        "18 Oct · 93.2 kg · trend 94.4",
+        "19 Oct · 96.2 kg · trend 94.6",
+        "20 Oct · 94.5 kg · trend 94.6",
+        "21 Oct · 95.8 kg · trend 94.7",
+        "22 Oct · 93.4 kg · trend 94.6",
+        "23 Oct · 93.1 kg · trend 94.4",
+        "24 Oct · 94.1 kg · trend 94.4",
+        "25 Oct · 94.9 kg · trend 94.4",
+        "26 Oct · 95.3 kg · trend 94.5",
+        "27 Oct · 92.2 kg · trend 94.3",
+        "28 Oct · trend 94.3",
+        "29 Oct · 94.4 kg · trend 94.3",
+        "30 Oct · 94.1 kg · trend 94.3",
+        "31 Oct · 94.6 kg · trend 94.3",
+        "1 Nov · 95.2 kg · trend 94.4",
+        "2 Nov · 92.9 kg · trend 94.3",
+        "3 Nov · 94.6 kg · trend 94.2",
+        "4 Nov · 93.8 kg · trend 94.1",
+        "5 Nov · 94 kg · trend 94",
+        "6 Nov · 95.7 kg · trend 94.1",
+        "7 Nov · 96 kg · trend 94.2",
+        "8 Nov · 93.4 kg · trend 94.1",
+        "9 Nov · 95.4 kg · trend 94.3",
+        "10 Nov · 93.3 kg · trend 94.1",
+        "11 Nov · trend 94",
+        "12 Nov · 95 kg · trend 94.1",
+        "13 Nov · trend 94",
+        "14 Nov · 92.9 kg · trend 93.8",
+        "15 Nov · 93.6 kg · trend 93.8",
+        "16 Nov · 91.9 kg · trend 93.6",
+        "17 Nov · 94.6 kg · trend 93.6",
+        "18 Nov · 94.3 kg · trend 93.6",
+        "19 Nov · 93.8 kg · trend 93.6",
+        "20 Nov · 92.9 kg · trend 93.4"
+       ],
+       "last": 54
+      },
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "No weigh-ins 21 Aug to 27 Sept. The trend starts again from 27 Sept.",
+      "stats": [
+       {
+        "v": "93.4",
+        "u": "kg",
+        "l": "trend, −0.31 kg a week",
+        "s": "50 weigh-ins · sure"
+       },
+       {
+        "v": "35.3",
+        "u": "%",
+        "l": "body fat, from waist",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since 27 Sept: −0.4 kg, −0.5 cm waist.",
+      "flag": false,
+      "waist": {
+       "t": "Waist ÷ height 0.70, 28.5 cm above 90",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "3.9 kg to go",
+        "date": "≈ Jan 2027",
+        "span": "Dec 2026 or later"
+       },
+       {
+        "l": "BMI 25",
+        "togo": "21.6 kg to go",
+        "date": "≈ Nov 2027",
+        "span": "May 2027 or later"
+       },
+       {
+        "l": "BMI 23",
+        "togo": "27.4 kg to go",
+        "date": "≈ Mar 2028",
+        "span": "Jun 2027 or later"
+       }
+      ],
+      "rate": "At 0.4 kg a week.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov, 26",
+        "t": "91.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov, 26",
+        "t": "93.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-12",
+        "d": "Thu, 12 Nov, 26",
+        "t": "95 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-10",
+        "d": "Tue, 10 Nov, 26",
+        "t": "93.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-09",
+        "d": "Mon, 9 Nov, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-08",
+        "d": "Sun, 8 Nov, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-07",
+        "d": "Sat, 7 Nov, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-06",
+        "d": "Fri, 6 Nov, 26",
+        "t": "95.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-05",
+        "d": "Thu, 5 Nov, 26",
+        "t": "94 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-04",
+        "d": "Wed, 4 Nov, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-03",
+        "d": "Tue, 3 Nov, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-02",
+        "d": "Mon, 2 Nov, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-01",
+        "d": "Sun, 1 Nov, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-31",
+        "d": "Sat, 31 Oct, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-30",
+        "d": "Fri, 30 Oct, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-29",
+        "d": "Thu, 29 Oct, 26",
+        "t": "94.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-27",
+        "d": "Tue, 27 Oct, 26",
+        "t": "92.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-26",
+        "d": "Mon, 26 Oct, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-25",
+        "d": "Sun, 25 Oct, 26",
+        "t": "94.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-24",
+        "d": "Sat, 24 Oct, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-23",
+        "d": "Fri, 23 Oct, 26",
+        "t": "93.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-22",
+        "d": "Thu, 22 Oct, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-21",
+        "d": "Wed, 21 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-20",
+        "d": "Tue, 20 Oct, 26",
+        "t": "94.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-19",
+        "d": "Mon, 19 Oct, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-18",
+        "d": "Sun, 18 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-17",
+        "d": "Sat, 17 Oct, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-16",
+        "d": "Fri, 16 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-14",
+        "d": "Wed, 14 Oct, 26",
+        "t": "92.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-13",
+        "d": "Tue, 13 Oct, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-12",
+        "d": "Mon, 12 Oct, 26",
+        "t": "95.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-11",
+        "d": "Sun, 11 Oct, 26",
+        "t": "93 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-10",
+        "d": "Sat, 10 Oct, 26",
+        "t": "96.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-09",
+        "d": "Fri, 9 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-08",
+        "d": "Thu, 8 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-07",
+        "d": "Wed, 7 Oct, 26",
+        "t": "96.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-06",
+        "d": "Tue, 6 Oct, 26",
+        "t": "92.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-05",
+        "d": "Mon, 5 Oct, 26",
+        "t": "93.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-04",
+        "d": "Sun, 4 Oct, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-03",
+        "d": "Sat, 3 Oct, 26",
+        "t": "93.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-02",
+        "d": "Fri, 2 Oct, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-10-01",
+        "d": "Thu, 1 Oct, 26",
+        "t": "93.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-30",
+        "d": "Wed, 30 Sept, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-28",
+        "d": "Mon, 28 Sept, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-27",
+        "d": "Sun, 27 Sept, 26",
+        "t": "93.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-21",
+        "d": "Fri, 21 Aug, 26",
+        "t": "95.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-20",
+        "d": "Thu, 20 Aug, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-19",
+        "d": "Wed, 19 Aug, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-18",
+        "d": "Tue, 18 Aug, 26",
+        "t": "96.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-17",
+        "d": "Mon, 17 Aug, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-16",
+        "d": "Sun, 16 Aug, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-15",
+        "d": "Sat, 15 Aug, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-13",
+        "d": "Thu, 13 Aug, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-11",
+        "d": "Tue, 11 Aug, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-09",
+        "d": "Sun, 9 Aug, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-08",
+        "d": "Sat, 8 Aug, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-07",
+        "d": "Fri, 7 Aug, 26",
+        "t": "94.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-06",
+        "d": "Thu, 6 Aug, 26",
+        "t": "93.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-05",
+        "d": "Wed, 5 Aug, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-04",
+        "d": "Tue, 4 Aug, 26",
+        "t": "96.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-03",
+        "d": "Mon, 3 Aug, 26",
+        "t": "94.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-02",
+        "d": "Sun, 2 Aug, 26",
+        "t": "97.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-01",
+        "d": "Sat, 1 Aug, 26",
+        "t": "94.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-31",
+        "d": "Fri, 31 Jul, 26",
+        "t": "94.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-30",
+        "d": "Thu, 30 Jul, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-29",
+        "d": "Wed, 29 Jul, 26",
+        "t": "96.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-28",
+        "d": "Tue, 28 Jul, 26",
+        "t": "96.7 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-27",
+        "d": "Mon, 27 Jul, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-26",
+        "d": "Sun, 26 Jul, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-25",
+        "d": "Sat, 25 Jul, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-23",
+        "d": "Thu, 23 Jul, 26",
+        "t": "93.8 kg · from the watch or scale"
+       }
+      ],
+      "waists": [
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov, 26",
+        "t": "118.5 cm"
+       },
+       {
+        "k": "2026-10-31",
+        "d": "Sat, 31 Oct, 26",
+        "t": "119 cm"
+       },
+       {
+        "k": "2026-09-21",
+        "d": "Mon, 21 Sept, 26",
+        "t": "120 cm"
+       },
+       {
+        "k": "2026-08-12",
+        "d": "Wed, 12 Aug, 26",
+        "t": "121 cm"
+       }
+      ]
      }
     }
    }

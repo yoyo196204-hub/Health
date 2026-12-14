@@ -50,6 +50,12 @@ piece('native.js', /^function watchApp\(\)[\s\S]*?^const watchAppHere.*$/m);
 piece('native.js', /^function watchWrote\(\)[\s\S]*?\n}\n/m);
 piece('native.js', /^function watchLagging\(\)[\s\S]*?\n}\n/m);
 piece('native.js', /^const noWhy = [\s\S]*?(?=\n\/\/ Insights, drawn by the shell)/m);
+// Insights (native.js shellInsights) without the Brief, which is still read out of the page: the Body and its parts.
+piece('view-review.js', /^function monthSpan[\s\S]*?\n}\n/m);
+piece('view-review.js', /^function bodyParts\(\)[\s\S]*?(?=\nfunction bodyCard)/m);
+piece('view-review.js', /^function linksHold\(\)[\s\S]*?\n}\n/m);
+piece('train.js', /^function e1rm[\s\S]*?(?=\nfunction restFor)/m);
+piece('native.js', /^function shellBody\(\)[\s\S]*?(?=\n\/\/ You, drawn by the shell)/m);
 
 // The engine on a page without a browser, whose clock reads noon on `today` (or the time given).
 function engine(today, hm = '12:00') {
@@ -1089,6 +1095,9 @@ function frontAt(state, hm) {
   out.heartN = get('shellHeart()');
   // Late phone use beside each night, late in the day only: the screen chart and its comparison with sleep and HRV.
   if (hm === '22:45') { vm.runInContext('S.scr = phoneNights(S.sleepx)', Object.assign(c, { phoneNights })); out.heartS = get('shellHeart()?.sleep.screen ?? null'); }
+  // Insights on its Body part: the parts, the Due card and the Body (the Brief and the checks line stay the page's).
+  Object.assign(c, { shellBrief: () => null, checkSummary: () => ({}), checkLine: () => '' });
+  out.insights = get("SUB.review = 'body'; (({ sub, parts, due, body }) => ({ sub, parts, due, body }))(shellInsights())");
   return out;
 }
 // Made-up late phone use for each night with sleep: 32 quarter-hours, the last 24 counted as late, one app named.

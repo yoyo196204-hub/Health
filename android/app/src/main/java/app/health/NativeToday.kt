@@ -7,6 +7,7 @@ import app.health.engine.Foods
 import app.health.engine.Front
 import app.health.engine.Handover
 import app.health.engine.HeartView
+import app.health.engine.InsightsView
 import app.health.engine.Insights
 import app.health.engine.Json
 import app.health.engine.Model
@@ -34,6 +35,7 @@ class NativeToday(private val ctx: Context, private val vault: Vault, private va
     private val file = File(ctx.filesDir, "vault/today-check.json")
     private val foodFile = File(ctx.filesDir, "vault/food-check.json")
     private val heartFile = File(ctx.filesDir, "vault/heart-check.json")
+    private val insightsFile = File(ctx.filesDir, "vault/insights-check.json")
     @Volatile private var foods: Foods? = null
     private val library by lazy { Foods() }
 
@@ -83,6 +85,28 @@ class NativeToday(private val ctx: Context, private val vault: Vault, private va
             }
             note(heartFile, d)
         } catch (e: Throwable) { note(heartFile, listOf("the engine failed: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())) }
+    }
+
+    /** Insights' Body as the page's shellInsights gives it (engine/InsightsView.kt); the Brief and the checks line are still the page's. */
+    fun insights(at: ZonedDateTime = ZonedDateTime.now(), dev: InsightsView.Dev): Map<String, Any?>? = facts(at, false)?.let { InsightsView(it).insights(dev) }
+
+    /** An Insights page the page drew on its Brief or Body, checked against the engine's: its parts and its Body. */
+    fun checkInsights(page: JSONObject) {
+        if (waitingInsights.getAndSet(page) == null) io.execute { waitingInsights.getAndSet(null)?.let { compareInsights(it) } }
+    }
+    private val waitingInsights = java.util.concurrent.atomic.AtomicReference<JSONObject?>(null)
+    @Suppress("UNCHECKED_CAST")
+    private fun compareInsights(page: JSONObject) {
+        try {
+            val all = Json.parse(page.toString()) as Map<String, Any?>
+            val want = linkedMapOf("sub" to all["sub"], "parts" to all["parts"], "body" to all["body"])
+            val dev = InsightsView.Dev(sub = all["sub"] as? String ?: "body")
+            val now = ZonedDateTime.now(ZoneId.systemDefault())
+            val pick = { m: Map<String, Any?> -> linkedMapOf("sub" to m["sub"], "parts" to m["parts"], "body" to m["body"]) }
+            var d = diff(want, pick(insights(now, dev) ?: return))
+            if (d.isNotEmpty()) insights(now.minusMinutes(1), dev)?.let { b -> if (diff(want, pick(b)).isEmpty()) d = emptyList() }
+            note(insightsFile, d)
+        } catch (e: Throwable) { note(insightsFile, listOf("the engine failed: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())) }
     }
 
     /** Today's figures as the page's shellToday gives them, or null while the handover is not done. */

@@ -276,6 +276,7 @@ class MainActivity : ComponentActivity() {
             if (o.optString("tab") == "today" && !o.optBoolean("cover")) o.optJSONObject("today")?.let(nativeToday::check)
             if (o.optString("tab") == "food" && !o.optBoolean("cover")) o.optJSONObject("food")?.let(nativeToday::checkFood)
             if (o.optString("tab") == "recovery" && !o.optBoolean("cover")) o.optJSONObject("heart")?.let { nativeToday.checkHeart(it, zeppIntent() != null, gadgetbridgeIntent() != null) }
+            if (o.optString("tab") == "review" && !o.optBoolean("cover")) o.optJSONObject("insights")?.let { nativeToday.checkInsights(it) }
             if (!foodReady && o.has("wide") && !o.optBoolean("wide") && o.optString("tab") != "food") {
                 foodReady = true
                 nativeToday.firstFood { f -> main.post { if (shell.food == null && shell.tab != "food") try { shell.food = FoodData.of(f) } catch (e: Exception) { Crash.note(this, e) } } }

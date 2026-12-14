@@ -109,6 +109,8 @@ class ParityTest {
             close("$name heart $hm", f["heart"], jv(H.heart(HeartView.Dev())))
             val sync = (f["heartN"] as Map<String, Any?>?)?.get("sync") as Map<String, Any?>?
             close("$name heart phone $hm", f["heartN"], jv(H.heart(HeartView.Dev(native = true, zepp = true, granted = true, scr = "on", sync = sync))))
+            // Insights on its Body part (native.js shellInsights without the Brief, which is still the page's).
+            close("$name insights $hm", f["insights"], jv(InsightsView(Fc).insights(InsightsView.Dev(sub = "body"))))
             // Late phone use beside each night (test/parity.js phoneNights), late in the day.
             if (f.containsKey("heartS")) {
                 val scr = M.sec("sleepx").keys.sorted().withIndex().associate { (i, k) ->

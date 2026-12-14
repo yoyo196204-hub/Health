@@ -51,6 +51,20 @@ class HeartView(val F: Facts) {
         private fun why(key: String, t: String) = if (key in EVID) linkedMapOf("t" to t, "href" to "#why-$key") else null
         private fun clamp(x: Double, a: Double, b: Double) = min(max(x, a), b)
         private fun J.d(k: String): Double? = (this[k] as? Number)?.toDouble()
+
+        /** A chart as its series (native.js shellChart). */
+        fun chart(days: List<String>, dots: Map<String, Pair<Double, Boolean>> = emptyMap(), line: Map<String, Double> = emptyMap(), bars: Map<String, Pair<Double, String>> = emptyMap(),
+                  band: List<Double>? = null, goal: Double? = null, zero: Boolean = false, dp: Int = 0, read: ((String) -> String)? = null, c: String? = null, now: Boolean = false): Map<String, Any?>? {
+            val D = days.mapIndexedNotNull { i, k -> dots[k]?.takeIf { it.first.isFinite() }?.let { listOf(i, it.first, if (it.second) 1 else 0) } }
+            val L = days.mapIndexedNotNull { i, k -> line[k]?.takeIf { it.isFinite() }?.let { listOf(i, it) } }
+            val B = days.mapIndexedNotNull { i, k -> bars[k]?.takeIf { it.first.isFinite() }?.let { listOf(i, it.first, it.second) } }
+            if (D.size + L.size + B.size < 2) return null
+            val sz = days.size; val r = read?.let { f -> days.map { p(f(it)) } }
+            return linkedMapOf("n" to sz, "x" to listOf(0, (sz - 1) shr 1, sz - 1).map { label(days[it]) }, "dots" to D, "line" to L, "bars" to B, "band" to band, "goal" to goal,
+                "zero" to zero, "dp" to dp, "c" to c, "now" to now,
+                "read" to r?.mapIndexed { i, t -> t.ifEmpty { "${label(days[i])}: $DASH" } }, "last" to (r?.indexOfLast { it.isNotEmpty() } ?: -1))
+        }
+
     }
 
     private fun hrvOf(k: String) = sec("hrv")[k] as? J
@@ -61,19 +75,6 @@ class HeartView(val F: Facts) {
 
     private fun watchApp(d: Dev): String { val w = M.wornWatch(); return if (w == "Gadgetbridge" || w == "Zepp") w else if (d.gb && !d.zepp) "Gadgetbridge" else "Zepp" }
     private fun appHere(d: Dev) = if (watchApp(d) == "Gadgetbridge") d.gb else d.zepp
-
-    /** A chart as its series (native.js shellChart). */
-    private fun chart(days: List<String>, dots: Map<String, Pair<Double, Boolean>> = emptyMap(), line: Map<String, Double> = emptyMap(), bars: Map<String, Pair<Double, String>> = emptyMap(),
-                      band: List<Double>? = null, goal: Double? = null, zero: Boolean = false, dp: Int = 0, read: ((String) -> String)? = null, c: String? = null, now: Boolean = false): Map<String, Any?>? {
-        val D = days.mapIndexedNotNull { i, k -> dots[k]?.takeIf { it.first.isFinite() }?.let { listOf(i, it.first, if (it.second) 1 else 0) } }
-        val L = days.mapIndexedNotNull { i, k -> line[k]?.takeIf { it.isFinite() }?.let { listOf(i, it) } }
-        val B = days.mapIndexedNotNull { i, k -> bars[k]?.takeIf { it.first.isFinite() }?.let { listOf(i, it.first, it.second) } }
-        if (D.size + L.size + B.size < 2) return null
-        val sz = days.size; val r = read?.let { f -> days.map { p(f(it)) } }
-        return linkedMapOf("n" to sz, "x" to listOf(0, (sz - 1) shr 1, sz - 1).map { label(days[it]) }, "dots" to D, "line" to L, "bars" to B, "band" to band, "goal" to goal,
-            "zero" to zero, "dp" to dp, "c" to c, "now" to now,
-            "read" to r?.mapIndexed { i, t -> t.ifEmpty { "${label(days[i])}: $DASH" } }, "last" to (r?.indexOfLast { it.isNotEmpty() } ?: -1))
-    }
 
     private fun heroParts(RS: Insights.Recovery, d: Dev): List<Map<String, Any?>> {
         val to = mapOf("hrv" to "rc-hrv", "whrv" to "rc-night", "rhr" to "rc-rhr", "sleep" to "rc-sleep", "br" to "rc-night"); val app = watchApp(d)
