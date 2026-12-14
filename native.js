@@ -639,8 +639,9 @@ function shellFood() {
 function shellFoodLines() {
   const out = [];
   try {
-    const pl = proteinLine(); if (pl) { const d = document.createElement('div'); d.innerHTML = pl; out.push({ t: plainText(d.querySelector('.nm')?.textContent), s: plainText(d.querySelector('.sub')?.textContent).replace(/\s*why$/, ''), href: '', icon: 'bolt', c: 'pro' }); }
-    const hl = foodHrvLine(); if (hl) { const d = document.createElement('div'); d.innerHTML = hl; out.push({ t: plainText(d.querySelector('.nm')?.textContent), s: plainText(d.querySelector('.sub')?.textContent), href: '#review-links', icon: 'heart', c: 'heart' }); }
+    const pl = proteinLineText(), hl = foodHrvText();
+    if (pl) out.push({ t: 'Protein at each meal, 14 days', s: plainText(pl.s), href: '', icon: 'bolt', c: 'pro' });
+    if (hl) out.push({ t: 'Food and your mornings', s: plainText(hl), href: '#review-links', icon: 'heart', c: 'heart' });
   } catch (e) { logError(e); }
   return out;
 }
