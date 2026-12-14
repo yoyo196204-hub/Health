@@ -216,7 +216,7 @@ function sheetEntered() {
   const sh = $('#sheet .sheet'), key = sh ? (sh.dataset.key || sh.getAttribute('aria-label')) : '';
   // A sheet a card morphs into (depth.js) grows from the card instead of rising.
   // A sheet that peeks out of a held card (zones.js) is moved by the finger instead.
-  if (sh && key !== popKey && motionOK() && !(typeof morphing === 'function' && morphing()) && !(typeof PEEK !== 'undefined' && PEEK.on)) { sheetOrigin(sh); sh.classList.add('enter'); }
+  if (sh && key !== popKey && motionOK() && !(typeof morphing === 'function' && morphing()) && !(typeof PEEK !== 'undefined' && PEEK.on)) { sheetOrigin(sh); sh.classList.add('enter'); sheetGuard(); }
   popKey = key;
 }
 // Dragging a sheet down to dismiss it lives in motion.js, with the rest of the physics.

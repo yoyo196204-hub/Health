@@ -220,7 +220,7 @@ function sheetTakeAfter() {
   const sh = document.querySelector('#sheet .sheet');
   if (!t || !sh || t.off < 6 || !motionOK()) return;
   sh.classList.remove('enter'); sh._h = sh.offsetHeight;
-  sheetMove(sh, t.off, sh._h); sheetHome(sh, t.v);
+  sheetMove(sh, t.off, sh._h); sheetHome(sh, t.v); sheetGuard();
 }
 // Turning the phone: what was measured for a sheet is measured again the next time it is needed.
 addEventListener('resize', () => { const sh = document.querySelector('#sheet .sheet'); if (sh && !sh._anim) sh._h = 0; });
@@ -241,6 +241,25 @@ function sheetSettle() {
   if (sh._anim || sh._gone) return;
   sh.classList.remove('peek');
   if (Math.abs(sh._off || 0) > 1) sheetHome(sh); else document.body.classList.remove('lifting');
+}
+// A sheet still part way well after its rise or its spring should have ended (frames that stopped coming) is put where
+// it belongs, and the error log says what was left, so a sheet can never stay stuck and a stall is seen, not guessed at.
+// A sheet a finger holds, one leaving, a peek and a hidden page are left alone.
+const SHEET_GUARD_MS = 1500;
+function sheetGuard() {
+  clearTimeout(sheetGuard.t);
+  sheetGuard.t = setTimeout(() => {
+    const sh = document.querySelector('#sheet .sheet');
+    if (!sh || sh._leaving || sh._gone || sh.classList.contains('peek') || document.hidden) return;
+    const rise = (sh.getAnimations?.() || []).filter(a => a.playState !== 'finished');
+    const spring = !!sh._anim && performance.now() - MOVE.t > 500;
+    if (!rise.length && !spring) return;
+    logError(new Error(`A sheet stopped part way and was put in place (${rise.length ? 'its rise was still running' : 'its spring had no frames'})`), 'sheet:guard');
+    rise.forEach(a => { try { a.finish(); } catch (e) { a.cancel(); } });
+    sh.classList.remove('enter', 'grow');
+    if (spring) { sh._anim.stop(); sh._anim = null; sh._off = 0; sh.style.transform = ''; sh.style.transition = ''; }
+    document.body.classList.remove('lifting'); liftTo(1, false);
+  }, SHEET_GUARD_MS);
 }
 let settleW = innerWidth, settleT = 0;
 addEventListener('resize', () => {
