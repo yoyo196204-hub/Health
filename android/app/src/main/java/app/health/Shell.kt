@@ -89,6 +89,8 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     var sheet by mutableStateOf<SheetData?>(null)
     /** Adding food, while the page has its add page open on a phone (Add.kt); its forms stay the page's. */
     var add by mutableStateOf<AddData?>(null)
+    /** One day as a timeline, while the page has a day open on a phone (Day.kt). */
+    var day by mutableStateOf<DayData?>(null)
     /** The backup needs you: a dot on the face at the top of each screen. */
     var youDue by mutableStateOf(false)
     var haptics by mutableStateOf("full")
@@ -124,6 +126,9 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
         val ad = o.optJSONObject("add")
         if (ad == null) { add = null; lastAdd = "" }
         else { val raw = ad.toString(); if (raw != lastAdd) try { add = AddData.of(ad); lastAdd = raw } catch (e: Exception) { onError(e); add = null; lastAdd = "" } }
+        val dy = o.optJSONObject("day")
+        if (dy == null) { day = null; lastDay = "" }
+        else { val raw = dy.toString(); if (raw != lastDay) try { day = DayData.of(dy); lastDay = raw } catch (e: Exception) { onError(e); day = null; lastDay = "" } }
         if (tab == "food") {
             val f = o.optJSONObject("food")
             if (f == null) { food = null; lastFood = "" }
@@ -147,6 +152,7 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     }
     private var lastSheet = ""
     private var lastAdd = ""
+    private var lastDay = ""
     private var lastInsights = ""
     private var lastYou = ""
     private var lastHeart = ""
@@ -326,10 +332,25 @@ fun Shell(a: MainActivity, s: ShellState) {
                 }
             }
 
+            // One day as a timeline, over the page's own day view, which stays underneath for its sheets.
+            val day = s.day
+            AnimatedVisibility(
+                visible = day != null && !wide,
+                enter = slideInHorizontally(Springs.medium()) { it / 5 } + fadeIn(tween(160)),
+                exit = slideOutHorizontally(tween(160)) { it / 6 } + fadeOut(tween(140)),
+            ) {
+                val shown = remember { mutableStateOf<DayData?>(null) }
+                if (day != null) shown.value = day
+                Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
+                    .windowInsetsPadding(bars)) {
+                    shown.value?.let { d -> DayScreen(d) { g -> a.go(g) } }
+                }
+            }
+
             // Over the screen and its tab bar: the weigh-in, the waist and the log.
             SheetHost(if (which != null) s.sheet else null, Modifier.fillMaxSize()) { g -> a.go(g) }
 
-            ToastHost(s, which != null || (s.add != null && !wide), Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = 64.dp + 18.dp)) { a.toastAct() }
+            ToastHost(s, which != null || ((s.add != null || s.day != null) && !wide), Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = 64.dp + 18.dp)) { a.toastAct() }
         }
     }
 }
