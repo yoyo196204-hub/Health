@@ -7754,6 +7754,363 @@
      "full": null,
      "split": null,
      "lines": []
+    },
+    "heart": {
+     "sub": "rec",
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": null,
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "Bars under 6 h are marked.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": null,
+      "night": null
+     },
+     "watch": "Once the watch syncs"
+    },
+    "heartN": {
+     "sub": "rec",
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": {
+      "busy": false,
+      "bad": false,
+      "lag": false,
+      "t": "Not synced"
+     },
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": {
+       "t": "Sync Zepp",
+       "go": {
+        "act": "zepp",
+        "d": {}
+       }
+      },
+      "hint": {
+       "t": "No night synced. Open Zepp, then pull down here.",
+       "b": "Open Zepp"
+      }
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "Bars under 6 h are marked.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": {
+       "chart": null,
+       "text": "Allowed. Nights show here from tomorrow; Android keeps about a week of detail, so the app saves each night as it reads it.",
+       "how": {
+        "t": "The evidence",
+        "href": "#why-screen"
+       }
+      },
+      "night": null
+     },
+     "watch": "Once the watch syncs"
     }
    },
    {
@@ -8542,6 +8899,376 @@
      "full": null,
      "split": null,
      "lines": []
+    },
+    "heart": {
+     "sub": "rec",
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": null,
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "Bars under 6 h are marked.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": null,
+      "night": null
+     },
+     "watch": "Once the watch syncs"
+    },
+    "heartN": {
+     "sub": "rec",
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": {
+      "busy": false,
+      "bad": false,
+      "lag": false,
+      "t": "Not synced"
+     },
+     "pulling": false,
+     "due": {
+      "done": false,
+      "id": "night",
+      "c": "sleep",
+      "icon": "sleep",
+      "t": "Last night not synced yet",
+      "s": "",
+      "b": "Sync now",
+      "go": {
+       "act": "sync",
+       "d": {}
+      },
+      "picks": []
+     },
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": {
+       "t": "Sync Zepp",
+       "go": {
+        "act": "zepp",
+        "d": {}
+       }
+      },
+      "hint": {
+       "t": "No night synced. Open Zepp, then pull down here.",
+       "b": "Open Zepp"
+      }
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "Bars under 6 h are marked.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": {
+       "chart": null,
+       "text": "Allowed. Nights show here from tomorrow; Android keeps about a week of detail, so the app saves each night as it reads it.",
+       "how": {
+        "t": "The evidence",
+        "href": "#why-screen"
+       }
+      },
+      "night": null
+     },
+     "watch": "Once the watch syncs"
     }
    },
    {
@@ -9330,6 +10057,376 @@
      "full": null,
      "split": null,
      "lines": []
+    },
+    "heart": {
+     "sub": "rec",
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": null,
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "Bars under 6 h are marked.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": null,
+      "night": null
+     },
+     "watch": "Once the watch syncs"
+    },
+    "heartN": {
+     "sub": "rec",
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": {
+      "busy": false,
+      "bad": false,
+      "lag": false,
+      "t": "Not synced"
+     },
+     "pulling": false,
+     "due": {
+      "done": false,
+      "id": "night",
+      "c": "sleep",
+      "icon": "sleep",
+      "t": "Last night not synced yet",
+      "s": "",
+      "b": "Sync now",
+      "go": {
+       "act": "sync",
+       "d": {}
+      },
+      "picks": []
+     },
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": {
+       "t": "Sync Zepp",
+       "go": {
+        "act": "zepp",
+        "d": {}
+       }
+      },
+      "hint": {
+       "t": "No night synced. Open Zepp, then pull down here.",
+       "b": "Open Zepp"
+      }
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "Bars under 6 h are marked.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": {
+       "chart": null,
+       "text": "Allowed. Nights show here from tomorrow; Android keeps about a week of detail, so the app saves each night as it reads it.",
+       "how": {
+        "t": "The evidence",
+        "href": "#why-screen"
+       }
+      },
+      "night": null
+     },
+     "watch": "Once the watch syncs"
     }
    },
    {
@@ -10118,6 +11215,376 @@
      "full": null,
      "split": null,
      "lines": []
+    },
+    "heart": {
+     "sub": "rec",
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": null,
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "Bars under 6 h are marked.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": null,
+      "night": null
+     },
+     "watch": "Once the watch syncs"
+    },
+    "heartN": {
+     "sub": "rec",
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": {
+      "busy": false,
+      "bad": false,
+      "lag": false,
+      "t": "Not synced"
+     },
+     "pulling": false,
+     "due": {
+      "done": false,
+      "id": "night",
+      "c": "sleep",
+      "icon": "sleep",
+      "t": "Last night not synced yet",
+      "s": "",
+      "b": "Sync now",
+      "go": {
+       "act": "sync",
+       "d": {}
+      },
+      "picks": []
+     },
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": {
+       "t": "Sync Zepp",
+       "go": {
+        "act": "zepp",
+        "d": {}
+       }
+      },
+      "hint": {
+       "t": "No night synced. Open Zepp, then pull down here.",
+       "b": "Open Zepp"
+      }
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "Bars under 6 h are marked.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": {
+       "chart": null,
+       "text": "Allowed. Nights show here from tomorrow; Android keeps about a week of detail, so the app saves each night as it reads it.",
+       "how": {
+        "t": "The evidence",
+        "href": "#why-screen"
+       }
+      },
+      "night": null
+     },
+     "watch": "Once the watch syncs"
     }
    },
    {
@@ -10906,6 +12373,363 @@
      "full": null,
      "split": null,
      "lines": []
+    },
+    "heart": {
+     "sub": "rec",
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": null,
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "Bars under 6 h are marked.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": null,
+      "night": null
+     },
+     "watch": "Once the watch syncs"
+    },
+    "heartN": {
+     "sub": "rec",
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": {
+      "busy": false,
+      "bad": false,
+      "lag": false,
+      "t": "Not synced"
+     },
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": {
+       "t": "Sync Zepp",
+       "go": {
+        "act": "zepp",
+        "d": {}
+       }
+      },
+      "hint": {
+       "t": "No night synced. Open Zepp, then pull down here.",
+       "b": "Open Zepp"
+      }
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "Bars under 6 h are marked.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": {
+       "chart": null,
+       "text": "Allowed. Nights show here from tomorrow; Android keeps about a week of detail, so the app saves each night as it reads it.",
+       "how": {
+        "t": "The evidence",
+        "href": "#why-screen"
+       }
+      },
+      "night": null
+     },
+     "watch": "Once the watch syncs"
     }
    },
    {
@@ -11694,6 +13518,371 @@
      "full": null,
      "split": null,
      "lines": []
+    },
+    "heart": {
+     "sub": "rec",
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": null,
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "Bars under 6 h are marked.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": null,
+      "night": null
+     },
+     "watch": "Once the watch syncs"
+    },
+    "heartN": {
+     "sub": "rec",
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": {
+      "busy": false,
+      "bad": false,
+      "lag": false,
+      "t": "Not synced"
+     },
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": {
+       "t": "Sync Zepp",
+       "go": {
+        "act": "zepp",
+        "d": {}
+       }
+      },
+      "hint": {
+       "t": "No night synced. Open Zepp, then pull down here.",
+       "b": "Open Zepp"
+      }
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "Bars under 6 h are marked.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": {
+       "chart": null,
+       "text": "Allowed. Nights show here from tomorrow; Android keeps about a week of detail, so the app saves each night as it reads it.",
+       "how": {
+        "t": "The evidence",
+        "href": "#why-screen"
+       }
+      },
+      "night": null
+     },
+     "watch": "Once the watch syncs"
+    },
+    "heartS": {
+     "chart": null,
+     "text": "Allowed. Nights show here from tomorrow; Android keeps about a week of detail, so the app saves each night as it reads it.",
+     "how": {
+      "t": "The evidence",
+      "href": "#why-screen"
+     }
     }
    }
   ],

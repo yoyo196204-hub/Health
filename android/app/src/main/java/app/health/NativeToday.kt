@@ -6,6 +6,7 @@ import app.health.engine.Facts
 import app.health.engine.Foods
 import app.health.engine.Front
 import app.health.engine.Handover
+import app.health.engine.HeartView
 import app.health.engine.Insights
 import app.health.engine.Json
 import app.health.engine.Model
@@ -25,12 +26,14 @@ import java.util.concurrent.Executors
  * shown, and each one is checked against the engine's: the count and the last differences are kept for Data checks,
  * so the move to a page-free app rests on your own days, not only on the test scenes. Food is the same: the engine's
  * Food for today is ready before the Food tab is first opened, and each Food the page draws is checked against it.
+ * Each Heart the page draws is checked the same way (engine/HeartView.kt).
  */
 class NativeToday(private val ctx: Context, private val vault: Vault, private val strapOn: () -> Boolean) {
     private val io = Executors.newSingleThreadExecutor()
     private val assets = ctx.assets
     private val file = File(ctx.filesDir, "vault/today-check.json")
     private val foodFile = File(ctx.filesDir, "vault/food-check.json")
+    private val heartFile = File(ctx.filesDir, "vault/heart-check.json")
     @Volatile private var foods: Foods? = null
     private val library by lazy { Foods() }
 
@@ -43,12 +46,43 @@ class NativeToday(private val ctx: Context, private val vault: Vault, private va
     }.also { foods = it }
 
     /** The engine over the saved data at a minute, or null while the handover is not done. */
-    private fun front(at: ZonedDateTime, lists: Boolean): Front? {
+    private fun facts(at: ZonedDateTime, lists: Boolean): Facts? {
         if (vault.handoverDue()) return null
         val raw = vault.read() ?: return null
         val S = Store.sanitize(Json.parse(raw))
         val M = Model(S, at.toLocalDate().toString(), at.toInstant().toEpochMilli(), at.hour * 60 + at.minute, if (lists) foods() else library, strapOn())
-        return Front(Facts(Experiments(Insights(M, at.zone))))
+        return Facts(Experiments(Insights(M, at.zone)))
+    }
+    private fun front(at: ZonedDateTime, lists: Boolean): Front? = facts(at, lists)?.let(::Front)
+
+    /** Heart as the page's shellHeart gives it, with what only the phone knows in [dev]. */
+    fun heart(at: ZonedDateTime = ZonedDateTime.now(), dev: HeartView.Dev): Map<String, Any?>? = facts(at, false)?.let { HeartView(it).heart(dev) }
+
+    /** A Heart the page drew, checked against the engine's. The strap, the sync line and a pull to refresh are the
+     *  phone's own and are taken from the page; whether the watch app is installed comes from [zepp] and [gb]. */
+    fun checkHeart(page: JSONObject, zepp: Boolean, gb: Boolean) {
+        if (waitingHeart.getAndSet(page) == null) io.execute { waitingHeart.getAndSet(null)?.let { compareHeart(it, zepp, gb) } }
+    }
+    private val waitingHeart = java.util.concurrent.atomic.AtomicReference<JSONObject?>(null)
+    @Suppress("UNCHECKED_CAST")
+    private fun compareHeart(page: JSONObject, zepp: Boolean, gb: Boolean) {
+        try {
+            val want = Json.parse(page.toString()) as Map<String, Any?>
+            val sync = want["sync"] as? Map<String, Any?>
+            val screen = (want["sleep"] as? Map<*, *>)?.get("screen") as? Map<*, *>
+            val dev = HeartView.Dev(native = sync != null, sub = want["sub"] as? String ?: "rec", zepp = zepp, gb = gb,
+                scr = if (screen == null) null else if (screen.containsKey("ask")) "ask" else "on",
+                trend = want["trend"] as? String ?: "hrv", pulling = want["pulling"] == true,
+                strap = want["strap"] as? Map<String, Any?> ?: emptyMap(), sync = sync)
+            val now = ZonedDateTime.now(ZoneId.systemDefault())
+            // Health Connect's permissions are the page's to know; both ways are tried, and the minute before, across a turn.
+            var d = diff(want, heart(now, dev.copy(granted = true)) ?: return)
+            for ((t, g) in listOf(now to false, now.minusMinutes(1) to true, now.minusMinutes(1) to false)) {
+                if (d.isEmpty()) break
+                heart(t, dev.copy(granted = g))?.let { b -> if (diff(want, b).isEmpty()) d = emptyList() }
+            }
+            note(heartFile, d)
+        } catch (e: Throwable) { note(heartFile, listOf("the engine failed: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())) }
     }
 
     /** Today's figures as the page's shellToday gives them, or null while the handover is not done. */
