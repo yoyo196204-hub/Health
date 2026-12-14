@@ -2710,6 +2710,55 @@
   "snack": "cup",
   "dinner": "moon"
  },
+ "usual": {
+  "breakfast": [
+   "whey",
+   "poha",
+   "oats",
+   "upma",
+   "banana",
+   "chai",
+   "milk"
+  ],
+  "lunch": [
+   "chapati",
+   "bhaji",
+   "varan",
+   "usal",
+   "curd",
+   "rice",
+   "koshimbir",
+   "taak"
+  ],
+  "snack": [
+   "chana",
+   "taak",
+   "chai",
+   "peanuts",
+   "guava",
+   "whey",
+   "biscuit"
+  ],
+  "dinner": [
+   "chapati",
+   "bhaji",
+   "varan",
+   "usal",
+   "curd",
+   "bhakri_jowar",
+   "pithla",
+   "soya_bhaji"
+  ]
+ },
+ "gap": [
+  "whey",
+  "usal",
+  "curd",
+  "soya_bhaji",
+  "greek",
+  "chana",
+  "taak"
+ ],
  "openGym": [
   "0001",
   "0002",

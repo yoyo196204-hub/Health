@@ -25472,6 +25472,853 @@
       }
      ],
      "start": null
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.225,
+       "c": "fuel",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1240,
+      "over": false,
+      "eaten": 360,
+      "target": 1600,
+      "f": 0.225,
+      "targetTxt": "1,600",
+      "targetSure": "17 complete days · fairly sure",
+      "burn": "1,994",
+      "burnSure": "33 complete days · sure",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 9,
+        "of": 135,
+        "f": 0.06666666666666667
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 4,
+        "of": 30,
+        "f": 0.13333333333333333
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "Breakfast was light on protein. 126 g protein to go. 1 scoop whey protein + 1 katori matki usal + 1 katori dahi gives 39 g for 380 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0.9,
+      "at": 13.5,
+      "crossed": false,
+      "p": 9,
+      "target": 135
+     },
+     "due": null,
+     "find": {
+      "m": "breakfast",
+      "l": "Find breakfast"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 360,
+       "p": 9,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 270,
+         "k1": 270,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        },
+        {
+         "i": 1,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "460",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        },
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "90",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "snack"
+          }
+         }
+        },
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "520",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        },
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": {
+      "done": false,
+      "t": "Still going: left out of your burn until each meal is logged or skipped."
+     },
+     "split": {
+      "per": 35,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 9,
+        "f": 0.2571428571428571
+       },
+       {
+        "l": "Lunch",
+        "p": 0,
+        "f": 0
+       },
+       {
+        "l": "Dinner",
+        "p": 0,
+        "f": 0
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 360,
+        "pct": 100
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "0 of 37 main meals reached 35 g. Breakfast short most, by about 26 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      },
+      {
+       "t": "Food and your mornings",
+       "s": "Last eaten yesterday at 21:47 (late). Late and large dinners: 8 more of each to read.",
+       "href": "#review-links",
+       "icon": "heart",
+       "c": "heart"
+      }
+     ]
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.225,
+       "c": "fuel",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 170,
+      "over": false,
+      "eaten": 1430,
+      "target": 1600,
+      "f": 0.89375,
+      "targetTxt": "1,600",
+      "targetSure": "17 complete days · fairly sure",
+      "burn": "1,994",
+      "burnSure": "33 complete days · sure",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 59,
+        "of": 135,
+        "f": 0.43703703703703706
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 16,
+        "of": 30,
+        "f": 0.5333333333333333
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "76 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 5,
+      "part": 0.9,
+      "at": 13.5,
+      "crossed": false,
+      "p": 59,
+      "target": 135
+     },
+     "due": null,
+     "find": {
+      "m": "breakfast",
+      "l": "Find breakfast"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 360,
+       "p": 9,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 270,
+         "k1": 270,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        },
+        {
+         "i": 1,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 460,
+       "p": 21,
+       "per": 35,
+       "pOk": false,
+       "n": 3,
+       "rows": [
+        {
+         "i": 2,
+         "id": "dal",
+         "n": "Dal",
+         "s": "1 katori · 9 g protein",
+         "kc": 160,
+         "k1": 160,
+         "p1": 9,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 3,
+         "id": "chapati",
+         "n": "Chapati / poli",
+         "s": "1 × 2 medium · 6 g protein",
+         "kc": 200,
+         "k1": 200,
+         "p1": 6,
+         "q": 1,
+         "u": "2 medium"
+        },
+        {
+         "i": 4,
+         "id": "dahi",
+         "n": "Dahi",
+         "s": "1 katori · 6 g protein",
+         "kc": 100,
+         "k1": 100,
+         "p1": 6,
+         "q": 1,
+         "u": "1 katori"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Varan",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "varan",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 90,
+       "p": 3,
+       "per": 0,
+       "pOk": false,
+       "n": 1,
+       "rows": [
+        {
+         "i": 5,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 520,
+       "p": 26,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 6,
+         "id": "paneer",
+         "n": "Paneer bhurji",
+         "s": "1 katori · 20 g protein",
+         "kc": 320,
+         "k1": 320,
+         "p1": 20,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 7,
+         "id": "chapati",
+         "n": "Chapati / poli",
+         "s": "1 × 2 medium · 6 g protein",
+         "kc": 200,
+         "k1": 200,
+         "p1": 6,
+         "q": 1,
+         "u": "2 medium"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Varan",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "varan",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      }
+     ],
+     "again": "Add today",
+     "full": {
+      "done": true,
+      "t": "Counts toward learning your burn."
+     },
+     "split": {
+      "per": 35,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 9,
+        "f": 0.2571428571428571
+       },
+       {
+        "l": "Lunch",
+        "p": 21,
+        "f": 0.6
+       },
+       {
+        "l": "Dinner",
+        "p": 26,
+        "f": 0.7428571428571429
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 360,
+        "pct": 25
+       },
+       {
+        "l": "Lunch",
+        "k": 460,
+        "pct": 32
+       },
+       {
+        "l": "Snacks",
+        "k": 90,
+        "pct": 6
+       },
+       {
+        "l": "Dinner",
+        "k": 520,
+        "pct": 36
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "0 of 37 main meals reached 35 g. Breakfast short most, by about 26 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      },
+      {
+       "t": "Food and your mornings",
+       "s": "Last eaten yesterday at 21:47 (late). Late and large dinners: 8 more of each to read.",
+       "href": "#review-links",
+       "icon": "heart",
+       "c": "heart"
+      }
+     ]
     }
    },
    {
@@ -25705,6 +26552,853 @@
       }
      ],
      "start": null
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.225,
+       "c": "fuel",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1240,
+      "over": false,
+      "eaten": 360,
+      "target": 1600,
+      "f": 0.225,
+      "targetTxt": "1,600",
+      "targetSure": "17 complete days · fairly sure",
+      "burn": "1,994",
+      "burnSure": "33 complete days · sure",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 9,
+        "of": 135,
+        "f": 0.06666666666666667
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 4,
+        "of": 30,
+        "f": 0.13333333333333333
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "Breakfast was light on protein. 126 g protein to go. 1 scoop whey protein + 1 katori matki usal + 1 katori dahi gives 39 g for 380 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0.9,
+      "at": 13.5,
+      "crossed": false,
+      "p": 9,
+      "target": 135
+     },
+     "due": null,
+     "find": {
+      "m": "breakfast",
+      "l": "Find breakfast"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 360,
+       "p": 9,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 270,
+         "k1": 270,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        },
+        {
+         "i": 1,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "460",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        },
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "90",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "snack"
+          }
+         }
+        },
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "520",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        },
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": {
+      "done": false,
+      "t": "Still going: left out of your burn until each meal is logged or skipped."
+     },
+     "split": {
+      "per": 35,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 9,
+        "f": 0.2571428571428571
+       },
+       {
+        "l": "Lunch",
+        "p": 0,
+        "f": 0
+       },
+       {
+        "l": "Dinner",
+        "p": 0,
+        "f": 0
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 360,
+        "pct": 100
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "0 of 37 main meals reached 35 g. Breakfast short most, by about 26 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      },
+      {
+       "t": "Food and your mornings",
+       "s": "Last eaten yesterday at 21:47 (late). Late and large dinners: 8 more of each to read.",
+       "href": "#review-links",
+       "icon": "heart",
+       "c": "heart"
+      }
+     ]
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.225,
+       "c": "fuel",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 170,
+      "over": false,
+      "eaten": 1430,
+      "target": 1600,
+      "f": 0.89375,
+      "targetTxt": "1,600",
+      "targetSure": "17 complete days · fairly sure",
+      "burn": "1,994",
+      "burnSure": "33 complete days · sure",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 59,
+        "of": 135,
+        "f": 0.43703703703703706
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 16,
+        "of": 30,
+        "f": 0.5333333333333333
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "76 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 5,
+      "part": 0.9,
+      "at": 13.5,
+      "crossed": false,
+      "p": 59,
+      "target": 135
+     },
+     "due": null,
+     "find": {
+      "m": "breakfast",
+      "l": "Find breakfast"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 360,
+       "p": 9,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 270,
+         "k1": 270,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        },
+        {
+         "i": 1,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 460,
+       "p": 21,
+       "per": 35,
+       "pOk": false,
+       "n": 3,
+       "rows": [
+        {
+         "i": 2,
+         "id": "dal",
+         "n": "Dal",
+         "s": "1 katori · 9 g protein",
+         "kc": 160,
+         "k1": 160,
+         "p1": 9,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 3,
+         "id": "chapati",
+         "n": "Chapati / poli",
+         "s": "1 × 2 medium · 6 g protein",
+         "kc": 200,
+         "k1": 200,
+         "p1": 6,
+         "q": 1,
+         "u": "2 medium"
+        },
+        {
+         "i": 4,
+         "id": "dahi",
+         "n": "Dahi",
+         "s": "1 katori · 6 g protein",
+         "kc": 100,
+         "k1": 100,
+         "p1": 6,
+         "q": 1,
+         "u": "1 katori"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Varan",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "varan",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 90,
+       "p": 3,
+       "per": 0,
+       "pOk": false,
+       "n": 1,
+       "rows": [
+        {
+         "i": 5,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 520,
+       "p": 26,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 6,
+         "id": "paneer",
+         "n": "Paneer bhurji",
+         "s": "1 katori · 20 g protein",
+         "kc": 320,
+         "k1": 320,
+         "p1": 20,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 7,
+         "id": "chapati",
+         "n": "Chapati / poli",
+         "s": "1 × 2 medium · 6 g protein",
+         "kc": 200,
+         "k1": 200,
+         "p1": 6,
+         "q": 1,
+         "u": "2 medium"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Varan",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "varan",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      }
+     ],
+     "again": "Add today",
+     "full": {
+      "done": true,
+      "t": "Counts toward learning your burn."
+     },
+     "split": {
+      "per": 35,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 9,
+        "f": 0.2571428571428571
+       },
+       {
+        "l": "Lunch",
+        "p": 21,
+        "f": 0.6
+       },
+       {
+        "l": "Dinner",
+        "p": 26,
+        "f": 0.7428571428571429
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 360,
+        "pct": 25
+       },
+       {
+        "l": "Lunch",
+        "k": 460,
+        "pct": 32
+       },
+       {
+        "l": "Snacks",
+        "k": 90,
+        "pct": 6
+       },
+       {
+        "l": "Dinner",
+        "k": 520,
+        "pct": 36
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "0 of 37 main meals reached 35 g. Breakfast short most, by about 26 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      },
+      {
+       "t": "Food and your mornings",
+       "s": "Last eaten yesterday at 21:47 (late). Late and large dinners: 8 more of each to read.",
+       "href": "#review-links",
+       "icon": "heart",
+       "c": "heart"
+      }
+     ]
     }
    },
    {
@@ -25938,6 +27632,853 @@
       }
      ],
      "start": null
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.225,
+       "c": "fuel",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1240,
+      "over": false,
+      "eaten": 360,
+      "target": 1600,
+      "f": 0.225,
+      "targetTxt": "1,600",
+      "targetSure": "17 complete days · fairly sure",
+      "burn": "1,994",
+      "burnSure": "33 complete days · sure",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 9,
+        "of": 135,
+        "f": 0.06666666666666667
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 4,
+        "of": 30,
+        "f": 0.13333333333333333
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "Breakfast was light on protein. 126 g protein to go. 1 scoop whey protein + 1 katori matki usal + 1 katori dahi gives 39 g for 380 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0.9,
+      "at": 13.5,
+      "crossed": false,
+      "p": 9,
+      "target": 135
+     },
+     "due": null,
+     "find": {
+      "m": "breakfast",
+      "l": "Find breakfast"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 360,
+       "p": 9,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 270,
+         "k1": 270,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        },
+        {
+         "i": 1,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "460",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        },
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "90",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "snack"
+          }
+         }
+        },
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "520",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        },
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": {
+      "done": false,
+      "t": "Still going: left out of your burn until each meal is logged or skipped."
+     },
+     "split": {
+      "per": 35,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 9,
+        "f": 0.2571428571428571
+       },
+       {
+        "l": "Lunch",
+        "p": 0,
+        "f": 0
+       },
+       {
+        "l": "Dinner",
+        "p": 0,
+        "f": 0
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 360,
+        "pct": 100
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "0 of 37 main meals reached 35 g. Breakfast short most, by about 26 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      },
+      {
+       "t": "Food and your mornings",
+       "s": "Last eaten yesterday at 21:47 (late). Late and large dinners: 8 more of each to read.",
+       "href": "#review-links",
+       "icon": "heart",
+       "c": "heart"
+      }
+     ]
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.225,
+       "c": "fuel",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 170,
+      "over": false,
+      "eaten": 1430,
+      "target": 1600,
+      "f": 0.89375,
+      "targetTxt": "1,600",
+      "targetSure": "17 complete days · fairly sure",
+      "burn": "1,994",
+      "burnSure": "33 complete days · sure",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 59,
+        "of": 135,
+        "f": 0.43703703703703706
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 16,
+        "of": 30,
+        "f": 0.5333333333333333
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "76 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 5,
+      "part": 0.9,
+      "at": 13.5,
+      "crossed": false,
+      "p": 59,
+      "target": 135
+     },
+     "due": null,
+     "find": {
+      "m": "breakfast",
+      "l": "Find breakfast"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 360,
+       "p": 9,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 270,
+         "k1": 270,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        },
+        {
+         "i": 1,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 460,
+       "p": 21,
+       "per": 35,
+       "pOk": false,
+       "n": 3,
+       "rows": [
+        {
+         "i": 2,
+         "id": "dal",
+         "n": "Dal",
+         "s": "1 katori · 9 g protein",
+         "kc": 160,
+         "k1": 160,
+         "p1": 9,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 3,
+         "id": "chapati",
+         "n": "Chapati / poli",
+         "s": "1 × 2 medium · 6 g protein",
+         "kc": 200,
+         "k1": 200,
+         "p1": 6,
+         "q": 1,
+         "u": "2 medium"
+        },
+        {
+         "i": 4,
+         "id": "dahi",
+         "n": "Dahi",
+         "s": "1 katori · 6 g protein",
+         "kc": 100,
+         "k1": 100,
+         "p1": 6,
+         "q": 1,
+         "u": "1 katori"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Varan",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "varan",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 90,
+       "p": 3,
+       "per": 0,
+       "pOk": false,
+       "n": 1,
+       "rows": [
+        {
+         "i": 5,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 520,
+       "p": 26,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 6,
+         "id": "paneer",
+         "n": "Paneer bhurji",
+         "s": "1 katori · 20 g protein",
+         "kc": 320,
+         "k1": 320,
+         "p1": 20,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 7,
+         "id": "chapati",
+         "n": "Chapati / poli",
+         "s": "1 × 2 medium · 6 g protein",
+         "kc": 200,
+         "k1": 200,
+         "p1": 6,
+         "q": 1,
+         "u": "2 medium"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Varan",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "varan",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      }
+     ],
+     "again": "Add today",
+     "full": {
+      "done": true,
+      "t": "Counts toward learning your burn."
+     },
+     "split": {
+      "per": 35,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 9,
+        "f": 0.2571428571428571
+       },
+       {
+        "l": "Lunch",
+        "p": 21,
+        "f": 0.6
+       },
+       {
+        "l": "Dinner",
+        "p": 26,
+        "f": 0.7428571428571429
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 360,
+        "pct": 25
+       },
+       {
+        "l": "Lunch",
+        "k": 460,
+        "pct": 32
+       },
+       {
+        "l": "Snacks",
+        "k": 90,
+        "pct": 6
+       },
+       {
+        "l": "Dinner",
+        "k": 520,
+        "pct": 36
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "0 of 37 main meals reached 35 g. Breakfast short most, by about 26 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      },
+      {
+       "t": "Food and your mornings",
+       "s": "Last eaten yesterday at 21:47 (late). Late and large dinners: 8 more of each to read.",
+       "href": "#review-links",
+       "icon": "heart",
+       "c": "heart"
+      }
+     ]
     }
    },
    {
@@ -26173,6 +28714,865 @@
       }
      ],
      "start": null
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.225,
+       "c": "fuel",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1240,
+      "over": false,
+      "eaten": 360,
+      "target": 1600,
+      "f": 0.225,
+      "targetTxt": "1,600",
+      "targetSure": "17 complete days · fairly sure",
+      "burn": "1,994",
+      "burnSure": "33 complete days · sure",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 9,
+        "of": 135,
+        "f": 0.06666666666666667
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 4,
+        "of": 30,
+        "f": 0.13333333333333333
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "Breakfast was light on protein. 126 g protein to go. 1 scoop whey protein + 1 katori matki usal + 1 katori dahi gives 39 g for 380 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0.9,
+      "at": 13.5,
+      "crossed": false,
+      "p": 9,
+      "target": 135
+     },
+     "due": {
+      "done": false,
+      "id": "meal",
+      "c": "fuel",
+      "icon": "sun",
+      "t": "Lunch not logged",
+      "s": "",
+      "b": "Log lunch",
+      "go": {
+       "act": "addto",
+       "d": {
+        "m": "lunch"
+       }
+      },
+      "picks": []
+     },
+     "find": null,
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 360,
+       "p": 9,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 270,
+         "k1": 270,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        },
+        {
+         "i": 1,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "460",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        },
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "90",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "snack"
+          }
+         }
+        },
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "520",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        },
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": {
+      "done": false,
+      "t": "Still going: left out of your burn until each meal is logged or skipped."
+     },
+     "split": {
+      "per": 35,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 9,
+        "f": 0.2571428571428571
+       },
+       {
+        "l": "Lunch",
+        "p": 0,
+        "f": 0
+       },
+       {
+        "l": "Dinner",
+        "p": 0,
+        "f": 0
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 360,
+        "pct": 100
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "0 of 37 main meals reached 35 g. Breakfast short most, by about 26 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      },
+      {
+       "t": "Food and your mornings",
+       "s": "Last eaten yesterday at 21:47 (late). Late and large dinners: 8 more of each to read.",
+       "href": "#review-links",
+       "icon": "heart",
+       "c": "heart"
+      }
+     ]
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.225,
+       "c": "fuel",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 170,
+      "over": false,
+      "eaten": 1430,
+      "target": 1600,
+      "f": 0.89375,
+      "targetTxt": "1,600",
+      "targetSure": "17 complete days · fairly sure",
+      "burn": "1,994",
+      "burnSure": "33 complete days · sure",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 59,
+        "of": 135,
+        "f": 0.43703703703703706
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 16,
+        "of": 30,
+        "f": 0.5333333333333333
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "76 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 5,
+      "part": 0.9,
+      "at": 13.5,
+      "crossed": false,
+      "p": 59,
+      "target": 135
+     },
+     "due": null,
+     "find": {
+      "m": "lunch",
+      "l": "Find lunch"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 360,
+       "p": 9,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 270,
+         "k1": 270,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        },
+        {
+         "i": 1,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 460,
+       "p": 21,
+       "per": 35,
+       "pOk": false,
+       "n": 3,
+       "rows": [
+        {
+         "i": 2,
+         "id": "dal",
+         "n": "Dal",
+         "s": "1 katori · 9 g protein",
+         "kc": 160,
+         "k1": 160,
+         "p1": 9,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 3,
+         "id": "chapati",
+         "n": "Chapati / poli",
+         "s": "1 × 2 medium · 6 g protein",
+         "kc": 200,
+         "k1": 200,
+         "p1": 6,
+         "q": 1,
+         "u": "2 medium"
+        },
+        {
+         "i": 4,
+         "id": "dahi",
+         "n": "Dahi",
+         "s": "1 katori · 6 g protein",
+         "kc": 100,
+         "k1": 100,
+         "p1": 6,
+         "q": 1,
+         "u": "1 katori"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Varan",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "varan",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 90,
+       "p": 3,
+       "per": 0,
+       "pOk": false,
+       "n": 1,
+       "rows": [
+        {
+         "i": 5,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 520,
+       "p": 26,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 6,
+         "id": "paneer",
+         "n": "Paneer bhurji",
+         "s": "1 katori · 20 g protein",
+         "kc": 320,
+         "k1": 320,
+         "p1": 20,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 7,
+         "id": "chapati",
+         "n": "Chapati / poli",
+         "s": "1 × 2 medium · 6 g protein",
+         "kc": 200,
+         "k1": 200,
+         "p1": 6,
+         "q": 1,
+         "u": "2 medium"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Varan",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "varan",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      }
+     ],
+     "again": "Add today",
+     "full": {
+      "done": true,
+      "t": "Counts toward learning your burn."
+     },
+     "split": {
+      "per": 35,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 9,
+        "f": 0.2571428571428571
+       },
+       {
+        "l": "Lunch",
+        "p": 21,
+        "f": 0.6
+       },
+       {
+        "l": "Dinner",
+        "p": 26,
+        "f": 0.7428571428571429
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 360,
+        "pct": 25
+       },
+       {
+        "l": "Lunch",
+        "k": 460,
+        "pct": 32
+       },
+       {
+        "l": "Snacks",
+        "k": 90,
+        "pct": 6
+       },
+       {
+        "l": "Dinner",
+        "k": 520,
+        "pct": 36
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "0 of 37 main meals reached 35 g. Breakfast short most, by about 26 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      },
+      {
+       "t": "Food and your mornings",
+       "s": "Last eaten yesterday at 21:47 (late). Late and large dinners: 8 more of each to read.",
+       "href": "#review-links",
+       "icon": "heart",
+       "c": "heart"
+      }
+     ]
     }
    },
    {
@@ -26408,6 +29808,865 @@
       }
      ],
      "start": null
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.225,
+       "c": "fuel",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1240,
+      "over": false,
+      "eaten": 360,
+      "target": 1600,
+      "f": 0.225,
+      "targetTxt": "1,600",
+      "targetSure": "17 complete days · fairly sure",
+      "burn": "1,994",
+      "burnSure": "33 complete days · sure",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 9,
+        "of": 135,
+        "f": 0.06666666666666667
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 4,
+        "of": 30,
+        "f": 0.13333333333333333
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "Breakfast was light on protein. 126 g protein to go. 1 scoop whey protein + 1 katori matki usal + 1 katori dahi gives 39 g for 380 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0.9,
+      "at": 13.5,
+      "crossed": false,
+      "p": 9,
+      "target": 135
+     },
+     "due": {
+      "done": false,
+      "id": "meal",
+      "c": "fuel",
+      "icon": "moon",
+      "t": "Dinner not logged",
+      "s": "",
+      "b": "Log dinner",
+      "go": {
+       "act": "addto",
+       "d": {
+        "m": "dinner"
+       }
+      },
+      "picks": []
+     },
+     "find": null,
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 360,
+       "p": 9,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 270,
+         "k1": 270,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        },
+        {
+         "i": 1,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "460",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        },
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "90",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "snack"
+          }
+         }
+        },
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "520",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        },
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": {
+      "done": false,
+      "t": "Still going: left out of your burn until each meal is logged or skipped."
+     },
+     "split": {
+      "per": 35,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 9,
+        "f": 0.2571428571428571
+       },
+       {
+        "l": "Lunch",
+        "p": 0,
+        "f": 0
+       },
+       {
+        "l": "Dinner",
+        "p": 0,
+        "f": 0
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 360,
+        "pct": 100
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "0 of 37 main meals reached 35 g. Breakfast short most, by about 26 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      },
+      {
+       "t": "Food and your mornings",
+       "s": "Last eaten yesterday at 21:47 (late). Late and large dinners: 8 more of each to read.",
+       "href": "#review-links",
+       "icon": "heart",
+       "c": "heart"
+      }
+     ]
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.225,
+       "c": "fuel",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 170,
+      "over": false,
+      "eaten": 1430,
+      "target": 1600,
+      "f": 0.89375,
+      "targetTxt": "1,600",
+      "targetSure": "17 complete days · fairly sure",
+      "burn": "1,994",
+      "burnSure": "33 complete days · sure",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 59,
+        "of": 135,
+        "f": 0.43703703703703706
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 16,
+        "of": 30,
+        "f": 0.5333333333333333
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "76 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 5,
+      "part": 0.9,
+      "at": 13.5,
+      "crossed": false,
+      "p": 59,
+      "target": 135
+     },
+     "due": null,
+     "find": {
+      "m": "dinner",
+      "l": "Find dinner"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 360,
+       "p": 9,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 270,
+         "k1": 270,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        },
+        {
+         "i": 1,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 460,
+       "p": 21,
+       "per": 35,
+       "pOk": false,
+       "n": 3,
+       "rows": [
+        {
+         "i": 2,
+         "id": "dal",
+         "n": "Dal",
+         "s": "1 katori · 9 g protein",
+         "kc": 160,
+         "k1": 160,
+         "p1": 9,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 3,
+         "id": "chapati",
+         "n": "Chapati / poli",
+         "s": "1 × 2 medium · 6 g protein",
+         "kc": 200,
+         "k1": 200,
+         "p1": 6,
+         "q": 1,
+         "u": "2 medium"
+        },
+        {
+         "i": 4,
+         "id": "dahi",
+         "n": "Dahi",
+         "s": "1 katori · 6 g protein",
+         "kc": 100,
+         "k1": 100,
+         "p1": 6,
+         "q": 1,
+         "u": "1 katori"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Varan",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "varan",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 90,
+       "p": 3,
+       "per": 0,
+       "pOk": false,
+       "n": 1,
+       "rows": [
+        {
+         "i": 5,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 520,
+       "p": 26,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 6,
+         "id": "paneer",
+         "n": "Paneer bhurji",
+         "s": "1 katori · 20 g protein",
+         "kc": 320,
+         "k1": 320,
+         "p1": 20,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 7,
+         "id": "chapati",
+         "n": "Chapati / poli",
+         "s": "1 × 2 medium · 6 g protein",
+         "kc": 200,
+         "k1": 200,
+         "p1": 6,
+         "q": 1,
+         "u": "2 medium"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Varan",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "varan",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      }
+     ],
+     "again": "Add today",
+     "full": {
+      "done": true,
+      "t": "Counts toward learning your burn."
+     },
+     "split": {
+      "per": 35,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 9,
+        "f": 0.2571428571428571
+       },
+       {
+        "l": "Lunch",
+        "p": 21,
+        "f": 0.6
+       },
+       {
+        "l": "Dinner",
+        "p": 26,
+        "f": 0.7428571428571429
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 360,
+        "pct": 25
+       },
+       {
+        "l": "Lunch",
+        "k": 460,
+        "pct": 32
+       },
+       {
+        "l": "Snacks",
+        "k": 90,
+        "pct": 6
+       },
+       {
+        "l": "Dinner",
+        "k": 520,
+        "pct": 36
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "0 of 37 main meals reached 35 g. Breakfast short most, by about 26 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      },
+      {
+       "t": "Food and your mornings",
+       "s": "Last eaten yesterday at 21:47 (late). Late and large dinners: 8 more of each to read.",
+       "href": "#review-links",
+       "icon": "heart",
+       "c": "heart"
+      }
+     ]
     }
    },
    {
@@ -26643,6 +30902,865 @@
       }
      ],
      "start": null
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.225,
+       "c": "fuel",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1240,
+      "over": false,
+      "eaten": 360,
+      "target": 1600,
+      "f": 0.225,
+      "targetTxt": "1,600",
+      "targetSure": "17 complete days · fairly sure",
+      "burn": "1,994",
+      "burnSure": "33 complete days · sure",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 9,
+        "of": 135,
+        "f": 0.06666666666666667
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 4,
+        "of": 30,
+        "f": 0.13333333333333333
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "Breakfast was light on protein. 126 g protein to go. 1 scoop whey protein + 1 katori matki usal + 1 katori dahi gives 39 g for 380 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0.9,
+      "at": 13.5,
+      "crossed": false,
+      "p": 9,
+      "target": 135
+     },
+     "due": {
+      "done": false,
+      "id": "meal",
+      "c": "fuel",
+      "icon": "moon",
+      "t": "Dinner not logged",
+      "s": "",
+      "b": "Log dinner",
+      "go": {
+       "act": "addto",
+       "d": {
+        "m": "dinner"
+       }
+      },
+      "picks": []
+     },
+     "find": null,
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 360,
+       "p": 9,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 270,
+         "k1": 270,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        },
+        {
+         "i": 1,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "460",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        },
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "90",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "snack"
+          }
+         }
+        },
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "Yesterday’s",
+         "s": "520",
+         "icon": "copy",
+         "go": {
+          "act": "copy",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        },
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": {
+      "done": false,
+      "t": "Still going: left out of your burn until each meal is logged or skipped."
+     },
+     "split": {
+      "per": 35,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 9,
+        "f": 0.2571428571428571
+       },
+       {
+        "l": "Lunch",
+        "p": 0,
+        "f": 0
+       },
+       {
+        "l": "Dinner",
+        "p": 0,
+        "f": 0
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 360,
+        "pct": 100
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "0 of 37 main meals reached 35 g. Breakfast short most, by about 26 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      },
+      {
+       "t": "Food and your mornings",
+       "s": "Last eaten yesterday at 21:47 (late). Late and large dinners: 8 more of each to read.",
+       "href": "#review-links",
+       "icon": "heart",
+       "c": "heart"
+      }
+     ]
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.89375,
+       "c": "fuel",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.225,
+       "c": "fuel",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 170,
+      "over": false,
+      "eaten": 1430,
+      "target": 1600,
+      "f": 0.89375,
+      "targetTxt": "1,600",
+      "targetSure": "17 complete days · fairly sure",
+      "burn": "1,994",
+      "burnSure": "33 complete days · sure",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 59,
+        "of": 135,
+        "f": 0.43703703703703706
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 16,
+        "of": 30,
+        "f": 0.5333333333333333
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "76 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 5,
+      "part": 0.9,
+      "at": 13.5,
+      "crossed": false,
+      "p": 59,
+      "target": 135
+     },
+     "due": null,
+     "find": {
+      "m": "dinner",
+      "l": "Find dinner"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 360,
+       "p": 9,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 270,
+         "k1": 270,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        },
+        {
+         "i": 1,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 460,
+       "p": 21,
+       "per": 35,
+       "pOk": false,
+       "n": 3,
+       "rows": [
+        {
+         "i": 2,
+         "id": "dal",
+         "n": "Dal",
+         "s": "1 katori · 9 g protein",
+         "kc": 160,
+         "k1": 160,
+         "p1": 9,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 3,
+         "id": "chapati",
+         "n": "Chapati / poli",
+         "s": "1 × 2 medium · 6 g protein",
+         "kc": 200,
+         "k1": 200,
+         "p1": 6,
+         "q": 1,
+         "u": "2 medium"
+        },
+        {
+         "i": 4,
+         "id": "dahi",
+         "n": "Dahi",
+         "s": "1 katori · 6 g protein",
+         "kc": 100,
+         "k1": 100,
+         "p1": 6,
+         "q": 1,
+         "u": "1 katori"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Varan",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "varan",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 90,
+       "p": 3,
+       "per": 0,
+       "pOk": false,
+       "n": 1,
+       "rows": [
+        {
+         "i": 5,
+         "id": "chai",
+         "n": "Chai",
+         "s": "1 cup · 3 g protein",
+         "kc": 90,
+         "k1": 90,
+         "p1": 3,
+         "q": 1,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 520,
+       "p": 26,
+       "per": 35,
+       "pOk": false,
+       "n": 2,
+       "rows": [
+        {
+         "i": 6,
+         "id": "paneer",
+         "n": "Paneer bhurji",
+         "s": "1 katori · 20 g protein",
+         "kc": 320,
+         "k1": 320,
+         "p1": 20,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 7,
+         "id": "chapati",
+         "n": "Chapati / poli",
+         "s": "1 × 2 medium · 6 g protein",
+         "kc": 200,
+         "k1": 200,
+         "p1": 6,
+         "q": 1,
+         "u": "2 medium"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Varan",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "varan",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      }
+     ],
+     "again": "Add today",
+     "full": {
+      "done": true,
+      "t": "Counts toward learning your burn."
+     },
+     "split": {
+      "per": 35,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 9,
+        "f": 0.2571428571428571
+       },
+       {
+        "l": "Lunch",
+        "p": 21,
+        "f": 0.6
+       },
+       {
+        "l": "Dinner",
+        "p": 26,
+        "f": 0.7428571428571429
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 360,
+        "pct": 25
+       },
+       {
+        "l": "Lunch",
+        "k": 460,
+        "pct": 32
+       },
+       {
+        "l": "Snacks",
+        "k": 90,
+        "pct": 6
+       },
+       {
+        "l": "Dinner",
+        "k": 520,
+        "pct": 36
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "0 of 37 main meals reached 35 g. Breakfast short most, by about 26 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      },
+      {
+       "t": "Food and your mornings",
+       "s": "Last eaten yesterday at 21:47 (late). Late and large dinners: 8 more of each to read.",
+       "href": "#review-links",
+       "icon": "heart",
+       "c": "heart"
+      }
+     ]
     }
    }
   ],

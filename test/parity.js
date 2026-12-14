@@ -23,6 +23,21 @@ piece('ui.js', /^const MEAL_IC = .*$/m);
 piece('flow.js', /^function proteinDue\(\)[\s\S]*?\n}\n/m);
 piece('view-today.js', /^function nextAction\(\)[\s\S]*?\n}\n/m);
 piece('native.js', /^const plainText = [\s\S]*?(?=\n\/\/ Food, drawn by the shell)/m);
+// Food as the shell draws it (native.js shellFood): the coach line, the day's colour, the usual foods, the two rows under
+// the day (view-food.js), the protein blocks (play.js), the Due card (flow.js) and the timeline link, from the page's files.
+piece('native.js', /^const dcol = [\s\S]*?(?=\n\/\/ Heart, drawn by the shell)/m);
+piece('view-food.js', /^function coach\([\s\S]*?\n}\n/m);
+piece('view-food.js', /^function dayColor.*$/m);
+piece('view-food.js', /^const FSUM_KEY[\s\S]*?^function fsumOpen.*$/m);
+piece('view-food.js', /^function usualFor[\s\S]*?\n}\n/m);
+piece('view-food.js', /^function proteinLineText[\s\S]*?\n}\n/m);
+piece('view-food.js', /^function foodHrvText[\s\S]*?\n}\n/m);
+piece('ui.js', /^function sure\(frac[\s\S]*?\n}\n/m);
+piece('ui.js', /^function burnSure[\s\S]*?\n}\n/m);
+piece('play.js', /^function blockPlan[\s\S]*?\n}\n/m);
+piece('flow.js', /^const DUE = [\s\S]*?\n};\n/m);
+piece('flow.js', /^const DONE_WORDS = .*$/m);
+piece('view-timeline.js', /^function tlCompact.*$/m);
 
 // The engine on a page without a browser, whose clock reads noon on `today` (or the time given).
 function engine(today, hm = '12:00') {
@@ -31,7 +46,7 @@ function engine(today, hm = '12:00') {
   const ctx = {
     console, Date: D, Math, JSON, Number, String, Object, Array, Set, Map, Intl, setTimeout, clearTimeout,
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
-    NEV: {}, censusPut: () => {}, toast: () => {}, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} },
+    NEV: {}, FLOW: { show: {} }, censusPut: () => {}, toast: () => {}, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} },
   };
   ctx.self = ctx; ctx.window = ctx;
   vm.createContext(ctx);
@@ -812,7 +827,7 @@ function ref() {
     checkWord: CHECK_WORD, tooFew: TOO_FEW, dayTagWords: DAYTAGS, dayTagAsk: DAYTAG_ASK, bmiCuts: BMI_CUTS,
     progDays: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, p.days])),
     exd: Object.fromEntries(Object.entries(EXD).map(([k, e]) => [k, { n: e.n, eq: e.eq, demand: e.demand, sh: e.sh, hits: e.hits }])),
-    home: HOME, shoulderSub: SHOULDER_SUB, mealIcon: MEAL_IC,
+    home: HOME, shoulderSub: SHOULDER_SUB, mealIcon: MEAL_IC, usual: USUAL, gap: GAP,
     openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
   })`, c)));
 }
@@ -1053,7 +1068,9 @@ const FRONT_AT = ['03:30', '07:15', '10:00', '13:00', '19:30', '22:45'];
 function frontAt(state, hm) {
   const c = engine(TODAY, hm);
   c.raw = JSON.parse(JSON.stringify(state));
-  return { hm, today: JSON.parse(JSON.stringify(vm.runInContext('var S = sanitize(raw); var day = todayKey(); shellToday()', c))) };
+  const get = code => JSON.parse(JSON.stringify(vm.runInContext(code, c)));
+  // Food for today, and for yesterday (a day gone: no Due card, Again reads Add today, the day after is open).
+  return { hm, today: get('var S = sanitize(raw); var day = todayKey(); shellToday()'), food: get('shellFood()'), past: get('day = shift(todayKey(), -1); shellFood()') };
 }
 function expectedModel(raw, prep = '') {
   const c = engine(TODAY);
