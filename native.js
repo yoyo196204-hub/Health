@@ -873,7 +873,7 @@ function shellPush() {
     const cover = !!overlay || QUICK.on || (!!pop && !sheet) || (document.body.classList.contains('sheet-open') && !sheet && !leaving);
     SHELL.sheet = !!sheet || !!leaving;
     SHELL.drawn = !cover && screen;
-    const msg = JSON.stringify({ tab, cover, today, food, heart, insights, you, sheet, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
+    const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, sheet, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
   });
 }
@@ -883,15 +883,26 @@ function shellToast(msg, ms, action) {
   nat('shellToast', JSON.stringify({ msg: plainText(msg), ms: ms || 2400, label: SHELL.toastFn ? plainText(action.label) : '' }));
 }
 // A tap in the shell: the same act as the page's own button, or a link.
+// The frame's + always opens the log: a second tap that arrives while it is opening (or one queued while the page
+// was still loading) must not shut it again, as the page's own + does. Whatever happens, the frame is then told
+// afresh where the page is, so it never keeps its screen over a sheet that opened.
 NEV.act = r => {
-  if (r?.act && /^[a-z]{1,20}$/.test(r.act)) {
-    const el = document.createElement('button');
-    el.dataset.act = r.act;
-    for (const [a, v] of Object.entries(r.d || {})) if (/^[a-z]{1,12}$/.test(a)) el.dataset[a] = String(v).slice(0, 60);
-    el.hidden = true; document.body.appendChild(el); el.click(); el.remove();
-  }
-  if (r?.href && /^#[a-z-]{1,30}$/.test(r.href)) location.hash = r.href;
+  try {
+    if (r?.act === 'log' && pop?.kind === 'log') { /* already open */ }
+    else if (r?.act && /^[a-z]{1,20}$/.test(r.act)) {
+      const el = document.createElement('button');
+      el.dataset.act = r.act;
+      for (const [a, v] of Object.entries(r.d || {})) if (/^[a-z]{1,12}$/.test(a)) el.dataset[a] = String(v).slice(0, 60);
+      el.hidden = true; document.body.appendChild(el);
+      try { el.click(); } finally { el.remove(); }
+    }
+    if (r?.href && /^#[a-z-]{1,30}$/.test(r.href)) location.hash = r.href;
+  } catch (e) { logError(e, 'shell:act'); }
+  shellSync();
 };
+// The frame asks again when what it was waiting for has not come (Shell.kt): the same message is sent even if unchanged.
+function shellSync() { SHELL.last = ''; shellPush(); }
+NEV.shellSync = shellSync;
 NEV.toastAct = () => { const f = SHELL.toastFn; SHELL.toastFn = null; if (f) f(); };
 // Loaded: this file ran to the end.
 (self.LOADED ||= []).push('native.js');

@@ -773,7 +773,15 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       else assert.strictEqual(await cover(), true, `${act}: the sheet covers the shell's Today`);
       // A meal's + opens that meal's add page; the others open a sheet.
       if (kind) { assert.ok(await p2.evaluate(() => !!document.querySelector('#sheet .sheet')), `${act}: a sheet is up`); assert.strictEqual(await p2.evaluate(() => pop?.kind), kind); }
-      else assert.deepStrictEqual(await p2.evaluate(() => [overlay?.type, overlay?.key]), ['add', 'breakfast']);
+      // A second + from the shell (a double tap, or one queued while the page loaded) leaves the log open, and the
+      // shell is told again where the page is.
+      if (act === 'log') {
+        const n = await p2.evaluate(() => window.__sh.length);
+        await p2.evaluate(() => __fromNative('act', { act: 'log', d: {} })); await p2.waitForTimeout(200);
+        assert.strictEqual(await p2.evaluate(() => pop?.kind), 'log', 'a second + does not shut the log');
+        assert.ok(await p2.evaluate(() => window.__sh.length) > n && await cover() === true, 'the shell is told again');
+      }
+      if (!kind) assert.deepStrictEqual(await p2.evaluate(() => [overlay?.type, overlay?.key]), ['add', 'breakfast']);
       if (act === 'weigh') {
         const v0 = await p2.evaluate(() => +document.querySelector('#wgin').value);
         await p2.tap('#sheet .step[data-d="1"]'); await p2.waitForTimeout(150);

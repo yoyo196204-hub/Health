@@ -121,7 +121,10 @@ function banners() {
   return note + (failed ? `<p class="flag banner">${failed}</p>` : '');
 }
 // A failure in one screen must never blank the app or touch stored data.
-function render() {
+// The frame (Shell.kt) is told where the page is after every drawing, even one that failed part way: a drawing that
+// threw before telling it left the frame's own screen on top of a sheet that had opened underneath, so + looked stuck.
+function render() { try { renderPage(); } finally { shellPush(); } }
+function renderPage() {
   if (!viewOnly || memoDay !== todayKey()) memo.clear();
   viewOnly = false; memoDay = todayKey(); softQueued = false;
   // The step target's fortnightly look, then the week's calorie target (model.js).
@@ -165,9 +168,12 @@ function render() {
   $('#tabs').style.setProperty('--on', TABS.includes(tab) ? 1 : 0);
   $('#tabs').style.setProperty('--tc', TABC[tab] || 'var(--accent)');
   document.documentElement.classList.toggle('still', !motionOK());
-  wideAfter(); if (only && docked === document.body.classList.contains('docked')) fitNums($('#sheet')); else fitAfter(); sheetEntered(); sheetTakeAfter(); sheetLift(); settle(); ctxAfter(); depthAfter(); zonesAfter(); liveKick(); labKick(); bxKick();  stuKick(); toysAfter(); tlAfter();
-  warm();
-  shellPush();
+  // Each finishing touch on its own: one that throws is logged and the rest still run (a sheet left without its
+  // entrance, or the frame left untold, is a sheet that never appears).
+  const fit = () => { if (only && docked === document.body.classList.contains('docked')) fitNums($('#sheet')); else fitAfter(); };
+  for (const f of [wideAfter, fit, sheetEntered, sheetTakeAfter, sheetLift, settle, ctxAfter, depthAfter, zonesAfter, liveKick, labKick, bxKick, stuKick, toysAfter, tlAfter, warm]) {
+    try { f(); } catch (e) { logError(e, 'render:after'); }
+  }
 }
 // The other tabs, worked out ahead in the phone's idle moments after a screen is drawn: their figures land in the
 // cache, so moving to them later is a redraw, not a recalculation. One part per idle moment, and only while the
