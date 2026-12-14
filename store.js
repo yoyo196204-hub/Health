@@ -29,6 +29,8 @@ const SETTINGS = {
   haptics: [['full', 'subtle', 'off'], 'full'], sound: [['key', 'all', 'off'], 'key'], sndRing: [['follow', 'always'], 'follow'], sndVol: [['soft', 'normal', 'loud'], 'normal'], motion: [['system', 'full', 'reduced'], 'system'], theme: [['system', 'light', 'dark'], 'system'],
   // Evening (view-today.js): from this hour (or from 18:00 with the phone dark) until 5 in the morning Today is the calm one.
   evening: [['off', '20', '21', '22'], '21'],
+  // Bean, the creature on Today whose mood is the morning's recovery and whose eyelids are last night's sleep (Pet.kt).
+  pet: [['on', 'off'], 'on'],
   // Gestures and opening where you need it (flow.js). Shake to undo is off unless turned on (it replaced 'shake',
   // which was on for everyone who never chose).
   shakeUndo: [['on', 'off'], 'off'], amOpen: [['on', 'off'], 'on'], mealOpen: [['on', 'off'], 'on'],

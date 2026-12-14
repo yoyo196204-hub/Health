@@ -170,6 +170,7 @@ function vSetFeel() {
     ${sec('Motion', seg('motion', [['system', 'As the phone'], ['full', 'Full'], ['reduced', 'Reduced']], s.motion) + para('Reduced: no motion.'))}
     ${sec('Theme', seg('theme', [['system', 'As the phone'], ['light', 'Light'], ['dark', 'Dark']], s.theme))}
     ${sec('Evening', seg('evening', [['off', 'Off'], ['20', '8 pm'], ['21', '9 pm'], ['22', '10 pm']], s.evening))}
+    ${sec('Pet', seg('pet', [['on', 'On'], ['off', 'Off']], s.pet) + para('Bean sits beside the greeting on Today. Its mood is this morning’s recovery and its eyelids are last night’s sleep. Tap it or pull it.'))}
     ${meterSection()}`;
 }
 
@@ -388,6 +389,7 @@ function setAct(a, el) {
     case 'battask': nat('batteryAsk'); buzz('tick'); return true;
     case 'trybuzz': { const was = s.haptics; if (was === 'off') toast('Haptics are off'); buzz(v); return true; }
     case 'motion': return set('motion', v);
+    case 'pet': return set('pet', v);
     case 'devmeter': meterDevSet(v === 'on'); buzz('tick'); render(); return true;
     case 'meterstart': meterStart(); buzz('tick'); render(); return true;
     case 'meterstop': meterStop(true); return true;

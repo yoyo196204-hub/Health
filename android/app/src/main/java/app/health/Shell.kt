@@ -190,7 +190,7 @@ class TodayData(
     val greet: String, val date: String, val next: NextV, val rec: RingV, val fuel: RingV, val eaten: Int, val target: Int,
     val sleep: RingV, val line2: String, val meals: List<MealV>, val weightToday: Double?, val weightTrend: String,
     val weightRate: String?, val spark: List<Pair<Float, Float>>, val span: Int, val steps: Int?, val stepGoal: Int, val active: Int?,
-    val insights: List<InsightV>, val startLeft: Int?, val startStrap: Boolean,
+    val insights: List<InsightV>, val startLeft: Int?, val startStrap: Boolean, val pet: Boolean = true,
 ) {
     companion object {
         private fun ring(o: JSONObject?) = RingV(
@@ -216,6 +216,7 @@ class TodayData(
                 steps = s.intOrNull("v"), stepGoal = s.optInt("goal", 0), active = s.intOrNull("active"),
                 insights = t.optJSONArray("insights").list { InsightV(it.optString("t"), it.optString("c"), it.optString("href")) },
                 startLeft = start?.optInt("left"), startStrap = start?.optBoolean("strap") ?: false,
+                pet = t.optBoolean("pet", true),
             )
         }
     }

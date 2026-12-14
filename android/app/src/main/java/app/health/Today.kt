@@ -142,6 +142,7 @@ private fun Header(d: TodayData, go: (Go) -> Unit, modifier: Modifier) {
             Txt(d.greet, 29.sp, P.ink, FontWeight.Bold, spacing = (-0.4).sp)
             Txt(d.date, 14.sp, P.soft, FontWeight.Medium)
         }
+        if (d.pet) Pet(d.rec.z, d.sleep.f, Modifier.padding(end = 10.dp))
         YouButton(go)
     }
 }

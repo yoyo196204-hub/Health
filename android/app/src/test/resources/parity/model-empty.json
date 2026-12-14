@@ -40,6 +40,7 @@
    "motion": "system",
    "theme": "system",
    "evening": "21",
+   "pet": "on",
    "shakeUndo": "off",
    "amOpen": "on",
    "mealOpen": "on",
@@ -7077,7 +7078,8 @@
      "start": {
       "left": 7,
       "strap": false
-     }
+     },
+     "pet": true
     },
     "food": {
      "k": "2026-11-20",
@@ -8742,7 +8744,8 @@
      "start": {
       "left": 7,
       "strap": false
-     }
+     },
+     "pet": true
     },
     "food": {
      "k": "2026-11-20",
@@ -10432,7 +10435,8 @@
      "start": {
       "left": 7,
       "strap": false
-     }
+     },
+     "pet": true
     },
     "food": {
      "k": "2026-11-20",
@@ -12122,7 +12126,8 @@
      "start": {
       "left": 7,
       "strap": false
-     }
+     },
+     "pet": true
     },
     "food": {
      "k": "2026-11-20",
@@ -13812,7 +13817,8 @@
      "start": {
       "left": 7,
       "strap": false
-     }
+     },
+     "pet": true
     },
     "food": {
      "k": "2026-11-20",
@@ -15493,7 +15499,8 @@
      "start": {
       "left": 7,
       "strap": false
-     }
+     },
+     "pet": true
     },
     "food": {
      "k": "2026-11-20",

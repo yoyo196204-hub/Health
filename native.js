@@ -575,6 +575,7 @@ function shellToday() {
     steps: { v: S.steps[k] ?? null, goal: factOf('stepTarget').value, active: A.n ? Math.round(A.who) : null },
     insights: H.map(x => ({ t: plainText(x.t), c: colourOf({ food: '--fuel', heart: '--heart', sleep: '--sleep', body: '--body', move: '--move', train: '--move' }[x.dom]), href: x.href })),
     start: early ? { left: DATA_MIN - dataDays(), strap: strapInUse() } : null,
+    pet: S.settings.pet !== 'off',
   };
 }
 // Food, drawn by the shell (android/app/src/main/java/app/health/Food.kt): the diary of the day being shown, as plain
