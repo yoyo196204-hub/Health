@@ -1,5 +1,5 @@
 'use strict';
-// Big screens: the OnePlus Pad 3 (about 1,413 × 1,000 in landscape, 1,000 × 1,413 upright) and any window 900 px or
+// Big screens: the OnePlus Pad 3 (about 1,413 × 1,000 in landscape, 1,000 × 1,413 upright) and any window 700 px or
 // wider. Phones never reach any of this: every rule here asks the screen's width first.
 //
 // - Food as two panes: the day's diary on the left, adding (search, lists, quick add) always open on the right.
@@ -10,7 +10,7 @@
 // - Keyboard (the Pad's keyboard cover): 1–4 the tabs, N the log sheet, / food search, Escape closes. Never while
 //   typing in a field.
 
-const WIDE = matchMedia('(min-width: 900px)');
+const WIDE = matchMedia('(min-width: 700px)');
 const SIDEQ = matchMedia('(min-width: 1100px) and (orientation: landscape)');
 const PANE = { m: null };
 

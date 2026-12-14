@@ -1839,11 +1839,11 @@ table.cal.bands td.bv { min-width: 64px; }
 .setpage .seg button { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
 
 /* ---------- tablets and wide windows (the OnePlus Pad 3 in landscape, about 1,400 × 1,000) ---------- */
-/* At 900 px and wider the four tabs and the log button move into a rail down the left edge, and each tab's cards
+/* At 700 px and wider the four tabs and the log button move into a rail down the left edge, and each tab's cards
    flow into columns as wide as a phone (two on the Pad, three past 1,700 px), so nothing is drawn wider than it was
    designed for and the screen is used edge to edge. Pages (adding food, settings, the strap) stay one column, a
    little wider. body.dash is set by app.js render() on the tabs only. */
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   :root { --rail: 96px; --gut: 24px; --tabh: 0px; }
   body { padding-left: calc(var(--rail) + env(safe-area-inset-left)); padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
   body.adding, body.setting { padding-left: 0; }
@@ -1871,7 +1871,7 @@ table.cal.bands td.bv { min-width: 64px; }
   body.adding .sheet, body.setting .sheet { left: 0; }
   .addfoot { padding-inline: max(var(--gut), calc(50% - 400px)); }
 }
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   body.dash #view.one { columns: auto; }
   body.dash #view.one > :not(header, .subnav, .ckbanner, .banner) { max-width: 820px; }
   /* Rows of chips scroll inside the page's own edges, fading out where more are waiting. */
@@ -1880,10 +1880,10 @@ table.cal.bands td.bv { min-width: 64px; }
 }
 @media (min-width: 1700px) { body.dash main { max-width: 1900px; columns: 3 380px; } }
 /* A wide screen that is short (a tablet in landscape with the keyboard up): the rail's labels give way. */
-@media (min-width: 900px) and (max-height: 560px) { #tabs { padding-top: calc(86px + env(safe-area-inset-top)); } #tabs a { height: 50px; font-size: 0; gap: 0; } }
+@media (min-width: 700px) and (max-height: 560px) { #tabs { padding-top: calc(86px + env(safe-area-inset-top)); } #tabs a { height: 50px; font-size: 0; gap: 0; } }
 
 /* ---------- tablets: Food as two panes, detail beside the list, chart labels (wide.js) ---------- */
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   /* Food: the day's diary on the left, adding always open on the right. The pane stays in view while the diary
      scrolls, and its list scrolls inside it. */
   body.dash #view > .fsplit { column-span: all; }
@@ -1934,7 +1934,7 @@ body.docked .sheet { --gut: 22px; }
 .seg.scroll { overflow-x: visible; }
 .seg.scroll button { flex: 1 1 0; min-width: 0; padding-inline: 2px; }
 
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   /* The rail's colour runs the page's whole height, also past the first screen (a capture, an overscroll). */
   body { background: linear-gradient(to right, var(--bar) calc(var(--rail) + env(safe-area-inset-left)), var(--bg) 0); }
   body.adding, body.setting { background: var(--bg); }
@@ -2048,7 +2048,7 @@ html.still .updcard.busy .updbar i { animation: none; }
 .tlchips { padding-top: 0; }
 .tlins p { margin: 0; }
 .tlins p + p { margin-top: 4px; }
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   body.tlpage main { max-width: 1320px; }
   .tlgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 30%); gap: 0 28px; align-items: start; }
   .tlread { height: 84px; }
