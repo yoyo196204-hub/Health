@@ -319,7 +319,7 @@ function tagRow() {
 const LOGX = { strap: false };
 function vLog() {
   const k = overlay ? day : tab === 'food' ? day : todayKey(), m = nextMeal(), when = k === todayKey() ? 'today' : dateLabel(k, { weekday: 'long', day: 'numeric', month: 'short' });
-  const tile = (icn, c, l, s, at, next) => `<${at.startsWith('href') ? 'a' : 'button'} class="qa ${next ? 'next' : ''}" ${at} style="--c:${c}"><span class="qi">${ic(icn)}</span><span class="ql">${l}</span>${s ? `<span class="qs">${s}</span>` : ''}</${at.startsWith('href') ? 'a' : 'button'}>`;
+  const tile = (icn, c, l, s, at, next) => `<${at.startsWith('href') ? 'a' : 'button'} class="qa ${next ? 'next' : ''}" ${at} style="--c:${c}" data-i="${icn}"><span class="qi">${ic(icn)}</span><span class="ql">${l}</span>${s ? `<span class="qs">${s}</span>` : ''}</${at.startsWith('href') ? 'a' : 'button'}>`;
   const meals = MEALS.map(([mm, l]) => { const t = totals(k, mm); return tile(MEAL_IC[mm], 'var(--fuel)', l, t.n ? `${fmt(t.k)} kcal` : '', `data-act="addto" data-m="${mm}" data-k="${k}"`, mm === m && k === todayKey()); }).join('');
   const strap = strapInUse(), open = strap || LOGX.strap;
   const strapTiles = `${tile('strap', 'var(--heart)', 'Strap', HR.conn === 'on' ? `${HR.bpm ?? DASH} bpm`
