@@ -625,7 +625,7 @@ html.still *, html.still *::before, html.still *::after { animation-duration: .0
 .pbar { display: grid; grid-template-columns: 74px 1fr 64px; gap: 10px; align-items: center; font-size: 13px; }
 .pbar b { text-align: right; font-style: normal; font-variant: normal; font-weight: 650; font-stretch: normal; font-size: 13px; line-height: normal; font-family: var(--sans); font-variant-numeric: tabular-nums; }
 .pbar .meter2 { height: 10px; }
-@keyframes grow { from { transform: scaleY(0); } }
+@keyframes bar-grow { from { transform: scaleY(0); } }
 
 /* =====================================================================================================
    Food: adding
@@ -756,7 +756,7 @@ html.still *, html.still *::before, html.still *::after { animation-duration: .0
 .lneed span { font-size: 11.5px; padding: 4px 9px; border-radius: 999px; background: var(--bg3); color: var(--soft); }
 .wdbars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 96px; margin: 12px 0 4px; }
 .wdbars div { display: grid; grid-template-rows: 1fr auto auto; height: 100%; gap: 3px; text-align: center; min-width: 0; }
-.wdbars i { align-self: end; display: block; border-radius: 7px 7px 3px 3px; background: color-mix(in srgb, var(--fuel) 55%, var(--track)); min-height: 3px; animation: grow .8s var(--spring) both; transform-origin: bottom; }
+.wdbars i { align-self: end; display: block; border-radius: 7px 7px 3px 3px; background: color-mix(in srgb, var(--fuel) 55%, var(--track)); min-height: 3px; animation: bar-grow .8s var(--spring) both; transform-origin: bottom; }
 .wdbars .we i { background: var(--fuel); }
 .wdbars b { font-style: normal; font-variant: normal; font-weight: 650; font-stretch: normal; font-size: 10.5px; line-height: normal; font-family: var(--sans); font-variant-numeric: tabular-nums; }
 .wdbars span { font: 600 10px var(--sans); color: var(--soft); }
@@ -903,7 +903,7 @@ html.still *, html.still *::before, html.still *::after { animation-duration: .0
 .sub.big { font-size: 16px; color: var(--ink); font-weight: 600; }
 .rfbars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: end; height: 150px; margin: 10px 0 4px; }
 .rfbars div { display: grid; grid-template-rows: 1fr auto auto; height: 100%; text-align: center; gap: 3px; }
-.rfbars i { align-self: end; display: block; border-radius: 8px 8px 3px 3px; background: color-mix(in srgb, var(--pro) 45%, var(--track)); min-height: 3px; animation: grow .8s var(--spring) both; transform-origin: bottom; }
+.rfbars i { align-self: end; display: block; border-radius: 8px 8px 3px 3px; background: color-mix(in srgb, var(--pro) 45%, var(--track)); min-height: 3px; animation: bar-grow .8s var(--spring) both; transform-origin: bottom; }
 .rfbars .best i { background: var(--good); } .rfbars b { font: 650 13.5px var(--sans); } .rfbars span { font-size: 11.5px; color: var(--soft); }
 .stats.lv { margin: 6px 0 2px; } .stats.lv b { font-size: 21px; } .stats.lv .sub { font-size: 11px; }
 .livech { width: 100%; height: 90px; display: block; margin: 8px 0 2px; background: var(--bg3); border-radius: 12px; }

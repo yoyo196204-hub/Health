@@ -2314,6 +2314,27 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(await page.evaluate(() => pop?.kind === 'log' && !!document.querySelector('#sheet .sheet') && !document.querySelector('#sheet .sheet.leaving')));
     await page.evaluate(() => closePop()); await page.waitForTimeout(1200);
   });
+  await test('a sheet whose rise stops part way (no frames coming) is put in place after a moment, and the error log says so', async () => {
+    await go('today'); await page.evaluate(() => scrollTo(0, 0));
+    const n0 = await page.evaluate(() => errList().length), SHEET_GUARD = await page.evaluate(() => SHEET_GUARD_MS);
+    // The phone that showed it: the sheet's rise froze a tenth of the way up. Here the rise is paused just after it starts.
+    await page.evaluate(() => { openPop({ kind: 'log' }); document.querySelector('#sheet .sheet')?.getAnimations().forEach(a => { a.currentTime = 40; a.pause(); }); });
+    await page.waitForTimeout(300);
+    const stuck = await sheetRect(), vh = await page.evaluate(() => innerHeight);
+    assert.ok(stuck && stuck.top > vh - stuck.h * 0.5, `the paused rise leaves it low (${stuck?.top} of ${vh})`);
+    await page.waitForTimeout(SHEET_GUARD + 300);
+    const rest = await sheetRect(), at = await page.evaluate(() => { const s = document.querySelector('#sheet .sheet'); return { anims: s.getAnimations().filter(a => a.playState !== 'finished').length, enter: s.classList.contains('enter') }; });
+    assert.ok(rest.top + rest.h >= vh - 2 && rest.top < vh - rest.h + 40, `it is put at rest (${rest.top}, ${rest.h} of ${vh})`);
+    assert.deepStrictEqual(at, { anims: 0, enter: false });
+    const log = await page.evaluate(n => errList().slice(0, errList().length - n).map(e => e.m), n0);
+    assert.ok(log.some(m => /A sheet stopped part way and was put in place \(its rise was still running\)/.test(m)), `logged: ${JSON.stringify(log)}`);
+    // A sheet that rises normally is not touched and logs nothing.
+    await page.evaluate(() => closePop()); await page.waitForTimeout(900);
+    const n1 = await page.evaluate(() => errList().length);
+    await openLog(); await page.waitForTimeout(SHEET_GUARD + 300);
+    assert.strictEqual(await page.evaluate(() => errList().length), n1);
+    await page.evaluate(() => { errClear(); closePop(); }); await page.waitForTimeout(900);
+  });
   await test('a sheet that is leaving is caught by a touch, follows the finger, and goes on from there', async () => {
     await openLog();
     const r0 = await sheetRect();

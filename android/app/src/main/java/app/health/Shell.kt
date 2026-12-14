@@ -1,6 +1,5 @@
 package app.health
 
-import android.webkit.WebView
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInHorizontally
@@ -61,7 +60,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
@@ -222,13 +220,14 @@ private val TABS = listOf(
 )
 
 @Composable
-fun Shell(a: MainActivity, s: ShellState, web: WebView) {
+fun Shell(a: MainActivity, s: ShellState) {
     val P = if (s.dark) Palette.dark else Palette.light
     val feel = remember(a) { Feelings(a.feel) { s.haptics } }
     CompositionLocalProvider(LocalPalette provides P, LocalFeel provides feel, LocalMotion provides s.motion, LocalYouDue provides s.youDue) {
-        Box(Modifier.fillMaxSize().background(P.bg)) {
+        // Clear where nothing native is drawn: the page is an ordinary view behind this layer (MainActivity), so it draws
+        // itself as any page does, and a touch that lands on no native control goes through to it.
+        Box(Modifier.fillMaxSize()) {
             val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
-            AndroidView(factory = { web }, modifier = Modifier.fillMaxSize().windowInsetsPadding(bars.union(WindowInsets.ime)))
 
             val today = s.today; val food = s.food
             // On a tablet the page's own wide layout is shown whole, its rail and + included (the frame's screens are

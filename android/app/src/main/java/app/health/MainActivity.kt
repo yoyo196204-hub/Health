@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.WindowManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -15,11 +16,14 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.compose.setContent
+import androidx.compose.ui.platform.ComposeView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.health.connect.client.PermissionController
 import androidx.webkit.WebViewAssetLoader
@@ -35,6 +39,9 @@ import java.io.ByteArrayInputStream
  */
 class MainActivity : ComponentActivity() {
     lateinit var web: WebView
+    /** The page and the window it sits in, behind the native frame (onCreate). */
+    private lateinit var page: FrameLayout
+    private lateinit var root: FrameLayout
     val main = Handler(Looper.getMainLooper())
     lateinit var health: HealthReader
     lateinit var strap: Strap
@@ -97,8 +104,22 @@ class MainActivity : ComponentActivity() {
         shell.dark = night
         web = WebView(this)
         web.setBackgroundColor(if (night) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
-        // The frame pads the page by the system bars and the keyboard, so nothing hides behind them (Shell.kt).
-        setContent { Shell(this, shell, web) }
+        // The page is an ordinary view, and the native frame (Shell.kt) a layer over it, clear wherever it draws nothing.
+        // Drawn inside that layer instead, the page reached the screen only while the layer itself was moving: a sheet
+        // rising or a page-drawn tab opening stopped part way once the native screen had faded out.
+        // The page is padded by the system bars and the keyboard, so nothing hides behind them; the frame gets the same
+        // insets for its own layout, so they are passed on, never used up here.
+        page = FrameLayout(this).apply { addView(web, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
+        ViewCompat.setOnApplyWindowInsetsListener(page) { v, ins ->
+            val b = ins.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
+            v.setPadding(b.left, b.top, b.right, b.bottom); ins
+        }
+        root = FrameLayout(this).apply {
+            setBackgroundColor(if (night) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
+            addView(page, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            addView(ComposeView(this@MainActivity).apply { setContent { Shell(this@MainActivity, shell) } }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        }
+        setContentView(root)
         WindowInsetsControllerCompat(window, window.decorView).apply { isAppearanceLightStatusBars = !night; isAppearanceLightNavigationBars = !night }
 
         val assets = WebViewAssetLoader.Builder().addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this)).build()
@@ -247,6 +268,7 @@ class MainActivity : ComponentActivity() {
     fun setTheme(dark: Boolean) = main.post {
         shell.dark = dark
         web.setBackgroundColor(if (dark) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
+        root.setBackgroundColor(if (dark) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
         WindowInsetsControllerCompat(window, window.decorView).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
     }
 
