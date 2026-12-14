@@ -267,6 +267,13 @@ function storageChecks(out) {
         ? `${plural(T.n, 'Today')} checked, every figure the same; last ${ago(T.at)}.`
         : `${plural(T.n - T.same, 'difference')} in ${plural(T.n, 'check')}; the last ${ago(T.diffAt)}. This page’s figures are the ones shown.`, (T.n > T.same ? T.diffs || [] : []).map(d => ({ t: esc(d) })),
         'Today is drawn by the app itself the moment it opens. Each Today this page works out is compared with the app’s own, figure by figure, before the page can be removed.'));
+    // Food, the same way: each Food this page draws against the app's own (NativeToday.kt).
+    const FC = V.food;
+    if (FC !== undefined) out.push(chk('s-food', 'Storage', 'The app’s own engine works out Food the same way', !FC?.n ? 'na' : FC.n > FC.same ? 'look' : 'ok', !FC?.n
+        ? 'Checked each time Food is drawn, once the reading above has matched.' : FC.n === FC.same
+        ? `${plural(FC.n, 'Food day')} checked, every figure the same; last ${ago(FC.at)}.`
+        : `${plural(FC.n - FC.same, 'difference')} in ${plural(FC.n, 'check')}; the last ${ago(FC.diffAt)}. This page’s figures are the ones shown.`, (FC.n > FC.same ? FC.diffs || [] : []).map(d => ({ t: esc(d) })),
+        'Food is ready from the app itself before you first open it. Each Food this page works out is compared with the app’s own, figure by figure, before the page can be removed.'));
     const pts = vaultPoints();
     out.push(chk('s-points', 'Storage', 'Restore points are being kept', pts.length ? 'ok' : 'na', pts.length
         ? `${plural(pts.filter(x => x.kind === 'day').length, 'daily point')}, ${plural(pts.filter(x => x.kind === 'month').length,
