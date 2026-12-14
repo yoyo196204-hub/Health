@@ -1901,7 +1901,8 @@ test('native shell: Today handed over as plain values, with a card\'s link or ac
   assert.ok(!/[<>]/.test(JSON.stringify(D)), 'no markup reaches the shell');
   // Every act the shell can send is one the page answers.
   const nat = fs.readFileSync(path.join(root, 'native.js'), 'utf8'), app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-  assert.ok(/NEV\.act = /.test(nat) && /shellPush\(\);\n\}/.test(app));
+  // The page tells the shell where it is after every drawing, even one that throws part way (a + that looked stuck).
+  assert.ok(/NEV\.act = /.test(nat) && /function render\(\) \{ try \{ renderPage\(\); \} finally \{ shellPush\(\); \} \}/.test(app));
 });
 
 test('widget: a second line with protein left, steps and the last HRV (a figure not there yet is left out), and each ring opens its own screen', c => {
