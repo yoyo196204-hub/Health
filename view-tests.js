@@ -48,11 +48,11 @@ function expPastCard() {
 }
 function testsPart() { return (expActive() ? part(expActiveCard) : part(expStartCard)) + part(expPastCard); }
 // On the brief: one line that opens Tests, with the one running.
-function expLine() {
+function expLineData() {
   const A = expActive(), R = A ? expRead(A) : null;
-  return `<a class="card tap linkline" href="#review-tests"><span class="grow"><b>${R ? `${esc(R.C.t)}: day ${R.day} of ${R.of}` : 'Test one change'}</b>` +
-    `<span class="sub">${R ? EXP_VERDICT[R.verdict] : 'Against your baseline'}</span></span><span class="chev">›</span></a>`;
+  return { t: R ? `${R.C.t}: day ${R.day} of ${R.of}` : 'Test one change', s: R ? EXP_VERDICT[R.verdict] : 'Against your baseline', href: '#review-tests' };
 }
+function expLine() { return lineLink(expLineData()); }
 function expAct(a, el) {
   if (a === 'expc') { EXPV.c = el.dataset.v; EXPV.o = null; buzz('tick'); render(); return true; }
   if (a === 'expo') { EXPV.o = el.dataset.v; buzz('tick'); render(); return true; }

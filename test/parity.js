@@ -32,8 +32,7 @@ piece('view-food.js', /^const FSUM_KEY[\s\S]*?^function fsumOpen.*$/m);
 piece('view-food.js', /^function usualFor[\s\S]*?\n}\n/m);
 piece('view-food.js', /^function proteinLineText[\s\S]*?\n}\n/m);
 piece('view-food.js', /^function foodHrvText[\s\S]*?\n}\n/m);
-piece('ui.js', /^function sure\(frac[\s\S]*?\n}\n/m);
-piece('ui.js', /^function burnSure[\s\S]*?\n}\n/m);
+piece('ui.js', /^function sureData[\s\S]*?^function burnSure\(M\)[\s\S]*?\n}\n/m);
 piece('play.js', /^function blockPlan[\s\S]*?\n}\n/m);
 piece('flow.js', /^const DUE = [\s\S]*?\n};\n/m);
 piece('flow.js', /^const DONE_WORDS = .*$/m);
@@ -50,6 +49,23 @@ piece('native.js', /^function watchApp\(\)[\s\S]*?^const watchAppHere.*$/m);
 piece('native.js', /^function watchWrote\(\)[\s\S]*?\n}\n/m);
 piece('native.js', /^function watchLagging\(\)[\s\S]*?\n}\n/m);
 piece('native.js', /^const noWhy = [\s\S]*?(?=\n\/\/ Insights, drawn by the shell)/m);
+// Insights and You as the shell draws them (native.js shellInsights, shellYou): the Brief's week, lists and lines and the
+// Body (view-review.js, view-tests.js), and You's numbers and tiles (view-me.js), from the page's files. The data checks
+// themselves are the page's (view-checks.js runChecks): their count comes in as the phone hands it over (CK).
+piece('view-review.js', /^function monthSpan[\s\S]*?\n}\n/m);
+piece('view-review.js', /^function bodyParts[\s\S]*?\n}\n/m);
+piece('view-review.js', /^function briefChangeData[\s\S]*?\n}\n/m);
+piece('view-review.js', /^function briefCardData[\s\S]*?\n}\n/m);
+piece('view-review.js', /^function briefWeekData[\s\S]*?\n}\n/m);
+piece('view-review.js', /^function linksHold[\s\S]*?\n}\n/m);
+piece('view-review.js', /^function linksLineData[\s\S]*?\n}\n/m);
+piece('view-tests.js', /^function expLineData[\s\S]*?\n}\n/m);
+piece('view-checks.js', /^function checkLine\(\).*$/m);
+piece('view-me.js', /^function meData[\s\S]*?\n}\n/m);
+piece('view-me.js', /^function buildAge\(\).*$/m);
+piece('native.js', /^function remindOn\(\).*$/m);
+piece('native.js', /^function shellBrief[\s\S]*?(?=\n\/\/ You, drawn by the shell)/m);
+piece('native.js', /^function shellYou[\s\S]*?\n}\n/m);
 
 // The engine on a page without a browser, whose clock reads noon on `today` (or the time given).
 function engine(today, hm = '12:00') {
@@ -58,7 +74,8 @@ function engine(today, hm = '12:00') {
   const ctx = {
     console, Date: D, Math, JSON, Number, String, Object, Array, Set, Map, Intl, setTimeout, clearTimeout,
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
-    NEV: {}, FLOW: { show: {} }, NATIVE: null, APP: null, SYNC: {}, HR: {}, REFRESH: {}, WIDE: { matches: false }, SUB: { recovery: 'rec' }, CTX: {}, tab: 'recovery', HT: { k: 'hrv' }, censusPut: () => {}, toast: () => {}, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} },
+    NEV: {}, FLOW: { show: {} }, NATIVE: null, APP: null, SYNC: {}, HR: {}, REFRESH: {}, WIDE: { matches: false }, SUB: { recovery: 'rec', review: 'brief' }, CTX: {}, tab: 'recovery', HT: { k: 'hrv' },
+    CK: { bad: 0, look: 0, ok: 24, na: 2, all: 26 }, checkSummary: () => ctx.CK, BACKUP: { folder: null }, UPD: {}, RELEASE: null, BUILD: 'dev', censusPut: () => {}, toast: () => {}, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} },
   };
   ctx.self = ctx; ctx.window = ctx;
   vm.createContext(ctx);
@@ -840,6 +857,8 @@ function ref() {
     progDays: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, p.days])),
     exd: Object.fromEntries(Object.entries(EXD).map(([k, e]) => [k, { n: e.n, eq: e.eq, demand: e.demand, sh: e.sh, hits: e.hits }])),
     home: HOME, shoulderSub: SHOULDER_SUB, mealIcon: MEAL_IC, usual: USUAL, gap: GAP,
+    evidLv: Object.fromEntries(Object.entries(EVID).map(([k, e]) => [k, e.lv || 0])), paceNames: Object.fromEntries(Object.entries(PACE).map(([k, p]) => [k, p[0]])),
+    progShort: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, p.short])),
     openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
   })`, c)));
 }
@@ -1088,6 +1107,23 @@ function frontAt(state, hm) {
   Object.assign(c, { NATIVE: { scrAllowed: () => true }, APP: { zepp: true, gb: false }, SYNC: { status: { granted: ['steps'], sdk: 'ok' } } });
   out.heartN = get('shellHeart()');
   // Late phone use beside each night, late in the day only: the screen chart and its comparison with sleep and HRV.
+  // Insights and You on the phone, with a backup folder, the watch synced, an update due, and data checks to look at:
+  // morning and evening the count differs, so both wordings are read.
+  Object.assign(c, { BACKUP: { folder: 'Backups' }, APP: { ...c.APP, version: '1.4.2' }, BUILD: '0123456789', RELEASE: { at: '2026-10-25' },
+    CK: hm < '12' ? { bad: 1, look: 4, ok: 18, na: 3, all: 26 } : { bad: 0, look: 2, ok: 21, na: 3, all: 26 } });
+  // The last sync and backup at a different age each time of day, so every way of saying how long ago is read: none,
+  // just now, minutes, hours, days; a backup a day old, and one five days old (the banner).
+  const AGE = { '07:15': [0.4, 1], '10:00': [25, null], '13:00': [5 * 60, 1], '19:30': [3 * 1440, 5], '22:45': [90, 5] }[hm];
+  if (AGE) vm.runInContext(`S.meta.sync = Date.now() - ${AGE[0]} * 6e4; ${AGE[1] ? `S.meta.backup = shift(todayKey(), -${AGE[1]}); S.meta.exported = S.meta.backup;` : ''}`, c);
+  vm.runInContext('memo.clear()', c);
+  out.insights = get('shellInsights()');
+  out.you = get('shellYou()');
+  // And in a browser: no backup folder, no sync, every check passed.
+  Object.assign(c, { NATIVE: null, BACKUP: { folder: null }, RELEASE: null, BUILD: 'dev', CK: { bad: 0, look: 0, ok: 24, na: 2, all: 26 } });
+  vm.runInContext('memo.clear()', c);
+  out.youB = get('shellYou()');
+  out.checksB = get('shellInsights().checks');
+  Object.assign(c, { NATIVE: { scrAllowed: () => true } });
   if (hm === '22:45') { vm.runInContext('S.scr = phoneNights(S.sleepx)', Object.assign(c, { phoneNights })); out.heartS = get('shellHeart()?.sleep.screen ?? null'); }
   return out;
 }

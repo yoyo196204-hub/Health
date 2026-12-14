@@ -46,8 +46,9 @@ class HeartView(val F: Facts) {
         private fun plural(k: Int, one: String) = Model.plural(k, one)
         private fun hm(m: Double) = Insights.hm(m)
         private fun label(k: String) = Facts.dateLabel(k)
-        private fun wd(k: String) = LocalDate.parse(k).let { "${it.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)}, ${it.dayOfMonth} ${it.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)}" }
-        private fun wdy(k: String) = "${wd(k)}, ${"%02d".format(LocalDate.parse(k).year % 100)}"
+        /** lib.js dateLabel with a short weekday and month, as en-IN gives them ("Wed, 30 Sept"). */
+        internal fun wd(k: String) = LocalDate.parse(k).let { "${it.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)}, ${it.dayOfMonth} ${Facts.MONTHS[it.monthValue - 1]}" }
+        internal fun wdy(k: String) = "${wd(k)}, ${"%02d".format(LocalDate.parse(k).year % 100)}"
         private fun why(key: String, t: String) = if (key in EVID) linkedMapOf("t" to t, "href" to "#why-$key") else null
         private fun clamp(x: Double, a: Double, b: Double) = min(max(x, a), b)
         private fun J.d(k: String): Double? = (this[k] as? Number)?.toDouble()
@@ -63,7 +64,7 @@ class HeartView(val F: Facts) {
     private fun appHere(d: Dev) = if (watchApp(d) == "Gadgetbridge") d.gb else d.zepp
 
     /** A chart as its series (native.js shellChart). */
-    private fun chart(days: List<String>, dots: Map<String, Pair<Double, Boolean>> = emptyMap(), line: Map<String, Double> = emptyMap(), bars: Map<String, Pair<Double, String>> = emptyMap(),
+    internal fun chart(days: List<String>, dots: Map<String, Pair<Double, Boolean>> = emptyMap(), line: Map<String, Double> = emptyMap(), bars: Map<String, Pair<Double, String>> = emptyMap(),
                       band: List<Double>? = null, goal: Double? = null, zero: Boolean = false, dp: Int = 0, read: ((String) -> String)? = null, c: String? = null, now: Boolean = false): Map<String, Any?>? {
         val D = days.mapIndexedNotNull { i, k -> dots[k]?.takeIf { it.first.isFinite() }?.let { listOf(i, it.first, if (it.second) 1 else 0) } }
         val L = days.mapIndexedNotNull { i, k -> line[k]?.takeIf { it.isFinite() }?.let { listOf(i, it) } }

@@ -13,41 +13,52 @@ const SETPAGES = {
 function mtile(href, label, sub, icon, warn) {
   return `<a class="mtile ${warn ? 'warn' : ''}" href="${href}"><span class="ic">${icon}</span><b>${label}</b><span class="sub">${sub}</span></a>`;
 }
-function meNumbers(T, H) {
-  const t = (ev, label, v, c = '', f = '') => `<a class="mnum ${c}" href="#why-${ev}"><span>${label}</span><b class="num">${v}</b>${f ? sureOf(f) : ''}</a>`;
-  const B = burnUsed(T), note = B.note;
-  return `<section class="card mnums"><div class="mnumg">
-    ${t('kcal', 'Calories', `${fact('kcal')}<i>kcal</i>`, 'hi', 'kcal')}${t('protein', 'Protein', `${fact('protein')}<i>g</i>`, 'hi')}${t('spread', 'Per meal', `${T.perMeal}<i>g</i>`)}
-    ${t('fibre', 'Fibre', `${T.fibre}<i>g</i>`)}${t('steps', 'Steps', fact('stepTarget'), '', 'stepTarget')}${t('burn', B.label, `${fact('burnUsed')}<i>kcal</i>`, '', 'burnUsed')}
-    ${t('zones', H.restDefault || H.maxSrc === 'formula' ? 'HR zones, est.' : 'HR zones', `${H.zones[0]}<i>/</i>${H.zones[1]}<i>/</i>${H.zones[2]}`, 'tight wide')}${t('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))}
-  </div>${note ? `<p class="sub small">${note}. ${why('burn', 'Why')}</p>` : ''}</section>`;
+// Each tile's picture, by name (the shell draws its own of the same name).
+const ME_IC = { goal: () => ICON.goal, lift: () => ICON.lift, person: () => ICON.person, link: () => ICON.link, watch: () => `<svg viewBox="0 0 24 24">${IC.watch}</svg>`,
+  checks: () => ICON.check, list: () => ICON.list, box: () => ICON.box, gear: () => ICON.gear, book: () => ICON.book };
+// You as values: your numbers (each opens its reasoning) and every setting with its state in two or three words, a dot
+// on the one that needs you. vMe draws them; the shell's You shows the same. A figure kept in facts.js names its key.
+function meData() {
+  const p = S.profile, T = targets(), H = hrProfile(), P = prog(), B = burnUsed(T);
+  const num = (ev, l, v, u = '', c = '', f = '', key = '') => ({ href: `#why-${ev}`, l, v, u, hi: c === 'hi', s: f ? sureText(f) : '', c, f, key });
+  const tile = (href, l, s, icon, warn = false, key = '') => ({ href, l, s, warn: !!warn, icon, key });
+  const bk = !NATIVE ? (S.meta.exported ? `Exported ${dateLabel(S.meta.exported, { day: 'numeric', month: 'short' })}` : 'Never exported') : BACKUP.folder ? (S.meta.backup ? `Daily · ${dateLabel(S.meta.backup, { day: 'numeric', month: 'short' })}` : 'Daily') : 'No folder yet';
+  const stale = NATIVE && BACKUP.folder && S.meta.backup && gapDays(S.meta.backup, todayKey()) >= 3;
+  const synced = !!SYNC.status?.granted?.length;
+  return {
+    eyebrow: `${Math.floor(ageYears())} years · ${p.h} cm · ${r1(T.wt)} kg`,
+    stale: stale ? { t: `No backup since ${dateLabel(S.meta.backup)}.`, b: 'Choose the folder again', href: '#set-data' } : null,
+    nums: [num('kcal', 'Calories', factText('kcal'), 'kcal', 'hi', 'kcal', 'kcal'), num('protein', 'Protein', factText('protein'), 'g', 'hi', '', 'protein'), num('spread', 'Per meal', String(T.perMeal), 'g'),
+      num('fibre', 'Fibre', String(T.fibre), 'g'), num('steps', 'Steps', factText('stepTarget'), '', '', 'stepTarget', 'stepTarget'), num('burn', B.label, factText('burnUsed'), 'kcal', '', 'burnUsed', 'burnUsed'),
+      num('zones', H.restDefault || H.maxSrc === 'formula' ? 'HR zones, est.' : 'HR zones', H.zones.slice(0, 3).join('/'), '', 'tight wide'),
+      num('lock', T.locked ? 'Held until' : 'Next update', dateLabel(T.next, { day: 'numeric', month: 'short' }))],
+    note: B.note ? `${B.note}.` : '',
+    groups: [
+      { h: 'Plan', tiles: [tile('#set-goal', 'Goal', `${PACE[S.settings.pace][0]}${PACE[S.settings.pace][1] ? ` · ${PACE[S.settings.pace][1]}%/wk` : ''}`, 'goal'),
+        tile('#set-train', 'Training', ogPlanStale() ? 'Send to openGym' : ogOn() ? `${P.short} · ${p.equip === 'home' ? 'home' : 'gym'}` : 'openGym off', 'lift', ogPlanStale()),
+        tile('#set-profile', 'Profile', `From ${p.w0} kg`, 'person')] },
+      { h: 'Watch and data', tiles: [tile('#set-sources', 'Sources', NATIVE ? (synced ? `Synced ${S.meta.sync ? ago(S.meta.sync) : 'not yet'}` : 'Not connected') : 'Files, H9', 'link', NATIVE && !synced),
+        tile('#watch', 'Watch history', 'By week, month', 'watch'),
+        tile('#set-checks', 'Data checks', factText('checks'), 'checks', checkSummary().bad > 0, 'checks'),
+        tile('#set-records', 'All data', 'See or change', 'list'),
+        tile('#set-data', 'Backup', bk, 'box', stale || (!NATIVE && !S.meta.exported))] },
+      { h: 'App', tiles: [tile('#set-app', 'Settings', NATIVE ? `Reminders ${remindOn() ? 'on' : 'off'}` : 'Feel, updates', 'gear', buildAge() >= 21 || !!UPD.up),
+        tile('#set-evid', 'Evidence', `${Object.keys(EVID).length} topics`, 'book')] },
+    ],
+    build: NATIVE ? `Health ${APP.version || ''}, build ${BUILD}. The internet is used only to check GitHub for updates: nothing you log leaves this phone.` : `Build ${BUILD}. Everything stays on this device.`,
+  };
 }
 function vMe() {
   setJumped = '';
-  const p = S.profile, T = targets(), H = hrProfile(), P = prog();
-  const standalone = NATIVE || matchMedia('(display-mode: standalone)').matches;
-  const bk = !NATIVE ? (S.meta.exported ? `Exported ${dateLabel(S.meta.exported, { day: 'numeric', month: 'short' })}` : 'Never exported') : BACKUP.folder ? (S.meta.backup ? `Daily · ${dateLabel(S.meta.backup, { day: 'numeric', month: 'short' })}` : 'Daily') : 'No folder yet';
-  const stale = NATIVE && BACKUP.folder && S.meta.backup && gapDays(S.meta.backup, todayKey()) >= 3;
-  return `${masthead('You', `${Math.floor(ageYears())} years · ${p.h} cm · ${r1(T.wt)} kg`, { before: `<button class="nav" data-act="meback" aria-label="Back">${ic('back')}</button>` })}
-    ${stale ? `<p class="flag banner">No backup since ${dateLabel(S.meta.backup)}. <a href="#set-data">Choose the folder again ›</a></p>` : ''}
-    ${meNumbers(T, H)}
-    <nav class="mgrid" aria-label="Your plan and your data">
-      <div class="mgrp"><h2 class="eyebrow">Plan</h2><div class="mrow">
-      ${mtile('#set-goal', 'Goal', `${PACE[S.settings.pace][0]}${PACE[S.settings.pace][1] ? ` · ${PACE[S.settings.pace][1]}%/wk` : ''}`, ICON.goal)}
-      ${mtile('#set-train', 'Training', ogPlanStale() ? 'Send to openGym' : ogOn() ? `${esc(P.short)} · ${p.equip === 'home' ? 'home' : 'gym'}` : 'openGym off', ICON.lift, ogPlanStale())}
-      ${mtile('#set-profile', 'Profile', `From ${p.w0} kg`, ICON.person)}</div></div>
-      <div class="mgrp"><h2 class="eyebrow">Watch and data</h2><div class="mrow">
-      ${mtile('#set-sources', 'Sources', NATIVE ? (SYNC.status?.granted?.length ? `Synced ${S.meta.sync ? ago(S.meta.sync) : 'not yet'}` : 'Not connected') : 'Files, H9', ICON.link, NATIVE && !SYNC.status?.granted?.length)}
-      ${mtile('#watch', 'Watch history', 'By week, month', `<svg viewBox="0 0 24 24">${IC.watch}</svg>`)}
-      ${mtile('#set-checks', 'Data checks', fact('checks'), ICON.check, checkSummary().bad > 0)}
-      ${mtile('#set-records', 'All data', 'See or change', ICON.list)}
-      ${mtile('#set-data', 'Backup', bk, ICON.box, stale || (!NATIVE && !S.meta.exported))}</div></div>
-      <div class="mgrp"><h2 class="eyebrow">App</h2><div class="mrow">
-      ${mtile('#set-app', 'Settings', NATIVE ? `Reminders ${remindOn() ? 'on' : 'off'}` : 'Feel, updates', ICON.gear, buildAge() >= 21 || !!UPD.up)}
-      ${mtile('#set-evid', 'Evidence', `${Object.keys(EVID).length} topics`, ICON.book)}</div></div>
-    </nav>
+  const D = meData(), standalone = NATIVE || matchMedia('(display-mode: standalone)').matches;
+  const n = x => `<a class="mnum ${x.c}" href="${x.href}"><span>${x.l}</span><b class="num">${x.key ? fact(x.key) : x.v.split('/').map(esc).join('<i>/</i>')}${x.u ? `<i>${x.u}</i>` : ''}</b>${x.f ? sureOf(x.f) : ''}</a>`;
+  return `${masthead('You', D.eyebrow, { before: `<button class="nav" data-act="meback" aria-label="Back">${ic('back')}</button>` })}
+    ${D.stale ? `<p class="flag banner">${D.stale.t} <a href="${D.stale.href}">${D.stale.b} ›</a></p>` : ''}
+    <section class="card mnums"><div class="mnumg">${D.nums.map(n).join('')}</div>${D.note ? `<p class="sub small">${D.note} ${why('burn', 'Why')}</p>` : ''}</section>
+    <nav class="mgrid" aria-label="Your plan and your data">${D.groups.map(g => `<div class="mgrp"><h2 class="eyebrow">${g.h}</h2><div class="mrow">` +
+      g.tiles.map(t => mtile(t.href, t.l, t.key ? fact(t.key) : esc(t.s), ME_IC[t.icon](), t.warn)).join('') + '</div></div>').join('')}</nav>
     ${standalone ? '' : installEvt ? '<div class="rowb"><button class="solid" data-act="install">Install as an app</button></div>' : '<p class="note">To install: Chrome ⋮ › <b>Add to Home screen</b>.</p>'}
-    <p class="note buildno">${NATIVE ? `Health ${esc(APP.version || '')}, build ${esc(BUILD)}. The internet is used only to check GitHub for updates: nothing you log leaves this phone.` : `Build ${esc(BUILD)}. Everything stays on this device.`}</p>`;
+    <p class="note buildno">${esc(D.build)}</p>`;
 }
 // Reminders, feel and updates are short, so they share one page. Their old addresses still open it, at their part.
 const SETJOIN = { remind: 's-remind', feel: 's-feel', update: 's-update' };

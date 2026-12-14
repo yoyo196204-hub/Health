@@ -281,6 +281,15 @@ function storageChecks(out) {
         ? `${plural(HC.n, 'Heart')} checked, every figure the same; last ${ago(HC.at)}.`
         : `${plural(HC.n - HC.same, 'difference')} in ${plural(HC.n, 'check')}; the last ${ago(HC.diffAt)}. This page’s figures are the ones shown.`, (HC.n > HC.same ? HC.diffs || [] : []).map(d => ({ t: esc(d) })),
         'Recovery and Sleep are worked out by the app itself too. Each Heart this page works out is compared with the app’s own, figure by figure, before the page can be removed.'));
+    // Insights and You, the same way (NativeToday.kt, engine/InsightsView.kt).
+    for (const [key, id, name, what] of [['insights', 's-insights', 'Insights', 'The Brief and Body'], ['you', 's-you', 'You', 'Your targets and settings']]) {
+      const C = V[key];
+      if (C !== undefined) out.push(chk(id, 'Storage', `The app’s own engine works out ${name} the same way`, !C?.n ? 'na' : C.n > C.same ? 'look' : 'ok', !C?.n
+          ? `Checked each time ${name} is drawn, once the reading above has matched.` : C.n === C.same
+          ? `${plural(C.n, `${name} screen`)} checked, every figure the same; last ${ago(C.at)}.`
+          : `${plural(C.n - C.same, 'difference')} in ${plural(C.n, 'check')}; the last ${ago(C.diffAt)}. This page’s figures are the ones shown.`, (C.n > C.same ? C.diffs || [] : []).map(d => ({ t: esc(d) })),
+          `${what} are worked out by the app itself too. Each one this page works out is compared with the app’s own, figure by figure, before the page can be removed.`));
+    }
     const pts = vaultPoints();
     out.push(chk('s-points', 'Storage', 'Restore points are being kept', pts.length ? 'ok' : 'na', pts.length
         ? `${plural(pts.filter(x => x.kind === 'day').length, 'daily point')}, ${plural(pts.filter(x => x.kind === 'month').length,

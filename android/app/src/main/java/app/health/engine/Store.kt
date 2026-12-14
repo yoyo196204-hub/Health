@@ -598,6 +598,11 @@ class Ref private constructor(m: J) {
     /** The foods each meal offers before you have your own (data.js USUAL), and the veg protein the coach reaches for, in order (GAP). */
     val usual = (m["usual"] as J).mapValues { it.value as List<String> }
     val gap = m["gap"] as List<String>
+    /** Each evidence sheet's grade (data.js EVID: 1 trials or meta-analyses, 2 cohorts or validated methods, 3 smaller; 0 none),
+     *  each pace's name (PACE) and each programme's short name (exercises.js PROGRAMS). */
+    val evidLv = (m["evidLv"] as J).mapValues { (it.value as Double).toInt() }
+    val paceNames = (m["paceNames"] as J).mapValues { it.value as String }
+    val progShort = (m["progShort"] as J).mapValues { it.value as String }
 
     companion object {
         val get: Ref by lazy {

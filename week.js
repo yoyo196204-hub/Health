@@ -62,19 +62,23 @@ function weekFocus(R) {
   if (R.L.per && R.L.lifts < R.L.per) return { t: `All ${R.L.per} sessions`, b: `${R.L.lifts} of ${R.L.per} done.`, why: 'lift' };
   return { t: 'Keep it as it is', b: 'Every target was met or close. Change nothing for a week.', why: 'rate' };
 }
-function weekVal(r, v) {
-  if (v == null) return DASH;
+// A week's figure as its number and its unit ("66", "g"), and drawn with the unit in small type.
+function weekValParts(r, v) {
+  if (v == null) return [DASH, ''];
   const x = r.ln ? Math.exp(v) : v;
-  return `${r.d ? r1(x) : fmt(x)}${r.unit && r.unit !== '' ? ` <i>${r.unit}</i>` : ''}`;
+  return [String(r.d ? r1(x) : fmt(x)), r.unit || ''];
 }
-// A change in words: real only when its 95% interval excludes zero, otherwise "about the same".
-function weekChange(r) {
-  if (r.now == null || r.was == null) return '';
+function weekVal(r, v) { const [n, u] = weekValParts(r, v); return `${n}${u ? ` <i>${u}</i>` : ''}`; }
+// A change in words: real only when its 95% interval excludes zero, otherwise "about the same". As its words and its
+// colour ('good', 'bad', 'same' or none), or null when there is no week before to compare with.
+function weekChangeData(r) {
+  if (r.now == null || r.was == null) return null;
   const C = r.C;
-  if (!C || !C.clear) return '<span class="wkchg same">about the same</span>';
+  if (!C || !C.clear) return { t: 'about the same', cls: 'same' };
   const d = r.ln ? Math.exp(r.now) - Math.exp(r.was) : C.d, good = r.better === 'up' ? d > 0 : r.better === 'down' ? d < 0 : r.target ? Math.abs(r.now - r.target) < Math.abs(r.was - r.target) : null;
-  return `<span class="wkchg ${good == null ? '' : good ? 'good' : 'bad'}">${sign(d, r.d || 0)} ${r.unit === 'kcal' ? '' : r.unit}</span>`;
+  return { t: `${sign(d, r.d || 0)} ${r.unit === 'kcal' ? '' : r.unit}`, cls: good == null ? '' : good ? 'good' : 'bad' };
 }
+function weekChange(r) { const c = weekChangeData(r); return c ? `<span class="wkchg ${c.cls}">${c.t}</span>` : ''; }
 function wkCard(end = weekEnd()) {
   const R = weekRows(end), F = weekFocus(R), start = shift(end, -6);
   const lbl = k => dateLabel(k, { day: 'numeric', month: 'short' });
