@@ -242,7 +242,7 @@ function trainCard() {
 }
 // ---------- evening ----------
 // From the chosen hour (or from 18:00 while the phone is dark) until 5 in the morning Today is the calm one: warmer, lower
-// colours (depth.css, html.evening), the noisy cards put away, and what is left to close the day. It only changes how
+// colours (depth.css, html.evening), the noisy cards put away, and what is left to close the day, with last night's sleep. It only changes how
 // Today is drawn; nothing is written. 'Off' keeps Today as it is all day.
 function evening() {
   const e = S.settings.evening;
@@ -294,7 +294,7 @@ function vToday() {
   const h = new Date().getHours(), greet = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   return `${appbar(greet, dateLabel(todayKey(), { weekday: 'long', day: 'numeric', month: 'long' }), syncPill() + tlLink(todayKey()))}
     ${devChip()}${storeDot()}${welcome()}${needsSyncLine() ? syncLine() : ''}${evening() ? '' : part(hintCard)}
-    ${evening() ? `${part(targetNote)}${part(illCard)}${part(o2Card)}<div class="hero">${part(nextCard)}${part(trio)}</div>${part(closeCard)}${part(fuelCard)}` : `${part(targetNote)}${part(illCard)}${part(o2Card)}<div class="hero">${part(nextCard)}${part(weekDue)}${part(trio)}</div>${part(liveCard)}${part(updCard)}${part(nowList)}${weekDue() ? '' : part(dataDays() < DATA_MIN ? startCard : insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`}`;
+    ${evening() ? `${part(targetNote)}${part(illCard)}${part(o2Card)}<div class="hero">${part(nextCard)}${part(trio)}</div>${part(closeCard)}${part(fuelCard)}${part(nightCard)}` : `${part(targetNote)}${part(illCard)}${part(o2Card)}<div class="hero">${part(nextCard)}${part(weekDue)}${part(trio)}</div>${part(liveCard)}${part(updCard)}${part(nowList)}${weekDue() ? '' : part(dataDays() < DATA_MIN ? startCard : insightCard)}${part(fuelCard)}${part(shoulderCard)}${part(trainCard)}${part(nightCard)}${part(bodyMove)}`}`;
 }
 
 // ---------- the log button ----------

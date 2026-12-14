@@ -164,7 +164,7 @@ async function audit(page) {
   const one = async ([size, when]) => {
     // '22:00' is the evening with evening mode on (Today only); ' dark' draws it with the phone dark.
     const [time, dark] = when.split(' '), eve = time >= '21:00';
-    const ctx = await b.newContext({ viewport: { width: size.w, height: size.h }, isMobile: size.w < 900, hasTouch: true, reducedMotion: 'reduce', colorScheme: dark ? 'dark' : 'light' });
+    const ctx = await b.newContext({ viewport: { width: size.w, height: size.h }, isMobile: size.w < 700, hasTouch: true, reducedMotion: 'reduce', colorScheme: dark ? 'dark' : 'light' });
     const p = await ctx.newPage(), lines = [];
     const [h, m] = time.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); await p.clock.install({ time: d });
     await p.addInitScript(([s, ts, ev]) => {
