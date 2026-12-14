@@ -769,7 +769,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     for (const [act, d, kind] of [['log', {}, 'log'], ['weigh', { s: 'weights' }, 'weigh'], ['addto', { m: 'breakfast' }, null]]) {
       await p2.evaluate(([a, x]) => __fromNative('act', { act: a, d: x }), [act, d]); await p2.waitForTimeout(450);
       // The weigh-in is the shell's own sheet (Sheet.kt), drawn over its Today: no cover, and its figures handed over.
-      if (act === 'weigh') { const m = await p2.evaluate(() => window.__sh[window.__sh.length - 1]); assert.strictEqual(m.cover, false, 'the weigh-in is drawn by the shell'); assert.strictEqual(m.sheet?.kind, 'weigh'); assert.ok(m.today, 'over the shell\'s Today'); }
+      // So is the log (+): its groups and tiles handed over, each with the act the page's own tile carries.
+      if (act === 'weigh' || act === 'log') { const m = await p2.evaluate(() => window.__sh[window.__sh.length - 1]); assert.strictEqual(m.cover, false, `the ${act} sheet is drawn by the shell`); assert.strictEqual(m.sheet?.kind, act); assert.ok(m.today, 'over the shell\'s Today'); }
       else assert.strictEqual(await cover(), true, `${act}: the sheet covers the shell's Today`);
       // A meal's + opens that meal's add page; the others open a sheet.
       if (kind) { assert.ok(await p2.evaluate(() => !!document.querySelector('#sheet .sheet')), `${act}: a sheet is up`); assert.strictEqual(await p2.evaluate(() => pop?.kind), kind); }
@@ -779,7 +780,25 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
         const n = await p2.evaluate(() => window.__sh.length);
         await p2.evaluate(() => __fromNative('act', { act: 'log', d: {} })); await p2.waitForTimeout(200);
         assert.strictEqual(await p2.evaluate(() => pop?.kind), 'log', 'a second + does not shut the log');
-        assert.ok(await p2.evaluate(() => window.__sh.length) > n && await cover() === true, 'the shell is told again');
+        assert.ok(await p2.evaluate(() => window.__sh.length) > n && await cover() === false, 'the shell is told again');
+        const L = await p2.evaluate(() => window.__sh[window.__sh.length - 1].sheet);
+        assert.ok(!/[<>]/.test(JSON.stringify(L)), 'no markup reaches the shell');
+        const tiles = L.groups.flatMap(g => g.tiles), tags = L.groups.flatMap(g => g.tags);
+        assert.ok(tiles.length >= 10 && tiles.every(t => t.l && (t.act || t.href)), 'every tile has a word and something to do');
+        assert.ok(tiles.some(t => t.act === 'addto' && t.d.m && t.d.k) && tiles.some(t => t.act === 'weigh' && t.d.s === 'weights'), 'meals and the scale');
+        // A day tag tapped in the shell is kept, and the sheet handed over again shows it lit.
+        const tg = tags[0];
+        await p2.evaluate(d => __fromNative('act', { act: 'daytag', d }), tg.d); await p2.waitForTimeout(250);
+        assert.ok((await p2.evaluate(k => S.tags[k] || [], tg.d.k)).includes(tg.d.v), 'the tag is kept');
+        assert.ok(await p2.evaluate(v => window.__sh[window.__sh.length - 1].sheet.groups.flatMap(g => g.tags).find(t => t.d.v === v).on, tg.d.v), 'and shown lit');
+        await p2.evaluate(d => __fromNative('act', { act: 'daytag', d }), tg.d); await p2.waitForTimeout(150);
+        // A link out of the log shuts it and opens the page it names.
+        const out = tiles.find(t => t.act === 'popnav');
+        await p2.evaluate(t => __fromNative('act', { act: t.act, href: t.href, d: t.d }), out); await p2.waitForTimeout(450);
+        assert.deepStrictEqual(await p2.evaluate(() => [pop?.kind ?? null, location.hash]), [null, out.href], 'a link out shuts the log');
+        await p2.evaluate(() => history.back()); await p2.waitForTimeout(450);
+        await p2.evaluate(() => { if (overlay) history.back(); }); await p2.waitForTimeout(300);
+        await p2.evaluate(() => __fromNative('act', { act: 'log', d: {} })); await p2.waitForTimeout(450);
       }
       if (!kind) assert.deepStrictEqual(await p2.evaluate(() => [overlay?.type, overlay?.key]), ['add', 'breakfast']);
       if (act === 'weigh') {

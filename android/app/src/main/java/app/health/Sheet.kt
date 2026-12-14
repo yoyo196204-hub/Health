@@ -80,10 +80,13 @@ import kotlin.math.roundToInt
 
 // ---------- the figures, as the page hands them over (native.js shellSheet) ----------
 
+/** What a sheet drawn by the shell shows: the weigh-in, or the log. */
+sealed interface SheetData
+
 class WeighData(
     val s: String, val k: String, val days: List<Pair<String, String>>, val title: String, val hint: String, val v: Float, val base: Float,
     val step: Float, val unit: String, val lo: Float, val hi: Float, val first: Boolean, val last: String, val has: Boolean, val save: String,
-) {
+) : SheetData {
     val isW get() = s == "weights"
     companion object {
         fun of(o: JSONObject): WeighData {
@@ -319,12 +322,14 @@ private fun TypeIn(w: WeighData, v: Float, set: (Float) -> Unit, done: () -> Uni
  * page closes it, still showing what it showed.
  */
 @Composable
-fun SheetHost(w: WeighData?, modifier: Modifier = Modifier, go: (Go) -> Unit) {
-    val shown = remember { mutableStateOf<WeighData?>(null) }
+fun SheetHost(w: SheetData?, modifier: Modifier = Modifier, go: (Go) -> Unit) {
+    val shown = remember { mutableStateOf<SheetData?>(null) }
     if (w != null) shown.value = w
     androidx.compose.animation.AnimatedVisibility(w != null, modifier, enter = EnterTransition.None, exit = ExitTransition.None) {
         Box(Modifier.fillMaxSize()) {
-            shown.value?.let { d -> Sheet(this@AnimatedVisibility, { go(Go.act("popclose")) }) { WeighSheet(d, go) } }
+            shown.value?.let { d -> Sheet(this@AnimatedVisibility, { go(Go.act("popclose")) }) {
+                when (d) { is WeighData -> WeighSheet(d, go); is LogData -> LogSheet(d, go) }
+            } }
         }
     }
 }

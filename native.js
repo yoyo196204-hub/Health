@@ -810,6 +810,28 @@ function shellSheet() {
     has: !!D.querySelector('[data-act="wgdel"]'), save: shellTxt(D, '[data-act="wgsave"]'),
   };
 }
+// The log sheet (+), drawn by the shell too (Sheet.kt LogSheet): its groups, tiles and day tags read out of the page's
+// own sheet (view-today.js vLog), so a tap on one does exactly what the page's tile does (NEV.act).
+const SHELL_DATA = /^(m|k|c|s|v|now)$/;
+function shellLog() {
+  if (pop?.kind !== 'log' || WIDE.matches) return null;
+  const D = shellDom(part(vLog)), groups = [];
+  const acts = el => { const d = {}; for (const [a, v] of Object.entries(el.dataset)) if (SHELL_DATA.test(a)) d[a] = v; return d; };
+  for (const h of D.querySelectorAll('.eyebrow.qlabel')) {
+    const box = h.nextElementSibling, g = { h: plainText(h.textContent), tiles: [], days: [], tags: [], note: '' };
+    if (box?.classList.contains('qgrid')) g.tiles = [...box.querySelectorAll('.qa')].map(t => ({
+      l: shellTxt(t, '.ql'), s: shellTxt(t, '.qs'), icon: t.dataset.i || 'plus', c: (t.style.getPropertyValue('--c').match(/--([a-z]+)/) || [])[1] || 'fuel',
+      next: t.classList.contains('next'), act: t.dataset.act || '', href: t.getAttribute('href') || '', d: acts(t),
+    }));
+    else if (box?.classList.contains('tagrow')) {
+      g.days = [...box.querySelectorAll('.seg button')].map(b => [b.dataset.v, plainText(b.textContent), b.classList.contains('on')]);
+      g.tags = [...box.querySelectorAll('[data-act="daytag"]')].map(b => ({ l: plainText(b.textContent), full: b.title || '', on: b.classList.contains('on'), d: acts(b) }));
+      g.note = shellTxt(box, '.sub');
+    } else continue;
+    groups.push(g);
+  }
+  return { kind: 'log', title: shellTxt(D, 'h1'), hint: shellTxt(D, '.eyebrow'), groups };
+}
 // A row swiped in the shell: the same as the page's own swipe (view-food.js SWIPE), on the same entry.
 NEV.swipe = r => {
   if (!r || !/^(fdelrow|fagain)$/.test(r.s) || !Number.isInteger(r.i) || !SWIPE[r.s]) return;
@@ -843,10 +865,10 @@ function shellPush() {
     if (tab === 'review' && !overlay) try { insights = shellInsights(); } catch (e) { logError(e); }
     if (tab === 'me' && !overlay) try { you = shellYou(); } catch (e) { logError(e); }
     const screen = !!(today && tab === 'today' || food || heart || insights || you);
-    // The weigh-in over a native screen is the shell's too (Sheet.kt); over any other it is the page's.
-    if (screen && pop?.kind === 'weigh' && !overlay && !QUICK.on) try { sheet = shellSheet(); } catch (e) { logError(e); }
+    // The weigh-in and the log over a native screen are the shell's too (Sheet.kt); over any other they are the page's.
+    if (screen && !overlay && !QUICK.on) try { sheet = pop?.kind === 'weigh' ? shellSheet() : pop?.kind === 'log' ? shellLog() : null; } catch (e) { logError(e); }
     // While the page's own copy of a sheet the shell drew is still leaving, it is not a cover either.
-    const leaving = !pop && /^weigh-/.test(document.querySelector('#sheet .sheet')?.dataset.key || '') && SHELL.sheet;
+    const leaving = !pop && /^(weigh-|log$)/.test(document.querySelector('#sheet .sheet')?.dataset.key || '') && SHELL.sheet;
     const cover = !!overlay || QUICK.on || (!!pop && !sheet) || (document.body.classList.contains('sheet-open') && !sheet && !leaving);
     SHELL.sheet = !!sheet || !!leaving;
     SHELL.drawn = !cover && screen;
@@ -868,15 +890,18 @@ function shellToast(msg, ms, action) {
 // afresh where the page is, so it never keeps its screen over a sheet that opened.
 NEV.act = r => {
   try {
+    // A link out of a sheet (popnav) carries its place on the button, as the page's own tile does, so the sheet shuts.
+    const nav = !!r?.href && /^#[a-z-]{1,30}$/.test(r.href), pn = nav && r?.act === 'popnav';
     if (r?.act === 'log' && pop?.kind === 'log') { /* already open */ }
     else if (r?.act && /^[a-z]{1,20}$/.test(r.act)) {
       const el = document.createElement('button');
       el.dataset.act = r.act;
+      if (pn) el.setAttribute('href', r.href);
       for (const [a, v] of Object.entries(r.d || {})) if (/^[a-z]{1,12}$/.test(a)) el.dataset[a] = String(v).slice(0, 60);
       el.hidden = true; document.body.appendChild(el);
       try { el.click(); } finally { el.remove(); }
     }
-    if (r?.href && /^#[a-z-]{1,30}$/.test(r.href)) location.hash = r.href;
+    if (nav && !pn) location.hash = r.href;
   } catch (e) { logError(e, 'shell:act'); }
   shellSync();
 };
