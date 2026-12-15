@@ -833,6 +833,30 @@ function shellLog() {
   }
   return { kind: 'log', title: shellTxt(D, 'h1'), hint: shellTxt(D, '.eyebrow'), groups };
 }
+// An evidence sheet (#why-…) opened from a native tab, drawn by the shell (Why.kt WhySheet): the same words as the
+// page's own (view-me.js vWhy). The body is cut into paragraphs of plain, bold and italic runs, as the page sets them.
+function shellWhyRuns(html) {
+  return String(html ?? '').split(/<br\s*\/?>\s*<br\s*\/?>/i).map(p => {
+    const runs = []; let b = 0, i = 0;
+    for (const bit of p.replace(/<br\s*\/?>/gi, '\n').split(/(<\/?[bi]>)/i)) {
+      const t = bit.toLowerCase();
+      if (t === '<b>') b++; else if (t === '</b>') b = Math.max(0, b - 1);
+      else if (t === '<i>') i++; else if (t === '</i>') i = Math.max(0, i - 1);
+      else {
+        const x = bit.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/[ \t]+/g, ' ');
+        if (x) runs.push([x, b ? 'b' : i ? 'i' : '']);
+      }
+    }
+    if (runs.length) { runs[0][0] = runs[0][0].replace(/^\s+/, ''); runs[runs.length - 1][0] = runs[runs.length - 1][0].replace(/\s+$/, ''); }
+    return runs.filter(r => r[0]);
+  }).filter(p => p.length);
+}
+function shellWhySheet() {
+  if (overlay?.type !== 'why' || overlay.under || WIDE.matches || pop || pending || QUICK.on) return null;
+  const e = EVID[overlay.key];
+  if (!e) return null;
+  return { kind: 'why', key: overlay.key, lv: e.lv || 0, level: LEVEL[e.lv] || '', g: plainText(e.g), title: plainText(e.t), body: shellWhyRuns(part(e.b)), refs: (e.s || []).map(plainText) };
+}
 // Adding food, drawn by the shell (Food.kt AddScreen) on a phone: the meal, the search, the lists and what the meal
 // comes to, read out of the page's own add page (view-food.js addHead, addRows, addFoot). The two forms (Quick add
 // and Mine) and any sheet over the list stay the page's. The search is typed in the shell and run here (NEV.query).
@@ -924,17 +948,20 @@ function shellPush() {
     let today = null, food = null, heart = null, insights = null, you = null, sheet = null, add = null, dayv = null;
     if (overlay?.type === 'add') try { add = shellAdd(); } catch (e) { logError(e); }
     if (overlay?.type === 'day') try { dayv = shellDay(); } catch (e) { logError(e); }
-    if (tab === 'today' && !overlay) try { today = shellToday(); } catch (e) { logError(e); }
-    if (tab === 'food' && !overlay) try { food = shellFood(); } catch (e) { logError(e); }
-    if (tab === 'recovery' && !overlay) try { heart = shellHeart(); } catch (e) { logError(e); }
-    if (tab === 'review' && !overlay) try { insights = shellInsights(); } catch (e) { logError(e); }
-    if (tab === 'me' && !overlay) try { you = shellYou(); } catch (e) { logError(e); }
+    // An evidence sheet opened from a tab leaves that tab underneath, so a native tab stays drawn beneath the shell's sheet.
+    const why = overlay?.type === 'why' && !overlay.under, bare = !overlay || why;
+    if (tab === 'today' && bare) try { today = shellToday(); } catch (e) { logError(e); }
+    if (tab === 'food' && bare) try { food = shellFood(); } catch (e) { logError(e); }
+    if (tab === 'recovery' && bare) try { heart = shellHeart(); } catch (e) { logError(e); }
+    if (tab === 'review' && bare) try { insights = shellInsights(); } catch (e) { logError(e); }
+    if (tab === 'me' && bare) try { you = shellYou(); } catch (e) { logError(e); }
     const screen = !!(today && tab === 'today' || food || heart || insights || you);
-    // The weigh-in and the log over a native screen are the shell's too (Sheet.kt); over any other they are the page's.
-    if (screen && !overlay && !QUICK.on) try { sheet = pop?.kind === 'weigh' ? shellSheet() : pop?.kind === 'log' ? shellLog() : null; } catch (e) { logError(e); }
+    // The weigh-in, the log and the evidence over a native screen are the shell's too (Sheet.kt, Why.kt); over any
+    // other they are the page's.
+    if (screen && !QUICK.on) try { sheet = why ? shellWhySheet() : overlay ? null : pop?.kind === 'weigh' ? shellSheet() : pop?.kind === 'log' ? shellLog() : null; } catch (e) { logError(e); }
     // While the page's own copy of a sheet the shell drew is still leaving, it is not a cover either.
-    const leaving = !pop && /^(weigh-|log$)/.test(document.querySelector('#sheet .sheet')?.dataset.key || '') && SHELL.sheet;
-    const cover = !!overlay || QUICK.on || (!!pop && !sheet) || (document.body.classList.contains('sheet-open') && !sheet && !leaving);
+    const leaving = !pop && /^(weigh-|log$|why-)/.test(document.querySelector('#sheet .sheet')?.dataset.key || '') && SHELL.sheet;
+    const cover = (!!overlay && !(why && sheet)) || QUICK.on || (!!pop && !sheet) || (document.body.classList.contains('sheet-open') && !sheet && !leaving);
     SHELL.sheet = !!sheet || !!leaving;
     SHELL.drawn = !cover && screen;
     SHELL.add = !!add || !!dayv;

@@ -120,8 +120,8 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
         }
         val sh = o.optJSONObject("sheet")
         val kind = sh?.optString("kind")
-        if (sh == null || (kind != "weigh" && kind != "log")) { sheet = null; lastSheet = "" }
-        else { val raw = sh.toString(); if (raw != lastSheet) try { sheet = if (kind == "log") LogData.of(sh) else WeighData.of(sh); lastSheet = raw } catch (e: Exception) { onError(e); sheet = null; lastSheet = "" } }
+        if (sh == null || (kind != "weigh" && kind != "log" && kind != "why")) { sheet = null; lastSheet = "" }
+        else { val raw = sh.toString(); if (raw != lastSheet) try { sheet = when (kind) { "log" -> LogData.of(sh); "why" -> WhyData.of(sh); else -> WeighData.of(sh) }; lastSheet = raw } catch (e: Exception) { onError(e); sheet = null; lastSheet = "" } }
         if (sheet is LogData) opening = false
         val ad = o.optJSONObject("add")
         if (ad == null) { add = null; lastAdd = "" }
