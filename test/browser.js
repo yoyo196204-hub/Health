@@ -842,6 +842,17 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       if (kind) await shut(); else { await p2.evaluate(() => history.back()); await p2.waitForFunction(() => !overlay, null, { timeout: 3000 }); await p2.waitForTimeout(80); }
       assert.strictEqual(await cover(), false, `${act}: Today and the tab bar come back once the sheet has gone`);
     }
+    // A "why" opened from a tab is the shell's own sheet, drawn over its tab; one opened over a page stays the page's.
+    await p2.evaluate(() => { location.hash = 'today'; }); await p2.waitForTimeout(300);
+    await p2.evaluate(() => navTo('why-kcal')); await p2.waitForTimeout(450);
+    const W = await p2.evaluate(() => window.__sh[window.__sh.length - 1]);
+    assert.strictEqual(W.cover, false, 'the why sheet is drawn by the shell');
+    assert.strictEqual(W.sheet?.kind, 'why'); assert.ok(W.today, 'over the shell\'s Today');
+    assert.ok(W.sheet.title && W.sheet.level && W.sheet.body.length >= 1 && W.sheet.refs.length >= 1, 'title, level, text and sources');
+    assert.ok(W.sheet.body.every(par => par.every(([t, k]) => typeof t === 'string' && ['', 'b', 'i'].includes(k))), 'runs of plain text');
+    assert.ok(!/[<>]/.test(JSON.stringify(W.sheet)), 'no markup reaches the shell');
+    await p2.evaluate(() => goBack()); await p2.waitForTimeout(450);
+    assert.strictEqual(await p2.evaluate(() => window.__sh[window.__sh.length - 1].sheet), null, 'closed, the sheet goes');
     // Sync now on the sources screen: the button changes at once, and a tap during a read says one is running.
     await p2.evaluate(() => { SYNC.busy = false; ACT.sync(); }); await p2.waitForTimeout(100);
     assert.strictEqual(await p2.evaluate(() => SYNC.busy), true, 'a read starts');

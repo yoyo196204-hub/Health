@@ -327,8 +327,9 @@ fun SheetHost(w: SheetData?, modifier: Modifier = Modifier, go: (Go) -> Unit) {
     if (w != null) shown.value = w
     androidx.compose.animation.AnimatedVisibility(w != null, modifier, enter = EnterTransition.None, exit = ExitTransition.None) {
         Box(Modifier.fillMaxSize()) {
-            shown.value?.let { d -> Sheet(this@AnimatedVisibility, { go(Go.act("popclose")) }) {
-                when (d) { is WeighData -> WeighSheet(d, go); is LogData -> LogSheet(d, go) }
+            // The evidence is a page of its own in the page's history (#why-…), so it closes by going back; the others are pop-ups.
+            shown.value?.let { d -> Sheet(this@AnimatedVisibility, { go(Go.act(if (d is WhyData) "close" else "popclose")) }) {
+                when (d) { is WeighData -> WeighSheet(d, go); is LogData -> LogSheet(d, go); is WhyData -> WhySheet(d) }
             } }
         }
     }
