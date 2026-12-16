@@ -40,9 +40,7 @@ class WhyData(
     companion object {
         fun of(o: JSONObject): WhyData {
             val b = o.optJSONArray("body"); val r = o.optJSONArray("refs")
-            val body = if (b == null) emptyList() else (0 until b.length()).mapNotNull { i ->
-                b.optJSONArray(i)?.let { p -> (0 until p.length()).mapNotNull { j -> p.optJSONArray(j)?.let { it.optString(0) to it.optString(1) } }.filter { it.first.isNotEmpty() } }
-            }.filter { it.isNotEmpty() }
+            val body = if (b == null) emptyList() else (0 until b.length()).map { runsOf(b.optJSONArray(it)) }.filter { it.isNotEmpty() }
             return WhyData(
                 o.optString("key"), o.optInt("lv"), o.optString("level"), o.optString("g"), o.optString("title"), body,
                 if (r == null) emptyList() else (0 until r.length()).map { r.optString(it) }.filter { it.isNotBlank() },
@@ -75,19 +73,7 @@ fun WhySheet(d: WhyData) {
         Txt(d.title, 21.sp, P.ink, FontWeight.Bold, modifier = Modifier.semantics { heading() })
         d.body.forEach { p ->
             Spacer(Modifier.height(12.dp))
-            BasicText(
-                buildAnnotatedString {
-                    p.forEach { (t, s) ->
-                        when (s) {
-                            "b" -> withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = P.ink)) { append(t) }
-                            "i" -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(t) }
-                            else -> append(t)
-                        }
-                    }
-                },
-                Modifier.fillMaxWidth(),
-                style = TextStyle(color = P.ink2, fontSize = 15.sp, lineHeight = 22.sp),
-            )
+            Runs(p, Modifier.fillMaxWidth())
         }
         if (d.refs.isNotEmpty()) {
             Spacer(Modifier.height(18.dp))
@@ -102,4 +88,27 @@ fun WhySheet(d: WhyData) {
         }
         Spacer(Modifier.height(8.dp))
     }
+}
+
+/** One paragraph as the page hands it over (native.js shellWhyRuns): runs of words, each "b", "i" or "". */
+internal fun runsOf(p: org.json.JSONArray?): List<Pair<String, String>> =
+    if (p == null) emptyList() else (0 until p.length()).mapNotNull { j -> p.optJSONArray(j)?.let { it.optString(0) to it.optString(1) } }.filter { it.first.isNotEmpty() }
+
+/** A paragraph with your own figures in bold. */
+@Composable
+internal fun Runs(p: List<Pair<String, String>>, modifier: Modifier = Modifier, size: Float = 15f, color: androidx.compose.ui.graphics.Color? = null) {
+    val P = LocalPalette.current
+    BasicText(
+        buildAnnotatedString {
+            p.forEach { (t, s) ->
+                when (s) {
+                    "b" -> withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = P.ink)) { append(t) }
+                    "i" -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(t) }
+                    else -> append(t)
+                }
+            }
+        },
+        modifier,
+        style = TextStyle(color = color ?: P.ink2, fontSize = size.sp, lineHeight = (size * 1.45f).sp),
+    )
 }

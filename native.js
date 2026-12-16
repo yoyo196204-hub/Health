@@ -857,6 +857,38 @@ function shellWhySheet() {
   if (!e) return null;
   return { kind: 'why', key: overlay.key, lv: e.lv || 0, level: LEVEL[e.lv] || '', g: plainText(e.g), title: plainText(e.t), body: shellWhyRuns(part(e.b)), refs: (e.s || []).map(plainText) };
 }
+// The watch's every measure, drawn by the shell (Watch.kt): the list by kind, and one measure's chart and change.
+function shellWatch() {
+  if (overlay?.type !== 'watch' || WIDE.matches || pop || QUICK.on) return null;
+  const cname = c => c.replace(/^var\(--|\)$/g, ''), ranges = WV_RANGES, m = overlay.key && WVX[overlay.key];
+  if (!m) {
+    const cats = WV_CATS.map(([id, n, icn, c]) => ({ id, n, icon: icn, c: cname(c), rows: WV_M.filter(x => x[3] === id).map(x => {
+      const R = wvRow(x); return R && { k: R.k, l: R.l, sub: R.sub, v: R.v, u: R.u, chg: R.chg, spark: R.bins.map(b => (b.v == null ? null : +b.v)) };
+    }).filter(Boolean) }));
+    if (!cats.some(x => x.id === WV.cat && x.rows.length)) WV.cat = cats.find(x => x.rows.length)?.id || 'move';
+    return { key: '', title: 'Watch', sub: 'Every day the watch and scale recorded', how: shellWhy('night', 'What it measures'), range: WV.range, ranges, cat: WV.cat,
+      src: plainText(wvSrc()), srcHow: shellWhy('wvread', 'How it is read'), cats, sync: !!NATIVE };
+  }
+  const cat = WV_CATS.find(x => x[0] === m[3]), days = wvDays(WV.range), vals = wvVals(days, m[4]);
+  const base = { key: m[0], title: m[1], sub: cat[1], c: cname(cat[3]), how: m[7] ? shellWhy(m[7], 'Why') : null, range: WV.range, ranges };
+  if (!vals.length) return Object.assign(base, { none: `No ${m[1].toLowerCase()} in this period. Try a longer one.` });
+  const bins = wvBins(days, m[4], WV.range), W = wvWhat(m, days, vals), u = m[2] ? ` ${m[2]}` : '', f = v => wvFmt(m, v);
+  const bars = ['steps', 'brisk', 'dist', 'floors', 'active', 'sleep', 'deep', 'rem', 'awake', 'worn', 'pai'].includes(m[0]), n = bins.length;
+  const lab = i => (WV.range === 'all' ? dateLabel(bins[i].lab, { month: 'short', year: '2-digit' }) : dateLabel(bins[i].k));
+  const at = i => (WV.range === 'year' ? `week of ${dateLabel(bins[i].k)}` : WV.range === 'all' ? dateLabel(bins[i].lab, { month: 'long', year: 'numeric' }) : dateLabel(bins[i].k, { weekday: 'short', day: 'numeric', month: 'short' }));
+  const pts = bins.map((b, i) => (b.v == null || !Number.isFinite(b.v) ? null : [i, +b.v])).filter(Boolean);
+  const chart = pts.length < 2 ? null : {
+    n, x: (n > 2 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, n - 1]).map(lab), dots: bars ? [] : pts.map(([i, v]) => [i, v, 0]), line: bars ? [] : pts,
+    bars: bars ? pts.map(([i, v]) => [i, v, '']) : [], band: null, goal: mean(vals), zero: bars, dp: m[5] || 0, c: base.c, now: false,
+    read: bins.map((b, i) => `${at(i)}: ${b.v == null ? DASH : `${f(b.v)}${u}`}`), last: pts[pts.length - 1][0],
+  };
+  return Object.assign(base, {
+    mean: f(mean(vals)), u: m[2] || '', meanOf: `mean of ${plural(vals.length, 'day')}`, chart, stats: wvStats(m, vals),
+    what: [W.cmp, W.tr].filter(Boolean).map(t => shellWhyRuns(t)[0] || []), wk: W.wk && { dev: W.wk.dev, title: plainText(W.wk.title), note: shellWhyRuns(W.wk.note)[0] || [],
+      rows: W.wk.rows.map(r => ({ d: r.d, v: plainText(r.v), h: Math.max(0, Math.min(1, r.h || 0)), neg: !!r.neg })) },
+    ev: plainText(m[8]), evHow: m[7] ? shellWhy(m[7], 'The evidence') : null,
+  });
+}
 // Adding food, drawn by the shell (Food.kt AddScreen) on a phone: the meal, the search, the lists and what the meal
 // comes to, read out of the page's own add page (view-food.js addHead, addRows, addFoot). The two forms (Quick add
 // and Mine) and any sheet over the list stay the page's. The search is typed in the shell and run here (NEV.query).
@@ -945,9 +977,10 @@ function shellPush() {
   SHELL.queued = true;
   Promise.resolve().then(() => {
     SHELL.queued = false;
-    let today = null, food = null, heart = null, insights = null, you = null, sheet = null, add = null, dayv = null;
+    let today = null, food = null, heart = null, insights = null, you = null, sheet = null, add = null, dayv = null, watch = null;
     if (overlay?.type === 'add') try { add = shellAdd(); } catch (e) { logError(e); }
     if (overlay?.type === 'day') try { dayv = shellDay(); } catch (e) { logError(e); }
+    if (overlay?.type === 'watch') try { watch = shellWatch(); } catch (e) { logError(e); }
     // An evidence sheet opened from a tab leaves that tab underneath, so a native tab stays drawn beneath the shell's sheet.
     const why = overlay?.type === 'why' && !overlay.under, bare = !overlay || why;
     if (tab === 'today' && bare) try { today = shellToday(); } catch (e) { logError(e); }
@@ -964,11 +997,11 @@ function shellPush() {
     const cover = (!!overlay && !(why && sheet)) || QUICK.on || (!!pop && !sheet) || (document.body.classList.contains('sheet-open') && !sheet && !leaving);
     SHELL.sheet = !!sheet || !!leaving;
     SHELL.drawn = !cover && screen;
-    SHELL.add = !!add || !!dayv;
+    SHELL.add = !!add || !!dayv || !!watch;
     // With Insights or You, what only the phone knows, so the app's own engine can work out the same screen (NativeToday.kt).
     const phone = insights || you ? { ck: checkSummary(), backup: !!BACKUP.folder, synced: !!SYNC.status?.granted?.length, version: APP?.version || '', build: BUILD,
       update: buildAge() >= 21 || !!UPD.up, og: ogPlanStale() } : null;
-    const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, phone, sheet, add, day: dayv, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
+    const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, phone, sheet, add, day: dayv, watch, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
   });
 }
