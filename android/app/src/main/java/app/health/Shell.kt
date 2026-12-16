@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -93,6 +94,8 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     var day by mutableStateOf<DayData?>(null)
     /** The watch's page, every measure or one measure's chart, while the page has it open on a phone (Watch.kt). */
     var watch by mutableStateOf<WatchData?>(null)
+    /** A settings page the page read off its own screen, while it is open on a phone (Page.kt). */
+    var page by mutableStateOf<PageData?>(null)
     /** The backup needs you: a dot on the face at the top of each screen. */
     var youDue by mutableStateOf(false)
     var haptics by mutableStateOf("full")
@@ -122,8 +125,8 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
         }
         val sh = o.optJSONObject("sheet")
         val kind = sh?.optString("kind")
-        if (sh == null || (kind != "weigh" && kind != "log" && kind != "why")) { sheet = null; lastSheet = "" }
-        else { val raw = sh.toString(); if (raw != lastSheet) try { sheet = when (kind) { "log" -> LogData.of(sh); "why" -> WhyData.of(sh); else -> WeighData.of(sh) }; lastSheet = raw } catch (e: Exception) { onError(e); sheet = null; lastSheet = "" } }
+        if (sh == null || (kind != "weigh" && kind != "log" && kind != "why" && kind != "gen")) { sheet = null; lastSheet = "" }
+        else { val raw = sh.toString(); if (raw != lastSheet) try { sheet = when (kind) { "log" -> LogData.of(sh); "why" -> WhyData.of(sh); "gen" -> GenData(PageData.of(sh)); else -> WeighData.of(sh) }; lastSheet = raw } catch (e: Exception) { onError(e); sheet = null; lastSheet = "" } }
         if (sheet is LogData) opening = false
         val ad = o.optJSONObject("add")
         if (ad == null) { add = null; lastAdd = "" }
@@ -134,6 +137,9 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
         val wv = o.optJSONObject("watch")
         if (wv == null) { watch = null; lastWatch = "" }
         else { val raw = wv.toString(); if (raw != lastWatch) try { watch = WatchData.of(wv); lastWatch = raw } catch (e: Exception) { onError(e); watch = null; lastWatch = "" } }
+        val pg = o.optJSONObject("page")
+        if (pg == null) { page = null; lastPage = "" }
+        else { val raw = pg.toString(); if (raw != lastPage) try { page = PageData.of(pg); lastPage = raw } catch (e: Exception) { onError(e); page = null; lastPage = "" } }
         if (tab == "food") {
             val f = o.optJSONObject("food")
             if (f == null) { food = null; lastFood = "" }
@@ -159,6 +165,7 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     private var lastAdd = ""
     private var lastDay = ""
     private var lastWatch = ""
+    private var lastPage = ""
     private var lastInsights = ""
     private var lastYou = ""
     private var lastHeart = ""
@@ -377,10 +384,28 @@ fun Shell(a: MainActivity, s: ShellState) {
                 }
             }
 
+            // A settings page. Opening another one slides it in; its own changes redraw in place.
+            val page = s.page
+            AnimatedVisibility(
+                visible = page != null && !wide,
+                enter = slideInHorizontally(Springs.medium()) { it / 5 } + fadeIn(tween(160)),
+                exit = slideOutHorizontally(tween(160)) { it / 6 } + fadeOut(tween(140)),
+            ) {
+                val shown = remember { mutableStateOf<PageData?>(null) }
+                if (page != null) shown.value = page
+                Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
+                    .windowInsetsPadding(bars).imePadding()) {
+                    val pd = shown.value
+                    if (pd != null) AnimatedContent(pd, transitionSpec = {
+                        (slideInHorizontally(Springs.medium()) { it / 4 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { -it / 6 } + fadeOut(tween(120)))
+                    }, contentKey = { it.key }, label = "page") { d -> PageScreen(d) { g -> a.go(g) } }
+                }
+            }
+
             // Over the screen and its tab bar: the weigh-in, the waist and the log.
             SheetHost(if (which != null) s.sheet else null, Modifier.fillMaxSize()) { g -> a.go(g) }
 
-            ToastHost(s, which != null || ((s.add != null || s.day != null || s.watch != null) && !wide), Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = 64.dp + 18.dp)) { a.toastAct() }
+            ToastHost(s, which != null || ((s.add != null || s.day != null || s.watch != null || s.page != null) && !wide), Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = 64.dp + 18.dp)) { a.toastAct() }
         }
     }
 }
