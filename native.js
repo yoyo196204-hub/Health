@@ -889,6 +889,120 @@ function shellWatch() {
     ev: plainText(m[8]), evHow: m[7] ? shellWhy(m[7], 'The evidence') : null,
   });
 }
+// Settings pages, drawn by the shell (Page.kt). The page is read off the screen as it stands, block by block, so the
+// shell shows exactly what the page would, and a tap is sent back by its place and done on the page's own control
+// (NEV.act pgtap and pgset). A page holding anything the reader does not know (a chart, a picture) stays the page's.
+const PGS = { els: [], sig: '', gens: [] };
+const pgSig = h => { let x = 5381; for (let i = 0; i < h.length; i++) x = (x * 33 + h.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
+// Text as runs of plain, bold and italic, read from the elements themselves; links and buttons inside are left out.
+function pgRuns(el, skip) {
+  const runs = [];
+  const go = (n, b, i) => {
+    for (const c of n.childNodes) {
+      if (c.nodeType === 3) { const t = c.textContent.replace(/\s+/g, ' '); if (t) runs.push([t, b ? 'b' : i ? 'i' : '']); continue; }
+      if (c.nodeType !== 1 || c.hidden || (skip && c.matches(skip))) continue;
+      if (c.tagName === 'BR') { runs.push(['\n', '']); continue; }
+      go(c, b || /^(B|STRONG)$/.test(c.tagName), i || /^(I|EM)$/.test(c.tagName));
+    }
+  };
+  go(el, false, false);
+  const out = [];
+  for (const r of runs) { const l = out[out.length - 1]; if (l && l[1] === r[1]) l[0] += r[0]; else out.push(r); }
+  if (out.length) { out[0][0] = out[0][0].replace(/^\s+/, ''); out[out.length - 1][0] = out[out.length - 1][0].replace(/\s+$/, ''); }
+  return out.filter(r => r[0]);
+}
+function shellPage() {
+  if (overlay?.type !== 'set' || WIDE.matches || pop || QUICK.on || pending) return null;
+  const view = $('#view'); if (!view?.firstElementChild) return null;
+  const els = [], out = [], tap = el => els.push(el) - 1, T = el => plainText(el?.textContent);
+  let title = '', eyebrow = '';
+  const FAIL = new Error('page');
+  const kind = el => ['solid', 'ghost', 'mini', 'link'].find(k => el.classList.contains(k)) || 'ghost';
+  const btn = b => ({ l: T(b), k: kind(b), i: tap(b), off: !!b.disabled || undefined });
+  const para = (c, k) => {
+    const links = [...c.querySelectorAll('a[href], button')].map(a => ({ l: T(a), i: tap(a) })).filter(a => a.l);
+    const r = pgRuns(c, 'a, button, input, select');
+    if (r.length || links.length) out.push({ t: 'p', k, r, a: links });
+  };
+  const own = lab => plainText([...lab.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.matches('input, select, textarea, b.num'))).map(n => n.textContent).join(' '));
+  const field = lab => {
+    const x = lab.querySelector('input, select, textarea'), ro = lab.querySelector('b.num');
+    if (x?.tagName === 'SELECT') out.push({ t: 'sel', l: own(lab), i: tap(x), v: x.value, o: [...x.options].map(o => [o.value, T(o)]) });
+    else if (x) out.push({ t: 'in', l: own(lab), i: tap(x), v: x.value, ty: x.type || 'text', ph: x.placeholder || '' });
+    else if (ro) out.push({ t: 'tb', r: [[own(lab), T(ro), '']] });
+  };
+  const row = el => ({ t: 'row', l: T(el.querySelector('.nm, b')) || T(el), s: el.querySelector('.nm, b') ? T(el.querySelector('.sub')) : '',
+    on: el.classList.contains('on') || undefined, radio: !!el.querySelector('.radio') || undefined, i: el.matches('a[href], button') ? tap(el) : undefined });
+  const walk = node => {
+    for (const c of node.children) {
+      if (c.hidden || c.matches('script, style, template, input[type=file], [aria-hidden=true]')) continue;
+      // A picture or chart the reader cannot draw: the page keeps the screen. Icons on buttons, links and rows are fine.
+      if (c.matches('svg, canvas, img, video, iframe') || [...c.querySelectorAll('svg, canvas, img, video, iframe')].some(x => !x.closest('a, button, .ic, header, .chev'))) throw FAIL;
+      if (c.matches('header.top')) { title = T(c.querySelector('h1')); eyebrow = T(c.querySelector('.eyebrow')); continue; }
+      if (c.matches('nav.jumps')) continue;
+      if (c.matches('section.block')) {
+        const w = c.querySelector(':scope > .mh a.why');
+        out.push({ t: 'h', l: T(c.querySelector(':scope > .mh h2')), why: w ? { l: T(w), i: tap(w) } : undefined });
+        for (const k of c.children) if (!k.matches('.mh')) walk({ children: [k] });
+        continue;
+      }
+      if (c.matches('section.setgrp')) { out.push({ t: 'h', l: T(c.querySelector('h2')), big: true }); for (const k of c.children) if (!k.matches('h2')) walk({ children: [k] }); continue; }
+      if (c.matches('h2, h3, h4')) { out.push({ t: 'h', l: T(c), sm: c.tagName !== 'H2' || undefined }); continue; }
+      if (c.matches('.seg')) { out.push({ t: 'seg', o: [...c.querySelectorAll('button')].map(b => ({ l: T(b), on: b.classList.contains('on'), i: tap(b) })) }); continue; }
+      if (c.matches('.opts')) { const l = c.querySelector(':scope > .sub'); if (l) out.push({ t: 'h', l: T(l), sm: true }); for (const k of c.children) if (k !== l) walk({ children: [k] }); continue; }
+      if (c.matches('p, .note')) { para(c, c.classList.contains('flag') ? 'flag' : c.classList.contains('note') || c.classList.contains('small') ? 'small' : ''); continue; }
+      if (c.matches('table')) { out.push({ t: 'tb', r: [...c.querySelectorAll('tr')].map(tr => [T(tr.cells[0]), T(tr.cells[1]), tr.className.trim()]) }); continue; }
+      if (c.matches('ul, ol')) {
+        for (const li of c.children) {
+          const one = li.querySelector(':scope > a[href], :scope > button');
+          if (one && li.children.length === 1) out.push(row(one));
+          else if (li.querySelector(':scope > .nm')) out.push(row(li));
+          else walk(li);
+        }
+        continue;
+      }
+      if (c.matches('a.navrow, a.mtile')) { out.push(row(c)); continue; }
+      if (c.matches('label.toggle')) {
+        const cb = c.querySelector('input[type=checkbox]'); if (!cb) throw FAIL;
+        out.push({ t: 'tog', l: T(c.querySelector('b')), s: T(c.querySelector('.sub')), on: cb.checked, i: tap(cb) }); continue;
+      }
+      if (c.matches('.rowb')) { const b = [...c.querySelectorAll('button, a[href]')].map(btn).filter(x => x.l); if (b.length) out.push({ t: 'btns', b }); continue; }
+      if (c.matches('button, a[href]')) { const b = btn(c); if (b.l) out.push({ t: 'btns', b: [b] }); continue; }
+      if (c.matches('.fgrid')) { for (const lab of c.querySelectorAll('label')) field(lab); continue; }
+      if (c.matches('label')) { field(c); continue; }
+      if (c.matches('.amount')) { const b = c.querySelectorAll('button'); out.push({ t: 'amt', v: T(c.querySelector('.num')), dn: tap(b[0]), up: tap(b[b.length - 1]), l: c.getAttribute('aria-label') || '' }); continue; }
+      if (c.matches('.stats')) { out.push({ t: 'st', s: [...c.children].map(d => [T(d.querySelector('b')), T(d.querySelector('.sub'))]) }); continue; }
+      if (c.matches('details')) {
+        const sm = c.querySelector(':scope > summary');
+        out.push({ t: 'det', l: T(sm), open: c.open, i: sm ? tap(sm) : undefined });
+        if (c.open) for (const k of c.children) if (k !== sm) walk({ children: [k] });
+        continue;
+      }
+      if (c.matches('input, select, textarea')) throw FAIL; // a loose control with no label: the page's to draw
+      if (c.children.length) walk(c); else if (T(c)) para(c, '');
+    }
+  };
+  try { walk(view); } catch (e) { if (e === FAIL) return null; throw e; }
+  if (!out.length) return null;
+  PGS.els = els; PGS.sig = pgSig(view.innerHTML);
+  PGS.gens = [{ sig: PGS.sig, els }, ...PGS.gens.filter(g => g.sig !== PGS.sig)].slice(0, 4);
+  return { key: overlay.key || '', title, eyebrow, sig: PGS.sig, blocks: out };
+}
+// A tap or a typed value from the shell's settings page, on the page's own control, if the page is still the one shown.
+function pgDo(r) {
+  // The controls are held by reference, a few redraws back, so a value typed and a button pressed straight after it
+  // still reach the controls the person saw, as long as those are still on the page.
+  const d = r.d || {}, gen = PGS.gens.find(g => g.sig === d.s);
+  const el = gen?.els[+d.i]; if (!el?.isConnected || !$('#view')?.contains(el)) return;
+  if (r.act === 'pgset') {
+    if (!('value' in el) || el.type === 'checkbox') return;
+    el.value = String(d.v ?? '').slice(0, 60);
+    el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
+  el.click();
+}
+
 // Adding food, drawn by the shell (Food.kt AddScreen) on a phone: the meal, the search, the lists and what the meal
 // comes to, read out of the page's own add page (view-food.js addHead, addRows, addFoot). The two forms (Quick add
 // and Mine) and any sheet over the list stay the page's. The search is typed in the shell and run here (NEV.query).
@@ -977,10 +1091,11 @@ function shellPush() {
   SHELL.queued = true;
   Promise.resolve().then(() => {
     SHELL.queued = false;
-    let today = null, food = null, heart = null, insights = null, you = null, sheet = null, add = null, dayv = null, watch = null;
+    let today = null, food = null, heart = null, insights = null, you = null, sheet = null, add = null, dayv = null, watch = null, page = null;
     if (overlay?.type === 'add') try { add = shellAdd(); } catch (e) { logError(e); }
     if (overlay?.type === 'day') try { dayv = shellDay(); } catch (e) { logError(e); }
     if (overlay?.type === 'watch') try { watch = shellWatch(); } catch (e) { logError(e); }
+    if (overlay?.type === 'set') try { page = shellPage(); } catch (e) { logError(e); }
     // An evidence sheet opened from a tab leaves that tab underneath, so a native tab stays drawn beneath the shell's sheet.
     const why = overlay?.type === 'why' && !overlay.under, bare = !overlay || why;
     if (tab === 'today' && bare) try { today = shellToday(); } catch (e) { logError(e); }
@@ -997,11 +1112,11 @@ function shellPush() {
     const cover = (!!overlay && !(why && sheet)) || QUICK.on || (!!pop && !sheet) || (document.body.classList.contains('sheet-open') && !sheet && !leaving);
     SHELL.sheet = !!sheet || !!leaving;
     SHELL.drawn = !cover && screen;
-    SHELL.add = !!add || !!dayv || !!watch;
+    SHELL.add = !!add || !!dayv || !!watch || !!page;
     // With Insights or You, what only the phone knows, so the app's own engine can work out the same screen (NativeToday.kt).
     const phone = insights || you ? { ck: checkSummary(), backup: !!BACKUP.folder, synced: !!SYNC.status?.granted?.length, version: APP?.version || '', build: BUILD,
       update: buildAge() >= 21 || !!UPD.up, og: ogPlanStale() } : null;
-    const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, phone, sheet, add, day: dayv, watch, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
+    const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, phone, sheet, add, day: dayv, watch, page, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
   });
 }
@@ -1015,6 +1130,7 @@ function shellToast(msg, ms, action) {
 // was still loading) must not shut it again, as the page's own + does. Whatever happens, the frame is then told
 // afresh where the page is, so it never keeps its screen over a sheet that opened.
 NEV.act = r => {
+  if (r?.act === 'pgtap' || r?.act === 'pgset') { try { pgDo(r); } catch (e) { logError(e, 'shell:page'); } shellSync(); return; }
   try {
     // A link out of a sheet (popnav) carries its place on the button, as the page's own tile does, so the sheet shuts.
     const nav = !!r?.href && /^#[a-z-]{1,30}$/.test(r.href), pn = nav && r?.act === 'popnav';

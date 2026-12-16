@@ -869,6 +869,31 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await p2.evaluate(() => goBack()); await p2.waitForTimeout(350);
     await p2.evaluate(() => goBack()); await p2.waitForTimeout(450);
     assert.strictEqual(await p2.evaluate(() => window.__sh[window.__sh.length - 1].watch), null, 'closed, the watch page goes');
+    // Settings pages are drawn by the shell: read off the page block by block, with taps sent back by place.
+    const last = () => p2.evaluate(() => window.__sh[window.__sh.length - 1].page);
+    for (const k of ['set-goal', 'set-profile', 'set-app', 'set-evid', 'set-data']) {
+      await p2.evaluate(k => navTo(k), k); await p2.waitForTimeout(450);
+      const PGX = await last();
+      if (k === 'set-goal' || k === 'set-profile') assert.ok(PGX && PGX.blocks.length > 2 && PGX.title, `${k} is drawn by the shell`);
+      if (!PGX) continue;
+      assert.ok(PGX.sig && PGX.blocks.every(b => b.t), `${k}: every block has a kind`);
+      assert.ok(!/<\/?[a-z]/i.test(JSON.stringify(PGX)), `${k}: no markup reaches the shell`);
+      await p2.evaluate(() => goBack()); await p2.waitForTimeout(350);
+    }
+    await p2.evaluate(() => navTo('set-goal')); await p2.waitForTimeout(450);
+    const G = await last(), segs = G.blocks.filter(b => b.t === 'seg');
+    assert.ok(segs.length >= 2, 'the goal page has its choices');
+    const was = await p2.evaluate(() => S.settings.protein);
+    const prot = segs.find(b => b.o.some(o => /g\/kg/.test(o.l)));
+    const pick = prot.o.find(o => !o.on);
+    await p2.evaluate(([i, s]) => NEV.act({ act: 'pgtap', d: { i: String(i), s } }), [pick.i, G.sig]); await p2.waitForTimeout(400);
+    assert.notStrictEqual(await p2.evaluate(() => S.settings.protein), was, 'a tap in the shell changes the setting');
+    const G2 = await last();
+    assert.ok(G2.blocks.some(b => b.t === 'seg' && b.o.some(o => o.on && o.l === pick.l)), 'and the shell shows the new choice');
+    await p2.evaluate(([i, s]) => NEV.act({ act: 'pgtap', d: { i: String(i), s } }), [pick.i, 'stale']); await p2.waitForTimeout(200);
+    for (let n = 0; n < 5 && await p2.evaluate(() => !!overlay); n++) { await p2.evaluate(() => goBack()); await p2.waitForTimeout(350); }
+    await p2.waitForTimeout(150);
+    assert.strictEqual(await last(), null, 'closed, the settings page goes');
     // Sync now on the sources screen: the button changes at once, and a tap during a read says one is running.
     await p2.evaluate(() => { SYNC.busy = false; ACT.sync(); }); await p2.waitForTimeout(100);
     assert.strictEqual(await p2.evaluate(() => SYNC.busy), true, 'a read starts');
