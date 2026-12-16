@@ -853,6 +853,22 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(!/[<>]/.test(JSON.stringify(W.sheet)), 'no markup reaches the shell');
     await p2.evaluate(() => goBack()); await p2.waitForTimeout(450);
     assert.strictEqual(await p2.evaluate(() => window.__sh[window.__sh.length - 1].sheet), null, 'closed, the sheet goes');
+    // The watch's page is the shell's own: the list by kind, then one measure with its chart and what changed.
+    await p2.evaluate(() => navTo('watch')); await p2.waitForTimeout(450);
+    const WL = await p2.evaluate(() => window.__sh[window.__sh.length - 1]);
+    assert.strictEqual(WL.cover, false, 'the watch page is drawn by the shell');
+    assert.ok(WL.watch && WL.watch.key === '' && WL.watch.ranges.length >= 3 && WL.watch.cats.length >= 1, 'ranges and kinds');
+    assert.ok(WL.watch.cats.every(c => c.id && c.n && Array.isArray(c.rows)), 'each kind with its rows');
+    assert.ok(!/[<>]/.test(JSON.stringify(WL.watch)), 'no markup reaches the shell');
+    await p2.evaluate(() => navTo('watch-steps')); await p2.waitForTimeout(450);
+    const WM = (await p2.evaluate(() => window.__sh[window.__sh.length - 1])).watch;
+    assert.ok(WM && WM.key === 'steps' && WM.title, 'one measure');
+    assert.ok(WM.none || (WM.mean && Array.isArray(WM.stats) && Array.isArray(WM.what)), 'its figures, or a plain line when the period has none');
+    if (WM.chart) assert.ok(WM.chart.n >= 1 && Array.isArray(WM.chart.bars), 'steps drawn as bars');
+    assert.ok(!/[<>]/.test(JSON.stringify(WM)), 'no markup in the measure either');
+    await p2.evaluate(() => goBack()); await p2.waitForTimeout(350);
+    await p2.evaluate(() => goBack()); await p2.waitForTimeout(450);
+    assert.strictEqual(await p2.evaluate(() => window.__sh[window.__sh.length - 1].watch), null, 'closed, the watch page goes');
     // Sync now on the sources screen: the button changes at once, and a tap during a read says one is running.
     await p2.evaluate(() => { SYNC.busy = false; ACT.sync(); }); await p2.waitForTimeout(100);
     assert.strictEqual(await p2.evaluate(() => SYNC.busy), true, 'a read starts');

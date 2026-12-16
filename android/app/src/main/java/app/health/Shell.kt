@@ -91,6 +91,8 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     var add by mutableStateOf<AddData?>(null)
     /** One day as a timeline, while the page has a day open on a phone (Day.kt). */
     var day by mutableStateOf<DayData?>(null)
+    /** The watch's page, every measure or one measure's chart, while the page has it open on a phone (Watch.kt). */
+    var watch by mutableStateOf<WatchData?>(null)
     /** The backup needs you: a dot on the face at the top of each screen. */
     var youDue by mutableStateOf(false)
     var haptics by mutableStateOf("full")
@@ -129,6 +131,9 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
         val dy = o.optJSONObject("day")
         if (dy == null) { day = null; lastDay = "" }
         else { val raw = dy.toString(); if (raw != lastDay) try { day = DayData.of(dy); lastDay = raw } catch (e: Exception) { onError(e); day = null; lastDay = "" } }
+        val wv = o.optJSONObject("watch")
+        if (wv == null) { watch = null; lastWatch = "" }
+        else { val raw = wv.toString(); if (raw != lastWatch) try { watch = WatchData.of(wv); lastWatch = raw } catch (e: Exception) { onError(e); watch = null; lastWatch = "" } }
         if (tab == "food") {
             val f = o.optJSONObject("food")
             if (f == null) { food = null; lastFood = "" }
@@ -153,6 +158,7 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     private var lastSheet = ""
     private var lastAdd = ""
     private var lastDay = ""
+    private var lastWatch = ""
     private var lastInsights = ""
     private var lastYou = ""
     private var lastHeart = ""
@@ -347,10 +353,34 @@ fun Shell(a: MainActivity, s: ShellState) {
                 }
             }
 
+            // The watch's page. A measure opened from the list slides in over it; going back slides it away.
+            val watch = s.watch
+            AnimatedVisibility(
+                visible = watch != null && !wide,
+                enter = slideInHorizontally(Springs.medium()) { it / 5 } + fadeIn(tween(160)),
+                exit = slideOutHorizontally(tween(160)) { it / 6 } + fadeOut(tween(140)),
+            ) {
+                val shown = remember { mutableStateOf<WatchData?>(null) }
+                if (watch != null) shown.value = watch
+                Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
+                    .windowInsetsPadding(bars)) {
+                    val w = shown.value
+                    if (w != null) AnimatedContent(w, transitionSpec = {
+                        val deeper = targetState.key.isNotEmpty() && initialState.key.isEmpty()
+                        val back = targetState.key.isEmpty() && initialState.key.isNotEmpty()
+                        when {
+                            deeper -> (slideInHorizontally(Springs.medium()) { it / 3 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { -it / 6 } + fadeOut(tween(120)))
+                            back -> (slideInHorizontally(Springs.medium()) { -it / 6 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { it / 3 } + fadeOut(tween(120)))
+                            else -> fadeIn(tween(120)) togetherWith fadeOut(tween(90))
+                        }
+                    }, contentKey = { it.key }, label = "watch") { d -> WatchScreen(d) { g -> a.go(g) } }
+                }
+            }
+
             // Over the screen and its tab bar: the weigh-in, the waist and the log.
             SheetHost(if (which != null) s.sheet else null, Modifier.fillMaxSize()) { g -> a.go(g) }
 
-            ToastHost(s, which != null || ((s.add != null || s.day != null) && !wide), Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = 64.dp + 18.dp)) { a.toastAct() }
+            ToastHost(s, which != null || ((s.add != null || s.day != null || s.watch != null) && !wide), Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = 64.dp + 18.dp)) { a.toastAct() }
         }
     }
 }
