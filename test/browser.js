@@ -856,8 +856,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     // The watch's page is the shell's own: the list by kind, then one measure with its chart and what changed.
     await p2.evaluate(() => navTo('watch')); await p2.waitForTimeout(450);
     const WL = await p2.evaluate(() => window.__sh[window.__sh.length - 1]);
-    assert.strictEqual(WL.cover, false, 'the watch page is drawn by the shell');
-    assert.ok(WL.watch && WL.watch.key === '' && WL.watch.ranges.length >= 3 && WL.watch.cats.length >= 1, 'ranges and kinds');
+    assert.ok(WL.watch && WL.watch.key === '', 'the watch page is drawn by the shell, over the page like the day view');
+    assert.ok(WL.watch.ranges.length >= 3 && WL.watch.cats.length >= 1, 'ranges and kinds');
     assert.ok(WL.watch.cats.every(c => c.id && c.n && Array.isArray(c.rows)), 'each kind with its rows');
     assert.ok(!/[<>]/.test(JSON.stringify(WL.watch)), 'no markup reaches the shell');
     await p2.evaluate(() => navTo('watch-steps')); await p2.waitForTimeout(450);
