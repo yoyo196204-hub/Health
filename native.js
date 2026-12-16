@@ -892,7 +892,7 @@ function shellWatch() {
 // Settings pages, drawn by the shell (Page.kt). The page is read off the screen as it stands, block by block, so the
 // shell shows exactly what the page would, and a tap is sent back by its place and done on the page's own control
 // (NEV.act pgtap and pgset). A page holding anything the reader does not know (a chart, a picture) stays the page's.
-const PGS = { els: [], sig: '', gens: [] };
+const PGS = { gens: [] };
 const pgSig = h => { let x = 5381; for (let i = 0; i < h.length; i++) x = (x * 33 + h.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
 // Text as runs of plain, bold and italic, read from the elements themselves; links and buttons inside are left out.
 function pgRuns(el, skip) {
@@ -911,14 +911,13 @@ function pgRuns(el, skip) {
   if (out.length) { out[0][0] = out[0][0].replace(/^\s+/, ''); out[out.length - 1][0] = out[out.length - 1][0].replace(/\s+$/, ''); }
   return out.filter(r => r[0]);
 }
-function shellPage() {
-  if (overlay?.type !== 'set' || WIDE.matches || pop || QUICK.on || pending) return null;
-  const view = $('#view'); if (!view?.firstElementChild) return null;
+// Read a page or a sheet (root) into blocks; null when it holds something the reader does not know.
+function pgRead(root) {
   const els = [], out = [], tap = el => els.push(el) - 1, T = el => plainText(el?.textContent);
   let title = '', eyebrow = '';
   const FAIL = new Error('page');
   const kind = el => ['solid', 'ghost', 'mini', 'link'].find(k => el.classList.contains(k)) || 'ghost';
-  const btn = b => ({ l: T(b), k: kind(b), i: tap(b), off: !!b.disabled || undefined });
+  const btn = b => ({ l: T(b), k: b.dataset.hold ? 'hold' : kind(b), i: tap(b), off: !!b.disabled || undefined });
   const para = (c, k) => {
     const links = [...c.querySelectorAll('a[href], button')].map(a => ({ l: T(a), i: tap(a) })).filter(a => a.l);
     const r = pgRuns(c, 'a, button, input, select');
@@ -927,6 +926,7 @@ function shellPage() {
   const own = lab => plainText([...lab.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.matches('input, select, textarea, b.num'))).map(n => n.textContent).join(' '));
   const field = lab => {
     const x = lab.querySelector('input, select, textarea'), ro = lab.querySelector('b.num');
+    if (x?.matches('[type=checkbox], [type=radio], [type=range], [type=color], [type=file]')) throw FAIL;
     if (x?.tagName === 'SELECT') out.push({ t: 'sel', l: own(lab), i: tap(x), v: x.value, o: [...x.options].map(o => [o.value, T(o)]) });
     else if (x) out.push({ t: 'in', l: own(lab), i: tap(x), v: x.value, ty: x.type || 'text', ph: x.placeholder || '' });
     else if (ro) out.push({ t: 'tb', r: [[own(lab), T(ro), '']] });
@@ -937,7 +937,14 @@ function shellPage() {
     for (const c of node.children) {
       if (c.hidden || c.matches('script, style, template, input[type=file], [aria-hidden=true]')) continue;
       // A picture or chart the reader cannot draw: the page keeps the screen. Icons on buttons, links and rows are fine.
-      if (c.matches('svg, canvas, img, video, iframe') || [...c.querySelectorAll('svg, canvas, img, video, iframe')].some(x => !x.closest('a, button, .ic, header, .chev'))) throw FAIL;
+      if (c.matches('.scrim, .grab, .shx')) continue;
+      if (c.matches('.eyebrow') && !eyebrow && !out.length) { eyebrow = T(c); continue; }
+      if (c.matches('h1') && !title && !out.length) { title = T(c); continue; }
+      // A press-and-hold (hold to delete) keeps its gesture on the page for now.
+      if (c.matches('[data-hold]') || c.querySelector('[data-hold]')) throw FAIL;
+      // Meters, rings and bars drawn by width or colour (style, role=img) are pictures too.
+      const PIC = 'svg, canvas, img, video, iframe, [style], [role=img]';
+      if (c.matches(PIC) || [...c.querySelectorAll(PIC)].some(x => !x.closest('a, button, .ic, .ico, header, .chev, .mh'))) throw FAIL;
       if (c.matches('header.top')) { title = T(c.querySelector('h1')); eyebrow = T(c.querySelector('.eyebrow')); continue; }
       if (c.matches('nav.jumps')) continue;
       if (c.matches('section.block')) {
@@ -951,7 +958,16 @@ function shellPage() {
       if (c.matches('.seg')) { out.push({ t: 'seg', o: [...c.querySelectorAll('button')].map(b => ({ l: T(b), on: b.classList.contains('on'), i: tap(b) })) }); continue; }
       if (c.matches('.opts')) { const l = c.querySelector(':scope > .sub'); if (l) out.push({ t: 'h', l: T(l), sm: true }); for (const k of c.children) if (k !== l) walk({ children: [k] }); continue; }
       if (c.matches('p, .note')) { para(c, c.classList.contains('flag') ? 'flag' : c.classList.contains('note') || c.classList.contains('small') ? 'small' : ''); continue; }
-      if (c.matches('table')) { out.push({ t: 'tb', r: [...c.querySelectorAll('tr')].map(tr => [T(tr.cells[0]), T(tr.cells[1]), tr.className.trim()]) }); continue; }
+      if (c.matches('table')) {
+        // A cell's <i> is its small second line; a word in the value (span.vw) gives the row its tone.
+        const main = td => plainText([...(td?.childNodes || [])].filter(n => !(n.nodeType === 1 && n.matches('i, .vw'))).map(n => n.textContent).join(' '));
+        out.push({ t: 'tb', r: [...c.querySelectorAll('tr')].map(tr => {
+          const vw = tr.cells[1]?.querySelector('.vw');
+          const tone = vw ? (['good', 'bad', 'note'].find(t => vw.classList.contains(t)) || '') : '';
+          return [main(tr.cells[0]), main(tr.cells[1]) + (vw ? ` · ${T(vw)}` : ''), `${tr.className.trim()} ${tone}`.trim(), T(tr.cells[0]?.querySelector('i'))];
+        }) });
+        continue;
+      }
       if (c.matches('ul, ol')) {
         for (const li of c.children) {
           const one = li.querySelector(':scope > a[href], :scope > button');
@@ -962,6 +978,10 @@ function shellPage() {
         continue;
       }
       if (c.matches('a.navrow, a.mtile')) { out.push(row(c)); continue; }
+      if (c.matches('label.check')) {
+        const cb = c.querySelector('input[type=checkbox]'); if (!cb) throw FAIL;
+        out.push({ t: 'tog', l: T(c.querySelector('span')) || T(c), s: '', on: cb.checked, i: tap(cb) }); continue;
+      }
       if (c.matches('label.toggle')) {
         const cb = c.querySelector('input[type=checkbox]'); if (!cb) throw FAIL;
         out.push({ t: 'tog', l: T(c.querySelector('b')), s: T(c.querySelector('.sub')), on: cb.checked, i: tap(cb) }); continue;
@@ -982,24 +1002,40 @@ function shellPage() {
       if (c.children.length) walk(c); else if (T(c)) para(c, '');
     }
   };
-  try { walk(view); } catch (e) { if (e === FAIL) return null; throw e; }
+  try { walk(root); } catch (e) { if (e === FAIL) return null; throw e; }
   if (!out.length) return null;
-  PGS.els = els; PGS.sig = pgSig(view.innerHTML);
-  PGS.gens = [{ sig: PGS.sig, els }, ...PGS.gens.filter(g => g.sig !== PGS.sig)].slice(0, 4);
-  return { key: overlay.key || '', title, eyebrow, sig: PGS.sig, blocks: out };
+  const sig = pgSig(root.innerHTML);
+  PGS.gens = [{ sig, els }, ...PGS.gens.filter(g => g.sig !== sig)].slice(0, 6);
+  return { title, eyebrow, sig, blocks: out };
+}
+function shellPage() {
+  if (overlay?.type !== 'set' || WIDE.matches || pop || QUICK.on || pending) return null;
+  const view = $('#view'); if (!view?.firstElementChild) return null;
+  const r = pgRead(view);
+  return r && { key: overlay.key || '', ...r };
+}
+// A pop-up sheet over a native tab (an exercise, a cardio session, a lab value...), read the same way (Page.kt GenSheet).
+const PG_INFO = ['exinfo', 'cardioinfo', 'hrvinfo', 'labinfo', 'dayx', 'next']; // forms come later
+function shellGen() {
+  if (!PG_INFO.includes(pop?.kind) || overlay || WIDE.matches || QUICK.on || pending) return null;
+  const sh = $('#sheet aside.sheet'); if (!sh) return null;
+  const r = pgRead(sh);
+  return r && { kind: 'gen', key: sh.dataset.key || pop.kind || '', ...r };
 }
 // A tap or a typed value from the shell's settings page, on the page's own control, if the page is still the one shown.
 function pgDo(r) {
   // The controls are held by reference, a few redraws back, so a value typed and a button pressed straight after it
   // still reach the controls the person saw, as long as those are still on the page.
   const d = r.d || {}, gen = PGS.gens.find(g => g.sig === d.s);
-  const el = gen?.els[+d.i]; if (!el?.isConnected || !$('#view')?.contains(el)) return;
+  const el = gen?.els[+d.i]; if (!el?.isConnected || !($('#view')?.contains(el) || $('#sheet')?.contains(el))) return;
   if (r.act === 'pgset') {
     if (!('value' in el) || el.type === 'checkbox') return;
     el.value = String(d.v ?? '').slice(0, 60);
     el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
     return;
   }
+  // A hold-to-delete: the shell has already had the press held for its full time.
+  if (el.dataset.hold) { buzz('heavy'); (ACT_HOLD[el.dataset.hold] || ACT[el.dataset.hold])?.(el); return; }
   el.click();
 }
 
@@ -1106,11 +1142,13 @@ function shellPush() {
     const screen = !!(today && tab === 'today' || food || heart || insights || you);
     // The weigh-in, the log and the evidence over a native screen are the shell's too (Sheet.kt, Why.kt); over any
     // other they are the page's.
-    if (screen && !QUICK.on) try { sheet = why ? shellWhySheet() : overlay ? null : pop?.kind === 'weigh' ? shellSheet() : pop?.kind === 'log' ? shellLog() : null; } catch (e) { logError(e); }
+    if (screen && !QUICK.on) try { sheet = why ? shellWhySheet() : overlay ? null : pop?.kind === 'weigh' ? shellSheet() : pop?.kind === 'log' ? shellLog() : pop ? shellGen() : null; } catch (e) { logError(e); }
     // While the page's own copy of a sheet the shell drew is still leaving, it is not a cover either.
-    const leaving = !pop && /^(weigh-|log$|why-)/.test(document.querySelector('#sheet .sheet')?.dataset.key || '') && SHELL.sheet;
+    const lk = document.querySelector('#sheet .sheet')?.dataset.key || '';
+    const leaving = !pop && (/^(weigh-|log$|why-)/.test(lk) || (!!lk && lk === SHELL.gen)) && SHELL.sheet;
     const cover = (!!overlay && !(why && sheet)) || QUICK.on || (!!pop && !sheet) || (document.body.classList.contains('sheet-open') && !sheet && !leaving);
     SHELL.sheet = !!sheet || !!leaving;
+    if (sheet?.kind === 'gen') SHELL.gen = sheet.key; else if (!leaving) SHELL.gen = '';
     SHELL.drawn = !cover && screen;
     SHELL.add = !!add || !!dayv || !!watch || !!page;
     // With Insights or You, what only the phone knows, so the app's own engine can work out the same screen (NativeToday.kt).

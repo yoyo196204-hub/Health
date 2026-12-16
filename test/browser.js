@@ -894,6 +894,16 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     for (let n = 0; n < 5 && await p2.evaluate(() => !!overlay); n++) { await p2.evaluate(() => goBack()); await p2.waitForTimeout(350); }
     await p2.waitForTimeout(150);
     assert.strictEqual(await last(), null, 'closed, the settings page goes');
+    // An info sheet over a native tab is drawn by the shell too, rows with their usual range as a second line.
+    await p2.evaluate(() => navTo('today')); await p2.waitForTimeout(400);
+    await p2.evaluate(() => { const k = shift(todayKey(), -60); delete S.sleepx[k]; S.sleep[k] = 7.2; S.steps[k] = 8100; save(); openPop({ kind: 'dayx', k }); });
+    await p2.waitForTimeout(500);
+    const GS = await p2.evaluate(() => window.__sh[window.__sh.length - 1].sheet);
+    assert.ok(GS && GS.kind === 'gen' && GS.title, 'the day sheet is drawn by the shell');
+    assert.ok(GS.blocks.some(b => b.t === 'tb' && b.r.some(r => /Steps/.test(r[0]) && /8\D?100/.test(r[1]))), 'its rows, label and value apart');
+    assert.ok(!/<\/?[a-z]/i.test(JSON.stringify(GS)), 'no markup in the sheet');
+    await p2.evaluate(() => closePop()); await p2.waitForTimeout(500);
+    assert.strictEqual(await p2.evaluate(() => window.__sh[window.__sh.length - 1].sheet), null, 'closed, the sheet goes');
     // Sync now on the sources screen: the button changes at once, and a tap during a read says one is running.
     await p2.evaluate(() => { SYNC.busy = false; ACT.sync(); }); await p2.waitForTimeout(100);
     assert.strictEqual(await p2.evaluate(() => SYNC.busy), true, 'a read starts');

@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,6 +38,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import kotlinx.coroutines.launch
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
@@ -59,12 +65,13 @@ import org.json.JSONObject
 data class PgOpt(val l: String, val on: Boolean, val i: Int)
 data class PgBtn(val l: String, val k: String, val i: Int, val off: Boolean)
 data class PgLink(val l: String, val i: Int)
+data class PgRow(val k: String, val v: String, val cls: String, val sub: String)
 
 sealed class PgBlock {
     data class Head(val l: String, val small: Boolean, val big: Boolean, val why: PgLink?) : PgBlock()
     data class Para(val k: String, val runs: List<Pair<String, String>>, val links: List<PgLink>) : PgBlock()
     data class SegB(val o: List<PgOpt>) : PgBlock()
-    data class Table(val rows: List<Triple<String, String, String>>) : PgBlock()
+    data class Table(val rows: List<PgRow>) : PgBlock()
     data class RowB(val l: String, val s: String, val on: Boolean, val radio: Boolean, val i: Int?) : PgBlock()
     data class Tog(val l: String, val s: String, val on: Boolean, val i: Int) : PgBlock()
     data class Btns(val b: List<PgBtn>) : PgBlock()
@@ -87,7 +94,7 @@ class PageData(val key: String, val title: String, val eyebrow: String, val sig:
                     "h" -> PgBlock.Head(b.optString("l"), b.optBoolean("sm"), b.optBoolean("big"), link(b.optJSONObject("why")))
                     "p" -> PgBlock.Para(b.optString("k"), runsOf(b.optJSONArray("r")), b.optJSONArray("a").objs().map { PgLink(it.optString("l"), it.optInt("i")) })
                     "seg" -> PgBlock.SegB(b.optJSONArray("o").objs().map { PgOpt(it.optString("l"), it.optBoolean("on"), it.optInt("i")) })
-                    "tb" -> PgBlock.Table(b.optJSONArray("r").let { a -> if (a == null) emptyList() else (0 until a.length()).mapNotNull { j -> a.optJSONArray(j)?.let { Triple(it.optString(0), it.optString(1), it.optString(2)) } } })
+                    "tb" -> PgBlock.Table(b.optJSONArray("r").let { a -> if (a == null) emptyList() else (0 until a.length()).mapNotNull { j -> a.optJSONArray(j)?.let { PgRow(it.optString(0), it.optString(1), it.optString(2), it.optString(3)) } } })
                     "row" -> PgBlock.RowB(b.optString("l"), b.optString("s"), b.optBoolean("on"), b.optBoolean("radio"), b.idx("i"))
                     "tog" -> PgBlock.Tog(b.optString("l"), b.optString("s"), b.optBoolean("on"), b.optInt("i"))
                     "btns" -> PgBlock.Btns(b.optJSONArray("b").objs().map { PgBtn(it.optString("l"), it.optString("k"), it.optInt("i"), it.optBoolean("off")) })
@@ -102,16 +109,25 @@ class PageData(val key: String, val title: String, val eyebrow: String, val sig:
     }
 }
 
-/** The page's blocks in cards, a new card at each section heading, each arriving in turn. A tap goes back by its place. */
+/** A tap goes back by its place; what is typed waits until the field is left or a button is pressed, so the page saves what you see. */
+private class PgActs(val sig: String, val go: (Go) -> Unit, val typed: MutableMap<Int, String>, val clear: () -> Unit) {
+    fun flush() { typed.toMap().forEach { (i, v) -> go(Go.act("pgset", "i" to "$i", "v" to v, "s" to sig)) }; typed.clear() }
+    fun tap(i: Int) { flush(); clear(); go(Go.act("pgtap", "i" to "$i", "s" to sig)) }
+    fun set(i: Int, v: String) { go(Go.act("pgset", "i" to "$i", "v" to v, "s" to sig)) }
+}
+
+@Composable
+private fun rememberActs(d: PageData, go: (Go) -> Unit): PgActs {
+    val focus = LocalFocusManager.current
+    val typed = remember(d.key) { mutableStateMapOf<Int, String>() }
+    return PgActs(d.sig, go, typed) { focus.clearFocus() }
+}
+
+/** The page's blocks in cards, a new card at each section heading, each arriving in turn. */
 @Composable
 fun PageScreen(d: PageData, go: (Go) -> Unit) {
-    val P = LocalPalette.current; val focus = LocalFocusManager.current
-    // What is typed waits here until the field is left or a button is pressed, so the page saves what you see.
-    val typed = remember(d.key) { mutableStateMapOf<Int, String>() }
-    val flush = { typed.toMap().forEach { (i, v) -> go(Go.act("pgset", "i" to "$i", "v" to v, "s" to d.sig)) }; typed.clear() }
-    val tap = { i: Int -> flush(); focus.clearFocus(); go(Go.act("pgtap", "i" to "$i", "s" to d.sig)) }
-    val set = { i: Int, v: String -> go(Go.act("pgset", "i" to "$i", "v" to v, "s" to d.sig)) }
-
+    val P = LocalPalette.current
+    val a = rememberActs(d, go)
     val cards = remember(d.blocks) {
         val out = mutableListOf<MutableList<PgBlock>>()
         d.blocks.forEach { b -> if (out.isEmpty() || (b is PgBlock.Head && !b.small)) out.add(mutableListOf()); out.last().add(b) }
@@ -119,7 +135,7 @@ fun PageScreen(d: PageData, go: (Go) -> Unit) {
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).squish("Back", sink = 0.9f, tilt = 0f) { flush(); go(Go.act("close")) }, contentAlignment = Alignment.Center) { Icon("back", P.ink, 22.dp) }
+            Box(Modifier.size(44.dp).squish("Back", sink = 0.9f, tilt = 0f) { a.flush(); go(Go.act("close")) }, contentAlignment = Alignment.Center) { Icon("back", P.ink, 22.dp) }
             Column(Modifier.weight(1f)) {
                 if (d.eyebrow.isNotEmpty()) Eyebrow(d.eyebrow)
                 Txt(d.title, 22.sp, P.ink, FontWeight.Bold, lines = 2, modifier = Modifier.semantics { heading() })
@@ -129,7 +145,7 @@ fun PageScreen(d: PageData, go: (Go) -> Unit) {
             Spacer(Modifier.height(10.dp))
             cards.forEachIndexed { n, blocks ->
                 Column(Modifier.fillMaxWidth().arrive(n).card().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    blocks.forEach { b -> Block(b, typed, tap, set) }
+                    blocks.forEach { b -> Block(b, a) }
                 }
                 Spacer(Modifier.height(12.dp))
             }
@@ -138,10 +154,26 @@ fun PageScreen(d: PageData, go: (Go) -> Unit) {
     }
 }
 
+/** A pop-up sheet the page read off itself (an exercise, a cardio session, a lab value): the same blocks, in the sheet. */
+class GenData(val p: PageData) : SheetData
+
+@Composable
+fun GenSheet(g: GenData, go: (Go) -> Unit) {
+    val P = LocalPalette.current; val d = g.p
+    val a = rememberActs(d, go)
+    val tall = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.78f).dp
+    Column(Modifier.heightIn(max = tall).verticalScroll(rememberScrollState()).imePadding(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (d.eyebrow.isNotEmpty()) Txt(d.eyebrow, 12.5.sp, P.soft, lines = 2)
+        Txt(d.title, 21.sp, P.ink, FontWeight.Bold, modifier = Modifier.semantics { heading() })
+        d.blocks.forEachIndexed { n, b -> Box(Modifier.arrive(n)) { Block(b, a) } }
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Block(b: PgBlock, typed: MutableMap<Int, String>, tap: (Int) -> Unit, set: (Int, String) -> Unit) {
-    val P = LocalPalette.current
+private fun Block(b: PgBlock, a: PgActs) {
+    val P = LocalPalette.current; val typed = a.typed; val tap = a::tap; val set = a::set
     when (b) {
         is PgBlock.Head -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Txt(b.l, if (b.big) 19.sp else if (b.small) 14.sp else 17.sp, if (b.small) P.ink2 else P.ink, FontWeight.Bold, Modifier.weight(1f).semantics { heading() })
@@ -162,10 +194,15 @@ private fun Block(b: PgBlock, typed: MutableMap<Int, String>, tap: (Int) -> Unit
             else Chips(b.o.map { Triple(it.l, it.on, it.i) }) { tap(it) }
         }
         is PgBlock.Table -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            b.rows.forEach { (k, v, cls) ->
+            b.rows.forEach { r ->
+                val muted = r.cls.contains("muted")
+                val vc = when { r.cls.split(' ').contains("good") -> P.good; r.cls.split(' ').contains("bad") -> P.bad; r.cls.split(' ').contains("note") -> P.mid; muted -> P.soft; else -> P.ink }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                    Txt(k, 14.sp, if (cls.contains("muted")) P.soft else P.ink2, modifier = Modifier.weight(1f).padding(end = 10.dp))
-                    Txt(v, 14.sp, if (cls.contains("muted")) P.soft else P.ink, if (cls.contains("strong")) FontWeight.Bold else FontWeight.Medium, tnum = true)
+                    Column(Modifier.weight(1f).padding(end = 10.dp)) {
+                        Txt(r.k, 14.sp, if (muted) P.soft else P.ink2)
+                        if (r.sub.isNotEmpty()) Txt(r.sub, 12.sp, P.faint)
+                    }
+                    Txt(r.v, 14.sp, vc, if (r.cls.contains("strong")) FontWeight.Bold else FontWeight.Medium, tnum = true)
                 }
             }
         }
@@ -281,10 +318,36 @@ private fun Stepper(s: String, label: String, tap: () -> Unit) {
 private fun PgButton(x: PgBtn, tap: () -> Unit) {
     val P = LocalPalette.current
     val m = Modifier.alpha(if (x.off) 0.5f else 1f).then(if (x.off) Modifier else Modifier.squish(x.l, sink = 0.94f, tilt = 0f, onClick = tap))
+    if (x.k == "hold") return HoldButton(x.l, tap)
     when (x.k) {
         "solid" -> Box(m.background(P.accent, RoundedCornerShape(50)).padding(horizontal = 20.dp, vertical = 12.dp)) { Txt(x.l, 15.sp, P.onAccent, FontWeight.Bold, lines = 1) }
         "link" -> Txt(x.l, 15.sp, P.accent, FontWeight.SemiBold, modifier = m.padding(vertical = 10.dp))
         "mini" -> Box(m.background(P.bg3, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 7.dp)) { Txt(x.l, 13.sp, P.ink2, FontWeight.SemiBold, lines = 1) }
         else -> Box(m.border(1.dp, P.line, RoundedCornerShape(50)).padding(horizontal = 18.dp, vertical = 11.dp)) { Txt(x.l, 15.sp, P.ink, FontWeight.SemiBold, lines = 1) }
     }
+}
+
+/** Hold to delete: a red fill grows while the finger stays down, and the act goes only when it is full. Letting go early springs it back. */
+@Composable
+private fun HoldButton(l: String, done: () -> Unit) {
+    val P = LocalPalette.current
+    val fill = remember { androidx.compose.animation.core.Animatable(0f) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    Box(
+        Modifier.border(1.dp, P.bad, RoundedCornerShape(50))
+            .drawBehind { drawRoundRect(P.bad.copy(alpha = 0.22f), size = size.copy(width = size.width * fill.value), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2)) }
+            .pointerInput(Unit) {
+                detectTapGestures(onPress = {
+                    val run = scope.launch {
+                        fill.animateTo(1f, androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing))
+                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); done()
+                    }
+                    tryAwaitRelease(); run.cancel()
+                    scope.launch { fill.animateTo(0f, Springs.medium()) }
+                })
+            }
+            .semantics { role = Role.Button; stateDescription = "Press and hold" }
+            .padding(horizontal = 18.dp, vertical = 11.dp),
+    ) { Txt(l, 15.sp, P.bad, FontWeight.SemiBold, lines = 1) }
 }
