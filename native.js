@@ -1023,7 +1023,7 @@ function pgRead(root) {
       // beat explorer) would sit still in the shell: those screens stay the page's while they run.
       if (c.matches(PG_LIVE) || c.querySelector(PG_LIVE)) throw FAIL;
       const PIC = 'svg, canvas, img, video, iframe, [style], [role=img]';
-      if (c.matches(PIC) || [...c.querySelectorAll(PIC)].some(x => !x.closest('a, button, .ic, .ico, header, .chev, .mh')
+      if (c.matches(PIC) || [...c.querySelectorAll(PIC)].some(x => !x.closest('a, button, .ic, .ico, header, .chev, .mh, .rvlog')
         && !(x.closest('svg, .zbar, .bodymap, .hypno') && !x.closest('p, table, li, label, summary')))) throw FAIL;
       if (c.matches('header.top')) {
         title = T(c.querySelector('h1')); eyebrow = T(c.querySelector('.eyebrow'));
