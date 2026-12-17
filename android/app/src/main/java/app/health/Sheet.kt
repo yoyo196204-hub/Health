@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -140,7 +141,7 @@ fun BoxScope.Sheet(av: AnimatedVisibilityScope, close: () -> Unit, content: @Com
                 .semantics { contentDescription = "Close" },
         )
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            Modifier.align(Alignment.BottomCenter).widthIn(max = 680.dp).fillMaxWidth()
                 .animateEnterExit(
                     enter = if (moving) slideInVertically(spring(dampingRatio = 0.84f, stiffness = 420f)) { it } else EnterTransition.None,
                     exit = if (moving) slideOutVertically(tween(210)) { it } + fadeOut(tween(210, 60)) else ExitTransition.None,

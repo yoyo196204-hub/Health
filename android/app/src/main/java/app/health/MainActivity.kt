@@ -109,14 +109,23 @@ class MainActivity : ComponentActivity() {
         // rising or a page-drawn tab opening stopped part way once the native screen had faded out.
         // The page is padded by the system bars and the keyboard, so nothing hides behind them; the frame gets the same
         // insets for its own layout, so they are passed on, never used up here.
-        page = FrameLayout(this).apply { addView(web, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
+        // On a tablet the page is a phone-wide column in the middle, so it always has its phone layout: the frame draws the
+        // tablet's screens natively (Shell.kt), and what is still the page's (a food form, the evening ritual) sits in the
+        // same column. A phone is never wider than the cap, so nothing changes there.
+        page = object : FrameLayout(this) {
+            override fun onMeasure(w: Int, h: Int) {
+                val cap = (PAGE_MAX_DP * resources.displayMetrics.density).toInt() + paddingLeft + paddingRight
+                val ws = MeasureSpec.getSize(w)
+                super.onMeasure(if (ws > cap) MeasureSpec.makeMeasureSpec(cap, MeasureSpec.EXACTLY) else w, h)
+            }
+        }.apply { addView(web, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
         ViewCompat.setOnApplyWindowInsetsListener(page) { v, ins ->
             val b = ins.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
             v.setPadding(b.left, b.top, b.right, b.bottom); ins
         }
         root = FrameLayout(this).apply {
             setBackgroundColor(if (night) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
-            addView(page, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            addView(page, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, android.view.Gravity.CENTER_HORIZONTAL))
             addView(ComposeView(this@MainActivity).apply { setContent { Shell(this@MainActivity, shell) } }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         }
         setContentView(root)
