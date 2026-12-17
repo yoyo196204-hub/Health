@@ -672,9 +672,9 @@ function shellHeart() {
   // the shell draws Heart and says what the strap last said in the hero.
   const L = typeof HR === 'undefined' ? {} : HR;
   if (WIDE.matches || L.mode === 'morning') return null;
-  // Cardio is read off the page's own cards (view-recovery.js .cardiobody): what the reader cannot draw keeps it the page's.
+  // Cardio's charts are drawn by width and colour, which the reader cannot draw yet: that sub stays the page's.
+  if (SUB.recovery === 'cardio') return null;
   let cardio = null;
-  if (SUB.recovery === 'cardio') { const el = $('#view .cardiobody'); cardio = el ? pgRead(el) : null; if (!cardio) return null; cardio = { key: 'cardio', ...cardio }; }
   const H = hrProfile(), RS = recoveryScore(), R = RS.R, [head, sub] = VERDICT[R.level], k = todayKey(), O = RS.only;
   const st = SYNC.status, W = watchWrote();
   // The top of the hero: the ring, and what the number rests on.

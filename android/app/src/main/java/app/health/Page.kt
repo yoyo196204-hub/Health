@@ -163,6 +163,8 @@ private fun rememberActs(d: PageData, go: (Go) -> Unit): PgActs {
 fun PageScreen(d: PageData, go: (Go) -> Unit) {
     val P = LocalPalette.current
     val a = rememberActs(d, go)
+    // A swipe back from the edge (Shell.kt Pushed) sends what was typed first, as Back does. Stale ones are ignored.
+    androidx.compose.runtime.SideEffect { pageBeforeBack = { a.flush() } }
     val cards = remember(d.blocks) {
         val out = mutableListOf<MutableList<PgBlock>>()
         d.blocks.forEach { b -> if (out.isEmpty() || (b is PgBlock.Head && !b.small)) out.add(mutableListOf()); out.last().add(b) }
@@ -200,6 +202,8 @@ fun PgBlocks(d: PageData, go: (Go) -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun PgCards(d: PageData, go: (Go) -> Unit, from: Int = 0) {
     val a = rememberActs(d, go)
+    // A swipe back from the edge (Shell.kt Pushed) sends what was typed first, as Back does. Stale ones are ignored.
+    androidx.compose.runtime.SideEffect { pageBeforeBack = { a.flush() } }
     val cards = remember(d.blocks) {
         val out = mutableListOf<MutableList<PgBlock>>()
         d.blocks.forEach { b -> if (out.isEmpty() || (b is PgBlock.Head && !b.small)) out.add(mutableListOf()); out.last().add(b) }

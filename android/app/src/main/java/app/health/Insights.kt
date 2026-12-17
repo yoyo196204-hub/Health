@@ -244,7 +244,7 @@ private fun tileColour(P: Palette, t: TileV): Color = when (t.l) {
 private fun Tile(t: TileV, w: Dp, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current; val c = tileColour(P, t)
     Column(
-        modifier.width(w).card().squish("${t.l}, ${t.v} ${t.u}. ${t.chg?.t ?: t.fs}", sink = 0.94f) { go(Go.href(t.href)) }
+        modifier.width(w).squish("${t.l}, ${t.v} ${t.u}. ${t.chg?.t ?: t.fs}", sink = 0.94f) { go(Go.href(t.href)) }.card()
             .padding(start = 12.dp, end = 10.dp, top = 11.dp, bottom = 11.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -351,7 +351,7 @@ private fun Grade(lv: Int) {
 @Composable
 private fun NavRow(l: NavV, icon: String, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current
-    Row(modifier.fillMaxWidth().card().squish(l.t, sink = 0.98f) { go(Go.href(l.href)) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().squish(l.t, sink = 0.98f) { go(Go.href(l.href)) }.card().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Chip(icon, P.sleep, size = 34.dp)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Txt(l.t, 14.5.sp, P.ink, FontWeight.SemiBold)

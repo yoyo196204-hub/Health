@@ -153,7 +153,7 @@ private fun NextCard(n: NextV, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current
     val c = P.named(n.c); val none = n.id == "none"
     Row(
-        modifier.fillMaxWidth().card().squish("${n.t}. ${n.b}") { n.go?.let(go) }.padding(14.dp),
+        modifier.fillMaxWidth().squish("${n.t}. ${n.b}") { n.go?.let(go) }.card().padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Chip(n.icon.ifEmpty { "check" }, c, waiting = !none)
@@ -357,7 +357,7 @@ private fun Deck(items: List<InsightV>, go: (Go) -> Unit, modifier: Modifier) {
 private fun InsightCard(x: InsightV, count: String, modifier: Modifier, open: (() -> Unit)?) {
     val P = LocalPalette.current
     Row(
-        modifier.fillMaxWidth().card().then(if (open != null) Modifier.squish(x.t, sink = 0.97f) { open() } else Modifier).padding(14.dp),
+        modifier.fillMaxWidth().then(if (open != null) Modifier.squish(x.t, sink = 0.97f) { open() } else Modifier).card().padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Chip("spark", P.named(x.c))
@@ -387,7 +387,7 @@ private fun StartCard(left: Int, strap: Boolean, modifier: Modifier) {
 @Composable
 private fun WeightCard(d: TodayData, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current
-    Column(modifier.card().squish("Weigh in", sink = 0.96f) { go(Go.act("weigh", "s" to "weights")) }.padding(14.dp)) {
+    Column(modifier.squish("Weigh in", sink = 0.96f) { go(Go.act("weigh", "s" to "weights")) }.card().padding(14.dp)) {
         Eyebrow(if (d.weightToday != null) "Weight · today" else "Weight · trend")
         Row(verticalAlignment = Alignment.Bottom) {
             Txt(d.weightToday?.let { "%.1f".format(it) } ?: d.weightTrend, 22.sp, P.ink, FontWeight.Bold, tnum = true, lines = 1)
@@ -426,7 +426,7 @@ private fun Spark(pts: List<Pair<Float, Float>>, span: Int, color: Color, modifi
 private fun MoveCard(d: TodayData, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current
     val st = d.steps; val goal = d.stepGoal.coerceAtLeast(1)
-    Column(modifier.card().squish("Steps: ${st?.let { fmt(it) } ?: "none read yet"}", sink = 0.96f) { go(Go.href("#review-long")) }.padding(14.dp)) {
+    Column(modifier.squish("Steps: ${st?.let { fmt(it) } ?: "none read yet"}", sink = 0.96f) { go(Go.href("#review-long")) }.card().padding(14.dp)) {
         Eyebrow("Move")
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ring((st ?: 0).toFloat() / goal, P.move, 46.dp, 7.dp, glow = false) {

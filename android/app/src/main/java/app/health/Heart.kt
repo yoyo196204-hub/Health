@@ -752,7 +752,7 @@ private fun IllLine(d: HeartData, go: (Go) -> Unit, modifier: Modifier) {
 @Composable
 private fun WatchRow(t: String, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current
-    Row(modifier.fillMaxWidth().card().squish("Everything the watch recorded", sink = 0.98f) { go(Go.href("#watch")) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().squish("Everything the watch recorded", sink = 0.98f) { go(Go.href("#watch")) }.card().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Chip("watch", P.move, size = 34.dp)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Txt("Everything the watch recorded", 14.5.sp, P.ink, FontWeight.SemiBold)

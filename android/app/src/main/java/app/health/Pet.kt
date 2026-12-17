@@ -1,5 +1,12 @@
 package app.health
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -97,7 +104,10 @@ fun Pet(rec: String, sleepF: Float, modifier: Modifier = Modifier) {
     }
     LaunchedEffect(taps) { if (taps > 0) { said = true; delay(2600); said = false } }
 
-    Box(modifier.zIndex(1f), contentAlignment = Alignment.Center) {
+    // A fixed size: what Bean says floats over the screen (a popup) and never widens the header it sits in, which
+    // used to push the greeting about and shift Bean itself the moment it spoke.
+    val bubble = remember { MutableTransitionState(false) }.apply { targetState = said }
+    Box(modifier.size(52.dp).zIndex(1f), contentAlignment = Alignment.Center) {
         Canvas(
             Modifier.size(52.dp)
                 .semantics { contentDescription = "Bean, your pet. ${mood.line}" }
@@ -154,10 +164,21 @@ fun Pet(rec: String, sleepF: Float, modifier: Modifier = Modifier) {
             drawPath(m, ink, style = Stroke(width = r * 0.07f, cap = StrokeCap.Round))
             if (mood.smile > 0.5f) for (s in listOf(-1f, 1f)) drawCircle(Color(0xFFFF7A8A).copy(alpha = 0.35f), r * 0.1f, Offset(cx + s * r * 0.62f, cy + r * 0.08f))
         }
-        AnimatedVisibility(said, Modifier.align(Alignment.TopEnd).padding(top = 0.dp), enter = scaleIn(Springs.bouncy()) + fadeIn(), exit = scaleOut() + fadeOut()) {
-            Box(Modifier.graphicsLayer { translationY = -46.dp.toPx(); translationX = -60.dp.toPx() }.widthIn(max = 200.dp)
-                .background(P.bg3, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 7.dp)) {
-                Txt(mood.line, 12.5.sp, P.ink, lines = 3)
+        if (bubble.currentState || bubble.targetState) Popup(
+            alignment = Alignment.TopEnd, offset = with(LocalDensity.current) { IntOffset(4.dp.roundToPx(), 56.dp.roundToPx()) },
+            properties = PopupProperties(focusable = false, clippingEnabled = true),
+        ) {
+            AnimatedVisibility(bubble, enter = scaleIn(Springs.bouncy(), transformOrigin = TransformOrigin(0.85f, 0f)) + fadeIn(),
+                exit = scaleOut(transformOrigin = TransformOrigin(0.85f, 0f)) + fadeOut()) {
+                Column(horizontalAlignment = Alignment.End) {
+                    // A small point up at Bean, so the words read as its own.
+                    Canvas(Modifier.padding(end = 20.dp).size(14.dp, 7.dp)) {
+                        drawPath(Path().apply { moveTo(0f, size.height); lineTo(size.width / 2, 0f); lineTo(size.width, size.height); close() }, P.bg3)
+                    }
+                    Box(Modifier.widthIn(max = 220.dp).background(P.bg3, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Txt(mood.line, 13.sp, P.ink, lines = 3)
+                    }
+                }
             }
         }
     }

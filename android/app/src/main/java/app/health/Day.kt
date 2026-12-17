@@ -229,7 +229,7 @@ fun DayScreen(d: DayData, go: (Go) -> Unit) {
             // The readout: four figures, each with its unit. A tap with the cursor showing puts the whole day back.
             val cells = d.read(cur, on)
             Row(
-                Modifier.fillMaxWidth().card().then(if (cur != null) Modifier.squish("Show the whole day", sink = 0.98f, tilt = 0f) { cur = null; on = null } else Modifier)
+                Modifier.fillMaxWidth().then(if (cur != null) Modifier.squish("Show the whole day", sink = 0.98f, tilt = 0f) { cur = null; on = null } else Modifier).card()
                     .semantics { contentDescription = cells.joinToString(", ") { "${it.first} ${it.second}" } }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -267,7 +267,7 @@ fun DayScreen(d: DayData, go: (Go) -> Unit) {
             d.ins?.let { I ->
                 Spacer(Modifier.height(12.dp))
                 Column(
-                    Modifier.fillMaxWidth().card().squish(I.text, sink = 0.98f, tilt = 0f) { zoomTo(1f, (I.t + I.end) / 2) }.padding(16.dp),
+                    Modifier.fillMaxWidth().squish(I.text, sink = 0.98f, tilt = 0f) { zoomTo(1f, (I.t + I.end) / 2) }.card().padding(16.dp),
                 ) {
                     Txt(I.text, 15.sp, P.ink)
                     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
