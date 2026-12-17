@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -54,7 +55,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -241,6 +241,14 @@ class TodayData(
     }
 }
 
+/** The page's width on a tablet (MainActivity): the phone layout, in a column in the middle. */
+const val PAGE_MAX_DP = 640
+/**
+ * The frame's own screens on a tablet: a column in the middle, a little wider than the page's, upright or on its side,
+ * so a screen reads the same way round both ways. On a phone it is the whole width.
+ */
+fun Modifier.column(): Modifier = this.fillMaxHeight().widthIn(max = 760.dp).fillMaxWidth()
+
 private data class Tab(val id: String, val label: String, val icon: String, val colour: (Palette) -> Color)
 private val TABS = listOf(
     Tab("today", "Today", "today") { it.accent }, Tab("food", "Food", "food") { it.fuel },
@@ -258,9 +266,9 @@ fun Shell(a: MainActivity, s: ShellState) {
             val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
 
             val today = s.today; val food = s.food
-            // On a tablet the page's own wide layout is shown whole, its rail and + included (the frame's screens are
-            // drawn for a phone). Until the page says, the screen's own width decides, as the page's will (wide.js).
-            val wide = s.wide ?: (LocalConfiguration.current.screenWidthDp >= 700)
+            // The page has its wide layout only in a browser: in the app it is a phone-wide column (MainActivity), and the
+            // frame draws the tablet's screens itself, in a column in the middle (Modifier.column).
+            val wide = s.wide == true
             // Which screen the frame draws itself: Today and Food. Any other tab, and anything the page has up over a
             // tab (a sheet, a page, adding food), is the page's.
             val which = when {
@@ -279,7 +287,7 @@ fun Shell(a: MainActivity, s: ShellState) {
             ) {
                 // Over the page: it takes every touch, so none reaches the page drawn underneath.
                 Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
-                    .windowInsetsPadding(bars)) {
+                    .windowInsetsPadding(bars), contentAlignment = Alignment.TopCenter) { Box(Modifier.column()) {
                     val shown = remember { mutableStateOf("today") }
                     if (which != null) shown.value = which
                     // From one native tab to the other, the new one slides in from the side its tab is on.
@@ -308,7 +316,7 @@ fun Shell(a: MainActivity, s: ShellState) {
                             a.go(Go.act("log"))
                         }
                     }
-                }
+                } }
             }
 
             // The log did not open: the frame stops waiting and asks the page where it is, so it never sits over a
@@ -324,10 +332,10 @@ fun Shell(a: MainActivity, s: ShellState) {
                 visible = !s.cover && !keyboard && !wide, modifier = Modifier.align(Alignment.BottomCenter),
                 enter = slideInVertically(Springs.medium()) { it } + fadeIn(), exit = slideOutVertically(tween(160)) { it } + fadeOut(tween(160)),
             ) {
-                TabBar(s.tab) { id ->
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) { Box(Modifier.widthIn(max = 560.dp).fillMaxWidth()) { TabBar(s.tab) { id ->
                     if (id == s.tab) s.again++ else s.tab = id
                     a.goTab(id)
-                }
+                } } }
             }
 
             // Adding food, over the page's own add page, which stays underneath for its forms and sheets.
@@ -340,9 +348,9 @@ fun Shell(a: MainActivity, s: ShellState) {
                 val shown = remember { mutableStateOf<AddData?>(null) }
                 if (add != null) shown.value = add
                 Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
-                    .windowInsetsPadding(bars.union(WindowInsets.ime))) {
+                    .windowInsetsPadding(bars.union(WindowInsets.ime)), contentAlignment = Alignment.TopCenter) { Box(Modifier.column()) {
                     shown.value?.let { d -> AddScreen(d, { g -> a.go(g) }) { q -> a.emit("query", JSONObject().put("q", q).toString()) } }
-                }
+                } }
             }
 
             // One day as a timeline, over the page's own day view, which stays underneath for its sheets.
@@ -355,9 +363,9 @@ fun Shell(a: MainActivity, s: ShellState) {
                 val shown = remember { mutableStateOf<DayData?>(null) }
                 if (day != null) shown.value = day
                 Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
-                    .windowInsetsPadding(bars)) {
+                    .windowInsetsPadding(bars), contentAlignment = Alignment.TopCenter) { Box(Modifier.column()) {
                     shown.value?.let { d -> DayScreen(d) { g -> a.go(g) } }
-                }
+                } }
             }
 
             // The watch's page. A measure opened from the list slides in over it; going back slides it away.
@@ -370,7 +378,7 @@ fun Shell(a: MainActivity, s: ShellState) {
                 val shown = remember { mutableStateOf<WatchData?>(null) }
                 if (watch != null) shown.value = watch
                 Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
-                    .windowInsetsPadding(bars)) {
+                    .windowInsetsPadding(bars), contentAlignment = Alignment.TopCenter) { Box(Modifier.column()) {
                     val w = shown.value
                     if (w != null) AnimatedContent(w, transitionSpec = {
                         val deeper = targetState.key.isNotEmpty() && initialState.key.isEmpty()
@@ -381,7 +389,7 @@ fun Shell(a: MainActivity, s: ShellState) {
                             else -> fadeIn(tween(120)) togetherWith fadeOut(tween(90))
                         }
                     }, contentKey = { it.key }, label = "watch") { d -> WatchScreen(d) { g -> a.go(g) } }
-                }
+                } }
             }
 
             // A settings page. Opening another one slides it in; its own changes redraw in place.
@@ -394,12 +402,12 @@ fun Shell(a: MainActivity, s: ShellState) {
                 val shown = remember { mutableStateOf<PageData?>(null) }
                 if (page != null) shown.value = page
                 Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
-                    .windowInsetsPadding(bars).imePadding()) {
+                    .windowInsetsPadding(bars).imePadding(), contentAlignment = Alignment.TopCenter) { Box(Modifier.column()) {
                     val pd = shown.value
                     if (pd != null) AnimatedContent(pd, transitionSpec = {
                         (slideInHorizontally(Springs.medium()) { it / 4 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { -it / 6 } + fadeOut(tween(120)))
                     }, contentKey = { it.key }, label = "page") { d -> PageScreen(d) { g -> a.go(g) } }
-                }
+                } }
             }
 
             // Over the screen and its tab bar: the weigh-in, the waist and the log.

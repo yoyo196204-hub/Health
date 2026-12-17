@@ -894,6 +894,20 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     for (let n = 0; n < 5 && await p2.evaluate(() => !!overlay); n++) { await p2.evaluate(() => goBack()); await p2.waitForTimeout(350); }
     await p2.waitForTimeout(150);
     assert.strictEqual(await last(), null, 'closed, the settings page goes');
+    // The remaining pages go through the same reader: a person's page is drawn by the shell; the rest say what kept them on the page.
+    const pid = await p2.evaluate(() => { const p = cleanPerson({ id: newPersonId(), n: 'Asha' }); S.people = people().concat([p]); save(); return p.id; });
+    await p2.evaluate(id => navTo('person-' + id), pid); await p2.waitForTimeout(450);
+    const PP = await last();
+    assert.ok(PP && PP.title && PP.blocks.length >= 1, 'a person page is drawn by the shell');
+    assert.ok(!/<\/?[a-z]/i.test(JSON.stringify(PP)), 'no markup in the person page');
+    await p2.evaluate(() => goBack()); await p2.waitForTimeout(350);
+    for (const k of ['lab', 'strap', 'scan']) {
+      await p2.evaluate(k => navTo(k), k); await p2.waitForTimeout(450);
+      const why = await p2.evaluate(() => PGS.miss);
+      console.log(`  ${k}: ${(await last()) ? 'native' : `stays on the page (${why || 'not read'})`}`);
+      for (let n = 0; n < 3 && await p2.evaluate(() => !!overlay); n++) { await p2.evaluate(() => goBack()); await p2.waitForTimeout(300); }
+    }
+    await p2.evaluate(() => { S.people = people().filter(p => p.name !== 'Asha' && p.n !== 'Asha'); save(); });
     // An info sheet over a native tab is drawn by the shell too, rows with their usual range as a second line.
     await p2.evaluate(() => navTo('today')); await p2.waitForTimeout(400);
     await p2.evaluate(() => { const k = shift(todayKey(), -60); delete S.sleepx[k]; S.sleep[k] = 7.2; S.steps[k] = 8100; save(); openPop({ kind: 'dayx', k }); });

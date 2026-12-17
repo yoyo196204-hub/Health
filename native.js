@@ -892,7 +892,7 @@ function shellWatch() {
 // Settings pages, drawn by the shell (Page.kt). The page is read off the screen as it stands, block by block, so the
 // shell shows exactly what the page would, and a tap is sent back by its place and done on the page's own control
 // (NEV.act pgtap and pgset). A page holding anything the reader does not know (a chart, a picture) stays the page's.
-const PGS = { gens: [] };
+const PGS = { gens: [], miss: '' };
 const pgSig = h => { let x = 5381; for (let i = 0; i < h.length; i++) x = (x * 33 + h.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
 // Text as runs of plain, bold and italic, read from the elements themselves; links and buttons inside are left out.
 function pgRuns(el, skip) {
@@ -998,8 +998,10 @@ function pgRead(root) {
   };
   const row = el => ({ t: 'row', l: T(el.querySelector('.nm, b')) || T(el), s: el.querySelector('.nm, b') ? T(el.querySelector('.sub')) : '',
     on: el.classList.contains('on') || undefined, radio: !!el.querySelector('.radio') || undefined, i: el.matches('a[href], button') ? tap(el) : undefined });
+  let cur = null;
   const walk = node => {
     for (const c of node.children) {
+      cur = c;
       if (c.hidden || c.matches('script, style, template, input[type=file], [aria-hidden=true]')) continue;
       // A picture or chart the reader cannot draw: the page keeps the screen. Icons on buttons, links and rows are fine.
       if (c.matches('.scrim, .grab, .shx')) continue;
@@ -1017,7 +1019,13 @@ function pgRead(root) {
       const PIC = 'svg, canvas, img, video, iframe, [style], [role=img]';
       if (c.matches(PIC) || [...c.querySelectorAll(PIC)].some(x => !x.closest('a, button, .ic, .ico, header, .chev, .mh')
         && !(x.closest('svg, .zbar, .bodymap, .hypno') && !x.closest('p, table, li, label, summary')))) throw FAIL;
-      if (c.matches('header.top')) { title = T(c.querySelector('h1')); eyebrow = T(c.querySelector('.eyebrow')); continue; }
+      if (c.matches('header.top')) {
+        title = T(c.querySelector('h1')); eyebrow = T(c.querySelector('.eyebrow'));
+        // Its own buttons beside the title (Edit, Share...); Back is the shell's.
+        const hb = [...c.querySelectorAll('button:not(.nav), a[href]:not(.nav)')].map(btn).filter(x => x.l);
+        if (hb.length) out.push({ t: 'btns', b: hb });
+        continue;
+      }
       if (c.matches('nav.jumps')) continue;
       if (c.matches('section.block')) {
         const w = c.querySelector(':scope > .mh a.why');
@@ -1076,17 +1084,26 @@ function pgRead(root) {
       if (c.children.length) walk(c); else if (T(c)) para(c, '');
     }
   };
-  try { walk(root); } catch (e) { if (e === FAIL) return null; throw e; }
+  PGS.miss = '';
+  try { walk(root); } catch (e) {
+    if (e !== FAIL) throw e;
+    // What kept it on the page, for Me › Data checks and the tests: the element the reader could not draw.
+    PGS.miss = cur ? `${cur.tagName.toLowerCase()}${typeof cur.className === 'string' && cur.className.trim() ? `.${cur.className.trim().split(/\s+/).join('.')}` : ''}` : '?';
+    return null;
+  }
   if (!out.length) return null;
   const sig = pgSig(root.innerHTML);
   PGS.gens = [{ sig, els }, ...PGS.gens.filter(g => g.sig !== sig)].slice(0, 6);
   return { title, eyebrow, sig, blocks: out };
 }
+// The full pages over a tab that the shell can draw from their own screen: a setting, a person, a lab value's page,
+// a recording, the strap, a scan. One the reader cannot draw (a live chart, the camera) stays the page's (PGS.miss).
+const PG_PAGES = ['set', 'person', 'beats', 'lab', 'rec', 'strap', 'scan'];
 function shellPage() {
-  if (overlay?.type !== 'set' || WIDE.matches || pop || QUICK.on || pending) return null;
+  if (!PG_PAGES.includes(overlay?.type) || overSide() || WIDE.matches || pop || QUICK.on || pending) return null;
   const view = $('#view'); if (!view?.firstElementChild) return null;
   const r = pgRead(view);
-  return r && { key: overlay.key || '', ...r };
+  return r && { key: overlay.type === 'set' ? overlay.key || '' : `${overlay.type}-${overlay.key || ''}`, ...r };
 }
 // A pop-up sheet over a native tab (an exercise, a cardio session, a lab value...), read the same way (Page.kt GenSheet).
 // The food sheets (the quick add) and the evening ritual keep their own screens for now.
@@ -1206,7 +1223,7 @@ function shellPush() {
     if (overlay?.type === 'add') try { add = shellAdd(); } catch (e) { logError(e); }
     if (overlay?.type === 'day') try { dayv = shellDay(); } catch (e) { logError(e); }
     if (overlay?.type === 'watch') try { watch = shellWatch(); } catch (e) { logError(e); }
-    if (overlay?.type === 'set') try { page = shellPage(); } catch (e) { logError(e); }
+    if (PG_PAGES.includes(overlay?.type)) try { page = shellPage(); } catch (e) { logError(e); }
     // An evidence sheet opened from a tab leaves that tab underneath, so a native tab stays drawn beneath the shell's sheet.
     const why = overlay?.type === 'why' && !overlay.under, bare = !overlay || why;
     if (tab === 'today' && bare) try { today = shellToday(); } catch (e) { logError(e); }
