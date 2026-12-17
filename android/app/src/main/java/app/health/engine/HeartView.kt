@@ -242,7 +242,8 @@ class HeartView(val F: Facts) {
     /** native.js shellHeart(): everything Recovery and Sleep show, as plain values; null when the page draws Heart itself. */
     fun heart(d: Dev = Dev()): Map<String, Any?>? {
         val k = today
-        if (d.sub == "cardio" || d.am || ((M.S["meta"] as J)["h9"] != null && hrvOf(k) == null)) return null
+        // Cardio is read off the page's own cards, which only the page has; a morning check while it runs (am) is the page's.
+        if (d.sub == "cardio" || d.am) return null
         val H = M.hrProfile(); val RS = I.recoveryScore(); val Rd = RS.R; val (head, sub) = R.verdictDo[Rd.level]!!; val O = RS.only; val app = watchApp(d)
         val note = (F.factOf("recovery").x["note"] as? String).orEmpty()
         val rests = "${p(F.sureText("verdict"))}.${if (O != null && RS.score == null) " ${O.label} ${O.v}, ${O.word}." else ""}${if (note.isNotEmpty()) " ${p(note)}" else ""}"
@@ -267,7 +268,7 @@ class HeartView(val F: Facts) {
         val nw = sec("wx").size; val ns = sec("steps").size; val cnt = if (nw + ns > 0) max(nw, ns) else 0
         val restS = n(H.rest); val maxS = n(H.max)
         return linkedMapOf(
-            "sub" to if (d.sub == "sleep") "sleep" else "rec", "rest" to H.rest,
+            "sub" to if (d.sub == "sleep") "sleep" else "rec", "cardio" to null, "rest" to H.rest,
             "eyebrow" to "Resting ${if (H.restDefault) "~" else ""}$restS · max ${if (H.maxSrc == "formula") "~" else ""}$maxS bpm${if (H.restDefault || H.maxSrc == "formula") " (est.)" else ""}",
             "strap" to d.strap, "sync" to if (d.native) d.sync else null, "pulling" to d.pulling,
             "due" to due, "hero" to hero, "trend" to if (d.trend == "rhr") "rhr" else "hrv", "hrv" to hrv(), "rhr" to rhr(), "ill" to ill(), "sleep" to sleep(d),

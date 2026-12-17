@@ -1661,6 +1661,7 @@ table.cal th { padding-left: 8px; }
 .cwk .pmeter i.ok { background: var(--good); }
 .cwk .sub.small { margin: 0; }
 .calrow.bad .nm { color: var(--bad); } .calrow.good .nm { color: var(--good-t); }
+.cardiobody { display: contents; }
 .cwk .pmeter { width: 100%; max-width: none; background: var(--track); border-radius: 99px; overflow: hidden; }
 
 /* ---------- Insights: the brief holds the week ---------- */

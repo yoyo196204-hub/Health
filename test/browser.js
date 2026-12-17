@@ -819,12 +819,37 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
         A = await last();
         assert.ok(A.rows.find(x => x.d.id === r.d.id)?.qty, 'and the row shows how many');
         await p2.evaluate(x => __fromNative('act', { act: 'q', d: { ...x.d, d: '-1' } }), r); await p2.waitForTimeout(150);
-        // A hold opens the portion sheet, which is the page's: the shell's add page steps aside for it.
+        // A hold opens the portion sheet, drawn by the shell over its add page, ruler and all.
         await p2.evaluate(x => __fromNative('act', { act: 'portionof', d: { id: x.d.id, m: 'breakfast' } }), r); await p2.waitForTimeout(300);
         assert.strictEqual(await p2.evaluate(() => pop?.kind), 'portion');
-        assert.strictEqual(await last(), null, 'the portion sheet is the page\'s');
+        const miss = () => p2.evaluate(() => PGS.miss);
+        assert.ok(await last(), `the add page stays drawn under the portion sheet ${await miss()}`);
+        const PS = await p2.evaluate(() => window.__sh[window.__sh.length - 1].sheet);
+        assert.ok(PS && PS.kind === 'gen', `the portion sheet is the shell's ${await miss()}`);
+        const rul = JSON.stringify(PS).includes('"t":"rul"');
+        assert.ok(rul, 'with its ruler');
+        await p2.evaluate(() => __fromNative('act', { act: 'pgscrub', d: { k: 'pq', v: '2' } })); await p2.waitForTimeout(200);
+        assert.strictEqual(await p2.evaluate(() => PORT.q), 2, 'a turn of the shell\'s ruler sets the portion');
+        await p2.evaluate(() => __fromNative('act', { act: 'pgscrub', d: { k: 'zz', v: '2' } })); await p2.waitForTimeout(100);
+        assert.strictEqual(await p2.evaluate(() => PORT.q), 2, 'an unknown ruler is ignored');
         await p2.evaluate(() => closePop()); await p2.waitForTimeout(300);
         await p2.evaluate(() => __fromNative('query', { q: '' })); await p2.waitForTimeout(150);
+        // Quick add: its form is the shell's too, and a number typed there with Add logs it.
+        const c0 = (await last()).cats.find(c => c.on)?.c;
+        await p2.evaluate(() => __fromNative('act', { act: 'cat', d: { c: 'quick' } })); await p2.waitForTimeout(300);
+        A = await last();
+        const why = await p2.evaluate(() => PGS.miss);
+        assert.ok(A && A.form && A.form.blocks.some(b => b.t === 'in') && A.form.blocks.some(b => b.t === 'btns'), `the quick-add form is drawn by the shell (${why})`);
+        assert.ok(!/<\/?[a-z]/i.test(JSON.stringify(A.form)), 'no markup in the form');
+        const kin = A.form.blocks.find(b => b.t === 'in' && /kcal/i.test(b.l)), addb = A.form.blocks.filter(b => b.t === 'btns').flatMap(b => b.b).find(b => /^add$/i.test(b.l));
+        assert.ok(kin && addb, 'its kcal box and its Add');
+        const n1 = await p2.evaluate(() => (S.food[day] || []).length);
+        await p2.evaluate(([i, s]) => NEV.act({ act: 'pgset', d: { i: String(i), s, v: '321' } }), [kin.i, A.form.sig]);
+        await p2.evaluate(([i, s]) => NEV.act({ act: 'pgtap', d: { i: String(i), s } }), [addb.i, A.form.sig]); await p2.waitForTimeout(300);
+        assert.strictEqual(await p2.evaluate(() => (S.food[day] || []).length), n1 + 1, 'Add in the shell logs it');
+        await p2.evaluate(() => { S.food[day].pop(); save(); });
+        if (c0) await p2.evaluate(c => __fromNative('act', { act: 'cat', d: { c } }), c0);
+        await p2.waitForTimeout(200);
       }
       if (act === 'weigh') {
         const v0 = await p2.evaluate(() => +document.querySelector('#wgin').value);
@@ -869,6 +894,16 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await p2.evaluate(() => goBack()); await p2.waitForTimeout(350);
     await p2.evaluate(() => goBack()); await p2.waitForTimeout(450);
     assert.strictEqual(await p2.evaluate(() => window.__sh[window.__sh.length - 1].watch), null, 'closed, the watch page goes');
+    // Heart is the shell's with a strap paired and the morning check not done yet; Cardio too, when its page reads.
+    const H0 = await p2.evaluate(() => { const k = todayKey(), was = [S.meta.h9 ?? null, S.hrv[k] ?? null]; S.meta.h9 = { id: 'x', name: 'H9' }; delete S.hrv[k]; memo.clear(); location.hash = '#recovery'; return was; });
+    await p2.waitForTimeout(500);
+    const hv = () => p2.evaluate(() => window.__sh[window.__sh.length - 1].heart);
+    assert.ok(await hv(), 'Heart stays native with the strap paired and no morning check');
+    await p2.evaluate(() => { SUB.recovery = 'cardio'; renderView(); shellSync(); }); await p2.waitForTimeout(400);
+    const HC = await hv();
+    console.log(`  cardio: ${HC?.cardio ? `native (${HC.cardio.blocks.length} blocks)` : `stays on the page (${await p2.evaluate(() => PGS.miss) || 'not read'})`}`);
+    if (HC) assert.ok(HC.sub === 'cardio' && HC.cardio && !/<\/?[a-z]/i.test(JSON.stringify(HC.cardio)), 'Cardio is drawn whole, without markup');
+    await p2.evaluate(([h9, hv]) => { SUB.recovery = 'rec'; S.meta.h9 = h9; if (hv) S.hrv[todayKey()] = hv; memo.clear(); save(); location.hash = '#today'; }, H0); await p2.waitForTimeout(450);
     // Settings pages are drawn by the shell: read off the page block by block, with taps sent back by place.
     const last = () => p2.evaluate(() => window.__sh[window.__sh.length - 1].page);
     for (const k of ['set-goal', 'set-profile', 'set-app', 'set-evid', 'set-data']) {

@@ -59,6 +59,7 @@ class AddCat(val c: String, val l: String, val n: String, val on: Boolean)
 class AddData(
     val m: String, val title: String, val sub: String, val k: String, val meals: List<Pair<String, String>>, val q: String, val find: Int,
     val cats: List<AddCat>, val rows: List<AddRow>, val footT: String, val footS: String, val over: Boolean,
+    val form: PageData? = null,
 ) {
     companion object {
         private fun d(o: JSONObject?): Map<String, String> = o?.let { j -> j.keys().asSequence().associateWith { j.optString(it) } } ?: emptyMap()
@@ -78,6 +79,7 @@ class AddData(
                     )
                 },
                 f?.optString("t").orEmpty(), f?.optString("s").orEmpty(), f?.optBoolean("over") ?: false,
+                o.optJSONObject("form")?.let { PageData.of(it) }?.takeIf { it.blocks.isNotEmpty() },
             )
         }
     }
@@ -142,6 +144,8 @@ fun AddScreen(d: AddData, go: (Go) -> Unit, query: (String) -> Unit) {
             Txt("Tap to add one · hold for any amount", 11.5.sp, P.soft, lines = 1)
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+            // Quick add, or your own food: the page's form, its boxes typed here and its button pressed here.
+            d.form?.let { f -> item(key = "form-${f.key}") { PgBlocks(f, go, Modifier.padding(vertical = 6.dp).card().padding(16.dp)) } }
             itemsIndexed(d.rows, key = { i, r -> "$i${r.kind}${r.id}${r.l}" }) { _, r ->
                 when (r.kind) {
                     "head" -> Box(Modifier.padding(top = 14.dp, bottom = 6.dp)) { Eyebrow(r.l) }

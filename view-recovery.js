@@ -285,7 +285,7 @@ function vRecovery() {
   // Until this morning's check is done (or a session is running), it comes first: it is what the day's number waits for.
   const amFirst = !S.hrv[todayKey()] && (new Date().getHours() < 12 || HR.mode === 'morning') && strapInUse();
   const body = on === 'sleep' ? part(sleepSection) + part(screenSection) + part(nightSection)
-    : on === 'cardio' ? part(cardioHeart) + part(calRow)
+    : on === 'cardio' ? `<div class="cardiobody">${part(cardioHeart)}${part(calRow)}</div>`
     : `${amFirst ? '' : part(recoveryHero)}${amCardDue() ? sec('Morning check', strapBlock('morning') + strapMsg(), { why: ['hrv', 'Why mornings'] }) : ''}${amFirst ? part(recoveryHero) : ''}${part(trendSection)}${part(illLine)}`;
   return `${appbar('Heart', `Resting ${H.restDefault ? '~' : ''}${H.rest} · max ${H.maxSrc === 'formula' ? '~' : ''}${H.max} bpm${H.restDefault || H.maxSrc === 'formula' ? ' (est.)' : ''}`, `${strapPill()}${NATIVE ? syncPill() : ''}`)}${part(ctxLine)}${nav}${part(dueCard, 'recovery')}${body}${watchRow()}`;
 }
