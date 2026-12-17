@@ -977,6 +977,7 @@ function pgKey(p, fail) {
   return it.filter(x => x.t || x.c != null);
 }
 // Read a page or a sheet (root) into blocks; null when it holds something the reader does not know.
+const PG_LIVE = '#wave, #bpm, #beat, #zone, #lchips, #clock, #ring, #beats, #hrrdrop, #orb, #cue, #labclock, #labstage, #labring, #rsalive, #livech, #bxt, #bxs, #bxread, #bxo';
 function pgRead(root) {
   const els = [], out = [], tap = el => els.push(el) - 1, T = el => plainText(el?.textContent);
   let title = '', eyebrow = '';
@@ -1016,6 +1017,11 @@ function pgRead(root) {
       if (c.matches('p.key')) { out.push({ t: 'key', spread: c.classList.contains('hx') || undefined, it: pgKey(c, FAIL) }); continue; }
       // Anything else drawn by width or colour (style, role=img), or a picture inside a paragraph or a table, keeps the
       // whole screen on the page. Icons on buttons, links and rows are fine.
+      // The week's logging, one row a stream: its name and the days it was logged, out of seven (the ritual).
+      if (c.matches('.rvlog')) { out.push({ t: 'tb', r: [...c.querySelectorAll('.rvrow')].map(r => [T(r.querySelector(':scope > span:not(.rvdots)')), T(r.querySelector('b')), '', '']) }); continue; }
+      // Anything the page moves itself between redraws (the live heart rate, a breathing session's circle and clock, the
+      // beat explorer) would sit still in the shell: those screens stay the page's while they run.
+      if (c.matches(PG_LIVE) || c.querySelector(PG_LIVE)) throw FAIL;
       const PIC = 'svg, canvas, img, video, iframe, [style], [role=img]';
       if (c.matches(PIC) || [...c.querySelectorAll(PIC)].some(x => !x.closest('a, button, .ic, .ico, header, .chev, .mh')
         && !(x.closest('svg, .zbar, .bodymap, .hypno') && !x.closest('p, table, li, label, summary')))) throw FAIL;
@@ -1070,6 +1076,13 @@ function pgRead(root) {
       }
       if (c.matches('.rowb')) { const b = [...c.querySelectorAll('button, a[href]')].map(btn).filter(x => x.l); if (b.length) out.push({ t: 'btns', b }); continue; }
       if (c.matches('button, a[href]')) { const b = btn(c); if (b.l) out.push({ t: 'btns', b: [b] }); continue; }
+      // The barcode page's number box, with its Look up button beside it.
+      if (c.matches('.scanman')) {
+        const x = c.querySelector('input'); if (!x) throw FAIL;
+        out.push({ t: 'in', l: x.getAttribute('aria-label') || '', i: tap(x), v: x.value, ty: 'number', ph: x.placeholder || '' });
+        const b = [...c.querySelectorAll('button')].map(btn).filter(y => y.l); if (b.length) out.push({ t: 'btns', b });
+        continue;
+      }
       if (c.matches('.fgrid')) { for (const lab of c.querySelectorAll('label')) field(lab); continue; }
       if (c.matches('label')) { field(c); continue; }
       if (c.matches('.amount')) { const b = c.querySelectorAll('button'); out.push({ t: 'amt', v: T(c.querySelector('.num')), dn: tap(b[0]), up: tap(b[b.length - 1]), l: c.getAttribute('aria-label') || '' }); continue; }
@@ -1106,8 +1119,10 @@ function shellPage() {
   return r && { key: overlay.type === 'set' ? overlay.key || '' : `${overlay.type}-${overlay.key || ''}`, ...r };
 }
 // A pop-up sheet over a native tab (an exercise, a cardio session, a lab value...), read the same way (Page.kt GenSheet).
-// The food sheets (the quick add) and the evening ritual keep their own screens for now.
-const PG_INFO = ['exinfo', 'cardioinfo', 'hrvinfo', 'labinfo', 'dayx', 'next', 'cardioadd', 'sess', 'train', 'person', 'recmark', 'recedit'];
+// Your own food's form, saving a plate, and the evening ritual too. Adding and editing an amount (the quick add, with its
+// ruler) keep the page's own sheets.
+const PG_INFO = ['exinfo', 'cardioinfo', 'hrvinfo', 'labinfo', 'dayx', 'next', 'cardioadd', 'sess', 'train', 'person', 'recmark', 'recedit',
+  'cedit', 'plate', 'ritual'];
 function shellGen() {
   if (!PG_INFO.includes(pop?.kind) || overlay || WIDE.matches || QUICK.on || pending) return null;
   const sh = $('#sheet aside.sheet'); if (!sh) return null;

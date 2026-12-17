@@ -908,6 +908,23 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       for (let n = 0; n < 3 && await p2.evaluate(() => !!overlay); n++) { await p2.evaluate(() => goBack()); await p2.waitForTimeout(300); }
     }
     await p2.evaluate(() => { S.people = people().filter(p => p.name !== 'Asha' && p.n !== 'Asha'); save(); });
+    // The barcode page: its number box and Look up are the shell's.
+    await p2.evaluate(() => navTo('scan-lunch')); await p2.waitForTimeout(450);
+    const SC = await last();
+    assert.ok(SC && SC.blocks.some(b => b.t === 'in'), `the barcode page is drawn by the shell (${await p2.evaluate(() => PGS.miss)})`);
+    await p2.evaluate(() => goBack()); await p2.waitForTimeout(350);
+    // A breathing session moves its own circle and clock: that screen stays the page's.
+    await p2.evaluate(() => navTo('lab-breathe')); await p2.waitForTimeout(450);
+    await p2.evaluate(() => document.querySelector('[data-act="labgo"]').click()); await p2.waitForTimeout(500);
+    assert.strictEqual(await last(), null, 'a running session stays on the page');
+    await p2.evaluate(() => document.querySelector('[data-act="labstop"]')?.click()); await p2.waitForTimeout(400);
+    for (let n = 0; n < 3 && await p2.evaluate(() => !!overlay); n++) { await p2.evaluate(() => goBack()); await p2.waitForTimeout(300); }
+    // The evening ritual sheet: the week's logging as rows, its Done button the shell's.
+    await p2.evaluate(() => openPop({ kind: 'ritual' })); await p2.waitForTimeout(500);
+    const RV = await p2.evaluate(() => window.__sh[window.__sh.length - 1].sheet);
+    assert.ok(RV && RV.kind === 'gen' && RV.blocks.some(b => b.t === 'btns'), `the ritual is drawn by the shell (${await p2.evaluate(() => PGS.miss)})`);
+    assert.ok(!/<\/?[a-z]/i.test(JSON.stringify(RV)), 'no markup in the ritual');
+    await p2.evaluate(() => closePop()); await p2.waitForTimeout(500);
     // An info sheet over a native tab is drawn by the shell too, rows with their usual range as a second line.
     await p2.evaluate(() => navTo('today')); await p2.waitForTimeout(400);
     await p2.evaluate(() => { const k = shift(todayKey(), -60); delete S.sleepx[k]; S.sleep[k] = 7.2; S.steps[k] = 8100; save(); openPop({ kind: 'dayx', k }); });
