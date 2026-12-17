@@ -904,6 +904,19 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(!/<\/?[a-z]/i.test(JSON.stringify(GS)), 'no markup in the sheet');
     await p2.evaluate(() => closePop()); await p2.waitForTimeout(500);
     assert.strictEqual(await p2.evaluate(() => window.__sh[window.__sh.length - 1].sheet), null, 'closed, the sheet goes');
+    // Charts come across as shapes in their own units, with their key; the body map as two pictures side by side.
+    await p2.evaluate(() => { const k = shift(todayKey(), -61); delete S.sleepx[k]; (S.hrd ||= {})[k] = Array.from({ length: 288 }, (_, i) => 55 + Math.round(20 * Math.sin(i / 30))); save(); openPop({ kind: 'dayx', k }); });
+    await p2.waitForTimeout(500);
+    const CS = await p2.evaluate(() => window.__sh[window.__sh.length - 1].sheet);
+    assert.ok(CS?.kind === 'gen', `the day with its 24-hour curve is drawn by the shell (${CS?.kind})`);
+    const pic = CS.blocks.find(b => b.t === 'pic');
+    assert.ok(pic && pic.g[0].vb[2] === 300 && pic.g[0].s.some(x => x.d && x.s != null) && pic.g[0].s.some(x => x.tx === '12:00'), 'the curve as stroked paths, with its hour labels');
+    assert.ok(CS.blocks.some(b => b.t === 'key' && b.it.some(i => /heart rate/.test(i.t) && i.c != null)), 'its key: swatch and words');
+    await p2.evaluate(() => closePop()); await p2.waitForTimeout(400);
+    await p2.evaluate(() => openPop({ kind: 'exinfo', id: Object.keys(EXD)[0] })); await p2.waitForTimeout(500);
+    const ES = await p2.evaluate(() => window.__sh[window.__sh.length - 1].sheet);
+    assert.ok(ES?.kind === 'gen' && ES.blocks.some(b => b.t === 'pic' && b.g.length === 2 && b.g[0].s.length > 10), 'an exercise: the body from the front and the back');
+    await p2.evaluate(() => closePop()); await p2.waitForTimeout(400);
     // Sync now on the sources screen: the button changes at once, and a tap during a read says one is running.
     await p2.evaluate(() => { SYNC.busy = false; ACT.sync(); }); await p2.waitForTimeout(100);
     assert.strictEqual(await p2.evaluate(() => SYNC.busy), true, 'a read starts');

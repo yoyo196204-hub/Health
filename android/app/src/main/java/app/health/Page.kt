@@ -80,6 +80,9 @@ sealed class PgBlock {
     data class Amount(val l: String, val v: String, val dn: Int, val up: Int) : PgBlock()
     data class Stats(val s: List<Pair<String, String>>) : PgBlock()
     data class Det(val l: String, val open: Boolean, val i: Int?) : PgBlock()
+    class Pic(val g: List<PicSvg>, val side: List<String>) : PgBlock()
+    class Bar(val s: List<Pair<Float, androidx.compose.ui.graphics.Color?>>, val thin: Boolean, val l: String) : PgBlock()
+    class Key(val it: List<KeyItem>, val spread: Boolean) : PgBlock()
 }
 
 class PageData(val key: String, val title: String, val eyebrow: String, val sig: String, val blocks: List<PgBlock>) {
@@ -103,6 +106,11 @@ class PageData(val key: String, val title: String, val eyebrow: String, val sig:
                     "amt" -> PgBlock.Amount(b.optString("l"), b.optString("v"), b.optInt("dn"), b.optInt("up"))
                     "st" -> PgBlock.Stats(b.optJSONArray("s").let { a -> if (a == null) emptyList() else (0 until a.length()).mapNotNull { j -> a.optJSONArray(j)?.let { it.optString(0) to it.optString(1) } } })
                     "det" -> PgBlock.Det(b.optString("l"), b.optBoolean("open"), b.idx("i"))
+                    "pic" -> b.optJSONArray("g").objs().mapNotNull { picOf(it) }.takeIf { it.isNotEmpty() }?.let { g ->
+                        PgBlock.Pic(g, b.optJSONArray("side").let { a -> if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) } }) }
+                    "bar" -> PgBlock.Bar(b.optJSONArray("s").let { a -> if (a == null) emptyList() else (0 until a.length()).mapNotNull { j -> a.optJSONArray(j)?.let { x ->
+                        x.optDouble(0, 0.0).toFloat() to (if (x.isNull(1)) null else androidx.compose.ui.graphics.Color((x.optLong(1) and 0xFFFFFFFFL).toInt())) } } }, b.optBoolean("thin"), b.optString("l"))
+                    "key" -> PgBlock.Key(b.optJSONArray("it").objs().map { keyOf(it) }, b.optBoolean("spread"))
                     else -> null
                 }
             })
@@ -269,6 +277,9 @@ private fun Block(b: PgBlock, a: PgActs) {
         is PgBlock.Stats -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             b.s.forEach { (v, l) -> Column(Modifier.weight(1f)) { Txt(v, 16.sp, P.ink, FontWeight.Bold, lines = 1, tnum = true); Txt(l, 12.sp, P.soft, lines = 2) } }
         }
+        is PgBlock.Pic -> PicRow(b.g, b.side)
+        is PgBlock.Bar -> ShareBar(b.s, b.thin, b.l)
+        is PgBlock.Key -> KeyRow(b.it, b.spread)
         is PgBlock.Det -> Row(
             Modifier.fillMaxWidth().then(if (b.i != null) Modifier.squish(b.l, sink = 0.98f, tilt = 0f) { tap(b.i) } else Modifier).padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -322,6 +333,7 @@ private fun PgButton(x: PgBtn, tap: () -> Unit) {
     when (x.k) {
         "solid" -> Box(m.background(P.accent, RoundedCornerShape(50)).padding(horizontal = 20.dp, vertical = 12.dp)) { Txt(x.l, 15.sp, P.onAccent, FontWeight.Bold, lines = 1) }
         "link" -> Txt(x.l, 15.sp, P.accent, FontWeight.SemiBold, modifier = m.padding(vertical = 10.dp))
+        "danger" -> Box(m.background(P.bad.copy(alpha = 0.12f), RoundedCornerShape(50)).padding(horizontal = 20.dp, vertical = 12.dp)) { Txt(x.l, 15.sp, P.bad, FontWeight.Bold, lines = 1) }
         "mini" -> Box(m.background(P.bg3, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 7.dp)) { Txt(x.l, 13.sp, P.ink2, FontWeight.SemiBold, lines = 1) }
         else -> Box(m.border(1.dp, P.line, RoundedCornerShape(50)).padding(horizontal = 18.dp, vertical = 11.dp)) { Txt(x.l, 15.sp, P.ink, FontWeight.SemiBold, lines = 1) }
     }

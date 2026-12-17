@@ -149,7 +149,10 @@ function ghostShow(s) {
 }
 // Lays out the strip for a gesture: the sides drawn, the sizes read (once, here, never while the finger moves).
 function pagerPrep() {
-  if (PG.kind) return true;
+  // A strip still in hand, moving or landing is the one to keep; one merely left set up (no finger, no motion) may
+  // belong to a page since left, its sides drawn for that page, so it is laid out again for this one.
+  if (PG.kind && (PG.g || PG.anim || PG.landing)) return true;
+  if (PG.kind) pagerDone();
   const P = pagerSides();
   if (!P.kind || (!P.prev && !P.next)) return false;
   PG.kind = P.kind; PG.i = P.i ?? 0; PG.W = innerWidth; PG.x = 0;

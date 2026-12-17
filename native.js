@@ -911,12 +911,77 @@ function pgRuns(el, skip) {
   if (out.length) { out[0][0] = out[0][0].replace(/^\s+/, ''); out[out.length - 1][0] = out[out.length - 1][0].replace(/\s+$/, ''); }
   return out.filter(r => r[0]);
 }
+// A colour as the page computed it, as 0xAARRGGBB; null for none or fully clear. Anything else (a gradient) is not drawn.
+function pgCol(v, fail) {
+  if (!v || v === 'none' || v === 'transparent') return null;
+  let m = /^rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[,/ ]+([\d.]+)(%)?)?\)$/.exec(v), c;
+  if (m) c = [+m[1], +m[2], +m[3], m[4] == null ? 1 : m[5] ? m[4] / 100 : +m[4]];
+  else if ((m = /^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)$/.exec(v))) c = [m[1] * 255, m[2] * 255, m[3] * 255, m[4] == null ? 1 : +m[4]];
+  else throw fail;
+  if (c[3] <= 0.004) return null;
+  const k = x => Math.max(0, Math.min(255, Math.round(x)));
+  return ((k(c[3] * 255) * 16777216) + (k(c[0]) << 16) + (k(c[1]) << 8) + k(c[2]));
+}
+// A chart or a body map read into shapes: every shape as path data in the picture's own units, with the paint the
+// page gave it, and the size it is shown at (Page.kt draws it). Moving or touchable charts stay the page's.
+function pgSvg(svg, fail) {
+  const vb = svg.viewBox?.baseVal, r = svg.getBoundingClientRect();
+  if (!vb?.width || !vb.height || r.width < 4 || r.height < 4) throw fail;
+  if (svg.querySelector('[data-act], [style], [transform], image, foreignObject, use, pattern, mask, clipPath, filter')) throw fail;
+  const n = v => +(+v).toFixed(2), op = el => { let o = 1; for (let e = el; e && e !== svg.parentElement; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
+  const sh = [];
+  for (const e of svg.querySelectorAll('path, line, circle, ellipse, polygon, polyline, rect, text')) {
+    const cs = getComputedStyle(e);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const a = k => +(e.getAttribute(k) || 0);
+    let d = '';
+    switch (e.tagName) {
+      case 'path': d = e.getAttribute('d') || ''; break;
+      case 'line': d = `M${a('x1')},${a('y1')}L${a('x2')},${a('y2')}`; break;
+      case 'circle': case 'ellipse': { const rx = a(e.tagName === 'circle' ? 'r' : 'rx'), ry = e.tagName === 'circle' ? rx : a('ry'), cx = a('cx'), cy = a('cy');
+        d = `M${cx - rx},${cy}a${rx},${ry} 0 1,0 ${2 * rx},0a${rx},${ry} 0 1,0 ${-2 * rx},0Z`; break; }
+      case 'polygon': case 'polyline': { const pts = (e.getAttribute('points') || '').trim().split(/[\s,]+/).map(Number);
+        for (let i = 0; i + 1 < pts.length; i += 2) d += `${i ? 'L' : 'M'}${pts[i]},${pts[i + 1]}`; if (e.tagName === 'polygon') d += 'Z'; break; }
+      case 'rect': { const x = a('x'), y = a('y'), w = a('width'), h = a('height'), q = Math.min(a('rx') || a('ry'), w / 2, h / 2);
+        d = q ? `M${x + q},${y}h${w - 2 * q}a${q},${q} 0 0 1 ${q},${q}v${h - 2 * q}a${q},${q} 0 0 1 ${-q},${q}h${-(w - 2 * q)}a${q},${q} 0 0 1 ${-q},${-q}v${-(h - 2 * q)}a${q},${q} 0 0 1 ${q},${-q}Z` : `M${x},${y}h${w}v${h}h${-w}Z`; break; }
+      case 'text': { const t = plainText(e.textContent); if (!t) continue;
+        sh.push({ tx: t, x: n(a('x')), y: n(a('y')), an: cs.textAnchor, fs: n(parseFloat(cs.fontSize) || 10), fw: +cs.fontWeight || 400, f: pgCol(cs.fill, fail), o: n(op(e)) }); continue; }
+    }
+    if (!d) continue;
+    const f = pgCol(cs.fill, fail), s = pgCol(cs.stroke, fail), w = parseFloat(cs.strokeWidth) || 0;
+    if (f == null && (s == null || !w)) continue;
+    sh.push({ d, f, s: w ? s : null, w: n(w), ns: cs.vectorEffect === 'non-scaling-stroke' || undefined, cap: cs.strokeLinecap, join: cs.strokeLinejoin,
+      dash: cs.strokeDasharray && cs.strokeDasharray !== 'none' ? cs.strokeDasharray.split(/[\s,]+/).map(parseFloat).filter(Number.isFinite) : undefined,
+      o: n(op(e) * (+cs.fillOpacity || 1)), so: n(+cs.strokeOpacity || 1) });
+  }
+  if (!sh.length) throw fail;
+  return { vb: [n(vb.x), n(vb.y), n(vb.width), n(vb.height)], fit: (svg.getAttribute('preserveAspectRatio') || '') === 'none' ? 'none' : 'meet',
+    w: Math.round(r.width), h: Math.round(r.height), l: svg.getAttribute('aria-label') || '', s: sh };
+}
+// The little colour swatches of a chart's key, each with its words.
+function pgKey(p, fail) {
+  const it = [], hasK = !!p.querySelector('i.k'); let cur = null;
+  const go = node => { for (const c of node.childNodes) {
+    if (c.nodeType === 1 && c.matches('i.k')) {
+      const cs = getComputedStyle(c), bg = pgCol(cs.backgroundColor, fail), bt = parseFloat(cs.borderTopWidth) > 0 ? pgCol(cs.borderTopColor, fail) : null;
+      it.push(cur = { c: bg ?? bt, line: parseFloat(cs.height) < 4 || bg == null || undefined, dash: bg == null && /dash|dot/.test(cs.borderTopStyle) || undefined, round: parseFloat(cs.borderRadius) >= 4 || undefined, o: +cs.opacity, t: '' });
+      continue;
+    }
+    if (c.nodeType === 1 && c.matches('span') && !hasK) { it.push({ c: null, t: c.textContent }); cur = null; continue; }
+    if (c.nodeType === 1) { go(c); continue; }
+    const t = (c.textContent || '').replace(/\s+/g, ' ');
+    if (cur) cur.t += t; else if (t.trim()) it.push(cur = { c: null, t });
+  } };
+  go(p);
+  for (const x of it) x.t = plainText(x.t);
+  return it.filter(x => x.t || x.c != null);
+}
 // Read a page or a sheet (root) into blocks; null when it holds something the reader does not know.
 function pgRead(root) {
   const els = [], out = [], tap = el => els.push(el) - 1, T = el => plainText(el?.textContent);
   let title = '', eyebrow = '';
   const FAIL = new Error('page');
-  const kind = el => ['solid', 'ghost', 'mini', 'link'].find(k => el.classList.contains(k)) || 'ghost';
+  const kind = el => ['solid', 'ghost', 'mini', 'link', 'danger'].find(k => el.classList.contains(k)) || 'ghost';
   const btn = b => ({ l: T(b), k: b.dataset.hold ? 'hold' : kind(b), i: tap(b), off: !!b.disabled || undefined });
   const para = (c, k) => {
     const links = [...c.querySelectorAll('a[href], button')].map(a => ({ l: T(a), i: tap(a) })).filter(a => a.l);
@@ -940,11 +1005,18 @@ function pgRead(root) {
       if (c.matches('.scrim, .grab, .shx')) continue;
       if (c.matches('.eyebrow') && !eyebrow && !out.length) { eyebrow = T(c); continue; }
       if (c.matches('h1') && !title && !out.length) { title = T(c); continue; }
-      // A press-and-hold (hold to delete) keeps its gesture on the page for now.
-      if (c.matches('[data-hold]') || c.querySelector('[data-hold]')) throw FAIL;
-      // Meters, rings and bars drawn by width or colour (style, role=img) are pictures too.
+      // Charts and body maps the shell draws itself: a lone chart, two side by side, the night's stages with their
+      // names beside them, a bar of shares, and a chart's key.
+      if (c.matches('svg')) { out.push({ t: 'pic', g: [pgSvg(c, FAIL)] }); continue; }
+      if (c.matches('.bodymap')) { out.push({ t: 'pic', g: [...c.querySelectorAll(':scope > svg')].map(x => pgSvg(x, FAIL)) }); continue; }
+      if (c.matches('.hypno')) { const g = c.querySelector(':scope > svg'); if (!g) throw FAIL; out.push({ t: 'pic', g: [pgSvg(g, FAIL)], side: [...c.querySelectorAll('.hl span')].map(T) }); continue; }
+      if (c.matches('.zbar')) { out.push({ t: 'bar', l: c.getAttribute('aria-label') || '', thin: c.classList.contains('thin') || undefined, s: [...c.children].map(i => [+i.style.flexGrow || 0, pgCol(getComputedStyle(i).backgroundColor, FAIL)]).filter(x => x[0] > 0) }); continue; }
+      if (c.matches('p.key')) { out.push({ t: 'key', spread: c.classList.contains('hx') || undefined, it: pgKey(c, FAIL) }); continue; }
+      // Anything else drawn by width or colour (style, role=img), or a picture inside a paragraph or a table, keeps the
+      // whole screen on the page. Icons on buttons, links and rows are fine.
       const PIC = 'svg, canvas, img, video, iframe, [style], [role=img]';
-      if (c.matches(PIC) || [...c.querySelectorAll(PIC)].some(x => !x.closest('a, button, .ic, .ico, header, .chev, .mh'))) throw FAIL;
+      if (c.matches(PIC) || [...c.querySelectorAll(PIC)].some(x => !x.closest('a, button, .ic, .ico, header, .chev, .mh')
+        && !(x.closest('svg, .zbar, .bodymap, .hypno') && !x.closest('p, table, li, label, summary')))) throw FAIL;
       if (c.matches('header.top')) { title = T(c.querySelector('h1')); eyebrow = T(c.querySelector('.eyebrow')); continue; }
       if (c.matches('nav.jumps')) continue;
       if (c.matches('section.block')) {
@@ -955,6 +1027,8 @@ function pgRead(root) {
       }
       if (c.matches('section.setgrp')) { out.push({ t: 'h', l: T(c.querySelector('h2')), big: true }); for (const k of c.children) if (!k.matches('h2')) walk({ children: [k] }); continue; }
       if (c.matches('h2, h3, h4')) { out.push({ t: 'h', l: T(c), sm: c.tagName !== 'H2' || undefined }); continue; }
+      if (c.matches('.chips')) { out.push({ t: 'seg', o: [...c.querySelectorAll('button')].map(b => ({ l: T(b), on: b.classList.contains('on'), i: tap(b) })) }); continue; }
+      if (c.matches('.wstep')) { const b = c.querySelectorAll(':scope > button.step'); if (b.length !== 2) throw FAIL; out.push({ t: 'amt', v: T(c.querySelector('.grow') || c.querySelector('.num')), dn: tap(b[0]), up: tap(b[1]), l: '' }); continue; }
       if (c.matches('.seg')) { out.push({ t: 'seg', o: [...c.querySelectorAll('button')].map(b => ({ l: T(b), on: b.classList.contains('on'), i: tap(b) })) }); continue; }
       if (c.matches('.opts')) { const l = c.querySelector(':scope > .sub'); if (l) out.push({ t: 'h', l: T(l), sm: true }); for (const k of c.children) if (k !== l) walk({ children: [k] }); continue; }
       if (c.matches('p, .note')) { para(c, c.classList.contains('flag') ? 'flag' : c.classList.contains('note') || c.classList.contains('small') ? 'small' : ''); continue; }
@@ -1015,7 +1089,8 @@ function shellPage() {
   return r && { key: overlay.key || '', ...r };
 }
 // A pop-up sheet over a native tab (an exercise, a cardio session, a lab value...), read the same way (Page.kt GenSheet).
-const PG_INFO = ['exinfo', 'cardioinfo', 'hrvinfo', 'labinfo', 'dayx', 'next']; // forms come later
+// The food sheets (the quick add) and the evening ritual keep their own screens for now.
+const PG_INFO = ['exinfo', 'cardioinfo', 'hrvinfo', 'labinfo', 'dayx', 'next', 'cardioadd', 'sess', 'train', 'person', 'recmark', 'recedit'];
 function shellGen() {
   if (!PG_INFO.includes(pop?.kind) || overlay || WIDE.matches || QUICK.on || pending) return null;
   const sh = $('#sheet aside.sheet'); if (!sh) return null;
