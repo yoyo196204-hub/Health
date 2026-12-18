@@ -875,7 +875,7 @@ function shellWhyRuns(html) {
   }).filter(p => p.length);
 }
 function shellWhySheet() {
-  if (overlay?.type !== 'why' || overlay.under || WIDE.matches || pop || pending || QUICK.on) return null;
+  if (overlay?.type !== 'why' || WIDE.matches || pop || pending || QUICK.on) return null;
   const e = EVID[overlay.key];
   if (!e) return null;
   return { kind: 'why', key: overlay.key, lv: e.lv || 0, level: LEVEL[e.lv] || '', g: plainText(e.g), title: plainText(e.t), body: shellWhyRuns(part(e.b)), refs: (e.s || []).map(plainText) };
@@ -962,7 +962,12 @@ function pgPx(v) {
 function pgSvg(svg, fail) {
   const vb = svg.viewBox?.baseVal, r = svg.getBoundingClientRect();
   if (!vb?.width || !vb.height || r.width < 4 || r.height < 4) throw fail;
-  if (svg.querySelector('[data-act], [style], [transform], image, foreignObject, use, pattern, mask, clipPath, filter')) throw fail;
+  if (svg.querySelector('[data-act], [transform], image, foreignObject, use, pattern, mask, clipPath, filter')) throw fail;
+  // An inline style may only set a custom property (a point's place in a staggered entrance): anything else could move
+  // or hide a shape in a way the copy below would miss.
+  for (const e of svg.querySelectorAll('[style]')) for (let i = 0; i < e.style.length; i++) if (!e.style[i].startsWith('--')) throw fail;
+  // The chart's own entrance (fading and rising in) is finished first, so the copy is the chart at rest, not mid-way.
+  for (const a of svg.getAnimations?.({ subtree: true }) || []) try { a.finish(); } catch { /* an endless one stays */ }
   const n = v => +(+v).toFixed(2), op = el => { let o = 1; for (let e = el; e && e !== svg.parentElement; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
   const sh = [];
   for (const e of svg.querySelectorAll('path, line, circle, ellipse, polygon, polyline, rect, text')) {
@@ -1430,12 +1435,19 @@ function shellPush() {
     let today = null, food = null, heart = null, insights = null, you = null, sheet = null, add = null, dayv = null, watch = null, page = null;
     // A sheet over the add page (holding a food for any amount) is the shell's too, drawn over its add page.
     let addSheet = null;
+    // An evidence sheet opened from a page leaves that page underneath (renderPage draws it): the page is read as if it
+    // were on top, and the sheet is drawn over it, so neither falls back to the page's own drawing.
+    const top = overlay, over = top?.type === 'why' && !!top.under;
+    if (over) overlay = top.under;
+    try {
     if (overlay?.type === 'add' && pop) try { addSheet = shellGen('add'); } catch (e) { logError(e); }
     if (overlay?.type === 'add') try { add = shellAdd(!!addSheet); } catch (e) { logError(e); }
     if (add && addSheet) sheet = addSheet;
     if (overlay?.type === 'day') try { dayv = shellDay(); } catch (e) { logError(e); }
     if (overlay?.type === 'watch') try { watch = shellWatch(); } catch (e) { logError(e); }
     if (PG_PAGES.includes(overlay?.type)) try { page = shellPage(); } catch (e) { logError(e); }
+    } finally { overlay = top; }
+    if (over && (add || dayv || watch || page)) try { sheet = shellWhySheet(); } catch (e) { logError(e); }
     // An evidence sheet opened from a tab leaves that tab underneath, so a native tab stays drawn beneath the shell's sheet.
     const why = overlay?.type === 'why' && !overlay.under, bare = !overlay || why;
     if (tab === 'today' && bare) try { today = shellToday(); } catch (e) { logError(e); }

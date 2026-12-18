@@ -132,7 +132,8 @@ async function screens() {
 // The app on the phone draws its screens itself (Compose) from what the page hands over (native.js shellPush). A
 // screen whose reader throws is caught, written to the error log, and quietly left to the page underneath: that is
 // how an update can put a web page back, or show "This part could not be shown", without any other test noticing.
-// So: as the phone app, in every state above, plus data saved by an older version (fields missing) and a tablet,
+// So: as the phone app, in every state above, plus data saved by an older version (fields missing) and a tablet (whose
+// page the app keeps to a 640-wide column, MainActivity),
 // open every screen reachable by a link from the tabs (each tab's parts, every page, every evidence sheet) and
 // require that nothing went to the error log, nothing says it could not be shown, and the app drew it, not the page.
 const SWEEP_START = ['today', 'food', 'recovery-rec', 'recovery-sleep', 'recovery-cardio', 'review-brief', 'review-body', 'review-long', 'review-links', 'me',
@@ -152,9 +153,12 @@ const DRAWN = `(() => {
   const m = window.__sh[window.__sh.length - 1];
   if (!m) return 'nothing handed over';
   if (overlay) {
-    const f = overlay.type === 'add' ? m.add : overlay.type === 'day' ? m.day : overlay.type === 'watch' ? m.watch : PG_PAGES.includes(overlay.type) ? m.page : overlay.type === 'why' ? (!m.cover && m.sheet) : 'other';
+    // Evidence opened from a page: the page under it and the sheet over it are both the shell's.
+    const o = overlay.type === 'why' && overlay.under ? overlay.under : overlay;
+    const f = o.type === 'add' ? m.add : o.type === 'day' ? m.day : o.type === 'watch' ? m.watch : PG_PAGES.includes(o.type) ? m.page : o.type === 'why' ? (!m.cover && m.sheet) : 'other';
     if (f === 'other') return '';
-    return f ? '' : 'left to the page' + (PGS.miss ? ' (the reader stopped at ' + PGS.miss + ')' : '');
+    if (!f) return 'left to the page' + (PGS.miss ? ' (the reader stopped at ' + PGS.miss + ')' : '');
+    return o !== overlay && !m.sheet ? 'evidence sheet over the page left to the page' : '';
   }
   if (WIDE.matches && tab === 'food') return '';
   const f = { today: m.today, food: m.food, recovery: m.heart, review: m.insights, me: m.you }[tab];
@@ -170,7 +174,7 @@ async function sweep() {
   const browser = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : {});
   const now = new Date(2026, 11, 8, 7, 30);
   const runs = [['normal', make('normal', now, 0), 412, 915], ['extreme', make('extreme', now, 0), 412, 915], ['sparse', make('sparse', now, 0), 412, 915],
-    ['fresh', make('fresh', now, 0), 412, 915], ['older version', ragged(make('normal', now, 0)), 412, 915], ['tablet', make('normal', now, 0), 1280, 800]];
+    ['fresh', make('fresh', now, 0), 412, 915], ['older version', ragged(make('normal', now, 0)), 412, 915], ['tablet', make('normal', now, 0), 640, 1000]];
   let seen = 0;
   // The same failure in several states is one line, with the states it happened in.
   const found = new Map(), note = (name, where, what) => { const k = `${where}: ${what}`; found.set(k, [...(found.get(k) || []), name]); };
@@ -219,8 +223,8 @@ async function sweep() {
 }
 
 screens().then(sweep).then(() => {
-  for (const b of bad.slice(0, 40)) console.log('  FAIL', b);
-  if (bad.length > 40) console.log(`  … and ${bad.length - 40} more`);
+  for (const b of bad.slice(0, 150)) console.log('  FAIL', b);
+  if (bad.length > 150) console.log(`  … and ${bad.length - 150} more`);
   console.log(bad.length ? `\n${bad.length} problem(s)` : '\nok    nothing impossible believed, nothing claimed without data');
   process.exit(bad.length ? 1 : 0);
 }).catch(e => { console.error(e); process.exit(1); });
