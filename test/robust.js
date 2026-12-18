@@ -172,6 +172,8 @@ async function sweep() {
   const runs = [['normal', make('normal', now, 0), 412, 915], ['extreme', make('extreme', now, 0), 412, 915], ['sparse', make('sparse', now, 0), 412, 915],
     ['fresh', make('fresh', now, 0), 412, 915], ['older version', ragged(make('normal', now, 0)), 412, 915], ['tablet', make('normal', now, 0), 1280, 800]];
   let seen = 0;
+  // The same failure in several states is one line, with the states it happened in.
+  const found = new Map(), note = (name, where, what) => { const k = `${where}: ${what}`; found.set(k, [...(found.get(k) || []), name]); };
   for (const [name, st, w, h] of runs) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     const p = await ctx.newPage(), errs = [];
@@ -185,7 +187,7 @@ async function sweep() {
     await p.goto(`http://localhost:${srv.address().port}/index.html#today`); await p.waitForSelector('#view header');
     // Every error from here on, as it is written to the log.
     const atLoad = await p.evaluate(() => { const L = logError; logError = function (e, o) { window.__errs.push(`${String(e?.message ?? e).slice(0, 160)}${typeof o === 'string' ? ' @' + o : o?.at ? ' @' + o.at : ''}`); return L.apply(this, arguments); }; return errList().map(e => `${e.m} @${e.at}`); });
-    for (const e of atLoad) fail(`${name} › opening`, `error log: ${e}`);
+    for (const e of atLoad) note(name, 'opening', `error log: ${e}`);
     const queue = [...SWEEP_START], done = new Set(), per = {};
     while (queue.length && done.size < 110) {
       const hash = queue.shift();
@@ -196,23 +198,23 @@ async function sweep() {
       done.add(hash);
       await p.evaluate(x => { window.__errs.length = 0; if (pop) closePop(); location.hash = x; }, hash);
       await p.waitForTimeout(450);
-      const at = `${name} › ${hash}`;
       const r = await p.evaluate(D => ({
         errs: window.__errs.slice(),
         text: (document.querySelector('#view')?.innerText || '') + '\n' + (document.querySelector('#sheet')?.innerText || ''),
         drawn: eval(D),
         links: [...document.querySelectorAll('#view a[href^="#"], #sheet a[href^="#"], #view [data-why], #sheet [data-why]')].map(a => a.dataset.why ? (EVID[a.dataset.why] ? `why-${a.dataset.why}` : '') : a.getAttribute('href').slice(1)).filter(Boolean),
       }), DRAWN);
-      for (const e of r.errs) fail(at, `error log: ${e}`);
-      if (/could not be shown|This screen failed/.test(r.text)) fail(at, `"${(/[^\n]*(could not be shown|This screen failed)[^\n]*/.exec(r.text) || [''])[0].slice(0, 160)}"`);
-      if (r.drawn) fail(at, r.drawn);
+      for (const e of r.errs) note(name, hash, `error log: ${e}`);
+      if (/could not be shown|This screen failed/.test(r.text)) note(name, hash, `"${(/[^\n]*(could not be shown|This screen failed)[^\n]*/.exec(r.text) || [''])[0].slice(0, 160)}"`);
+      if (r.drawn) note(name, hash, r.drawn);
       for (const l of r.links) if (/^[a-z]+(-[A-Za-z0-9_]+)?$/.test(l) && !done.has(l) && !/^(add-(?!breakfast)|strap-live|lab-live|scan-)/.test(l)) queue.push(l);
       seen++;
     }
-    for (const e of errs) fail(name, `page error: ${e}`);
+    for (const e of errs) note(name, 'any screen', `page error: ${e}`);
     await ctx.close();
   }
   await browser.close(); srv.close();
+  for (const [k, names] of found) fail(k, `in ${names.length === runs.length ? 'every state' : names.join(', ')}`);
   console.log(`${seen} screens opened as the phone app across ${runs.length} states`);
 }
 
