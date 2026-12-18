@@ -80,7 +80,7 @@ data class BodyV(
 
 class InsightsData(
     val sub: String, val parts: List<Pair<String, String>>, val due: DueV?, val checksBad: Boolean, val checksT: String, val checksS: String,
-    val brief: BriefV?, val body: BodyV?,
+    val brief: BriefV?, val body: BodyV?, val page: PageData? = null, val deep: String = "",
 ) {
     companion object {
         private fun <T> JSONArray?.each(f: (JSONObject) -> T?): List<T> = if (this == null) emptyList() else (0 until length()).mapNotNull { i -> optJSONObject(i)?.let(f) }
@@ -119,6 +119,7 @@ class InsightsData(
             }
             return InsightsData(
                 o.optString("sub", "brief"), parts, HeartData.due(o.optJSONObject("due")), ck.optBoolean("bad"), ck.optString("t", "Data checks"), ck.optString("s"), brief, body,
+                o.optJSONObject("page")?.let { PageData.of(it) }?.takeIf { it.blocks.isNotEmpty() }, o.optString("deep"),
             )
         }
     }
@@ -129,7 +130,7 @@ class InsightsData(
 /**
  * Insights, drawn natively: the Brief (the week in six tiles, then four weeks in three lists) and the Body (the scale
  * and its trend, read with a finger, and where the trend leads). Long run and Links, and the full Eating, Week and
- * Tests pages a tile opens, are still the page's.
+ * Tests a tile opens, are the page's own cards read off it and drawn here, under the same switch.
  */
 @Composable
 fun InsightsScreen(d: InsightsData, again: Int, go: (Go) -> Unit) {
@@ -152,23 +153,32 @@ fun InsightsScreen(d: InsightsData, again: Int, go: (Go) -> Unit) {
             YouButton(go)
         }
         if (d.checksBad && sub == "brief") ChecksRow(d, go, Modifier.arrive(1))
-        Seg(d.parts, sub, Modifier.arrive(1)) { pick(it) }
+        // Eating, Week and Tests open from the Brief, so the switch stays on Brief and a row leads back to it.
+        val deep = d.deep.takeIf { it.isNotEmpty() && sub == d.sub && d.parts.none { p -> p.first == sub } }
+        Seg(d.parts, if (deep != null) "brief" else sub, Modifier.arrive(1)) { pick(it) }
+        if (deep != null) Row(Modifier.squish("Back to the Brief") { pick("brief") }.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon("back", LocalPalette.current.accent, 18.dp)
+            Txt("Brief · $deep", 14.sp, LocalPalette.current.accent, FontWeight.SemiBold)
+        }
         d.due?.let { DueCardF(it, FoodActs(go, { _, _, _ -> }, { _, _, _ -> }), Modifier.arrive(2)) }
         AnimatedContent(
             targetState = sub, label = "sub",
             transitionSpec = {
-                val dir = if (targetState == "body") 1 else -1
+                // Left to right as the switch reads; a part a tile opens sits just after the Brief.
+                fun at(v: String) = d.parts.indexOfFirst { it.first == v }.let { if (it >= 0) it.toFloat() else 0.5f }
+                val dir = if (at(targetState) >= at(initialState)) 1 else -1
                 (slideInHorizontally(Springs.medium()) { dir * it / 4 } + fadeIn(tween(180))) togetherWith (slideOutHorizontally(Springs.medium()) { -dir * it / 5 } + fadeOut(tween(110)))
             },
         ) { s ->
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (s == "body") d.body?.let { BodyCard(it, go, Modifier.arrive(3)) }
+                else if (s != "brief") d.page?.let { PgCards(it, go, from = 3) }
                 else d.brief?.let { b ->
                     WeekTiles(b, go, Modifier.arrive(3))
                     BriefCard(b, go, Modifier.arrive(4))
                     b.lines.forEachIndexed { i, l -> NavRow(l, if (l.href.endsWith("tests")) "spark" else "insight", go, Modifier.arrive(5 + i)) }
                 }
-                if (!d.checksBad) ChecksRow(d, go, Modifier.arrive(7))
+                if (!d.checksBad && (s == "brief" || s == "body")) ChecksRow(d, go, Modifier.arrive(7))
             }
         }
     }

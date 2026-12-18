@@ -102,6 +102,8 @@ sealed class PgBlock {
     class Pic(val g: List<PicSvg>, val side: List<String>) : PgBlock()
     class Bar(val s: List<Pair<Float, androidx.compose.ui.graphics.Color?>>, val thin: Boolean, val l: String) : PgBlock()
     class Key(val it: List<KeyItem>, val spread: Boolean) : PgBlock()
+    class Orb(val o: OrbData) : PgBlock()
+    class Hr(val h: HrData) : PgBlock()
     class Ruler(val k: String, val v: Float, val min: Float, val max: Float, val step: Float, val lab: List<Pair<Float, String>>) : PgBlock()
 }
 
@@ -137,6 +139,8 @@ class PageData(val key: String, val title: String, val eyebrow: String, val sig:
                         else PgBlock.Ruler(b.optString("k"), v.coerceIn(mn, mx), mn, mx, st, b.optJSONArray("lab").let { a ->
                             if (a == null) emptyList() else (0 until a.length()).mapNotNull { j -> a.optJSONArray(j)?.let { x -> x.optDouble(0).toFloat().takeIf { it.isFinite() }?.let { it to x.optString(1) } } } })
                     }
+                    "orb" -> PgBlock.Orb(orbOf(b))
+                    "hr" -> PgBlock.Hr(hrOf(b))
                     else -> null
                 }
             })
@@ -337,6 +341,8 @@ private fun Block(b: PgBlock, a: PgActs) {
         is PgBlock.Bar -> ShareBar(b.s, b.thin, b.l)
         is PgBlock.Key -> KeyRow(b.it, b.spread)
         is PgBlock.Ruler -> PgRuler(b, a)
+        is PgBlock.Orb -> LiveOrb(b.o)
+        is PgBlock.Hr -> LiveHr(b.h)
         is PgBlock.Det -> Row(
             Modifier.fillMaxWidth().then(if (b.i != null) Modifier.squish(b.l, sink = 0.98f, tilt = 0f) { tap(b.i) } else Modifier).padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,

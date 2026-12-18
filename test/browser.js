@@ -902,7 +902,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await p2.evaluate(() => { SUB.recovery = 'cardio'; renderView(); shellSync(); }); await p2.waitForTimeout(400);
     const HC = await hv();
     console.log(`  cardio: ${HC?.cardio ? `native (${HC.cardio.blocks.length} blocks)` : `stays on the page (${await p2.evaluate(() => PGS.miss) || 'not read'})`}`);
-    if (HC) assert.ok(HC.sub === 'cardio' && HC.cardio && !/<\/?[a-z]/i.test(JSON.stringify(HC.cardio)), 'Cardio is drawn whole, without markup');
+    assert.ok(HC && HC.sub === 'cardio' && HC.cardio && !/<\/?[a-z]/i.test(JSON.stringify(HC.cardio)), 'Cardio is drawn whole, without markup');
     await p2.evaluate(([h9, hv]) => { SUB.recovery = 'rec'; S.meta.h9 = h9; if (hv) S.hrv[todayKey()] = hv; memo.clear(); save(); location.hash = '#today'; }, H0); await p2.waitForTimeout(450);
     // Settings pages are drawn by the shell: read off the page block by block, with taps sent back by place.
     const last = () => p2.evaluate(() => window.__sh[window.__sh.length - 1].page);
@@ -948,35 +948,32 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     const SC = await last();
     assert.ok(SC && SC.blocks.some(b => b.t === 'in'), `the barcode page is drawn by the shell (${await p2.evaluate(() => PGS.miss)})`);
     await p2.evaluate(() => goBack()); await p2.waitForTimeout(350);
-    // A breathing session moves its own circle and clock: that screen stays the page's.
+    // A breathing session is the shell's too: the orb and the clock it moves are sent as a breath it draws every frame.
     await p2.evaluate(() => navTo('lab-breathe')); await p2.waitForTimeout(450);
-    await p2.evaluate(() => document.querySelector('[data-act="labgo"]').click()); await p2.waitForTimeout(500);
-    assert.strictEqual(await last(), null, 'a running session stays on the page');
+    await p2.evaluate(() => document.querySelector('[data-act="labgo"]').click()); await p2.waitForTimeout(700);
+    const LB = await last();
+    assert.ok(LB && LB.blocks.some(b => b.t === 'orb' && b.run && b.ph.length >= 2 && b.cyc > 0 && b.t0 > 0), `a running session is drawn by the shell, its orb with the breath (${await p2.evaluate(() => PGS.miss)})`);
+    assert.ok(!/<\/?[a-z]/i.test(JSON.stringify(LB)), 'no markup in the running session');
+    const sig1 = LB.sig; await p2.waitForTimeout(1200);
+    assert.strictEqual((await last()).sig, sig1, 'read again as it runs, the session keeps its place, so a tap still lands');
     await p2.evaluate(() => document.querySelector('[data-act="labstop"]')?.click()); await p2.waitForTimeout(400);
     for (let n = 0; n < 3 && await p2.evaluate(() => !!overlay); n++) { await p2.evaluate(() => goBack()); await p2.waitForTimeout(300); }
-    // Every element the reader still cannot draw, page by page (a log only, for the native work).
-    const miss = () => p2.evaluate(() => {
-      const desc = el => `${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : ''}${el.id ? '#' + el.id : ''}`;
-      const find = (el, d) => {
-        const r = pgRead({ children: [el], innerHTML: el.innerHTML }); if (r) return [];
-        const m = PGS.miss, sub = d < 4 ? [...el.children].flatMap(x => find(x, d + 1)) : [];
-        return sub.length ? sub : [`${desc(el)} <- ${m}`];
-      };
-      const v = document.querySelector('#view'); return v ? [...v.children].flatMap(c => find(c, 0)) : ['no view'];
-    });
-    const show = async k => { const m = [...new Set(await miss())]; console.log(`  MISS ${k}: ${m.length ? m.slice(0, 14).join(' | ') : 'none'}`); };
+    // Insights' other parts are the shell's: Long run, Links, and the Eating, Week and Tests a tile opens.
     await p2.evaluate(() => { location.hash = '#review'; }); await p2.waitForTimeout(400);
-    for (const v of ['long', 'links', 'energy', 'week', 'tests']) { await p2.evaluate(v => { SUB.review = v; renderView(); }, v); await p2.waitForTimeout(300); await show(`insights-${v}`); }
-    await p2.evaluate(() => { SUB.review = 'brief'; location.hash = '#recovery'; }); await p2.waitForTimeout(400);
-    await p2.evaluate(() => { SUB.recovery = 'cardio'; renderView(); }); await p2.waitForTimeout(300); await show('cardio');
-    await p2.evaluate(() => { SUB.recovery = 'rec'; renderView(); location.hash = '#today'; }); await p2.waitForTimeout(400);
-    for (const k of ['lab-breathe', 'lab-rf', 'lab-ortho', 'lab-spot', 'lab-live', 'strap', 'strap-live', 'set-app', 'set-evid', 'set-data', 'set-checks', 'set-feel', 'set-records', 'set-sources', 'set-train', 'set-usage']) {
-      await p2.evaluate(k => navTo(k), k); await p2.waitForTimeout(400); await show(`${k}${(await last()) ? ' (native)' : ''}`);
+    for (const v of ['long', 'links', 'energy', 'week', 'tests']) {
+      await p2.evaluate(v => { SUB.review = v; renderView(); shellSync(); }, v); await p2.waitForTimeout(350);
+      const IN = await p2.evaluate(() => window.__sh[window.__sh.length - 1].insights);
+      assert.ok(IN && IN.sub === v && IN.page && IN.page.blocks.length, `Insights ${v} is drawn by the shell (${await p2.evaluate(() => PGS.miss)})`);
+      assert.ok(!/<\/?[a-z]/i.test(JSON.stringify(IN.page)), `Insights ${v}: no markup`);
+      if (['energy', 'week', 'tests'].includes(v)) assert.ok(IN.deep, `Insights ${v} leads back to the Brief`);
+    }
+    await p2.evaluate(() => { SUB.review = 'brief'; renderView(); location.hash = '#today'; }); await p2.waitForTimeout(400);
+    // What is still the page's, if anything (a log only).
+    for (const k of ['lab-rf', 'lab-ortho', 'lab-spot', 'lab-live', 'strap', 'strap-live']) {
+      await p2.evaluate(k => navTo(k), k); await p2.waitForTimeout(400);
+      console.log(`  ${k}: ${(await last()) ? 'native' : `stays on the page (${await p2.evaluate(() => PGS.miss) || 'not read'})`}`);
       for (let n = 0; n < 3 && await p2.evaluate(() => !!overlay); n++) { await p2.evaluate(() => goBack()); await p2.waitForTimeout(300); }
     }
-    const rid = await p2.evaluate(() => recAll()[0]?.id || '');
-    if (rid) { await p2.evaluate(id => navTo('rec-' + id), rid); await p2.waitForTimeout(500); await show(`rec${(await last()) ? ' (native)' : ''}`); await p2.evaluate(() => goBack()); await p2.waitForTimeout(300); }
-    else console.log('  MISS rec: no recording here');
     // The evening ritual sheet: the week's logging as rows, its Done button the shell's.
     await p2.evaluate(() => openPop({ kind: 'ritual' })); await p2.waitForTimeout(500);
     const RV = await p2.evaluate(() => window.__sh[window.__sh.length - 1].sheet);
