@@ -57,6 +57,25 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.exponentialDecay
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -83,6 +102,7 @@ sealed class PgBlock {
     class Pic(val g: List<PicSvg>, val side: List<String>) : PgBlock()
     class Bar(val s: List<Pair<Float, androidx.compose.ui.graphics.Color?>>, val thin: Boolean, val l: String) : PgBlock()
     class Key(val it: List<KeyItem>, val spread: Boolean) : PgBlock()
+    class Ruler(val k: String, val v: Float, val min: Float, val max: Float, val step: Float, val lab: List<Pair<Float, String>>) : PgBlock()
 }
 
 class PageData(val key: String, val title: String, val eyebrow: String, val sig: String, val blocks: List<PgBlock>) {
@@ -111,6 +131,12 @@ class PageData(val key: String, val title: String, val eyebrow: String, val sig:
                     "bar" -> PgBlock.Bar(b.optJSONArray("s").let { a -> if (a == null) emptyList() else (0 until a.length()).mapNotNull { j -> a.optJSONArray(j)?.let { x ->
                         x.optDouble(0, 0.0).toFloat() to (if (x.isNull(1)) null else androidx.compose.ui.graphics.Color((x.optLong(1) and 0xFFFFFFFFL).toInt())) } } }, b.optBoolean("thin"), b.optString("l"))
                     "key" -> PgBlock.Key(b.optJSONArray("it").objs().map { keyOf(it) }, b.optBoolean("spread"))
+                    "rul" -> {
+                        val mn = b.optDouble("min").toFloat(); val mx = b.optDouble("max").toFloat(); val st = b.optDouble("step").toFloat(); val v = b.optDouble("v").toFloat()
+                        if (!(st > 0f) || !(mx > mn) || !v.isFinite() || b.optString("k").isEmpty()) null
+                        else PgBlock.Ruler(b.optString("k"), v.coerceIn(mn, mx), mn, mx, st, b.optJSONArray("lab").let { a ->
+                            if (a == null) emptyList() else (0 until a.length()).mapNotNull { j -> a.optJSONArray(j)?.let { x -> x.optDouble(0).toFloat().takeIf { it.isFinite() }?.let { it to x.optString(1) } } } })
+                    }
                     else -> null
                 }
             })
@@ -122,6 +148,7 @@ private class PgActs(val sig: String, val go: (Go) -> Unit, val typed: MutableMa
     fun flush() { typed.toMap().forEach { (i, v) -> go(Go.act("pgset", "i" to "$i", "v" to v, "s" to sig)) }; typed.clear() }
     fun tap(i: Int) { flush(); clear(); go(Go.act("pgtap", "i" to "$i", "s" to sig)) }
     fun set(i: Int, v: String) { go(Go.act("pgset", "i" to "$i", "v" to v, "s" to sig)) }
+    fun scrub(k: String, v: Float) { go(Go.act("pgscrub", "k" to k, "v" to ((v * 10000f).roundToInt() / 10000.0).toString())) }
 }
 
 @Composable
@@ -136,6 +163,8 @@ private fun rememberActs(d: PageData, go: (Go) -> Unit): PgActs {
 fun PageScreen(d: PageData, go: (Go) -> Unit) {
     val P = LocalPalette.current
     val a = rememberActs(d, go)
+    // A swipe back from the edge (Shell.kt Pushed) sends what was typed first, as Back does. Stale ones are ignored.
+    androidx.compose.runtime.SideEffect { pageBeforeBack = { a.flush() } }
     val cards = remember(d.blocks) {
         val out = mutableListOf<MutableList<PgBlock>>()
         d.blocks.forEach { b -> if (out.isEmpty() || (b is PgBlock.Head && !b.small)) out.add(mutableListOf()); out.last().add(b) }
@@ -158,6 +187,33 @@ fun PageScreen(d: PageData, go: (Go) -> Unit) {
                 Spacer(Modifier.height(12.dp))
             }
             Spacer(Modifier.height(96.dp))
+        }
+    }
+}
+
+/** The page's blocks without a frame of their own: a form inside another screen (adding food's Quick add and Mine). */
+@Composable
+fun PgBlocks(d: PageData, go: (Go) -> Unit, modifier: Modifier = Modifier) {
+    val a = rememberActs(d, go)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) { d.blocks.forEach { b -> Block(b, a) } }
+}
+
+/** The page's blocks as cards, a new card at each section heading, inside a screen that scrolls (Heart's Cardio). */
+@Composable
+fun PgCards(d: PageData, go: (Go) -> Unit, from: Int = 0) {
+    val a = rememberActs(d, go)
+    // A swipe back from the edge (Shell.kt Pushed) sends what was typed first, as Back does. Stale ones are ignored.
+    androidx.compose.runtime.SideEffect { pageBeforeBack = { a.flush() } }
+    val cards = remember(d.blocks) {
+        val out = mutableListOf<MutableList<PgBlock>>()
+        d.blocks.forEach { b -> if (out.isEmpty() || (b is PgBlock.Head && !b.small)) out.add(mutableListOf()); out.last().add(b) }
+        out
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        cards.forEachIndexed { n, blocks ->
+            Column(Modifier.fillMaxWidth().arrive(from + n).card().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                blocks.forEach { b -> Block(b, a) }
+            }
         }
     }
 }
@@ -280,6 +336,7 @@ private fun Block(b: PgBlock, a: PgActs) {
         is PgBlock.Pic -> PicRow(b.g, b.side)
         is PgBlock.Bar -> ShareBar(b.s, b.thin, b.l)
         is PgBlock.Key -> KeyRow(b.it, b.spread)
+        is PgBlock.Ruler -> PgRuler(b, a)
         is PgBlock.Det -> Row(
             Modifier.fillMaxWidth().then(if (b.i != null) Modifier.squish(b.l, sink = 0.98f, tilt = 0f) { tap(b.i) } else Modifier).padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -362,4 +419,59 @@ private fun HoldButton(l: String, done: () -> Unit) {
             .semantics { role = Role.Button; stateDescription = "Press and hold" }
             .padding(horizontal = 18.dp, vertical = 11.dp),
     ) { Txt(l, 15.sp, P.bad, FontWeight.SemiBold, lines = 1) }
+}
+
+/**
+ * The page's ruler under an amount, drawn here: drag it sideways (a detent at each step, a flick runs on and settles),
+ * the numbers on its long ticks as the page wrote them. Each step is sent back as the page's own ruler would set it.
+ */
+@Composable
+private fun PgRuler(b: PgBlock.Ruler, a: PgActs) {
+    val P = LocalPalette.current; val feel = LocalFeel.current; val scope = rememberCoroutineScope(); val tm = rememberTextMeasurer()
+    val px = 22.dp
+    val n = ((b.max - b.min) / b.step).roundToInt().coerceAtLeast(1).toFloat()
+    fun idx(v: Float) = ((v - b.min) / b.step).coerceIn(0f, n)
+    val pos = remember(b.k) { Animatable(idx(b.v)).apply { updateBounds(0f, n) } }
+    var held by remember { mutableStateOf(false) }
+    var sent by remember(b.k) { mutableIntStateOf(idx(b.v).roundToInt()) }
+    // Set by − and +, a chip or a typed number: the ruler glides there.
+    LaunchedEffect(b.v) { val t = idx(b.v); sent = t.roundToInt(); if (!held && abs(pos.value - t) > 0.01f) pos.animateTo(t, spring(dampingRatio = 0.85f, stiffness = 420f)) }
+    val labels = remember(b.lab) { b.lab.associate { (v, t) -> idx(v).roundToInt() to t } }
+    fun follow(p: Float) { val i = p.roundToInt().coerceIn(0, n.toInt()); if (i != sent) { sent = i; feel("detent"); a.scrub(b.k, b.min + i * b.step) } }
+    Canvas(
+        Modifier.fillMaxWidth().height(64.dp).semantics { contentDescription = "Ruler. Drag to set the amount" }
+            .pointerInput(b.k) {
+                val stepPx = px.toPx()
+                awaitEachGesture {
+                    val down = awaitFirstDown(); held = true
+                    scope.launch { pos.stop() }
+                    val vt = VelocityTracker(); vt.addPosition(down.uptimeMillis, down.position)
+                    horizontalDrag(down.id) { ch ->
+                        vt.addPosition(ch.uptimeMillis, ch.position)
+                        val to = (pos.value - ch.positionChange().x / stepPx).coerceIn(0f, n); ch.consume()
+                        scope.launch { pos.snapTo(to) }; follow(to)
+                    }
+                    val vs = -vt.calculateVelocity().x / stepPx
+                    scope.launch {
+                        if (abs(vs) > 3f) pos.animateDecay(vs, exponentialDecay(frictionMultiplier = 2.2f)) { follow(value) }
+                        pos.animateTo(pos.value.roundToInt().toFloat(), spring(dampingRatio = 0.8f, stiffness = 600f))
+                        follow(pos.value); held = false
+                    }
+                }
+            },
+    ) {
+        val stepPx = px.toPx(); val mid = size.width / 2; val span = (size.width / stepPx / 2).toInt() + 2
+        val at = pos.value; val base = at.roundToInt()
+        for (i in -span..span) {
+            val k = base + i; if (k < 0 || k > n.toInt()) continue
+            val x = mid + (k - at) * stepPx; val fade = 1f - (abs(x - mid) / mid).coerceIn(0f, 1f); val big = labels.containsKey(k)
+            drawLine(P.soft.copy(alpha = 0.2f + 0.6f * fade), Offset(x, 6.dp.toPx()), Offset(x, 6.dp.toPx() + (if (big) 22.dp else 11.dp).toPx()), (if (big) 2f else 1.3f) * density, StrokeCap.Round)
+            labels[k]?.let { t ->
+                val m = tm.measure(t, TextStyle(fontSize = 11.sp, color = P.soft.copy(alpha = 0.35f + 0.65f * fade)))
+                drawText(m, topLeft = Offset(x - m.size.width / 2, 34.dp.toPx()))
+            }
+        }
+        drawLine(P.fuel, Offset(mid, 2.dp.toPx()), Offset(mid, 34.dp.toPx()), 3.5f * density, StrokeCap.Round)
+        drawCircle(P.fuel, 4.dp.toPx(), Offset(mid, 2.dp.toPx()))
+    }
 }

@@ -132,7 +132,7 @@ data class SyncV(val busy: Boolean, val bad: Boolean, val lag: Boolean, val t: S
 class HeartData(
     val sub: String, val eyebrow: String, val rest: Int, val strapOn: Boolean, val strapRec: Boolean, val bpm: Int?, val sync: SyncV?, val pulling: Boolean,
     val due: DueV?, val hero: HeroV, val trend: String, val hrv: TrendV, val rhr: TrendV, val illOn: Boolean, val illT: String, val illHow: LinkV?,
-    val sleep: SleepV, val watch: String,
+    val sleep: SleepV, val watch: String, val cardio: PageData? = null,
 ) {
     companion object {
         private fun <T> JSONArray?.each(f: (Int) -> T?): List<T> = if (this == null) emptyList() else (0 until length()).mapNotNull { f(it) }
@@ -213,6 +213,7 @@ class HeartData(
                 sy?.let { SyncV(it.optBoolean("busy"), it.optBoolean("bad"), it.optBoolean("lag"), it.optString("t")) }, o.optBoolean("pulling"),
                 due(o.optJSONObject("due")), hero, o.optString("trend", "hrv"), trend(o.optJSONObject("hrv")), trend(o.optJSONObject("rhr")),
                 ill.optBoolean("on"), ill.optString("t"), link(ill.optJSONObject("how")), sleep, o.optString("watch"),
+                o.optJSONObject("cardio")?.let { PageData.of(it) }?.takeIf { it.blocks.isNotEmpty() },
             )
         }
     }
@@ -223,7 +224,7 @@ class HeartData(
 /**
  * Heart, drawn natively: Recovery and Sleep. The ring beats at your resting heart rate; the parts it is made of slide
  * to where they sit against your usual; every chart can be read by touching or dragging along it, a detent at each
- * day. Pull the page down to read the watch now. Cardio, and a morning check, are still the page's.
+ * day. Pull the page down to read the watch now. Cardio is the page's own cards, drawn here; only a morning check while it runs stays the page's.
  */
 @Composable
 fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
@@ -246,7 +247,7 @@ fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
         at[id]?.let { y -> scroll.animateScrollTo((scroll.value + y - top - 12f).roundToInt().coerceAtLeast(0), Springs.heavy()) }
         jump = null
     }
-    fun pickSub(v: String) { if (v != sub) { if (v != "cardio") sub = v; go(Go.act("sub", "t" to "recovery", "v" to v)) } }
+    fun pickSub(v: String) { if (v != sub) { sub = v; go(Go.act("sub", "t" to "recovery", "v" to v)) } }
     fun goTo(id: String) {
         when (id) {
             "rc-hrv", "rc-rhr" -> { trend = id.removePrefix("rc-"); go(Go.act("htr", "v" to trend)); pickSub("rec") }
@@ -267,12 +268,16 @@ fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
             AnimatedContent(
                 targetState = sub, label = "sub",
                 transitionSpec = {
-                    val dir = if (targetState == "sleep") 1 else -1
+                    val order = listOf("rec", "sleep", "cardio")
+                    val dir = if (order.indexOf(targetState) >= order.indexOf(initialState)) 1 else -1
                     (slideInHorizontally(Springs.medium()) { dir * it / 4 } + fadeIn(tween(180))) togetherWith (slideOutHorizontally(Springs.medium()) { -dir * it / 5 } + fadeOut(tween(110)))
                 },
             ) { s ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (s == "sleep") {
+                    if (s == "cardio") {
+                        // Cardio is the page's own cards, read off it; until they arrive the part shows nothing but the bar.
+                        d.cardio?.let { PgCards(it, go, from = 2) }
+                    } else if (s == "sleep") {
                         SleepCard(d.sleep, go, Modifier.mark("rc-sleep").arrive(2))
                         d.sleep.screen?.let { ScreenCard(it, go, Modifier.arrive(3)) }
                         d.sleep.night?.let { NightCard(it, go, Modifier.mark("rc-night").arrive(4)) }
@@ -747,7 +752,7 @@ private fun IllLine(d: HeartData, go: (Go) -> Unit, modifier: Modifier) {
 @Composable
 private fun WatchRow(t: String, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current
-    Row(modifier.fillMaxWidth().card().squish("Everything the watch recorded", sink = 0.98f) { go(Go.href("#watch")) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().squish("Everything the watch recorded", sink = 0.98f) { go(Go.href("#watch")) }.card().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Chip("watch", P.move, size = 34.dp)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Txt("Everything the watch recorded", 14.5.sp, P.ink, FontWeight.SemiBold)

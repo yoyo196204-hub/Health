@@ -668,7 +668,13 @@ function shellDue(t) {
     : N ? { done: false, id: N.id, c: dcol(N.c), icon: N.icon, t: plainText(N.t), s: plainText(N.s || ''), b: plainText(N.b), go: shellGo(N.at), picks: [] } : null;
 }
 function shellHeart() {
-  if (WIDE.matches || SUB.recovery === 'cardio' || amCardDue() || ctxLine()) return null;
+  // Only a morning check running keeps the page's screen (its live beats); before it, after it, or with the strap on,
+  // the shell draws Heart and says what the strap last said in the hero.
+  const L = typeof HR === 'undefined' ? {} : HR;
+  if (WIDE.matches || L.mode === 'morning') return null;
+  // Cardio's charts are drawn by width and colour, which the reader cannot draw yet: that sub stays the page's.
+  if (SUB.recovery === 'cardio') return null;
+  let cardio = null;
   const H = hrProfile(), RS = recoveryScore(), R = RS.R, [head, sub] = VERDICT[R.level], k = todayKey(), O = RS.only;
   const st = SYNC.status, W = watchWrote();
   // The top of the hero: the ring, and what the number rests on.
@@ -680,7 +686,7 @@ function shellHeart() {
     pips: RS.score != null || O ? (RS.signals || []).map(x => ({ l: x.label, on: x.on })) : [],
     parts: heroParts(RS),
     why: R.why.map(([, t, ev]) => ({ t: plainText(t), href: `#why-${ev}` })),
-    note: `${rests} ${S.hrv[k] ? `Morning check done · ${r1(S.hrv[k].rmssd)} ms.` : ''}`.trim(), how: shellWhy('score', 'How the number is made'),
+    note: `${[L.msg, L.result?.type === 'morning' && !L.result.ok && !S.hrv[k] ? L.result.why : ''].filter(Boolean).map(x => `${plainText(x).replace(/\.$/, '')}.`).join(' ')} ${rests} ${S.hrv[k] ? `Morning check done · ${r1(S.hrv[k].rmssd)} ms.` : ''}`.trim(), how: shellWhy('score', 'How the number is made'),
     btn: S.hrv[k] ? null : strapState().owned ? { t: 'Start morning check', go: { act: 'amstart', d: {} } }
       : NATIVE && watchAppHere() && !R.src.night ? { t: `Sync ${watchApp()}`, go: { act: 'zepp', d: {} } } : null,
     hint: R.src.night || !NATIVE ? null : { t: `No night synced. Open ${watchApp()}, then pull down here.`, b: watchAppHere() ? `Open ${watchApp()}` : '' },
@@ -726,7 +732,7 @@ function shellHeart() {
   };
   const n = Object.keys(S.wx).length + Object.keys(S.steps).length ? Math.max(Object.keys(S.wx).length, Object.keys(S.steps).length) : 0;
   return {
-    sub: SUB.recovery === 'sleep' ? 'sleep' : 'rec',
+    sub: SUB.recovery === 'sleep' ? 'sleep' : SUB.recovery === 'cardio' ? 'cardio' : 'rec', cardio,
     rest: H.rest,
     eyebrow: `Resting ${H.restDefault ? '~' : ''}${H.rest} · max ${H.maxSrc === 'formula' ? '~' : ''}${H.max} bpm${H.restDefault || H.maxSrc === 'formula' ? ' (est.)' : ''}`,
     strap: { on: HR.conn === 'on', rec: !!HR.mode, bpm: HR.bpm ?? null },
@@ -1019,6 +1025,15 @@ function pgRead(root) {
       // whole screen on the page. Icons on buttons, links and rows are fine.
       // The week's logging, one row a stream: its name and the days it was logged, out of seven (the ritual).
       if (c.matches('.rvlog')) { out.push({ t: 'tb', r: [...c.querySelectorAll('.rvrow')].map(r => [T(r.querySelector(':scope > span:not(.rvdots)')), T(r.querySelector('b')), '', '']) }); continue; }
+      // The ruler under an amount (view-food.js scrubber): its range and steps, and the numbers on its long ticks. The
+      // shell draws its own and sends each step back (NEV.act pgscrub, the page's SCRUB).
+      if (c.matches('.scrub')) {
+        const d = c.dataset, n = k => +d[k];
+        if (!d.scrub || ![n('v'), n('min'), n('max'), n('step')].every(Number.isFinite) || !(n('step') > 0) || !(n('px') > 0)) throw FAIL;
+        out.push({ t: 'rul', k: d.scrub, v: n('v'), min: n('min'), max: n('max'), step: n('step'),
+          lab: [...c.querySelectorAll('.tape > span')].map(x => [+(n('min') + parseFloat(x.style.left) / n('px') * n('step')).toFixed(4), T(x)]).filter(x => Number.isFinite(x[0])) });
+        continue;
+      }
       // Anything the page moves itself between redraws (the live heart rate, a breathing session's circle and clock, the
       // beat explorer) would sit still in the shell: those screens stay the page's while they run.
       if (c.matches(PG_LIVE) || c.querySelector(PG_LIVE)) throw FAIL;
@@ -1083,9 +1098,33 @@ function pgRead(root) {
         const b = [...c.querySelectorAll('button')].map(btn).filter(y => y.l); if (b.length) out.push({ t: 'btns', b });
         continue;
       }
-      if (c.matches('.fgrid')) { for (const lab of c.querySelectorAll('label')) field(lab); continue; }
+      // A form's boxes, each with its own label, or bare with the hint inside the box as its name (the quick add).
+      if (c.matches('.fgrid')) {
+        for (const x of c.children) {
+          if (x.matches('label')) field(x);
+          else if (x.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color])')) out.push({ t: 'in', l: x.placeholder || x.getAttribute('aria-label') || '', i: tap(x), v: x.value, ty: x.type || 'text', ph: '' });
+          else throw FAIL;
+        }
+        continue;
+      }
+      // Or by weight: the box, its unit in the name, and what one portion weighs under it.
+      if (c.matches('label.weigh')) {
+        const x = c.querySelector('input'); if (!x) throw FAIL;
+        const u = T(c.querySelector('.f i'));
+        out.push({ t: 'in', l: `${T(c.querySelector(':scope > span'))}${u ? ` (${u})` : ''}`, i: tap(x), v: x.value, ty: 'number', ph: '' });
+        const sub = T(c.querySelector(':scope > .sub')); if (sub) out.push({ t: 'p', k: 'small', r: [[sub, '']], a: [] });
+        continue;
+      }
       if (c.matches('label')) { field(c); continue; }
-      if (c.matches('.amount')) { const b = c.querySelectorAll('button'); out.push({ t: 'amt', v: T(c.querySelector('.num')), dn: tap(b[0]), up: tap(b[b.length - 1]), l: c.getAttribute('aria-label') || '' }); continue; }
+      if (c.matches('.amount')) {
+        // The portion's amount is a box you can type in (view-food.js amountBlock): its number and what it counts.
+        const b = c.querySelectorAll(':scope > button'), q = c.querySelector('input.qin');
+        if (b.length < 2) throw FAIL;
+        out.push({ t: 'amt', v: q ? `${q.value} ${T(q.parentElement.querySelector('span'))}`.trim() : T(c.querySelector('.num')), dn: tap(b[0]), up: tap(b[b.length - 1]), l: c.getAttribute('aria-label') || '' });
+        continue;
+      }
+      // What an amount comes to: kcal and the macros, one number each.
+      if (c.matches('.pmacs')) { out.push({ t: 'st', s: [...c.children].map(d => [T(d.querySelector('b')), T(d.querySelector('span'))]) }); continue; }
       if (c.matches('.stats')) { out.push({ t: 'st', s: [...c.children].map(d => [T(d.querySelector('b')), T(d.querySelector('.sub'))]) }); continue; }
       if (c.matches('details')) {
         const sm = c.querySelector(':scope > summary');
@@ -1119,12 +1158,12 @@ function shellPage() {
   return r && { key: overlay.type === 'set' ? overlay.key || '' : `${overlay.type}-${overlay.key || ''}`, ...r };
 }
 // A pop-up sheet over a native tab (an exercise, a cardio session, a lab value...), read the same way (Page.kt GenSheet).
-// Your own food's form, saving a plate, and the evening ritual too. Adding and editing an amount (the quick add, with its
-// ruler) keep the page's own sheets.
+// Your own food's form, saving a plate, the evening ritual, and any amount of a food (the portion sheet, and changing a
+// logged one), with its ruler. Over the add page too, which the shell draws (over), so holding a food stays native.
 const PG_INFO = ['exinfo', 'cardioinfo', 'hrvinfo', 'labinfo', 'dayx', 'next', 'cardioadd', 'sess', 'train', 'person', 'recmark', 'recedit',
-  'cedit', 'plate', 'ritual'];
-function shellGen() {
-  if (!PG_INFO.includes(pop?.kind) || overlay || WIDE.matches || QUICK.on || pending) return null;
+  'cedit', 'plate', 'ritual', 'portion', 'fedit'];
+function shellGen(over) {
+  if (!PG_INFO.includes(pop?.kind) || (overlay && !(over && overlay.type === over)) || WIDE.matches || QUICK.on || pending) return null;
   const sh = $('#sheet aside.sheet'); if (!sh) return null;
   const r = pgRead(sh);
   return r && { kind: 'gen', key: sh.dataset.key || pop.kind || '', ...r };
@@ -1149,9 +1188,12 @@ function pgDo(r) {
 // Adding food, drawn by the shell (Food.kt AddScreen) on a phone: the meal, the search, the lists and what the meal
 // comes to, read out of the page's own add page (view-food.js addHead, addRows, addFoot). The two forms (Quick add
 // and Mine) and any sheet over the list stay the page's. The search is typed in the shell and run here (NEV.query).
-function shellAdd() {
-  if (overlay?.type !== 'add' || WIDE.matches || pop || QUICK.on) return null;
-  if (!query.trim() && (cat === 'quick' || cat === 'mine')) return null;
+function shellAdd(popOK) {
+  if (overlay?.type !== 'add' || WIDE.matches || (pop && !popOK) || QUICK.on) return null;
+  // Quick add and your own food: their forms, read off the page's own (live) boxes so what is typed in the shell lands there.
+  let form = null;
+  const fl = [...document.querySelectorAll('#view #rows > li.form')];
+  if (fl.length) { const r = pgRead({ children: fl, innerHTML: fl.map(x => x.innerHTML).join('') }); if (!r) return null; form = { key: `form-${cat}`, ...r }; }
   const m = overlay.key, D = shellDom(`${addHead(m)}<footer>${addFoot(m)}</footer>`), acts = el => {
     const d = {}; for (const [a, v] of Object.entries(el?.dataset || {})) if (SHELL_DATA.test(a)) d[a] = v; return d;
   };
@@ -1173,7 +1215,7 @@ function shellAdd() {
     m, title: `Add to ${mealName(m).toLowerCase()}`, sub: day === todayKey() ? 'Food · today' : `Food · ${dateLabel(day, { weekday: 'short', day: 'numeric', month: 'short' })}`, k: day,
     meals: MEALS.map(([v, l]) => [v, l]), q: query, find: SHELL.find,
     cats: [...D.querySelectorAll('#chips button')].map(b => ({ c: b.dataset.c, l: plainText(b.firstChild?.textContent || b.textContent), n: shellTxt(b, '.cnt'), on: b.classList.contains('on') })),
-    rows, foot: { t: shellTxt(F, 'b'), s: shellTxt(F, '.sub'), over: !!F?.querySelector('.down') },
+    rows, form, foot: { t: shellTxt(F, 'b'), s: shellTxt(F, '.sub'), over: !!F?.querySelector('.down') },
   };
 }
 // The search typed in the shell: the same as typing in the page's own box.
@@ -1235,7 +1277,11 @@ function shellPush() {
   Promise.resolve().then(() => {
     SHELL.queued = false;
     let today = null, food = null, heart = null, insights = null, you = null, sheet = null, add = null, dayv = null, watch = null, page = null;
-    if (overlay?.type === 'add') try { add = shellAdd(); } catch (e) { logError(e); }
+    // A sheet over the add page (holding a food for any amount) is the shell's too, drawn over its add page.
+    let addSheet = null;
+    if (overlay?.type === 'add' && pop) try { addSheet = shellGen('add'); } catch (e) { logError(e); }
+    if (overlay?.type === 'add') try { add = shellAdd(!!addSheet); } catch (e) { logError(e); }
+    if (add && addSheet) sheet = addSheet;
     if (overlay?.type === 'day') try { dayv = shellDay(); } catch (e) { logError(e); }
     if (overlay?.type === 'watch') try { watch = shellWatch(); } catch (e) { logError(e); }
     if (PG_PAGES.includes(overlay?.type)) try { page = shellPage(); } catch (e) { logError(e); }
@@ -1249,7 +1295,7 @@ function shellPush() {
     const screen = !!(today && tab === 'today' || food || heart || insights || you);
     // The weigh-in, the log and the evidence over a native screen are the shell's too (Sheet.kt, Why.kt); over any
     // other they are the page's.
-    if (screen && !QUICK.on) try { sheet = why ? shellWhySheet() : overlay ? null : pop?.kind === 'weigh' ? shellSheet() : pop?.kind === 'log' ? shellLog() : pop ? shellGen() : null; } catch (e) { logError(e); }
+    if (screen && !QUICK.on && !sheet) try { sheet = why ? shellWhySheet() : overlay ? null : pop?.kind === 'weigh' ? shellSheet() : pop?.kind === 'log' ? shellLog() : pop ? shellGen() : null; } catch (e) { logError(e); }
     // While the page's own copy of a sheet the shell drew is still leaving, it is not a cover either.
     const lk = document.querySelector('#sheet .sheet')?.dataset.key || '';
     const leaving = !pop && (/^(weigh-|log$|why-)/.test(lk) || (!!lk && lk === SHELL.gen)) && SHELL.sheet;
@@ -1276,6 +1322,12 @@ function shellToast(msg, ms, action) {
 // afresh where the page is, so it never keeps its screen over a sheet that opened.
 NEV.act = r => {
   if (r?.act === 'pgtap' || r?.act === 'pgset') { try { pgDo(r); } catch (e) { logError(e, 'shell:page'); } shellSync(); return; }
+  // A step on the shell's ruler: the page's own ruler handler, so the amount moves exactly as a drag on the page would.
+  if (r?.act === 'pgscrub') {
+    const k = r.d?.k, v = +r.d?.v;
+    if (/^[a-z]{1,6}$/.test(k || '') && Number.isFinite(v) && typeof SCRUB[k] === 'function' && document.querySelector(`#sheet [data-scrub="${k}"]`)) { try { SCRUB[k](v); } catch (e) { logError(e, 'shell:scrub'); } }
+    shellSync(); return;
+  }
   try {
     // A link out of a sheet (popnav) carries its place on the button, as the page's own tile does, so the sheet shuts.
     const nav = !!r?.href && /^#[a-z-]{1,30}$/.test(r.href), pn = nav && r?.act === 'popnav';

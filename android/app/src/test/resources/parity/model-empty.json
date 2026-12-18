@@ -7759,6 +7759,7 @@
     },
     "heart": {
      "sub": "rec",
+     "cardio": null,
      "rest": 70,
      "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
      "strap": {
@@ -7927,6 +7928,7 @@
     },
     "heartN": {
      "sub": "rec",
+     "cardio": null,
      "rest": 70,
      "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
      "strap": {
@@ -9437,6 +9439,7 @@
     },
     "heart": {
      "sub": "rec",
+     "cardio": null,
      "rest": 70,
      "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
      "strap": {
@@ -9605,6 +9608,7 @@
     },
     "heartN": {
      "sub": "rec",
+     "cardio": null,
      "rest": 70,
      "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
      "strap": {
@@ -11128,6 +11132,7 @@
     },
     "heart": {
      "sub": "rec",
+     "cardio": null,
      "rest": 70,
      "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
      "strap": {
@@ -11296,6 +11301,7 @@
     },
     "heartN": {
      "sub": "rec",
+     "cardio": null,
      "rest": 70,
      "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
      "strap": {
@@ -12819,6 +12825,7 @@
     },
     "heart": {
      "sub": "rec",
+     "cardio": null,
      "rest": 70,
      "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
      "strap": {
@@ -12987,6 +12994,7 @@
     },
     "heartN": {
      "sub": "rec",
+     "cardio": null,
      "rest": 70,
      "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
      "strap": {
@@ -14510,6 +14518,7 @@
     },
     "heart": {
      "sub": "rec",
+     "cardio": null,
      "rest": 70,
      "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
      "strap": {
@@ -14678,6 +14687,7 @@
     },
     "heartN": {
      "sub": "rec",
+     "cardio": null,
      "rest": 70,
      "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
      "strap": {
@@ -16192,6 +16202,7 @@
     },
     "heart": {
      "sub": "rec",
+     "cardio": null,
      "rest": 70,
      "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
      "strap": {
@@ -16360,6 +16371,7 @@
     },
     "heartN": {
      "sub": "rec",
+     "cardio": null,
      "rest": 70,
      "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
      "strap": {

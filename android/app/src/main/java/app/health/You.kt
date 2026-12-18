@@ -134,8 +134,8 @@ private fun Hero(d: YouData, modifier: Modifier) {
 private fun StaleRow(s: StaleV, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current
     Row(
-        modifier.fillMaxWidth().card().background(P.bad.copy(alpha = if (P.dark) 0.14f else 0.08f), RoundedCornerShape(22.dp))
-            .squish("${s.t} ${s.b}", sink = 0.98f) { go(Go.href(s.href)) }.padding(14.dp),
+        modifier.fillMaxWidth().squish("${s.t} ${s.b}", sink = 0.98f) { go(Go.href(s.href)) }
+            .card().background(P.bad.copy(alpha = if (P.dark) 0.14f else 0.08f), RoundedCornerShape(22.dp)).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Chip("box", P.bad, waiting = true, size = 34.dp)
@@ -188,8 +188,8 @@ private fun numColour(P: Palette, href: String): Color = when (href.removePrefix
 private fun Num(n: YNumV, w: Dp, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current; val c = numColour(P, n.href)
     Column(
-        modifier.width(w).background(c.copy(alpha = if (P.dark) 0.12f else 0.08f), RoundedCornerShape(16.dp))
-            .squish("${n.l}, ${n.v} ${n.u}", sink = 0.93f) { go(Go.href(n.href)) }.padding(horizontal = 11.dp, vertical = 10.dp),
+        modifier.width(w).squish("${n.l}, ${n.v} ${n.u}", sink = 0.93f) { go(Go.href(n.href)) }
+            .background(c.copy(alpha = if (P.dark) 0.12f else 0.08f), RoundedCornerShape(16.dp)).padding(horizontal = 11.dp, vertical = 10.dp),
     ) {
         Txt(n.l, 11.5.sp, P.soft, FontWeight.SemiBold, lines = 1)
         Spacer(Modifier.height(3.dp))
@@ -221,7 +221,7 @@ private fun SetTile(t: YTileV, w: Dp, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current; val moving = LocalMotion.current
     val pulse = if (t.warn && moving) rememberInfiniteTransition(label = "warn").animateFloat(0f, 1f, infiniteRepeatable(tween(1600), RepeatMode.Restart), label = "p")
         else remember { mutableFloatStateOf(0f) }
-    Box(modifier.width(w).card().squish("${t.l}: ${t.s}", sink = 0.94f) { go(Go.href(t.href)) }) {
+    Box(modifier.width(w).squish("${t.l}: ${t.s}", sink = 0.94f) { go(Go.href(t.href)) }.card()) {
         Column(Modifier.padding(14.dp)) {
             Chip(t.icon, if (t.warn) P.bad else tileColour(P, t.icon), size = 36.dp)
             Spacer(Modifier.height(10.dp))

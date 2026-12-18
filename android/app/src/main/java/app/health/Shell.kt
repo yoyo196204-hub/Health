@@ -1,5 +1,14 @@
 package app.health
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInHorizontally
@@ -241,6 +250,72 @@ class TodayData(
     }
 }
 
+/** What a settings page sends before it goes (its typed values), so a swipe back keeps them as the Back button does. */
+internal var pageBeforeBack: (() -> Unit)? = null
+
+/**
+ * A page pushed over the tabs. It slides in from the right edge on a spring with a shadow down its left side, and
+ * leaves the same way. A finger from the left edge pulls it back: it follows the finger, the tab under it comes
+ * forward as it goes ([back], 0 to 1), and it closes if let go past a third of the way or flung.
+ */
+@Composable
+private fun Pushed(visible: Boolean, insets: WindowInsets, back: androidx.compose.runtime.MutableState<Float>, onBack: () -> Unit, inner: Modifier = Modifier, content: @Composable () -> Unit) {
+    val P = LocalPalette.current; val moving = LocalMotion.current; val feel = LocalFeel.current
+    AnimatedVisibility(
+        visible = visible,
+        enter = if (moving) slideInHorizontally(spring(dampingRatio = 0.9f, stiffness = 520f)) { it } else fadeIn(tween(140)),
+        exit = if (moving) slideOutHorizontally(spring(dampingRatio = 1f, stiffness = 650f)) { it } else fadeOut(tween(120)),
+    ) {
+        val off = remember { Animatable(0f) }
+        val scope = rememberCoroutineScope()
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { back.value = 0f } }
+        Box(
+            Modifier.fillMaxSize()
+                .graphicsLayer { translationX = off.value; shadowElevation = if (moving) 28.dp.toPx() else 0f; shape = RectangleShape; clip = false }
+                .background(P.bg)
+                .pointerInput(moving) {
+                    if (!moving) return@pointerInput
+                    // Claimed early (the first pass), so a list underneath never scrolls while the page is pulled.
+                    val edge = 24.dp.toPx(); val slop = viewConfiguration.touchSlop
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        if (down.position.x > edge) return@awaitEachGesture
+                        val vt = VelocityTracker(); vt.addPosition(down.uptimeMillis, down.position)
+                        var pulling = false; var sx = 0f
+                        while (true) {
+                            val ev = awaitPointerEvent(PointerEventPass.Initial)
+                            val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!ch.pressed) break
+                            val dx = ch.positionChange().x; sx += dx
+                            if (!pulling) {
+                                if (sx > slop) { pulling = true; feel("tick") }
+                                else if (abs(ch.position.y - down.position.y) > slop || sx < -slop) return@awaitEachGesture
+                            }
+                            if (pulling) {
+                                ch.consume(); vt.addPosition(ch.uptimeMillis, ch.position)
+                                val x = (off.value + dx).coerceIn(0f, size.width.toFloat())
+                                scope.launch { off.snapTo(x) }; back.value = x / size.width
+                            }
+                        }
+                        if (!pulling) return@awaitEachGesture
+                        val v = vt.calculateVelocity().x
+                        if (off.value > size.width / 3f || v > 1100f) {
+                            feel("swipe")
+                            scope.launch { off.animateTo(size.width.toFloat(), spring(dampingRatio = 1f, stiffness = 700f), initialVelocity = v.coerceAtLeast(0f)) }
+                            back.value = 1f; onBack()
+                        } else {
+                            scope.launch { off.animateTo(0f, Springs.medium(), initialVelocity = v) }
+                            scope.launch { Animatable(back.value).animateTo(0f, Springs.medium()) { back.value = value } }
+                        }
+                    }
+                }
+                .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
+                .windowInsetsPadding(insets).then(inner),
+            contentAlignment = Alignment.TopCenter,
+        ) { Box(Modifier.column()) { content() } }
+    }
+}
+
 /** The page's width on a tablet (MainActivity): the phone layout, in a column in the middle. */
 const val PAGE_MAX_DP = 640
 /**
@@ -280,16 +355,35 @@ fun Shell(a: MainActivity, s: ShellState) {
                 s.tab == "me" && s.you != null -> "me"
                 else -> null
             }
+            // A page pushed over the tabs (adding food, a day, the watch, a settings page): the tab under it slides
+            // back a little and dims, as a card under another, and comes forward again as a finger pulls the page away.
+            val back = remember { mutableStateOf(0f) }
+            val pushedUp = !wide && (s.add != null || s.day != null || s.watch != null || s.page != null)
+            val depth by animateFloatAsState(if (pushedUp && s.motion) 1f else 0f, Springs.heavy(), label = "depth")
+            // Under a pushed page the tab it was opened from stays drawn, as it last was, so the page slides in over it
+            // and a pull back shows it, never the page's own screen underneath.
+            val kept = remember { mutableStateOf<String?>(null) }
+            val stay = pushedUp || depth > 0.01f
+            if (which != null) kept.value = which else if (!stay) kept.value = null
+            val under = which ?: kept.value.takeIf { stay }
+            val kToday = remember { mutableStateOf<TodayData?>(null) }; s.today?.let { kToday.value = it }
+            val kFood = remember { mutableStateOf<FoodData?>(null) }; s.food?.let { kFood.value = it }
+            val kHeart = remember { mutableStateOf<HeartData?>(null) }; s.heart?.let { kHeart.value = it }
+            val kIns = remember { mutableStateOf<InsightsData?>(null) }; s.insights?.let { kIns.value = it }
+            val kYou = remember { mutableStateOf<YouData?>(null) }; s.you?.let { kYou.value = it }
             AnimatedVisibility(
-                visible = which != null,
+                visible = under != null,
                 enter = fadeIn(spring(stiffness = 700f)) + scaleIn(Springs.medium(), initialScale = 0.98f),
                 exit = fadeOut(tween(110)) + scaleOut(tween(110), targetScale = 0.985f),
             ) {
                 // Over the page: it takes every touch, so none reaches the page drawn underneath.
-                Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
+                Box(Modifier.fillMaxSize()
+                    .graphicsLayer { val k = depth * (1f - back.value); translationX = -size.width * 0.22f * k; scaleX = 1f - 0.04f * k; scaleY = scaleX }
+                    .drawWithContent { drawContent(); val k = depth * (1f - back.value); if (k > 0.01f) drawRect(Color.Black, alpha = 0.28f * k) }
+                    .background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
                     .windowInsetsPadding(bars), contentAlignment = Alignment.TopCenter) { Box(Modifier.column()) {
                     val shown = remember { mutableStateOf("today") }
-                    if (which != null) shown.value = which
+                    if (under != null) shown.value = under
                     // From one native tab to the other, the new one slides in from the side its tab is on.
                     AnimatedContent(
                         targetState = shown.value, label = "tab",
@@ -302,11 +396,11 @@ fun Shell(a: MainActivity, s: ShellState) {
                         },
                     ) { w ->
                         when (w) {
-                            "food" -> s.food?.let { FoodScreen(it, s.again, a.foodActs) }
-                            "recovery" -> s.heart?.let { HeartScreen(it, s.again) { g -> a.go(g) } }
-                            "review" -> s.insights?.let { InsightsScreen(it, s.again) { g -> a.go(g) } }
-                            "me" -> s.you?.let { YouScreen(it, s.again) { g -> a.go(g) } }
-                            else -> s.today?.let { TodayScreen(it, s.again, go = { g -> a.go(g) }) }
+                            "food" -> (s.food ?: kFood.value)?.let { FoodScreen(it, s.again, a.foodActs) }
+                            "recovery" -> (s.heart ?: kHeart.value)?.let { HeartScreen(it, s.again) { g -> a.go(g) } }
+                            "review" -> (s.insights ?: kIns.value)?.let { InsightsScreen(it, s.again) { g -> a.go(g) } }
+                            "me" -> (s.you ?: kYou.value)?.let { YouScreen(it, s.again) { g -> a.go(g) } }
+                            else -> (s.today ?: kToday.value)?.let { TodayScreen(it, s.again, go = { g -> a.go(g) }) }
                         }
                     }
                     Fab(s.opening, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 64.dp + 16.dp)) {
@@ -340,78 +434,51 @@ fun Shell(a: MainActivity, s: ShellState) {
 
             // Adding food, over the page's own add page, which stays underneath for its forms and sheets.
             val add = s.add
-            AnimatedVisibility(
-                visible = add != null && !wide,
-                enter = slideInHorizontally(Springs.medium()) { it / 5 } + fadeIn(tween(160)),
-                exit = slideOutHorizontally(tween(160)) { it / 6 } + fadeOut(tween(140)),
-            ) {
+            Pushed(add != null && !wide, bars.union(WindowInsets.ime), back, { a.go(Go.act("close")) }) {
                 val shown = remember { mutableStateOf<AddData?>(null) }
                 if (add != null) shown.value = add
-                Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
-                    .windowInsetsPadding(bars.union(WindowInsets.ime)), contentAlignment = Alignment.TopCenter) { Box(Modifier.column()) {
-                    shown.value?.let { d -> AddScreen(d, { g -> a.go(g) }) { q -> a.emit("query", JSONObject().put("q", q).toString()) } }
-                } }
+                shown.value?.let { d -> AddScreen(d, { g -> a.go(g) }) { q -> a.emit("query", JSONObject().put("q", q).toString()) } }
             }
 
             // One day as a timeline, over the page's own day view, which stays underneath for its sheets.
             val day = s.day
-            AnimatedVisibility(
-                visible = day != null && !wide,
-                enter = slideInHorizontally(Springs.medium()) { it / 5 } + fadeIn(tween(160)),
-                exit = slideOutHorizontally(tween(160)) { it / 6 } + fadeOut(tween(140)),
-            ) {
+            Pushed(day != null && !wide, bars, back, { a.go(Go.act("close")) }) {
                 val shown = remember { mutableStateOf<DayData?>(null) }
                 if (day != null) shown.value = day
-                Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
-                    .windowInsetsPadding(bars), contentAlignment = Alignment.TopCenter) { Box(Modifier.column()) {
-                    shown.value?.let { d -> DayScreen(d) { g -> a.go(g) } }
-                } }
+                shown.value?.let { d -> DayScreen(d) { g -> a.go(g) } }
             }
 
             // The watch's page. A measure opened from the list slides in over it; going back slides it away.
             val watch = s.watch
-            AnimatedVisibility(
-                visible = watch != null && !wide,
-                enter = slideInHorizontally(Springs.medium()) { it / 5 } + fadeIn(tween(160)),
-                exit = slideOutHorizontally(tween(160)) { it / 6 } + fadeOut(tween(140)),
-            ) {
+            Pushed(watch != null && !wide, bars, back, { a.go(Go.act("close")) }) {
                 val shown = remember { mutableStateOf<WatchData?>(null) }
                 if (watch != null) shown.value = watch
-                Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
-                    .windowInsetsPadding(bars), contentAlignment = Alignment.TopCenter) { Box(Modifier.column()) {
-                    val w = shown.value
-                    if (w != null) AnimatedContent(w, transitionSpec = {
-                        val deeper = targetState.key.isNotEmpty() && initialState.key.isEmpty()
-                        val back = targetState.key.isEmpty() && initialState.key.isNotEmpty()
-                        when {
-                            deeper -> (slideInHorizontally(Springs.medium()) { it / 3 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { -it / 6 } + fadeOut(tween(120)))
-                            back -> (slideInHorizontally(Springs.medium()) { -it / 6 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { it / 3 } + fadeOut(tween(120)))
-                            else -> fadeIn(tween(120)) togetherWith fadeOut(tween(90))
-                        }
-                    }, contentKey = { it.key }, label = "watch") { d -> WatchScreen(d) { g -> a.go(g) } }
-                } }
+                val w = shown.value
+                if (w != null) AnimatedContent(w, transitionSpec = {
+                    val deeper = targetState.key.isNotEmpty() && initialState.key.isEmpty()
+                    val back = targetState.key.isEmpty() && initialState.key.isNotEmpty()
+                    when {
+                        deeper -> (slideInHorizontally(Springs.medium()) { it / 3 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { -it / 6 } + fadeOut(tween(120)))
+                        back -> (slideInHorizontally(Springs.medium()) { -it / 6 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { it / 3 } + fadeOut(tween(120)))
+                        else -> fadeIn(tween(120)) togetherWith fadeOut(tween(90))
+                    }
+                }, contentKey = { it.key }, label = "watch") { d -> WatchScreen(d) { g -> a.go(g) } }
             }
 
             // A settings page. Opening another one slides it in; its own changes redraw in place.
             val page = s.page
-            AnimatedVisibility(
-                visible = page != null && !wide,
-                enter = slideInHorizontally(Springs.medium()) { it / 5 } + fadeIn(tween(160)),
-                exit = slideOutHorizontally(tween(160)) { it / 6 } + fadeOut(tween(140)),
-            ) {
+            Pushed(page != null && !wide, bars, back, { pageBeforeBack?.invoke(); a.go(Go.act("close")) }, Modifier.imePadding()) {
                 val shown = remember { mutableStateOf<PageData?>(null) }
                 if (page != null) shown.value = page
-                Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
-                    .windowInsetsPadding(bars).imePadding(), contentAlignment = Alignment.TopCenter) { Box(Modifier.column()) {
-                    val pd = shown.value
-                    if (pd != null) AnimatedContent(pd, transitionSpec = {
-                        (slideInHorizontally(Springs.medium()) { it / 4 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { -it / 6 } + fadeOut(tween(120)))
-                    }, contentKey = { it.key }, label = "page") { d -> PageScreen(d) { g -> a.go(g) } }
-                } }
+                val pd = shown.value
+                if (pd != null) AnimatedContent(pd, transitionSpec = {
+                    (slideInHorizontally(Springs.medium()) { it / 4 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { -it / 6 } + fadeOut(tween(120)))
+                }, contentKey = { it.key }, label = "page") { d -> PageScreen(d) { g -> a.go(g) } }
             }
 
             // Over the screen and its tab bar: the weigh-in, the waist and the log.
-            SheetHost(if (which != null) s.sheet else null, Modifier.fillMaxSize()) { g -> a.go(g) }
+            // Over the add page too: holding a food for any amount opens its sheet over the shell's own list.
+            SheetHost(if (which != null || (s.add != null && !wide)) s.sheet else null, Modifier.fillMaxSize()) { g -> a.go(g) }
 
             ToastHost(s, which != null || ((s.add != null || s.day != null || s.watch != null || s.page != null) && !wide), Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = 64.dp + 18.dp)) { a.toastAct() }
         }
