@@ -1306,15 +1306,15 @@ function pgRead(root) {
 // The full pages over a tab that the shell can draw from their own screen: a setting, a person, a lab value's page,
 // a recording, the strap, a scan. One the reader cannot draw (a live chart, the camera) stays the page's (PGS.miss).
 const PG_PAGES = ['set', 'person', 'beats', 'lab', 'rec', 'strap', 'scan'];
-function shellPage() {
-  if (!PG_PAGES.includes(overlay?.type) || overSide() || WIDE.matches || pop || QUICK.on || pending) return null;
+function shellPage(popOK) {
+  if (!PG_PAGES.includes(overlay?.type) || overSide() || WIDE.matches || (pop && !popOK) || QUICK.on || pending) return null;
   const view = $('#view'); if (!view?.firstElementChild) return null;
   const r = pgRead(view);
   return r && { key: overlay.type === 'set' ? overlay.key || '' : `${overlay.type}-${overlay.key || ''}`, ...r };
 }
 // A pop-up sheet over a native tab (an exercise, a cardio session, a lab value...), read the same way (Page.kt GenSheet).
 // Your own food's form, saving a plate, the evening ritual, and any amount of a food (the portion sheet, and changing a
-// logged one), with its ruler. Over the add page too, which the shell draws (over), so holding a food stays native.
+// logged one), with its ruler. Over the add page or a full page too, which the shell draws (over), so it stays native.
 const PG_INFO = ['exinfo', 'cardioinfo', 'hrvinfo', 'labinfo', 'dayx', 'next', 'cardioadd', 'sess', 'train', 'person', 'recmark', 'recedit',
   'cedit', 'plate', 'ritual', 'portion', 'fedit'];
 function shellGen(over) {
@@ -1445,7 +1445,11 @@ function shellPush() {
     if (add && addSheet) sheet = addSheet;
     if (overlay?.type === 'day') try { dayv = shellDay(); } catch (e) { logError(e); }
     if (overlay?.type === 'watch') try { watch = shellWatch(); } catch (e) { logError(e); }
-    if (PG_PAGES.includes(overlay?.type)) try { page = shellPage(); } catch (e) { logError(e); }
+    // A sheet over a full page (a morning's figures over the strap page, a record's edit over Records) is read first,
+    // so the page under it is still the shell's while it is up.
+    if (PG_PAGES.includes(overlay?.type) && pop) try { addSheet = shellGen(overlay.type); } catch (e) { logError(e); }
+    if (PG_PAGES.includes(overlay?.type)) try { page = shellPage(!!addSheet); } catch (e) { logError(e); }
+    if (page && addSheet) sheet = addSheet;
     } finally { overlay = top; }
     if (over && (add || dayv || watch || page)) try { sheet = shellWhySheet(); } catch (e) { logError(e); }
     // An evidence sheet opened from a tab leaves that tab underneath, so a native tab stays drawn beneath the shell's sheet.

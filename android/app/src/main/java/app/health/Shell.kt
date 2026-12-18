@@ -76,9 +76,11 @@ import org.json.JSONObject
 import kotlin.math.abs
 
 /**
- * The app's frame, drawn natively: the tab bar, Today, Food (Food.kt), Heart (Heart.kt), Insights (Insights.kt), You (You.kt), the log button and the toasts. The page is still there
- * underneath, full size, for the screens not yet drawn natively and for every sheet and form; it works out every
- * figure and hands Today over (native.js shellToday), so the two can never disagree. Before the page has loaded,
+ * The app's screens, drawn natively: the tab bar, Today, Food (Food.kt), Heart (Heart.kt), Insights (Insights.kt), You (You.kt),
+ * every page pushed over them (Add.kt, Day.kt, Watch.kt, Page.kt), every sheet (Sheet.kt, LogSheet.kt, Why.kt), the log
+ * button and the toasts. The page underneath is the engine: it works out every figure and hands each screen over
+ * (native.js shellToday, shellFood, …), so the two can never disagree. It is drawn only as a fallback, if a screen's
+ * reader fails (written to the error log; test/robust.js opens every screen and taps every button to keep that from happening). Before the page has loaded,
  * Today comes from the app's own engine (NativeToday.kt), which is checked against the page's after that. A tap here is sent back as the
  * page's own act, so each thing is done one way. The shell keeps no data of its own.
  */
@@ -344,8 +346,7 @@ fun Shell(a: MainActivity, s: ShellState) {
             // The page has its wide layout only in a browser: in the app it is a phone-wide column (MainActivity), and the
             // frame draws the tablet's screens itself, in a column in the middle (Modifier.column).
             val wide = s.wide == true
-            // Which screen the frame draws itself: Today and Food. Any other tab, and anything the page has up over a
-            // tab (a sheet, a page, adding food), is the page's.
+            // Which tab the frame draws itself. Something up over the tab (a page, a sheet) is drawn below, by its own host.
             val which = when {
                 s.cover || wide -> null
                 s.tab == "today" && today != null -> "today"
