@@ -968,6 +968,28 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
       if (['energy', 'week', 'tests'].includes(v)) assert.ok(IN.deep, `Insights ${v} leads back to the Brief`);
     }
     await p2.evaluate(() => { SUB.review = 'brief'; renderView(); location.hash = '#today'; }); await p2.waitForTimeout(400);
+    // The beat explorer on a recording: its beats are the shell's to draw and move, and where it ends up comes back.
+    const bk = await p2.evaluate(() => {
+      const rr = []; for (let i = 0; i < 260; i++) rr.push(Math.round(950 + 70 * Math.sin(i / 2.2) + (i % 5) * 3));
+      rr[120] *= 2;
+      const k = todayKey(), m = hrvMetrics(rr);
+      S.hrv[k] = { rmssd: r1(m.rmssd), hr: r1(m.hr), q: m.q, rr, t: Date.now(), pos: 'lying', dur: 240 }; save();
+      return k;
+    });
+    await p2.evaluate(k => navTo(`beats-h${k.replace(/-/g, '')}`), bk); await p2.waitForTimeout(450);
+    const BXP = await last(), bxb = BXP?.blocks.find(b => b.t === 'bx');
+    assert.ok(bxb && bxb.T.length === bxb.rr.length && bxb.rr.length > 200 && bxb.fix.length === bxb.rr.length && bxb.k, `the beat explorer is drawn by the shell (${await p2.evaluate(() => PGS.miss)})`);
+    assert.ok(!/<\/?[a-z]/i.test(JSON.stringify(BXP)), 'no markup in the beat explorer');
+    await p2.evaluate(k => NEV.act({ act: 'bxset', d: { k, a: '20', b: '50', c: '30', s: '' } }), bxb.k); await p2.waitForTimeout(300);
+    assert.deepStrictEqual(await p2.evaluate(() => [Math.round(BX.v0), Math.round(BX.v1), BX.cur]), [20, 50, 30], 'the shell’s window and beat reach the page');
+    const bxc = (await last())?.blocks.find(b => b.t === 'bx');
+    assert.ok(bxc && Math.round(bxc.v[0]) === 20 && bxc.cur === 30 && bxc.rev === bxb.rev, 'sent back without moving the shell again');
+    await p2.evaluate(k => NEV.act({ act: 'bxset', d: { k, a: '20', b: '50', c: '-1', s: '25,40' } }), bxb.k); await p2.waitForTimeout(300);
+    assert.ok((await last())?.blocks.some(b => b.t === 'btns' && b.b.some(x => /Exclude/.test(x.l))), 'a stretch chosen in the shell gets its buttons');
+    await p2.evaluate(() => { document.querySelector('details.bxmore').open = true; shellSync(); }); await p2.waitForTimeout(300);
+    assert.ok((await last())?.blocks.some(b => b.t === 'bx2'), 'its Poincaré plot and spectrum are the shell’s too');
+    for (let n = 0; n < 3 && await p2.evaluate(() => !!overlay); n++) { await p2.evaluate(() => goBack()); await p2.waitForTimeout(300); }
+    await p2.evaluate(k => { delete S.hrv[k]; save(); }, bk);
     // What is still the page's, if anything (a log only).
     for (const k of ['lab-rf', 'lab-ortho', 'lab-spot', 'lab-live', 'strap', 'strap-live']) {
       await p2.evaluate(k => navTo(k), k); await p2.waitForTimeout(400);
