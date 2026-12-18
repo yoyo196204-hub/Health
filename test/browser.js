@@ -954,6 +954,29 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.strictEqual(await last(), null, 'a running session stays on the page');
     await p2.evaluate(() => document.querySelector('[data-act="labstop"]')?.click()); await p2.waitForTimeout(400);
     for (let n = 0; n < 3 && await p2.evaluate(() => !!overlay); n++) { await p2.evaluate(() => goBack()); await p2.waitForTimeout(300); }
+    // Every element the reader still cannot draw, page by page (a log only, for the native work).
+    const miss = () => p2.evaluate(() => {
+      const desc = el => `${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : ''}${el.id ? '#' + el.id : ''}`;
+      const find = (el, d) => {
+        const r = pgRead({ children: [el], innerHTML: el.innerHTML }); if (r) return [];
+        const m = PGS.miss, sub = d < 4 ? [...el.children].flatMap(x => find(x, d + 1)) : [];
+        return sub.length ? sub : [`${desc(el)} <- ${m}`];
+      };
+      const v = document.querySelector('#view'); return v ? [...v.children].flatMap(c => find(c, 0)) : ['no view'];
+    });
+    const show = async k => { const m = [...new Set(await miss())]; console.log(`  MISS ${k}: ${m.length ? m.slice(0, 14).join(' | ') : 'none'}`); };
+    await p2.evaluate(() => { location.hash = '#review'; }); await p2.waitForTimeout(400);
+    for (const v of ['long', 'links', 'energy', 'week', 'tests']) { await p2.evaluate(v => { SUB.review = v; renderView(); }, v); await p2.waitForTimeout(300); await show(`insights-${v}`); }
+    await p2.evaluate(() => { SUB.review = 'brief'; location.hash = '#recovery'; }); await p2.waitForTimeout(400);
+    await p2.evaluate(() => { SUB.recovery = 'cardio'; renderView(); }); await p2.waitForTimeout(300); await show('cardio');
+    await p2.evaluate(() => { SUB.recovery = 'rec'; renderView(); location.hash = '#today'; }); await p2.waitForTimeout(400);
+    for (const k of ['lab-breathe', 'lab-rf', 'lab-ortho', 'lab-spot', 'lab-live', 'strap', 'strap-live', 'set-app', 'set-evid', 'set-data', 'set-checks', 'set-feel', 'set-records', 'set-sources', 'set-train', 'set-usage']) {
+      await p2.evaluate(k => navTo(k), k); await p2.waitForTimeout(400); await show(`${k}${(await last()) ? ' (native)' : ''}`);
+      for (let n = 0; n < 3 && await p2.evaluate(() => !!overlay); n++) { await p2.evaluate(() => goBack()); await p2.waitForTimeout(300); }
+    }
+    const rid = await p2.evaluate(() => recAll()[0]?.id || '');
+    if (rid) { await p2.evaluate(id => navTo('rec-' + id), rid); await p2.waitForTimeout(500); await show(`rec${(await last()) ? ' (native)' : ''}`); await p2.evaluate(() => goBack()); await p2.waitForTimeout(300); }
+    else console.log('  MISS rec: no recording here');
     // The evening ritual sheet: the week's logging as rows, its Done button the shell's.
     await p2.evaluate(() => openPop({ kind: 'ritual' })); await p2.waitForTimeout(500);
     const RV = await p2.evaluate(() => window.__sh[window.__sh.length - 1].sheet);
