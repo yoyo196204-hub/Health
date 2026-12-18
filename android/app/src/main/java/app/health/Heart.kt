@@ -132,7 +132,7 @@ data class SyncV(val busy: Boolean, val bad: Boolean, val lag: Boolean, val t: S
 class HeartData(
     val sub: String, val eyebrow: String, val rest: Int, val strapOn: Boolean, val strapRec: Boolean, val bpm: Int?, val sync: SyncV?, val pulling: Boolean,
     val due: DueV?, val hero: HeroV, val trend: String, val hrv: TrendV, val rhr: TrendV, val illOn: Boolean, val illT: String, val illHow: LinkV?,
-    val sleep: SleepV, val watch: String, val cardio: PageData? = null,
+    val sleep: SleepV, val watch: String, val cardio: PageData? = null, val am: PageData? = null,
 ) {
     companion object {
         private fun <T> JSONArray?.each(f: (Int) -> T?): List<T> = if (this == null) emptyList() else (0 until length()).mapNotNull { f(it) }
@@ -214,6 +214,7 @@ class HeartData(
                 due(o.optJSONObject("due")), hero, o.optString("trend", "hrv"), trend(o.optJSONObject("hrv")), trend(o.optJSONObject("rhr")),
                 ill.optBoolean("on"), ill.optString("t"), link(ill.optJSONObject("how")), sleep, o.optString("watch"),
                 o.optJSONObject("cardio")?.let { PageData.of(it) }?.takeIf { it.blocks.isNotEmpty() },
+                o.optJSONObject("am")?.let { PageData.of(it) }?.takeIf { it.blocks.isNotEmpty() },
             )
         }
     }
@@ -282,6 +283,8 @@ fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
                         d.sleep.screen?.let { ScreenCard(it, go, Modifier.arrive(3)) }
                         d.sleep.night?.let { NightCard(it, go, Modifier.mark("rc-night").arrive(4)) }
                     } else {
+                        // A morning check under way: the breathing orb and the live heart, drawn here every frame.
+                        d.am?.let { PgCards(it, go, from = 2) }
                         d.due?.let { DueCardF(it, FoodActs(go, { _, _, _ -> }, { _, _, _ -> }), Modifier.arrive(2)) }
                         HeroCard(d, go, ::goTo, Modifier.arrive(3))
                         TrendCard(d, trend, { trend = it; go(Go.act("htr", "v" to it)) }, go, Modifier.mark("rc-hrv").arrive(4))

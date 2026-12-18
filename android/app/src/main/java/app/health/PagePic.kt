@@ -69,6 +69,10 @@ internal fun picOf(o: JSONObject): PicSvg? = runCatching {
         val x = sh.optJSONObject(i) ?: return@mapNotNull null
         val d = x.optString("d")
         val path = if (d.isNotEmpty()) runCatching { PathParser().parsePathString(d).toPath() }.getOrNull() ?: return@mapNotNull null else null
+        // A drawing placed inside a larger one (native.js pgBox): scale and move it into place.
+        x.optJSONArray("m")?.takeIf { it.length() == 4 }?.let { m -> path?.transform(Matrix().apply {
+            values[Matrix.ScaleX] = m.optDouble(0, 1.0).toFloat(); values[Matrix.ScaleY] = m.optDouble(1, 1.0).toFloat()
+            values[Matrix.TranslateX] = m.optDouble(2, 0.0).toFloat(); values[Matrix.TranslateY] = m.optDouble(3, 0.0).toFloat() }) }
         val dash = x.optJSONArray("dash")?.let { a -> FloatArray(a.length()) { a.optDouble(it, 0.0).toFloat() } }?.takeIf { it.isNotEmpty() && it.any { v -> v > 0f } }
         PicShape(path, x.optString("tx"), x.optDouble("x", 0.0).toFloat(), x.optDouble("y", 0.0).toFloat(), x.optString("an", "start"),
             x.optDouble("fs", 10.0).toFloat(), x.optInt("fw", 400) >= 600, colorOf(x, "f"), colorOf(x, "s"), x.optDouble("w", 0.0).toFloat(),
@@ -87,8 +91,9 @@ internal fun keyOf(o: JSONObject): KeyItem = KeyItem(colorOf(o, "c"), o.optBoole
 @Composable
 fun PicView(p: PicSvg, modifier: Modifier = Modifier) {
     val tm = rememberTextMeasurer()
-    val reveal = remember(p) { Animatable(0f) }
-    LaunchedEffect(p) { reveal.animateTo(1f, tween(650, easing = FastOutSlowInEasing)) }
+    // Keyed by what it shows, not by each fresh read, so a live page read again every half second does not draw in again.
+    val reveal = remember(p.label, p.w, p.h) { Animatable(0f) }
+    LaunchedEffect(reveal) { reveal.animateTo(1f, tween(650, easing = FastOutSlowInEasing)) }
     Spacer(modifier.widthIn(max = p.w.dp).fillMaxWidth().aspectRatio(p.w / p.h).semantics { if (p.label.isNotEmpty()) contentDescription = p.label }
         .drawWithCache {
             val sx = size.width / p.vb[2]; val sy = size.height / p.vb[3]

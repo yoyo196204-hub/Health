@@ -15167,6 +15167,7 @@
     "heart": {
      "sub": "rec",
      "cardio": null,
+     "am": null,
      "rest": 51,
      "eyebrow": "Resting 51 · max ~182 bpm (est.)",
      "strap": {
@@ -17099,6 +17100,7 @@
     "heartN": {
      "sub": "rec",
      "cardio": null,
+     "am": null,
      "rest": 51,
      "eyebrow": "Resting 51 · max ~182 bpm (est.)",
      "strap": {
@@ -19061,6 +19063,8 @@
       ]
      ],
      "due": null,
+     "page": null,
+     "deep": "",
      "checks": {
       "bad": true,
       "t": "Data checks",
@@ -21123,6 +21127,7 @@
     "heart": {
      "sub": "rec",
      "cardio": null,
+     "am": null,
      "rest": 51,
      "eyebrow": "Resting 51 · max ~182 bpm (est.)",
      "strap": {
@@ -23055,6 +23060,7 @@
     "heartN": {
      "sub": "rec",
      "cardio": null,
+     "am": null,
      "rest": 51,
      "eyebrow": "Resting 51 · max ~182 bpm (est.)",
      "strap": {
@@ -25017,6 +25023,8 @@
       ]
      ],
      "due": null,
+     "page": null,
+     "deep": "",
      "checks": {
       "bad": true,
       "t": "Data checks",
@@ -27079,6 +27087,7 @@
     "heart": {
      "sub": "rec",
      "cardio": null,
+     "am": null,
      "rest": 51,
      "eyebrow": "Resting 51 · max ~182 bpm (est.)",
      "strap": {
@@ -29011,6 +29020,7 @@
     "heartN": {
      "sub": "rec",
      "cardio": null,
+     "am": null,
      "rest": 51,
      "eyebrow": "Resting 51 · max ~182 bpm (est.)",
      "strap": {
@@ -30973,6 +30983,8 @@
       ]
      ],
      "due": null,
+     "page": null,
+     "deep": "",
      "checks": {
       "bad": true,
       "t": "Data checks",
@@ -33090,6 +33102,7 @@
     "heart": {
      "sub": "rec",
      "cardio": null,
+     "am": null,
      "rest": 51,
      "eyebrow": "Resting 51 · max ~182 bpm (est.)",
      "strap": {
@@ -35022,6 +35035,7 @@
     "heartN": {
      "sub": "rec",
      "cardio": null,
+     "am": null,
      "rest": 51,
      "eyebrow": "Resting 51 · max ~182 bpm (est.)",
      "strap": {
@@ -36984,6 +36998,8 @@
       ]
      ],
      "due": null,
+     "page": null,
+     "deep": "",
      "checks": {
       "bad": false,
       "t": "Data checks",
@@ -39061,6 +39077,7 @@
     "heart": {
      "sub": "rec",
      "cardio": null,
+     "am": null,
      "rest": 51,
      "eyebrow": "Resting 51 · max ~182 bpm (est.)",
      "strap": {
@@ -40993,6 +41010,7 @@
     "heartN": {
      "sub": "rec",
      "cardio": null,
+     "am": null,
      "rest": 51,
      "eyebrow": "Resting 51 · max ~182 bpm (est.)",
      "strap": {
@@ -42955,6 +42973,8 @@
       ]
      ],
      "due": null,
+     "page": null,
+     "deep": "",
      "checks": {
       "bad": false,
       "t": "Data checks",
@@ -45036,6 +45056,7 @@
     "heart": {
      "sub": "rec",
      "cardio": null,
+     "am": null,
      "rest": 51,
      "eyebrow": "Resting 51 · max ~182 bpm (est.)",
      "strap": {
@@ -46968,6 +46989,7 @@
     "heartN": {
      "sub": "rec",
      "cardio": null,
+     "am": null,
      "rest": 51,
      "eyebrow": "Resting 51 · max ~182 bpm (est.)",
      "strap": {
@@ -48930,6 +48952,8 @@
       ]
      ],
      "due": null,
+     "page": null,
+     "deep": "",
      "checks": {
       "bad": false,
       "t": "Data checks",

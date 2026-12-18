@@ -668,13 +668,17 @@ function shellDue(t) {
     : N ? { done: false, id: N.id, c: dcol(N.c), icon: N.icon, t: plainText(N.t), s: plainText(N.s || ''), b: plainText(N.b), go: shellGo(N.at), picks: [] } : null;
 }
 function shellHeart() {
-  // Only a morning check running keeps the page's screen (its live beats); before it, after it, or with the strap on,
-  // the shell draws Heart and says what the strap last said in the hero.
+  // The shell draws Heart and says what the strap last said in the hero; a morning check running is read off the page
+  // and drawn above it (its circle and beats moving in the shell), and Cardio is the page's own cards, read off it.
   const L = typeof HR === 'undefined' ? {} : HR;
-  if (WIDE.matches || L.mode === 'morning') return null;
-  // Cardio's charts are drawn by width and colour, which the reader cannot draw yet: that sub stays the page's.
-  if (SUB.recovery === 'cardio') return null;
-  let cardio = null;
+  if (WIDE.matches) return null;
+  let cardio = null, am = null;
+  if (SUB.recovery === 'cardio') { cardio = pgPart('recovery'); if (!cardio) return null; }
+  else if (L.mode === 'morning') {
+    const sec = [...($('#view')?.children || [])].find(x => x.querySelector('.mring'));
+    am = sec ? pgRead({ children: [sec], innerHTML: sec.outerHTML }) : null;
+    if (sec && !am) return null;
+  }
   const H = hrProfile(), RS = recoveryScore(), R = RS.R, [head, sub] = VERDICT[R.level], k = todayKey(), O = RS.only;
   const st = SYNC.status, W = watchWrote();
   // The top of the hero: the ring, and what the number rests on.
@@ -732,7 +736,7 @@ function shellHeart() {
   };
   const n = Object.keys(S.wx).length + Object.keys(S.steps).length ? Math.max(Object.keys(S.wx).length, Object.keys(S.steps).length) : 0;
   return {
-    sub: SUB.recovery === 'sleep' ? 'sleep' : SUB.recovery === 'cardio' ? 'cardio' : 'rec', cardio,
+    sub: SUB.recovery === 'sleep' ? 'sleep' : SUB.recovery === 'cardio' ? 'cardio' : 'rec', cardio, am,
     rest: H.rest,
     eyebrow: `Resting ${H.restDefault ? '~' : ''}${H.rest} · max ${H.maxSrc === 'formula' ? '~' : ''}${H.max} bpm${H.restDefault || H.maxSrc === 'formula' ? ' (est.)' : ''}`,
     strap: { on: HR.conn === 'on', rec: !!HR.mode, bpm: HR.bpm ?? null },
@@ -782,15 +786,28 @@ function shellBody() {
   };
 }
 function shellInsights() {
-  if (WIDE.matches || !['brief', 'body'].includes(SUB.review)) return null;
+  if (WIDE.matches) return null;
   const holds = linksHold(), parts = [['brief', 'Brief'], ['body', 'Body'], ['long', 'Long run'], ...(holds ? [['links', 'Links']] : [])];
+  // Long run, Links, and the full Eating, Week and Tests a tile opens: the page's own cards, read off it.
+  const own = ['brief', 'body'].includes(SUB.review), page = own ? null : pgPart('review');
+  if (!own && !page) return null;
+  const deep = own ? '' : ((holds ? REVIEW_MORE : { ...REVIEW_MORE, links: 'Links' })[SUB.review] || '');
   const C = checkSummary(), cl = plainText(checkLine());
   return {
-    sub: SUB.review, parts, due: shellDue('review'),
+    sub: SUB.review, parts, due: shellDue('review'), page, deep,
     checks: { bad: !!C.bad, t: 'Data checks', s: cl },
     // Both parts, so the switch between them moves at once and the page's answer only confirms it.
     brief: shellBrief(), body: shellBody(),
   };
+}
+// The part of a tab under its switch, read like a page: everything but the title, the switch and what the shell draws
+// itself (what is due, the data checks, the way back to the brief). Only while that tab is the one on the screen.
+const PG_SKIP = 'header.appbar, nav.subnav, .nextcard, .ckbanner, .backrow, a.navrow[href="#set-checks"]';
+function pgPart(t) {
+  const v = $('#view');
+  if (!v?.querySelector(`:scope > nav.subnav [data-t="${t}"]`)) return null;
+  const kids = [...v.children].filter(c => !c.matches(PG_SKIP));
+  return kids.length ? pgRead({ children: kids, innerHTML: kids.map(c => c.outerHTML).join('') }) : null;
 }
 // You, drawn by the shell (android/app/src/main/java/app/health/You.kt): your targets and every setting, read out of the
 // page's own You (view-me.js meData), so the two never disagree. Every setting's own page is still the page's.
@@ -898,7 +915,7 @@ function shellWatch() {
 // Settings pages, drawn by the shell (Page.kt). The page is read off the screen as it stands, block by block, so the
 // shell shows exactly what the page would, and a tap is sent back by its place and done on the page's own control
 // (NEV.act pgtap and pgset). A page holding anything the reader does not know (a chart, a picture) stays the page's.
-const PGS = { gens: [], miss: '' };
+const PGS = { gens: [], miss: '', lv: false };
 const pgSig = h => { let x = 5381; for (let i = 0; i < h.length; i++) x = (x * 33 + h.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
 // Text as runs of plain, bold and italic, read from the elements themselves; links and buttons inside are left out.
 function pgRuns(el, skip) {
@@ -923,10 +940,22 @@ function pgCol(v, fail) {
   let m = /^rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[,/ ]+([\d.]+)(%)?)?\)$/.exec(v), c;
   if (m) c = [+m[1], +m[2], +m[3], m[4] == null ? 1 : m[5] ? m[4] / 100 : +m[4]];
   else if ((m = /^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)$/.exec(v))) c = [m[1] * 255, m[2] * 255, m[3] * 255, m[4] == null ? 1 : +m[4]];
-  else throw fail;
+  else if (!(c = pgPx(v))) throw fail;
   if (c[3] <= 0.004) return null;
   const k = x => Math.max(0, Math.min(255, Math.round(x)));
   return ((k(c[3] * 255) * 16777216) + (k(c[0]) << 16) + (k(c[1]) << 8) + k(c[2]));
+}
+// Any other colour the browser can paint (oklab, color-mix...), read back off one pixel; null for one it cannot.
+const PGPX = new Map();
+function pgPx(v) {
+  if (PGPX.has(v)) return PGPX.get(v);
+  const cv = PGPX.c ||= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }), g = cv.getContext('2d', { willReadFrequently: true });
+  let c = null;
+  if (g) {
+    g.fillStyle = '#010203'; g.fillStyle = v;
+    if (g.fillStyle !== '#010203') { g.clearRect(0, 0, 1, 1); g.fillRect(0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; c = [d[0], d[1], d[2], d[3] / 255]; }
+  }
+  PGPX.set(v, c); return c;
 }
 // A chart or a body map read into shapes: every shape as path data in the picture's own units, with the paint the
 // page gave it, and the size it is shown at (Page.kt draws it). Moving or touchable charts stay the page's.
@@ -982,12 +1011,100 @@ function pgKey(p, fail) {
   for (const x of it) x.t = plainText(x.t);
   return it.filter(x => x.t || x.c != null);
 }
+// A graphic drawn with boxes rather than an svg (a bar for each weekday, a range with its dot, a strip of bands): every
+// box's place, colour, border and corners and every word on it, measured where it stands, as one picture (PagePic.kt).
+// Its own animations are run to their end first, so it is read as it settles. Null when nothing in it is painted.
+function pgBox(el, fail) {
+  for (const a of el.getAnimations?.({ subtree: true }) || []) try { a.finish(); } catch { /* an endless one keeps going */ }
+  const shown = e => { const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden'; };
+  let L = Infinity, Tp = Infinity, Rt = -Infinity, B = -Infinity;
+  for (const e of [el, ...el.querySelectorAll('*')]) {
+    if (!shown(e)) continue;
+    const r = e.getBoundingClientRect(); if (r.width <= 0 && r.height <= 0) continue;
+    L = Math.min(L, r.left); Tp = Math.min(Tp, r.top); Rt = Math.max(Rt, r.right); B = Math.max(B, r.bottom);
+  }
+  if (!(Rt - L >= 4 && B - Tp >= 2)) return null;
+  const n = v => +(+v).toFixed(1), sh = [];
+  const op = e => { let o = 1; for (let x = e; x && x !== el.parentElement; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o; };
+  const rr = (x, y, w, h, q) => q > 0.5
+    ? `M${n(x + q)},${n(y)}h${n(w - 2 * q)}a${n(q)},${n(q)} 0 0 1 ${n(q)},${n(q)}v${n(h - 2 * q)}a${n(q)},${n(q)} 0 0 1 ${n(-q)},${n(q)}h${n(2 * q - w)}a${n(q)},${n(q)} 0 0 1 ${n(-q)},${n(-q)}v${n(2 * q - h)}a${n(q)},${n(q)} 0 0 1 ${n(q)},${n(-q)}Z`
+    : `M${n(x)},${n(y)}h${n(w)}v${n(h)}h${n(-w)}Z`;
+  const grad = s => { const m = /(rgba?\([^)]*\)|color\([^)]*\)|okl(?:ab|ch)\([^)]*\)|#[0-9a-f]{3,8}\b)/i.exec(s); return m ? pgCol(m[1], fail) : null; };
+  const visit = e => {
+    const cs = getComputedStyle(e);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.02) return;
+    if (e.matches('canvas, img, video, iframe')) throw fail;
+    const r = e.getBoundingClientRect(), x = r.left - L, y = r.top - Tp, w = r.width, h = r.height;
+    if (e.tagName.toLowerCase() === 'svg') {
+      if (w < 2 || h < 2 || !e.querySelector('path, line, circle, ellipse, polygon, polyline, rect, text')) return;
+      const g = pgSvg(e, fail), [vx, vy, vw, vh] = g.vb;
+      let sx = w / vw, sy = h / vh, ox = 0, oy = 0;
+      if (g.fit !== 'none') { const k = Math.min(sx, sy); ox = (w - vw * k) / 2; oy = (h - vh * k) / 2; sx = sy = k; }
+      const tx = x + ox - vx * sx, ty = y + oy - vy * sy;
+      for (const s of g.s) sh.push(s.tx != null ? { ...s, x: n(s.x * sx + tx), y: n(s.y * sy + ty), fs: n(s.fs * sy) }
+        : { ...s, m: [+sx.toFixed(4), +sy.toFixed(4), n(tx), n(ty)], w: s.ns ? s.w : n(s.w * (sx + sy) / 2) });
+      return;
+    }
+    if (w > 0.3 && h > 0.3) {
+      const f = pgCol(cs.backgroundColor, fail) ?? (cs.backgroundImage !== 'none' ? grad(cs.backgroundImage) : null);
+      const bw = parseFloat(cs.borderTopWidth) || 0, s = bw > 0 && cs.borderTopStyle !== 'none' ? pgCol(cs.borderTopColor, fail) : null;
+      if (f != null || s != null) {
+        const pr = v => /%$/.test(v) ? parseFloat(v) / 100 * Math.min(w, h) : parseFloat(v) || 0;
+        const q = Math.min(pr(cs.borderTopLeftRadius), w / 2, h / 2), i = s != null ? bw / 2 : 0;
+        sh.push({ d: rr(x + i, y + i, w - 2 * i, h - 2 * i, Math.max(0, q - i)), f, s, w: s != null ? n(bw) : 0,
+          dash: s != null && /dash|dot/.test(cs.borderTopStyle) ? [bw * 3, bw * 2] : undefined, o: n(op(e)), so: 1 });
+      }
+    }
+    for (const c of e.childNodes) {
+      if (c.nodeType === 1) { if (!c.matches('[hidden], script, style, template')) visit(c); continue; }
+      if (c.nodeType !== 3) continue;
+      let t = plainText(c.textContent); if (!t) continue;
+      const g = document.createRange(); g.selectNodeContents(c); const b = g.getBoundingClientRect();
+      if (b.width < 1) continue;
+      const fs = parseFloat(cs.fontSize) || 12;
+      if (cs.textTransform === 'uppercase') t = t.toUpperCase();
+      sh.push({ tx: t, x: n(b.left - L), y: n(b.top - Tp + b.height / 2 + fs * 0.35), an: 'start', fs: n(fs), fw: +cs.fontWeight || 400, f: pgCol(cs.color, fail), o: n(op(e)) });
+    }
+  };
+  visit(el);
+  return sh.length ? { vb: [0, 0, n(Rt - L), n(B - Tp)], fit: 'meet', w: Math.round(Rt - L), h: Math.max(2, Math.round(B - Tp)), l: el.getAttribute('aria-label') || '', s: sh } : null;
+}
+// A breathing session's circle, or the morning check's: the breath it follows and where its ring stands, so the shell
+// moves it every frame itself (Live.kt LiveOrb). The page keeps the buzz at each change of breath.
+function pgOrb(c) {
+  const am = c.matches('.mring'), s = S.settings, run = am || (HR.mode === LAB.kind && ['breathe', 'rf'].includes(LAB.kind));
+  let ph = null, t0 = 0;
+  if (am) { if (s.amPace === 'on' && motionOK()) { ph = breathPhases(s.brPat, s.brRate); t0 = HR.t0 + SETTLE * 1000; } }
+  else { ph = LAB.phases || breathPhases(s.brPat, s.brRate); t0 = LAB.segT0 || HR.t0 || Date.now(); }
+  return { t: 'orb', ph: ph ? ph.map(([k, v]) => [k, +v]) : [], cyc: ph ? ph.reduce((a, p) => a + p[1], 0) : 0, t0: Math.round(t0), run: !!run,
+    cue: run && !am ? CUE : {}, idle: am ? '' : plainText(c.querySelector('#cue')?.textContent) || 'Follow the circle',
+    r0: run ? Math.round(HR.t0 || 0) : 0, rs: run ? (am ? SETTLE + s.hrvDur : LAB.total || 0) : 0 };
+}
+// The live heart rate: its number and what goes with it, when the next beat lands, and the last minute of beats (or of a
+// workout), so the shell beats and scrolls it every frame itself (Live.kt LiveHr).
+function pgHr(c) {
+  const now = Date.now(), wave = !!c.nextElementSibling?.matches('svg.wave');
+  const rr = HR.beats?.length ? HR.beats[HR.beats.length - 1][1] : 0;
+  let w = null;
+  if (wave && HR.conn === 'on') {
+    const W = wavePts(now), span = W.span * 1000;
+    w = { p: W.pts.map(([x, v]) => [Math.round(now - (1 - x) * span), +(+v).toFixed(1)]), span: W.span, zl: HR.mode === 'workout' || HR.mode === 'hrr' ? hrProfile().zones : [] };
+  }
+  return { t: 'hr', v: plainText(c.querySelector('#bpm')?.textContent), s: plainText(c.querySelector(':scope > span:last-child')?.textContent),
+    nb: Math.round(HR.nextBeat || 0), rr: rr > 270 && rr < 2200 ? rr : 0, wave, w };
+}
 // Read a page or a sheet (root) into blocks; null when it holds something the reader does not know.
 const PG_LIVE = '#wave, #bpm, #beat, #zone, #lchips, #clock, #ring, #beats, #hrrdrop, #orb, #cue, #labclock, #labstage, #labring, #rsalive, #livech, #bxt, #bxs, #bxread, #bxo';
 function pgRead(root) {
   const els = [], out = [], tap = el => els.push(el) - 1, T = el => plainText(el?.textContent);
-  let title = '', eyebrow = '';
+  let title = '', eyebrow = '', lv = false;
   const FAIL = new Error('page');
+  // Drawn by its own size, place or colour (a style beyond the page's colour variables), outside a button or a link.
+  const EX = 'a, button, .ic, .ico, header, .chev, .mh, .rvlog';
+  const sty = x => /(^|;)\s*(?!--)[a-z-]+\s*:/i.test(x.getAttribute('style') || '');
+  const drawn = c => sty(c) || [...c.querySelectorAll('[style]')].some(x => { if (!sty(x)) return false; const e = x.closest(EX); return !(e && c.contains(e)); });
+  const box = c => { const g = pgBox(c, FAIL); if (g) out.push({ t: 'pic', g: [g] }); };
+  const MEDIA = 'canvas, img, video, iframe';
   const kind = el => ['solid', 'ghost', 'mini', 'link', 'danger'].find(k => el.classList.contains(k)) || 'ghost';
   const btn = b => ({ l: T(b), k: b.dataset.hold ? 'hold' : kind(b), i: tap(b), off: !!b.disabled || undefined });
   const para = (c, k) => {
@@ -1009,14 +1126,16 @@ function pgRead(root) {
   const walk = node => {
     for (const c of node.children) {
       cur = c;
-      if (c.hidden || c.matches('script, style, template, input[type=file], [aria-hidden=true]')) continue;
+      if (c.hidden || c.matches('script, style, template, input[type=file]')) continue;
+      // Hidden from a screen reader: decoration, left out, unless it is a small graphic beside its words (a range's bar).
+      if (c.matches('[aria-hidden=true]')) { if (!c.matches('svg, canvas, .ic, .ico') && !T(c) && drawn(c)) box(c); continue; }
       // A picture or chart the reader cannot draw: the page keeps the screen. Icons on buttons, links and rows are fine.
       if (c.matches('.scrim, .grab, .shx')) continue;
       if (c.matches('.eyebrow') && !eyebrow && !out.length) { eyebrow = T(c); continue; }
       if (c.matches('h1') && !title && !out.length) { title = T(c); continue; }
       // Charts and body maps the shell draws itself: a lone chart, two side by side, the night's stages with their
       // names beside them, a bar of shares, and a chart's key.
-      if (c.matches('svg')) { out.push({ t: 'pic', g: [pgSvg(c, FAIL)] }); continue; }
+      if (c.matches('svg')) { if (c.querySelector('path, line, circle, ellipse, polygon, polyline, rect, text')) out.push({ t: 'pic', g: [pgSvg(c, FAIL)] }); if (c.matches(PG_LIVE)) lv = true; continue; }
       if (c.matches('.bodymap')) { out.push({ t: 'pic', g: [...c.querySelectorAll(':scope > svg')].map(x => pgSvg(x, FAIL)) }); continue; }
       if (c.matches('.hypno')) { const g = c.querySelector(':scope > svg'); if (!g) throw FAIL; out.push({ t: 'pic', g: [pgSvg(g, FAIL)], side: [...c.querySelectorAll('.hl span')].map(T) }); continue; }
       if (c.matches('.zbar')) { out.push({ t: 'bar', l: c.getAttribute('aria-label') || '', thin: c.classList.contains('thin') || undefined, s: [...c.children].map(i => [+i.style.flexGrow || 0, pgCol(getComputedStyle(i).backgroundColor, FAIL)]).filter(x => x[0] > 0) }); continue; }
@@ -1034,12 +1153,21 @@ function pgRead(root) {
           lab: [...c.querySelectorAll('.tape > span')].map(x => [+(n('min') + parseFloat(x.style.left) / n('px') * n('step')).toFixed(4), T(x)]).filter(x => Number.isFinite(x[0])) });
         continue;
       }
-      // Anything the page moves itself between redraws (the live heart rate, a breathing session's circle and clock, the
-      // beat explorer) would sit still in the shell: those screens stay the page's while they run.
-      if (c.matches(PG_LIVE) || c.querySelector(PG_LIVE)) throw FAIL;
-      const PIC = 'svg, canvas, img, video, iframe, [style], [role=img]';
-      if (c.matches(PIC) || [...c.querySelectorAll(PIC)].some(x => !x.closest('a, button, .ic, .ico, header, .chev, .mh, .rvlog')
-        && !(x.closest('svg, .zbar, .bodymap, .hypno') && !x.closest('p, table, li, label, summary')))) throw FAIL;
+      // What the page moves itself between redraws: the breathing circle and the live heart rate are the shell's to move
+      // every frame (Live.kt); the clocks and counts around them are read as words, and the shell is sent them again
+      // while they run (shellPush). The morning check's circle holds the live heart rate inside it.
+      if (c.matches('.pacer, .mring')) {
+        out.push(pgOrb(c)); lv = true;
+        if (c.matches('.mring')) walk({ children: [...c.children].filter(x => !x.matches('canvas, svg')) });
+        continue;
+      }
+      if (c.matches('.bpm')) { out.push(pgHr(c)); lv = true; continue; }
+      if (c.matches('.lchips')) { const t = [...c.children].map(T).filter(Boolean).join(' · '); if (t) out.push({ t: 'p', k: 'small', r: [[t, '']], a: [] }); lv = true; continue; }
+      if (c.matches(PG_LIVE) || c.querySelector(PG_LIVE)) lv = true;
+      // A photo, the camera or a canvas (the beat explorer) keeps the screen on the page.
+      if (c.matches(MEDIA) || [...c.querySelectorAll(MEDIA)].some(x => !x.closest(`${EX}, [aria-hidden=true]`))) throw FAIL;
+      // A small graphic drawn with boxes (bars for each weekday, a range with its dot, a strip of bands) is one picture.
+      if (c.matches('[role=img]') || (drawn(c) && T(c).length <= 60 && !c.querySelector('a[href], button, input, select, textarea, details, table, h2, h3'))) { box(c); continue; }
       if (c.matches('header.top')) {
         title = T(c.querySelector('h1')); eyebrow = T(c.querySelector('.eyebrow'));
         // Its own buttons beside the title (Edit, Share...); Back is the shell's.
@@ -1144,7 +1272,9 @@ function pgRead(root) {
     return null;
   }
   if (!out.length) return null;
-  const sig = pgSig(root.innerHTML);
+  // A page that moves keeps one name while it runs, so a tap lands however often it is read again.
+  const sig = pgSig(lv ? root.innerHTML.replace(/\s(style|d|cx|cy|stroke-dasharray|class|data-ph)="[^"]*"/g, '').replace(/>[^<]*</g, '><') : root.innerHTML);
+  if (lv) PGS.lv = true;
   PGS.gens = [{ sig, els }, ...PGS.gens.filter(g => g.sig !== sig)].slice(0, 6);
   return { title, eyebrow, sig, blocks: out };
 }
@@ -1276,6 +1406,7 @@ function shellPush() {
   SHELL.queued = true;
   Promise.resolve().then(() => {
     SHELL.queued = false;
+    PGS.lv = false;
     let today = null, food = null, heart = null, insights = null, you = null, sheet = null, add = null, dayv = null, watch = null, page = null;
     // A sheet over the add page (holding a food for any amount) is the shell's too, drawn over its add page.
     let addSheet = null;
@@ -1309,6 +1440,9 @@ function shellPush() {
       update: buildAge() >= 21 || !!UPD.up, og: ogPlanStale() } : null;
     const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, phone, sheet, add, day: dayv, watch, page, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
+    // While a screen the shell drew moves (a session's clock, the live heart rate), it is read again twice a second.
+    if (PGS.lv && !SHELL.lt) SHELL.lt = setInterval(shellPush, 500);
+    else if (!PGS.lv && SHELL.lt) { clearInterval(SHELL.lt); SHELL.lt = 0; }
   });
 }
 function shellToast(msg, ms, action) {
