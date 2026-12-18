@@ -1094,7 +1094,7 @@ function pgHr(c) {
     nb: Math.round(HR.nextBeat || 0), rr: rr > 270 && rr < 2200 ? rr : 0, wave, w };
 }
 // Read a page or a sheet (root) into blocks; null when it holds something the reader does not know.
-const PG_LIVE = '#wave, #bpm, #beat, #zone, #lchips, #clock, #ring, #beats, #hrrdrop, #orb, #cue, #labclock, #labstage, #labring, #rsalive, #livech, #bxt, #bxs, #bxread, #bxo';
+const PG_LIVE = '#wave, #bpm, #beat, #zone, #lchips, #clock, #ring, #beats, #hrrdrop, #orb, #cue, #labclock, #labstage, #labring, #rsalive, #livech';
 function pgRead(root) {
   const els = [], out = [], tap = el => els.push(el) - 1, T = el => plainText(el?.textContent);
   let title = '', eyebrow = '', lv = false;
@@ -1163,9 +1163,29 @@ function pgRead(root) {
       }
       if (c.matches('.bpm')) { out.push(pgHr(c)); lv = true; continue; }
       if (c.matches('.lchips')) { const t = [...c.children].map(T).filter(Boolean).join(' · '); if (t) out.push({ t: 'p', k: 'small', r: [[t, '']], a: [] }); lv = true; continue; }
+      // The beat explorer: its charts and the beat under the finger are the shell's to draw and move (Beats.kt); its
+      // buttons, the selection's bar, the key and the numbers under it are read as usual.
+      if (c.matches('section.explorer')) {
+        const bx = typeof bxShell === 'function' && bxShell(); if (!bx) throw FAIL;
+        for (const k of c.children) {
+          cur = k;
+          if (k.matches('#bxread')) continue;
+          if (k.matches('.bxwrap')) { out.push(bx); continue; }
+          if (k.matches('.bxsel')) {
+            const s = k.querySelector('.selbar'); if (!s) continue;
+            const g = s.querySelector('.grow'); if (g) para(g, '');
+            const b = [...s.querySelectorAll('button')].map(btn).filter(x => x.l); if (b.length) out.push({ t: 'btns', b });
+            continue;
+          }
+          walk({ children: [k] });
+        }
+        continue;
+      }
+      // The window's Poincaré plot and spectrum, under the explorer's fold: the shell draws them from the explorer's beats.
+      if (c.matches('.bxtwo')) { if (!BX.D) throw FAIL; out.push({ t: 'bx2' }); continue; }
       if (c.matches(PG_LIVE) || c.querySelector(PG_LIVE)) lv = true;
       // A photo, the camera or a canvas (the beat explorer) keeps the screen on the page.
-      if (c.matches(MEDIA) || [...c.querySelectorAll(MEDIA)].some(x => !x.closest(`${EX}, [aria-hidden=true]`))) throw FAIL;
+      if (c.matches(MEDIA) || [...c.querySelectorAll(MEDIA)].some(x => !x.closest(`${EX}, [aria-hidden=true], section.explorer`))) throw FAIL;
       // A small graphic drawn with boxes (bars for each weekday, a range with its dot, a strip of bands) is one picture.
       if (c.matches('[role=img]') || (drawn(c) && T(c).length <= 60 && !c.querySelector('a[href], button, input, select, textarea, details, table, h2, h3'))) { box(c); continue; }
       if (c.matches('header.top')) {
@@ -1456,6 +1476,8 @@ function shellToast(msg, ms, action) {
 // afresh where the page is, so it never keeps its screen over a sheet that opened.
 NEV.act = r => {
   if (r?.act === 'pgtap' || r?.act === 'pgset') { try { pgDo(r); } catch (e) { logError(e, 'shell:page'); } shellSync(); return; }
+  // Where the shell's beat explorer ended up after a finger lifted (beats.js bxFromShell).
+  if (r?.act === 'bxset') { try { if (typeof bxFromShell === 'function') bxFromShell(r.d || {}); } catch (e) { logError(e, 'shell:bx'); } shellSync(); return; }
   // A step on the shell's ruler: the page's own ruler handler, so the amount moves exactly as a drag on the page would.
   if (r?.act === 'pgscrub') {
     const k = r.d?.k, v = +r.d?.v;

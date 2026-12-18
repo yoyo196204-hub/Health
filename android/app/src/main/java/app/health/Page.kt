@@ -104,6 +104,8 @@ sealed class PgBlock {
     class Key(val it: List<KeyItem>, val spread: Boolean) : PgBlock()
     class Orb(val o: OrbData) : PgBlock()
     class Hr(val h: HrData) : PgBlock()
+    class Bx(val d: BxData) : PgBlock()
+    class Bx2(val d: BxData) : PgBlock()
     class Ruler(val k: String, val v: Float, val min: Float, val max: Float, val step: Float, val lab: List<Pair<Float, String>>) : PgBlock()
 }
 
@@ -114,7 +116,7 @@ class PageData(val key: String, val title: String, val eyebrow: String, val sig:
         private fun link(o: JSONObject?) = o?.let { PgLink(it.optString("l"), it.optInt("i")) }
 
         fun of(o: JSONObject) = PageData(o.optString("key"), o.optString("title"), o.optString("eyebrow"), o.optString("sig"),
-            o.optJSONArray("blocks").objs().mapNotNull { b ->
+            o.optJSONArray("blocks").objs().let { bl -> var lastBx: BxData? = null; bl.mapNotNull { b ->
                 when (b.optString("t")) {
                     "h" -> PgBlock.Head(b.optString("l"), b.optBoolean("sm"), b.optBoolean("big"), link(b.optJSONObject("why")))
                     "p" -> PgBlock.Para(b.optString("k"), runsOf(b.optJSONArray("r")), b.optJSONArray("a").objs().map { PgLink(it.optString("l"), it.optInt("i")) })
@@ -141,9 +143,11 @@ class PageData(val key: String, val title: String, val eyebrow: String, val sig:
                     }
                     "orb" -> PgBlock.Orb(orbOf(b))
                     "hr" -> PgBlock.Hr(hrOf(b))
+                    "bx" -> bxOf(b)?.also { lastBx = it }?.let { PgBlock.Bx(it) }
+                    "bx2" -> lastBx?.let { PgBlock.Bx2(it) }
                     else -> null
                 }
-            })
+            } })
     }
 }
 
@@ -334,8 +338,13 @@ private fun Block(b: PgBlock, a: PgActs) {
             Count(b.v, 26.sp, P.ink)
             Stepper("+", "Raise") { tap(b.up) }
         }
-        is PgBlock.Stats -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            b.s.forEach { (v, l) -> Column(Modifier.weight(1f)) { Txt(v, 16.sp, P.ink, FontWeight.Bold, lines = 1, tnum = true); Txt(l, 12.sp, P.soft, lines = 2) } }
+        // Four to a row at most, so eight numbers (the beat explorer's window) stay readable on a phone.
+        is PgBlock.Stats -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val per = if (b.s.size > 4) 4 else b.s.size.coerceAtLeast(1)
+            b.s.chunked(per).forEach { line -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                line.forEach { (v, l) -> Column(Modifier.weight(1f)) { Txt(v, 16.sp, P.ink, FontWeight.Bold, lines = 1, tnum = true); Txt(l, 12.sp, P.soft, lines = 2) } }
+                repeat(per - line.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
+            } }
         }
         is PgBlock.Pic -> PicRow(b.g, b.side)
         is PgBlock.Bar -> ShareBar(b.s, b.thin, b.l)
@@ -343,6 +352,8 @@ private fun Block(b: PgBlock, a: PgActs) {
         is PgBlock.Ruler -> PgRuler(b, a)
         is PgBlock.Orb -> LiveOrb(b.o)
         is PgBlock.Hr -> LiveHr(b.h)
+        is PgBlock.Bx -> BxExplorer(b.d, a.go)
+        is PgBlock.Bx2 -> BxPlots(b.d)
         is PgBlock.Det -> Row(
             Modifier.fillMaxWidth().then(if (b.i != null) Modifier.squish(b.l, sink = 0.98f, tilt = 0f) { tap(b.i) } else Modifier).padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,

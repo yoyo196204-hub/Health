@@ -6,7 +6,7 @@
 // page follows the window, worked out from the same series the session's analysis uses (analysis.js): excluded
 // stretches, trims, lost beats and your beat edits included, so a stretch can be read on its own.
 
-const BX = { key: null, at: 0, D: null, v0: 0, v1: 0, cur: -1, unit: 'hr', raw: true, mode: 'read', sel: null, spec: null, specFor: '', specT: 0, raf: 0, ptr: new Map(), gest: null, lastTap: 0, anim: 0 };
+const BX = { key: null, at: 0, D: null, v0: 0, v1: 0, cur: -1, unit: 'hr', raw: true, mode: 'read', sel: null, spec: null, specFor: '', specT: 0, raf: 0, ptr: new Map(), gest: null, lastTap: 0, anim: 0, rev: 0, tv: null, shk: '', shb: null };
 const BX_MIN = 5;   // the narrowest window, in seconds
 const FIXW = { 1: 'missed beat, split', 2: 'extra beat, merged', 3: 'ectopic, evened', 4: 'irregular, set to the local median', 5: 'out of range, replaced', 6: 'kept as recorded, by you' };
 
@@ -347,12 +347,13 @@ function bxSetView(v0, v1) {
 // Glides the window to a new place, on the app's spring, instead of jumping there.
 function bxGlide(v0, v1) {
   cancelAnimationFrame(BX.anim);
-  if (!motionOK()) { bxSetView(v0, v1); return bxPaint(); }
+  BX.rev++; BX.tv = [v0, v1];
+  if (!motionOK()) { BX.tv = null; bxSetView(v0, v1); return bxPaint(); }
   const s0 = BX.v0, s1 = BX.v1, t0 = performance.now(), T = 380;
   const step = now => {
     const p = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - p, 3);
     bxSetView(s0 + (v0 - s0) * e, s1 + (v1 - s1) * e); bxPaint();
-    if (p < 1) BX.anim = requestAnimationFrame(step);
+    if (p < 1) BX.anim = requestAnimationFrame(step); else BX.tv = null;
   };
   BX.anim = requestAnimationFrame(step);
 }
@@ -449,6 +450,47 @@ function bxUp(e) {
 }
 addEventListener('resize', () => { if (document.getElementById('bxt')) bxPaint(); });
 
+// ---------- the explorer drawn by the shell (Beats.kt) ----------
+// The recording's beats once per version (they do not change while it is read), and the window, the beat and the
+// selection each time. The shell moves the window and reads beats itself, every frame, and sends where it ended up
+// (bxFromShell); rev tells it when the page moved them instead (a correction gone to, a zoom button, a cleared stretch).
+function bxShell() {
+  const D = BX.D;
+  if (!D) return null;
+  const k = `${BX.key}@${BX.at}`, r3 = v => Math.round(v * 1000) / 1000, r1x = v => Math.round(v * 10) / 10;
+  if (BX.shk !== k || !BX.shb) {
+    const X = D.X;
+    BX.shb = { k, dur: r3(D.dur), t0: Math.round(D.r.t0), from: hms(new Date(D.r.t0)),
+      T: Array.from(D.T, r3), rr: Array.from(D.rr, r1x), inc: Array.from(D.inc, v => v ? 1 : 0).join(''), fix: Array.from(D.fix, v => v || 0).join(''),
+      src: Array.from(X.src), RT: Array.from(D.RT, r3), raw: Array.from(D.raw, r1x), roll: D.roll.map(v => v == null ? -1 : r1x(v)),
+      runs: X.runs.map(([a, b]) => [a, b]), marks: D.marks.map(([s, t]) => [r3(s), String(t)]), ex: D.ex, trim: D.trim, gaps: D.gaps, ov: D.r.edits?.beat || {}, fw: FIXW,
+      bands: [['VLF', ...BAND.vlf, 'track'], ['LF', ...BAND.lf, 'pro'], ['HF', ...BAND.hf, 'good']] };
+    BX.shk = k;
+  }
+  const [a, b] = bxIdx(D.T, BX.v0, BX.v1), M = bxWinStats(a, b).M, secs = M ? M.dur : 0;
+  let sp = null;
+  if (secs >= 55) {
+    const id = `${BX.at}-${a}-${b}`;
+    if (BX.specFor !== id) { BX.spec = specOf(D.X, runsIn(D.X, a, b), 0.45, 0.003); BX.specFor = id; }
+    const S = BX.spec, pk = S && peakFreq(S, 0.1, 0.45), hf = S && bandPower(S, BAND.hf), lf = S && secs >= 110 ? bandPower(S, BAND.lf) : null;
+    if (S) sp = { f: S.f.map(r3), p: S.p.map(v => Math.round(v * 100) / 100), lf: secs >= 110, pk: pk ? r3(pk.f) : 0,
+      cap: `HF ${fmt(hf)} ms²${lf != null ? ` · LF ${fmt(lf)} ms²` : ''}${pk ? ` · breathing ${r1(pk.f * 60)} /min` : ''}` };
+  }
+  return { t: 'bx', ...BX.shb, v: (BX.tv || [BX.v0, BX.v1]).map(r3), cur: BX.cur, sel: BX.sel ? BX.sel.map(r3) : null, mode: BX.mode, unit: BX.unit,
+    rawOn: !!BX.raw, rev: BX.rev, win: M ? { rr: r1x(M.rr), sd1: r1x(M.sd1), sd2: r1x(M.sd2) } : null, sp, spMsg: secs >= 55 ? '' : 'Spectrum: zoom out to a minute or more' };
+}
+// Where the shell's window, beat and selection ended up, so the numbers under the chart follow them.
+function bxFromShell(d) {
+  const D = BX.D;
+  if (!D || d.k !== `${BX.key}@${BX.at}`) return;
+  const v0 = +d.a, v1 = +d.b;
+  if (Number.isFinite(v0) && Number.isFinite(v1) && v1 > v0) { cancelAnimationFrame(BX.anim); BX.tv = null; bxSetView(v0, v1); }
+  const c = parseInt(d.c, 10);
+  if (Number.isFinite(c)) BX.cur = c >= 0 && c < D.rr.length ? c : -1;
+  if ('s' in d) { const m = /^(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$/.exec(String(d.s || '')); BX.sel = m && +m[2] - +m[1] >= 1 ? [clamp(+m[1], 0, D.dur), clamp(+m[2], 0, D.dur)] : null; }
+  bxPaint();
+}
+
 // ---------- what a finger changes ----------
 function bxEdit(fn, msg) {
   const r = recGet(BX.key);
@@ -472,6 +514,7 @@ function bxAct(a, el) {
   if (!a.startsWith('bx')) return false;
   const D = BX.D;
   if (!D) return true;
+  if (!['bxunit', 'bxraw'].includes(a)) BX.rev++;
   if (a === 'bxunit') { BX.unit = el.dataset.v; buzz('tick'); $$('.seg button[data-act="bxunit"]').forEach(b => b.classList.toggle('on', b.dataset.v === BX.unit)); }
   else if (a === 'bxmode') { BX.mode = el.dataset.v; if (BX.mode === 'read') BX.sel = null; buzz('tick'); $$('.seg button[data-act="bxmode"]').forEach(b => b.classList.toggle('on', b.dataset.v === BX.mode)); document.querySelector('.bxwrap')?.classList.toggle('selecting', BX.mode === 'select'); }
   else if (a === 'bxzoom') {
