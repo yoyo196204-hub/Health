@@ -128,9 +128,103 @@ async function screens() {
   await browser.close(); srv.close();
 }
 
-screens().then(() => {
-  for (const b of bad.slice(0, 40)) console.log('  FAIL', b);
-  if (bad.length > 40) console.log(`  … and ${bad.length - 40} more`);
+// ---------- part 3: every screen, as the Android app draws it ----------
+// The app on the phone draws its screens itself (Compose) from what the page hands over (native.js shellPush). A
+// screen whose reader throws is caught, written to the error log, and quietly left to the page underneath: that is
+// how an update can put a web page back, or show "This part could not be shown", without any other test noticing.
+// So: as the phone app, in every state above, plus data saved by an older version (fields missing) and a tablet (whose
+// page the app keeps to a 640-wide column, MainActivity),
+// open every screen reachable by a link from the tabs (each tab's parts, every page, every evidence sheet) and
+// require that nothing went to the error log, nothing says it could not be shown, and the app drew it, not the page.
+const SWEEP_START = ['today', 'food', 'recovery-rec', 'recovery-sleep', 'recovery-cardio', 'review-brief', 'review-body', 'review-long', 'review-links', 'me',
+  'add-breakfast', 'lab-rf', 'lab-ortho', 'lab-spot', 'lab-breathe', 'strap', 'scan',
+  ...['app', 'checks', 'data', 'evid', 'goal', 'profile', 'records', 'sources', 'train', 'update'].map(k => `set-${k}`)];
+// Data an older version saved: settings, held values and the bookkeeping of later versions not there yet, and each
+// morning's reading with only its number.
+function ragged(st) {
+  const S = JSON.parse(JSON.stringify(st));
+  for (const k of ['settings', 'held', 'ok', 'hrd', 'lab', 'pet', 'og']) delete S[k];
+  S.meta = { welcomed: true };
+  for (const k in S.hrv || {}) S.hrv[k] = { rmssd: S.hrv[k]?.rmssd };
+  return S;
+}
+// In the page: is what is open drawn by the app's shell? '' if so, else why not.
+const DRAWN = `(() => {
+  const m = window.__sh[window.__sh.length - 1];
+  if (!m) return 'nothing handed over';
+  if (overlay) {
+    // Evidence opened from a page: the page under it and the sheet over it are both the shell's.
+    const o = overlay.type === 'why' && overlay.under ? overlay.under : overlay;
+    const f = o.type === 'add' ? m.add : o.type === 'day' ? m.day : o.type === 'watch' ? m.watch : PG_PAGES.includes(o.type) ? m.page : o.type === 'why' ? (!m.cover && m.sheet) : 'other';
+    if (f === 'other') return '';
+    if (!f) return 'left to the page' + (PGS.miss ? ' (the reader stopped at ' + PGS.miss + ')' : '');
+    return o !== overlay && !m.sheet ? 'evidence sheet over the page left to the page' : '';
+  }
+  if (WIDE.matches && tab === 'food') return '';
+  const f = { today: m.today, food: m.food, recovery: m.heart, review: m.insights, me: m.you }[tab];
+  return f && !m.cover ? '' : 'left to the page';
+})()`;
+async function sweep() {
+  if (!pw) return;
+  const srv = http.createServer((q, r) => {
+    const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
+    if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
+  }).listen(0);
+  const browser = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : {});
+  const now = new Date(2026, 11, 8, 7, 30);
+  const runs = [['normal', make('normal', now, 0), 412, 915], ['extreme', make('extreme', now, 0), 412, 915], ['sparse', make('sparse', now, 0), 412, 915],
+    ['fresh', make('fresh', now, 0), 412, 915], ['older version', ragged(make('normal', now, 0)), 412, 915], ['tablet', make('normal', now, 0), 640, 1000]];
+  let seen = 0;
+  // The same failure in several states is one line, with the states it happened in.
+  const found = new Map(), note = (name, where, what) => { const k = `${where}: ${what}`; found.set(k, [...(found.get(k) || []), name]); };
+  for (const [name, st, w, h] of runs) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    const p = await ctx.newPage(), errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.clock.install({ time: now });
+    await p.addInitScript(s => {
+      if (!localStorage.getItem('health.v1')) { const S = JSON.parse(s); S.meta = S.meta || {}; S.meta.welcomed = true; localStorage.setItem('health.v1', JSON.stringify(S)); localStorage.setItem('health.gesthint2', '1'); }
+      window.__sh = []; window.__errs = [];
+      window.HealthNative = { info: () => '{"version":"t"}', haptic: () => true, shell: m => window.__sh.push(JSON.parse(m)) };
+    }, JSON.stringify(st));
+    await p.goto(`http://localhost:${srv.address().port}/index.html#today`); await p.waitForSelector('#view header');
+    // Every error from here on, as it is written to the log.
+    const atLoad = await p.evaluate(() => { const L = logError; logError = function (e, o) { window.__errs.push(`${String(e?.message ?? e).slice(0, 160)}${typeof o === 'string' ? ' @' + o : o?.at ? ' @' + o.at : ''}`); return L.apply(this, arguments); }; return errList().map(e => `${e.m} @${e.at}`); });
+    for (const e of atLoad) note(name, 'opening', `error log: ${e}`);
+    const queue = [...SWEEP_START], done = new Set(), per = {};
+    while (queue.length && done.size < 110) {
+      const hash = queue.shift();
+      if (done.has(hash)) continue;
+      // A few of each kind of page with a key of its own (a day, a recording, a person) are enough.
+      const kind = /^(day|rec|person|beats)-/.test(hash) ? hash.split('-')[0] : hash;
+      if ((per[kind] = (per[kind] || 0) + 1) > 2) continue;
+      done.add(hash);
+      await p.evaluate(x => { window.__errs.length = 0; if (pop) closePop(); location.hash = x; }, hash);
+      await p.waitForTimeout(450);
+      const r = await p.evaluate(D => ({
+        errs: window.__errs.slice(),
+        text: (document.querySelector('#view')?.innerText || '') + '\n' + (document.querySelector('#sheet')?.innerText || ''),
+        drawn: eval(D),
+        links: [...document.querySelectorAll('#view a[href^="#"], #sheet a[href^="#"], #view [data-why], #sheet [data-why]')].map(a => a.dataset.why ? (EVID[a.dataset.why] ? `why-${a.dataset.why}` : '') : a.getAttribute('href').slice(1)).filter(Boolean),
+      }), DRAWN);
+      for (const e of r.errs) note(name, hash, `error log: ${e}`);
+      if (/could not be shown|This screen failed/.test(r.text)) note(name, hash, `"${(/[^\n]*(could not be shown|This screen failed)[^\n]*/.exec(r.text) || [''])[0].slice(0, 160)}"`);
+      if (r.drawn) note(name, hash, r.drawn);
+      for (const l of r.links) if (/^[a-z]+(-[A-Za-z0-9_]+)?$/.test(l) && !done.has(l) && !/^(add-(?!breakfast)|strap-live|lab-live|scan-)/.test(l)) queue.push(l);
+      seen++;
+    }
+    for (const e of errs) note(name, 'any screen', `page error: ${e}`);
+    await ctx.close();
+  }
+  await browser.close(); srv.close();
+  for (const [k, names] of found) fail(k, `in ${names.length === runs.length ? 'every state' : names.join(', ')}`);
+  console.log(`${seen} screens opened as the phone app across ${runs.length} states`);
+}
+
+screens().then(sweep).then(() => {
+  for (const b of bad.slice(0, 150)) console.log('  FAIL', b);
+  if (bad.length > 150) console.log(`  … and ${bad.length - 150} more`);
   console.log(bad.length ? `\n${bad.length} problem(s)` : '\nok    nothing impossible believed, nothing claimed without data');
   process.exit(bad.length ? 1 : 0);
 }).catch(e => { console.error(e); process.exit(1); });

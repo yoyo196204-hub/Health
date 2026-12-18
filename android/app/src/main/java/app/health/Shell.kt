@@ -478,7 +478,8 @@ fun Shell(a: MainActivity, s: ShellState) {
 
             // Over the screen and its tab bar: the weigh-in, the waist and the log.
             // Over the add page too: holding a food for any amount opens its sheet over the shell's own list.
-            SheetHost(if (which != null || (s.add != null && !wide)) s.sheet else null, Modifier.fillMaxSize()) { g -> a.go(g) }
+            // Over any pushed page too: the evidence behind a figure on it.
+            SheetHost(if (which != null || pushedUp) s.sheet else null, Modifier.fillMaxSize()) { g -> a.go(g) }
 
             ToastHost(s, which != null || ((s.add != null || s.day != null || s.watch != null || s.page != null) && !wide), Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = 64.dp + 18.dp)) { a.toastAct() }
         }
