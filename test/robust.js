@@ -152,11 +152,13 @@ function ragged(st) {
 const DRAWN = `(() => {
   const m = window.__sh[window.__sh.length - 1];
   if (!m) return 'nothing handed over';
+  if (QUICK.on) return 'the quick log left to the page';
+  if (pop && !m.sheet) return 'its sheet (' + (pop.kind || '?') + ') left to the page' + (PGS.miss ? ' (the reader stopped at ' + PGS.miss + ')' : '');
   if (overlay) {
     // Evidence opened from a page: the page under it and the sheet over it are both the shell's.
     const o = overlay.type === 'why' && overlay.under ? overlay.under : overlay;
     const f = o.type === 'add' ? m.add : o.type === 'day' ? m.day : o.type === 'watch' ? m.watch : PG_PAGES.includes(o.type) ? m.page : o.type === 'why' ? (!m.cover && m.sheet) : 'other';
-    if (f === 'other') return '';
+    if (f === 'other') return 'a page the shell has no screen for (' + o.type + ')';
     if (!f) return 'left to the page' + (PGS.miss ? ' (the reader stopped at ' + PGS.miss + ')' : '');
     return o !== overlay && !m.sheet ? 'evidence sheet over the page left to the page' : '';
   }
@@ -164,6 +166,10 @@ const DRAWN = `(() => {
   const f = { today: m.today, food: m.food, recovery: m.heart, review: m.insights, me: m.you }[tab];
   return f && !m.cover ? '' : 'left to the page';
 })()`;
+// The states whose every button is tapped too: a full year of data, and a fresh install (whose buttons differ).
+const TAP_RUNS = ['normal', 'fresh'];
+// Buttons that throw data away or hand it to the phone's file picker: nothing to draw, and the rest of the sweep needs the data.
+const SKIP_TAP = /^(del|delete|remove|reset|wipe|clear|erase|forget|undo|drop)/i;
 async function sweep() {
   if (!pw) return;
   const srv = http.createServer((q, r) => {
@@ -175,7 +181,7 @@ async function sweep() {
   const now = new Date(2026, 11, 8, 7, 30);
   const runs = [['normal', make('normal', now, 0), 412, 915], ['extreme', make('extreme', now, 0), 412, 915], ['sparse', make('sparse', now, 0), 412, 915],
     ['fresh', make('fresh', now, 0), 412, 915], ['older version', ragged(make('normal', now, 0)), 412, 915], ['tablet', make('normal', now, 0), 640, 1000]];
-  let seen = 0;
+  let seen = 0, taps = 0;
   // The same failure in several states is one line, with the states it happened in.
   const found = new Map(), note = (name, where, what) => { const k = `${where}: ${what}`; found.set(k, [...(found.get(k) || []), name]); };
   for (const [name, st, w, h] of runs) {
@@ -192,7 +198,8 @@ async function sweep() {
     // Every error from here on, as it is written to the log.
     const atLoad = await p.evaluate(() => { const L = logError; logError = function (e, o) { window.__errs.push(`${String(e?.message ?? e).slice(0, 160)}${typeof o === 'string' ? ' @' + o : o?.at ? ' @' + o.at : ''}`); return L.apply(this, arguments); }; return errList().map(e => `${e.m} @${e.at}`); });
     for (const e of atLoad) note(name, 'opening', `error log: ${e}`);
-    const queue = [...SWEEP_START], done = new Set(), per = {};
+    const queue = [...SWEEP_START], done = new Set(), per = {}, tapped = new Set();
+    p.on('dialog', d => d.dismiss().catch(() => {}));
     while (queue.length && done.size < 110) {
       const hash = queue.shift();
       if (done.has(hash)) continue;
@@ -213,13 +220,44 @@ async function sweep() {
       if (r.drawn) note(name, hash, r.drawn);
       for (const l of r.links) if (/^[a-z]+(-[A-Za-z0-9_]+)?$/.test(l) && !done.has(l) && !/^(add-(?!breakfast)|strap-live|lab-live|scan-)/.test(l)) queue.push(l);
       seen++;
+      // Then every button on it, once per kind of screen: whatever a tap opens (a sheet, a form, another page) must be
+      // the app's too, and Back from a sheet over a page closes the sheet alone.
+      if (!TAP_RUNS.includes(name)) continue;
+      const acts = await p.evaluate(() => [...document.querySelectorAll('#view [data-act], #sheet [data-act]')].map(b => [b.dataset.act, b.dataset.v || b.dataset.k || b.dataset.id || '']));
+      for (const [a, v] of acts) {
+        const tk = `${kind.split('-')[0]}|${a}`;
+        if (tapped.has(tk) || SKIP_TAP.test(a)) continue;
+        tapped.add(tk);
+        await p.evaluate(x => { if (QUICK.on) quickClose(); if (pop) closePop(); location.hash = '#x'; location.hash = x; }, hash);
+        await p.waitForTimeout(300);
+        const t = await p.evaluate(([a, v, D]) => {
+          window.__errs.length = 0;
+          const el = [...document.querySelectorAll('#view [data-act], #sheet [data-act]')].find(x => x.dataset.act === a && (x.dataset.v || x.dataset.k || x.dataset.id || '') === v);
+          if (!el) return null;
+          const under = overlay ? `${overlay.type}-${overlay.key || ''}` : '';
+          el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+          return { under, page: PG_PAGES.includes(overlay?.type) };
+        }, [a, v, DRAWN]);
+        if (!t) continue;
+        await p.waitForTimeout(350);
+        const at = `${hash} › tap ${a}`;
+        const q = await p.evaluate(D => ({ errs: window.__errs.slice(), drawn: eval(D), pop: !!pop, over: overlay ? `${overlay.type}-${overlay.key || ''}` : '' }), DRAWN);
+        for (const e of q.errs) note(name, at, `error log: ${e}`);
+        if (q.drawn) note(name, at, q.drawn);
+        if (q.pop && t.page && q.over === t.under) {
+          await p.evaluate(() => history.back()); await p.waitForTimeout(350);
+          const b = await p.evaluate(() => [!!pop, overlay ? `${overlay.type}-${overlay.key || ''}` : '']);
+          if (b[0] || b[1] !== t.under) note(name, at, `Back left ${b[0] ? 'the sheet up' : 'the page too'}`);
+        }
+        taps++;
+      }
     }
     for (const e of errs) note(name, 'any screen', `page error: ${e}`);
     await ctx.close();
   }
   await browser.close(); srv.close();
   for (const [k, names] of found) fail(k, `in ${names.length === runs.length ? 'every state' : names.join(', ')}`);
-  console.log(`${seen} screens opened as the phone app across ${runs.length} states`);
+  console.log(`${seen} screens opened as the phone app across ${runs.length} states, and ${taps} buttons tapped on them`);
 }
 
 screens().then(sweep).then(() => {

@@ -31,11 +31,11 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 
 /**
- * The app is moving to native screens one at a time. The frame (tab bar, Today, log button, toasts) is drawn in
- * Compose (Shell.kt); the other screens are still the web app in assets/www, in a WebView underneath, which also
- * works out every figure the native screens show. Native code adds what a browser cannot do: read Health Connect,
- * talk to the H9 over the phone's own Bluetooth, and write files. The app has no internet permission, so the page
- * can only ever reach its own bundled files.
+ * Every screen, page and sheet is drawn in Compose (Shell.kt). The web engine in assets/www runs in a WebView
+ * underneath, which works out every figure the native screens show and is drawn only if a screen's reader fails.
+ * Native code adds what a browser cannot do: read Health Connect, talk to the H9 over the phone's own Bluetooth, and
+ * write files. The page can only ever reach its own bundled files: every request it makes is answered from them here,
+ * and its security policy allows nothing else (the internet permission is the updater's alone, Updater.kt).
  */
 class MainActivity : ComponentActivity() {
     lateinit var web: WebView
@@ -110,8 +110,8 @@ class MainActivity : ComponentActivity() {
         // The page is padded by the system bars and the keyboard, so nothing hides behind them; the frame gets the same
         // insets for its own layout, so they are passed on, never used up here.
         // On a tablet the page is a phone-wide column in the middle, so it always has its phone layout: the frame draws the
-        // tablet's screens natively (Shell.kt), and what is still the page's (a food form, the evening ritual) sits in the
-        // same column. A phone is never wider than the cap, so nothing changes there.
+        // tablet's screens natively (Shell.kt), and its phone-sized pages and sheets read off that column (native.js
+        // pgRead). A phone is never wider than the cap, so nothing changes there.
         page = object : FrameLayout(this) {
             override fun onMeasure(w: Int, h: Int) {
                 val cap = (PAGE_MAX_DP * resources.displayMetrics.density).toInt() + paddingLeft + paddingRight
