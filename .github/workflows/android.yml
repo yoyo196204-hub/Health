@@ -167,6 +167,31 @@ jobs:
             notes.md
           retention-days: 14
 
+  # A branch's signed APK as a draft release, only when the commit asks for it with [draft apk]: a draft is seen by the
+  # repository's owner alone, is never "latest", and no phone updates to it. Delete it once the file has been taken.
+  draft:
+    if: github.ref_name != github.event.repository.default_branch && contains(github.event.head_commit.message, '[draft apk]')
+    needs: [apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: health-apk
+
+      - name: Check the signature
+        run: |
+          signer="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          "$signer" verify --print-certs health.apk | tee cert.txt
+          grep -q "SHA-256 digest: $CERT_SHA256" cert.txt
+
+      - name: Keep it as a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "draft-3.${GITHUB_RUN_NUMBER}" health.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease \
+            --title "Health 3.${GITHUB_RUN_NUMBER} (branch build, not released)" --notes-file notes.md
+
   # Only on the default branch, and only when every check, the screen tests and the APK all passed.
   publish:
     if: github.ref_name == github.event.repository.default_branch

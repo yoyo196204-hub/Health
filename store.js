@@ -559,6 +559,24 @@ function vaultPush() {
   VAULT.text = null;
   try { VH.vaultWrite(text, S.meta.seq || 0); } catch (e) { VAULT.ok = false; VAULT.err = String(e.message || e); VAULT.fails++; logError(e, 'store:vault write', true); }
 }
+// The phone's own core changed your data (android core/Core.kt): it is read again from the vault. A change of this
+// page's own that is not handed over yet goes first; the core merges the two and says so again.
+function coreRead() {
+  if (SAVEQ.on || VAULT.timer) { saveFlush(); clearTimeout(VAULT.timer); vaultPush(); return false; }
+  const raw = vaultText(), st = raw ? sanitize(JSON.parse(raw)) : null;
+  if (!st) return false;
+  S = st; VAULT.seq = S.meta.seq || 0; SEQ.hi = Math.max(SEQ.hi, VAULT.seq); memo.clear(); HRDJ.clear();
+  VH.coreRead(VAULT.seq);
+  hcwSoon(); devSoon();
+  return true;
+}
+// The small things kept in this page's own storage (what is folded, what has been seen), handed to the core once a start.
+function localKeep() {
+  if (!VH || typeof VH.localKeep !== 'function') return;
+  const o = {};
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('health.') && !k.startsWith(KEY)) o[k] = localStorage.getItem(k); } VH.localKeep(JSON.stringify(o)); }
+  catch (e) { logError(e, 'store:local keep'); }
+}
 // Called when the app goes to the background: everything queued reaches the disk now.
 function flushMirror() {
   saveFlush();

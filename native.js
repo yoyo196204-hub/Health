@@ -37,6 +37,7 @@ function batteryBlock(why) {
 // ---------- the vault ----------
 // Each write is read back by the app; a failure is retried and, if it keeps failing, shown at the top of the page.
 NEV.vault = r => { if (vaultDone(r)) render(); };
+NEV.core = () => { if (coreRead()) { applyTheme(); renderSoft(); } };
 
 // ---------- Health Connect ----------
 const SYNC = { back: false, again: false, busy: false, err: '', status: null, got: null, at: 0, zepp: 0, timer: null };
@@ -667,6 +668,16 @@ function shellDue(t) {
   return done ? { done: true, c: dcol(done.c), t: typeof w === 'function' ? w(done.m) : w || 'Done', undo: !!FLOW.undo }
     : N ? { done: false, id: N.id, c: dcol(N.c), icon: N.icon, t: plainText(N.t), s: plainText(N.s || ''), b: plainText(N.b), go: shellGo(N.at), picks: [] } : null;
 }
+// The strap as it is now, when Health Connect was last read, and what the strap last said: only the phone knows these.
+function shellStrap() { return { on: HR.conn === 'on', rec: !!HR.mode, bpm: HR.bpm ?? null }; }
+function shellSyncNow() {
+  if (!NATIVE) return null;
+  const st = SYNC.status, W = watchWrote();
+  return { busy: !!SYNC.busy, bad: !!(SYNC.err || (st && st.sdk !== 'ok')), lag: watchLagging(), t: SYNC.busy ? 'Syncing' : !S.meta.sync ? 'Not synced' : (W ? ago(W.w) : ago(S.meta.sync)).replace(/ ago$/, '') };
+}
+function shellSaid() {
+  return [HR.msg, HR.result?.type === 'morning' && !HR.result.ok && !S.hrv[todayKey()] ? HR.result.why : ''].filter(Boolean).map(x => `${plainText(x).replace(/\.$/, '')}.`).join(' ');
+}
 function shellHeart() {
   // The shell draws Heart and says what the strap last said in the hero; a morning check running is read off the page
   // and drawn above it (its circle and beats moving in the shell), and Cardio is the page's own cards, read off it.
@@ -680,7 +691,6 @@ function shellHeart() {
     if (sec && !am) return null;
   }
   const H = hrProfile(), RS = recoveryScore(), R = RS.R, [head, sub] = VERDICT[R.level], k = todayKey(), O = RS.only;
-  const st = SYNC.status, W = watchWrote();
   // The top of the hero: the ring, and what the number rests on.
   const note = factOf('recovery').note, rests = `${plainText(sureOf('verdict'))}.${O && RS.score == null ? ` ${O.label} ${O.val}, ${O.word}.` : ''}${note ? ` ${plainText(note)}` : ''}`;
   const hero = {
@@ -690,7 +700,7 @@ function shellHeart() {
     pips: RS.score != null || O ? (RS.signals || []).map(x => ({ l: x.label, on: x.on })) : [],
     parts: heroParts(RS),
     why: R.why.map(([, t, ev]) => ({ t: plainText(t), href: `#why-${ev}` })),
-    note: `${[L.msg, L.result?.type === 'morning' && !L.result.ok && !S.hrv[k] ? L.result.why : ''].filter(Boolean).map(x => `${plainText(x).replace(/\.$/, '')}.`).join(' ')} ${rests} ${S.hrv[k] ? `Morning check done · ${r1(S.hrv[k].rmssd)} ms.` : ''}`.trim(), how: shellWhy('score', 'How the number is made'),
+    note: `${shellSaid()} ${rests} ${S.hrv[k] ? `Morning check done · ${r1(S.hrv[k].rmssd)} ms.` : ''}`.trim(), how: shellWhy('score', 'How the number is made'),
     btn: S.hrv[k] ? null : strapState().owned ? { t: 'Start morning check', go: { act: 'amstart', d: {} } }
       : NATIVE && watchAppHere() && !R.src.night ? { t: `Sync ${watchApp()}`, go: { act: 'zepp', d: {} } } : null,
     hint: R.src.night || !NATIVE ? null : { t: `No night synced. Open ${watchApp()}, then pull down here.`, b: watchAppHere() ? `Open ${watchApp()}` : '' },
@@ -739,8 +749,7 @@ function shellHeart() {
     sub: SUB.recovery === 'sleep' ? 'sleep' : SUB.recovery === 'cardio' ? 'cardio' : 'rec', cardio, am,
     rest: H.rest,
     eyebrow: `Resting ${H.restDefault ? '~' : ''}${H.rest} · max ${H.maxSrc === 'formula' ? '~' : ''}${H.max} bpm${H.restDefault || H.maxSrc === 'formula' ? ' (est.)' : ''}`,
-    strap: { on: HR.conn === 'on', rec: !!HR.mode, bpm: HR.bpm ?? null },
-    sync: NATIVE ? { busy: !!SYNC.busy, bad: !!(SYNC.err || (st && st.sdk !== 'ok')), lag: watchLagging(), t: SYNC.busy ? 'Syncing' : !S.meta.sync ? 'Not synced' : (W ? ago(W.w) : ago(S.meta.sync)).replace(/ ago$/, '') } : null,
+    strap: shellStrap(), sync: shellSyncNow(),
     pulling: !!REFRESH.on,
     due: shellDue('recovery'), hero, trend: HT.k === 'rhr' ? 'rhr' : 'hrv', hrv, rhr, ill, sleep,
     watch: n ? plural(n, 'day') : 'Once the watch syncs',
@@ -1471,9 +1480,11 @@ function shellPush() {
     if (sheet?.kind === 'gen') SHELL.gen = sheet.key; else if (!leaving) SHELL.gen = '';
     SHELL.drawn = !cover && screen;
     SHELL.add = !!add || !!dayv || !!watch || !!page;
-    // With Insights or You, what only the phone knows, so the app's own engine can work out the same screen (NativeToday.kt).
-    const phone = insights || you ? { ck: checkSummary(), backup: !!BACKUP.folder, synced: !!SYNC.status?.granted?.length, version: APP?.version || '', build: BUILD,
-      update: buildAge() >= 21 || !!UPD.up, og: ogPlanStale() } : null;
+    // What only the phone knows, so the app's own core can work out its screens (android core/Core.kt).
+    const phone = { ck: checkSummary(), backup: !!BACKUP.folder, synced: !!SYNC.status?.granted?.length, version: APP?.version || '', build: BUILD,
+      update: buildAge() >= 21 || !!UPD.up, og: ogPlanStale(),
+      due: backupDue(), strap: HR.conn === 'on', bpm: HR.bpm || null, recs: recList().length, live: shellStrap(), idle: HR.conn === 'idle' && !HR.mode && !HR.result && !draftFound(), sync: shellSyncNow(), pulling: !!REFRESH.on, said: shellSaid(),
+      zepp: !!APP?.zepp, gb: !!APP?.gb, scr: typeof NATIVE.scrAllowed === 'function' ? (nat('scrAllowed') === true ? 'on' : 'ask') : null };
     const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, phone, sheet, add, day: dayv, watch, page, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
     // While a screen the shell drew moves (a session's clock, the live heart rate), it is read again twice a second.

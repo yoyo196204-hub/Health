@@ -237,6 +237,9 @@ class ParityTest {
         val P = M.projection()
         close("$name proj", e["proj"], o("perKg" to P.perKg, "n" to n(P.n), "rate" to P.rate, "waistNow" to P.waistNow, "cut" to P.cut, "items" to P.items.map {
             o("label" to it.label, "kg" to it.kg, "togo" to it.togo, "weeks" to it.weeks, "date" to it.date, "early" to it.early, "late" to it.late, "open" to it.open) }))
+        // The evidence sheets with your own figures in them (Evidence.kt), word for word.
+        val ev = Evidence(Facts(Experiments(Insights(M, java.time.ZoneOffset.UTC))))
+        same("$name evidence", e["evid"], (e["evid"] as Map<String, Any?>).keys.associateWith { ev.body(it) })
         close("$name atwater", e["atw"], listOf("egg", "dal", "paneer", "whey", "rice", "c_chilla").map { M.food(it) }.map { f -> f?.let { listOf(it["id"], M.atwater(it), M.atwaterOff(it)) } })
         insights(name, M, e)
         val bf = M.backfillMacros()

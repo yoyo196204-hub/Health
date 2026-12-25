@@ -20,13 +20,15 @@ import java.util.concurrent.Executors
  * flat battery mid-write leaves the previous version whole. Before a day's first write, the last state of the day
  * before is kept as a restore point (14 days, plus the first of each month for two years). If a write would shrink
  * the data to less than half, the version before it is kept as well ("guard" points), so a bug that drops data can
- * always be undone. Strap recordings are one file each; deleting one moves it to a bin kept for 30 days.
+ * always be undone. The data as it was before the app's own core first wrote to it is kept for good ("first").
+ * Strap recordings are one file each; deleting one moves it to a bin kept for 30 days.
  */
 class Vault(private val ctx: Context, private val emit: (String, String) -> Unit) {
     private val dir = File(ctx.filesDir, "vault").apply { mkdirs() }
     private val days = File(dir, "days").apply { mkdirs() }
     private val months = File(dir, "months").apply { mkdirs() }
     private val guards = File(dir, "guard").apply { mkdirs() }
+    private val firsts = File(dir, "first").apply { mkdirs() }
     private val recs = File(dir, "rec").apply { mkdirs() }
     private val bin = File(recs, "bin").apply { mkdirs() }
     private val state = File(dir, "state.json")
@@ -54,6 +56,13 @@ class Vault(private val ctx: Context, private val emit: (String, String) -> Unit
         catch (e: Exception) { app.health.engine.Handover.Result(false, "error", listOf(e.message ?: "failed")).json() }
     }
 
+    // ---------- what the page kept in its own storage ----------
+    private val localFile = File(dir, "local.json")
+    private var locals: JSONObject? = null
+    /** Kept beside your data as it was; the page's own copy is left where it is. */
+    fun localKeep(json: String) { if (json.length < 4_000_000) io.execute { try { val o = JSONObject(json); if (o.length() > 0) { atomic(localFile, json); locals = o } } catch (e: Exception) { Crash.note(ctx, e) } } }
+    fun local(key: String): String? { val o = locals ?: (try { if (localFile.exists()) JSONObject(localFile.readText()) else JSONObject() } catch (e: Exception) { JSONObject() }).also { locals = it }; return if (o.isNull(key)) null else o.optString(key) }
+
     // ---------- the state ----------
     /** The newest state, or, the first time, the private copy earlier versions kept (filesDir/state.json). */
     fun read(): String? = synchronized(lock) {
@@ -63,6 +72,9 @@ class Vault(private val ctx: Context, private val emit: (String, String) -> Unit
         } catch (e: Exception) { /* try the next */ }
         null
     }
+
+    /** Your data as the web app left it, kept once before the core's first change and never replaced or cleared. */
+    fun keepFirst(text: String) = synchronized(lock) { if (firsts.list { _, n -> n.endsWith(".json") }?.isEmpty() != false) atomic(File(firsts, "${LocalDate.now()}.json"), text) }
 
     /** Queued and written on a background thread; only the newest of several quick saves is written. */
     fun write(json: String, seq: Long) {
@@ -111,13 +123,13 @@ class Vault(private val ctx: Context, private val emit: (String, String) -> Unit
         fun add(d: File, kind: String) = d.listFiles { f -> f.name.endsWith(".json") }?.forEach {
             a.put(JSONObject().put("kind", kind).put("name", it.name).put("at", it.lastModified()).put("bytes", it.length()))
         }
-        add(days, "day"); add(months, "month"); add(guards, "guard")
+        add(days, "day"); add(months, "month"); add(guards, "guard"); add(firsts, "first")
         val list = (0 until a.length()).map { a.getJSONObject(it) }.sortedByDescending { it.getLong("at") }
         return JSONArray(list).toString()
     }
     fun point(kind: String, name: String): String? {
         if (!Regex("^[0-9-]{4,20}\\.json$").matches(name)) return null
-        val d = when (kind) { "day" -> days; "month" -> months; "guard" -> guards; else -> return null }
+        val d = when (kind) { "day" -> days; "month" -> months; "guard" -> guards; "first" -> firsts; else -> return null }
         return try { File(d, name).takeIf { it.exists() }?.readText() } catch (e: Exception) { null }
     }
 
@@ -196,7 +208,7 @@ class Vault(private val ctx: Context, private val emit: (String, String) -> Unit
         fun size(d: File): Long = d.listFiles()?.sumOf { if (it.isDirectory) size(it) else it.length() } ?: 0
         return JSONObject()
             .put("state", if (state.exists()) state.length() else 0)
-            .put("points", size(days) + size(months) + size(guards) + size(snaps))
+            .put("points", size(days) + size(months) + size(guards) + size(firsts) + size(snaps))
             .put("recs", recs.listFiles { f -> f.isFile }?.sumOf { it.length() } ?: 0)
             .put("recN", recs.listFiles { f -> f.isFile && f.name.endsWith(".json") }?.size ?: 0)
             .put("bin", size(bin)).put("binN", bin.listFiles()?.size ?: 0)

@@ -7,10 +7,19 @@ A personal fat-loss, training and recovery app for one person. Read `README.md` 
 
 - **The web engine and page** are plain JavaScript with no build step, in the repo root. They run in Chrome and in a
   WebView inside the Android app.
-- **The native app** is in `android/`. Compose draws Today, Food, Heart, Insights, You, the tab bar, + and the weigh-in
-  sheet. The page hands each screen its figures (`native.js`, `shellToday()`, `shellFood()`, `shellHeart()`, …).
-- **The Kotlin engine** is in `android/app/src/main/java/app/health/engine`. It is a port of the JS engine, moving one
-  screen at a time (Today, Food, Heart, Insights and You already run from it). It must give the web engine's exact
+- **The native app** is in `android/`. Compose draws every screen (`Shell.kt`). Its core
+  (`android/app/src/main/java/app/health/core`) holds your data, does what each tap asks, saves, and works out what the
+  screens show, with no page involved: the five tabs, adding food, the barcode, the weigh-in, the log, training and cardio,
+  a day in detail, the timeline, the watch pages, the evidence sheets and the goal, training, profile and app settings.
+- **Still the page's, in a hidden WebView**: the live strap and its lab, recordings and beat explorer, the data, sources,
+  records and checks pages, every importer, Health Connect's sync, device sync, backups, and the words of the reminders and
+  widgets. The core hands those over by name (`Phone.web`), and `native.js` gives the shell their figures. Say so
+  wherever the app describes itself: never call a part native until it runs without the page.
+- The core answers each tap as the web app does: `node test/record.js` records the web app step by step, and
+  `CoreParityTest.kt` replays it. After changing a screen the core owns, change both and record again
+  (`test/record-steps.js` holds the scripts; the recordings are gzipped in `android/app/src/test/resources/core`).
+- **The Kotlin engine** is in `android/app/src/main/java/app/health/engine`. It is a port of the JS engine.
+  It must give the web engine's exact
   figures: `TZ=UTC node test/parity.js` writes the fixtures and `ParityTest.kt` checks the Kotlin against them. After changing
   any engine file listed in `test/parity.js`, rewrite the fixtures in the same commit. `test/run.js` fails if they are
   stale. **(hook)**

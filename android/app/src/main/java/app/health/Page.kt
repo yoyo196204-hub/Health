@@ -145,7 +145,7 @@ class PageData(val key: String, val title: String, val eyebrow: String, val sig:
                     "hr" -> PgBlock.Hr(hrOf(b))
                     "bx" -> bxOf(b)?.also { lastBx = it }?.let { PgBlock.Bx(it) }
                     "bx2" -> lastBx?.let { PgBlock.Bx2(it) }
-                    else -> null
+                    else -> PartB.of(b)
                 }
             } })
     }
@@ -354,6 +354,7 @@ private fun Block(b: PgBlock, a: PgActs) {
         is PgBlock.Hr -> LiveHr(b.h)
         is PgBlock.Bx -> BxExplorer(b.d, a.go)
         is PgBlock.Bx2 -> BxPlots(b.d)
+        is PartB -> Part(b, tap)
         is PgBlock.Det -> Row(
             Modifier.fillMaxWidth().then(if (b.i != null) Modifier.squish(b.l, sink = 0.98f, tilt = 0f) { tap(b.i) } else Modifier).padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
