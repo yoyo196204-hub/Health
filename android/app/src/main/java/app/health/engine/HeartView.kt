@@ -24,12 +24,12 @@ class HeartView(val F: Facts) {
     private fun sec(n: String) = M.sec(n)
     private val today get() = M.today
 
-    /** The phone's side: [am] a morning check is running or due on the strap, or Heart was opened for it; [scr] Usage
+    /** The phone's side: [said] what the strap last said; [am] a morning check is running or due on the strap, or Heart was opened for it; [scr] Usage
      *  access: null not offered, "ask" not allowed yet, "on" allowed. */
     data class Dev(
         val native: Boolean = false, val sub: String = "rec", val zepp: Boolean = false, val gb: Boolean = false, val scr: String? = null,
         val granted: Boolean = false, val am: Boolean = false, val trend: String = "hrv", val pulling: Boolean = false,
-        val strap: Map<String, Any?> = linkedMapOf("on" to false, "rec" to false, "bpm" to null), val sync: Map<String, Any?>? = null,
+        val said: String = "", val strap: Map<String, Any?> = linkedMapOf("on" to false, "rec" to false, "bpm" to null), val sync: Map<String, Any?>? = null,
     )
 
     companion object {
@@ -256,7 +256,7 @@ class HeartView(val F: Facts) {
             "pips" to if (RS.score != null || O != null) RS.signals.map { linkedMapOf("l" to it.label, "on" to it.on) } else emptyList(),
             "parts" to heroParts(RS, d),
             "why" to Rd.why.map { linkedMapOf("t" to p(it.text), "href" to "#why-${it.kind}") },
-            "note" to "$rests ${if (am != null) "Morning check done · ${r1(am.d("rmssd")!!)} ms." else ""}".trim(), "how" to why("score", "How the number is made"),
+            "note" to "${d.said} $rests ${if (am != null) "Morning check done · ${r1(am.d("rmssd")!!)} ms." else ""}".trim(), "how" to why("score", "How the number is made"),
             "btn" to if (am != null) null else if (F.strapState().owned) linkedMapOf("t" to "Start morning check", "go" to linkedMapOf("act" to "amstart", "d" to linkedMapOf<String, Any?>()))
                 else if (d.native && appHere(d) && !Rd.night) linkedMapOf("t" to "Sync $app", "go" to linkedMapOf("act" to "zepp", "d" to linkedMapOf<String, Any?>())) else null,
             "hint" to if (Rd.night || !d.native) null else linkedMapOf("t" to "No night synced. Open $app, then pull down here.", "b" to if (appHere(d)) "Open $app" else ""),
@@ -268,7 +268,7 @@ class HeartView(val F: Facts) {
         val nw = sec("wx").size; val ns = sec("steps").size; val cnt = if (nw + ns > 0) max(nw, ns) else 0
         val restS = n(H.rest); val maxS = n(H.max)
         return linkedMapOf(
-            "sub" to if (d.sub == "sleep") "sleep" else "rec", "cardio" to null, "rest" to H.rest,
+            "sub" to if (d.sub == "sleep") "sleep" else "rec", "cardio" to null, "am" to null, "rest" to H.rest,
             "eyebrow" to "Resting ${if (H.restDefault) "~" else ""}$restS · max ${if (H.maxSrc == "formula") "~" else ""}$maxS bpm${if (H.restDefault || H.maxSrc == "formula") " (est.)" else ""}",
             "strap" to d.strap, "sync" to if (d.native) d.sync else null, "pulling" to d.pulling,
             "due" to due, "hero" to hero, "trend" to if (d.trend == "rhr") "rhr" else "hrv", "hrv" to hrv(), "rhr" to rhr(), "ill" to ill(), "sleep" to sleep(d),

@@ -571,6 +571,7 @@ updatedNotice();
 // In a browser, IndexedDB may hold a newer copy than localStorage (localStorage was full or cleared).
 idbNewer().then(n => { if (n) { S = n; loadNote = 'Restored your latest data from the browser’s second copy.'; save(); render(); } });
 recInit().catch(e => { logError(e); RSTORE.ready = true; });
+localKeep();
 // Opened on Today: the morning check or the meal that is due may come first (flow.js).
 ctxOpen();
 route();

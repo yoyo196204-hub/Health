@@ -752,6 +752,7 @@ function all() {
     })`, c)))) }; })(),
     ...Object.fromEntries(Object.keys(TLSCENES).map(n => [`timeline-${n}`, expectedTimeline(n)])),
     ref: ref(),
+    text: text(),
     foodlib: foodLib(),
     'foods-db': foodsDb(),
   };
@@ -861,6 +862,26 @@ function ref() {
     progShort: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, p.short])),
     openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
   })`, c)));
+}
+// The app's longer words (evidence sheets, food lists, programmes, gestures) for the native screens (engine/Text.kt),
+// written from the web engine's own tables. An evidence text with your own figures in it is written out in
+// engine/Evidence.kt instead, and each scene's `evid` checks it word for word.
+const TEXT = path.join(root, 'android/app/src/main/resources/engine/text.json');
+const cut = (f, re) => fs.readFileSync(path.join(root, f), 'utf8').match(re)[0];
+piece('view-training.js', /^function thresholds\(\)[\s\S]*?\n}\n/m);
+const EVID_LIVE = `Object.keys(EVID).filter(k => /\\bS\\.|\\w+\\(\\)|factOf/.test(String(EVID[k].b).replace(/^\\(\\)/, '')))`;
+function text() {
+  const c = engine(TODAY);
+  vm.runInContext(`${cut('flow.js', /^const GESTURES = \[[\s\S]*?\n\];\n/m).replace('NATIVE ?', 'true ?')} ${cut('view-food.js', /^const SRC_TAG = .*$/m)}
+    ${cut('flow.js', /^const MEAL_HOURS = .*$/m)}`, c);
+  return JSON.parse(JSON.stringify(vm.runInContext(`(() => {
+    const live = ${EVID_LIVE};
+    return { evid: Object.fromEntries(Object.entries(EVID).map(([k, e]) => [k, { t: plainText(e.t), g: plainText(e.g), lv: e.lv || 0, body: live.includes(k) ? null : e.b(), refs: (e.s || []).map(plainText) }])),
+      level: LEVEL, cats: CATS, thali: THALI, alias: FOOD_ALIAS, kirana: KIRANA, src: SRC_TAG, gestures: GESTURES, mealHours: MEAL_HOURS, streams: STREAMS,
+      pace: PACE, programs: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, { n: p.n, short: p.short, blurb: p.blurb }])),
+      ex: Object.fromEntries(Object.entries(EXD).map(([k, e]) => [k, { bw: !!e.bw, hold: e.unit === 's' }])), mus: MUS, groups: GROUPS, sx: Object.fromEntries(Object.entries(SX).map(([k, v]) => [k, v[0]])), prehab: PREHAB,
+      og: OG_LIST.trim(), ogMus: OG_MUS, body: Object.fromEntries(Object.entries(BODY).map(([side, g]) => [side, g.map(x => [OUTLINE[x.muscle] || '', x.polys])])) };
+  })()`, c)));
 }
 // ---------- the day's model (model.js): food totals, wear, sessions, heart zones, the targets ----------
 const at = (k, h, m = 0) => +new Date(`${k}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
@@ -1168,6 +1189,7 @@ function expectedModel(raw, prep = '') {
       due: get('MEALS.map(([m]) => mealDue(todayKey(), m))'), meal: get('nextMeal()'), recent: get('recentFoods().map(e => e.id)'),
       protein: get('[proteinClose(), proteinClose(todayKey(), 8), proteinClose(todayKey(), 20), proteinClose(shift(todayKey(), -1), 21)]'),
       proj: get('projection()'),
+      evid: get(`Object.fromEntries(${EVID_LIVE}.map(k => [k, EVID[k].b()]))`),
       atw: get(`['egg', 'dal', 'paneer', 'whey', 'rice', 'c_chilla'].map(id => food(id)).map(f => f && [f.id, atwater(f), atwaterOff(f)])`),
       // What the data says (insights.js) and experiments (experiments.js), as plain values.
       ins: get(`(() => {
@@ -1274,7 +1296,7 @@ function expectedModel(raw, prep = '') {
     },
   };
 }
-const file = n => n === 'ref' ? REF : n === 'foodlib' ? path.join(path.dirname(REF), 'foods.json') : path.join(OUT, `${n}.json`);
+const file = n => n === 'ref' ? REF : n === 'text' ? TEXT : n === 'foodlib' ? path.join(path.dirname(REF), 'foods.json') : path.join(OUT, `${n}.json`);
 
 function check() {
   const bad = [];

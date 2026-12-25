@@ -54,6 +54,13 @@ class Vault(private val ctx: Context, private val emit: (String, String) -> Unit
         catch (e: Exception) { app.health.engine.Handover.Result(false, "error", listOf(e.message ?: "failed")).json() }
     }
 
+    // ---------- what the page kept in its own storage ----------
+    private val localFile = File(dir, "local.json")
+    private var locals: JSONObject? = null
+    /** Kept beside your data as it was; the page's own copy is left where it is. */
+    fun localKeep(json: String) { if (json.length < 4_000_000) io.execute { try { val o = JSONObject(json); if (o.length() > 0) { atomic(localFile, json); locals = o } } catch (e: Exception) { Crash.note(ctx, e) } } }
+    fun local(key: String): String? { val o = locals ?: (try { if (localFile.exists()) JSONObject(localFile.readText()) else JSONObject() } catch (e: Exception) { JSONObject() }).also { locals = it }; return if (o.isNull(key)) null else o.optString(key) }
+
     // ---------- the state ----------
     /** The newest state, or, the first time, the private copy earlier versions kept (filesDir/state.json). */
     fun read(): String? = synchronized(lock) {

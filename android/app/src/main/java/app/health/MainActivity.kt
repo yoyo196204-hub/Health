@@ -31,8 +31,10 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 
 /**
- * Every screen, page and sheet is drawn in Compose (Shell.kt). The web engine in assets/www runs in a WebView
- * underneath, which works out every figure the native screens show and is drawn only if a screen's reader fails.
+ * Every screen, page and sheet is drawn in Compose (Shell.kt), and most are worked out by the app's own core (CoreHost.kt,
+ * core/). The web app in assets/www still runs in a hidden WebView underneath for what the core does not do yet: the live
+ * strap and its lab, the data and checks pages, imports, Health Connect's sync, device sync and backups. If the page
+ * can't run, the core carries on without it.
  * Native code adds what a browser cannot do: read Health Connect, talk to the H9 over the phone's own Bluetooth, and
  * write files. The page can only ever reach its own bundled files: every request it makes is answered from them here,
  * and its security policy allows nothing else (the internet permission is the updater's alone, Updater.kt).
@@ -52,10 +54,13 @@ class MainActivity : ComponentActivity() {
     lateinit var vault: Vault
     lateinit var updater: Updater
     lateinit var nativeToday: NativeToday
+    /** The app's own core, which runs the screens it owns; the page has the rest (CoreHost.kt). */
+    lateinit var host: CoreHost
     /** What the native frame shows: the page's tab, whether it has something up, and Today's figures. */
     val shell = ShellState { Crash.note(this, it) }
 
     private var ready = false
+    private var pageLost = 0
     private val queued = ArrayList<String>()
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var afterBluetooth: ((Boolean) -> Unit)? = null
@@ -92,6 +97,7 @@ class MainActivity : ComponentActivity() {
         // Today from the app's own engine, drawn before the page has loaded (NativeToday.kt).
         nativeToday = NativeToday(this, vault) { strap.live }
         nativeToday.first { t -> main.post { if (shell.today == null) try { shell.today = TodayData.of(t) } catch (e: Exception) { Crash.note(this, e) } } }
+        host = CoreHost(this); host.begin()
         Remind.channel(this)
         // The sync folder's check every 15 minutes while the app is closed (SyncFolder.kt), once a folder is chosen.
         if (SyncFolder.tree(this) != null) SyncFolder.schedule(this)
@@ -102,8 +108,6 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         shell.dark = night
-        web = WebView(this)
-        web.setBackgroundColor(if (night) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
         // The page is an ordinary view, and the native frame (Shell.kt) a layer over it, clear wherever it draws nothing.
         // Drawn inside that layer instead, the page reached the screen only while the layer itself was moving: a sheet
         // rising or a page-drawn tab opening stopped part way once the native screen had faded out.
@@ -118,7 +122,8 @@ class MainActivity : ComponentActivity() {
                 val ws = MeasureSpec.getSize(w)
                 super.onMeasure(if (ws > cap) MeasureSpec.makeMeasureSpec(cap, MeasureSpec.EXACTLY) else w, h)
             }
-        }.apply { addView(web, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
+        }
+        openPage()
         ViewCompat.setOnApplyWindowInsetsListener(page) { v, ins ->
             val b = ins.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
             v.setPadding(b.left, b.top, b.right, b.bottom); ins
@@ -131,6 +136,25 @@ class MainActivity : ComponentActivity() {
         setContentView(root)
         WindowInsetsControllerCompat(window, window.decorView).apply { isAppearanceLightStatusBars = !night; isAppearanceLightNavigationBars = !night }
 
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (host.on) host.back { went -> if (!went) leave() } else if (web.canGoBack()) web.goBack() else leave()
+            }
+            private fun leave() {
+                isEnabled = false; onBackPressedDispatcher.onBackPressed(); isEnabled = true
+            }
+        })
+
+        if (savedInstanceState == null) web.loadUrl(HOME)
+        else web.restoreState(savedInstanceState)
+        handle(intent)
+    }
+
+    /** The page behind the screens: the web view and everything it may ask of the app. */
+    private fun openPage() {
+        web = WebView(this)
+        web.setBackgroundColor(if (shell.dark) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
+        page.addView(web, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         val assets = WebViewAssetLoader.Builder().addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.settings.apply {
             javaScriptEnabled = true
@@ -160,6 +184,16 @@ class MainActivity : ComponentActivity() {
                 queued.forEach { web.evaluateJavascript(it, null) }
                 queued.clear()
             }
+
+            // The page's own process can be stopped by the phone (low memory) or crash. Left unhandled that closes the
+            // whole app; the screens here don't need it, so it is started again behind them.
+            override fun onRenderProcessGone(view: WebView, gone: android.webkit.RenderProcessGoneDetail): Boolean {
+                ready = false; page.removeView(view); view.destroy()
+                openPage()
+                if (++pageLost <= 3) web.loadUrl(HOME)
+                if (pageLost >= 2) host.begin(alone = true)
+                return true
+            }
         }
         web.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(view: WebView, cb: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
@@ -171,17 +205,6 @@ class MainActivity : ComponentActivity() {
         }
         web.addJavascriptInterface(Bridge(this), "HealthNative")
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (web.canGoBack()) web.goBack()
-                else { isEnabled = false; onBackPressedDispatcher.onBackPressed(); isEnabled = true }
-            }
-        })
-
-        if (savedInstanceState == null) web.loadUrl("https://$HOST/www/index.html")
-        else web.restoreState(savedInstanceState)
-        handle(intent)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -200,11 +223,11 @@ class MainActivity : ComponentActivity() {
     private fun handle(intent: Intent?) {
         intent?.getStringExtra("shortcut")?.takeIf { it in SHORTCUTS }?.let { to ->
             intent?.removeExtra("shortcut")
-            emit("shortcut", JSONObject().put("to", to).toString())
+            if (host.on) host.shortcut(to) else emit("shortcut", JSONObject().put("to", to).toString())
         }
         intent?.getStringExtra("hash")?.takeIf { Regex("^[a-z-]{1,20}$").matches(it) }?.let { h ->
             intent?.removeExtra("hash")
-            emit("goto", JSONObject().put("hash", h).toString())
+            goTab(h)
         }
         val data = intent?.data ?: return
         if (data.scheme == "app.health" && data.host == "import") {
@@ -236,12 +259,17 @@ class MainActivity : ComponentActivity() {
         // This device is the one in use: reminders show here, not on the other device (SyncFolder.shouldShow).
         SyncFolder.onScreen(this)
         if (ready) emit("resume", "{}")
+        // The day, the hour and what is due move on while the app is open.
+        main.removeCallbacks(tick); main.post(tick)
         // A newer health.apk may have arrived in the updates folder or the sync folder while the app was away.
         updater.scan()
         updater.daily()
     }
 
+    private val tick = object : Runnable { override fun run() { host.later(); main.postDelayed(this, 60_000 - System.currentTimeMillis() % 60_000 + 50) } }
+
     override fun onPause() {
+        main.removeCallbacks(tick)
         if (ready) emit("pause", "{}")
         SyncFolder.onScreen(this)
         super.onPause()
@@ -284,13 +312,14 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         Acts.listener = null
         if (Updater.live === updater) Updater.live = null
-        strap.close()
+        host.close(); strap.close()
         web.destroy()
         super.onDestroy()
     }
 
     /** Sends an event to the page: window.__fromNative(name, data). Safe from any thread; queued until the page is ready. */
     fun emit(event: String, json: String) {
+        if (::host.isInitialized && host.on) host.heard(event, json)
         val js = "window.__fromNative&&window.__fromNative(${JSONObject.quote(event)},$json)"
         main.post { if (ready) web.evaluateJavascript(js, null) else queued.add(js) }
     }
@@ -299,6 +328,7 @@ class MainActivity : ComponentActivity() {
     /** Where the page is and Today's figures, after each drawing. */
     private var foodReady = false
     fun shellTake(json: String) {
+        if (host.on) { host.pageSays(json); return }
         main.post { shell.take(json) }
         // Each Today, Food, Heart, Insights and You the page draws is checked against the engine's (NativeToday.kt), and once the page has said
         // the screen is a phone's, today's Food from the engine is ready before the Food tab is first opened.
@@ -314,19 +344,22 @@ class MainActivity : ComponentActivity() {
         } }
         catch (e: Exception) { }
     }
-    fun shellToast(json: String) = main.post { shell.takeToast(json) }
+    fun shellToast(json: String) { if (host.on) host.pageToast(json) else main.post { shell.takeToast(json) } }
     /** A tap in the frame, sent to the page as its own act or link. */
-    fun go(g: Go) = emit("act", g.json())
-    /** The page has loaded: a tap sent now is acted on at once, not queued. */
-    val pageReady get() = ready
-    fun goTab(id: String) { if (Regex("^[a-z]{1,20}$").matches(id)) emit("goto", JSONObject().put("hash", id).toString()) }
-    fun toastAct() = emit("toastAct", "{}")
+    fun go(g: Go) { if (host.on) host.go(g) else emit("act", g.json()) }
+    /** A tap sent now is acted on at once, not queued until the page has loaded. */
+    val pageReady get() = ready || host.on
+    fun goTab(id: String) { if (!Regex("^[a-z-]{1,20}$").matches(id)) return; if (host.on) host.goTo(id) else emit("goto", JSONObject().put("hash", id).toString()) }
+    fun toastAct() { if (host.on) host.toastAct() else emit("toastAct", "{}") }
+    fun query(q: String) { if (host.on) host.query(q) else emit("query", JSONObject().put("q", q).toString()) }
+    /** The frame is waiting for a screen that has not come: it is told afresh where the app is. */
+    fun sync() { if (host.on) host.again() else emit("shellSync", "{}") }
     /** What the native Food sends back. */
     val foodActs by lazy { FoodActs(go = { go(it) }, swipe = { k, i, id -> swipe(k, i, id) }, portion = { i, id, q -> portion(i, id, q) }) }
     /** A food row swiped away (fdelrow) or again (fagain) in the native Food, as the page's own swipe. */
-    fun swipe(kind: String, i: Int, id: String) = emit("swipe", JSONObject().put("s", kind).put("i", i).put("id", id).toString())
+    fun swipe(kind: String, i: Int, id: String) { if (host.on) host.swipe(kind, i, id) else emit("swipe", JSONObject().put("s", kind).put("i", i).put("id", id).toString()) }
     /** A food row pinched to a new portion in the native Food. */
-    fun portion(i: Int, id: String, q: Double) = emit("portion", JSONObject().put("i", i).put("id", id).put("q", q).toString())
+    fun portion(i: Int, id: String, q: Double) { if (host.on) host.portion(i, id, q) else emit("portion", JSONObject().put("i", i).put("id", id).put("q", q).toString()) }
 
     fun keepAwake(on: Boolean) = main.post {
         if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -352,6 +385,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val HOST = "appassets.androidplatform.net"
+        private const val HOME = "https://$HOST/www/index.html"
         val SHORTCUTS = setOf("food", "weigh", "check")
         const val ZEPP = "com.huami.watch.hmwatchmanager"
         // Gadgetbridge, the open-source app that runs an Amazfit watch without Zepp, and its nightly build.

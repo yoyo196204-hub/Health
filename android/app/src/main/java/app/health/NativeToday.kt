@@ -41,7 +41,7 @@ class NativeToday(private val ctx: Context, private val vault: Vault, private va
     private val library by lazy { Foods() }
 
     /** The food lists the page ships (products.js, whole.js, indb.js), read once; the library alone if any is missing. */
-    private fun foods(): Foods = foods ?: run {
+    fun foods(): Foods = foods ?: run {
         fun list(name: String, key: String) = try {
             Foods.listText(assets.open("www/$name").bufferedReader().use { it.readText() }, key)
         } catch (e: Exception) { null }

@@ -15,7 +15,7 @@ class InsightsView(val F: Facts) {
     private val I get() = F.I
     private val M get() = I.M
     private val R get() = Ref.get
-    private val W = Week(F)
+    val W = Week(F)
     private val H = HeartView(F)
     private fun sec(n: String) = M.sec(n)
     private val today get() = M.today
@@ -63,7 +63,7 @@ class InsightsView(val F: Facts) {
 
     // ---------- the brief ----------
     /** The burn's bar (ui.js burnSureData). */
-    private fun burnSure(E: Energy.Result): Map<String, Any?>? {
+    fun burnSure(E: Energy.Result): Map<String, Any?>? {
         if (E.unclean) return linkedMapOf("f" to 0, "l" to R.noClean)
         if (E.e == null || E.conf == "calibrating") return sureData(0.9, "Estimated by formula while your own burn is learned: about ±15%")
         val h = 1.96 * E.sd!!
@@ -197,7 +197,7 @@ class InsightsView(val F: Facts) {
         if (d.sub != "brief" && d.sub != "body") return null
         val parts = listOf(listOf("brief", "Brief"), listOf("body", "Body"), listOf("long", "Long run")) + if (linksHold()) listOf(listOf("links", "Links")) else emptyList()
         return linkedMapOf(
-            "sub" to d.sub, "parts" to parts, "due" to null,
+            "sub" to d.sub, "parts" to parts, "due" to null, "page" to null, "deep" to "",
             "checks" to linkedMapOf("bad" to (d.ck.bad > 0), "t" to "Data checks", "s" to Words.checksLine(d.ck.ok, d.ck.bad, d.ck.look, d.ck.na, true)),
             "brief" to brief(), "body" to body(),
         )

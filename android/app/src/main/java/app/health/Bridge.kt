@@ -119,14 +119,18 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun mirrorWrite(json: String) { a.feel.mirrorWrite(json) }
     // The vault: your data as files in the app's private storage (Vault.kt)
     @JavascriptInterface fun vaultRead(): String? = a.vault.read()
-    @JavascriptInterface fun vaultWrite(json: String, seq: Double) { a.vault.write(json, seq.toLong()) }
+    @JavascriptInterface fun vaultWrite(json: String, seq: Double) { if (a.host.on) a.host.fromPage(json) else a.vault.write(json, seq.toLong()) }
+    /** The page has read what the core saved, up to this save number (store.js NEV.core). */
+    @JavascriptInterface fun coreRead(seq: Double) { a.host.pageRead(seq.toLong()) }
+    /** The small things the page kept in its own storage (what is folded, what was seen), for the core. */
+    @JavascriptInterface fun localKeep(json: String) { a.vault.localKeep(json) }
     @JavascriptInterface fun vaultFlush() { a.vault.flush() }
     @JavascriptInterface fun vaultPoints(): String = a.vault.points()
     @JavascriptInterface fun vaultPoint(kind: String, name: String): String? = a.vault.point(kind, name)
     @JavascriptInterface fun vaultStats(): String = a.vault.stats()
     // The native engine's read of your data, checked against the web engine's (engine/Handover.kt)
     @JavascriptInterface fun vaultHandoverDue(): Boolean = a.vault.handoverDue()
-    @JavascriptInterface fun vaultHandover(raw: String, web: String): String = a.vault.handover(raw, web)
+    @JavascriptInterface fun vaultHandover(raw: String, web: String): String = a.vault.handover(raw, web).also { a.host.begin() }
     // Copies kept before a sync, an import or a clean-up, several at once, so an undo never wipes an older one
     @JavascriptInterface fun snapAdd(json: String, sync: Boolean): String? = a.vault.snapAdd(json, sync)
     @JavascriptInterface fun snapList(): String = a.vault.snapList()

@@ -1,0 +1,4608 @@
+{
+ "evid": {
+  "kcal": {
+   "t": "Calorie target",
+   "g": "Validated equation, then your own data",
+   "lv": 2,
+   "body": null,
+   "refs": [
+    "Mifflin MD, et al. Am J Clin Nutr. 1990;51:241–7",
+    "Hall KD, et al. Lancet. 2011;378:826–37",
+    "Sanghvi A, et al. Am J Clin Nutr. 2015;102:353–8"
+   ]
+  },
+  "rate": {
+   "t": "How fast to lose",
+   "g": "Randomised trial, 24 athletes; review",
+   "lv": 2,
+   "body": null,
+   "refs": [
+    "Garthe I, et al. Int J Sport Nutr Exerc Metab. 2011;21:97–104",
+    "Helms ER, et al. J Int Soc Sports Nutr. 2014;11:20"
+   ]
+  },
+  "protein": {
+   "t": "Protein target",
+   "g": "Meta-analysis, 49 trials, 1,863 people",
+   "lv": 1,
+   "body": null,
+   "refs": [
+    "Morton RW, et al. Br J Sports Med. 2018;52:376–84",
+    "Longland TM, et al. Am J Clin Nutr. 2016;103:738–46"
+   ]
+  },
+  "spread": {
+   "t": "Protein at each meal",
+   "g": "Review of feeding studies",
+   "lv": 2,
+   "body": null,
+   "refs": [
+    "Schoenfeld BJ, Aragon AA. J Int Soc Sports Nutr. 2018;15:10",
+    "Areta JL, et al. J Physiol. 2013;591:2319–31"
+   ]
+  },
+  "fibre": {
+   "t": "Fibre",
+   "g": "National recommendation",
+   "lv": 2,
+   "body": "ICMR-NIN sets fibre at 15 g per 1,000 kcal, about 30 g a day. Bhakri, usal, palebhaji and fruit get you there; maida and polished rice do not. Fibre and protein are also what keep you full on fewer calories.",
+   "refs": [
+    "ICMR-NIN. Nutrient Requirements for Indians, 2020",
+    "ICMR-NIN. Dietary Guidelines for Indians, 2024"
+   ]
+  },
+  "logging": {
+   "t": "Complete days only",
+   "g": "Controlled study with doubly labelled water",
+   "lv": 2,
+   "body": "People with obesity who believed they ate under 1,200 kcal under-reported intake by 47% on average when measured with doubly labelled water. A day with one meal missing looks exactly like a big deficit, so the burn estimate only uses days that look complete: at least two of breakfast, lunch and dinner logged and over 1,000 kcal. Tap the line under your meals to mark a day as incomplete yourself.",
+   "refs": [
+    "Lichtman SW, et al. N Engl J Med. 1992;327:1893–8"
+   ]
+  },
+  "waist": {
+   "t": "Waist matters more than BMI",
+   "g": "Indian consensus; meta-analysis of 31 studies",
+   "lv": 2,
+   "body": "At the same BMI, Asian Indians carry more body fat, and more of it around the abdomen, than Europeans. The Indian cut-offs are lower: BMI 23 overweight, 25 obese; waist 90 cm for men, 80 cm for women. Across populations, a waist above half your height predicted diabetes and cardiovascular risk better than BMI did.",
+   "refs": [
+    "Misra A, et al. J Assoc Physicians India. 2009;57:163–70",
+    "WHO Expert Consultation. Lancet. 2004;363:157–63",
+    "Ashwell M, et al. Obes Rev. 2012;13:275–86"
+   ]
+  },
+  "project": {
+   "t": "Your waist per kilogram",
+   "g": "Your own measurements: a projection, not a promise",
+   "lv": 3,
+   "body": null,
+   "refs": [
+    "Ross R, et al. Nat Rev Endocrinol. 2020;16:177–89"
+   ]
+  },
+  "steps": {
+   "t": "Step goal",
+   "g": "Meta-analysis of 15 cohorts, 47,471 adults",
+   "lv": 2,
+   "body": null,
+   "refs": [
+    "Paluch AE, et al. Lancet Public Health. 2022;7:e219–28"
+   ]
+  },
+  "sleep": {
+   "t": "Sleep and fat loss",
+   "g": "Crossover trial, 10 adults: small, direction consistent",
+   "lv": 3,
+   "body": "On an identical calorie deficit, 5.5 hours in bed instead of 8.5 cut the share of weight lost as fat by 55% and raised hunger; the lost weight came from lean mass instead. Across 11 trials, short sleep raised next-day intake by about 385 kcal. Residency limits hours; a fixed wake time is the part you can control.",
+   "refs": [
+    "Nedeltcheva AV, et al. Ann Intern Med. 2010;153:435–41",
+    "Al Khatib HK, et al. Eur J Clin Nutr. 2017;71:614–24"
+   ]
+  },
+  "experiment": {
+   "t": "Testing one change",
+   "g": "n-of-1: your own before and after",
+   "lv": 3,
+   "body": "Pick one change and one outcome before you start, then keep everything else as it was. The outcome over the 28 days before the start is your baseline; the days of the test are set against it. Morning measures (resting heart rate, HRV, sleep) are read the day after each day of the change.<br><br>The difference is given with its 95% interval. Daily values follow one another, so the interval is widened for that (lag-1 autocorrelation); the weight outcome compares the trend's slope in kg a week (Theil–Sen), not single weigh-ins. Each side needs 7 values (5 weigh-ins) before anything is said.<br><br><b>Too little data</b>: not enough values yet. <b>No clear change</b>: the interval includes zero. <b>Leaning</b>: it clears zero but the test has not finished; stopping at the first good answer finds changes that are not there. <b>Likely change</b>: at the end, the interval clears zero. Its size is set against your usual day-to-day spread (small, moderate, large).<br><br>It is a before-and-after comparison, not a randomised trial: a cold, a festival or a new routine in the same weeks moves outcomes too, and so does the season. A result kept on under 60% of days says little about the change. To be surer, run it again later (ABAB): a change that shows twice is far more likely to be real.",
+   "refs": [
+    "Kravitz RL, Duan N, eds. Design and Implementation of N-of-1 Trials: A User’s Guide. AHRQ 2014",
+    "Schork NJ. Nature. 2015;520:609–11",
+    "Sen PK. J Am Stat Assoc. 1968;63:1379–89"
+   ]
+  },
+  "regular": {
+   "t": "Sleep timing",
+   "g": "Cohort of 60,977 adults with accelerometers",
+   "lv": 2,
+   "body": "Sleep regularity predicted mortality more strongly than sleep duration in UK Biobank. The app reports the spread of your sleep midpoint (halfway between falling asleep and waking) across the last 14 nights; under 30 minutes is regular, over 60 is irregular. Night duties will push it up; a fixed wake time on off days pulls it back.",
+   "refs": [
+    "Windred DP, et al. Sleep. 2024;47:zsad253",
+    "Phillips AJK, et al. Sci Rep. 2017;7:3216"
+   ]
+  },
+  "stages": {
+   "t": "Sleep stages from a watch",
+   "g": "Seven devices against polysomnography",
+   "lv": 2,
+   "body": "Consumer trackers are good at telling sleep from wake and at total sleep time. They are much weaker at deep and REM sleep, where agreement with a sleep lab was moderate at best. The app shows your stage split for interest but never makes a recommendation from it; duration, timing and sleeping heart rate carry the decisions.",
+   "refs": [
+    "Chinoy ED, et al. Sleep. 2021;44:zsaa291",
+    "de Zambotti M, et al. Med Sci Sports Exerc. 2019;51:1538–57"
+   ]
+  },
+  "wvread": {
+   "t": "How the watch figures are read",
+   "g": "Your own days, averaged",
+   "lv": 3,
+   "body": "Each figure is the mean of the days that have it; a day without a reading is left out, never counted as zero. Tap one for its chart, its change with a 95% interval, its direction and its weekday pattern. ▲▼ appear only when a change is clear of the day-to-day noise; green or red only where one direction is plainly better.",
+   "refs": []
+  },
+  "week": {
+   "t": "How the week is read",
+   "g": "Your own days, against the week before",
+   "lv": 3,
+   "body": "Each figure is the daily average over the days of the week that have it; a day without a reading is left out, never counted as zero. A change is shown only when its 95% interval is clear of zero; otherwise it reads “about the same”, within the normal day-to-day spread. Next week’s focus is the first target missed, in a fixed order: complete days logged, protein, protein at each meal, sleep, calories, steps, sessions.",
+   "refs": []
+  },
+  "lift": {
+   "t": "Training plan",
+   "g": "Two meta-analyses",
+   "lv": 1,
+   "body": null,
+   "refs": [
+    "Schoenfeld BJ, et al. J Sports Sci. 2017;35:1073–82",
+    "Schoenfeld BJ, et al. Sports Med. 2016;46:1689–97"
+   ]
+  },
+  "volume": {
+   "t": "Sets per muscle",
+   "g": "Meta-analysis; maintenance trial",
+   "lv": 1,
+   "body": "Ten or more hard sets per muscle a week produced more growth than fewer than five. Keeping muscle needs far less: a third of the training volume maintained size and strength for months in young adults. In a deficit, 4 or more sets per muscle a week protects what you have; about 10 builds.<br><br>Each set counts fully for the muscle an exercise is for and half for a muscle it trains on the way: a row is a whole set for the back and half a set for the biceps. That half is a convention, not a measured number; it stops the map from claiming a row built your arms.",
+   "refs": [
+    "Schoenfeld BJ, et al. J Sports Sci. 2017;35:1073–82",
+    "Bickel CS, et al. Med Sci Sports Exerc. 2011;43:1177–87"
+   ]
+  },
+  "e1rm": {
+   "t": "Strength from your sets",
+   "g": "Validation in trained and untrained lifters",
+   "lv": 2,
+   "body": "Each set is turned into an estimated one-rep maximum with the Epley formula: weight × (1 + reps ÷ 30). It is accurate within a few percent below about 10 reps and drifts above 15, so higher-rep sets are left out. Comparing best estimates across sessions shows strength trend without ever testing a true maximum.",
+   "refs": [
+    "LeSuer DA, et al. J Strength Cond Res. 1997;11:211–3"
+   ]
+  },
+  "trimp": {
+   "t": "Training load",
+   "g": "Heart-rate load methods; a critique of the acute:chronic ratio",
+   "lv": 2,
+   "body": null,
+   "refs": [
+    "Edwards S. The Heart Rate Monitor Book. 1993",
+    "Banister EW. In: Physiological Testing of the High-Performance Athlete. 1991:403–24",
+    "Foster C. Med Sci Sports Exerc. 1998;30:1164–8",
+    "Impellizzeri FM, et al. Int J Sports Physiol Perform. 2020;15:907–13"
+   ]
+  },
+  "zones": {
+   "t": "Heart-rate zones",
+   "g": "WHO guideline; ACSM position stand",
+   "lv": 1,
+   "body": null,
+   "refs": [
+    "Bull FC, et al. Br J Sports Med. 2020;54:1451–62",
+    "Garber CE, et al. Med Sci Sports Exerc. 2011;43:1334–59",
+    "Tanaka H, et al. J Am Coll Cardiol. 2001;37:153–6",
+    "Karvonen MJ, et al. Ann Med Exp Biol Fenn. 1957;35:307–15"
+   ]
+  },
+  "hrv": {
+   "t": "Morning HRV",
+   "g": "Randomised trials of HRV-guided training",
+   "lv": 2,
+   "body": "RMSSD is beat-to-beat variation driven by vagal tone, analysed on the log scale. A single morning means little. The app follows the method used in the trials: your usual range is your baseline mean ± half a standard deviation (the smallest worthwhile change), and it is your 7-day rolling average, not one day, that is compared with it. A 7-day average below range means ease off; inside range, train as planned.<br><br>The day-to-day wobble (coefficient of variation) is shown too: a rising wobble often precedes the drop. One minute of recording after one minute of settling agrees well with longer recordings; you can record two to five minutes instead, which adds the low-frequency band and a steadier breathing rate. Keep the same length and position every morning, because both change the numbers. Measure on waking, lying down, before coffee.<br><br>Morning heart rate from the same checks is read alongside: HRV down with heart rate up is the common pattern of fatigue, illness, short sleep or alcohol; HRV down with heart rate also down is a weaker and less clear signal, described in highly trained athletes as parasympathetic saturation rather than fatigue. The minute of beats is kept with each reading.",
+   "refs": [
+    "Vesterinen V, et al. Med Sci Sports Exerc. 2016;48:1347–54",
+    "Plews DJ, et al. Sports Med. 2013;43:773–81",
+    "Plews DJ, et al. Eur J Appl Physiol. 2012;112:3729–41",
+    "Esco MR, Flatt AA. J Sports Sci Med. 2014;13:535–41"
+   ]
+  },
+  "ill": {
+   "t": "Early sign of illness",
+   "g": "Observational studies with wearables",
+   "lv": 3,
+   "body": "In people wearing smartwatches, resting heart rate rose above their own baseline in most infections, often a day or more before symptoms (Mishra 2020, Radin 2020), and HRV fell (Hirten 2021). The app looks for both together on each of the last two nights, each against your own data only: resting heart rate at least 3 bpm and 1.5 standard deviations above your usual, and HRV below your usual range (your mean ± one standard deviation, on the log scale). Your usual is the four weeks before the last week, at least 14 values, from the same source (strap with strap, watch with watch); the watch's overnight HRV only from nights it was worn through.<br><br>Training hard, alcohol, a late meal, heat, travel or a short night can do the same. Where the watch measures skin temperature in sleep, a rise of 0.5 °C or more above your usual on both nights is listed too (Smarr 2020, Mason 2022), but it is not needed for the notice and never makes it on its own. The notice is only a reason to take it easy; it is not a diagnosis. If you feel unwell, or it goes on, see a doctor.",
+   "refs": [
+    "Mishra T, et al. Nat Biomed Eng. 2020;4:1208–20",
+    "Radin JM, et al. Lancet Digit Health. 2020;2:e85–93",
+    "Hirten RP, et al. J Med Internet Res. 2021;23:e26107",
+    "Smarr BL, et al. Sci Rep. 2020;10:21640",
+    "Mason AE, et al. Sci Rep. 2022;12:3463"
+   ]
+  },
+  "spo2": {
+   "t": "Blood oxygen in sleep",
+   "g": "A small study of healthy sleepers; device checks",
+   "lv": 3,
+   "body": "In healthy adults, blood oxygen through the night averages about 95–97%, with brief dips lower (Gries 1996). Nights that average under about 92% are uncommon without a breathing or lung problem, so when that happens on 3 or more nights it is worth mentioning to a doctor, who can arrange a proper sleep or oxygen study.<br><br>Wrist SpO2 is not medical grade: it can miss by several points against a clinical oximeter (Pipek 2021), and reads low with a loose strap, cold hands or lying on the arm. So the app uses only the readings inside the night's main sleep, only nights with at least 3 of them and the watch worn through, and says nothing until it has 5 such nights in the last two weeks. It is a reason to ask, not a finding.",
+   "refs": [
+    "Gries RE, Brooks LJ. Chest. 1996;110:1489–92",
+    "Pipek LZ, et al. Sci Rep. 2021;11:18901"
+   ]
+  },
+  "rhr": {
+   "t": "Resting and sleeping heart rate",
+   "g": "Reviews of athlete monitoring",
+   "lv": 3,
+   "body": "Resting heart rate is compared with your own previous three weeks: a sustained rise of about 5 bpm or more accompanies illness, short sleep, alcohol or accumulated fatigue. Sleeping heart rate, the average across your main sleep from the watch, moves the same way and is measured every night without effort. Days with a morning check use the strap; other days use the watch, corrected by the offset the app has learned between them.",
+   "refs": [
+    "Buchheit M. Front Physiol. 2014;5:73"
+   ]
+  },
+  "devices": {
+   "t": "Watch against strap",
+   "g": "Method-comparison statistics; validation studies",
+   "lv": 2,
+   "body": "The H9 is a chest strap that reads the heart's electrical signal; its sibling, the Polar H10, matched a Holter ECG beat for beat. A wrist watch reads blood flow with light, which is close at rest and drifts during exercise, most of all in lifting and with arm movement.<br><br>When you wear both, the app pairs the readings and reports agreement the standard way (Bland–Altman): the average difference (bias) and the range that 95% of single readings fall within. After 5 paired mornings (the morning check against the watch's own resting figure for that day) the bias is used to put watch resting heart rate on the strap's scale. Resting pairs taken on purpose (5 still minutes, the strap's last 3 against the watch's readings of the same 3) show how close the sensor itself is at rest; after 3 paired workouts, to correct watch workout zones by a fixed shift. Wrist error grows with effort and arm movement (Bent 2020), so once 6 paired workouts span at least 30 bpm, watch workout heart rate is mapped to the strap by a straight line instead (least squares), and its residual error is shown in Data checks. Wrist calorie estimates are shown but never used: none of seven watches tested came within 20% for energy burned.",
+   "refs": [
+    "Bland JM, Altman DG. Lancet. 1986;1:307–10",
+    "Gilgen-Ammann R, et al. Eur J Appl Physiol. 2019;119:1525–32",
+    "Bent B, et al. NPJ Digit Med. 2020;3:18",
+    "Boudreaux BD, et al. Med Sci Sports Exerc. 2018;50:624–33",
+    "Shcherbina A, et al. J Pers Med. 2017;7:3"
+   ]
+  },
+  "calband": {
+   "t": "Watch accuracy by effort",
+   "g": "Method-comparison statistics; validation studies",
+   "lv": 2,
+   "body": "Wrist heart rate is read with light through the skin. Its error is small at rest and grows with effort and arm movement: in controlled tests the error of several watches was larger during activity than at rest (Bent 2020), and on a treadmill, bike and elliptical their agreement with a chest strap fell as intensity rose (Gillinov 2017). One bias for all workouts therefore hides where the watch is fine and where it is not.<br><br>So agreement is shown per band. Each minute of a cardio session worn with both is placed by the strap's heart rate as a share of your heart-rate reserve (Karvonen): easy under 60%, moderate 60–80%, hard over 80%. Resting pairs (5 still minutes, the last 3 averaged, the watch's own readings of the same minutes) make the rest band. Only steady minutes count, since in a change of pace the wrist lags the strap.<br><br>Minutes from one session are not independent, and limits worked out as if they were come out too narrow (Bland & Altman 2007). So each band needs 20 minutes from at least 3 sessions, the bias's 95% interval is taken across sessions, and the limits use the spread of every minute. \"Trust it\" (bias within ±3 bpm, 95% of readings within ±10 bpm, about half a zone) is this app's cut-off, not a published standard.",
+   "refs": [
+    "Bland JM, Altman DG. J Biopharm Stat. 2007;17:571–82",
+    "Bent B, et al. NPJ Digit Med. 2020;3:18",
+    "Gillinov S, et al. Med Sci Sports Exerc. 2017;49:1697–703",
+    "Karvonen MJ, et al. Ann Med Exp Biol Fenn. 1957;35:307–15"
+   ]
+  },
+  "hrvdrivers": {
+   "t": "What moves your HRV",
+   "g": "n-of-1 association; statistical method",
+   "lv": 3,
+   "body": "Each morning check is set against the day before it: was there a hard session, a heavy training day, a late or large dinner, a short night, more walking than usual? Mornings after each are compared with mornings after its absence. Morning ln RMSSD is first taken as its deviation from its own 15-day running mean, so a slow drift (fitter, lighter, a new season) is not credited to anything.<br><br>The difference is a Welch comparison of the two groups, shown as a percentage with its 95% interval. Day-to-day values are not independent, so the interval is widened by the lag-1 autocorrelation of your mornings. A factor is tested only with 8 or more mornings on each side. Testing several things at once makes one look real by chance more often than 1 in 20, so the p-values are corrected for the number tested (Benjamini & Hochberg 1995) and a finding is shown only if it survives.<br><br>Even then it is an association. Days are not assigned at random: a hard training day may also be a short-sleep day. The way to know is a self-experiment: change one thing for a week, then go back, and repeat (ABAB), checking every morning in the same position (Kravitz & Duan 2014; Schork 2015). The day tags (the log button › What the day held: alcohol, caffeine after 2 pm, ill, stressed; or in the morning on Today) are tested the same way. A day you tagged, or marked None, is a day answered; a day you never answered is left out, never counted as a day without. Alcohol lowers overnight HRV in a dose-dependent way (Pietilä 2018); illness lowers HRV and raises resting heart rate (Hirten 2021). For late caffeine and stress no single figure from the studies is claimed here: only your own mornings are read.",
+   "refs": [
+    "Benjamini Y, Hochberg Y. J R Stat Soc B. 1995;57:289–300",
+    "Plews DJ, et al. Sports Med. 2013;43:773–81",
+    "Kravitz RL, Duan N, eds. Design and Implementation of N-of-1 Trials: A User's Guide. AHRQ; 2014",
+    "Schork NJ. Nature. 2015;520:609–11",
+    "Pietilä J, et al. JMIR Ment Health. 2018;5:e23",
+    "Hirten RP, et al. J Med Internet Res. 2021;23:e26107"
+   ]
+  },
+  "balance": {
+   "t": "Energy ledger",
+   "g": "Intake-balance, validated against doubly labelled water",
+   "lv": 2,
+   "body": null,
+   "refs": [
+    "Hall KD, et al. Lancet. 2011;378:826–37",
+    "Sanghvi A, et al. Am J Clin Nutr. 2015;102:353–8",
+    "Thomas DM, et al. J Acad Nutr Diet. 2014;114:857–61"
+   ]
+  },
+  "burn": {
+   "t": "How your burn is learned",
+   "g": "Model validated against DLW/DXA in a 2-year trial; Kalman filter",
+   "lv": 2,
+   "body": null,
+   "refs": [
+    "Sanghvi A, et al. Am J Clin Nutr. 2015;102:353–8",
+    "Hall KD. Int J Obes. 2008;32:573–6",
+    "Forbes GB. Ann N Y Acad Sci. 2000;904:359–65",
+    "Woolcott OO, Bergman RN. Sci Rep. 2018;8:10980"
+   ]
+  },
+  "score": {
+   "t": "The recovery number",
+   "g": "Summary of signals each with their own evidence",
+   "lv": 3,
+   "body": "The zone comes from the verdict, by the rules the HRV-guided training trials used: the 7-day average of ln RMSSD against your usual range (± half a standard deviation), read with resting heart rate, sleep and breathing. Green 67–99: train as planned. Yellow 34–66: train, but listen. Red 1–33: keep it easy.<br><br>Where in its zone a day sits comes from how far each signal is from your usual, in standard deviations, weighted by the evidence behind it: HRV 45%, sleep 25%, resting heart rate 20%, breathing in sleep 10%. Each part is shown beside the number. It is a summary for the eye, not a new measurement, and it is not a medical test.<br><br>The strap’s morning check leads. On a day without one, the 7-day strap average and last night from the watch stand in: the watch can advise care, and a strap reading is what settles it. A morning check before 11 still counts for the day.",
+   "refs": [
+    "Plews DJ, et al. Int J Sports Physiol Perform. 2013;8:688–94",
+    "Javaloyes A, et al. Int J Environ Res Public Health. 2021;18:10285",
+    "Buchheit M. Front Physiol. 2014;5:73",
+    "Natarajan A, et al. Lancet Digit Health. 2020;2:e650–7"
+   ]
+  },
+  "sri": {
+   "t": "Sleep Regularity Index",
+   "g": "Defined against circadian phase; prospective cohort of 60,977",
+   "lv": 2,
+   "body": "The chance of being in the same state, asleep or awake, at any two moments 24 hours apart, scaled from −100 to 100: 100 is the same sleep every day. Worked out minute by minute from when each night started and ended. Irregular sleepers had later melatonin onset (Phillips 2017). In UK Biobank the median was 81 (middle half 74–86), and regularity predicted all-cause mortality more strongly than sleep length (Windred 2024). A fixed wake time, light in the morning and the same lights-out on days off are what move it.",
+   "refs": [
+    "Phillips AJK, et al. Sci Rep. 2017;7:3216",
+    "Windred DP, et al. Sleep. 2024;47:zsad253"
+   ]
+  },
+  "comp": {
+   "t": "Reading body composition",
+   "g": "Inference from three measurements, not a scan",
+   "lv": 3,
+   "body": "The app has no direct measure of fat or muscle. It reads three things together: weight trend, waist and strength. Weight and waist falling while strength holds is the pattern expected when the loss is fat. Weight falling with strength is the warning sign. A smart-scale body-fat figure, if Health Connect has one, is shown but not trusted on its own: bioimpedance shifts with hydration by several percentage points.",
+   "refs": [
+    "Helms ER, et al. J Int Soc Sports Nutr. 2014;11:20",
+    "Kyle UG, et al. Clin Nutr. 2004;23:1226–43"
+   ]
+  },
+  "links": {
+   "t": "Links in your own data",
+   "g": "n-of-1 observation: association, not cause",
+   "lv": 3,
+   "body": "Each pair is read the way a single-person study should be. Both series are taken as their deviation from their own 15-day running mean, so two things that simply drift together over months (weight down, HRV up) are not mistaken for one driving the other. The lag follows the physiology: last night’s sleep with this morning’s HRV, today’s food with tomorrow’s scale. Daily data are autocorrelated, so the effective number of days is cut by the lag-1 autocorrelation of both series, and the interval widens to match.<br><br>Effects are quoted in real units with a 95% interval. <b>Clear</b>: the interval leaves out zero. <b>Hint</b>: a moderate link the data cannot yet confirm. Nothing is read below 14 paired days. These are still associations in one person, open to confounding by duty hours, festivals and everything else: they suggest what to test, and each one says how.",
+   "refs": [
+    "Lillie EO, et al. Per Med. 2011;8:161–73",
+    "Bartlett MS. J R Stat Soc. 1946;8:27–41",
+    "Schork NJ. Nature. 2015;520:609–11"
+   ]
+  },
+  "progress": {
+   "t": "When the weight goes up",
+   "g": "Randomised trial; meta-analysis of rep prediction",
+   "lv": 2,
+   "body": "Double progression: stay at a load and add reps until every set reaches the top of the range, then add the smallest step of weight and start again from the bottom. Adding reps and adding load built the same muscle in a 2022 trial, so neither is the \"real\" progression.<br><br>The decision uses reps you actually completed, never how hard a set felt: people misjudge reps in reserve by about a rep, more so far from failure. Three sessions in a row under the bottom of the range drops the load 10% so you build back instead of grinding.",
+   "refs": [
+    "Plotkin D, et al. PeerJ. 2022;10:e14142",
+    "Halperin I, et al. Sports Med. 2022;52:377–90"
+   ]
+  },
+  "rest": {
+   "t": "Rest between sets",
+   "g": "Randomised trial; systematic review",
+   "lv": 2,
+   "body": "Rest long enough that the next set is limited by the muscle, not by breathing. Three-minute rests built more strength and muscle than one-minute rests in trained men, and the review agrees for strength. The timer starts at 2½ minutes after exercises that work several big muscles and 1½ after small ones; change it in You › Training. The precise numbers are a convention: the trials are small and short.",
+   "refs": [
+    "Schoenfeld BJ, et al. J Strength Cond Res. 2016;30:1805–12",
+    "Grgic J, et al. Sports Med. 2018;48:137–51"
+   ]
+  },
+  "shoulder": {
+   "t": "Shoulder care",
+   "g": "Placebo-controlled surgical trial; mechanics",
+   "lv": 2,
+   "body": "Exercise is the first treatment for shoulder impingement pain: in a trial with a placebo operation, removing bone under the acromion did no better than the placebo. So the plan keeps training the shoulder and changes positions instead: no loaded overhead end range, no arms behind the body in a fly, laterals to shoulder height, and a five-minute cuff and shoulder-blade routine.<br><br>After a shoulder-loading exercise you can say how it felt. A niggle holds the load and shortens the range next time; pain swaps the exercise; pain twice in a row takes it out of the plan until you bring it back. Which exercises to avoid comes from joint mechanics rather than trials, and the app says so.",
+   "refs": [
+    "Beard DJ, et al. Lancet. 2018;391:329–38",
+    "Paavola M, et al. BMJ. 2018;362:k2860"
+   ]
+  },
+  "lock": {
+   "t": "Why the target holds for a week",
+   "g": "Practical choice",
+   "lv": 3,
+   "body": "Your burn estimate moves a little every day with steps and the weight trend. A target that changed every morning would be noise: nothing about your body changes in a day. So the calorie and protein targets are recalculated once a week, on Monday, and a single update never moves calories by more than 150 kcal. Changing your profile, pace or protein setting recalculates at once.",
+   "refs": [
+    "Hall KD, et al. Lancet. 2011;378:826–37"
+   ]
+  },
+  "dfa": {
+   "t": "Aerobic threshold from your beats",
+   "g": "Validation against gas exchange and lactate; small studies",
+   "lv": 2,
+   "body": null,
+   "refs": [
+    "Rogers B, Gronwald T. Front Physiol. 2022;13:879071",
+    "Rogers B, et al. Sensors. 2021;21:821",
+    "Rogers B, et al. Sports. 2022;10:25",
+    "Rogers B, et al. J Clin Med. 2021;10:4075"
+   ]
+  },
+  "screen": {
+   "t": "Phone use late in the evening",
+   "g": "Day-by-day meta-analysis of 25 studies; a lab trial of 12 adults",
+   "lv": 2,
+   "body": "Across 25 studies that followed the same young people day by day, more screen time went with falling asleep a little later (r 0.08), with no clear change in sleep length or quality; use after going to bed went with slightly worse reported quality. In a lab trial, reading on a light-emitting tablet before bed delayed sleep and melatonin and left people less alert next morning. So for most people the effect is modest and mostly on timing. The app compares your own nights with more and less phone after 10 pm: a link, not a cause, because a late night can bring both.",
+   "refs": [
+    "Bourke M, et al. JAMA Pediatr. 2026;180:500–9",
+    "Chang AM, et al. PNAS. 2015;112:1232–7"
+   ]
+  },
+  "timeline": {
+   "t": "The day as a timeline",
+   "g": "Small trials; your own day",
+   "lv": 3,
+   "body": "Everything on the timeline is what was recorded, at the time it was recorded: the watch's heart rate in 5-minute steps (a strap session's every 5 seconds inside it), its steps an hour, the meals at the time you logged them, and the night from the watch. Nothing is filled in. A food logged without a time is drawn hollow at your own usual time for that meal and is left out of anything worked out. A day the clocks change is drawn 23 or 25 hours long.<br><br><b>The sentence.</b> Shown only when the day has something to see: the longest waking stretch without a meal of 10 g of protein or more (from meals with a time, from waking to going to sleep), else the longest run of waking hours under 250 steps. Beside it, your own usual for the same stretch, the median of the four weeks before, once 7 days or more can be compared, with how sure in the same words as every figure in the app (7 days a rough guide, 14 fairly sure, 21 sure). It describes your day; it is not a verdict.<br><br><b>Why these two.</b> In small trials, muscle protein synthesis over a day was higher when protein came as about 20 g every 3 hours than as fewer, larger meals (Areta 2013), and with protein spread evenly across the day than skewed to dinner (Mamerow 2014). Breaking up long sitting with short light walks lowered the rise in blood sugar after meals (Dunstan 2012). None of these says what one of your days means; seen over weeks, the pattern is yours to try changing in Tests.",
+   "refs": [
+    "Areta JL, et al. J Physiol. 2013;591(9):2319-31",
+    "Mamerow MM, et al. J Nutr. 2014;144(6):876-80",
+    "Dunstan DW, et al. Diabetes Care. 2012;35(5):976-83"
+   ]
+  },
+  "night": {
+   "t": "What the watch measures overnight",
+   "g": "Wearable validation studies; an illness-detection cohort",
+   "lv": 3,
+   "body": "Overnight HRV from a wrist sensor is measured asleep, from light rather than the heart's electrical signal, by the watch maker's own method. Some devices agree well with an ECG at rest and others badly; Amazfit has no independent validation that the app knows of. So the watch's HRV gets its own usual range, is never mixed with the strap's morning check, and on a day with no strap reading can only nudge the verdict to \"listen to your body\".<br><br>Breathing rate during sleep is steadier from night to night than HRV. In 2,745 people with COVID-19, breathing rate and heart rate rose and HRV fell with illness, often before symptoms. The app flags a night 1 or more breaths a minute above your usual and beyond twice your usual spread. Wrist SpO2 and VO2max are shown as interest only.",
+   "refs": [
+    "Stone JD, et al. Front Sports Act Living. 2021;3:585870",
+    "Natarajan A, et al. NPJ Digit Med. 2020;3:156"
+   ]
+  },
+  "block": {
+   "t": "The training block sent to openGym",
+   "g": "Randomised trial; meta-analysis; HRV-guided training trials",
+   "lv": 2,
+   "body": "The plan file carries Health's programme as openGym routines, run as a rotation (A, B, C, A...), so a missed day moves the plan along instead of skipping a session. Each week shows an effort target of RPE 8, about two reps left before failure: muscle growth rises as sets get closer to failure, while going to failure every set adds fatigue with little extra, which matters more in a calorie deficit.<br><br>There is <b>no planned deload week</b>. In a randomised trial, a one-week break in the middle of a nine-week programme gave the same muscle growth and less strength gain than training straight through. Easing off is done when the data asks for it instead: three stalled sessions drop a load 10%, and a 7-day HRV average below your usual range turns the day into an easy one (one set fewer, last time's loads), the way the HRV-guided trials did it. Each exercise travels with up to three backups from openGym's catalogue, picked by hand for the same main muscle and kept clear of the shoulder's provocative positions.",
+   "refs": [
+    "Coleman M, et al. PeerJ. 2024;12:e16777",
+    "Refalo MC, et al. Sports Med. 2023;53:649–65",
+    "Vesterinen V, et al. Med Sci Sports Exerc. 2016;48:1347–54"
+   ]
+  },
+  "checkin": {
+   "t": "Measuring regularly",
+   "g": "Randomised trial of daily weighing; WHO measurement protocol",
+   "lv": 2,
+   "body": "In a six-month randomised trial, daily weighing with feedback led to clearly more weight loss than a delayed-start control group, and did not raise anxiety or disordered eating. Weigh at the same time and in the same state each day: the trend line does the averaging. Waist changes slowly, so once a week is enough; measure midway between the lowest rib and the top of the hip bone at the end of a normal breath out, the WHO protocol, and always at the same spot. The morning HRV check is what builds your usual range, and reminders on the phone make all three a habit at the time you choose.",
+   "refs": [
+    "Steinberg DM, et al. Obesity. 2013;21:1789–97",
+    "WHO. Waist circumference and waist–hip ratio: report of a WHO expert consultation. Geneva; 2011"
+   ]
+  },
+  "trend": {
+   "t": "Reading the scale",
+   "g": "Robust statistics; energy-balance models",
+   "lv": 2,
+   "body": "Body weight swings 1–2 kg in a day on water, salt and food in the gut. The trend line smooths each weigh-in toward the last, so a single reading moves it only a tenth of the way. The weekly rate uses the median of the slopes between every pair of weigh-ins in the last three weeks (the Theil–Sen estimate) rather than a straight least-squares line, so one festival dinner or a missed reading cannot swing it. It needs 6 weigh-ins across 10 days.",
+   "refs": [
+    "Sen PK. J Am Stat Assoc. 1968;63:1379–89",
+    "Hall KD, et al. Lancet. 2011;378:826–37"
+   ]
+  },
+  "strapdata": {
+   "t": "What the strap sends, and what it does not",
+   "g": "Bluetooth specification; validation studies of the H10, not the H9",
+   "lv": 2,
+   "body": "Over standard Bluetooth the H9 sends, about once a second, its heart rate, whether the electrodes touch skin, and every beat-to-beat (RR) interval it timed from your ECG, in 1/1024 s. The app keeps each interval exactly as sent, with the moment each packet reached the phone: that moment is how beats lost on the way are found, and no beat-to-beat difference is ever taken across them. It also reads, once per connection, the battery, where the strap says it is worn, its model and its firmware. Recordings export as CSV (each beat, as sent and corrected) and as a plain RR list for Kubios.<br><br>It sends <b>nothing more</b>. There is no ECG waveform, no movement (accelerometer) and no stored recording: on Polar's straps those come only from the H10 (and the Verity Sense), through Polar's own protocol, not standard Bluetooth. The energy field of the standard is left empty by the H9.<br><br>How exact the intervals are: the published comparisons with a clinical ECG are of the <b>H10</b>, which kept 99.4% of intervals correct even at high intensity, with RR within a few milliseconds of the ECG; α1 agreed well at rest and easy effort and less well at high intensity. No independent validation of the H9 itself was found, so the app treats its intervals with the same artefact correction and shows the share corrected on every reading.",
+   "refs": [
+    "Bluetooth SIG. Heart Rate Service 1.0 and Heart Rate Profile. 2011",
+    "Gilgen-Ammann R, et al. Eur J Appl Physiol. 2019;119:1525–32",
+    "Schaffarczyk M, et al. Sensors. 2022;22:6536"
+   ]
+  },
+  "metrics": {
+   "t": "Every HRV measure, and how the beats are cleaned",
+   "g": "International standards; validated methods",
+   "lv": 2,
+   "body": "Each reading starts with the beat-to-beat intervals the strap times from your ECG. A beat is compared with the median of the 11 around it, and the distance allowed adapts to how variable your beats really are at that moment (Lipponen & Tarvainen), never tighter than 12%. A fixed rule would wrongly \"correct\" real beats during slow breathing, when heart rate swings by 20 bpm or more with every breath. A missed beat is split in two, an extra one merged, an early beat and its pause evened out, anything else replaced by the local median; the share that needed it is the reading's quality, and under 80% nothing is saved.<br><br><b>RMSSD</b> (and its log, ln RMSSD) is beat-to-beat variation, driven by the vagus nerve: the measure the training trials used. <b>SDNN</b> is all variability together. <b>pNN50</b> is the share of beats differing from the last by more than 50 ms. On the <b>Poincaré plot</b>, each interval against the next, SD1 is the beat-to-beat width (RMSSD ÷ √2) and SD2 the slower swings.<br><br>The <b>spectrum</b> uses the Lomb–Scargle method, which works on the uneven timing of real beats without resampling. HF (0.15–0.4 Hz) follows breathing and the vagus; LF (0.04–0.15 Hz) needs two minutes and mixes both branches of the nervous system with blood-pressure control, so LF/HF is not a \"stress balance\", whatever some apps say: it moves as much with how you breathe.<br><br><b>Breathing rate</b> is the strongest rhythm in your beats between 6 and 30 a minute: heart rate rises with each breath in and falls with each breath out. It agrees well with measured breathing at rest, less well when breathing is irregular.",
+   "refs": [
+    "Task Force of the ESC and NASPE. Circulation. 1996;93:1043–65",
+    "Shaffer F, Ginsberg JP. Front Public Health. 2017;5:258",
+    "Lipponen JA, Tarvainen MP. J Med Eng Technol. 2019;43:173–81",
+    "Laguna P, et al. IEEE Trans Biomed Eng. 1998;45:698–715",
+    "Schäfer A, Kratky KW. Ann Biomed Eng. 2008;36:476–85",
+    "Brennan M, et al. IEEE Trans Biomed Eng. 2001;48:1342–7",
+    "Plews DJ, et al. Int J Sports Physiol Perform. 2017;12:1324–8"
+   ]
+  },
+  "breathe": {
+   "t": "Slow breathing",
+   "g": "Two meta-analyses; mechanism well established",
+   "lv": 2,
+   "body": "Breathing slowly, around six breaths a minute, makes heart rate rise and fall with each breath far more than usual, and the baroreflex, the reflex that steadies blood pressure, swings with it. Across 223 studies, slow breathing raised vagally mediated HRV during the practice, whatever the exact technique. Across 58 trials of HRV biofeedback (slow breathing at your own resonance rate, with feedback, practised regularly), anxiety, depressed mood, stress and some measures of performance improved, with small to moderate effects.<br><br>With the strap on, the app shows what is happening: your heart rate beat by beat, the swing per breath, and how much of your variability sits at the rate you are breathing. Breathe gently through the nose, a little longer out than in, and never so deep that you feel light-headed.<br><br>What it does not show: these are effects during and soon after practice. The app keeps every session, so you can see your own swing grow over weeks, but your morning HRV is what tracks recovery.",
+   "refs": [
+    "Laborde S, et al. Neurosci Biobehav Rev. 2022;138:104711",
+    "Lehrer P, et al. Appl Psychophysiol Biofeedback. 2020;45:109–29",
+    "Lehrer PM, Gevirtz R. Front Psychol. 2014;5:756",
+    "Zaccaro A, et al. Front Hum Neurosci. 2018;12:353"
+   ]
+  },
+  "sigh": {
+   "t": "Cyclic sighing and box breathing",
+   "g": "Randomised trial for cyclic sighing; box breathing by analogy only",
+   "lv": 2,
+   "body": "In a one-month randomised trial of about a hundred adults doing five minutes a day, <b>cyclic sighing</b> (a breath in, a short second breath in on top, then a long slow breath out) improved mood more than mindfulness meditation, and lowered breathing rate at rest. Box breathing and cyclic hyperventilation were the other arms; the difference between breathing methods was modest, and all improved mood.<br><br><b>Box breathing</b> (in, hold, out, hold, four seconds each) is slow breathing at under four breaths a minute with pauses. It has little direct trial evidence of its own; what it shares with the others is the slow pace, which is well supported. Use whichever you will actually do.",
+   "refs": [
+    "Balban MY, et al. Cell Rep Med. 2023;4:100895",
+    "Laborde S, et al. Neurosci Biobehav Rev. 2022;138:104711"
+   ]
+  },
+  "rf": {
+   "t": "Your resonance rate",
+   "g": "Protocol and mechanism studies; practical guide",
+   "lv": 2,
+   "body": null,
+   "refs": [
+    "Lehrer PM, et al. Appl Psychophysiol Biofeedback. 2000;25:177–91",
+    "Vaschillo EG, et al. Appl Psychophysiol Biofeedback. 2006;31:129–42",
+    "Shaffer F, Meehan ZM. Front Neurosci. 2020;14:570400"
+   ]
+  },
+  "ortho": {
+   "t": "The orthostatic test",
+   "g": "Athlete monitoring studies",
+   "lv": 3,
+   "body": "Standing up shifts blood to the legs; heart rate rises and vagal activity falls within seconds. How much it rises, and how HRV looks lying and standing, changes with accumulated fatigue: in elite endurance athletes, distinct patterns in both positions accompanied different kinds of fatigue, and standing measures sometimes caught what lying ones missed.<br><br>The test: 2½ minutes lying (the first 30 seconds settle), then stand on the cue and stay still for 2½ minutes. The app keeps lying heart rate and RMSSD, the peak in the first 45 seconds after standing, and standing heart rate and RMSSD after the first 30 seconds. There are no general cut-offs worth trusting: from the seventh test on, each is read against your own previous ones, and it is meant to be read alongside your morning check.",
+   "refs": [
+    "Schmitt L, et al. Front Physiol. 2015;6:343",
+    "Buchheit M. Front Physiol. 2014;5:73"
+   ]
+  },
+  "live": {
+   "t": "Live sessions: what a reading at any moment can and cannot say",
+   "g": "Validation studies of the strap and of short recordings; measurement guidelines",
+   "lv": 2,
+   "body": "A chest strap times each beat from the heart's electrical signal. Against a clinical ECG, the Polar H10 agreed almost beat for beat at rest and during exercise; the H9 has the same electronics on a simpler strap and fewer published tests, so wet the electrodes and keep it snug, and watch the share of clean beats: movement, a dry strap or a loose fit show there first.<br><br><b>What is shown live.</b> RMSSD, SDNN, pNN50 and the Poincaré widths are worked out over the last minute of beats, breathing rate from the rhythm in them, and α1 over the last two minutes. One minute is enough for RMSSD to agree closely with a five-minute recording at rest; SDNN and the frequency measures need longer, so a marked stretch is read from its last five minutes (or all of it, if shorter), the standard short-term window, and the frequency measures of a whole mixed session are not reported at all, because they assume the body stayed in one state.<br><br><b>How to read it.</b> HRV moves within seconds with posture, breathing, movement, food, caffeine and what you are thinking about. So a Live session answers \"what happened in me during this\", best seen as the change between two marked stretches under the same conditions, and against your own earlier stretches with the same mark (from the seventh on). It does not measure recovery: that stays with the morning check, taken the same way each day. α1 near 1 is normal at rest and easy effort and falls as effort rises; at rest it is shown for interest, not as a threshold.",
+   "refs": [
+    "Gilgen-Ammann R, et al. Eur J Appl Physiol. 2019;119:1525–32",
+    "Munoz ML, et al. PLoS One. 2015;10:e0138921",
+    "Shaffer F, et al. Front Neurosci. 2020;14:594880",
+    "Laborde S, et al. Front Psychol. 2017;8:213",
+    "Task Force of the ESC and NASPE. Circulation. 1996;93:1043–65"
+   ]
+  },
+  "hrr": {
+   "t": "Heart-rate recovery",
+   "g": "Large cohort; systematic review in athletes",
+   "lv": 2,
+   "body": "How far heart rate falls in the first minute after exercise reflects how quickly the vagus nerve takes back control. In 2,428 adults after an exercise test, a fall of 12 bpm or less in the first minute predicted higher mortality, independently of fitness. That was after a maximal test with a cool-down walk, so it is no cut-off for an ordinary session.<br><br>In athletes, recovery tends to get faster with improving fitness and can slow with accumulated fatigue, but it also depends on how hard the session ended. So it is most useful compared with your own, after similar sessions: stop, stand still with the strap on, breathe normally, and the app measures the drop from your last ten seconds of exercise to the end of the minute.",
+   "refs": [
+    "Cole CR, et al. N Engl J Med. 1999;341:1351–7",
+    "Daanen HAM, et al. Int J Sports Physiol Perform. 2012;7:251–60",
+    "Buchheit M. Front Physiol. 2014;5:73"
+   ]
+  },
+  "markers": {
+   "t": "The long game",
+   "g": "Meta-analyses of prospective cohorts",
+   "lv": 2,
+   "body": "Eight things that, across large cohorts followed for years, track how long people live and how many of those years are healthy: aerobic fitness, daily steps, resting heart rate, waist against height, sleep length and regularity, the gap between weekday and weekend sleep, strength training and active minutes. Each is worked out here from data the app already has, and read against the dose-response the studies found. Green is where the evidence puts the most benefit.<br><br>These are associations in observational studies: people who walk more also differ in other ways. Where trials exist they point the same way (exercise lowers resting heart rate and raises fitness; weight loss shrinks the waist), which is why the app ranks them by how much the cohorts saw, and shows the one worth the most first. None of it is a diagnosis.",
+   "refs": [
+    "Kodama S, et al. JAMA. 2009;301:2024–35",
+    "Paluch AE, et al. Lancet Public Health. 2022;7:e219–28",
+    "Zhang D, et al. CMAJ. 2016;188:E53–63",
+    "Momma H, et al. Br J Sports Med. 2022;56:755–63"
+   ]
+  },
+  "fitness": {
+   "t": "Fitness without a treadmill",
+   "g": "Model from 4,260 adults with measured VO2peak; validated in another cohort",
+   "lv": 2,
+   "body": null,
+   "refs": [
+    "Nes BM, et al. Med Sci Sports Exerc. 2011;43:2024–30",
+    "Peterman JE, et al. J Am Heart Assoc. 2020;9:e015117",
+    "Kodama S, et al. JAMA. 2009;301:2024–35"
+   ]
+  },
+  "rhrrisk": {
+   "t": "Resting heart rate and risk",
+   "g": "Meta-analysis of 46 cohorts, 1.25 million people",
+   "lv": 2,
+   "body": "Across 46 prospective studies, each 10 beats a minute higher resting heart rate went with 9% higher all-cause mortality (95% CI 7–12%), independent of the usual risk factors. Against the lowest band, 60–80 bpm carried 12% more risk and over 80 bpm 45% more.<br><br>Resting heart rate falls with aerobic training as the heart pumps more per beat. It also rises for days with illness, poor sleep, alcohol and heat, which is why the app uses the median over four weeks on one consistent scale (the strap, or the watch corrected to it), not a single morning.",
+   "refs": [
+    "Zhang D, et al. CMAJ. 2016;188:E53–63"
+   ]
+  },
+  "sleepdur": {
+   "t": "How long to sleep",
+   "g": "Meta-analysis of 16 cohorts, 1.38 million people; consensus statement",
+   "lv": 2,
+   "body": "In pooled prospective studies, sleeping under 7 hours a night went with 12% higher mortality, and over 9 hours with 30% higher. The long-sleep link is thought to be largely illness that makes people sleep longer, not sleep causing harm. The American Academy of Sleep Medicine and Sleep Research Society recommend 7 hours or more for adults.<br><br>The app averages the watch's sleep over four weeks: one short night says nothing, a month of them does.",
+   "refs": [
+    "Cappuccio FP, et al. Sleep. 2010;33:585–92",
+    "Watson NF, et al. Sleep. 2015;38:843–4"
+   ]
+  },
+  "sjl": {
+   "t": "Social jetlag",
+   "g": "Population study, 65,000 adults",
+   "lv": 2,
+   "body": null,
+   "refs": [
+    "Roenneberg T, et al. Curr Biol. 2012;22:939–43",
+    "Wittmann M, et al. Chronobiol Int. 2006;23:497–509"
+   ]
+  },
+  "msa": {
+   "t": "Strength training and lifespan",
+   "g": "Meta-analysis of 16 cohorts",
+   "lv": 2,
+   "body": null,
+   "refs": [
+    "Momma H, et al. Br J Sports Med. 2022;56:755–63"
+   ]
+  }
+ },
+ "level": [
+  "",
+  "Strong",
+  "Moderate",
+  "Limited"
+ ],
+ "cats": [
+  [
+   "usual",
+   "Usual"
+  ],
+  [
+   "recent",
+   "Recent"
+  ],
+  [
+   "thali",
+   "Plates"
+  ],
+  [
+   "quick",
+   "Quick add"
+  ],
+  [
+   "mine",
+   "Mine"
+  ],
+  [
+   "roti",
+   "Poli & bhaat"
+  ],
+  [
+   "dal",
+   "Dal & usal"
+  ],
+  [
+   "bhaji",
+   "Bhaji & sides"
+  ],
+  [
+   "protein",
+   "Protein"
+  ],
+  [
+   "nashta",
+   "Nashta"
+  ],
+  [
+   "nonveg",
+   "Egg & non-veg"
+  ],
+  [
+   "street",
+   "Pune street"
+  ],
+  [
+   "out",
+   "Pizza, Chinese & out"
+  ],
+  [
+   "bakery",
+   "Bakery & Irani"
+  ],
+  [
+   "snack",
+   "Namkeen & snacks"
+  ],
+  [
+   "kerala",
+   "South Indian"
+  ],
+  [
+   "upvas",
+   "Upvas"
+  ],
+  [
+   "sweet",
+   "God"
+  ],
+  [
+   "festival",
+   "Faral & sana"
+  ],
+  [
+   "drink",
+   "Drinks"
+  ],
+  [
+   "fruit",
+   "Fruit"
+  ],
+  [
+   "kirana",
+   "Kirana packs"
+  ],
+  [
+   "amul",
+   "Amul"
+  ],
+  [
+   "powder",
+   "Protein products"
+  ],
+  [
+   "staples",
+   "Dhanya, dal & tel"
+  ],
+  [
+   "market",
+   "Bhaji market"
+  ],
+  [
+   "raw",
+   "By weight"
+  ]
+ ],
+ "thali": [
+  [
+   "Poli-bhaji thali",
+   [
+    [
+     "chapati",
+     2
+    ],
+    [
+     "bhaji",
+     1
+    ],
+    [
+     "varan",
+     1
+    ],
+    [
+     "curd",
+     1
+    ]
+   ]
+  ],
+  [
+   "Usal thali",
+   [
+    [
+     "chapati",
+     2
+    ],
+    [
+     "usal",
+     1
+    ],
+    [
+     "koshimbir",
+     1
+    ],
+    [
+     "taak",
+     1
+    ]
+   ]
+  ],
+  [
+   "Pithla-bhakri",
+   [
+    [
+     "bhakri_jowar",
+     1
+    ],
+    [
+     "pithla",
+     1
+    ],
+    [
+     "thecha",
+     1
+    ],
+    [
+     "taak",
+     1
+    ]
+   ]
+  ],
+  [
+   "Varan-bhaat",
+   [
+    [
+     "rice",
+     1
+    ],
+    [
+     "varan",
+     1
+    ],
+    [
+     "ghee",
+     1
+    ]
+   ]
+  ],
+  [
+   "Whey and banana",
+   [
+    [
+     "whey",
+     1
+    ],
+    [
+     "banana",
+     1
+    ]
+   ]
+  ],
+  [
+   "Kerala meals",
+   [
+    [
+     "matta_rice",
+     1.5
+    ],
+    [
+     "sambar",
+     1
+    ],
+    [
+     "thoran",
+     1
+    ],
+    [
+     "moru",
+     1
+    ]
+   ]
+  ],
+  [
+   "Diwali faral plate",
+   [
+    [
+     "chakli",
+     2
+    ],
+    [
+     "karanji",
+     1
+    ],
+    [
+     "ladoo",
+     1
+    ],
+    [
+     "chivda",
+     1
+    ],
+    [
+     "shankarpali",
+     1
+    ]
+   ]
+  ],
+  [
+   "Ganpati naivedya",
+   [
+    [
+     "modak",
+     2
+    ],
+    [
+     "varan",
+     1
+    ],
+    [
+     "rice",
+     1
+    ],
+    [
+     "ghee",
+     1
+    ]
+   ]
+  ],
+  [
+   "Puran poli jevan",
+   [
+    [
+     "puran_poli",
+     1
+    ],
+    [
+     "ghee",
+     1
+    ],
+    [
+     "amti",
+     1
+    ],
+    [
+     "rice",
+     1
+    ]
+   ]
+  ],
+  [
+   "Puneri thali",
+   [
+    [
+     "chapati",
+     2
+    ],
+    [
+     "bhaji",
+     1
+    ],
+    [
+     "amti",
+     1
+    ],
+    [
+     "rice",
+     1
+    ],
+    [
+     "koshimbir",
+     1
+    ],
+    [
+     "papad",
+     1
+    ],
+    [
+     "taak",
+     1
+    ]
+   ]
+  ],
+  [
+   "Kolhapuri chicken thali",
+   [
+    [
+     "bhakri_jowar",
+     1
+    ],
+    [
+     "chapati",
+     1
+    ],
+    [
+     "kolhapuri_chicken",
+     1
+    ],
+    [
+     "pandhra_rassa",
+     1
+    ],
+    [
+     "rice",
+     1
+    ]
+   ]
+  ],
+  [
+   "Malvani fish thali",
+   [
+    [
+     "rice",
+     1.5
+    ],
+    [
+     "fish",
+     1
+    ],
+    [
+     "fish_fry",
+     1
+    ],
+    [
+     "solkadhi",
+     1
+    ]
+   ]
+  ],
+  [
+   "Upvas plate",
+   [
+    [
+     "sabudana",
+     1
+    ],
+    [
+     "danyachi_amti",
+     1
+    ],
+    [
+     "curd",
+     1
+    ]
+   ]
+  ],
+  [
+   "Misal with taak",
+   [
+    [
+     "kolhapuri_misal",
+     1
+    ],
+    [
+     "taak",
+     1
+    ]
+   ]
+  ],
+  [
+   "Pizza night",
+   [
+    [
+     "pizza_veg",
+     3
+    ],
+    [
+     "garlic_bread",
+     1
+    ]
+   ]
+  ],
+  [
+   "Chinese combo",
+   [
+    [
+     "hakka_noodles",
+     1
+    ],
+    [
+     "manchurian",
+     1
+    ]
+   ]
+  ],
+  [
+   "Irani breakfast",
+   [
+    [
+     "bun_maska",
+     1
+    ],
+    [
+     "irani_chai",
+     1
+    ]
+   ]
+  ]
+ ],
+ "alias": {
+  "pithle": "pithla",
+  "kulthache": "kulith",
+  "dhokli": "varan phal",
+  "phal": "varan",
+  "rasam": "saar",
+  "saar": "tomato",
+  "metkut": "bhaat",
+  "puranpoli": "puran",
+  "tilgul": "gul poli",
+  "malvani": "amboli kalwan",
+  "mutton": "kheema sukka",
+  "roti": "chapati poli phulka bhakri naan paratha",
+  "chapati": "poli phulka",
+  "poli": "chapati",
+  "chawal": "rice bhaat",
+  "rice": "bhaat",
+  "bhat": "bhaat",
+  "anda": "egg omelette bhurji",
+  "egg": "anda",
+  "eggs": "egg",
+  "dahi": "curd",
+  "curd": "dahi",
+  "yogurt": "dahi greek",
+  "chaas": "taak mattha buttermilk",
+  "buttermilk": "taak mattha chaas",
+  "aloo": "batata potato",
+  "alu": "batata aloo",
+  "potato": "batata aloo",
+  "kanda": "onion",
+  "onion": "kanda",
+  "doodh": "milk",
+  "dudh": "milk",
+  "tea": "chaha chai",
+  "chaha": "chai tea",
+  "coffee": "cold coffee",
+  "murgh": "chicken",
+  "kombdi": "chicken",
+  "chicken": "kombdi",
+  "fish": "bombil paplet bangda surmai machhi kalwan",
+  "machhi": "fish",
+  "prawn": "kolambi prawns",
+  "kolambi": "prawns",
+  "peanut": "shengdana shengdane danyachi",
+  "groundnut": "shengdana",
+  "shengdana": "peanut",
+  "sugar": "sakhar",
+  "jaggery": "gul",
+  "gud": "gul",
+  "banana": "keli",
+  "keli": "banana",
+  "mango": "amba aamras mastani amrakhand",
+  "amba": "mango",
+  "fasting": "upvas sabudana",
+  "upvas": "sabudana",
+  "vrat": "upvas sabudana",
+  "sprouts": "mod",
+  "sweet": "god ladoo",
+  "mithai": "barfi peda ladoo katli",
+  "chinese": "noodles manchurian schezwan chilli momos",
+  "noodles": "hakka maggi",
+  "burger": "tikki",
+  "sandwich": "toast",
+  "bread": "pav bun toast",
+  "pav": "bread bun",
+  "bun": "pav maska",
+  "biscuit": "khari shrewsbury toast rusk",
+  "dal": "varan amti",
+  "varan": "dal",
+  "amti": "dal",
+  "sabzi": "bhaji",
+  "sabji": "bhaji",
+  "bhaji": "sabzi",
+  "curry": "rassa masala kalwan",
+  "gravy": "rassa",
+  "ghee": "tup",
+  "tup": "ghee",
+  "oil": "tup",
+  "lentil": "dal masoor",
+  "chickpea": "chana chole kabuli",
+  "rajma": "kidney",
+  "paneer": "cottage",
+  "juice": "sarbat ras",
+  "sugarcane": "usacha",
+  "shake": "milkshake mastani",
+  "icecream": "ice cream kulfi",
+  "pizza": "margherita",
+  "chips": "wafers",
+  "breakfast": "nashta pohe upma",
+  "nashta": "pohe upma",
+  "poha": "pohe",
+  "pohe": "poha",
+  "sheera": "shira",
+  "shira": "sheera",
+  "khichadi": "khichdi",
+  "cucumber": "kakdi",
+  "guava": "peru",
+  "jowar": "jwarichi",
+  "bajra": "bajrichi",
+  "ragi": "nachni",
+  "nachni": "ragi",
+  "protein": "whey soya paneer",
+  "suji": "rava",
+  "sooji": "rava",
+  "semolina": "rava",
+  "maida": "refined",
+  "flour": "atta maida besan",
+  "kulthi": "kulith",
+  "horsegram": "kulith",
+  "urad": "udid",
+  "udad": "udid",
+  "dalda": "vanaspati",
+  "vanaspati": "dalda",
+  "tel": "oil",
+  "gur": "gul",
+  "imli": "chinch tamarind",
+  "tamarind": "chinch",
+  "cashew": "kaju",
+  "kaju": "cashew",
+  "walnut": "akrod",
+  "flax": "javas alsi",
+  "alsi": "javas",
+  "sesame": "til",
+  "coconut": "naral khobra",
+  "nariyal": "naral",
+  "okra": "bhendi",
+  "bhindi": "bhendi",
+  "brinjal": "vangi",
+  "baingan": "vangi",
+  "eggplant": "vangi",
+  "cauliflower": "flower",
+  "gobi": "flower kobi",
+  "cabbage": "kobi",
+  "patta": "kobi",
+  "methi": "fenugreek",
+  "spinach": "palak",
+  "drumstick": "shevga",
+  "lauki": "dudhi",
+  "karela": "karle",
+  "pumpkin": "bhopla",
+  "carrot": "gajar",
+  "peas": "matar vatana",
+  "mackerel": "bangda",
+  "pomfret": "paplet",
+  "crab": "khekda",
+  "clams": "tisrya",
+  "goat": "mutton",
+  "khoa": "khava",
+  "mawa": "khava",
+  "wafers": "chips",
+  "namkeen": "bhujia mixture chivda farsan",
+  "cookies": "biscuit",
+  "cold": "drink",
+  "soda": "drink",
+  "noodle": "noodles",
+  "instant": "maggi noodles oats"
+ },
+ "kirana": [
+  [
+   "Biscuits & bread",
+   [
+    [
+     "8901719100956",
+     "Parle-G",
+     25
+    ],
+    [
+     "8901063162143",
+     "Britannia Marie Gold",
+     25
+    ],
+    [
+     "8901063093287",
+     "Britannia Good Day cashew",
+     25
+    ],
+    [
+     "8901063136311",
+     "Britannia Bourbon",
+     33
+    ],
+    [
+     "8901719102035",
+     "Parle Monaco",
+     29
+    ],
+    [
+     "8901719135248",
+     "Parle Krackjack",
+     25
+    ],
+    [
+     "8901719100826",
+     "Parle Hide & Seek",
+     25
+    ],
+    [
+     "8901233027555",
+     "Oreo",
+     25
+    ],
+    [
+     "8901725136215",
+     "Sunfeast Dark Fantasy Choco Fills",
+     25
+    ],
+    [
+     "8901063142022",
+     "Britannia NutriChoice digestive",
+     30
+    ],
+    [
+     "8901063342910",
+     "Britannia brown bread",
+     50
+    ],
+    [
+     "8904043551586",
+     "Modern brown bread",
+     50
+    ],
+    [
+     "8901063136762",
+     "Britannia Toastea rusk, 2",
+     25
+    ],
+    [
+     "8906010020330",
+     "Jeera khari, 2",
+     20
+    ],
+    [
+     "8901725131128",
+     "Sunfeast Farmlite oats",
+     30
+    ],
+    [
+     "8901928014006",
+     "Bisk Farm Marie",
+     25
+    ]
+   ]
+  ],
+  [
+   "Namkeen & chips",
+   [
+    [
+     "8904004400731",
+     "Haldiram’s aloo bhujia",
+     30
+    ],
+    [
+     "8904004403725",
+     "Haldiram’s moong dal",
+     30
+    ],
+    [
+     "8904004401721",
+     "Haldiram’s navratan",
+     30
+    ],
+    [
+     "8906010500535",
+     "Balaji wafers chaat chaska",
+     30
+    ],
+    [
+     "8901491001021",
+     "Lay’s classic salted",
+     30
+    ],
+    [
+     "8901491001168",
+     "Kurkure masala munch",
+     30
+    ],
+    [
+     "8901725120375",
+     "Bingo Mad Angles",
+     30
+    ],
+    [
+     "8906090571241",
+     "Too Yumm multigrain chips",
+     30
+    ],
+    [
+     "8906074180001",
+     "Chitale bakarwadi",
+     25
+    ],
+    [
+     "8906114941609",
+     "KHS tikhat batata chiwda",
+     30
+    ],
+    [
+     "8902050000028",
+     "Laxminarayan patal poha chiwda",
+     30
+    ],
+    [
+     "8906114940190",
+     "Kaka Halwai patal pohe chiwda",
+     30
+    ],
+    [
+     "8904004400588",
+     "Haldiram's lite chiwda",
+     30
+    ],
+    [
+     "8906005670366",
+     "Charliee masala butter chakli",
+     25
+    ],
+    [
+     "8901719106828",
+     "Parle moong dal",
+     30
+    ]
+   ]
+  ],
+  [
+   "Noodles, oats & mixes",
+   [
+    [
+     "8901058851304",
+     "Maggi masala noodles",
+     70
+    ],
+    [
+     "8901725116736",
+     "Sunfeast Yippee magic masala",
+     60
+    ],
+    [
+     "8901014002566",
+     "Top Ramen masala",
+     70
+    ],
+    [
+     "8901088068734",
+     "Saffola masala oats",
+     38
+    ],
+    [
+     "8901491702409",
+     "Quaker oats",
+     40
+    ],
+    [
+     "8901499008183",
+     "Kellogg’s corn flakes",
+     30
+    ],
+    [
+     "8901499008169",
+     "Kellogg’s Chocos",
+     30
+    ],
+    [
+     "8901499010483",
+     "Kellogg’s muesli",
+     40
+    ],
+    [
+     "8901042957074",
+     "MTR rava idli mix",
+     50
+    ],
+    [
+     "8901155106321",
+     "Gits khatta dhokla mix",
+     50
+    ],
+    [
+     "8907734006112",
+     "Idli / dosa batter",
+     100
+    ]
+   ]
+  ],
+  [
+   "Milk & dairy",
+   [
+    [
+     "8908000794054",
+     "Gokul cow milk",
+     200
+    ],
+    [
+     "8908000794023",
+     "Gokul full cream milk",
+     200
+    ],
+    [
+     "8906009501031",
+     "Chitale cow milk",
+     200
+    ],
+    [
+     "8906009501017",
+     "Chitale full cream milk",
+     200
+    ],
+    [
+     "8901648026167",
+     "Mother Dairy dahi",
+     100
+    ],
+    [
+     "8908015845147",
+     "Gokul taak (buttermilk)",
+     200
+    ],
+    [
+     "8906041150136",
+     "Katraj cow ghee",
+     5
+    ],
+    [
+     "8901058100600",
+     "Milkmaid condensed milk",
+     20
+    ]
+   ]
+  ],
+  [
+   "Drinks & health drinks",
+   [
+    [
+     "8902579100025",
+     "Frooti",
+     200
+    ],
+    [
+     "8901764175022",
+     "Maaza",
+     200
+    ],
+    [
+     "8901764042706",
+     "Thums Up",
+     250
+    ],
+    [
+     "8901764032912",
+     "Sprite",
+     250
+    ],
+    [
+     "8901233023724",
+     "Bournvita (powder)",
+     20
+    ],
+    [
+     "8901030807176",
+     "Horlicks classic malt (powder)",
+     27
+    ],
+    [
+     "8901571000043",
+     "Boost (powder)",
+     20
+    ],
+    [
+     "8901542000058",
+     "Complan (powder)",
+     33
+    ],
+    [
+     "8901542001642",
+     "Glucon-D (powder)",
+     30
+    ],
+    [
+     "8901030084140",
+     "Bru coffee (powder)",
+     2
+    ],
+    [
+     "8906019270002",
+     "Yakult",
+     65
+    ],
+    [
+     "8902080013029",
+     "Tropicana orange juice",
+     200
+    ],
+    [
+     "8902579103415",
+     "Frooti",
+     200
+    ],
+    [
+     "8901764051258",
+     "Limca",
+     250
+    ],
+    [
+     "8901542001673",
+     "Glucon-D",
+     20
+    ]
+   ]
+  ],
+  [
+   "Spreads & sauces",
+   [
+    [
+     "8908010900056",
+     "Pintola peanut butter, unsweetened",
+     16
+    ],
+    [
+     "8901030831720",
+     "Kissan mixed fruit jam",
+     20
+    ],
+    [
+     "8901030532832",
+     "Kissan tomato ketchup",
+     15
+    ],
+    [
+     "8904296902104",
+     "Tata Fabsta peanut butter, 1 tbsp",
+     16
+    ],
+    [
+     "8901512881106",
+     "Sundrop peanut butter, 1 tbsp",
+     16
+    ],
+    [
+     "8901030535048",
+     "Kissan mixed fruit jam, 1 tbsp",
+     20
+    ],
+    [
+     "8901441017010",
+     "Lijjat Punjabi papad, 1",
+     12
+    ]
+   ]
+  ],
+  [
+   "Chocolate & mithai",
+   [
+    [
+     "8901233025612",
+     "Cadbury Dairy Milk",
+     25
+    ],
+    [
+     "8901233036625",
+     "Cadbury 5 Star",
+     22
+    ],
+    [
+     "8901058868036",
+     "Nestlé KitKat (4 finger)",
+     37
+    ],
+    [
+     "8901058869002",
+     "Nestlé Munch",
+     20
+    ],
+    [
+     "8904063251077",
+     "Haldiram’s soan papdi",
+     25
+    ],
+    [
+     "8904004405729",
+     "Haldiram’s rasgulla (1 with syrup)",
+     50
+    ],
+    [
+     "8906002730018",
+     "Chitale gulab jamun mix",
+     25
+    ],
+    [
+     "8904132917156",
+     "Snactac besan ladoo",
+     30
+    ]
+   ]
+  ],
+  [
+   "Atta, dal & poha",
+   [
+    [
+     "8903363002853",
+     "D-Mart Premia poha, jada",
+     50
+    ],
+    [
+     "8902901223378",
+     "Good Life poha",
+     50
+    ],
+    [
+     "8904043904061",
+     "Tata Sampann poha",
+     50
+    ],
+    [
+     "8901725150105",
+     "Aashirvaad atta",
+     40
+    ],
+    [
+     "8902901001709",
+     "Good Life chakki atta",
+     40
+    ],
+    [
+     "8902901225907",
+     "Good Life ragi (nachni) flour",
+     40
+    ],
+    [
+     "8902901225891",
+     "Good Life rice flour",
+     40
+    ],
+    [
+     "8902901001754",
+     "Good Life rava (sooji)",
+     40
+    ],
+    [
+     "8902901001761",
+     "Good Life dalia (broken wheat)",
+     40
+    ],
+    [
+     "8903363010179",
+     "D-Mart besan",
+     30
+    ],
+    [
+     "8904043926728",
+     "Tata Sampann besan",
+     30
+    ],
+    [
+     "8904043926216",
+     "Tata Sampann toor dal",
+     30
+    ],
+    [
+     "8903363010636",
+     "D-Mart Premia moong dal",
+     30
+    ],
+    [
+     "8903363010988",
+     "D-Mart Premia udid dal",
+     30
+    ],
+    [
+     "8903363010704",
+     "D-Mart Premia rajma",
+     30
+    ],
+    [
+     "8903363007032",
+     "D-Mart foxtail millet (rala)",
+     50
+    ],
+    [
+     "8902901226959",
+     "Good Life sona masoori rice",
+     60
+    ],
+    [
+     "8902901223804",
+     "Good Life sabudana",
+     40
+    ]
+   ]
+  ],
+  [
+   "Dry fruit & seeds",
+   [
+    [
+     "8903363006820",
+     "D-Mart almonds",
+     15
+    ],
+    [
+     "8903363007827",
+     "D-Mart cashew",
+     15
+    ],
+    [
+     "8903363002778",
+     "D-Mart Premia golden raisins",
+     15
+    ],
+    [
+     "8903363004987",
+     "D-Mart Premia dates",
+     20
+    ],
+    [
+     "8904132929142",
+     "Good Life Arabian dates",
+     20
+    ],
+    [
+     "8903363008879",
+     "D-Mart chia seeds",
+     10
+    ],
+    [
+     "8903363008275",
+     "D-Mart Premia roasted chana",
+     30
+    ],
+    [
+     "8903363003331",
+     "D-Mart sesame (til)",
+     10
+    ]
+   ]
+  ],
+  [
+   "Pune dairies",
+   [
+    [
+     "8906009503080",
+     "Chitale dahi",
+     100
+    ],
+    [
+     "8906009503714",
+     "Chitale taak (buttermilk)",
+     200
+    ],
+    [
+     "8906009504131",
+     "Chitale tup (ghee)",
+     5
+    ],
+    [
+     "8904025400079",
+     "Chitale hapus mango pulp",
+     100
+    ],
+    [
+     "8906001021278",
+     "Gowardhan paneer",
+     50
+    ],
+    [
+     "8906001021599",
+     "Gowardhan dahi",
+     100
+    ],
+    [
+     "8906001021087",
+     "Gowardhan cow milk Gold",
+     200
+    ],
+    [
+     "8906001020196",
+     "Go cheese slice",
+     20
+    ],
+    [
+     "8906001026068",
+     "Gowardhan kesar pedha",
+     25
+    ],
+    [
+     "8908006824434",
+     "Parag plain yogurt",
+     100
+    ],
+    [
+     "8906041151348",
+     "Katraj mango burfi",
+     25
+    ],
+    [
+     "8901648097983",
+     "Mother Dairy dahi",
+     100
+    ],
+    [
+     "8901648921332",
+     "Mother Dairy toned milk",
+     200
+    ],
+    [
+     "8901648000716",
+     "Mother Dairy malai paneer",
+     50
+    ],
+    [
+     "8901648002475",
+     "Mother Dairy masala chaas",
+     200
+    ],
+    [
+     "8906059635007",
+     "Epigamia Greek yogurt, natural",
+     90
+    ],
+    [
+     "8904083303015",
+     "Milky Mist curd",
+     100
+    ]
+   ]
+  ],
+  [
+   "Breakfast & mixes",
+   [
+    [
+     "8906113490801",
+     "Tata Soulfull masala oats",
+     35
+    ],
+    [
+     "8906113490788",
+     "Tata Soulfull millet muesli",
+     40
+    ],
+    [
+     "8906113491334",
+     "Tata Soulfull corn flakes",
+     30
+    ],
+    [
+     "8901499010216",
+     "Kellogg's corn flakes",
+     30
+    ],
+    [
+     "8901499007728",
+     "Kellogg's oats",
+     40
+    ],
+    [
+     "8901491103794",
+     "Quaker oats",
+     40
+    ],
+    [
+     "8906112660519",
+     "True Elements rolled oats",
+     40
+    ],
+    [
+     "8904335600657",
+     "Yoga Bar muesli, no added sugar",
+     40
+    ],
+    [
+     "8901155116214",
+     "Gits upma mix",
+     50
+    ],
+    [
+     "8901155102323",
+     "Gits idli mix",
+     50
+    ],
+    [
+     "8906002730223",
+     "Chitale instant idli mix",
+     50
+    ],
+    [
+     "8906048500835",
+     "Protinex original",
+     30
+    ],
+    [
+     "8901030807138",
+     "Horlicks classic malt",
+     27
+    ],
+    [
+     "8901233018362",
+     "Bournvita",
+     20
+    ],
+    [
+     "8904132912847",
+     "Snactac masala noodles",
+     70
+    ],
+    [
+     "8901595963409",
+     "Ching's hakka noodles",
+     75
+    ]
+   ]
+  ]
+ ],
+ "src": {
+  "label": "pack label",
+  "brand": "maker",
+  "derived": "maker",
+  "ifct": "IFCT",
+  "usda": "USDA",
+  "on": "OpenNutrition",
+  "indb": "INDB"
+ },
+ "gestures": [
+  [
+   "Slide along the tab bar",
+   "Scrub between the tabs; the pages follow",
+   "Tap a tab, or keys 1 to 4"
+  ],
+  [
+   "Swipe the title at the top",
+   "The next or previous tab; on Food and the timeline, the day; on a page, back",
+   "The tab bar, the arrow keys, the day strip, or Back"
+  ],
+  [
+   "Swipe a row",
+   "Left removes it, right adds it again",
+   "Tap the row: Remove is inside"
+  ],
+  [
+   "Hold a card",
+   "Peek at what it opens; slide up to keep it open, let go to close",
+   "Tap the card"
+  ],
+  [
+   "Hold a number",
+   "What it means",
+   "The Why link on its card"
+  ],
+  [
+   "Pull down at the top",
+   "Sync, then a strip of what is new",
+   "The sync button at the top"
+  ],
+  [
+   "Hold the + button",
+   "Your three usual foods for this meal",
+   "Tap + for everything"
+  ],
+  [
+   "Spin the dial when weighing in",
+   "A tick every 0.1 kg and a firmer one each kilo",
+   "Tap the number to type, or the arrow keys"
+  ],
+  [
+   "Pinch a logged food",
+   "Its portion snaps to ½, 1, 1½ or 2, with the kcal and protein as you go",
+   "Open the food and tap a portion; or + and - on the row"
+  ],
+  [
+   "Drag along a day's timeline",
+   "A cursor that stops at each event and says what was so then",
+   "Focus the chart: ← and → step, Page Up and Down the days"
+  ],
+  [
+   "Spread a day's timeline",
+   "From the whole day to two hours, and back",
+   "The zoom button, a double tap, or + and -"
+  ],
+  [
+   "Shake the phone",
+   "Undo the last change, after one tap (when turned on below)",
+   "Ctrl+Z, or Undo on the toast"
+  ]
+ ],
+ "mealHours": {
+  "breakfast": [
+   7,
+   11
+  ],
+  "lunch": [
+   12,
+   15
+  ],
+  "snack": [
+   16,
+   18
+  ],
+  "dinner": [
+   19,
+   22
+  ]
+ },
+ "streams": {
+  "food": [
+   "Food log",
+   [
+    "food",
+    "full",
+    "skip"
+   ]
+  ],
+  "body": [
+   "Weigh-ins and waist",
+   [
+    "weights",
+    "waist"
+   ]
+  ],
+  "activity": [
+   "Watch and recovery",
+   [
+    "steps",
+    "stb",
+    "sleep",
+    "sleepx",
+    "rhr",
+    "wx",
+    "ex",
+    "hrv",
+    "hrd",
+    "sth",
+    "lab",
+    "scr"
+   ]
+  ],
+  "training": [
+   "Training",
+   [
+    "lifts",
+    "cardio",
+    "prehab",
+    "swaps"
+   ]
+  ]
+ },
+ "pace": {
+  "maintain": [
+   "Maintain",
+   0,
+   "Hold your weight; train for strength and health."
+  ],
+  "slow": [
+   "Slow",
+   0.4,
+   "Easiest to sustain; best when training hard."
+  ],
+  "steady": [
+   "Steady",
+   0.6,
+   "Fat loss, muscle kept. Recommended."
+  ],
+  "faster": [
+   "Faster",
+   0.8,
+   "Upper end; watch strength and sleep."
+  ]
+ },
+ "programs": {
+  "hfb": {
+   "n": "Full body, three days",
+   "short": "Full body",
+   "blurb": "Each muscle three times a week across three sessions. The default: miss a day and everything has still been trained."
+  },
+  "fb3": {
+   "n": "Full body, three days (Halftone)",
+   "short": "Full body H",
+   "blurb": "Halftone’s version: squat and press, hinge and pull, hips and arms."
+  },
+  "ul4": {
+   "n": "Upper / lower, four days",
+   "short": "Upper / lower",
+   "blurb": "Four sessions, each muscle twice a week with more sets per session."
+  },
+  "ppl3": {
+   "n": "Push / pull / legs, three days",
+   "short": "Push pull legs",
+   "blurb": "One of each a week. Lowest time cost; each muscle once a week is enough to keep, thin for building."
+  },
+  "ppl6": {
+   "n": "Push / pull / legs, six days",
+   "short": "PPL ×2",
+   "blurb": "Highest volume per muscle. It only works if you really train six days."
+  }
+ },
+ "ex": {
+  "incline-db-press": {
+   "bw": false,
+   "hold": false
+  },
+  "machine-chest-press": {
+   "bw": false,
+   "hold": false
+  },
+  "cable-fly": {
+   "bw": false,
+   "hold": false
+  },
+  "pushup": {
+   "bw": true,
+   "hold": false
+  },
+  "landmine-press": {
+   "bw": false,
+   "hold": false
+  },
+  "db-shoulder-press": {
+   "bw": false,
+   "hold": false
+  },
+  "cable-lateral": {
+   "bw": false,
+   "hold": false
+  },
+  "face-pull": {
+   "bw": false,
+   "hold": false
+  },
+  "rear-delt-fly": {
+   "bw": false,
+   "hold": false
+  },
+  "neutral-pulldown": {
+   "bw": false,
+   "hold": false
+  },
+  "chest-supported-row": {
+   "bw": false,
+   "hold": false
+  },
+  "db-row": {
+   "bw": false,
+   "hold": false
+  },
+  "shrug": {
+   "bw": false,
+   "hold": false
+  },
+  "back-extension": {
+   "bw": true,
+   "hold": false
+  },
+  "ez-curl": {
+   "bw": false,
+   "hold": false
+  },
+  "hammer-curl": {
+   "bw": false,
+   "hold": false
+  },
+  "triceps-pushdown": {
+   "bw": false,
+   "hold": false
+  },
+  "skullcrusher": {
+   "bw": false,
+   "hold": false
+  },
+  "cable-crunch": {
+   "bw": false,
+   "hold": false
+  },
+  "pallof-press": {
+   "bw": false,
+   "hold": false
+  },
+  "hip-thrust": {
+   "bw": false,
+   "hold": false
+  },
+  "rdl": {
+   "bw": false,
+   "hold": false
+  },
+  "leg-curl": {
+   "bw": false,
+   "hold": false
+  },
+  "hack-squat": {
+   "bw": false,
+   "hold": false
+  },
+  "leg-press": {
+   "bw": false,
+   "hold": false
+  },
+  "goblet-squat": {
+   "bw": false,
+   "hold": false
+  },
+  "standing-calf": {
+   "bw": false,
+   "hold": false
+  },
+  "seated-calf": {
+   "bw": false,
+   "hold": false
+  },
+  "db-lateral": {
+   "bw": false,
+   "hold": false
+  },
+  "leg-raise": {
+   "bw": true,
+   "hold": false
+  },
+  "side-plank": {
+   "bw": true,
+   "hold": true
+  },
+  "cossack": {
+   "bw": false,
+   "hold": false
+  },
+  "adduction": {
+   "bw": false,
+   "hold": false
+  },
+  "db-bench": {
+   "bw": false,
+   "hold": false
+  },
+  "db-floor-press": {
+   "bw": false,
+   "hold": false
+  },
+  "cable-row": {
+   "bw": false,
+   "hold": false
+  },
+  "split-squat": {
+   "bw": false,
+   "hold": false
+  },
+  "plank": {
+   "bw": true,
+   "hold": true
+  },
+  "dead-bug": {
+   "bw": true,
+   "hold": false
+  },
+  "db-curl": {
+   "bw": false,
+   "hold": false
+  },
+  "band-pulldown": {
+   "bw": false,
+   "hold": false
+  },
+  "glute-bridge": {
+   "bw": false,
+   "hold": false
+  },
+  "half-kneeling-press": {
+   "bw": false,
+   "hold": false
+  },
+  "db-leg-curl": {
+   "bw": false,
+   "hold": false
+  },
+  "db-kickback": {
+   "bw": false,
+   "hold": false
+  }
+ },
+ "mus": {
+  "chest": [
+   "Chest",
+   "Pectoralis major",
+   "Chest"
+  ],
+  "frontDelts": [
+   "Front delts",
+   "Deltoid, anterior",
+   "Shoulders"
+  ],
+  "sideDelts": [
+   "Side delts",
+   "Deltoid, lateral",
+   "Shoulders"
+  ],
+  "rearDelts": [
+   "Rear delts",
+   "Deltoid, posterior",
+   "Shoulders"
+  ],
+  "biceps": [
+   "Biceps",
+   "Biceps brachii",
+   "Arms"
+  ],
+  "triceps": [
+   "Triceps",
+   "Triceps brachii",
+   "Arms"
+  ],
+  "forearms": [
+   "Forearms",
+   "Flexor group",
+   "Arms"
+  ],
+  "abs": [
+   "Abs",
+   "Rectus abdominis",
+   "Core"
+  ],
+  "obliques": [
+   "Obliques",
+   "External oblique",
+   "Core"
+  ],
+  "lats": [
+   "Lats",
+   "Latissimus dorsi",
+   "Back"
+  ],
+  "upperBack": [
+   "Upper back",
+   "Rhomboids, mid traps",
+   "Back"
+  ],
+  "traps": [
+   "Traps",
+   "Upper trapezius",
+   "Back"
+  ],
+  "erectors": [
+   "Lower back",
+   "Erector spinae",
+   "Back"
+  ],
+  "glutes": [
+   "Glutes",
+   "Gluteus maximus",
+   "Hamstrings & glutes"
+  ],
+  "hamstrings": [
+   "Hamstrings",
+   "Biceps femoris and partners",
+   "Hamstrings & glutes"
+  ],
+  "quads": [
+   "Quads",
+   "Quadriceps",
+   "Quads"
+  ],
+  "adductors": [
+   "Adductors",
+   "Adductor group",
+   "Quads"
+  ],
+  "calves": [
+   "Calves",
+   "Gastrocnemius and soleus",
+   "Calves"
+  ]
+ },
+ "groups": [
+  "Quads",
+  "Hamstrings & glutes",
+  "Back",
+  "Chest",
+  "Shoulders",
+  "Arms",
+  "Core",
+  "Calves"
+ ],
+ "sx": {
+  "ok": "Felt fine",
+  "niggle": "Niggle",
+  "pain": "Pain"
+ },
+ "prehab": [
+  [
+   "Cross-body stretch",
+   "2 × 30 s each side",
+   "Targets a tight back of the shoulder, which pushes the ball of the joint forward and up as the arm rises."
+  ],
+  [
+   "Band external rotation",
+   "2 × 15",
+   "Rotator cuff strength: the best-supported conservative treatment for shoulder impingement pain."
+  ],
+  [
+   "Serratus punch",
+   "2 × 12",
+   "Serratus rotates the shoulder blade upward, which opens the space under the acromion as the arm lifts."
+  ],
+  [
+   "Band pull-apart",
+   "2 × 15",
+   "Upper back and rear shoulder, the counterweight to pressing."
+  ],
+  [
+   "Wall slides",
+   "2 × 10",
+   "Moves the arm overhead with the shoulder blade controlled, at no load."
+  ]
+ ],
+ "og": "0001|3/4 sit-up|ab2lb1|\n0002|45° side bend|ob2ab1|\n0003|air bike|ab2|\n0006|alternate heel touchers|ab2ob1|\n0007|alternate lateral pulldown|la2bi1ub1|\n0009|assisted chest dip (kneeling)|ch2tr1fd1|\n0010|assisted hanging knee raise with throw down|ab2lb1|\n0011|assisted hanging knee raise|ab2|\n0012|assisted lying leg raise with lateral throw down|ab2ob1|\n0013|assisted lying leg raise with throw down|ab2qd1|\n0014|assisted motion russian twist|ob2ab1lb1|\n0015|assisted parallel close grip pull-up|la2bi1fa1|\n0016|assisted prone hamstring|hm2gl1lb1|\n0017|assisted pull-up|la2bi1fa1|\n0018|assisted standing triceps extension (with towel)|tr2fd1|\n0019|assisted triceps dip (kneeling)|tr2ch1fd1|\n0020|balance board||m\n0022|barbell pullover to press|la2tr1ch1fd1|\n0023|barbell alternate biceps curl|bi2fa1|\n0024|barbell bench front squat|qd2hm1gl1ca1|\n0025|barbell bench press|ch2tr1fd1|\n0026|barbell bench squat|qd2gl1hm1ca1|\n0027|barbell bent over row|ub2bi1fa1|\n0028|barbell clean and press|qd2hm1gl1fd1tr1|\n0029|barbell clean-grip front squat|qd2gl1hm1ca1ab1|\n0030|barbell close-grip bench press|tr2ch1fd1|\n0031|barbell curl|bi2fa1|\n0032|barbell deadlift|gl2hm1lb1|\n0033|barbell decline bench press|ch2tr1fd1|\n0034|barbell decline bent arm pullover|la2tr1ch1|\n0035|barbell decline close grip to skull press|tr2ch1fd1|\n0036|barbell decline wide-grip press|ch2tr1fd1|\n0037|barbell decline wide-grip pullover|la2tr1ch1|\n0038|barbell drag curl|bi2fa1|\n0039|barbell front chest squat|qd2gl1hm1ca1ab1|\n0040|barbell front raise and pullover|ch2fd1tr1|\n0041|barbell front raise|fd2bi1tr1|\n0042|barbell front squat|qd2gl1hm1ca1ab1|\n0043|barbell full squat|qd2gl1hm1ca1ab1|\n0044|barbell good morning|hm2lb1|\n0045|barbell guillotine bench press|ch2fd1tr1|\n0046|barbell hack squat|qd2gl1hm1ca1|\n0047|barbell incline bench press|ch2fd1tr1|\n0048|barbell incline reverse-grip press|tr2ch1fd1|\n0049|barbell incline row|ub2bi1fa1|\n0050|barbell incline shoulder raise|fd1tp1|\n0051|barbell jefferson squat|qd2gl1hm1ca1|\n0052|barbell jm bench press|tr2ch1fd1|\n0053|barbell jump squat|qd2gl1hm1ca1|\n0054|barbell lunge|gl2qd1hm1ca1|\n0055|barbell lying close-grip press|tr2ch1fd1|\n0056|barbell lying close-grip triceps extension|tr2fd1|\n0057|barbell lying extension|tr2fd1|\n0058|barbell lying lifting (on hip)|gl2hm1qd1|\n0059|barbell lying preacher curl|bi2fa1|\n0060|barbell lying triceps extension skull crusher|tr2fd1|\n0061|barbell lying triceps extension|tr2fd1|\n0063|barbell narrow stance squat|qd2gl1hm1ca1|\n0064|barbell one arm bent over row|ub2bi1fa1|\n0065|barbell one arm floor press|tr2ch1fd1|\n0066|barbell one arm side deadlift|gl2hm1qd1lb1|\n0067|barbell one arm snatch|fd2tp1fa1ab1|\n0068|barbell one leg squat|qd2gl1hm1ca1|\n0069|barbell overhead squat|qd2gl1hm1ca1ab1|\n0070|barbell preacher curl|bi2fa1|\n0071|barbell press sit-up|ab2fd1ch1|\n0072|barbell prone incline curl|bi2fa1|\n0073|barbell pullover|la2ch1tr1|\n0074|barbell rack pull|gl2hm1lb1|\n0075|barbell rear delt raise|rd2tp1ub1|\n0076|barbell rear delt row|rd2tp1ub1bi1|\n0077|barbell rear lunge v. 2|gl2qd1hm1ca1|\n0078|barbell rear lunge|gl2qd1hm1ca1|\n0079|barbell revers wrist curl v. 2|fa2bi1|\n0080|barbell reverse curl|bi2fa1|\n0081|barbell reverse preacher curl|bi2fa1|\n0082|barbell reverse wrist curl|fa2bi1|\n0083|barbell rollerout from bench|ab2fd1tr1|\n0084|barbell rollerout|ab2lb1|\n0085|barbell romanian deadlift|hm2gl1lb1|\n0086|barbell seated behind head military press|fd2tr1ub1|\n0087|barbell seated bradford rocky press|fd2tr1ub1|\n0088|barbell seated calf raise|ca2hm1qd1|\n0089|barbell seated close-grip concentration curl|bi2fa1|\n0090|barbell seated good morning|hm2gl1lb1|\n0091|barbell seated overhead press|fd2tr1ub1|\n0092|barbell seated overhead triceps extension|tr2fd1|\n0094|barbell seated twist|ob2ab1lb1|\n0095|barbell shrug|tp2fd1|\n0096|barbell side bent v. 2|ob2ab1lb1|\n0097|barbell side split squat v. 2|qd2gl1hm1ca1|\n0098|barbell side split squat|qd2gl1hm1ca1|\n0099|barbell single leg split squat|qd2gl1hm1ca1|\n0100|barbell skier|fd2tr1ab1|\n0101|barbell speed squat|qd2gl1hm1ca1|\n0102|barbell squat (on knees)|qd2gl1hm1ca1|\n0103|barbell standing ab rollerout|ab2fd1lb1|\n0104|barbell standing back wrist curl|fa2bi1fd1|\n0105|barbell standing bradford press|fd2tr1ub1|\n0106|barbell standing close grip curl|bi2fa1|\n0107|barbell standing front raise over head|fd2tr1ub1|\n0108|barbell standing leg calf raise|ca2hm1gl1|\n0109|barbell standing overhead triceps extension|tr2fd1|\n0110|barbell standing reverse grip curl|bi2fa1|\n0111|barbell standing rocking leg calf raise|ca2hm1qd1|\n0112|barbell standing twist|ob2ab1lb1|\n0113|barbell standing wide-grip curl|bi2fa1fd1|\n0114|barbell step-up|gl2qd1hm1ca1|\n0115|barbell stiff leg good morning|hm2gl1lb1|\n0116|barbell straight leg deadlift|hm2gl1lb1|\n0117|barbell sumo deadlift|gl2hm1qd1lb1|\n0118|barbell reverse grip bent over row|ub2bi1fa1|\n0119|barbell upright row v. 2|sd2tp1bi1|\n0120|barbell upright row|sd2tp1bi1|\n0121|barbell upright row v. 3|sd2tp1bi1|\n0122|barbell wide bench press|ch2fd1tr1|\n0123|barbell wide-grip upright row|sd2tp1bi1|\n0124|barbell wide squat|qd2gl1hm1ca1|\n0125|barbell wrist curl v. 2|fa2bi1|\n0126|barbell wrist curl|fa2bi1|\n0127|barbell zercher squat|qd2gl1hm1ca1ab1|\n0128|battling ropes|fd2fa1ab1|c\n0129|bench dip (knees bent)|tr2ch1fd1|\n0130|bench hip extension|gl2hm1|\n0137|body-up|tr2ch1fd1|\n0138|bottoms-up|ab2ob1|\n0139|biceps narrow pull-ups|bi2fa1fd1|\n0140|biceps pull-up|bi2fa1fd1|\n0148|cable alternate shoulder press|fd2tr1ub1|\n0149|cable alternate triceps extension|tr2fd1|\n0150|cable bar lateral pulldown|la2bi1ub1rd1|\n0151|cable bench press|ch2tr1fd1|\n0152|cable concentration extension (on knee)|tr2fa1|\n0153|cable cross-over lateral pulldown|la2bi1ub1rd1|\n0154|cable cross-over revers fly|fd2ub1tp1|\n0155|cable cross-over variation|ch2fd1tr1|\n0157|cable deadlift|gl2hm1qd1lb1|\n0158|cable decline fly|ch2fd1tr1|\n0159|cable decline seated wide-grip row|ub2bi1fa1|\n0160|cable floor seated wide-grip row|ub2bi1fa1|\n0161|cable forward raise|fd2tr1fa1|\n0162|cable front raise|fd2tr1fa1|\n0164|cable front shoulder raise|fd2tp1bi1|\n0165|cable hammer curl (with rope)|bi2fa1|\n0167|cable high row (kneeling)|la2ub1bi1fd1|\n0168|cable hip adduction|ad2gl1qd1|\n0169|cable incline bench press|ch2fd1tr1|\n0170|cable incline fly (on stability ball)|ch2fd1tr1|\n0171|cable incline fly|ch2fd1tr1|\n0172|cable incline pushdown|la2tr1fd1|\n0173|cable incline triceps extension|tr2fd1|\n0174|cable judo flip|ab2ob1fd1|\n0175|cable kneeling crunch|ab2ob1|\n0176|cable kneeling triceps extension|tr2fd1|\n0177|cable lateral pulldown (with rope attachment)|la2bi1fa1|\n0178|cable lateral raise|sd2tp1tr1|\n0179|cable low fly|ch2fd1tr1|\n0180|cable low seated row|ub2bi1fa1|\n0182|cable lying close-grip curl|bi2fa1|\n0184|cable lying extension pullover (with rope attachment)|la2tr1fd1|\n0185|cable lying fly|ch2fd1tr1|\n0186|cable lying triceps extension v. 2|tr2fd1|\n0188|cable middle fly|ch2fd1tr1|\n0189|cable one arm bent over row|ub2bi1fa1|\n0190|cable one arm curl|bi2fa1|\n0191|cable one arm lateral bent-over|sd2ch1tp1|\n0192|cable one arm lateral raise|sd2tp1tr1|\n0193|cable one arm straight back high row (kneeling)|la2ub1bi1fd1|\n0194|cable overhead triceps extension (rope attachment)|tr2fd1|\n0195|cable preacher curl|bi2fa1|\n0196|cable pull through (with rope)|gl2hm1lb1|\n0197|cable pulldown (pro lat bar)|la2bi1fa1|\n0198|cable pulldown|la2bi1fa1|\n0199|cable pushdown (straight arm) v. 2|la2tr1fd1|\n0200|cable pushdown (with rope attachment)|tr2fa1|\n0201|cable pushdown|tr2fa1|\n0202|cable rear delt row (stirrups)|rd2tp1ub1bi1|\n0203|cable rear delt row (with rope)|rd2tp1ub1bi1|\n0204|cable rear drive|tr2rd1ub1|\n0205|cable rear pulldown|la2bi1ub1rd1|\n0206|cable reverse curl|bi2fa1|\n0207|cable reverse-grip pushdown|tr2fa1|\n0208|cable reverse-grip straight back seated high row|la2ub1bi1fa1|\n0209|cable reverse preacher curl|bi2fa1|\n0210|cable reverse wrist curl|fa2|\n0211|cable russian twists (on stability ball)|ob2ab1lb1|\n0212|cable seated crunch|ab2ob1|\n0213|cable seated high row (v-bar)|la2bi1ub1rd1|\n0214|cable seated one arm alternate row|ub2bi1fa1|\n0215|cable seated rear lateral raise|rd2tp1ub1|\n0216|cable seated shoulder internal rotation|fd2tr1|\n0218|cable seated wide-grip row|ub2bi1fa1|\n0219|cable shoulder press|fd2tr1ub1|\n0220|cable shrug|tp2fd1|\n0221|cable side bend crunch (bosu ball)|ob2ab1|\n0222|cable side bend|ob2ab1|\n0223|cable side crunch|ob2ab1|\n0224|cable standing back wrist curl|fa2bi1|\n0225|cable standing cross-over high reverse fly|rd2tp1ub1|\n0226|cable standing crunch|ab2ob1|\n0227|cable standing fly|ch2fd1tr1|\n0228|cable standing hip extension|gl2hm1qd1|\n0229|cable standing inner curl|bi2fa1|\n0230|cable standing lift|ab2ob1lb1|\n0231|cable standing one arm triceps extension|tr2fd1|\n0232|cable standing pulldown (with rope)|bi2fa1fd1|\n0233|cable standing rear delt row (with rope)|rd2tp1ub1bi1|\n0234|cable standing row (v-bar)|ub2bi1fd1|\n0235|cable standing shoulder external rotation|fd2tp1|\n0236|cable standing twist row (v-bar)|ub2bi1fd1|\n0237|cable straight arm pulldown (with rope)|la2bi1fa1|\n0238|cable straight arm pulldown|la2fd1bi1|\n0239|cable straight back seated row|ub2bi1fa1fd1|\n0240|cable supine reverse fly|rd2tp1ub1|\n0241|cable triceps pushdown (v-bar)|tr2fa1|\n0242|cable tuck reverse crunch|ab2|\n0243|cable twist|ob2ab1|\n0244|cable twisting pull|la2fd1bi1|\n0245|cable underhand pulldown|la2bi1fa1|\n0246|cable upright row|sd2tp1bi1|\n0247|cable wrist curl|fa2bi1|\n0248|cambered bar lying row|ub2bi1fa1|\n0251|chest dip|ch2tr1fd1|\n0253|chin-ups (narrow parallel grip)|la2ub1bi1fa1|\n0257|circles knee stretch||m\n0258|clock push-up|ch2tr1fd1ab1|\n0259|close-grip push-up|tr2ch1fd1|\n0260|cocoons|ab2lb1|\n0262|cross body crunch|ab2ob1|\n0267|crunch (hands overhead)|ab2|\n0271|crunch (on stability ball)|ab2|\n0272|crunch (on stability ball, arms straight)|ab2|\n0274|crunch floor|ab2|\n0276|dead bug|ab2lb1|\n0277|decline crunch|ab2|\n0279|decline push-up|ch2tr1fd1|\n0282|decline sit-up|ab2lb1|\n0283|diamond push-up|tr2ch1fd1|\n0284|donkey calf raise|ca2hm1gl1|\n0285|dumbbell alternate biceps curl|bi2fa1|\n0286|dumbbell alternate side press|fd2tr1ab1|\n0287|dumbbell arnold press v. 2|fd2tr1ch1|\n0288|dumbbell around pullover|ch2tr1la1|\n0289|dumbbell bench press|ch2tr1fd1|\n0290|dumbbell bench seated press|fd2tr1ch1|\n0291|dumbbell bench squat|qd2gl1hm1ca1|\n0292|dumbbell one arm bent-over row|ub2bi1fa1|\n0293|dumbbell bent over row|ub2bi1fa1|\n0294|dumbbell biceps curl|bi2fa1|\n0295|dumbbell clean|gl2hm1qd1ca1|\n0296|dumbbell close-grip press|tr2ch1fd1|\n0297|dumbbell concentration curl|bi2fa1|\n0298|dumbbell cross body hammer curl|bi2fa1|\n0299|dumbbell cuban press|fd2tr1ub1|\n0300|dumbbell deadlift|gl2hm1lb1|\n0301|dumbbell decline bench press|ch2tr1fd1|\n0302|dumbbell decline fly|ch2fd1|\n0303|dumbbell decline hammer press|ch2tr1fd1|\n0304|dumbbell decline shrug v. 2|tp2fd1ub1|\n0305|dumbbell decline shrug|tp2fd1ub1|\n0306|dumbbell decline triceps extension|tr2fd1|\n0307|dumbbell decline twist fly|ch2fd1tr1|\n0308|dumbbell fly|ch2fd1|\n0309|dumbbell front raise v. 2|fd2tp1bi1|\n0310|dumbbell front raise|fd2bi1tp1|\n0311|dumbbell full can lateral raise|sd2tp1|\n0312|dumbbell hammer curl v. 2|bi2fa1|\n0313|dumbbell hammer curl|bi2fa1|\n0314|dumbbell incline bench press|ch2fd1tr1|\n0315|dumbbell incline biceps curl|bi2fa1|\n0316|dumbbell incline breeding|ch2fd1tr1|\n0317|dumbbell incline curl v. 2|bi2fa1|\n0318|dumbbell incline curl|bi2fa1|\n0319|dumbbell incline fly|ch2fd1|\n0320|dumbbell incline hammer curl|bi2fa1|\n0321|dumbbell incline hammer press|ch2fd1tr1|\n0322|dumbbell incline inner biceps curl|bi2fa1|\n0323|dumbbell incline one arm lateral raise|sd2tp1tr1|\n0324|dumbbell incline palm-in press|ch2fd1tr1|\n0325|dumbbell incline raise|fd2tp1tr1|\n0326|dumbbell incline rear lateral raise|rd2tp1ub1|\n0327|dumbbell incline row|ub2bi1fd1|\n0328|dumbbell incline shoulder raise|fd1tp1|\n0329|dumbbell incline shrug|tp2fd1|\n0330|dumbbell incline triceps extension|tr2fd1|\n0331|dumbbell incline twisted flyes|ch2fd1tr1|\n0332|dumbbell iron cross|fd2tr1ch1|\n0333|dumbbell kickback|tr2fd1|\n0334|dumbbell lateral raise|sd2tp1|\n0335|dumbbell lateral to front raise|sd2tp1bi1|\n0336|dumbbell lunge|gl2qd1hm1ca1|\n0337|dumbbell lying extension (across face)|tr2fd1|\n0338|dumbbell lying elbow press|tr2ch1fd1|\n0339|dumbbell lying femoral|hm2gl1|\n0340|dumbbell lying hammer press|ch2tr1fd1|\n0341|dumbbell lying one arm deltoid rear|rd2tp1ub1|\n0342|dumbbell lying one arm press v. 2|ch2tr1fd1|\n0343|dumbbell lying one arm press|ch2tr1fd1|\n0344|dumbbell lying one arm pronated triceps extension|tr2fd1|\n0345|dumbbell lying one arm rear lateral raise|rd2tp1ub1|\n0346|dumbbell lying one arm supinated triceps extension|tr2fa1|\n0347|dumbbell lying pronation|fa2bi1fd1|\n0348|dumbbell lying rear lateral raise|rd2tp1ub1|\n0349|dumbbell lying supination|fa2bi1fd1|\n0350|dumbbell lying supine curl|bi2fa1|\n0351|dumbbell lying triceps extension|tr2fd1|\n0352|dumbbell neutral grip bench press|ch2tr1fd1|\n0353|dumbbell one arm concentration curl (on stability ball)|bi2fa1|\n0354|dumbbell one arm kickback|tr2fd1|\n0355|dumbbell one arm lateral raise|sd2tp1tr1|\n0356|dumbbell one arm lateral raise with support|sd2tp1|\n0358|dumbbell one arm reverse wrist curl|fa2|\n0359|dumbbell one arm reverse fly (with support)|rd2tp1ub1|\n0360|dumbbell one arm shoulder press v. 2|fd2tr1ub1|\n0361|dumbbell one arm shoulder press|fd2tr1ub1|\n0362|dumbbell one arm triceps extension (on bench)|tr2fd1|\n0363|dumbbell one arm upright row|sd2tp1bi1|\n0364|dumbbell one arm wrist curl|fa2bi1|\n0365|dumbbell over bench neutral wrist curl|fa2bi1|\n0366|dumbbell over bench one arm neutral wrist curl|fa2bi1|\n0367|dumbbell over bench one arm wrist curl|fa2bi1fd1|\n0368|dumbbell over bench revers wrist curl|fa2bi1|\n0369|dumbbell over bench wrist curl|fa2bi1|\n0370|dumbbell peacher hammer curl|bi2fa1|\n0371|dumbbell plyo squat|qd2gl1hm1ca1|\n0372|dumbbell preacher curl|bi2fa1|\n0373|dumbbell pronate-grip triceps extension|tr2fa1|\n0374|dumbbell prone incline curl|bi2fa1|\n0375|dumbbell pullover|ch2la1tr1|\n0376|dumbbell raise|fd2tp1ub1|\n0377|dumbbell rear delt row_shoulder|rd2tp1ub1|\n0378|dumbbell rear fly|rd2tp1ub1|\n0379|dumbbell rear lateral raise (support head)|rd2tp1ub1|\n0380|dumbbell rear lateral raise|rd2tp1ub1|\n0381|dumbbell rear lunge|gl2qd1hm1ca1|\n0382|dumbbell revers grip biceps curl|bi2fa1|\n0383|dumbbell reverse fly|rd2tp1ub1|\n0384|dumbbell reverse preacher curl|bi2fa1|\n0385|dumbbell reverse wrist curl|fa2bi1|\n0386|dumbbell rotation reverse fly|rd2tp1ub1|\n0387|dumbbell seated alternate front raise|fd2tp1bi1|\n0388|dumbbell seated alternate press|fd2tr1ch1|\n0389|dumbbell seated bench extension|tr2fd1|\n0390|dumbbell seated biceps curl (on stability ball)|bi2fa1|\n0391|dumbbell seated curl|bi2fa1|\n0392|dumbbell seated front raise|fd2tp1bi1|\n0393|dumbbell seated inner biceps curl|bi2fa1|\n0394|dumbbell seated kickback|tr2fd1|\n0395|dumbbell seated lateral raise v. 2|sd2tp1tr1|\n0396|dumbbell seated lateral raise|sd2tp1ub1|\n0397|dumbbell seated neutral wrist curl|fa2bi1|\n0398|dumbbell seated one arm kickback|tr2fd1|\n0399|dumbbell seated one arm rotate|fa2fd1bi1|\n0400|dumbbell seated one leg calf raise|ca2hm1gl1|\n0401|dumbbell seated palms up wrist curl|fa2bi1fd1|\n0402|dumbbell seated preacher curl|bi2fa1|\n0403|dumbbell seated revers grip concentration curl|bi2fa1|\n0404|dumbbell seated shoulder press (parallel grip)|fd2tr1ub1|\n0405|dumbbell seated shoulder press|fd2tr1ub1|\n0406|dumbbell shrug|tp2fd1|\n0407|dumbbell side bend|ob2ab1|\n0408|dumbbell side lying one hand raise|fd2tp1ub1|\n0409|dumbbell single leg calf raise|ca2|\n0410|dumbbell single leg split squat|qd2gl1hm1ca1|\n0411|dumbbell single leg squat|qd2gl1hm1ca1|\n0413|dumbbell squat|qd2gl1hm1ca1|\n0414|dumbbell standing alternate overhead press|fd2tr1ab1|\n0415|dumbbell standing alternate raise|fd2tp1fa1|\n0416|dumbbell standing biceps curl|bi2fa1|\n0417|dumbbell standing calf raise|ca2|\n0418|dumbbell standing concentration curl|bi2fa1|\n0419|dumbbell standing front raise above head|fd2tp1bi1|\n0420|dumbbell standing kickback|tr2fd1|\n0421|dumbbell standing one arm concentration curl|bi2fa1|\n0422|dumbbell standing one arm curl (over incline bench)|bi2fa1|\n0423|dumbbell standing one arm extension|tr2fd1|\n0424|dumbbell standing one arm palm in press|fd2tr1ab1|\n0425|dumbbell standing one arm reverse curl|bi2fa1|\n0426|dumbbell standing overhead press|fd2tr1ub1|\n0427|dumbbell standing palms in press|fd2tr1ch1|\n0428|dumbbell standing preacher curl|bi2fa1|\n0429|dumbbell standing reverse curl|bi2fa1|\n0430|dumbbell standing triceps extension|tr2fd1|\n0431|dumbbell step-up|gl2qd1hm1ca1|\n0432|dumbbell stiff leg deadlift|hm2gl1lb1|\n0433|dumbbell straight arm pullover|ch2la1tr1|\n0434|dumbbell straight leg deadlift|hm2gl1lb1|\n0436|dumbbell tate press|tr2fd1|\n0437|dumbbell upright row|sd2tp1bi1|\n0438|dumbbell w-press|fd2tr1ch1|\n0439|dumbbell zottman curl|bi2fa1|\n0443|elbow-to-knee|ab2ob1|\n0445|ez barbell anti gravity press|fd2tr1ch1|\n0446|ez barbell close-grip curl|bi2fa1|\n0447|ez barbell curl|bi2fa1|\n0448|ez barbell decline close grip face press|tr2ch1fd1|\n0449|ez barbell incline triceps extension|tr2fd1|\n0450|ez barbell jm bench press|tr2ch1fd1|\n0451|ez barbell reverse grip curl|bi2fa1|\n0452|ez barbell reverse grip preacher curl|bi2fa1|\n0453|ez barbell seated triceps extension|tr2fd1|\n0454|ez barbell spider curl|bi2fa1|\n0455|finger curls|fa2|\n0456|flexion leg sit up (bent knee)|ab2|\n0457|flexion leg sit up (straight arm)|ab2qd1|\n0458|floor fly (with barbell)|ch2fd1tr1|\n0459|flutter kicks|ab2gl1|\n0464|front plank with twist|ob2ab1fd1|\n0466|gironda sternum chin|la2bi1ub1rd1|\n0467|gorilla chin|ab2fa1bi1|\n0469|groin crunch|ab2ad1|\n0471|handstand push-up|fd2tr1ch1ab1|\n0472|hanging leg raise|ab2|\n0473|hanging pike|ab2fd1|\n0474|hanging straight leg hip raise|ab2|\n0475|hanging straight leg raise|ab2|\n0476|hanging straight twisting leg hip raise|ob2ab1|\n0484|hip raise (bent knee)|ab2gl1hm1|\n0488|hyperextension (on bench)|lb2gl1hm1|\n0489|hyperextension|lb2gl1hm1|\n0490|incline close-grip push-up|tr2ch1fd1|\n0491|incline leg hip raise (leg straight)|ab2|\n0492|incline push up depth jump|ch2tr1fd1ab1|\n0493|incline push-up|ch2tr1fd1|\n0494|incline reverse grip push-up|ch2tr1fd1|\n0495|incline twisting sit-up|ob2ab1|\n0496|inverse leg curl (bench support)|hm2gl1ca1|\n0497|inverted row v. 2|ub2bi1fa1|\n0498|inverted row with straps|ub2bi1fa1|\n0499|inverted row|ub2bi1fa1|\n0500|isometric wipers|ch2fd1tr1ab1|\n0501|jack burpee|qd1hm1ca1fd1tr1ab1|c\n0507|jackknife sit-up|ab2|\n0508|janda sit-up|ab2lb1|\n0513|jump squat v. 2|qd2gl1hm1ca1|\n0514|jump squat|qd2gl1hm1ca1|\n0517|kettlebell advanced windmill|ob2ab1fd1|\n0518|kettlebell alternating hang clean|fa2fd1tp1ab1|\n0519|kettlebell alternating press on floor|ch2fd1tr1|\n0520|kettlebell alternating press|fd2tr1ab1|\n0521|kettlebell alternating renegade row|ub2ab1fd1|\n0522|kettlebell alternating row|ub2bi1fa1|\n0523|kettlebell arnold press|fd2tr1ub1|\n0524|kettlebell bent press|ab2fd1tr1ob1|\n0525|kettlebell bottoms up clean from the hang position|bi2fa1fd1|\n0526|kettlebell double alternating hang clean|bi2fa1fd1|\n0527|kettlebell double jerk|fd2tr1ab1|\n0528|kettlebell double push press|fd2tr1ab1|\n0529|kettlebell double snatch|fd2tp1fa1ab1|\n0530|kettlebell double windmill|ob2ab1fd1hm1|\n0531|kettlebell extended range one arm press on floor|ch2tr1fd1|\n0532|kettlebell figure 8|ab2fd1fa1|\n0533|kettlebell front squat|qd2gl1hm1ca1|\n0534|kettlebell goblet squat|qd2gl1hm1ca1|\n0535|kettlebell hang clean|hm2gl1qd1ca1|\n0536|kettlebell lunge pass through|gl2qd1hm1ca1|\n0537|kettlebell one arm clean and jerk|fd2tr1ab1|\n0538|kettlebell one arm jerk|fd2tr1ab1|\n0539|kettlebell one arm military press to the side|fd2tr1ab1|\n0540|kettlebell one arm push press|fd2tr1ab1|\n0541|kettlebell one arm row|ub2bi1fa1|\n0542|kettlebell one arm snatch|fd2tp1fa1ab1|\n0543|kettlebell pirate supper legs|fd2tr1fa1|\n0544|kettlebell pistol squat|qd2gl1hm1ca1|\n0545|kettlebell plyo push-up|ch2tr1fd1ab1|\n0546|kettlebell seated press|fd2tr1ab1|\n0547|kettlebell seesaw press|fd2tr1ab1|\n0548|kettlebell sumo high pull|tp2fd1gl1hm1|\n0549|kettlebell swing|gl2hm1ab1|\n0550|kettlebell thruster|fd2qd1gl1ab1|\n0551|kettlebell turkish get up (squat style)|qd2gl1hm1ab1|\n0552|kettlebell two arm clean|fd2tp1fa1|\n0553|kettlebell two arm military press|fd2tr1ub1|\n0554|kettlebell windmill|ob2ab1fd1|\n0555|kick out sit|hm2qd1gl1|\n0558|kipping muscle up|la2bi1tr1fd1ab1|\n0562|landmine 180|ob2ab1qd1|\n0570|leg pull in flat bench|ab2lb1|\n0571|lever alternating narrow grip seated row|ub2bi1fa1|\n0572|lever assisted chin-up|la2bi1fa1|\n0573|lever back extension|lb2gl1hm1|\n0574|lever bent over row|ub2bi1fa1|\n0575|lever bicep curl|bi2fa1|\n0576|lever chest press|ch2tr1fd1|\n0577|lever chest press|ch2tr1fd1|\n0578|lever deadlift|gl2hm1qd1|\n0579|lever front pulldown|la2bi1ub1rd1|\n0580|lever gripless shrug|tp2fd1fa1|\n0581|lever high row|la2ub1bi1rd1|\n0582|lever kneeling leg curl|hm2gl1|\n0583|lever kneeling twist|ob2ab1lb1|\n0584|lever lateral raise|sd2tp1ub1|\n0585|lever leg extension|qd2hm1|\n0586|lever lying leg curl|hm2ca1|\n0587|lever military press|fd2tr1ch1|\n0588|lever narrow grip seated row|ub2bi1fa1|\n0589|lever one arm bent over row|ub2bi1fa1|\n0590|lever one arm shoulder press|fd2tr1ub1|\n0591|lever overhand triceps dip|tr2ch1fd1|\n0592|lever preacher curl|bi2fa1|\n0593|lever reverse hyperextension|gl2hm1lb1|\n0594|lever seated calf raise|ca2|\n0595|lever seated crunch (chest pad)|ab2ob1|\n0596|lever seated fly|ch2fd1tp1|\n0597|lever seated hip abduction|gl2hm1|\n0598|lever seated hip adduction|ad2hm1gl1|\n0599|lever seated leg curl|hm2ca1|\n0600|lever seated leg raise crunch|ab2|\n0601|lever seated reverse fly (parallel grip)|rd2tp1ub1|\n0602|lever seated reverse fly|rd2tp1ub1|\n0603|lever shoulder press|fd2tr1ch1|\n0604|lever shrug|tp2fd1|\n0605|lever standing calf raise|ca2|\n0606|lever t bar row|ub2bi1fa1|\n0607|lever triceps extension|tr2fd1|\n0609|london bridge|ub2fd1bi1fa1|\n0613|lying (side) quads stretch||m\n0620|lying leg raise flat bench|ab2|\n0624|march sit (wall)|qd2gl1hm1ca1|\n0627|mixed grip chin-up|la2bi1fa1|\n0628|monster walk|gl2hm1qd1|\n0630|mountain climber|ab1fd1tr1|c\n0631|muscle up|la2bi1tr1fd1ch1|\n0634|negative crunch|ab2|\n0635|oblique crunches floor|ob2ab1|\n0636|olympic barbell hammer curl|bi2fa1|\n0637|olympic barbell triceps extension|tr2fd1|\n0638|one arm chin-up|la2bi1fa1|\n0639|one arm dip|tr2ch1fd1|\n0640|one arm slam (with medicine ball)|ab2fd1ub1|\n0641|otis up|ab2lb1|\n0642|outside leg kick push-up|ch2gl1qd1hm1ca1|\n0643|overhead triceps stretch||m\n0648|power clean|hm2gl1qd1ca1|\n0650|pull-in (on stability ball)|ab2|\n0651|pull up (neutral grip)|la2bi1fa1|\n0652|pull-up|la2bi1fa1|\n0653|push-up (bosu ball)|ch2tr1fd1ab1|\n0655|push-up (on stability ball)|ch2tr1fd1ab1|\n0656|push-up (on stability ball)|ch2tr1fd1ab1|\n0658|push-up (wall) v. 2|ch2tr1fd1|\n0659|push-up (wall)|ch2tr1fd1|\n0660|push-up close-grip off dumbbell|tr2ch1fd1|\n0661|push-up inside leg kick|ch2gl1qd1hm1ca1ab1|\n0662|push-up|ch2tr1fd1ab1|\n0663|push-up medicine ball|ch2tr1fd1ab1|\n0664|push-up to side plank|ob2ab1fd1ch1tr1|\n0666|raise single arm push-up|ch2tr1fd1ab1|\n0668|rear decline bridge|gl2hm1lb1|h\n0669|rear deltoid stretch||m\n0670|rear pull-up|la2bi1fa1|\n0672|reverse dip|tr2ch1fd1|\n0673|reverse grip machine lat pulldown|la2bi1fa1|\n0674|reverse grip pull-up|la2bi1fa1|\n0675|reverse hyper extension (on stability ball)|gl2hm1lb1|\n0677|ring dips|tr2ch1fd1|\n0678|rocky pull-up pulldown|la2bi1fa1|\n0680|rope climb|la2ub1fa1bi1fd1|\n0684|run (equipment)|qd1hm1ca1|c\n0685|run|qd1hm1ca1|c\n0687|russian twist|ob2ab1|\n0688|scapular pull-up|ub2tp1bi1rd1|\n0689|seated leg raise|ab2|\n0690|seated lower back stretch||m\n0691|seated side crunch (wall)|ob2ab1|\n0696|self assisted inverse leg curl (on floor)|hm2gl1ca1|\n0697|self assisted inverse leg curl|hm2gl1ca1|\n0699|shoulder tap push-up|ch2tr1ab1|\n0705|side bridge v. 2|ob2ab1gl1|h\n0709|side hip (on parallel bars)|ob2ab1|\n0710|side hip abduction|gl2qd1|\n0716|side push neck stretch||m\n0717|side push-up|tr2fd1ch1ab1|\n0720|side-to-side chin|la2bi1fa1|\n0721|side wrist pull stretch||m\n0725|single arm push-up|ch2tr1fd1ab1|\n0727|single leg calf raise (on a dumbbell)|ca2|\n0730|single leg platform slide|hm2gl1qd1|\n0735|sit-up v. 2|ab2|\n0738|sled 45° calf press|ca2hm1|\n0739|sled 45° leg press|qd2gl1hm1ca1|\n0740|sled 45° leg wide press|gl2qd1hm1ca1|\n0741|sled closer hack squat|qd2gl1hm1ca1|\n0742|sled forward angled calf raise|ca2hm1gl1|\n0743|sled hack squat|qd2gl1hm1ca1|\n0744|sled lying squat|qd2gl1hm1ca1|\n0746|smith back shrug|tp2fd1|\n0747|smith behind neck press|fd2tr1ub1|\n0748|smith bench press|ch2tr1fd1|\n0749|smith bent knee good morning|hm2gl1lb1|\n0750|smith chair squat|qd2gl1hm1ca1|\n0751|smith close-grip bench press|tr2ch1fd1|\n0752|smith deadlift|gl2hm1qd1lb1|\n0753|smith decline bench press|ch2tr1fd1|\n0754|smith decline reverse-grip press|ch2tr1fd1|\n0755|smith hack squat|qd2gl1hm1ca1|\n0756|smith hip raise|ab2gl1hm1|\n0757|smith incline bench press|ch2fd1tr1|\n0758|smith incline reverse-grip press|ch2tr1fd1|\n0759|smith incline shoulder raises|fd1tp1|\n0760|smith leg press|qd2gl1hm1ca1|\n0761|smith narrow row|ub2bi1rd1|\n0762|smith rear delt row|rd2tp1ub1bi1|\n0763|smith reverse calf raises|ca2hm1|\n0764|smith reverse-grip press|ch2tr1fd1|\n0765|smith seated shoulder press|fd2tr1ub1|\n0766|smith shoulder press|fd2tr1ub1|\n0767|smith shrug|tp2fd1|\n0768|smith single leg split squat|qd2gl1hm1|\n0769|smith sprint lunge|gl2qd1hm1ca1|\n0770|smith squat|qd2gl1hm1ca1|\n0771|smith standing back wrist curl|fa2bi1tr1|\n0772|smith standing behind head military press|fd2tr1ub1|\n0773|smith standing leg calf raise|ca2hm1gl1|\n0774|smith standing military press|fd2tr1ub1|\n0775|smith upright row|sd2tp1bi1|\n0776|snatch pull|qd2hm1gl1ca1|\n0777|spell caster|ab2ob1lb1|\n0778|spider crawl push up|ch2gl1ab1fd1|\n0786|squat jerk|qd2gl1hm1ca1ab1|\n0788|standing behind neck press|fd2tr1ub1|\n0794|standing lateral stretch||m\n0795|standing single leg curl|hm2gl1|\n0796|standing wheel rollerout|ab2lb1fd1|\n0798|stationary bike walk|qd1hm1ca1|c\n0803|superman push-up|ch2ab1fd1|\n0805|suspended abdominal fallout|ab2ob1|\n0806|suspended push-up|ch2tr1fd1ab1|\n0807|suspended reverse crunch|ab2|\n0808|suspended row|ub2bi1fd1|\n0809|suspended split squat|qd2gl1hm1ca1|\n0811|trap bar deadlift|gl2hm1qd1lb1|\n0812|triceps dip (bench leg)|tr2ch1fd1|\n0813|triceps dip (between benches)|tr2ch1fd1|\n0814|triceps dip|tr2ch1fd1|\n0815|triceps dips floor|tr2ch1fd1|\n0816|triceps press|tr2fd1|\n0817|triceps stretch||m\n0818|twin handle parallel grip lat pulldown|la2bi1ub1rd1|\n0826|vertical leg raise (on parallel bars)|ab2|\n0830|weighted bench dip|tr2ch1fd1|\n0832|weighted crunch|ab2ob1|\n0833|weighted donkey calf raise|ca2hm1gl1|\n0834|weighted front raise|fd2bi1fa1|\n0835|weighted hyperextension (on stability ball)|lb2gl1hm1|\n0840|weighted overhead crunch (on stability ball)|ab2ob1lb1|\n0841|weighted pull-up|la2bi1fa1|\n0844|weighted round arm|fd2tr1ub1|\n0845|weighted russian twist (legs up)|ob2ab1|\n0846|weighted russian twist|ob2ab1lb1|\n0847|weighted seated bicep curl (on stability ball)|bi2fa1|\n0849|weighted seated twist (on stability ball)|ob2ab1lb1|\n0850|weighted side bend (on stability ball)|ob2ab1lb1|\n0851|weighted sissy squat|qd2gl1hm1ca1|\n0852|weighted squat|qd2gl1hm1ca1|\n0853|weighted standing curl|bi2fa1|\n0854|weighted standing hand squeeze|fa2bi1tr1|\n0856|weighted svend press|ch2fd1tr1|\n0857|wheel rollerout|ab2lb1|\n0858|wind sprints|ab2qd1hm1ca1|c\n0859|wrist rollerer|fa2bi1tr1|\n0860|cable kickback|tr2fd1|\n0861|cable seated row|ub2bi1fa1|\n0862|cable twist (up-down)|ob2ab1lb1|\n0863|dumbbell lying external shoulder rotation||m\n0864|dumbbell upright shoulder external rotation|fd2tp1|\n0865|lying leg-hip raise|ab2|\n0866|weighted hanging leg-hip raise|ab2lb1|\n0868|cable curl|bi2fa1|\n0869|lever shoulder press v. 2|fd2tr1ch1|\n0870|butt-ups|ab2lb1|\n0871|tuck crunch|ab2|\n0872|reverse crunch|ab2|\n0873|cable reverse crunch|ab2|\n0874|cable standing crunch (with rope attachment)|ab2ob1|\n0968|band alternating biceps curl|bi2fa1|\n0969|band alternating v-up|ab2|\n0970|band assisted pull-up|la2bi1fa1|\n0971|band assisted wheel rollerout|ab2lb1|\n0972|band bicycle crunch|ab2ob1|\n0974|band close-grip pulldown|la2bi1fa1|\n0975|band close-grip push-up|tr2ch1fd1|\n0976|band concentration curl|bi2fa1|\n0977|band front lateral raise|sd2tp1ub1|\n0978|band front raise|fd2tr1ub1|\n0979|band horizontal pallof press|ab2ob1gl1|\n0980|band bent-over hip extension|gl2hm1lb1|\n0981|band jack knife sit-up|ab2|\n0983|band kneeling one arm pulldown|la2bi1ub1|\n0984|band lying hip internal rotation||m\n0985|band kneeling twisting crunch|ob2ab1|\n0986|band one arm overhead biceps curl|bi2fa1fd1|\n0987|band one arm single leg split squat|qd2gl1hm1|\n0988|band one arm standing low row|ub2bi1fd1|\n0989|band one arm twisting chest press|ch2fd1tr1|\n0990|band one arm twisting seated row|ub2bi1fd1|\n0991|band pull through|gl2hm1lb1|\n0992|band push sit-up|ab2fd1ch1|\n0993|band reverse fly|rd2ub1tp1|\n0994|band reverse wrist curl|fa2|\n0996|band seated hip internal rotation|gl2hm1qd1|\n0997|band shoulder press|fd2tr1ub1|\n0998|band side triceps extension|tr2fd1|\n0999|band single leg calf raise|ca2|\n1000|band single leg reverse calf raise|ca2hm1gl1|\n1001|band single leg split squat|qd2gl1hm1|\n1002|band lying straight leg raise|ab2|\n1003|band squat row|qd2gl1hm1ub1|\n1004|band squat|qd2gl1hm1ca1|\n1005|band standing crunch|ab2ob1|\n1007|band standing twisting crunch|ob2ab1|\n1008|band step-up|gl2qd1hm1ca1|\n1009|band stiff leg deadlift|hm2gl1lb1|\n1010|band straight leg deadlift|hm2lb1gl1|\n1011|band seated twist|ob2ab1|\n1012|band twisting overhead press|fd2tr1ub1|\n1013|band underhand pulldown|la2bi1fa1|\n1014|band v-up|ab2|\n1015|band vertical pallof press|ab2ob1gl1|\n1016|band wrist curl|fa2bi1tr1|\n1017|band y-raise|fd2tp1ub1|\n1018|band shrug|tp2fd1|\n1022|band standing rear delt row|rd2tp1ub1bi1|\n1023|band straight back stiff leg deadlift|hm2gl1lb1|\n1160|burpee|qd1hm1ca1fd1ch1|c\n1167|dynamic chest stretch (male)||m\n1201|dumbbell burpee|qd1hm1ca1fd1tr1ab1|c\n1253|lever donkey calf raise|ca2hm1gl1|\n1254|band bench press|ch2tr1fd1|\n1255|barbell decline pullover|ch2tr1fd1|\n1256|barbell reverse grip decline bench press|ch2tr1fd1|\n1257|barbell reverse grip incline bench press|ch2tr1fd1|\n1258|barbell wide reverse grip bench press|ch2tr1fd1|\n1259|behind head chest stretch||m\n1260|cable decline one arm press|ch2tr1fd1|\n1261|cable decline press|ch2tr1fd1|\n1262|cable one arm decline chest fly|ch2fd1tr1|\n1263|cable one arm fly on exercise ball|ch2fd1tr1|\n1264|cable one arm incline fly on exercise ball|ch2fd1tr1|\n1265|cable one arm incline press|ch2fd1tr1|\n1266|cable one arm incline press on exercise ball|ch2fd1tr1|\n1267|cable one arm press on exercise ball|ch2fd1tr1|\n1268|cable press on exercise ball|ch2fd1tr1|\n1269|cable standing up straight crossovers|ch2fd1tr1|\n1270|cable upper chest crossovers|ch2fd1tr1|\n1271|chest and front of shoulder stretch||m\n1272|chest stretch with exercise ball||m\n1273|clap push up|ch2tr1fd1|\n1274|deep push up|ch2tr1fd1|\n1275|drop push up|ch2tr1fd1|\n1276|dumbbell decline one arm fly|ch2fd1|\n1277|dumbbell fly on exercise ball|ch2fd1tr1|\n1278|dumbbell incline fly on exercise ball|ch2fd1|\n1279|dumbbell incline one arm fly|ch2fd1tr1|\n1280|dumbbell incline one arm fly on exercise ball|ch2fd1|\n1281|dumbbell incline one arm press|ch2fd1tr1|\n1282|dumbbell incline one arm press on exercise ball|ch2fd1tr1|\n1283|dumbbell incline press on exercise ball|ch2fd1tr1|\n1284|dumbbell lying pullover on exercise ball|ch2tr1fd1ub1|\n1285|dumbbell one arm bench fly|ch2fd1|\n1286|dumbbell one arm chest fly on exercise ball|ch2fd1tr1|\n1287|dumbbell one arm decline chest press|ch2tr1fd1|\n1288|dumbbell one arm fly on exercise ball|ch2fd1tr1|\n1289|dumbbell one arm incline chest press|ch2fd1tr1|\n1290|dumbbell one arm press on exercise ball|ch2fd1tr1ab1|\n1291|dumbbell one arm pullover on exercise ball|ch2tr1la1ub1|\n1292|dumbbell one leg fly on exercise ball|ch2fd1tr1|\n1293|dumbbell press on exercise ball|ch2fd1tr1|\n1294|dumbbell pullover hip extension on exercise ball|ch2tr1fd1ab1|\n1295|dumbbell pullover on exercise ball|ch2tr1la1|\n1296|exercise ball pike push up|fd2ch1tr1ab1|\n1297|isometric chest squeeze|ch2tr1fd1|h\n1298|kettlebell one arm floor press|ch2tr1fd1|\n1299|lever incline chest press|ch2fd1tr1|\n1300|lever decline chest press|ch2tr1fd1|\n1301|machine inner chest press|ch2tr1fd1|\n1302|medicine ball chest pass|ch2fd1tr1|\n1303|medicine ball chest push from 3 point stance|ch2fd1tr1|\n1304|medicine ball chest push multiple response|ch2tr1fd1|\n1305|medicine ball chest push single response|ch2tr1fd1|\n1306|plyo push up|ch2tr1fd1ab1|\n1307|push up on bosu ball|ch2tr1fd1ab1|\n1308|smith wide grip bench press|ch2tr1fd1|\n1309|smith wide grip decline bench press|ch2tr1fd1|\n1310|weighted drop push up|ch2tr1fd1|\n1311|wide hand push up|ch2tr1fd1|\n1312|medicine ball chest push with run release|ch2tr1fd1ab1|\n1313|lever unilateral row|ub2bi1fa1|\n1314|back extension on exercise ball|lb2gl1hm1|\n1316|barbell bent arm pullover|la2tr1ch1|\n1317|barbell reverse grip incline bench row|ub2bi1fa1|\n1318|cable incline bench row|ub2bi1rd1|\n1319|cable palm rotational row|ub2bi1fa1|\n1320|cable rope crossover seated row|ub2bi1fa1|\n1321|cable rope elevated seated row|ub2bi1fa1|\n1322|cable rope extension incline bench row|ub2bi1fd1|\n1323|cable rope seated row|ub2bi1fa1|\n1324|cable upper row|ub2bi1fd1|\n1325|cable wide grip rear pulldown behind neck|la2bi1ub1rd1|\n1326|chin-up|la2bi1fa1|\n1327|close grip chin-up|la2bi1fa1|\n1328|dumbbell lying rear delt row|rd2ub1bi1|\n1329|dumbbell palm rotational bent over row|ub2bi1fa1|\n1330|dumbbell reverse grip incline bench one arm row|ub2bi1fd1|\n1331|dumbbell reverse grip incline bench two arm row|ub2bi1fa1|\n1332|exercise ball alternating arm ups|la2fd1ab1|\n1333|exercise ball back extension with arms extended|lb2gl1hm1|\n1334|exercise ball back extension with hands behind head|lb2gl1hm1|\n1335|exercise ball back extension with knees off ground|lb2gl1hm1|\n1336|exercise ball back extension with rotation|lb2gl1hm1|\n1338|exercise ball hug||m\n1339|exercise ball lat stretch||m\n1341|exercise ball lower back stretch (pyramid)||m\n1342|exercise ball lying side lat stretch||m\n1343|exercise ball prone leg raise|lb2ab1gl1|\n1344|ez bar reverse grip bent over row|ub2bi1fa1|\n1345|kettlebell two arm row|ub2bi1fa1|\n1346|kneeling lat stretch||m\n1347|lever one arm lateral wide pulldown|la2bi1ub1rd1|\n1348|lever reverse grip vertical row|ub2bi1fa1|\n1349|lever reverse t-bar row|ub2bi1fa1|\n1350|lever seated row|ub2bi1fa1|\n1351|lever t-bar reverse grip row|ub2bi1fa1|\n1352|lower back curl|lb2gl1hm1|\n1353|medicine ball catch and overhead throw|la2fd1ab1|\n1354|medicine ball overhead slam|ub2fd1ab1|\n1355|one arm against wall|la2fd1tr1|\n1356|lever one arm lateral high row|la2ub1bi1sd1|\n1358|side lying floor stretch||m\n1359|smith bent over row|ub2bi1fa1|\n1360|smith one arm row|ub2bi1fa1|\n1361|smith reverse grip bent over row|ub2bi1fa1|\n1362|sphinx||m\n1363|spine stretch||m\n1364|standing pelvic tilt||m\n1365|upper back stretch||m\n1366|upward facing dog||m\n1367|wide grip rear pull-up|la2bi1fa1|\n1368|ankle circles||m\n1369|band two legs calf raise - (band under both legs) v. 2|ca2|\n1370|barbell floor calf raise|ca2hm1|\n1371|barbell seated calf raise|ca2hm1|\n1372|barbell standing calf raise|ca2hm1gl1|\n1373|bodyweight standing calf raise|ca2|\n1374|box jump down with one leg stabilization|ca2qd1hm1gl1|\n1375|cable standing calf raise|ca2hm1gl1|\n1376|cable standing one leg calf raise|ca2|\n1377|calf stretch with hands against wall||m\n1378|calf stretch with rope||m\n1379|dumbbell seated calf raise|ca2hm1|\n1380|dumbbell seated one leg calf raise - hammer grip|ca2hm1gl1|\n1381|dumbbell seated one leg calf raise - palm up|ca2hm1gl1|\n1382|exercise ball on the wall calf raise|ca2hm1qd1|\n1383|hack calf raise|ca2hm1gl1|\n1384|hack one leg calf raise|ca2hm1gl1|\n1385|lever seated squat calf raise on leg press machine|ca2qd1hm1gl1|\n1386|one leg donkey calf raise|ca2hm1gl1|\n1387|one leg floor calf raise|ca2|\n1388|peroneals stretch||m\n1389|posterior tibialis stretch||m\n1390|seated calf stretch (male)||m\n1391|sled calf press on leg press|ca2hm1qd1|\n1392|sled one leg calf press on leg press|ca2hm1gl1|\n1393|smith one leg floor calf raise|ca2hm1gl1|\n1394|smith reverse calf raises|ca2hm1|\n1395|smith seated one leg calf raise|ca2hm1|\n1396|smith toe raise|ca1|\n1397|standing calves|ca2hm1gl1|\n1398|standing calves calf stretch||m\n1399|bench dip on floor|tr2ch1fd1|\n1401|muscle-up (on vertical bar)|la2bi1tr1fa1|\n1403|neck side stretch||m\n1405|back pec stretch||m\n1407|calf push stretch with hands against wall||m\n1408|band hip lift|gl2hm1qd1|\n1409|barbell glute bridge|gl2hm1lb1|\n1410|barbell lateral lunge|gl2qd1hm1ca1|\n1411|barbell palms down wrist curl over a bench|fa2bi1|\n1412|barbell palms up wrist curl over a bench|fa2bi1fd1|\n1413|cable reverse one arm curl|bi2fa1|\n1414|dumbbell one arm reverse preacher curl|bi2fa1|\n1415|dumbbell one arm seated neutral wrist curl|fa2bi1|\n1416|exercise ball one leg prone lower body rotation|gl2hm1qd1ab1|\n1417|exercise ball one legged diagonal kick hamstring curl|hm2gl1ca1|\n1418|hug keens to chest||m\n1419|iron cross stretch||m\n1420|kneeling jump squat|qd2gl1hm1ca1|\n1421|modified push up to lower arms|fa2tr1ch1fd1|\n1422|pelvic tilt into bridge||m\n1423|reverse hyper on flat bench|gl2hm1lb1|\n1424|seated glute stretch||m\n1425|sled 45 degrees one leg press|qd2gl1hm1ca1|\n1426|smith seated wrist curl|fa2bi1|\n1427|straight leg outer hip abductor|gl2hm1|\n1428|wrist circles||m\n1429|wide grip pull-up|la2bi1fa1|\n1430|chest dip (on dip-pull-up cage)|ch2tr1fd1|\n1431|assisted standing chin-up|la2bi1fa1|\n1432|assisted standing pull-up|la2bi1fa1|\n1433|smith front squat (clean grip)|qd2gl1hm1ca1ab1|\n1434|smith low bar squat|qd2gl1hm1ca1|\n1435|barbell low bar squat|qd2gl1hm1ca1|\n1436|barbell high bar squat|qd2gl1hm1ca1ab1|\n1437|dumbbell finger curls|fa2|\n1438|kettlebell seated two arm military press|fd2tr1ub1|\n1439|lever gripless shrug v. 2|tp2fd1fa1|\n1441|dumbbell over bench one arm reverse wrist curl|fa2bi1|\n1451|lever seated dip|tr2ch1fd1|\n1452|lever seated crunch|ab2ob1|\n1456|barbell standing close grip military press|fd2tr1ub1|\n1457|barbell standing wide military press|fd2tr1ub1|\n1458|ez barbell seated curls|bi2fa1|\n1459|dumbbell romanian deadlift|hm2gl1lb1|\n1460|walking lunge|gl2qd1hm1ca1|\n1461|barbell full squat (back pov)|qd2gl1hm1ca1ab1|\n1462|barbell full squat (side pov)|qd2gl1hm1ca1ab1|\n1463|sled 45° leg press (side pov)|qd2gl1hm1ca1|\n1464|sled 45° leg press (back pov)|qd2gl1hm1ca1|\n1466|twist hip lift|gl2ob1hm1|\n1467|push-up on lower arms|tr2ch1fd1|\n1468|crab twist toe touch|ob2ab1|\n1471|inchworm|ab2fd1hm1|\n1472|forward jump|qd2ca1hm1gl1|\n1473|backward jump|qd2hm1gl1ca1|\n1476|one leg squat|qd2gl1hm1ca1|\n1479|lever incline chest press v. 2|ch2tr1fd1|\n1489|sissy squat|qd2ca1gl1|\n1490|standing calf raise (on a staircase)|ca2|\n1494|butterfly yoga pose||m\n1495|oblique crunch v. 2|ob2ab1|\n1496|sledge hammer|ab2fa1fd1|\n1511|hamstring stretch||m\n1512|all fours squad stretch||m\n1545|barbell full zercher squat|qd2gl1hm1ca1ab1|\n1548|chair leg extended stretch||m\n1559|exercise ball hip flexor stretch||m\n1560|exercise ball seated hamstring stretch||m\n1564|intermediate hip flexor and quad stretch||m\n1576|leg up hamstring stretch||m\n1582|reclining big toe pose with rope||m\n1585|runners stretch||m\n1587|seated wide angle pose sequence||m\n1599|standing hamstring and calf stretch with strap||m\n1604|world greatest stretch||m\n1614|lever preacher curl v. 2|bi2fa1|\n1615|lever hammer grip preacher curl|bi2fa1|\n1616|lever reverse grip preacher curl|bi2fa1|\n1617|dumbbell decline one arm hammer press|ch2tr1fd1|\n1618|dumbbell incline hammer press on exercise ball|ch2tr1fd1|\n1619|dumbbell incline one arm hammer press|ch2tr1fd1|\n1620|dumbbell incline one arm hammer press on exercise ball|ch2tr1fd1|\n1621|dumbbell one arm hammer press on exercise ball|ch2tr1fd1|\n1622|dumbbell one arm reverse grip press|ch2tr1fd1|\n1623|dumbbell palms in incline bench press|ch2tr1fd1|\n1624|dumbbell reverse bench press|ch2tr1fd1|\n1625|smith machine decline close grip bench press|tr2ch1fd1|\n1626|smith machine reverse decline close grip bench press|ch2tr1fd1|\n1627|ez barbell close grip preacher curl|bi2fa1|\n1628|ez barbell spider curl|bi2fa1|\n1629|barbell standing wide grip biceps curl|bi2fa1|\n1630|cable close grip curl|bi2fa1|\n1631|cable concentration curl|bi2fa1|\n1632|cable drag curl|bi2fa1|\n1633|cable one arm preacher curl|bi2fa1|\n1634|cable lying bicep curl|bi2fa1|\n1635|cable one arm reverse preacher curl|bi2fa1|\n1636|cable overhead curl|bi2fa1fd1|\n1637|cable overhead curl on exercise ball|bi2fa1fd1|\n1638|cable pulldown bicep curl|bi2fa1|\n1639|cable rope hammer preacher curl|bi2fa1|\n1640|cable rope one arm hammer preacher curl|bi2fa1|\n1641|cable seated curl|bi2fa1|\n1642|cable seated one arm concentration curl|bi2fa1|\n1643|cable seated overhead curl|bi2fa1fd1|\n1644|cable squatting curl|bi2fa1|\n1645|cable two arm curl on incline bench|bi2fa1|\n1646|dumbbell alternate hammer preacher curl|bi2fa1|\n1647|dumbbell alternate preacher curl|bi2fa1|\n1648|dumbbell alternate seated hammer curl|bi2fa1|\n1649|dumbbell alternating bicep curl with leg raised on exercise ball|bi2fa1fd1|\n1650|dumbbell alternating seated bicep curl on exercise ball|bi2fa1|\n1651|dumbbell bicep curl lunge with bowling motion|bi2fa1fd1|\n1652|dumbbell bicep curl on exercise ball with leg raised|bi2fa1fd1|\n1653|dumbbell bicep curl with stork stance|bi2fa1|\n1654|dumbbell biceps curl reverse|bi2fa1|\n1655|dumbbell biceps curl squat|bi2fa1|\n1656|dumbbell biceps curl v sit on bosu ball|bi2fa1fd1|\n1657|dumbbell cross body hammer curl v. 2|bi2fa1|\n1658|dumbbell lunge with bicep curl|bi2qd1hm1|\n1659|dumbbell hammer curl on exercise ball|bi2fa1|\n1660|dumbbell kneeling bicep curl exercise ball|bi2fa1|\n1661|dumbbell lying supine biceps curl|bi2fa1|\n1662|dumbbell lying wide curl|bi2fa1|\n1663|dumbbell one arm hammer preacher curl|bi2fa1|\n1664|dumbbell high curl|bi2fa1|\n1665|dumbbell one arm prone curl|bi2fa1|\n1666|dumbbell one arm prone hammer curl|bi2fa1|\n1667|dumbbell one arm reverse spider curl|bi2fa1|\n1668|dumbbell one arm seated bicep curl on exercise ball|bi2fa1|\n1669|dumbbell one arm seated hammer curl|bi2fa1|\n1670|dumbbell one arm standing curl|bi2fa1|\n1671|dumbbell one arm standing hammer curl|bi2fa1|\n1672|dumbbell one arm zottman preacher curl|bi2fa1|\n1673|dumbbell preacher curl over exercise ball|bi2fa1|\n1674|dumbbell prone incline hammer curl|bi2fa1|\n1675|dumbbell reverse spider curl|bi2fa1|\n1676|dumbbell seated alternate hammer curl on exercise ball|bi2fa1|\n1677|dumbbell seated bicep curl|bi2fa1|\n1678|dumbbell seated hammer curl|bi2fa1|\n1679|dumbbell seated one arm bicep curl on exercise ball with leg raised|bi2fa1fd1|\n1680|dumbbell standing one arm curl over incline bench|bi2fa1|\n1682|ez bar seated close grip concentration curl|bi2fa1|\n1683|smith machine bicep curl|bi2fa1|\n1684|dumbbell step up single leg balance with bicep curl|bi2qd1gl1hm1|\n1685|squat to overhead reach|qd2gl1hm1ab1|\n1686|squat to overhead reach with twist|qd2gl1hm1ab1|\n1687|posterior step to overhead reach||m\n1688|lunge with twist|ob2ab1qd1gl1hm1|\n1689|push and pull bodyweight|ch2tr1fd1|\n1700|dumbbell push press|fd2tr1ab1|\n1701|medicine ball close grip push up|tr2ch1fd1|\n1705|squat on bosu ball|qd2gl1hm1ca1|\n1707|prone twist on stability ball|ob2ab1lb1|\n1708|assisted lying calves stretch||m\n1709|assisted lying glutes stretch||m\n1710|assisted lying gluteus and piriformis stretch||m\n1712|assisted side lying adductor stretch||m\n1713|assisted prone lying quads stretch||m\n1714|assisted prone rectus femoris stretch||m\n1716|assisted seated pectoralis major stretch with stability ball||m\n1717|cable squat row (with rope attachment)|ub2la1bi1rd1|\n1718|barbell seated close grip behind neck triceps extension|tr2fd1|\n1719|barbell incline close grip bench press|tr2ch1fd1|\n1720|barbell lying back of the head tricep extension|tr2fd1|\n1721|barbell reverse grip skullcrusher|tr2fa1|\n1722|cable high pulley overhead tricep extension|tr2fd1|\n1723|cable one arm tricep pushdown|tr2fa1|\n1724|cable rope high pulley overhead tricep extension|tr2fd1|\n1725|cable rope incline tricep extension|tr2fd1|\n1726|cable rope lying on floor tricep extension|tr2fd1|\n1727|cable standing reverse grip one arm overhead tricep extension|tr2fd1|\n1728|cable two arm tricep kickback|tr2fd1|\n1729|dumbbell lying alternate extension|tr2fd1|\n1730|dumbbell seated bent over alternate kickback|tr2fd1ub1|\n1731|dumbbell close grip press|tr2ch1fd1|\n1732|dumbbell forward lunge triceps extension|tr2fd1ab1|\n1733|dumbbell incline two arm extension|tr2fd1|\n1734|dumbbell kickbacks on exercise ball|tr2fd1ub1|\n1735|dumbbell lying single extension|tr2fd1|\n1736|dumbbell one arm french press on exercise ball|tr2fd1|\n1737|dumbbell seated bent over triceps extension|tr2fd1ub1|\n1738|dumbbell seated reverse grip one arm overhead tricep extension|tr2fd1|\n1739|dumbbell standing alternating tricep kickback|tr2fd1|\n1740|dumbbell standing bent over one arm triceps extension|tr2fd1ub1|\n1741|dumbbell standing bent over two arm triceps extension|tr2fd1ub1|\n1742|dumbbell tricep kickback with stork stance|tr2fd1|\n1743|dumbbell twisting bench press|ch2tr1fd1|\n1744|exercise ball dip|tr2ch1fd1|\n1745|exercise ball seated triceps stretch||m\n1746|exercise ball supine triceps extension|tr2fd1|\n1747|ez bar french press on exercise ball|tr2fd1|\n1748|ez bar lying close grip triceps extension behind head|tr2fd1|\n1749|ez bar standing french press|tr2fd1|\n1750|medicine ball supine chest throw|tr2ch1fd1|\n1751|barbell pin presses|tr2fd1|\n1752|smith machine incline tricep extension|tr2fd1|\n1753|three bench dip|tr2ch1fd1|\n1754|weighted three bench dips|tr2ch1fd1|\n1755|weighted tricep dips|tr2ch1fd1|\n1756|barbell single leg deadlift|hm2gl1lb1|\n1757|dumbbell single leg deadlift|hm2gl1lb1|\n1758|assisted sit-up|ab2|\n1759|single leg squat (pistol) male|qd2gl1hm1ca1|\n1760|dumbbell goblet squat|qd2gl1hm1ca1|\n1761|hanging oblique knee raise|ob2ab1|\n1763|shoulder grip pull-up|la2bi1fa1|\n1764|hanging leg hip raise|ab2lb1|\n1765|dumbbell upright row (back pov)|sd2tp1bi1|\n1766|self assisted inverse leg curl|hm2gl1ca1|\n1767|weighted triceps dip on high parallel bars|tr2ch1fd1|\n1769|bodyweight side lying biceps curl|bi2fa1|\n1770|biceps leg concentration curl|bi2fa1|\n1771|bodyweight kneeling triceps extension|tr2fd1ch1|\n1772|elbow lift - reverse push-up|ub2tr1fd1|\n1773|one arm towel row|ub2bi1fa1|\n1774|side bridge hip abduction|gl2ob1|\n1775|side plank hip adduction|ad2ob1gl1|\n2133|farmers walk|fa2qd1ca1ab1|\n2135|weighted front plank|ab2fd1lb1|h\n2136|dumbbell cuban press v. 2|fd2tr1ub1|\n2137|dumbbell arnold press|fd2tr1ch1|\n2138|stationary bike run v. 3|qd1hm1ca1|c\n2139|hands bike|ch1tr1fd1|c\n2141|walk elliptical cross trainer|qd1hm1gl1ca1|c\n2142|ski ergometer|tr1fd1fa1|c\n2143|dumbbell standing around world|fd2tr1fa1|\n2144|cable seated chest press|ch2fd1tr1|\n2186|ez barbell decline triceps extension|tr2fd1|\n2187|barbell reverse close-grip bench press|tr2ch1fd1|\n2188|dumbbell seated triceps extension|tr2fd1|\n2189|dumbbells seated triceps extension|tr2fd1|\n2202|roller hip stretch||m\n2203|roller seated shoulder flexor depresor retractor||m\n2204|roller body saw|ab2fd1tr1|\n2205|roller hip lat stretch||m\n2206|roller reverse crunch|ab2|\n2207|roller side lat stretch||m\n2208|roller back stretch||m\n2209|roller seated single leg shoulder flexor depresor retractor||m\n2271|left hook. boxing|fd2bi1tr1fa1|\n2285|lever pullover|la2tr1fd1|\n2286|lever hip extension v. 2|gl2hm1|\n2287|lever alternate leg press|qd2hm1gl1|\n2288|lever gripper hands|fa2bi1tr1|\n2289|lever calf press|ca2hm1|\n2292|dumbbell rear delt raise|rd2tp1ub1|\n2293|dumbbell standing zottman preacher curl|bi2fa1|\n2294|dumbbell zottman preacher curl|bi2fa1|\n2297|stability ball crunch (full range hands behind head)|ab2|\n2298|inverted row on bench|ub2bi1fa1|\n2300|inverted row bent knees|ub2bi1fa1|\n2311|walking on stepmill|qd1hm1gl1ca1|c\n2312|lying elbow to knee|ab2lb1|\n2315|lever rotary calf|ca2|\n2317|dumbbell seated bent arm lateral raise|sd2tp1ub1|\n2318|lever shoulder press v. 3|fd2tr1ch1|\n2321|dumbbell standing inner biceps curl v. 2|bi2fa1|\n2327|dumbbell reverse grip row (female)|ub2bi1fa1|\n2328|narrow push-up on exercise ball|tr2ch1fd1|\n2329|spine twist||m\n2330|cable lat pulldown full range of motion|la2bi1ub1rd1|\n2331|cycle cross trainer|qd1hm1gl1|c\n2333|arm slingers hanging straight legs|ab2fd1ub1|\n2334|sled lying calf press|ca2hm1gl1|\n2335|lever seated calf press|ca2hm1|\n2355|arm slingers hanging bent knee legs|ab2fd1ub1|\n2363|wide-grip chest dip on high parallel bars|ch2tr1fd1|\n2364|assisted wide-grip chest dip (kneeling)|ch2tr1fd1|\n2368|split squats|qd2gl1hm1ca1|\n2371|weighted russian twist v. 2|ob2ab1lb1|\n2397|dumbbell scott press|fd2tr1ch1|\n2398|close-grip push-up (on knees)|tr2ch1fd1|\n2399|cable seated twist|ob2ab1|\n2400|inverse leg curl (on pull-up cable machine)|hm2gl1ca1|\n2401|dumbbell biceps curl (with arm blaster)|bi2fa1|\n2402|dumbbell hammer curls (with arm blaster)|bi2fa1|\n2403|dumbbell alternate biceps curl (with arm blaster)|bi2fa1|\n2404|ez-bar biceps curl (with arm blaster)|bi2fa1|\n2405|cable triceps pushdown (v-bar) (with arm blaster)|tr2fa1|\n2406|cable reverse grip triceps pushdown (sz-bar) (with arm blaster)|tr2fa1|\n2407|barbell biceps curl (with arm blaster)|bi2fa1|\n2414|barbell standing concentration curl|bi2fa1|\n2429|frog crunch|ab2|\n2432|ez-bar close-grip bench press|tr2ch1fd1|\n2459|tire flip|gl2hm1qd1ab1|\n2462|chest dip on straight bar|ch2tr1fd1|\n2464|cable thibaudeau kayak row|la2bi1ub1rd1|\n2466|bridge - mountain climber (cross body)|ab2gl1qd1hm1fd1tr1|\n2470|dumbbell lying on floor rear delt raise|rd2tp1ub1|\n2567|seated piriformis stretch||m\n2571|rocking frog stretch||m\n2611|lever horizontal one leg press|qd2gl1hm1ca1|\n2612|jump rope|ca1qd1hm1gl1|c\n2616|cable lateral pulldown with v-bar|la2bi1fa1|\n2705|dumbbell lying pronation on floor|fa2bi1tr1|\n2706|dumbbell lying supination on floor|fa2bi1fd1|\n2736|lever reverse grip lateral pulldown|la2bi1ub1rd1|\n2741|ez-barbell standing wide grip biceps curl|bi2fa1|\n2796|dumbbell step-up lunge|gl2qd1hm1ca1|\n2798|barbell squat jump step rear lunge|gl2qd1hm1ca1|\n2799|barbell sitted alternate leg raise|ab2|\n2800|barbell sitted alternate leg raise (female)|ab2qd1|\n2801|twisted leg raise (female)|ob2ab1|\n2802|twisted leg raise|ob2ab1|\n2803|dumbbell supported squat|qd2gl1hm1ca1|\n2805|dumbbell single leg deadlift with stepbox support|hm2gl1lb1|\n2808|dumbbell sumo pull through|gl2hm1qd1ab1|\n2810|barbell split squat v. 2|qd2gl1hm1ca1|\n2812|dumbbell step-up split squat|gl2qd1hm1ca1|\n2963|captains chair straight leg raise|ab2|\n2987|weighted close grip chin-up on dip cage|la2bi1fa1|\n3006|resistance band seated hip abduction|gl2hm1|\n3007|resistance band leg extension|qd2hm1|\n3010|ez bar lying bent arms pullover|la2tr1ch1|\n3011|incline scapula push up|tr1fd1|\n3012|scapula dips|ub2tp1fd1|\n3013|low glute bridge on floor|gl2hm1ab1|\n3016|curl-up|ab2|\n3017|barbell pendlay row|ub2bi1fa1|\n3019|bench pull-ups|la2bi1fa1|\n3021|scapula push-up|tr1fd1|\n3116|band fixed back underhand pulldown|la2bi1ub1rd1|\n3117|band fixed back close grip pulldown|la2bi1fa1|\n3119|potty squat|ab2qd1gl1|\n3122|resistance band seated shoulder press|fd2tr1ub1|\n3123|resistance band seated biceps curl|bi2fa1|\n3124|resistance band seated chest press|ch2fd1tr1|\n3132|potty squat with support|qd2gl1hm1ca1|\n3142|smith sumo squat|gl2qd1hm1ca1|\n3144|resistance band seated straight back row|ub2bi1fd1|\n3145|push-up plus|ch2tr1fd1|\n3147|pelvic tilt||m\n3156|bodyweight standing close-grip one arm row|ub2bi1fa1|\n3158|bodyweight standing close-grip row|ub2bi1fa1|\n3161|bodyweight standing one arm row (with towel)|ub2bi1fa1|\n3162|bodyweight standing one arm row|ub2bi1fa1|\n3165|bodyweight standing row (with towel)|ub2bi1fd1|\n3166|bodyweight standing row|ub2bi1fd1|\n3167|bodyweight squatting row (with towel)|ub2bi1fd1|\n3168|bodyweight squatting row|ub2bi1fd1|\n3193|glute-ham raise|hm2gl1lb1|\n3194|frankenstein squat|qd2gl1hm1ca1|\n3195|lever lying two-one leg curl|hm2gl1|\n3200|lever bent-over row with v-bar|ub2bi1fa1|\n3201|quarter sit-up|ab2|\n3202|half sit-up (male)|ab2|\n3203|prisoner half sit-up (male)|ab2|\n3204|arms overhead full sit-up (male)|ab2lb1|\n3211|kneeling push-up (male)|ch2tr1fd1|\n3212|basic toe touch (male)||m\n3213|side-to-side toe touch (male)||m\n3214|arms apart circular toe touch (male)||m\n3215|hands reversed clasped circular toe touch (male)||m\n3216|chest tap push-up (male)|ch2tr1fd1|\n3217|modified hindu push-up (male)|ch2tr1fd1ab1|\n3218|hands clasped circular toe touch (male)||m\n3219|scissor jumps (male)|qd1hm1ca1|c\n3220|astride jumps (male)|qd1hm1ca1|c\n3221|half knee bends (male)|qd1hm1gl1|c\n3222|semi squat jump (male)|qd1hm1ca1|c\n3223|star jump (male)|qd1hm1ca1|c\n3224|jack jump (male)|qd1ca1|c\n3231|two toe touch (male)||m\n3234|hyght dumbbell fly|ch2fd1|\n3235|cable assisted inverse leg curl|hm2gl1ca1|\n3236|resistance band hip thrusts on knees (female)|gl2hm1qd1|\n3237|landmine lateral raise|sd2tp1ub1|\n3239|kneeling plank tap shoulder (male)|ab2fd1tr1|\n3240|exercise ball on the wall calf raise (tennis ball between knees)|ca2qd1hm1|\n3241|exercise ball on the wall calf raise (tennis ball between ankles)|ca2hm1qd1|\n3281|smith full squat|qd2gl1hm1ca1|\n3286|weighted muscle up|la2bi1tr1fd1ch1|\n3287|elbow dips|tr2ch1fd1|\n3288|korean dips|ch2tr1fd1|\n3289|impossible dips|tr2ch1fd1|\n3290|weighted one hand pull up|la2bi1fa1|\n3291|stalder press|tr2fd1ab1|\n3292|elevator|ub2fd1tp1|\n3293|archer pull up|la2bi1fa1|\n3294|archer push up|ch2tr1fd1ab1|\n3295|front lever reps|ub2ab1fd1|\n3296|front lever|ab2la1fd1fa1|h\n3297|back lever|ub2bi1fa1ab1|h\n3298|straddle planche|ab2fd1tr1ch1|h\n3299|full planche|ab2fd1ch1tr1|h\n3300|lean planche|ab2fd1ch1tr1|h\n3301|frog planche|ab2fd1ch1tr1|h\n3302|handstand|fd2tr1ab1|h\n3303|flag|ab2ob1fd1|h\n3304|skin the cat||m\n3305|barbell thruster|fd2qd1gl1hm1ab1|\n3312|weighted muscle up (on bar)|la2bi1tr1fd1fa1|\n3313|weighted straight bar dip|ch2tr1fd1|\n3314|straddle maltese|ab2fd1ch1|h\n3315|full maltese|ab2fd1ch1|h\n3318|swing 360|fd1ab1|c\n3327|full planche push-up|ch2fd1tr1ab1|\n3360|bear crawl|ab1fd1tr1|c\n3361|skater hops|qd1hm1gl1ca1|c\n3418|l-pull-up|la2bi1fa1|\n3419|l-sit on floor|ab2|h\n3420|v-sit on floor|ab2|h\n3433|swimmer kicks v. 2 (male)|gl2hm1qd1ca1|\n3470|forward lunge (male)|gl2qd1hm1ca1|\n3523|glute bridge two legs on bench (male)|gl2hm1ab1|\n3533|quads|qd2hm1gl1|\n3541|dumbbell incline y-raise|ub2fd1rd1|\n3542|dumbbell incline t-raise|fd2tp1ub1|\n3543|bodyweight drop jump squat|qd2gl1hm1ca1|\n3544|bodyweight incline side plank|ob2ab1fd1|h\n3545|dumbbell incline alternate press|ch2fd1tr1|\n3546|dumbbell seated alternate shoulder|fd2tr1ub1|\n3547|dumbbell seated biceps curl to shoulder press|bi2fd1|\n3548|dumbbell single arm overhead carry|fd2tp1ab1|\n3552|quick feet v. 2|qd2ca1hm1|c\n3560|dumbbell standing alternate hammer curl and press|bi2fa1fd1|\n3561|glute bridge march|gl2hm1qd1|\n3562|barbell glute bridge two legs on bench (male)|gl2hm1ab1|\n3563|cable one arm pulldown|la2bi1fa1|\n3582|lunge with jump|gl2qd1hm1ca1|\n3635|dumbbell contralateral forward lunge|gl2qd1hm1ca1|\n3636|high knee against wall|qd1hm1gl1ca1|c\n3637|wheel run|qd1hm1ca1|c\n3638|push to run|qd1hm1ca1|c\n3639|bent knee lying twist (male)||m\n3640|knee touch crunch|ab2|\n3641|weighted kneeling step with swing|fd2tr1ab1|\n3642|weighted stretch lunge|gl2qd1hm1ca1|\n3643|weighted cossack squats (male)|qd2gl1hm1ca1|\n3644|weighted lunge with swing|gl2qd1hm1ca1|\n3645|single leg bridge with outstretched leg|gl2hm1qd1|\n3655|walking high knees lunge|qd1hm1gl1ca1|c\n3656|short stride run|qd1hm1ca1|c\n3662|pike-to-cobra push-up|ch2gl1ab1fd1tr1|\n3663|reverse plank with leg lift|ab2gl1hm1fd1|\n3664|dumbbell side plank with rear fly|rd2ub1ab1|\n3665|power point plank|ab2fd1tr1gl1|\n3666|walking on incline treadmill|qd1hm1ca1|c\n3667|side lying hip adduction (male)|ad2gl1hm1|\n3669|standing archer||m\n3670|weighted decline sit-up|ab2lb1|\n3671|ski step|qd1hm1gl1ca1|c\n3672|back and forth step|qd1hm1gl1ca1|c\n3679|sit-up with arms on chest|ab2|\n3697|cable kneeling rear delt row (with rope) (male)|rd2tp1ub1bi1|\n3698|inchworm v. 2|ab2fd1hm1|\n3699|shoulder tap|ab2fd1tr1|\n3758|lever standing chest press|ch2fd1tr1|\n3759|lever seated good morning|hm2gl1lb1|\n3760|lever seated crunch v. 2|ab2ob1|\n3769|curtsey squat|gl2qd1hm1ca1|\n3785|incline push-up (on box)|ch2tr1fd1|\n3888|dumbbell one arm snatch|gl2hm1qd1ab1|\n5201|dumbbell waiter biceps curl|bi2fa1fd1|",
+ "ogMus": {
+  "ch": "chest",
+  "fd": "frontDelts",
+  "sd": "sideDelts",
+  "rd": "rearDelts",
+  "bi": "biceps",
+  "tr": "triceps",
+  "fa": "forearms",
+  "ab": "abs",
+  "ob": "obliques",
+  "la": "lats",
+  "ub": "upperBack",
+  "tp": "traps",
+  "lb": "erectors",
+  "gl": "glutes",
+  "hm": "hamstrings",
+  "qd": "quads",
+  "ad": "adductors",
+  "ca": "calves"
+ },
+ "body": {
+  "anterior": [
+   [
+    "chest",
+    [
+     [
+      [
+       51.8,
+       41.6
+      ],
+      [
+       51,
+       55.1
+      ],
+      [
+       58,
+       58
+      ],
+      [
+       67.8,
+       55.5
+      ],
+      [
+       70.6,
+       47.4
+      ],
+      [
+       62,
+       41.6
+      ]
+     ],
+     [
+      [
+       29.8,
+       46.5
+      ],
+      [
+       31.4,
+       55.5
+      ],
+      [
+       40.8,
+       58
+      ],
+      [
+       48.2,
+       55.1
+      ],
+      [
+       47.8,
+       42
+      ],
+      [
+       37.5,
+       42
+      ]
+     ]
+    ]
+   ],
+   [
+    "obliques",
+    [
+     [
+      [
+       68.6,
+       63.3
+      ],
+      [
+       67.3,
+       57.1
+      ],
+      [
+       58.8,
+       59.6
+      ],
+      [
+       60,
+       64.1
+      ],
+      [
+       60.4,
+       83.3
+      ],
+      [
+       65.7,
+       78.8
+      ],
+      [
+       66.5,
+       69.8
+      ]
+     ],
+     [
+      [
+       33.9,
+       78.4
+      ],
+      [
+       33.1,
+       71.8
+      ],
+      [
+       31,
+       63.3
+      ],
+      [
+       32.2,
+       57.1
+      ],
+      [
+       40.8,
+       59.2
+      ],
+      [
+       39.2,
+       63.3
+      ],
+      [
+       39.2,
+       83.7
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     [
+      [
+       56.3,
+       59.2
+      ],
+      [
+       58,
+       64.1
+      ],
+      [
+       58.4,
+       78
+      ],
+      [
+       58.4,
+       92.7
+      ],
+      [
+       56.3,
+       98.4
+      ],
+      [
+       55.1,
+       104.1
+      ],
+      [
+       51.4,
+       107.8
+      ],
+      [
+       51,
+       84.5
+      ],
+      [
+       50.6,
+       67.3
+      ],
+      [
+       51,
+       57.1
+      ]
+     ],
+     [
+      [
+       43.7,
+       58.8
+      ],
+      [
+       48.6,
+       57.1
+      ],
+      [
+       49,
+       67.3
+      ],
+      [
+       48.6,
+       84.5
+      ],
+      [
+       48.2,
+       107.3
+      ],
+      [
+       44.5,
+       103.7
+      ],
+      [
+       40.8,
+       91.4
+      ],
+      [
+       40.8,
+       78.4
+      ],
+      [
+       41.2,
+       64.5
+      ]
+     ]
+    ]
+   ],
+   [
+    "biceps",
+    [
+     [
+      [
+       16.7,
+       68.2
+      ],
+      [
+       18,
+       71.4
+      ],
+      [
+       22.9,
+       66.1
+      ],
+      [
+       29,
+       53.9
+      ],
+      [
+       27.8,
+       49.4
+      ],
+      [
+       20.4,
+       55.9
+      ]
+     ],
+     [
+      [
+       71.4,
+       49.4
+      ],
+      [
+       70.2,
+       54.7
+      ],
+      [
+       76.3,
+       66.1
+      ],
+      [
+       81.6,
+       71.8
+      ],
+      [
+       82.9,
+       69
+      ],
+      [
+       78.8,
+       55.5
+      ]
+     ]
+    ]
+   ],
+   [
+    "triceps",
+    [
+     [
+      [
+       69.4,
+       55.5
+      ],
+      [
+       69.4,
+       61.6
+      ],
+      [
+       75.9,
+       72.7
+      ],
+      [
+       77.5,
+       70.2
+      ],
+      [
+       75.5,
+       67.3
+      ]
+     ],
+     [
+      [
+       22.4,
+       69.4
+      ],
+      [
+       29.8,
+       55.5
+      ],
+      [
+       29.8,
+       60.8
+      ],
+      [
+       22.9,
+       73.1
+      ]
+     ]
+    ]
+   ],
+   [
+    "traps",
+    [
+     [
+      [
+       55.5,
+       23.7
+      ],
+      [
+       50.6,
+       33.5
+      ],
+      [
+       50.6,
+       39.2
+      ],
+      [
+       61.6,
+       40
+      ],
+      [
+       70.6,
+       44.9
+      ],
+      [
+       69.4,
+       36.7
+      ],
+      [
+       63.3,
+       35.1
+      ],
+      [
+       58.4,
+       30.6
+      ]
+     ],
+     [
+      [
+       29,
+       44.9
+      ],
+      [
+       30.2,
+       37.1
+      ],
+      [
+       36.3,
+       35.1
+      ],
+      [
+       41.2,
+       30.2
+      ],
+      [
+       44.5,
+       24.5
+      ],
+      [
+       49,
+       33.9
+      ],
+      [
+       48.6,
+       39.2
+      ],
+      [
+       38,
+       39.6
+      ]
+     ]
+    ]
+   ],
+   [
+    "frontDelts",
+    [
+     [
+      [
+       78.4,
+       53.1
+      ],
+      [
+       79.6,
+       47.8
+      ],
+      [
+       79.2,
+       41.2
+      ],
+      [
+       75.9,
+       38
+      ],
+      [
+       71,
+       36.3
+      ],
+      [
+       72.2,
+       42.9
+      ],
+      [
+       71.4,
+       47.4
+      ]
+     ],
+     [
+      [
+       28.2,
+       47.4
+      ],
+      [
+       21.2,
+       53.1
+      ],
+      [
+       20,
+       47.8
+      ],
+      [
+       20.4,
+       40.8
+      ],
+      [
+       24.5,
+       37.1
+      ],
+      [
+       28.6,
+       37.1
+      ],
+      [
+       26.9,
+       43.3
+      ]
+     ]
+    ]
+   ],
+   [
+    "",
+    [
+     [
+      [
+       42.5,
+       2.9
+      ],
+      [
+       40,
+       11.8
+      ],
+      [
+       42,
+       19.6
+      ],
+      [
+       46.1,
+       23.3
+      ],
+      [
+       49.8,
+       25.3
+      ],
+      [
+       54.7,
+       22.4
+      ],
+      [
+       57.5,
+       19.2
+      ],
+      [
+       59.2,
+       10.2
+      ],
+      [
+       57.1,
+       2.5
+      ],
+      [
+       49.8,
+       0
+      ]
+     ]
+    ]
+   ],
+   [
+    "adductors",
+    [
+     [
+      [
+       52.6,
+       110.2
+      ],
+      [
+       54.3,
+       124.9
+      ],
+      [
+       60,
+       110.2
+      ],
+      [
+       62,
+       100
+      ],
+      [
+       64.9,
+       94.3
+      ],
+      [
+       60,
+       92.7
+      ],
+      [
+       56.7,
+       104.5
+      ]
+     ],
+     [
+      [
+       47.8,
+       110.6
+      ],
+      [
+       44.9,
+       125.3
+      ],
+      [
+       42,
+       115.9
+      ],
+      [
+       40.4,
+       113.1
+      ],
+      [
+       39.6,
+       107.3
+      ],
+      [
+       38,
+       102.5
+      ],
+      [
+       34.7,
+       93.9
+      ],
+      [
+       39.6,
+       92.2
+      ],
+      [
+       41.6,
+       99.2
+      ],
+      [
+       43.7,
+       105.3
+      ]
+     ]
+    ]
+   ],
+   [
+    "quads",
+    [
+     [
+      [
+       34.7,
+       98.8
+      ],
+      [
+       37.1,
+       108.2
+      ],
+      [
+       37.1,
+       127.8
+      ],
+      [
+       34.3,
+       137.1
+      ],
+      [
+       31,
+       132.7
+      ],
+      [
+       29.4,
+       120
+      ],
+      [
+       28.2,
+       111.4
+      ],
+      [
+       29.4,
+       100.8
+      ],
+      [
+       32.2,
+       94.7
+      ]
+     ],
+     [
+      [
+       63.3,
+       105.7
+      ],
+      [
+       64.5,
+       100
+      ],
+      [
+       66.9,
+       94.7
+      ],
+      [
+       70.2,
+       101.2
+      ],
+      [
+       71,
+       111.8
+      ],
+      [
+       68.2,
+       133.1
+      ],
+      [
+       65.3,
+       137.6
+      ],
+      [
+       62.5,
+       128.6
+      ],
+      [
+       62,
+       111.4
+      ]
+     ],
+     [
+      [
+       38.8,
+       129.4
+      ],
+      [
+       38.4,
+       112.2
+      ],
+      [
+       41.2,
+       118.4
+      ],
+      [
+       44.5,
+       129.4
+      ],
+      [
+       42.9,
+       135.1
+      ],
+      [
+       40,
+       146.1
+      ],
+      [
+       36.3,
+       146.5
+      ],
+      [
+       35.5,
+       140
+      ]
+     ],
+     [
+      [
+       59.6,
+       145.7
+      ],
+      [
+       55.5,
+       129
+      ],
+      [
+       60.8,
+       113.9
+      ],
+      [
+       61.2,
+       130.2
+      ],
+      [
+       64.1,
+       139.6
+      ],
+      [
+       62.9,
+       146.5
+      ]
+     ],
+     [
+      [
+       32.6,
+       138.4
+      ],
+      [
+       26.5,
+       145.7
+      ],
+      [
+       25.7,
+       136.7
+      ],
+      [
+       25.7,
+       127.3
+      ],
+      [
+       26.9,
+       114.3
+      ],
+      [
+       29.4,
+       133.5
+      ]
+     ],
+     [
+      [
+       71.8,
+       113.1
+      ],
+      [
+       73.9,
+       124.1
+      ],
+      [
+       73.9,
+       140.4
+      ],
+      [
+       72.7,
+       145.7
+      ],
+      [
+       66.5,
+       138.4
+      ],
+      [
+       70.2,
+       133.5
+      ]
+     ]
+    ]
+   ],
+   [
+    "",
+    [
+     [
+      [
+       33.9,
+       140
+      ],
+      [
+       34.7,
+       143.3
+      ],
+      [
+       35.5,
+       147.3
+      ],
+      [
+       36.3,
+       151
+      ],
+      [
+       35.1,
+       156.7
+      ],
+      [
+       29.8,
+       156.7
+      ],
+      [
+       27.4,
+       152.7
+      ],
+      [
+       27.4,
+       147.3
+      ],
+      [
+       30.2,
+       144.1
+      ]
+     ],
+     [
+      [
+       65.7,
+       140
+      ],
+      [
+       72.2,
+       147.8
+      ],
+      [
+       72.2,
+       152.2
+      ],
+      [
+       69.8,
+       157.1
+      ],
+      [
+       64.9,
+       156.7
+      ],
+      [
+       62.9,
+       151
+      ]
+     ]
+    ]
+   ],
+   [
+    "calves",
+    [
+     [
+      [
+       71.4,
+       160.4
+      ],
+      [
+       73.5,
+       153.5
+      ],
+      [
+       76.7,
+       161.2
+      ],
+      [
+       79.6,
+       167.8
+      ],
+      [
+       78.4,
+       187.8
+      ],
+      [
+       79.6,
+       195.5
+      ],
+      [
+       74.7,
+       195.5
+      ]
+     ],
+     [
+      [
+       24.9,
+       194.7
+      ],
+      [
+       27.8,
+       164.9
+      ],
+      [
+       28.2,
+       160.4
+      ],
+      [
+       26.1,
+       154.3
+      ],
+      [
+       24.9,
+       157.6
+      ],
+      [
+       22.4,
+       161.6
+      ],
+      [
+       20.8,
+       167.8
+      ],
+      [
+       22,
+       188.2
+      ],
+      [
+       20.8,
+       195.5
+      ]
+     ],
+     [
+      [
+       72.7,
+       195.1
+      ],
+      [
+       69.8,
+       159.2
+      ],
+      [
+       65.3,
+       158.4
+      ],
+      [
+       64.1,
+       162.4
+      ],
+      [
+       64.1,
+       165.3
+      ],
+      [
+       65.7,
+       177.1
+      ]
+     ],
+     [
+      [
+       35.5,
+       158.4
+      ],
+      [
+       35.9,
+       162.4
+      ],
+      [
+       35.9,
+       166.9
+      ],
+      [
+       35.1,
+       172.2
+      ],
+      [
+       35.1,
+       176.7
+      ],
+      [
+       32.2,
+       182
+      ],
+      [
+       30.6,
+       187.3
+      ],
+      [
+       26.9,
+       194.7
+      ],
+      [
+       27.4,
+       187.8
+      ],
+      [
+       28.2,
+       180.4
+      ],
+      [
+       28.6,
+       175.5
+      ],
+      [
+       29,
+       169.8
+      ],
+      [
+       29.8,
+       164.1
+      ],
+      [
+       30.2,
+       158.8
+      ]
+     ]
+    ]
+   ],
+   [
+    "forearms",
+    [
+     [
+      [
+       6.1,
+       88.6
+      ],
+      [
+       10.2,
+       75.1
+      ],
+      [
+       14.7,
+       70.2
+      ],
+      [
+       16.3,
+       74.3
+      ],
+      [
+       19.2,
+       73.5
+      ],
+      [
+       4.5,
+       97.5
+      ],
+      [
+       0,
+       100
+      ]
+     ],
+     [
+      [
+       84.5,
+       69.8
+      ],
+      [
+       83.3,
+       73.5
+      ],
+      [
+       80,
+       73.1
+      ],
+      [
+       95.1,
+       98.4
+      ],
+      [
+       100,
+       100.4
+      ],
+      [
+       93.5,
+       89.4
+      ],
+      [
+       89.8,
+       76.3
+      ]
+     ],
+     [
+      [
+       77.5,
+       72.2
+      ],
+      [
+       77.5,
+       77.5
+      ],
+      [
+       80.4,
+       84.1
+      ],
+      [
+       85.3,
+       89.8
+      ],
+      [
+       92.2,
+       101.2
+      ],
+      [
+       94.7,
+       99.6
+      ]
+     ],
+     [
+      [
+       6.9,
+       101.2
+      ],
+      [
+       13.5,
+       90.6
+      ],
+      [
+       18.8,
+       84.1
+      ],
+      [
+       21.6,
+       77.1
+      ],
+      [
+       21.2,
+       71.8
+      ],
+      [
+       4.9,
+       98.8
+      ]
+     ]
+    ]
+   ]
+  ],
+  "posterior": [
+   [
+    "",
+    [
+     [
+      [
+       50.6,
+       0
+      ],
+      [
+       46,
+       0.8
+      ],
+      [
+       40.9,
+       5.5
+      ],
+      [
+       40.4,
+       12.8
+      ],
+      [
+       45.1,
+       20
+      ],
+      [
+       55.7,
+       20
+      ],
+      [
+       59.1,
+       13.6
+      ],
+      [
+       59.6,
+       4.7
+      ],
+      [
+       55.7,
+       1.3
+      ]
+     ]
+    ]
+   ],
+   [
+    "traps",
+    [
+     [
+      [
+       44.7,
+       21.7
+      ],
+      [
+       47.7,
+       21.7
+      ],
+      [
+       47.2,
+       38.3
+      ],
+      [
+       47.7,
+       64.7
+      ],
+      [
+       38.3,
+       53.2
+      ],
+      [
+       35.3,
+       40.9
+      ],
+      [
+       31.1,
+       36.6
+      ],
+      [
+       39.1,
+       33.2
+      ],
+      [
+       43.8,
+       27.2
+      ]
+     ],
+     [
+      [
+       52.3,
+       21.7
+      ],
+      [
+       55.7,
+       21.7
+      ],
+      [
+       56.6,
+       27.2
+      ],
+      [
+       60.9,
+       32.8
+      ],
+      [
+       68.9,
+       36.6
+      ],
+      [
+       64.7,
+       40.4
+      ],
+      [
+       61.7,
+       53.2
+      ],
+      [
+       52.3,
+       64.7
+      ],
+      [
+       53.2,
+       38.3
+      ]
+     ]
+    ]
+   ],
+   [
+    "rearDelts",
+    [
+     [
+      [
+       29.4,
+       37
+      ],
+      [
+       23,
+       39.1
+      ],
+      [
+       17.4,
+       44.3
+      ],
+      [
+       18.3,
+       53.6
+      ],
+      [
+       24.3,
+       49.4
+      ],
+      [
+       27.2,
+       46.4
+      ]
+     ],
+     [
+      [
+       71.1,
+       37
+      ],
+      [
+       78.3,
+       39.6
+      ],
+      [
+       82.5,
+       44.7
+      ],
+      [
+       81.7,
+       53.6
+      ],
+      [
+       74.9,
+       48.9
+      ],
+      [
+       72.3,
+       45.1
+      ]
+     ]
+    ]
+   ],
+   [
+    "lats",
+    [
+     [
+      [
+       31.1,
+       38.7
+      ],
+      [
+       28.1,
+       48.9
+      ],
+      [
+       28.5,
+       55.3
+      ],
+      [
+       34,
+       75.3
+      ],
+      [
+       47.2,
+       71.1
+      ],
+      [
+       47.2,
+       66.4
+      ],
+      [
+       36.6,
+       54
+      ],
+      [
+       33.6,
+       41.3
+      ]
+     ],
+     [
+      [
+       68.9,
+       38.7
+      ],
+      [
+       71.9,
+       49.4
+      ],
+      [
+       71.5,
+       56.2
+      ],
+      [
+       66,
+       75.3
+      ],
+      [
+       52.8,
+       71.1
+      ],
+      [
+       52.8,
+       66.4
+      ],
+      [
+       63.4,
+       54.5
+      ],
+      [
+       66.4,
+       41.7
+      ]
+     ]
+    ]
+   ],
+   [
+    "triceps",
+    [
+     [
+      [
+       26.8,
+       49.8
+      ],
+      [
+       17.9,
+       55.7
+      ],
+      [
+       14.5,
+       72.3
+      ],
+      [
+       16.6,
+       81.7
+      ],
+      [
+       21.7,
+       63.8
+      ],
+      [
+       26.8,
+       55.7
+      ]
+     ],
+     [
+      [
+       73.6,
+       50.2
+      ],
+      [
+       82.1,
+       55.7
+      ],
+      [
+       86,
+       73.2
+      ],
+      [
+       83.4,
+       82.1
+      ],
+      [
+       77.9,
+       63
+      ],
+      [
+       73.2,
+       55.7
+      ]
+     ],
+     [
+      [
+       26.8,
+       58.3
+      ],
+      [
+       26.8,
+       68.5
+      ],
+      [
+       23,
+       75.3
+      ],
+      [
+       19.1,
+       77.5
+      ],
+      [
+       22.6,
+       65.5
+      ]
+     ],
+     [
+      [
+       72.8,
+       58.3
+      ],
+      [
+       77,
+       64.7
+      ],
+      [
+       80.4,
+       77.5
+      ],
+      [
+       76.6,
+       75.3
+      ],
+      [
+       72.8,
+       68.9
+      ]
+     ]
+    ]
+   ],
+   [
+    "erectors",
+    [
+     [
+      [
+       47.7,
+       72.8
+      ],
+      [
+       34.5,
+       77
+      ],
+      [
+       35.3,
+       83.4
+      ],
+      [
+       49.4,
+       102.1
+      ],
+      [
+       46.8,
+       83
+      ]
+     ],
+     [
+      [
+       52.3,
+       72.8
+      ],
+      [
+       65.5,
+       77
+      ],
+      [
+       64.7,
+       83.4
+      ],
+      [
+       50.6,
+       102.1
+      ],
+      [
+       53.2,
+       83.8
+      ]
+     ]
+    ]
+   ],
+   [
+    "forearms",
+    [
+     [
+      [
+       86.4,
+       75.7
+      ],
+      [
+       91.1,
+       83.4
+      ],
+      [
+       93.2,
+       94
+      ],
+      [
+       100,
+       106.4
+      ],
+      [
+       96.2,
+       104.3
+      ],
+      [
+       88.1,
+       89.4
+      ],
+      [
+       84.3,
+       83.8
+      ]
+     ],
+     [
+      [
+       13.6,
+       75.7
+      ],
+      [
+       8.9,
+       83.8
+      ],
+      [
+       6.8,
+       93.6
+      ],
+      [
+       0,
+       106.4
+      ],
+      [
+       3.8,
+       104.3
+      ],
+      [
+       12.3,
+       88.5
+      ],
+      [
+       15.7,
+       83
+      ]
+     ],
+     [
+      [
+       81.3,
+       79.6
+      ],
+      [
+       77.5,
+       77.9
+      ],
+      [
+       79.2,
+       84.7
+      ],
+      [
+       91.1,
+       103.8
+      ],
+      [
+       93.2,
+       108.9
+      ],
+      [
+       94.5,
+       104.7
+      ]
+     ],
+     [
+      [
+       18.7,
+       79.6
+      ],
+      [
+       22.1,
+       77.9
+      ],
+      [
+       20.9,
+       84.3
+      ],
+      [
+       9.4,
+       103
+      ],
+      [
+       6.8,
+       108.5
+      ],
+      [
+       5.1,
+       104.7
+      ]
+     ]
+    ]
+   ],
+   [
+    "glutes",
+    [
+     [
+      [
+       44.7,
+       99.6
+      ],
+      [
+       30.2,
+       108.5
+      ],
+      [
+       29.8,
+       118.7
+      ],
+      [
+       31.5,
+       126
+      ],
+      [
+       47.2,
+       121.3
+      ],
+      [
+       49.4,
+       114.9
+      ]
+     ],
+     [
+      [
+       55.3,
+       99.2
+      ],
+      [
+       51.1,
+       114.5
+      ],
+      [
+       52.3,
+       120.8
+      ],
+      [
+       68.1,
+       126
+      ],
+      [
+       69.8,
+       119.2
+      ],
+      [
+       69.4,
+       108.5
+      ]
+     ]
+    ]
+   ],
+   [
+    "adductors",
+    [
+     [
+      [
+       48.1,
+       123
+      ],
+      [
+       44.7,
+       123
+      ],
+      [
+       41.3,
+       125.5
+      ],
+      [
+       45.1,
+       144.3
+      ],
+      [
+       48.5,
+       135.7
+      ],
+      [
+       48.9,
+       129.4
+      ]
+     ],
+     [
+      [
+       51.9,
+       122.5
+      ],
+      [
+       55.7,
+       123.4
+      ],
+      [
+       59.1,
+       126
+      ],
+      [
+       54.9,
+       144.3
+      ],
+      [
+       51.9,
+       136.2
+      ],
+      [
+       51.1,
+       129.4
+      ]
+     ]
+    ]
+   ],
+   [
+    "hamstrings",
+    [
+     [
+      [
+       28.9,
+       122.1
+      ],
+      [
+       31.1,
+       129.4
+      ],
+      [
+       36.6,
+       126
+      ],
+      [
+       35.3,
+       135.3
+      ],
+      [
+       34.5,
+       150.2
+      ],
+      [
+       29.4,
+       158.3
+      ],
+      [
+       28.9,
+       146.8
+      ],
+      [
+       27.7,
+       141.3
+      ],
+      [
+       27.2,
+       131.5
+      ]
+     ],
+     [
+      [
+       71.5,
+       121.7
+      ],
+      [
+       69.4,
+       128.9
+      ],
+      [
+       63.8,
+       126
+      ],
+      [
+       65.5,
+       136.6
+      ],
+      [
+       66.4,
+       150.2
+      ],
+      [
+       71.1,
+       158.3
+      ],
+      [
+       71.5,
+       147.7
+      ],
+      [
+       72.8,
+       142.1
+      ],
+      [
+       73.6,
+       131.9
+      ]
+     ],
+     [
+      [
+       38.7,
+       125.5
+      ],
+      [
+       44.3,
+       146
+      ],
+      [
+       40.4,
+       166.8
+      ],
+      [
+       36.2,
+       152.8
+      ],
+      [
+       37,
+       135.3
+      ]
+     ],
+     [
+      [
+       61.7,
+       125.5
+      ],
+      [
+       63.4,
+       136.2
+      ],
+      [
+       64.3,
+       153.2
+      ],
+      [
+       60,
+       166.8
+      ],
+      [
+       56.2,
+       146.4
+      ]
+     ]
+    ]
+   ],
+   [
+    "",
+    [
+     [
+      [
+       34.5,
+       153.2
+      ],
+      [
+       31.1,
+       159.2
+      ],
+      [
+       33.6,
+       166.4
+      ],
+      [
+       37.5,
+       162.6
+      ]
+     ],
+     [
+      [
+       66.4,
+       153.6
+      ],
+      [
+       63,
+       163
+      ],
+      [
+       66.8,
+       166.4
+      ],
+      [
+       69.4,
+       159.2
+      ]
+     ]
+    ]
+   ],
+   [
+    "calves",
+    [
+     [
+      [
+       29.4,
+       160.4
+      ],
+      [
+       28.5,
+       167.2
+      ],
+      [
+       24.7,
+       179.6
+      ],
+      [
+       23.8,
+       192.8
+      ],
+      [
+       25.5,
+       197
+      ],
+      [
+       28.5,
+       193.2
+      ],
+      [
+       29.8,
+       180
+      ],
+      [
+       31.9,
+       171.1
+      ],
+      [
+       31.9,
+       166.8
+      ]
+     ],
+     [
+      [
+       37.5,
+       165.1
+      ],
+      [
+       35.3,
+       167.7
+      ],
+      [
+       33.2,
+       171.9
+      ],
+      [
+       31.1,
+       180.4
+      ],
+      [
+       30.2,
+       191.9
+      ],
+      [
+       34,
+       200
+      ],
+      [
+       38.7,
+       190.6
+      ],
+      [
+       39.1,
+       168.9
+      ]
+     ],
+     [
+      [
+       63,
+       165.1
+      ],
+      [
+       61.3,
+       168.5
+      ],
+      [
+       61.7,
+       190.6
+      ],
+      [
+       66.4,
+       199.6
+      ],
+      [
+       70.6,
+       191.9
+      ],
+      [
+       68.9,
+       179.6
+      ],
+      [
+       66.8,
+       170.2
+      ]
+     ],
+     [
+      [
+       70.6,
+       160.4
+      ],
+      [
+       72.3,
+       168.5
+      ],
+      [
+       75.7,
+       179.2
+      ],
+      [
+       76.6,
+       192.8
+      ],
+      [
+       74.5,
+       196.6
+      ],
+      [
+       72.3,
+       193.6
+      ],
+      [
+       70.6,
+       179.6
+      ],
+      [
+       68.1,
+       168.1
+      ]
+     ]
+    ]
+   ],
+   [
+    "calves",
+    [
+     [
+      [
+       28.5,
+       195.7
+      ],
+      [
+       30.2,
+       195.7
+      ],
+      [
+       33.6,
+       201.7
+      ],
+      [
+       30.6,
+       220
+      ],
+      [
+       28.5,
+       213.6
+      ],
+      [
+       26.8,
+       198.3
+      ]
+     ]
+    ]
+   ],
+   [
+    "calves",
+    [
+     [
+      [
+       69.8,
+       195.7
+      ],
+      [
+       71.9,
+       195.7
+      ],
+      [
+       73.6,
+       198.3
+      ],
+      [
+       71.9,
+       213.2
+      ],
+      [
+       70.2,
+       219.6
+      ],
+      [
+       67.2,
+       202.1
+      ]
+     ]
+    ]
+   ]
+  ]
+ }
+}
