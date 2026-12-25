@@ -304,8 +304,8 @@ function vSetData() {
       : ''}, plus one kept for each month. It survives uninstalling the app.`) + '<div class="rowb"><button class="ghost" data-act="bkpick">Change folder</button><button class="ghost" data-act="bknow">Back up now</button></div>'
     : para('<b>Choose a folder, say Documents.</b> A daily copy there survives uninstalling or a new phone.', 'flag') + '<div class="rowb"><button class="solid" data-act="bkpick">Choose backup folder</button></div>') : '';
   // ---- restore points ----
-  const pts = VH ? vaultPoints() : [], KIND = { day: 'End of day', month: 'Start of month', guard: 'Before a large removal' };
-  const ptList = pts.length ? `<ul class="list points">${pts.slice(0, 20).map(x => `<li><div class="row"><span class="grow">` +
+  const pts = VH ? vaultPoints() : [], KIND = { day: 'End of day', month: 'Start of month', guard: 'Before a large removal', first: 'Before the Android rebuild' };
+  const ptList = pts.length ? `<ul class="list points">${pts.filter((x, i) => i < 20 || x.kind === 'first').map(x => `<li><div class="row"><span class="grow">` +
     `<span class="nm">${KIND[x.kind]} · ${new Date(x.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` +
     `<span class="sub">${bytes(x.bytes)}</span></span>` +
     `<button class="ghost sm" data-hold="ptrestore" data-v="${x.kind}|${esc(x.name)}">Hold to restore</button></div>` +

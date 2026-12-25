@@ -49,6 +49,8 @@ class CoreHost(private val a: MainActivity) : Phone {
         guard {
             val raw = a.vault.read()
             if (raw != null && !alone && a.vault.handoverDue()) return@guard
+            // If the copy can't be kept, the core doesn't start and the page carries on as before.
+            if (raw != null) a.vault.keepFirst(raw)
             val c = Core(this, raw); core = c; on = true; c.start()
             // The packs, the whole foods and the recipes, read and made ready to search off this thread.
             Thread { try { val l = a.nativeToday.foods(); l.ready(); run { it.later { c.foods = l } } } catch (e: Throwable) { Crash.note(a, e) } }.start()
