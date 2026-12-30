@@ -826,7 +826,7 @@ const SSCENES = {
     people: [{ id: ['pabcd'], n: 'List id' }, { id: 'pabcd1', n: '  Asha ', sex: 'f', by: 1990.4, note: '' }, { id: 'p1', n: 'Short id' }],
     plates: [{ n: ' Plate ', items: [{ id: 'egg', n: 'Egg', k: 78, q: 2 }] }, { n: 'Empty', items: [] }],
     custom: [{ id: 'mine', n: 'Mine', k: 100, cat: 'a-very-long-category-name', q: 9 }],
-    meta: { exported: [TODAY], watch: TODAY, sync: '1700000000000', tgt: { k: 2000, at: TODAY, p: 10, d: 2600 }, h9: { id: 'AA:BB', name: 'Polar', t: 1 }, seq: -1, ver: 'v'.repeat(20), acts: { a: 1.7e12, b: 1.8e12, 'bad key!': 1.7e12 }, hcw: { [TODAY]: 90.4, x: 90 }, stp: { t: 8000, base: 7000, at: TODAY, last: { at: TODAY, from: 7000, hit: 'x' } }, back: { to: TODAY, empty: 120 } },
+    meta: { exported: [TODAY], watch: TODAY, sync: '1700000000000', tgt: { k: 2000, at: TODAY, p: 10, d: 2600 }, h9: { id: 'AA:BB', name: 'Polar', t: 1 }, seq: -1, ver: 'v'.repeat(20), acts: { a: 1.7e12, b: 1.8e12, 'bad key!': 1.7e12 }, hcw: { [TODAY]: 90.4, x: 90 }, pr: { r: 1.2, at: TODAY, from: 9 }, back: { to: TODAY, empty: 120 } },
     held: { weights: { [days(TODAY, 9)]: 400 }, food: { [days(TODAY, 9)]: [{ id: 'h', n: 'Held', k: 9000, q: 1 }] } },
     ok: { rhr: { [days(TODAY, 1)]: 120 }, food: { [days(TODAY, 1)]: 3 } },
   }),
@@ -946,13 +946,13 @@ const MSCENES = {
     S.sleepx[days(TODAY, 3)].on = 20;
     return S;
   },
-  // A target held from last week on the same profile: one week's move is capped. A step plan due its fortnight's look.
+  // A target held from last week on the same profile: one week's move is capped. A protein step due its Monday look.
   settle: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2300, p: 150, at: shift(todayKey(), -10), sig: targetSig(), d: 2600 };
-    S.meta.stp = { t: 6000, base: 6000, at: shift(todayKey(), -15), last: null };`],
-  // Last week's target from another profile: the new one applies at once. A plan whose fortnight was not met holds.
+    S.meta.pr = { r: 0, at: shift(todayKey(), -10), from: 0 };`],
+  // Last week's target from another profile: the new one applies at once. The protein target whole, by choice.
   slack: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2900, p: 150, at: weekStart(), sig: targetSig(), d: 2600 };`],
   resig: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2300, p: 150, at: shift(todayKey(), -10), sig: 'old', d: 2600 };
-    S.meta.stp = { t: 9900, base: 7000, at: shift(todayKey(), -14), last: null };`],
+    S.settings.proteinUp = 'off'; S.meta.pr = { r: 0, at: shift(todayKey(), -2), from: 0 };`],
   // Nothing at all.
   empty: () => ({}),
   // Six weeks of a strap now and then and a watch every night: heart rate, HRV, breathing, skin temperature and blood
@@ -1049,7 +1049,7 @@ const MSCENES = {
     for (const [n, w] of [[100, 108], [60, 107], [20, 106], [2, 105.5]]) S.waist[days(TODAY, n)] = w;
     S.lifts[days(TODAY, 60)] = { ex: { 'Leg press': [[100, 8], [100, 8]] } };
     S.exps[days(TODAY, 3)] = { c: 'caf', o: 'sleep', n: 14 };
-    return [S, `S.meta.stp = { t: 10000, base: 9000, at: shift(todayKey(), -3), last: null };
+    return [S, `S.meta.pr = { r: 1, at: todayKey(), from: 0 };
       S.meta.tgt = { k: liveTargets().live + 100, p: 150, at: shift(todayKey(), -10), sig: targetSig(), d: 0 };`];
   },
   // The same months with every logged day far under what the scale shows (a burn no body runs at, so none is shown),
@@ -1163,13 +1163,13 @@ function expectedModel(raw, prep = '') {
   vm.runInContext(`var S = sanitize(raw); var day = todayKey(); ${prep} save(); var state = JSON.parse(JSON.stringify(S));`, c);
   const get = code => JSON.parse(JSON.stringify(vm.runInContext(code, c) ?? null));
   const state = get('state');
-  const settled = get('[settleSteps(), settleTargets()]');
+  const settled = get('[settleTargets(), settleProtein()]');
   const has = k => get(`['food', 'steps', 'sleep', 'ex', 'cardio', 'lifts', 'hrd', 'wx', 'sleepx'].some(s => S[s][${JSON.stringify(k)}] != null)`);
   const ks = [...Array(46).keys()].map(n => days(TODAY, n)).filter(has);
   return {
     today: TODAY, state,
     expect: {
-      settled, meta: get('({ tgt: S.meta.tgt ?? null, tnote: S.meta.tnote ?? null, stp: S.meta.stp ?? null })'),
+      settled, meta: get('({ tgt: S.meta.tgt ?? null, tnote: S.meta.tnote ?? null, pr: S.meta.pr ?? null })'),
       days: ks.map(k => get(`(k => ({ k, tot: totals(k), meals: Object.fromEntries(MEALS.map(([m]) => [m, totals(k, m)])), full: isComplete(k), miss: mealsMissing(k),
         usual: usualMeals(k), steps: stepsOn(k), valid: validDay(k), wear: wear(k), low: stepsLow(k), sleep: sleepOn(k), worn: nightWorn(k), sess: sessions(k), lifted: liftedOn(k),
         portions: (S.food[k] || []).map(portion) }))(${JSON.stringify(k)})`)),
@@ -1181,7 +1181,7 @@ function expectedModel(raw, prep = '') {
       live: get('(({ model, stepPlan, ...L }) => L)(liveTargets())'),
       M: get('(({ E, conf, sd, nI, formula }) => ({ E, conf, sd, nI, formula }))(liveTargets().model)'),
       plan: get('liveTargets().stepPlan'),
-      T: get('(({ kcal, protein, locked, next, fibre }) => ({ kcal, protein, locked, next, fibre }))(targets())'),
+      T: get('(({ kcal, protein, full, step, perMeal, locked, next, fibre }) => ({ kcal, protein, full, step, perMeal, locked, next, fibre }))(targets())'),
       burn: get('burnUsed()'),
       sleep: get('[sleepStats(), sleepStats(7)]'),
       nights: ks.map(k => get(`(k => ({ k, rhr: restingHR(k), rhrShow: restingHR(k, true), skin: skinDev(k), pick: stepPick(k), lift: liftHr(k) }))(${JSON.stringify(k)})`)),
@@ -1230,7 +1230,7 @@ function expectedModel(raw, prep = '') {
       facts: get(`(() => {
         const o = (x, ks) => Object.fromEntries(ks.map(k => [k, x[k] ?? null]));
         const K = ['value', 'lo', 'hi', 'n', 'sources', 'confidence', 'word'];
-        const X = { recovery: ['note', 'strap'], sleep: ['need'], weight: ['recent', 'since'], stepTarget: ['long', 'mode', 'base', 'median', 'next'],
+        const X = { recovery: ['note', 'strap'], sleep: ['need'], weight: ['recent', 'since'], stepTarget: ['mode', 'was'], protein: ['full', 'step'],
           morningCheck: ['owned', 'done', 'lapsed'], kcalNote: ['on', 'seen'], experiment: ['nB'] };
         const keys = Object.keys(FACTS).filter(k => k !== 'checks');
         return {

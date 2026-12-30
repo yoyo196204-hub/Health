@@ -155,7 +155,7 @@ function briefData(end = todayKey()) {
     const sj = by('sjl'); if (sj?.st != null && sj.st < 2) add(cut, sj.st === 0 ? 0.08 : 0.04, 'Weekend clock shift', `${sj.v} h · keep under 1`, 'sjl');
     // Food: protein (daily and at each main meal), fibre, and energy against the target on complete days.
     if (P.pAvg != null && full.length >= 5) (P.pAvg >= T.protein * 0.9 ? add(keep, 0, 'Protein', `${Math.round(P.pAvg)} g`, 'protein') : add(more, 0.13, 'Protein', `${Math.round(P.pAvg)} g · target ${T.protein}`, 'protein'));
-    if (P.protein && P.protein.pct < 50) add(more, 0.09, 'Protein at each meal', `${P.protein.hit}/${P.protein.tot} meals at ${T.perMeal} g`, 'spread');
+    if (!T.step && P.protein && P.protein.pct < 50) add(more, 0.09, 'Protein at each meal', `${P.protein.hit}/${P.protein.tot} meals at ${T.perMeal} g`, 'spread');
     const fb = full.slice(-14).map(k => totals(k).fb).filter(v => v > 0);
     if (fb.length >= 5) (mean(fb) >= T.fibre * 0.9 ? add(keep, 0, 'Fibre', `${Math.round(mean(fb))} g`, 'fibre') : add(more, 0.06, 'Fibre', `${Math.round(mean(fb))} g · target ${T.fibre}`, 'fibre'));
     if (P.avg != null && full.length >= 5) {

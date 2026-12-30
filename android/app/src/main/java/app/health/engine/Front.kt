@@ -107,7 +107,7 @@ class Front(val F: Facts) {
 
     /** view-food.js coach: one concrete suggestion, built from what is left of the day. */
     fun coach(Tg: Model.Targets, t: Model.Tot, k: String): String {
-        val pLeft = Tg.protein - t.p; val kLeft = Tg.kcal - t.k; val per = Tg.live.perMeal
+        val pLeft = Tg.protein - t.p; val kLeft = Tg.kcal - t.k; val per = Tg.perMeal
         if (t.n == 0) return if (k == M.today && M.minute / 60 < 11) "Start with ${Model.jsStr(per)} g protein: whey or dahi." else "Start with protein: whey, usal or dahi."
         if (kLeft < -100) return "${Model.fmt(-kLeft)} kcal over. One day does not move the trend; the 7-day average does. Log it and carry on."
         if (pLeft <= 8) return if (t.fb < Tg.fibre - 8) "Protein done. Fibre is short: a peru, koshimbir, or bhakri instead of poli closes it." else "Protein done. Whatever calories remain are yours to spend."
@@ -177,7 +177,7 @@ class Front(val F: Facts) {
     /** native.js shellFood(): everything Food shows for `day`, as plain values. */
     fun food(day: String = M.today, open: Boolean = true): Map<String, Any?> {
         val Tg = M.targets(); val t = M.totals(day); val now = M.today; val isToday = day == now; val y = Days.shift(day, -1); val ws = M.weekStart(day)
-        val left = Tg.kcal - t.k; val per = Tg.live.perMeal; val pmOk = R.ok["share"]!!
+        val left = Tg.kcal - t.k; val per = Tg.perMeal; val pmOk = R.ok["share"]!!
         val carbRef = max(50.0, (Tg.kcal - 4 * Tg.protein - 0.3 * Tg.kcal) / 4); val fatRef = 0.3 * Tg.kcal / 9
         val B = blockPlan(t.p, Tg.protein); val N = dueFood(day)
         val ym = M.nextMeal(); val dupe = N != null && N["id"] == "meal" && N["m"] == ym; val yt = M.totals(y)

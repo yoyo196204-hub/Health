@@ -133,7 +133,7 @@ function nutritionCard(T, t) {
     <p class="sub small">${mains.map(([m, l]) => `${l} ${Math.round(totals(day, m).k / t.k * 100)}%`).join(' · ')}</p>`;
   const pb = MEALS.filter(([m]) => m !== 'snack').map(([m, l]) => { const p = totals(day, m).p; return `<div class="pbar"><span>${l}</span>${meter2(p / T.perMeal, 'var(--pro)')}<b>${Math.round(p)} g</b></div>`; }).join('');
   return `<section class="card">${cardHead('Where it went', 'bowl', 'var(--pro)', why('spread', 'why'))}
-    <h3>Protein at each meal <span class="muted" style="font-weight:500">· ${T.perMeal} g each is about 0.4 g/kg</span></h3><div class="pbars">${pb}</div>
+    <h3>Protein at each meal <span class="muted" style="font-weight:500">· ${T.perMeal} g each${T.step ? '' : ' is about 0.4 g/kg'}</span></h3><div class="pbars">${pb}</div>
     <h3>Energy by meal</h3>${kcalSplit}
     ${(m => m ? `<h3>Macro split</h3>${m}` : '')(macroLine(t))}</section>`;
 }

@@ -242,7 +242,7 @@ class Core(internal val ph: Phone, raw: String?) {
 
     // ---------- what is shown ----------
     fun push() {
-        if (M.settleSteps() or M.settleTargets()) { model = null; facts = null }
+        if (M.settleTargets() or M.settleProtein()) { model = null; facts = null }
         ph.show(if (webUp) LinkedHashMap(page).apply { remove("phone") } else frame())
     }
     internal fun frame(): Map<String, Any?> {

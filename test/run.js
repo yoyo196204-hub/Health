@@ -3055,58 +3055,65 @@ test('the calorie target follows the measured burn once reliable, by at most 150
   assert.strictEqual(run(c, 'targets().reliable'), false);
   assert.strictEqual(run(c, 'targets().trust'), 0);
 });
-test('the step target starts at your own median without broken days, grows about an eighth a fortnight when met, never below its start', c => {
+test('the step target is the 60th percentile of your last nine good days, moves both ways, never during a day, never past the ceiling', c => {
   burn(c);
-  // Every draw settles the plan (app.js render), before the week's targets: without that the target never grows.
-  assert.match(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), /settleSteps\(\);\s*settleTargets\(\);/, 'render settles the step plan');
-  const k = d => run(c, `shift(todayKey(), -${d})`);
-  // 28 days around 2,600; the last three read 114–599 on days with long walks (broken), and one day the watch was off.
-  run(c, "for (let n = 1; n <= 28; n++) { const d = shift(todayKey(), -n); S.steps[d] = 2400 + (n % 5) * 100; S.stb[d] = { Gadgetbridge: S.steps[d] }; }");
-  for (const [n, v] of [[1, 114], [2, 352], [3, 599]]) run(c, `S.steps['${k(n)}'] = ${v}; S.ex['${k(n)}'] = [{ s: 1, e: 2400001, k: 'Walk', src: 'Gadgetbridge', h: [[105, 2400]] }]`);
-  run(c, "memo.clear()");
-  assert.strictEqual(run(c, 'stepRun(range(28, shift(todayKey(), -1))).vals.length') < 28, true, 'broken days are left out');
-  const med = run(c, 'stepMedian()');
-  assert.ok(med >= 2400 && med <= 2800, `median ${med}`);
-  assert.strictEqual(run(c, 'settleSteps()'), true);
-  const base = run(c, 'S.meta.stp.base');
-  assert.ok(base >= 2400 && base <= 2800 && base % 100 === 0, `start ${base}`);
-  assert.strictEqual(run(c, 'factOf("stepTarget").value'), base);
-  assert.strictEqual(run(c, 'targets().stepGoal'), base, 'one figure everywhere');
-  assert.match(run(c, 'factOf("stepTarget").word'), /median/); assert.match(run(c, 'factOf("stepTarget").long'), /Reviewed/);
-  // Not yet a fortnight: nothing moves.
-  assert.strictEqual(run(c, 'settleSteps()'), false);
-  // A fortnight met on most days: up by about an eighth.
-  run(c, `S.meta.stp.at = shift(todayKey(), -14); for (let n = 1; n <= 14; n++) { const d = shift(todayKey(), -n); S.steps[d] = ${base + 300}; S.stb[d] = { Gadgetbridge: ${base + 300} }; delete S.ex[d]; } memo.clear()`);
-  assert.strictEqual(run(c, 'settleSteps()'), true);
-  const up = run(c, 'S.meta.stp.t');
-  assert.ok(up / base >= 1.1 && up / base <= 1.15, `raised ${base} → ${up}`);
-  assert.strictEqual(run(c, 'S.meta.stp.last.raised'), true);
-  // A fortnight mostly missed: it holds, and the fortnight starts again.
-  run(c, `S.meta.stp.at = shift(todayKey(), -14); for (let n = 1; n <= 14; n++) { const d = shift(todayKey(), -n); S.steps[d] = ${base - 400}; S.stb[d] = { Gadgetbridge: ${base - 400} }; } memo.clear()`);
-  run(c, 'settleSteps()');
-  assert.strictEqual(run(c, 'S.meta.stp.t'), up, 'missed: held, never lowered');
-  assert.strictEqual(run(c, 'S.meta.stp.last.raised'), false);
-  assert.strictEqual(run(c, 'S.meta.stp.at'), run(c, 'todayKey()'));
-  // Too few good days to judge: it holds too. And the ceiling.
-  run(c, "S.meta.stp = { t: 9500, base: 9000, at: shift(todayKey(), -14), last: null }; for (let n = 1; n <= 14; n++) { const d = shift(todayKey(), -n); S.steps[d] = 12000; S.stb[d] = { Gadgetbridge: 12000 }; } memo.clear(); settleSteps()");
-  assert.strictEqual(run(c, 'S.meta.stp.t'), 10000, 'capped at the ceiling');
-  run(c, "S.meta.stp.at = shift(todayKey(), -14); memo.clear(); settleSteps()");
-  assert.strictEqual(run(c, 'S.meta.stp.t'), 10000);
+  assert.match(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), /settleTargets\(\);\s*settleProtein\(\);/, 'render settles the week');
+  const put = (n, v) => run(c, `S.steps[shift(todayKey(), -${n})] = ${v}; S.stb[shift(todayKey(), -${n})] = { Gadgetbridge: ${v} }; delete S.ex[shift(todayKey(), -${n})]`);
+  run(c, 'S.steps = {}; S.stb = {}; S.ex = {}');
+  // The trial's own worked shape: nine days, the sixth smallest (Adams 2013).
+  [3000, 1000, 9000, 5000, 2000, 7000, 4000, 8000, 6000].forEach((v, i) => put(i + 1, v)); run(c, 'memo.clear()');
+  assert.strictEqual(run(c, 'factOf("stepTarget").value'), 6000);
+  assert.strictEqual(run(c, 'targets().stepGoal'), 6000, 'one figure everywhere');
+  // Today's own steps never move today's goal; an old day past the nine does not either.
+  put(0, 20000); put(12, 20000); run(c, 'memo.clear()');
+  assert.strictEqual(run(c, 'factOf("stepTarget").value'), 6000);
+  // It goes down as well as up, and says from what.
+  run(c, 'S.steps = {}; S.stb = {}'); [2000, 2000, 2000, 2000, 2000, 2000, 6000, 6000, 6000, 6000, 6000].forEach((v, i) => put(i + 1, v)); run(c, 'memo.clear()');
+  assert.strictEqual(run(c, 'factOf("stepTarget").value'), 2000);
+  assert.strictEqual(run(c, 'stepGoalOn(shift(todayKey(), -5))'), null, 'too few days before it');
+  put(1, 2000); [2, 3, 4, 5].forEach(n => put(n, 2000)); [6, 7, 8, 9, 10].forEach(n => put(n, 6000)); run(c, 'memo.clear()');
+  assert.deepStrictEqual(run(c, '[factOf("stepTarget").value, factOf("stepTarget").was]'), [6000, 6000]);
+  put(1, 100); run(c, `S.ex[shift(todayKey(), -1)] = [{ s: 1, e: 2400001, k: 'Walk', src: 'Gadgetbridge', h: [[105, 2400]] }]; memo.clear()`);
+  assert.strictEqual(run(c, 'stepRun(range(28, shift(todayKey(), -1))).vals.includes(100)'), false, 'a broken day is left out');
+  for (let n = 1; n <= 9; n++) put(n, 3000); put(10, 3000); put(1, 9000); for (const n of [2, 3, 4]) put(n, 5000); run(c, 'memo.clear()');
+  assert.match(run(c, 'factOf("stepTarget").word'), /^Up from 3,000 yesterday\.$/);
+  for (let n = 1; n <= 9; n++) put(n, 14000); run(c, 'memo.clear()');
+  assert.strictEqual(run(c, 'factOf("stepTarget").value'), 10000, 'capped at the ceiling');
   assert.match(run(c, 'factOf("stepTarget").word'), /ceiling/);
-  // Fixed by you: that number, and the plan is left alone.
+  // Fixed by you: that number.
   run(c, "S.settings.stepMode = 'fixed'; S.settings.stepFixed = 6000; memo.clear()");
   assert.strictEqual(run(c, 'factOf("stepTarget").value'), 6000);
-  assert.strictEqual(run(c, 'targets().stepGoal'), 6000);
   assert.match(run(c, 'factOf("stepTarget").word'), /Fixed by you/);
-});
-test('a step plan needs a week of steps to start, and stored plans survive a round trip', c => {
-  c.raw = burnState({ days: 3 }); run(c, 'S = sanitize(raw); memo.clear()');
-  run(c, 'S.steps = {}; S.stb = {}; memo.clear()');
-  assert.strictEqual(run(c, 'settleSteps()'), false);
+  // Under a week of counts: an estimate, called one.
+  run(c, "S.settings.stepMode = 'auto'; S.steps = {}; S.stb = {}; memo.clear()");
   assert.strictEqual(run(c, 'factOf("stepTarget").mode'), 'start');
+});
+test('protein comes in steps: the first you do not reach, up one on a Monday once met, never back, whole when off', c => {
   burn(c);
-  run(c, 'settleSteps(); S.meta.tnote = { from: 1750, to: 1900, at: todayKey(), why: "burn", capped: true, seen: false }; S = sanitize(JSON.parse(JSON.stringify(S)))');
-  assert.ok(run(c, 'S.meta.stp.t') > 0 && run(c, 'S.meta.tnote.to') === 1900 && run(c, 'S.meta.tnote.capped') === true);
+  const eat = p => run(c, `for (let n = 0; n <= 20; n++) S.food[shift(todayKey(), -n)] = ['lunch', 'dinner'].map(m => ({ id: 'x', m, q: 1, n: 'X', u: '1', k: 900, p: ${p / 2}, c: 0, ft: 0, fb: 0 })); memo.clear()`);
+  const go = () => run(c, 'S.meta.pr && (S.meta.pr.at = shift(weekStart(), -7)); settleProtein(); memo.clear(); S.meta.pr.r');
+  const full = run(c, 'S.meta.pr = null, memo.clear(), targets().full');
+  assert.strictEqual(run(c, 'targets().protein'), full, 'the whole target until there are days to read');
+  eat(full * 0.35);
+  assert.strictEqual(go(), 0);
+  assert.strictEqual(run(c, 'targets().protein'), Math.round(full * 0.5 / 5) * 5);
+  assert.ok(run(c, 'targets().perMeal < liveTargets().perMeal'), 'each meal asks for its share of the step');
+  assert.match(run(c, 'factOf("protein").word'), /^Step 1 of 3 to/);
+  assert.strictEqual(run(c, 'settleProtein()'), false, 'once a week');
+  assert.strictEqual(go(), 0, 'not met: it holds');
+  eat(full * 0.5);
+  assert.strictEqual(go(), 1);
+  assert.match(run(c, 'factOf("protein").word'), /^Up from \d+ g: you reached it/);
+  eat(full * 0.2); assert.strictEqual(go(), 1, 'never taken back');
+  eat(full * 0.7); assert.strictEqual(go(), 2);
+  assert.strictEqual(run(c, 'targets().protein'), full);
+  // Someone already eating enough starts on the whole target; off is the whole target.
+  run(c, 'S.meta.pr = null'); eat(full); run(c, 'settleProtein(); memo.clear()');
+  assert.deepStrictEqual(run(c, '[S.meta.pr.r, targets().step]'), [2, null]);
+  run(c, "S.meta.pr = { r: 0, at: todayKey(), from: 0 }; S.settings.proteinUp = 'off'; memo.clear()");
+  assert.strictEqual(run(c, 'targets().protein'), full);
+  run(c, 'S.meta.tnote = { from: 1750, to: 1900, at: todayKey(), why: "burn", capped: true, seen: false }; S = sanitize(JSON.parse(JSON.stringify(S)))');
+  assert.deepStrictEqual(run(c, '[S.meta.pr.r, S.meta.tnote.to, S.meta.tnote.capped, S.settings.proteinUp]'), [0, 1900, true, 'off'], 'both survive a round trip');
 });
 test('the protein closer offers three Indian foods sized to the gap, prefers what you log, and skips a skipped meal', c => {
   trust(c);

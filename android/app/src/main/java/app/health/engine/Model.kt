@@ -49,11 +49,13 @@ class Model(
         // The step target that grows with you (model.js STEP).
         const val STEP_MIN = 1000.0
         const val STEP_CEIL = 10000.0
-        const val STEP_GROW = 0.125
-        const val STEP_DAYS = 14
-        const val STEP_MOST = 0.6
+        const val STEP_DAYS = 9
         const val STEP_NEED = 7
-        const val STEP_ENOUGH = 10
+        const val STEP_AT = 0.6
+        val PROT_STEPS = listOf(0.5, 0.7, 1.0)
+        const val PROT_NEED = 5
+        const val PROT_MET = 0.9
+        fun protAt(i: Int, full: Double) = round(full * PROT_STEPS[i] / 5) * 5
 
         /** Math.round, as a Double. */
         fun round(x: Double): Double = Math.round(x).toDouble()
@@ -420,7 +422,8 @@ class Model(
             if (st.isEmpty()) 4000.0 else mean(st)!!, perWk(today), today,
         ))
     }
-    data class StepPlan(val mode: String, val t: Double, val base: Double?, val med: Double?, val at: String? = null, val next: String? = null, val last: J? = null, val hasLast: Boolean = false)
+    /** The day's step target, yesterday's if there was one, and the days it is read from. */
+    data class StepPlan(val mode: String, val t: Double, val was: Double?, val n: Int)
     data class Live(
         val wt: Double, val bmr: Double, val formula: Double, val tdee: Double, val perWk: Double, val measured: Double?, val trust: Double, val held: Boolean,
         val follow: Boolean, val reliable: Boolean, val complete: Int, val intake: Double?, val deficit: Double, val live: Double, val adj: Double, val slope: Double?,
@@ -479,11 +482,14 @@ class Model(
         changed()
         return true
     }
-    data class Targets(val live: Live, val kcal: Double, val protein: Double, val locked: Boolean, val next: String, val fibre: Double)
+    /** The step of the protein target you are on: which (0 or 1), and of how many. */
+    data class ProteinStep(val i: Int, val of: Int, val full: Double)
+    data class Targets(val live: Live, val kcal: Double, val protein: Double, val full: Double, val step: ProteinStep?, val perMeal: Double, val locked: Boolean, val next: String, val fibre: Double)
     fun targets(): Targets = cached("T") {
         val L = liveTargets(); val t = meta["tgt"] as? J; val locked = t != null && t["sig"] == targetSig()
-        val kcal = if (locked) t!!.d("k")!! else L.live; val protein = if (locked) t!!.d("p")!! else L.liveProtein
-        Targets(L, kcal, protein, locked, Days.shift(weekStart(), 7), maxOf(30.0, round(15 * kcal / 1000)))
+        val kcal = if (locked) t!!.d("k")!! else L.live; val full = if (locked) t!!.d("p")!! else L.liveProtein
+        val step = proteinStep(full); val protein = if (step != null) protAt(step.i, full) else full
+        Targets(L, kcal, protein, full, step, if (step != null) minOf(L.perMeal, round(protein / 3 / 5) * 5) else L.perMeal, locked, Days.shift(weekStart(), 7), maxOf(30.0, round(15 * kcal / 1000)))
     }
     data class Burn(val v: Double, val label: String, val note: String)
     /** The burn the target is built on, named for what it is. */
@@ -495,41 +501,37 @@ class Model(
         return Burn(v, "Burn, blended", "${Math.round(L.trust * 100)}% your measured ${fmt(m)}, the rest the formula ${fmt(L.formula)}")
     }
 
-    // ---------- the step target that grows with you ----------
-    fun stepMedian(): Double? {
-        val v = stepRun(range(28, Days.shift(today, -1))).vals
-        return if (v.size >= STEP_NEED) Stats.median(v) else null
+    // ---------- the step target that follows you ----------
+    /** The 60th percentile of the last nine days with a count before this one, or null with fewer than seven. */
+    fun stepGoalOn(k: String): Double? {
+        val v = stepRun(range(28, Days.shift(k, -1))).vals.takeLast(STEP_DAYS)
+        return if (v.size < STEP_NEED) null else clamp(round(v.sorted()[Math.ceil(STEP_AT * v.size).toInt() - 1] / 100) * 100, STEP_MIN, STEP_CEIL)
     }
-    private fun stepStart(med: Double) = clamp(round(med / 100) * 100, STEP_MIN, STEP_CEIL)
     fun stepPlan(fallback: Double): StepPlan {
-        val s = settings; val st = meta["stp"] as? J; val med = stepMedian()
-        val fixed = s.d("stepFixed")
-        if (s["stepMode"] == "fixed" && fixed != null && fixed != 0.0) return StepPlan("fixed", fixed, st?.d("base"), med)
-        if (st != null) return StepPlan("auto", st.d("t")!!, st.d("base"), med, st["at"] as String, Days.shift(st["at"] as String, STEP_DAYS), st["last"] as? J, true)
-        if (med == null) return StepPlan("start", fallback, null, med)
-        val b = stepStart(med)
-        return StepPlan("auto", b, b, med, today, Days.shift(today, STEP_DAYS), null, true)
+        val n = minOf(STEP_DAYS, stepRun(range(28, Days.shift(today, -1))).vals.size); val fixed = settings.d("stepFixed")
+        if (settings["stepMode"] == "fixed" && fixed != null && fixed != 0.0) return StepPlan("fixed", fixed, null, n)
+        val t = stepGoalOn(today) ?: return StepPlan("start", fallback, null, n)
+        return StepPlan("auto", t, stepGoalOn(Days.shift(today, -1)), n)
     }
-    /** Starts the plan, and at the end of each fortnight raises the target or holds it. Run on every draw. */
-    fun settleSteps(): Boolean {
-        val st = meta["stp"] as? J
-        if (st == null) {
-            val med = stepMedian() ?: return false
-            val b = stepStart(med)
-            meta["stp"] = MJ().apply { put("t", b); put("base", b); put("at", today); put("last", null) }
-            changed(); return true
-        }
-        val at = st["at"] as String
-        if (gap(at, today) < STEP_DAYS) return false
-        val t0 = st.d("t")!!; val base = st.d("base")!!
-        val days = range(gap(at, today).toInt(), Days.shift(today, -1)).mapNotNull(::stepsOn); val hit = days.count { it >= t0 }
-        val met = days.size >= STEP_ENOUGH && hit.toDouble() / days.size >= STEP_MOST; val raise = met && t0 < STEP_CEIL
-        val t = if (raise) minOf(STEP_CEIL, maxOf(t0 + 100, round(t0 * (1 + STEP_GROW) / 100) * 100)) else t0
-        meta["stp"] = MJ().apply {
-            put("t", maxOf(t, base)); put("base", base); put("at", today)
-            put("last", MJ().apply { put("from", t0); put("hit", hit.toDouble()); put("of", days.size.toDouble()); put("raised", raise); put("at", today) })
-        }
+
+    // ---------- the protein target, a step at a time ----------
+    /** Sets the first step, and looks again each Monday: up one once met, never back. Run on every draw. */
+    fun settleProtein(): Boolean {
+        val p = meta["pr"] as? J
+        if (settings["proteinUp"] == "off" || (p != null && p["at"] as String >= weekStart())) return false
+        val d = range(14, Days.shift(today, -1)).filter { dayFood(it) != null && isComplete(it) }
+        if (d.size < PROT_NEED) return false
+        val avg = mean(d.map { totals(it).p })!!; val full = liveTargets().liveProtein; val met = { i: Int -> avg >= protAt(i, full) * PROT_MET }
+        val was = p?.d("r")?.toInt(); val r = if (was != null) minOf(2, was + if (met(was)) 1 else 0) else PROT_STEPS.indices.firstOrNull { !met(it) } ?: 2
+        meta["pr"] = MJ().apply { put("r", r.toDouble()); put("at", today); put("from", (was ?: r).toDouble()) }
         changed(); return true
+    }
+    /** It went up in the last seven days. */
+    fun proteinRose(): Boolean { val p = meta["pr"] as? J; return settings["proteinUp"] != "off" && p != null && p.d("r")!! > p.d("from")!! && gap(p["at"] as String, today) < 7 }
+    fun proteinFrom(): Int = (meta["pr"] as? J)?.d("from")?.toInt() ?: 0
+    private fun proteinStep(full: Double): ProteinStep? {
+        val r = (meta["pr"] as? J)?.d("r")?.toInt()
+        return if (settings["proteinUp"] == "off" || r == null || r >= PROT_STEPS.size - 1) null else ProteinStep(r, PROT_STEPS.size, full)
     }
 
     // ---------- the food database ----------

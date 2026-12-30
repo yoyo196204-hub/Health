@@ -26,7 +26,9 @@ const FACTS = {
       confidence: T.trust >= 1 ? 'good' : T.trust ? 'some' : 'formula', word: B.label };
   },
   kcal() { const T = targets(); return { value: T.kcal, lo: null, hi: null, n: T.trust > 0 ? T.model.nI : T.complete, sources: ['burn', 'pace'], confidence: !(T.trust > 0) ? 'formula' : T.locked && T.model.conf === 'tight' ? 'good' : 'some', word: 'kcal a day' }; },
-  protein() { const T = targets(); return { value: T.protein, lo: null, hi: null, n: 1, sources: ['weight', 'height'], confidence: 'good', word: 'g a day' }; },
+  // The day's protein target: the whole of it, or the step towards it you are on (proteinStep, model.js).
+  protein() { const T = targets(), P = T.step; return { value: T.protein, lo: null, hi: null, n: 1, sources: P ? ['weight', 'height', 'food log'] : ['weight', 'height'], confidence: 'good', 
+    word: proteinRose() ? `Up from ${protAt(S.meta.pr.from, T.full)} g: you reached it.` : P ? `Step ${P.i + 1} of ${P.of} to ${T.full} g.` : 'g a day', full: T.full, step: P ? P.i + 1 : null }; },
   // Recovery: a score only from 2 of the 4 signals (A2); with one, that signal stands alone and there is no score.
   recovery() {
     const RS = recoveryScore(), on = (RS.signals || []).filter(s => s.on), st = strapState();
@@ -62,18 +64,16 @@ const FACTS = {
     const word = P.gap <= PCLOSE.done ? 'Protein is on track.' : `${P.gap} g short of ${P.target}.${P.picks.length && at ? ` ${P.picks.map(x => x.n).join(', ')} at ${at} would add ${P.picks.reduce((a, x) => a + x.p, 0)} g.` : ''}`;
     return Object.assign({ value: P.gap, lo: null, hi: null, n: P.picks.length, sources: ['food log', 'weight'], confidence: 'good', word }, P);
   },
-  // The step target: yours and fixed, or the one that starts at your own median and grows (stepPlan, model.js).
+  // The step target: yours and fixed, or the one that follows your own last nine days (stepPlan, model.js).
   stepTarget() {
-    const T = targets(), P = T.stepPlan, med = P.med;
+    const P = targets().stepPlan;
     let word;
     if (P.mode === 'fixed') word = 'Fixed by you.';
     else if (P.mode === 'start') word = 'An estimate for now.';
     else if (P.t >= STEP.ceil) word = `At the ${fmt(STEP.ceil)} ceiling.`;
-    else if (P.t > P.base) word = `Up from ${fmt(P.base)}.`;
-    else word = 'From your median.';
-    // The full reasoning, with your numbers, is the evidence sheet (EVID.steps); this is its first line.
-    const more = P.mode === 'auto' && P.t < STEP.ceil ? ` Reviewed ${dateLabel(P.next, { day: 'numeric', month: 'short' })}.` : '';
-    return { value: P.t, lo: null, hi: null, n: stepRun(range(28, shift(todayKey(), -1))).vals.length, sources: ['steps'], confidence: P.mode === 'start' ? 'formula' : 'good', word, long: word + more, mode: P.mode, base: P.base, median: med, next: P.next || null };
+    else if (P.was != null && P.t !== P.was) word = `${P.t > P.was ? 'Up' : 'Down'} from ${fmt(P.was)} yesterday.`;
+    else word = `From your last ${P.n} days.`;
+    return { value: P.t, lo: null, hi: null, n: P.n, sources: ['steps'], confidence: P.mode === 'start' ? 'formula' : 'good', word, mode: P.mode, was: P.was };
   },
   // The morning strap check: days since the last, and what is lost when it lapses. A strap that is paired and not
   // checked for more than a week leaves recovery on the watch's overnight HRV alone.
@@ -138,13 +138,13 @@ const SURE_BASIS = {
 };
 // The verdict is as sure as the recovery signals behind it.
 const SURE_FROM = { verdict: 'recovery' };
-// The step target says how it is set in the same breath: "28-day median · sure", "Up from 8,000 · 28 days · sure".
+// The step target says how it is set in the same breath: "9 recent days · sure", "9 days, up from 3,400 · sure".
 const SURE_OWN = {
   // A trend is as good as its last fortnight: with few weigh-ins there, those are counted, and no rate is given.
   weight: F => F.value == null ? 'No data yet' : F.recent >= RATE_MIN ? `${plural(F.n, 'weigh-in')} · ${SURE_WORD[F.confidence]}` : `${F.recent ? plural(F.recent, 'weigh-in') : 'No weigh-in'} in 14 days · ${SURE_WORD.low}`,
   stepTarget: F => F.mode === 'fixed' ? 'Fixed by you' : F.mode === 'start' ? `An estimate · ${plural(F.n, 'step day')} so far`
     : F.value >= STEP.ceil ? `Levels off at ${fmt(STEP.ceil)} · ${SURE_WORD[F.confidence]}`
-    : F.value > F.base ? `Up from ${fmt(F.base)} · ${plural(F.n, 'day')} · ${SURE_WORD[F.confidence]}` : `${F.n}-day median · ${SURE_WORD[F.confidence]}`,
+    : F.was != null && F.value !== F.was ? `${plural(F.n, 'day')}, ${F.value > F.was ? 'up' : 'down'} from ${fmt(F.was)} · ${SURE_WORD[F.confidence]}` : `${plural(F.n, 'recent day')} · ${SURE_WORD[F.confidence]}`,
 };
 function sureText(key) {
   if (SURE_OWN[key]) return SURE_OWN[key](factOf(key));

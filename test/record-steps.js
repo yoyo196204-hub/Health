@@ -30,7 +30,7 @@ const worn = now => { const s = watched(now); seedDays(s, new Date(now)); const 
 const go = (...h) => h.map(x => ['go', x]), act = (a, d, h) => ['act', a, d || {}, h];
 exports.scenes = () => [
   { name: 'settings', now: MORN, state: seed(MORN), steps: [
-    ...go('set-goal'), ['tap', 'Slow'], ['tap', 'Maintain'], ['tap', 'Faster'], ['tap', 'Higher · 2.0 g/kg'], ['tap', 'Off'], ['tap', 'Fixed'], ['tap', '+'], ['tap', '−'], ['tap', 'Recalculate now'], ['tap', 'Why these'], act('close'), act('close'),
+    ...go('set-goal'), ['tap', 'Slow'], ['tap', 'Maintain'], ['tap', 'Faster'], ['tap', 'Higher · 2.0 g/kg'], ['tap', 'Off'], ['tap', 'Off', 1], ['tap', 'Fixed'], ['tap', '+'], ['tap', '−'], ['tap', 'Recalculate now'], ['tap', 'Why these'], act('close'), act('close'),
     ...go('set-train'), ['tap', 'Upper / lower, four days'], ['tap', 'Dumbbells at home'], ['tap', 'Protect a sore shoulder'], ['tap', '2:00'], ['tap', '2 kg'], act('close'),
     ...go('set-profile'), ['set', 'Height, cm', '180'], ['set', 'Start weight, kg', '96'], ['set', 'Sex', 'f'], ['tap', 'Save profile'], act('close'),
     ...go('set-remind'), ['tap', '07:00'], ['tap', 'Sun'], ['tap', '21:30'], act('close'), ...go('set-feel'), ['tap', 'Subtle'], ['tap', 'Saved'], ['tap', 'Every touch'], ['tap', 'Loud'], ['tap', 'Play anyway'], ['tap', 'Reduced'], ['tap', 'Light'], ['tap', '9 pm'], ['tap', 'Every gesture'], act('close'),

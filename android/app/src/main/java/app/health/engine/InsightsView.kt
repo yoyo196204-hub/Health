@@ -225,7 +225,7 @@ class InsightsView(val F: Facts) {
             "stale" to if (stale) linkedMapOf("t" to "No backup since ${label(backup!!)}.", "b" to "Choose the folder again", "href" to "#set-data") else null,
             "nums" to listOf(
                 num("kcal", "Calories", F.factText("kcal"), "kcal", true, "kcal"), num("protein", "Protein", F.factText("protein"), "g", true),
-                num("spread", "Per meal", js(L.perMeal), "g"), num("fibre", "Fibre", js(T.fibre), "g"),
+                num("spread", "Per meal", js(T.perMeal), "g"), num("fibre", "Fibre", js(T.fibre), "g"),
                 num("steps", "Steps", F.factText("stepTarget"), f = "stepTarget"), num("burn", B.label, F.factText("burnUsed"), "kcal", f = "burnUsed"),
                 num("zones", if (Hr.restDefault || Hr.maxSrc == "formula") "HR zones, est." else "HR zones", Hr.zones.take(3).joinToString("/") { js(it) }),
                 num("lock", if (T.locked) "Held until" else "Next update", short(T.next)),

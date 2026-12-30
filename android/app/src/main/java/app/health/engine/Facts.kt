@@ -114,7 +114,11 @@ class Facts(val X: Experiments, val K: Markers = Markers(X.I)) {
                 if (trust >= 1) "good" else if (trust != 0.0) "some" else "formula", B.label)
         }
         "kcal" -> { val T = M.targets(); Fact(T.kcal, null, null, if (T.live.trust > 0) T.live.model.nI else T.live.complete, listOf("burn", "pace"), if (T.live.trust <= 0) "formula" else if (T.locked && T.live.model.conf == "tight") "good" else "some", "kcal a day") }
-        "protein" -> Fact(M.targets().protein, null, null, 1, listOf("weight", "height"), "good", "g a day")
+        // The day's protein target: the whole of it, or the step towards it you are on.
+        "protein" -> { val T = M.targets(); val P = T.step
+            Fact(T.protein, null, null, 1, if (P != null) listOf("weight", "height", "food log") else listOf("weight", "height"), "good",
+                if (M.proteinRose()) "Up from ${jsStr(Model.protAt(M.proteinFrom(), T.full))} g: you reached it." else if (P != null) "Step ${P.i + 1} of ${P.of} to ${jsStr(T.full)} g." else "g a day",
+                linkedMapOf("full" to T.full, "step" to P?.let { it.i + 1.0 })) }
         // Recovery: a score only from 2 of the 4 signals; with one, that signal stands alone and there is no score.
         "recovery" -> {
             val RS = I.recoveryScore(); val on = RS.signals.filter { it.on }; val st = strapState()
@@ -160,15 +164,13 @@ class Facts(val X: Experiments, val K: Markers = Markers(X.I)) {
                     " ${P.picks.joinToString(", ") { it.n }} at $at would add ${jsStr(P.picks.fold(0.0) { a, x -> a + x.p })} g." else ""}"
             Fact(P.gap, null, null, P.picks.size, listOf("food log", "weight"), "good", word, read = P)
         }
-        // The step target: yours and fixed, or the one that starts at your own median and grows.
+        // The step target: yours and fixed, or the one that follows your own last nine days.
         "stepTarget" -> {
             val P = M.targets().live.stepPlan
-            // A plan with no base compares against 0, as the web engine's null does.
             val word = if (P.mode == "fixed") "Fixed by you." else if (P.mode == "start") "An estimate for now."
-                else if (P.t >= Model.STEP_CEIL) "At the ${fmt(Model.STEP_CEIL)} ceiling." else if (P.t > (P.base ?: 0.0)) "Up from ${fmt(P.base ?: 0.0)}." else "From your median."
-            val more = if (P.mode == "auto" && P.t < Model.STEP_CEIL) " Reviewed ${dateLabel(P.next!!)}." else ""
-            Fact(P.t, null, null, M.stepRun(Days.range(28, Days.shift(today, -1))).vals.size, listOf("steps"), if (P.mode == "start") "formula" else "good", word,
-                linkedMapOf("long" to word + more, "mode" to P.mode, "base" to P.base, "median" to P.med, "next" to P.next))
+                else if (P.t >= Model.STEP_CEIL) "At the ${fmt(Model.STEP_CEIL)} ceiling."
+                else if (P.was != null && P.t != P.was) "${if (P.t > P.was) "Up" else "Down"} from ${fmt(P.was)} yesterday." else "From your last ${P.n} days."
+            Fact(P.t, null, null, P.n, listOf("steps"), if (P.mode == "start") "formula" else "good", word, linkedMapOf("mode" to P.mode, "was" to P.was))
         }
         // The morning strap check: days since the last, and what is lost when it lapses.
         "morningCheck" -> {
@@ -226,12 +228,12 @@ class Facts(val X: Experiments, val K: Markers = Markers(X.I)) {
     fun sureText(key: String): String {
         val F = factOf(key)
         if (key == "stepTarget") {
-            val v = F.value as Double; val base = F.x["base"] as Double?; val sw = SURE_WORD[F.confidence]
+            val v = F.value as Double; val was = F.x["was"] as Double?; val sw = SURE_WORD[F.confidence]
             return when (F.x["mode"]) {
                 "fixed" -> "Fixed by you"
                 "start" -> "An estimate · ${Model.plural(F.n, "step day")} so far"
                 else -> if (v >= Model.STEP_CEIL) "Levels off at ${fmt(Model.STEP_CEIL)} · $sw"
-                    else if (v > (base ?: 0.0)) "Up from ${fmt(base ?: 0.0)} · ${Model.plural(F.n, "day")} · $sw" else "${F.n}-day median · $sw"
+                    else if (was != null && v != was) "${Model.plural(F.n, "day")}, ${if (v > was) "up" else "down"} from ${fmt(was)} · $sw" else "${Model.plural(F.n, "recent day")} · $sw"
             }
         }
         if (key == "weight") { // a trend is as good as its last fortnight
@@ -279,7 +281,7 @@ class Facts(val X: Experiments, val K: Markers = Markers(X.I)) {
         if (Q.v != null && Q.v < 74) out.add(Finding("sleep", "Sleep regularity ${Math.round(Q.v)}",
             "Below the typical 74–86. Regularity predicted survival more strongly than sleep length in 61,000 adults.", "#recovery-sleep"))
         val pr = P.protein
-        if (pr != null && (pr.third ?: 0.0) < 50) out.add(Finding("food", "${pr.first} of ${pr.second} main meals reached ${jsStr(T.live.perMeal)} g protein",
+        if (T.step == null && pr != null && (pr.third ?: 0.0) < 50) out.add(Finding("food", "${pr.first} of ${pr.second} main meals reached ${jsStr(T.perMeal)} g protein",
             "Spreading protein across meals (about 0.4 g/kg each) supports muscle better than one large serving.", "#food"))
         // The long game's biggest lever, when there is one worth naming.
         K.bestLever()?.let { out.add(Finding("heart", it.t, it.s, "#review-long")) }

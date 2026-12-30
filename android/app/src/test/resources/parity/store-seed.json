@@ -5072,6 +5072,7 @@
    "og": "auto",
    "followBurn": "on",
    "stepMode": "auto",
+   "proteinUp": "on",
    "stepSrc": "auto",
    "stepFixed": null
   },
@@ -10143,7 +10144,7 @@
    "h9": null,
    "tgt": null,
    "tnote": null,
-   "stp": null,
+   "pr": null,
    "edit": null,
    "welcomed": false,
    "seq": 0,

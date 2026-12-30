@@ -457,7 +457,7 @@ object Store {
     private fun cleanMeta(meta: J, h9: J?, tg: J?): MJ {
         fun day(v: Any?) = if (isDay(v)) v else null
         val bkv = obj(meta["bkv"])?.takeIf { num(it["at"], 1e12, 1e13) != null }
-        val tn = obj(meta["tnote"]); val sp = obj(meta["stp"]); val bk = obj(meta["back"]); val og = obj(meta["og"]); val rf = obj(meta["rf"]); val op = obj(meta["ogplan"])
+        val tn = obj(meta["tnote"]); val pr = obj(meta["pr"]); val bk = obj(meta["back"]); val og = obj(meta["og"]); val rf = obj(meta["rf"]); val op = obj(meta["ogplan"])
         return mj(
             "exported" to day(meta["exported"]), "watch" to day(meta["watch"]),
             "sync" to num(meta["sync"], 1e12, 1e13), "fresh" to cleanFresh(meta["fresh"]), "backup" to day(meta["backup"]),
@@ -469,11 +469,8 @@ object Store {
             "tnote" to tn?.takeIf { num(it["from"], 800.0, 6000.0) != null && num(it["to"], 800.0, 6000.0) != null && isDay(it["at"]) }?.let { t ->
                 mj("from" to jsNumber(t["from"]), "to" to jsNumber(t["to"]), "at" to t["at"], "why" to (if (t["why"] == "burn") "burn" else "steps"), "capped" to (t["capped"] == true), "seen" to (t["seen"] == true))
             },
-            "stp" to sp?.takeIf { num(it["t"], 1000.0, 30000.0) != null && num(it["base"], 1000.0, 30000.0) != null && isDay(it["at"]) }?.let { s ->
-                val last = obj(s["last"])?.takeIf { isDay(it["at"]) }?.let { l ->
-                    mj("from" to (num(l["from"], 0.0, 30000.0) ?: 0.0), "hit" to (num(l["hit"], 0.0, 400.0) ?: 0.0), "of" to (num(l["of"], 0.0, 400.0) ?: 0.0), "raised" to (l["raised"] == true), "at" to l["at"])
-                }
-                mj("t" to jsNumber(s["t"]), "base" to jsNumber(s["base"]), "at" to s["at"], "last" to last)
+            "pr" to pr?.takeIf { num(it["r"], 0.0, 2.0) != null && isDay(it["at"]) }?.let { p ->
+                mj("r" to Model.round(jsNumber(p["r"])!!), "at" to p["at"], "from" to Model.round(num(p["from"], 0.0, 2.0) ?: 0.0))
             },
             "edit" to num(meta["edit"], 1e12, 1e13), "welcomed" to (meta["welcomed"] == true), "seq" to (num(meta["seq"], 0.0, 1e12) ?: 0.0),
             "ver" to str(meta["ver"], 12).ifEmpty { null }, "wk" to day(meta["wk"]), "imported" to str(meta["imported"], 40).ifEmpty { null },

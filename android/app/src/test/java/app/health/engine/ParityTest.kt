@@ -144,7 +144,7 @@ class ParityTest {
     private fun agree(a: Model.Agree) = if (a.bias == null) o("n" to n(a.n)) else o("n" to n(a.n), "bias" to a.bias, "sd" to a.sd, "lo" to a.lo, "hi" to a.hi, "mape" to a.mape)
     private fun line(l: Model.Line) = if (l.m == null) o("n" to n(l.n), "span" to l.span) else o("n" to n(l.n), "span" to l.span, "m" to l.m, "b" to l.b, "se" to l.se, "on" to l.on)
     private fun run(r: Model.Run) = o("vals" to r.vals, "out" to r.out, "valid" to n(r.valid))
-    private fun plan(p: Model.StepPlan) = linkedMapOf<String, Any?>("mode" to p.mode, "t" to p.t, "base" to p.base, "med" to p.med).apply { if (p.hasLast) { put("at", p.at); put("next", p.next); put("last", p.last) } }
+    private fun plan(p: Model.StepPlan) = o("mode" to p.mode, "t" to p.t, "was" to p.was, "n" to n(p.n))
     private fun sleep(x: Model.SleepStats) = o("n" to n(x.n), "avg" to x.avg, "out" to n(x.out), "mid" to x.mid, "midSd" to x.midSd, "onSd" to x.onSd, "hr" to x.hr)
 
     @Test fun model() {
@@ -153,9 +153,9 @@ class ParityTest {
             val S = Store.sanitize(fx["state"])
             val M = Model(S, today, java.time.LocalDate.parse(today).atTime(12, 0).toInstant(java.time.ZoneOffset.UTC).toEpochMilli(), 720)
             val e = fx["expect"] as Map<String, Any?>
-            close("$name settled", e["settled"], listOf(M.settleSteps(), M.settleTargets()))
+            close("$name settled", e["settled"], listOf(M.settleTargets(), M.settleProtein()))
             val meta = S["meta"] as Map<String, Any?>
-            close("$name meta", e["meta"], o("tgt" to meta["tgt"], "tnote" to meta["tnote"], "stp" to meta["stp"]))
+            close("$name meta", e["meta"], o("tgt" to meta["tgt"], "tnote" to meta["tnote"], "pr" to meta["pr"]))
             for (d in e["days"] as List<Map<String, Any?>>) {
                 val k = d["k"] as String
                 close("$name day $k", d, o("k" to k, "tot" to tot(M.totals(k)), "meals" to Ref.get.meals.associateWith { tot(M.totals(k, it)) }, "full" to M.isComplete(k),
@@ -185,7 +185,7 @@ class ParityTest {
             close("$name model", e["M"], o("E" to L.model.e, "conf" to L.model.conf, "sd" to L.model.sd, "nI" to n(L.model.nI), "formula" to L.model.formula).filter { it.key != "sd" || L.model.sd != null })
             close("$name plan", e["plan"], plan(L.stepPlan))
             val T = M.targets()
-            close("$name targets", e["T"], o("kcal" to T.kcal, "protein" to T.protein, "locked" to T.locked, "next" to T.next, "fibre" to T.fibre))
+            close("$name targets", e["T"], o("kcal" to T.kcal, "protein" to T.protein, "full" to T.full, "step" to T.step?.let { o("i" to n(it.i), "of" to n(it.of), "full" to it.full) }, "perMeal" to T.perMeal, "locked" to T.locked, "next" to T.next, "fibre" to T.fibre))
             val B = M.burnUsed()
             close("$name burn", e["burn"], o("v" to B.v, "label" to B.label, "note" to B.note))
             close("$name sleep", e["sleep"], listOf(sleep(M.sleepStats()), sleep(M.sleepStats(7))))

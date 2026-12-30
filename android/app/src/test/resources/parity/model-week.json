@@ -48,6 +48,7 @@
    "og": "auto",
    "followBurn": "on",
    "stepMode": "auto",
+   "proteinUp": "on",
    "stepSrc": "auto",
    "stepFixed": null
   },
@@ -135,13 +136,13 @@
    "2026-11-06": 6572,
    "2026-11-07": 8887,
    "2026-11-08": 7035,
-   "2026-11-09": 6942,
-   "2026-11-10": 6942,
-   "2026-11-11": 6942,
-   "2026-11-12": 6942,
-   "2026-11-13": 6942,
-   "2026-11-14": 6942,
-   "2026-11-15": 6942,
+   "2026-11-09": 7020,
+   "2026-11-10": 7020,
+   "2026-11-11": 7020,
+   "2026-11-12": 7020,
+   "2026-11-13": 7020,
+   "2026-11-14": 7020,
+   "2026-11-15": 7020,
    "2026-11-16": 7958,
    "2026-11-17": 8512,
    "2026-11-18": 6115,
@@ -5119,7 +5120,7 @@
    "h9": null,
    "tgt": null,
    "tnote": null,
-   "stp": null,
+   "pr": null,
    "edit": 1795176000000,
    "welcomed": false,
    "seq": 1,
@@ -5166,11 +5167,10 @@
     "d": 1948
    },
    "tnote": null,
-   "stp": {
-    "t": 7800,
-    "base": 7800,
+   "pr": {
+    "r": 2,
     "at": "2026-11-20",
-    "last": null
+    "from": 2
    }
   },
   "days": [
@@ -5522,7 +5522,7 @@
      "lunch",
      "dinner"
     ],
-    "steps": 6942,
+    "steps": 7020,
     "valid": null,
     "wear": null,
     "low": null,
@@ -5618,7 +5618,7 @@
      "lunch",
      "dinner"
     ],
-    "steps": 6942,
+    "steps": 7020,
     "valid": null,
     "wear": null,
     "low": null,
@@ -5684,7 +5684,7 @@
      "lunch",
      "dinner"
     ],
-    "steps": 6942,
+    "steps": 7020,
     "valid": null,
     "wear": null,
     "low": null,
@@ -5758,7 +5758,7 @@
      "lunch",
      "dinner"
     ],
-    "steps": 6942,
+    "steps": 7020,
     "valid": null,
     "wear": null,
     "low": null,
@@ -5836,7 +5836,7 @@
      "lunch",
      "dinner"
     ],
-    "steps": 6942,
+    "steps": 7020,
     "valid": null,
     "wear": null,
     "low": null,
@@ -5902,7 +5902,7 @@
      "lunch",
      "dinner"
     ],
-    "steps": 6942,
+    "steps": 7020,
     "valid": null,
     "wear": null,
     "low": null,
@@ -5976,7 +5976,7 @@
      "lunch",
      "dinner"
     ],
-    "steps": 6942,
+    "steps": 7020,
     "valid": null,
     "wear": null,
     "low": null,
@@ -8508,8 +8508,8 @@
   "runs": [
    {
     "vals": [
-     6942,
-     6942,
+     7020,
+     7020,
      7958,
      8512,
      6115,
@@ -8536,13 +8536,13 @@
      6572,
      8887,
      7035,
-     6942,
-     6942,
-     6942,
-     6942,
-     6942,
-     6942,
-     6942,
+     7020,
+     7020,
+     7020,
+     7020,
+     7020,
+     7020,
+     7020,
      7958,
      8512,
      6115,
@@ -8555,53 +8555,53 @@
   "live": {
    "wt": 91.66602520398922,
    "bmr": 1930.7832842096386,
-   "formula": 2701.702522127225,
-   "tdee": 1947.7240526042187,
+   "formula": 2702.6558487893467,
+   "tdee": 1947.9038169286598,
    "perWk": 3,
-   "measured": 1947.7240526042187,
+   "measured": 1947.9038169286598,
    "trust": 1,
    "held": false,
    "follow": true,
    "reliable": true,
    "complete": 14,
    "intake": 1350,
-   "deficit": 486.9310131510547,
+   "deficit": 486.97595423216495,
    "live": 1600,
    "adj": 85.70838130099732,
    "slope": -0.09999999999999609,
-   "steps": 7571.5,
+   "steps": 7597.5,
    "pf": 1.6,
    "rho": 7329.220333997393,
    "liveProtein": 135,
    "perMeal": 35,
-   "stepGoal": 7800,
+   "stepGoal": 7000,
    "bmi": 27.371980412669597
   },
   "M": {
-   "E": 1947.7240526042187,
+   "E": 1947.9038169286598,
    "conf": "good",
-   "sd": 121.64542451247748,
+   "sd": 121.64540752638655,
    "nI": 30,
-   "formula": 2712.045844808206
+   "formula": 2712.787321100967
   },
   "plan": {
    "mode": "auto",
-   "t": 7800,
-   "base": 7800,
-   "med": 7783.5,
-   "at": "2026-11-20",
-   "next": "2026-12-04",
-   "last": null
+   "t": 7000,
+   "was": 7000,
+   "n": 9
   },
   "T": {
    "kcal": 1600,
    "protein": 135,
+   "full": 135,
+   "step": null,
+   "perMeal": 35,
    "locked": true,
    "next": "2026-11-23",
    "fibre": 30
   },
   "burn": {
-   "v": 1947.7240526042187,
+   "v": 1947.9038169286598,
    "label": "Burn, yours",
    "note": ""
   },
@@ -9587,16 +9587,16 @@
    ]
   },
   "evid": {
-   "kcal": "Resting energy by Mifflin-St Jeor: <b>1,931 kcal</b>. Daily burn by formula, from steps and training: <b>2,702 kcal</b>. Burn learned from your scale and your log: <b>1,948 kcal</b>, ±238 (95%).<br><br>The equation misses by 10–15% in individuals, so the target moves from the formula to your own burn as its interval narrows: today it leans <b>100%</b> on your data (fully once its standard error is 150 kcal or less). Until then it may pull at most 25% from the formula; after that your own burn is used as measured.<br><br>Daily burn <b>1,948</b> less a deficit of <b>487</b> gives <b>1,600 kcal</b>. The deficit is your pace times the energy in a kilogram of <i>your</i> change (7,329 kcal/kg, see <a class=\"why\" href=\"#why-burn\">the burn</a>). Your target is held at <b>1,600 kcal</b> until Monday, so it does not wobble with each day's steps. <a class=\"why\" href=\"#why-lock\">Why weekly</a>",
+   "kcal": "Resting energy by Mifflin-St Jeor: <b>1,931 kcal</b>. Daily burn by formula, from steps and training: <b>2,703 kcal</b>. Burn learned from your scale and your log: <b>1,948 kcal</b>, ±238 (95%).<br><br>The equation misses by 10–15% in individuals, so the target moves from the formula to your own burn as its interval narrows: today it leans <b>100%</b> on your data (fully once its standard error is 150 kcal or less). Until then it may pull at most 25% from the formula; after that your own burn is used as measured.<br><br>Daily burn <b>1,948</b> less a deficit of <b>487</b> gives <b>1,600 kcal</b>. The deficit is your pace times the energy in a kilogram of <i>your</i> change (7,329 kcal/kg, see <a class=\"why\" href=\"#why-burn\">the burn</a>). Your target is held at <b>1,600 kcal</b> until Monday, so it does not wobble with each day's steps. <a class=\"why\" href=\"#why-lock\">Why weekly</a>",
    "rate": "Losing 0.7% of body weight a week while lifting preserved and slightly increased lean mass. Losing 1.4% a week did not, and the slower group gained more strength. Reviews of dieting lifters land on 0.5–1% a week.<br><br>Your pace is <b>steady</b>: 0.6% a week, about 0.5 kg. Change it in You › Goal. If the trend drops faster than 1% a week, the app tells you to eat more.",
-   "protein": "Muscle gain from resistance training stops improving above about 1.6 g of protein per kg a day. Fat mass does not need protein, so the app uses an adjusted weight of 86 kg: 1.6 × 86 ≈ <b>135 g</b>. In a deficit, higher protein plus lifting kept more lean mass in a controlled trial.<br><br>Two plates of poli, bhaji and varan give about 30–40 g. That gap is why whey, soya, usal and dahi carry this plan.",
+   "protein": "Muscle gain from resistance training stops improving above about 1.6 g of protein per kg a day. Fat mass does not need protein, so the app uses an adjusted weight of 86 kg: 1.6 × 86 ≈ <b>135 g</b>. In a trial of 40 young men on a steep deficit with hard training, 2.4 g/kg against 1.2 lost more fat (4.8 against 3.5 kg) and gained a little lean mass.<br><br>Your target is the full amount. When your complete days average well below it, the target starts at half, then seven tenths, then all of it. Each Monday, an average of nine tenths of the step you are on moves you up one; a step is never taken back. I found no trial of protein raised this way: the steps borrow from walking trials, where goals near what people already did were met far more often. You can switch it off in You › Goal.<br><br>Two plates of poli, bhaji and varan give about 30–40 g. That gap is why whey, soya, usal and dahi carry this plan.",
    "spread": "Muscle protein synthesis responds to each meal, and about 0.4 g per kg per meal saturates the response. Spread across three or four meals, that is <b>35 g</b> at each main meal for you. A 15 g breakfast and a 70 g dinner add up to the same total but give the muscle fewer chances to build.<br><br>The daily total matters most; spreading it is the refinement.",
    "project": "Each waist measurement is paired with your smoothed weight on that day, and a straight line is fitted through the pairs. So far your waist has moved <b>1.7 cm per kg</b> (3 measurements). Projecting forward assumes the line stays straight and the current rate holds; both drift, so the dates move as you log. The range under each date is the 95% interval of the weight trend’s rate over 21 days.",
-   "steps": "Mortality fell steadily with more daily steps and levelled off around 8,000–10,000 in adults under 60, and the benefit began well below that. So the goal starts where you are: the median of your last 28 days (<b>7,784</b>), leaving out days the watch was off and counts that look broken. About every fortnight, if you met it on most days (6 in 10 or more), it rises by an eighth. If not, it holds. It never falls below where it began and stops at 10,000, where the curve is flat. You can fix it yourself in You › Goal. Today it is <b>7,800</b>.",
+   "steps": "Mortality fell steadily with more daily steps and levelled off around 8,000–10,000 in adults under 60, and the benefit began well below that. So the goal stays near what you do: each morning it is the 60th percentile of your last nine days with a count, a level you already pass about four days in ten. Days the watch was off and counts that look broken are left out. It moves up and down with you, never during a day, and stops at 10,000, where the curve is flat. Today it is <b>7,000</b>; yesterday it was 7,000.<br><br>In a trial of 20 inactive adults, mostly women, goals set this way were met on 58% of days, against 23% for a fixed 10,000. It is one small trial. You can fix the goal yourself in You › Goal.",
    "lift": "Muscle growth rises with weekly sets per muscle, and training a muscle at least twice a week beats once. Your programme is <b>full body, three days</b>, trained in openGym from the plan file Health makes. Stop 1–3 reps short of failure. <a class=\"why\" href=\"#why-block\">How the block is set up</a><br><br>With shoulder care on, pressing is neutral-grip or angled, laterals stop at shoulder height, and overhead pressing and flyes are swapped for movements that never reach the provocative end range.",
    "trimp": "Each session's load is Edwards' zone TRIMP, a simple form of Banister's training impulse: minutes at 50–59% of maximum heart rate count once, 60–69% twice, and so on up to five times at 90% and above. Your maximum is <b>189</b> bpm (from your age, until the strap sees higher).<br><br>Only heart rate that is really there counts: the strap's trace, or the watch's once it has been matched to the strap. A session without either, lifting logged with no timed workout, or a strap session saved before traces were kept, is left out and named, not guessed.<br><br>The last 7 days are shown beside your usual week over the last four, and monotony (Foster: the week's average daily load divided by its spread; above about 2, every day is alike) as context. The ratio of this week to the usual is not shown as an injury risk: re-analysis found that reading does not hold up.",
    "zones": "Intensity is a share of your heart-rate reserve, the gap between resting and maximum (Karvonen): moderate is 40–59%, vigorous 60–89%. For you: moderate <b>111–136</b>, vigorous <b>137–175</b> bpm.<br><br>Maximum: <b>189</b> by 208 − 0.7 × age; formulas miss by about 10 bpm either way, so the first workout that goes higher replaces it. Resting: <b>59</b>, median of 13 morning checks with the strap.<br><br>WHO advises 150–300 moderate minutes a week, vigorous counting double, and muscle-strengthening on 2 or more days.",
-   "balance": "Intake on complete days, minus the energy your body change represents, is the energy you burn. Health works it out every day with the energy model (<a class=\"why\" href=\"#why-burn\">how</a>), not from a fixed 7,700 kcal per kilogram: at your size a kilogram of change holds about <b>7,329 kcal</b>.<br><br>When the learned burn sits far below the formula (2,702 kcal), unlogged oil, snacks or outside meals are the commonest reason, not a slow metabolism. It does not matter for the target: the target is built on the same log, so it lands where it should either way.",
+   "balance": "Intake on complete days, minus the energy your body change represents, is the energy you burn. Health works it out every day with the energy model (<a class=\"why\" href=\"#why-burn\">how</a>), not from a fixed 7,700 kcal per kilogram: at your size a kilogram of change holds about <b>7,329 kcal</b>.<br><br>When the learned burn sits far below the formula (2,703 kcal), unlogged oil, snacks or outside meals are the commonest reason, not a slow metabolism. It does not matter for the target: the target is built on the same log, so it lands where it should either way.",
    "burn": "Every morning weigh-in and every completely logged day go into a Kalman filter that tracks two hidden numbers: your true weight under the scale's noise, and the energy you burn a day. Weight tomorrow = weight today + (eaten − burned) ÷ the energy in a kilogram of change; the burn itself may drift slowly (adaptation, a new routine).<br><br>A kilogram of change is not 7,700 kcal for everyone: the share that is fat depends on how much fat there is (Forbes), and fat holds 9,440 kcal/kg against 1,816 for lean tissue with its water (Hall). Your body fat, <b>29.6%</b>, comes from your waist and height (Relative Fat Mass, calibrated against DXA in 12,581 adults); so about <b>72%</b> of a change is fat and a kilogram holds <b>7,316 kcal</b>.<br><br>Days without a complete log add uncertainty, not bias. The scale's own day-to-day noise is measured from your weigh-ins (yours: ±0.4 kg). The same principle, run with a metabolic model on weigh-ins alone, came within 40 kcal/d of doubly labelled water on average over two years in the CALERIE trial, and within 215 kcal/d for individuals.<br><br>Within ±238 kcal (95%), from 44 weigh-ins and 30 complete days of food.",
    "dfa": "During cardio the strap sends every beat-to-beat interval. Every 30 seconds the app takes the last two minutes of them and works out <b>α1</b>, the short-term scaling exponent of detrended fluctuation analysis: how much each beat's timing depends on the ones before. At easy effort the pattern is well correlated (α1 near 1); as effort rises it breaks down, and a value of 0.75 has matched the first ventilatory threshold in recreational runners, people with heart disease, and the first lactate threshold in elite triathletes. 0.5 sits near the second threshold.<br><br>A threshold is estimated only when a session actually crosses 0.75: a straight line of α1 on heart rate through the windows between 0.5 and 1.1, at least six windows, 15 bpm of range and a clear negative relation. Missed beats bias α1, so a window with more than 5% corrected beats is dropped; under 3% the bias is small and the threshold moved by under a beat in testing. A chest strap is needed: wrist sensors do not give true beat-to-beat intervals. The agreement in the studies is within a few beats on average but about ±15 bpm for an individual test, so three estimates that agree are worth more than one.",
    "rf": "Heart rate and blood pressure each have their own rhythm. At one breathing rate, different for each person and usually between 4.5 and 6.5 breaths a minute, breathing drives both in step and the swing in heart rate is largest: the resonance frequency. It depends mainly on blood volume, so taller people tend to resonate slower, and it is stable over months.<br><br>The finder runs the standard protocol: two minutes at each of 6.5, 6, 5.5, 5 and 4.5 breaths a minute. For each rate it measures the peak-to-trough swing of your heart rate per breath, the main criterion, and the height of the low-frequency peak; the largest swing wins, and a near tie goes to the stronger peak. ",
@@ -10207,17 +10207,17 @@
      "n": 43,
      "status": "none",
      "need": null,
-     "neff": 42.979283939950825,
-     "r": -0.020318668353717845,
-     "rlo": -0.31879476751523667,
-     "rhi": 0.2818237120665247,
-     "b": -0.00001007800106016167,
-     "lo": -0.00016652474347099544,
-     "hi": 0.00014636874135067209,
-     "sdx": 1297.129478811699,
-     "eff": -1.2093601272194006,
-     "elo": -19.982969216519454,
-     "ehi": 17.56424896208065,
+     "neff": 42.97974499816075,
+     "r": -0.021893034724512095,
+     "rlo": -0.32020744601991585,
+     "rhi": 0.28037145329921975,
+     "b": -0.000010884864602406984,
+     "lo": -0.00016769979259106875,
+     "hi": 0.00014593006338625478,
+     "sdx": 1294.0332094230866,
+     "eff": -1.306183752288838,
+     "elo": -20.12397511092825,
+     "ehi": 17.511607606350573,
      "agrees": false
     },
     {
@@ -10226,16 +10226,16 @@
      "status": "none",
      "need": null,
      "neff": 44,
-     "r": 0.10582905218448904,
-     "rlo": -0.19725399234227148,
-     "rhi": 0.39044705234549815,
-     "b": 216.04390786862288,
-     "lo": -416.0846124084744,
-     "hi": 848.1724281457202,
+     "r": 0.10697368030320757,
+     "rlo": -0.19614104989757794,
+     "rhi": 0.3914278483479501,
+     "b": 217.70749101996816,
+     "lo": -412.39501133421413,
+     "hi": 847.8099933741505,
      "sdx": 0.6380002492636928,
-     "eff": 216.04390786862288,
-     "elo": -416.0846124084744,
-     "ehi": 848.1724281457202,
+     "eff": 217.70749101996816,
+     "elo": -412.39501133421413,
+     "ehi": 847.8099933741505,
      "agrees": true
     }
    ],
@@ -11755,18 +11755,18 @@
       "keptShare": 1,
       "lowKept": false,
       "verdict": "none",
-      "d": -677.9428571428571,
-      "lo": -1482.1943758026796,
-      "hi": 126.30866151696534,
-      "es": -0.4587941141498767,
-      "now": 7319.7,
-      "was": 7997.642857142857,
-      "df": 27.373404484450997,
+      "d": -633.9285714285716,
+      "lo": -1426.8718783618256,
+      "hi": 159.01473550468256,
+      "es": -0.4295866986285152,
+      "now": 7366.5,
+      "was": 8000.428571428572,
+      "df": 28.022495420399988,
       "good": null,
       "size": "small"
      },
-     "No clear change: 678 steps lower (−1,482 to +126), 10 days against 28 before.",
-     "678 steps lower",
+     "No clear change: 634 steps lower (−1,427 to +159), 10 days against 28 before.",
+     "634 steps lower",
      "35 g or more at breakfast"
     ],
     [
@@ -12710,18 +12710,18 @@
       "keptShare": null,
       "lowKept": false,
       "verdict": "none",
-      "d": -677.9428571428571,
-      "lo": -1482.1943758026796,
-      "hi": 126.30866151696534,
-      "es": -0.4587941141498767,
-      "now": 7319.7,
-      "was": 7997.642857142857,
-      "df": 27.373404484450997,
+      "d": -633.9285714285716,
+      "lo": -1426.8718783618256,
+      "hi": 159.01473550468256,
+      "es": -0.4295866986285152,
+      "now": 7366.5,
+      "was": 8000.428571428572,
+      "df": 28.022495420399988,
       "good": null,
       "size": "small"
      },
-     "No clear change: 678 steps lower (−1,482 to +126), 10 days against 28 before.",
-     "678 steps lower",
+     "No clear change: 634 steps lower (−1,427 to +159), 10 days against 28 before.",
+     "634 steps lower",
      "Answer the day tags on Today"
     ],
     [
@@ -13665,18 +13665,18 @@
       "keptShare": 0.2,
       "lowKept": true,
       "verdict": "none",
-      "d": -677.9428571428571,
-      "lo": -1482.1943758026796,
-      "hi": 126.30866151696534,
-      "es": -0.4587941141498767,
-      "now": 7319.7,
-      "was": 7997.642857142857,
-      "df": 27.373404484450997,
+      "d": -633.9285714285716,
+      "lo": -1426.8718783618256,
+      "hi": 159.01473550468256,
+      "es": -0.4295866986285152,
+      "now": 7366.5,
+      "was": 8000.428571428572,
+      "df": 28.022495420399988,
       "good": null,
       "size": "small"
      },
-     "No clear change: 678 steps lower (−1,482 to +126), 10 days against 28 before.",
-     "678 steps lower",
+     "No clear change: 634 steps lower (−1,427 to +159), 10 days against 28 before.",
+     "634 steps lower",
      "8,000 steps a day"
     ],
     [
@@ -14620,18 +14620,18 @@
       "keptShare": 0.7777777777777778,
       "lowKept": false,
       "verdict": "none",
-      "d": -677.9428571428571,
-      "lo": -1482.1943758026796,
-      "hi": 126.30866151696534,
-      "es": -0.4587941141498767,
-      "now": 7319.7,
-      "was": 7997.642857142857,
-      "df": 27.373404484450997,
+      "d": -633.9285714285716,
+      "lo": -1426.8718783618256,
+      "hi": 159.01473550468256,
+      "es": -0.4295866986285152,
+      "now": 7366.5,
+      "was": 8000.428571428572,
+      "df": 28.022495420399988,
       "good": null,
       "size": "small"
      },
-     "No clear change: 678 steps lower (−1,482 to +126), 10 days against 28 before.",
-     "678 steps lower",
+     "No clear change: 634 steps lower (−1,427 to +159), 10 days against 28 before.",
+     "634 steps lower",
      "Asleep by 23:30"
     ],
     [
@@ -15575,18 +15575,18 @@
       "keptShare": null,
       "lowKept": false,
       "verdict": "none",
-      "d": -677.9428571428571,
-      "lo": -1482.1943758026796,
-      "hi": 126.30866151696534,
-      "es": -0.4587941141498767,
-      "now": 7319.7,
-      "was": 7997.642857142857,
-      "df": 27.373404484450997,
+      "d": -633.9285714285716,
+      "lo": -1426.8718783618256,
+      "hi": 159.01473550468256,
+      "es": -0.4295866986285152,
+      "now": 7366.5,
+      "was": 8000.428571428572,
+      "df": 28.022495420399988,
       "good": null,
       "size": "small"
      },
-     "No clear change: 678 steps lower (−1,482 to +126), 10 days against 28 before.",
-     "678 steps lower",
+     "No clear change: 634 steps lower (−1,427 to +159), 10 days against 28 before.",
+     "634 steps lower",
      "Last food logged by 20:00"
     ],
     [
@@ -15805,9 +15805,9 @@
     [
      "burn",
      {
-      "value": 1947.7240526042187,
-      "lo": 1709.299020559763,
-      "hi": 2186.1490846486745,
+      "value": 1947.9038169286598,
+      "lo": 1709.4788181769422,
+      "hi": 2186.3288156803774,
       "n": 30,
       "sources": [
        "food log",
@@ -15821,7 +15821,7 @@
     [
      "burnUsed",
      {
-      "value": 1947.7240526042187,
+      "value": 1947.9038169286598,
       "lo": null,
       "hi": null,
       "n": 30,
@@ -15863,7 +15863,9 @@
        "height"
       ],
       "confidence": "good",
-      "word": "g a day"
+      "word": "g a day",
+      "full": 135,
+      "step": null
      },
      "135"
     ],
@@ -15937,9 +15939,9 @@
     [
      "weight",
      {
-      "value": 90.86587744272508,
-      "lo": 90.5148825987365,
-      "hi": 91.21687228671365,
+      "value": 90.86551647450918,
+      "lo": 90.51452138065771,
+      "hi": 91.21651156836064,
       "n": 44,
       "sources": [
        "weigh-ins"
@@ -15970,22 +15972,19 @@
     [
      "stepTarget",
      {
-      "value": 7800,
+      "value": 7000,
       "lo": null,
       "hi": null,
-      "n": 28,
+      "n": 9,
       "sources": [
        "steps"
       ],
       "confidence": "good",
-      "word": "From your median.",
-      "long": "From your median. Reviewed 4 Dec.",
+      "word": "From your last 9 days.",
       "mode": "auto",
-      "base": 7800,
-      "median": 7783.5,
-      "next": "2026-12-04"
+      "was": 7000
      },
-     "7,800"
+     "7,000"
     ],
     [
      "morningCheck",
@@ -16052,7 +16051,7 @@
     ],
     [
      "stepTarget",
-     "28-day median · sure"
+     "9 recent days · sure"
     ],
     [
      "recovery",
@@ -16315,13 +16314,13 @@
     "",
     "",
     "−1 min",
-    "+216 steps"
+    "+218 steps"
    ],
    "head": [
     {
      "dom": "food",
      "t": "You burn about 1,948 kcal a day",
-     "s": "−28% from the textbook 2,702, learned from your scale and your log. Within ±238 kcal (95%), from 44 weigh-ins and 30 complete days of food.",
+     "s": "−28% from the textbook 2,703, learned from your scale and your log. Within ±238 kcal (95%), from 44 weigh-ins and 30 complete days of food.",
      "href": "#review-energy"
     }
    ]
@@ -16531,7 +16530,7 @@
      },
      "steps": {
       "v": null,
-      "goal": 7800,
+      "goal": 7000,
       "active": 25
      },
      "insights": [
@@ -20088,7 +20087,7 @@
        {
         "href": "#review-week",
         "l": "Steps",
-        "v": "6,942",
+        "v": "7,020",
         "u": "",
         "muted": false,
         "chg": {
@@ -20446,175 +20445,175 @@
         ],
         [
          2,
-         93.64531087453307
+         93.64531099110832
         ],
         [
          3,
-         93.61506909588246
+         93.61506921390202
         ],
         [
          4,
-         93.66184220543535
+         93.66184230065215
         ],
         [
          5,
-         93.71504230839795
+         93.71504242596217
         ],
         [
          6,
-         93.77047079838056
+         93.770470967481
         ],
         [
          7,
-         93.5974100582434
+         93.5974103117846
         ],
         [
          8,
-         93.64007841141287
+         93.64007857592115
         ],
         [
          9,
-         93.49817769878055
+         93.49817782415353
         ],
         [
          10,
-         93.28368754097818
+         93.28368751764668
         ],
         [
          11,
-         93.09413483042457
+         93.09413450951523
         ],
         [
          12,
-         93.14752917032952
+         93.1475284951375
         ],
         [
          13,
-         93.08388486167068
+         93.083883960148
         ],
         [
          14,
-         92.88369514689072
+         92.88369401633963
         ],
         [
          15,
-         92.98407678090193
+         92.98407539520291
         ],
         [
          16,
-         92.96271044089247
+         92.96270892287447
         ],
         [
          17,
-         92.94211076371367
+         92.94210911778659
         ],
         [
          18,
-         92.76172861164915
+         92.76172693136726
         ],
         [
          19,
-         92.7199440823005
+         92.7199421971468
         ],
         [
          20,
-         92.77093406771571
+         92.7709319759044
         ],
         [
          21,
-         92.68583842956772
+         92.68583632304666
         ],
         [
          22,
-         92.62354724513506
+         92.62354502160643
         ],
         [
          23,
-         92.53748983135559
+         92.53748744762704
         ],
         [
          24,
-         92.54630993012371
+         92.5463074643671
         ],
         [
          25,
-         92.53515375998045
+         92.53515119854363
         ],
         [
          26,
-         92.46193625899417
+         92.46193359434767
         ],
         [
          27,
-         92.31601732748562
+         92.31601464670702
         ],
         [
          28,
-         92.28730679387773
+         92.28730393070515
         ],
         [
          29,
-         92.18440296697467
+         92.18439991214998
         ],
         [
          30,
-         92.04833909022646
+         92.04833594179624
         ],
         [
          31,
-         92.06598930979442
+         92.065985917442
         ],
         [
          32,
-         91.91306795812545
+         91.91306436008213
         ],
         [
          33,
-         91.92200076268439
+         91.92199704271296
         ],
         [
          34,
-         91.7813000066154
+         91.78098627874296
         ],
         [
          35,
-         91.63103625084455
+         91.63046901245754
         ],
         [
          36,
-         91.63293767663663
+         91.63220047884671
         ],
         [
          37,
-         91.46686606435297
+         91.46598099798881
         ],
         [
          38,
-         91.33530750791026
+         91.33429636740841
         ],
         [
          39,
-         91.17750619776874
+         91.17644440906717
         ],
         [
          40,
-         91.1983721295725
+         91.19725244984987
         ],
         [
          41,
-         91.18901347500434
+         91.18815283297451
         ],
         [
          42,
-         91.03899465207606
+         91.03837561171999
         ],
         [
          43,
-         90.95306507001995
+         90.95262818643408
         ],
         [
          44,
-         90.86587742339437
+         90.86551645512982
         ]
        ],
        "bars": [],
@@ -21005,10 +21004,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "7,800",
+       "v": "7,000",
        "u": "",
        "hi": false,
-       "s": "28-day median · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -21178,10 +21177,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "7,800",
+       "v": "7,000",
        "u": "",
        "hi": false,
-       "s": "28-day median · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -21523,7 +21522,7 @@
      },
      "steps": {
       "v": null,
-      "goal": 7800,
+      "goal": 7000,
       "active": 25
      },
      "insights": [
@@ -25105,7 +25104,7 @@
        {
         "href": "#review-week",
         "l": "Steps",
-        "v": "6,942",
+        "v": "7,020",
         "u": "",
         "muted": false,
         "chg": {
@@ -25463,175 +25462,175 @@
         ],
         [
          2,
-         93.64531149812122
+         93.64531161469665
         ],
         [
          3,
-         93.61506982285063
+         93.61506994087081
         ],
         [
          4,
-         93.66184296588568
+         93.66184306110355
         ],
         [
          5,
-         93.71504305902614
+         93.71504317659175
         ],
         [
          6,
-         93.77047144904289
+         93.77047161814482
         ],
         [
          7,
-         93.5974107923812
+         93.59741104592388
         ],
         [
          8,
-         93.64007907307185
+         93.64007923758174
         ],
         [
          9,
-         93.49817836781048
+         93.49817849318501
         ],
         [
          10,
-         93.28368825619152
+         93.2836882328616
         ],
         [
          11,
-         93.09413556004802
+         93.09413523914047
         ],
         [
          12,
-         93.14752972620927
+         93.14752905101912
         ],
         [
          13,
-         93.08388537385667
+         93.08388447233578
         ],
         [
          14,
-         92.88369569403733
+         92.88369456348795
         ],
         [
          15,
-         92.98407716230425
+         92.98407577660646
         ],
         [
          16,
-         92.96271074418962
+         92.96270922617245
         ],
         [
          17,
-         92.94211101564656
+         92.94210936971997
         ],
         [
          18,
-         92.7617288105883
+         92.76172713030662
         ],
         [
          19,
-         92.71994424907841
+         92.71994236392467
         ],
         [
          20,
-         92.77093422021977
+         92.77093212840823
         ],
         [
          21,
-         92.68583855498389
+         92.68583644846247
         ],
         [
          22,
-         92.62354735280108
+         92.623545129272
         ],
         [
          23,
-         92.53748992331569
+         92.53748753958659
         ],
         [
          24,
-         92.54631001121989
+         92.54630754546264
         ],
         [
          25,
-         92.53515383414917
+         92.53515127271166
         ],
         [
          26,
-         92.4619363233802
+         92.46193365873296
         ],
         [
          27,
-         92.31601737918021
+         92.31601469840086
         ],
         [
          28,
-         92.28730684133534
+         92.28730397816197
         ],
         [
          29,
-         92.1844030083765
+         92.18439995355101
         ],
         [
          30,
-         92.04833912348568
+         92.04833597505466
         ],
         [
          31,
-         92.06598934169585
+         92.06598594934265
         ],
         [
          32,
-         91.9130679847268
+         91.91306438668268
         ],
         [
          33,
-         91.92200078742832
+         91.92199706745613
         ],
         [
          34,
-         91.78130002731814
+         91.78098629944654
         ],
         [
          35,
-         91.63103626812818
+         91.63046902974462
         ],
         [
          36,
-         91.63293769287904
+         91.63220049509533
         ],
         [
          37,
-         91.46686607770091
+         91.46598101134585
         ],
         [
          38,
-         91.33530751938632
+         91.33429637889658
         ],
         [
          39,
-         91.1775062070672
+         91.17644441837993
         ],
         [
          40,
-         91.19837213906246
+         91.19725245935632
         ],
         [
          41,
-         91.18901348457247
+         91.18815284256063
         ],
         [
          42,
-         91.03899466014488
+         91.0383756198068
         ],
         [
          43,
-         90.95306507737176
+         90.95262819380389
         ],
         [
          44,
-         90.86587743192221
+         90.86551646367914
         ]
        ],
        "bars": [],
@@ -26022,10 +26021,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "7,800",
+       "v": "7,000",
        "u": "",
        "hi": false,
-       "s": "28-day median · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -26195,10 +26194,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "7,800",
+       "v": "7,000",
        "u": "",
        "hi": false,
-       "s": "28-day median · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -26540,7 +26539,7 @@
      },
      "steps": {
       "v": null,
-      "goal": 7800,
+      "goal": 7000,
       "active": 25
      },
      "insights": [
@@ -30122,7 +30121,7 @@
        {
         "href": "#review-week",
         "l": "Steps",
-        "v": "6,942",
+        "v": "7,020",
         "u": "",
         "muted": false,
         "chg": {
@@ -30476,179 +30475,179 @@
         ],
         [
          1,
-         93.74040056574158
+         93.7404005657416
         ],
         [
          2,
-         93.64531195541785
+         93.64531207199343
         ],
         [
          3,
-         93.61507035595949
+         93.61507047398014
         ],
         [
          4,
-         93.66184352354854
+         93.66184361876722
         ],
         [
          5,
-         93.71504360948659
+         93.71504372705324
         ],
         [
          6,
-         93.77047192619567
+         93.77047209529874
         ],
         [
          7,
-         93.59741133074903
+         93.59741158429281
         ],
         [
          8,
-         93.64007955828886
+         93.64007972279998
         ],
         [
          9,
-         93.4981788584327
+         93.49817898380836
         ],
         [
          10,
-         93.28368878068125
+         93.2836887573525
         ],
         [
          11,
-         93.09413609510497
+         93.09413577419873
         ],
         [
          12,
-         93.14753013385477
+         93.14752945866601
         ],
         [
          13,
-         93.08388574946011
+         93.08388484794051
         ],
         [
          14,
-         92.88369609527824
+         92.88369496473008
         ],
         [
          15,
-         92.98407744199984
+         92.98407605630292
         ],
         [
          16,
-         92.9627109666083
+         92.9627094485917
         ],
         [
          17,
-         92.9421112003982
+         92.94210955447194
         ],
         [
          18,
-         92.76172895647787
+         92.76172727619634
         ],
         [
          19,
-         92.71994437138306
+         92.7199424862293
         ],
         [
          20,
-         92.77093433205691
+         92.7709322402452
         ],
         [
          21,
-         92.68583864695655
+         92.68583654043488
         ],
         [
          22,
-         92.62354743175698
+         92.62354520822755
         ],
         [
          23,
-         92.53748999075391
+         92.53748760702439
         ],
         [
          24,
-         92.54631007069115
+         92.54630760493346
         ],
         [
          25,
-         92.53515388854028
+         92.53515132710227
         ],
         [
          26,
-         92.46193637059733
+         92.46193370594955
         ],
         [
          27,
-         92.31601741709025
+         92.31601473631034
         ],
         [
          28,
-         92.28730687613822
+         92.28730401296427
         ],
         [
          29,
-         92.18440303873848
+         92.18439998391237
         ],
         [
          30,
-         92.04833914787636
+         92.04833599944475
         ],
         [
          31,
-         92.06598936509081
+         92.065985972737
         ],
         [
          32,
-         91.91306800423501
+         91.91306440619029
         ],
         [
          33,
-         91.92200080557438
+         91.9219970856016
         ],
         [
          34,
-         91.78130004250065
+         91.78098631462963
         ],
         [
          35,
-         91.63103628080334
+         91.63046904242226
         ],
         [
          36,
-         91.63293770479059
+         91.6322005070114
         ],
         [
          37,
-         91.46686608748983
+         91.46598102114142
         ],
         [
          38,
-         91.33530752780251
+         91.33429638732164
         ],
         [
          39,
-         91.17750621388646
+         91.17644442520968
         ],
         [
          40,
-         91.19837214602214
+         91.19725246632811
         ],
         [
          41,
-         91.18901349158946
+         91.18815284959082
         ],
         [
          42,
-         91.03899466606238
+         91.0383756257375
         ],
         [
          43,
-         90.95306508276344
+         90.95262819920873
         ],
         [
          44,
-         90.8658774381764
+         90.86551646994904
         ]
        ],
        "bars": [],
@@ -31039,10 +31038,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "7,800",
+       "v": "7,000",
        "u": "",
        "hi": false,
-       "s": "28-day median · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -31212,10 +31211,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "7,800",
+       "v": "7,000",
        "u": "",
        "hi": false,
-       "s": "28-day median · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -31559,7 +31558,7 @@
      },
      "steps": {
       "v": null,
-      "goal": 7800,
+      "goal": 7000,
       "active": 25
      },
      "insights": [
@@ -35141,7 +35140,7 @@
        {
         "href": "#review-week",
         "l": "Steps",
-        "v": "6,942",
+        "v": "7,020",
         "u": "",
         "muted": false,
         "chg": {
@@ -35499,175 +35498,175 @@
         ],
         [
          2,
-         93.64531245428562
+         93.64531257086132
         ],
         [
          3,
-         93.6150709375317
+         93.61507105555283
         ],
         [
          4,
-         93.66184413190734
+         93.66184422712686
         ],
         [
          5,
-         93.71504420998863
+         93.7150443275564
         ],
         [
          6,
-         93.77047244672639
+         93.77047261583066
         ],
         [
          7,
-         93.5974119180595
+         93.59741217160446
         ],
         [
          8,
-         93.64008008761697
+         93.64008025212938
         ],
         [
          9,
-         93.4981793936572
+         93.4981795190341
         ],
         [
          10,
-         93.28368935285181
+         93.28368932952434
         ],
         [
          11,
-         93.09413667880327
+         93.09413635789846
         ],
         [
          12,
-         93.14753057855934
+         93.14752990337209
         ],
         [
          13,
-         93.0838861592097
+         93.08388525769152
         ],
         [
          14,
-         92.88369653299566
+         92.88369540244888
         ],
         [
          15,
-         92.98407774712284
+         92.98407636142693
         ],
         [
          16,
-         92.96271120924752
+         92.96270969123161
         ],
         [
          17,
-         92.94211140194619
+         92.94210975602036
         ],
         [
          18,
-         92.76172911563093
+         92.76172743534958
         ],
         [
          19,
-         92.71994450480713
+         92.71994261965338
         ],
         [
          20,
-         92.77093445406184
+         92.77093236225001
         ],
         [
          21,
-         92.68583874729113
+         92.6858366407692
         ],
         [
          22,
-         92.62354751789142
+         92.62354529436165
         ],
         [
          23,
-         92.53749006432362
+         92.53748768059367
         ],
         [
          24,
-         92.54631013556958
+         92.54630766981141
         ],
         [
          25,
-         92.5351539478767
+         92.53515138643814
         ],
         [
          26,
-         92.4619364221076
+         92.46193375745922
         ],
         [
          27,
-         92.3160174584473
+         92.3160147776668
         ],
         [
          28,
-         92.28730691410561
+         92.28730405093104
         ],
         [
          29,
-         92.18440307186124
+         92.18440001703446
         ],
         [
          30,
-         92.04833917448497
+         92.0483360260527
         ],
         [
          31,
-         92.06598939061313
+         92.06598599825867
         ],
         [
          32,
-         91.91306802551725
+         91.91306442747187
         ],
         [
          33,
-         91.9220008253706
+         91.92199710539718
         ],
         [
          34,
-         91.78130005906388
+         91.78098633119349
         ],
         [
          35,
-         91.63103629463127
+         91.6304690562529
         ],
         [
          36,
-         91.63293771778547
+         91.63220052001122
         ],
         [
          37,
-         91.46686609816909
+         91.46598103182794
         ],
         [
          38,
-         91.33530753698425
+         91.33429639651305
         ],
         [
          39,
-         91.17750622132607
+         91.1764444326607
         ],
         [
          40,
-         91.19837215361491
+         91.19725247393406
         ],
         [
          41,
-         91.18901349924474
+         91.18815285726048
         ],
         [
          42,
-         91.03899467251819
+         91.03837563220766
         ],
         [
          43,
-         90.95306508864562
+         90.95262820510526
         ],
         [
          44,
-         90.86587744499953
+         90.86551647678932
         ]
        ],
        "bars": [],
@@ -36058,10 +36057,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "7,800",
+       "v": "7,000",
        "u": "",
        "hi": false,
-       "s": "28-day median · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -36231,10 +36230,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "7,800",
+       "v": "7,000",
        "u": "",
        "hi": false,
-       "s": "28-day median · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -36578,7 +36577,7 @@
      },
      "steps": {
       "v": null,
-      "goal": 7800,
+      "goal": 7000,
       "active": 25
      },
      "insights": [
@@ -40147,7 +40146,7 @@
        {
         "href": "#review-week",
         "l": "Steps",
-        "v": "6,942",
+        "v": "7,020",
         "u": "",
         "muted": false,
         "chg": {
@@ -40505,175 +40504,175 @@
         ],
         [
          2,
-         93.64531353516104
+         93.64531365173707
         ],
         [
          3,
-         93.6150721976008
+         93.61507231562304
         ],
         [
          4,
-         93.66184545001552
+         93.66184554523693
         ],
         [
          5,
-         93.71504551107554
+         93.71504562864574
         ],
         [
          6,
-         93.77047357454434
+         93.77047374365122
         ],
         [
          7,
-         93.59741319056592
+         93.59741344411341
         ],
         [
          8,
-         93.64008123449602
+         93.64008139901125
         ],
         [
          9,
-         93.49818055331119
+         93.49818067869076
         ],
         [
          10,
-         93.28369059255448
+         93.28369056922973
         ],
         [
          11,
-         93.09413794348207
+         93.09413762258035
         ],
         [
          12,
-         93.14753154208718
+         93.14753086690317
         ],
         [
          13,
-         93.0838870470018
+         93.08388614548667
         ],
         [
          14,
-         92.88369748138366
+         92.88369635083981
         ],
         [
          15,
-         92.98407840822465
+         92.98407702253084
         ],
         [
          16,
-         92.96271173496842
+         92.9627102169539
         ],
         [
          17,
-         92.94211183863644
+         92.94211019271141
         ],
         [
          18,
-         92.76172946046553
+         92.76172778018453
         ],
         [
          19,
-         92.71994479389564
+         92.71994290874183
         ],
         [
          20,
-         92.77093471840881
+         92.77093262659659
         ],
         [
          21,
-         92.68583896468553
+         92.685836858163
         ],
         [
          22,
-         92.62354770451881
+         92.62354548098824
         ],
         [
          23,
-         92.53749022372743
+         92.5374878399965
         ],
         [
          24,
-         92.54631027614211
+         92.54630781038286
         ],
         [
          25,
-         92.53515407644136
+         92.53515151500163
         ],
         [
          26,
-         92.46193653371556
+         92.46193386906592
         ],
         [
          27,
-         92.31601754805654
+         92.31601486727475
         ],
         [
          28,
-         92.28730699637048
+         92.28730413319458
         ],
         [
          29,
-         92.18440314362934
+         92.18440008880121
         ],
         [
          30,
-         92.04833923213896
+         92.04833608370535
         ],
         [
          31,
-         92.06598944591342
+         92.06598605355758
         ],
         [
          32,
-         91.91306807163069
+         91.9130644735839
         ],
         [
          33,
-         91.92200086826419
+         91.92199714828942
         ],
         [
          34,
-         91.78130009495263
+         91.78098636708364
         ],
         [
          35,
-         91.63103632459352
+         91.63046908622108
         ],
         [
          36,
-         91.63293774594261
+         91.6322005481791
         ],
         [
          37,
-         91.46686612130905
+         91.46598105498363
         ],
         [
          38,
-         91.33530755687953
+         91.33429641642932
         ],
         [
          39,
-         91.17750623744662
+         91.17644444880607
         ],
         [
          40,
-         91.19837217006724
+         91.197252490415
         ],
         [
          41,
-         91.18901351583244
+         91.1881528738794
         ],
         [
          42,
-         91.03899468650695
+         91.03837564622762
         ],
         [
          43,
-         90.95306510139145
+         90.95262821788225
         ],
         [
          44,
-         90.86587745978436
+         90.86551649161136
         ]
        ],
        "bars": [],
@@ -41068,10 +41067,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "7,800",
+       "v": "7,000",
        "u": "",
        "hi": false,
-       "s": "28-day median · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -41241,10 +41240,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "7,800",
+       "v": "7,000",
        "u": "",
        "hi": false,
-       "s": "28-day median · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -41588,7 +41587,7 @@
      },
      "steps": {
       "v": null,
-      "goal": 7800,
+      "goal": 7000,
       "active": 25
      },
      "insights": [
@@ -45157,7 +45156,7 @@
        {
         "href": "#review-week",
         "l": "Steps",
-        "v": "6,942",
+        "v": "7,020",
         "u": "",
         "muted": false,
         "chg": {
@@ -45515,175 +45514,175 @@
         ],
         [
          2,
-         93.64531407559635
+         93.64531419217253
         ],
         [
          3,
-         93.61507282763331
+         93.61507294565611
         ],
         [
          4,
-         93.66184610906834
+         93.66184620429068
         ],
         [
          5,
-         93.71504616161857
+         93.71504627918998
         ],
         [
          6,
-         93.77047413845406
+         93.77047430756225
         ],
         [
          7,
-         93.59741382681933
+         93.59741408036811
         ],
         [
          8,
-         93.64008180793635
+         93.64008197245299
         ],
         [
          9,
-         93.49818113313866
+         93.49818125851957
         ],
         [
          10,
-         93.28369121240573
+         93.28369118908235
         ],
         [
          11,
-         93.09413857582108
+         93.09413825492088
         ],
         [
          12,
-         93.14753202385177
+         93.14753134866938
         ],
         [
          13,
-         93.08388749089853
+         93.08388658938493
         ],
         [
          14,
-         92.88369795557779
+         92.88369682503539
         ],
         [
          15,
-         92.98407873877655
+         92.98407735308379
         ],
         [
          16,
-         92.96271199783017
+         92.96271047981634
         ],
         [
          17,
-         92.942112056983
+         92.94211041105838
         ],
         [
          18,
-         92.76172963288433
+         92.76172795260348
         ],
         [
          19,
-         92.7199449384414
+         92.71994305328758
         ],
         [
          20,
-         92.77093485058374
+         92.77093275877135
         ],
         [
          21,
-         92.68583907338413
+         92.68583696686132
         ],
         [
          22,
-         92.62354779783388
+         92.62354557430292
         ],
         [
          23,
-         92.53749030343072
+         92.53748791969932
         ],
         [
          24,
-         92.54631034642965
+         92.54630788066987
         ],
         [
          25,
-         92.53515414072493
+         92.53515157928462
         ],
         [
          26,
-         92.46193658952076
+         92.4619339248705
         ],
         [
          27,
-         92.31601759286232
+         92.3160149120799
         ],
         [
          28,
-         92.28730703750404
+         92.28730417432746
         ],
         [
          29,
-         92.18440317951452
+         92.18440012468567
         ],
         [
          30,
-         92.04833926096704
+         92.04833611253271
         ],
         [
          31,
-         92.06598947356457
+         92.06598608120802
         ],
         [
          32,
-         91.91306809468841
+         91.9130644966409
         ],
         [
          33,
-         91.92200088971192
+         91.92199716973644
         ],
         [
          34,
-         91.78130011289791
+         91.78098638502959
         ],
         [
          35,
-         91.63103633957554
+         91.63046910120603
         ],
         [
          36,
-         91.632937760022
+         91.63220056226385
         ],
         [
          37,
-         91.46686613287982
+         91.46598106656226
         ],
         [
          38,
-         91.33530756682792
+         91.33429642638822
         ],
         [
          39,
-         91.17750624550762
+         91.17644445687947
         ],
         [
          40,
-         91.1983721782941
+         91.19725249865617
         ],
         [
          41,
-         91.18901352412698
+         91.18815288218954
         ],
         [
          42,
-         91.03899469350196
+         91.03837565323822
         ],
         [
          43,
-         90.95306510776496
+         90.95262822427134
         ],
         [
          44,
-         90.86587746717748
+         90.86551649902309
         ]
        ],
        "bars": [],
@@ -46078,10 +46077,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "7,800",
+       "v": "7,000",
        "u": "",
        "hi": false,
-       "s": "28-day median · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -46251,10 +46250,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "7,800",
+       "v": "7,000",
        "u": "",
        "hi": false,
-       "s": "28-day median · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -47170,7 +47169,7 @@
       "b": "Every target was met or close. Change nothing for a week.",
       "why": "rate"
      },
-     "text": "Week 9 Nov – 15 Nov\nWeight trend 91.9 kg (−0.6 kg)\nCalories: 1350 kcal\nProtein: 128 g\nFibre: 32 g\nSteps: 6942\nSleep: 7.3 h\nResting heart rate: 59 bpm\nMorning HRV: 42 ms\nLifting 3 of 3 · active minutes 25\nBurn learned from intake and weight: 1,948 ± 238 kcal a day (95%)\nNext week: Keep it as it is",
+     "text": "Week 9 Nov – 15 Nov\nWeight trend 91.9 kg (−0.6 kg)\nCalories: 1350 kcal\nProtein: 128 g\nFibre: 32 g\nSteps: 7020\nSleep: 7.3 h\nResting heart rate: 59 bpm\nMorning HRV: 42 ms\nLifting 3 of 3 · active minutes 25\nBurn learned from intake and weight: 1,948 ± 238 kcal a day (95%)\nNext week: Keep it as it is",
      "rows": [
       {
        "key": "kcal",
@@ -47216,15 +47215,15 @@
       },
       {
        "key": "steps",
-       "now": 6942,
+       "now": 7020,
        "was": 8274,
        "n": 7,
        "need": 4,
        "C": {
-        "d": -1332,
-        "lo": -2942.583075124672,
-        "hi": 278.5830751246722,
-        "es": -0.7644579115597022,
+        "d": -1254,
+        "lo": -2864.583075124672,
+        "hi": 356.5830751246722,
+        "es": -0.71969235818008,
         "clear": false
        }
       },
@@ -47305,7 +47304,7 @@
        "good": null
       },
       {
-       "t": "Steps 6,942",
+       "t": "Steps 7,020",
        "good": null
       },
       {
@@ -49104,8 +49103,8 @@
      "why": "kcal"
     },
     {
-     "t": "Steps to 7,800",
-     "b": "You averaged 3,900.",
+     "t": "Steps to 7,000",
+     "b": "You averaged 3,500.",
      "why": "steps"
     },
     {
@@ -50981,13 +50980,13 @@
     "2026-11-06": 6572,
     "2026-11-07": 8887,
     "2026-11-08": 7035,
-    "2026-11-09": 6942,
-    "2026-11-10": 6942,
-    "2026-11-11": 6942,
-    "2026-11-12": 6942,
-    "2026-11-13": 6942,
-    "2026-11-14": 6942,
-    "2026-11-15": 6942,
+    "2026-11-09": 7020,
+    "2026-11-10": 7020,
+    "2026-11-11": 7020,
+    "2026-11-12": 7020,
+    "2026-11-13": 7020,
+    "2026-11-14": 7020,
+    "2026-11-15": 7020,
     "2026-11-16": 7958,
     "2026-11-17": 8512,
     "2026-11-18": 6115,

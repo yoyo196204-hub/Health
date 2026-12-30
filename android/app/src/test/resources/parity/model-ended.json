@@ -48,6 +48,7 @@
    "og": "auto",
    "followBurn": "on",
    "stepMode": "auto",
+   "proteinUp": "on",
    "stepSrc": "auto",
    "stepFixed": null
   },
@@ -3532,11 +3533,10 @@
     "d": 0
    },
    "tnote": null,
-   "stp": {
-    "t": 10000,
-    "base": 9000,
-    "at": "2026-11-17",
-    "last": null
+   "pr": {
+    "r": 1,
+    "at": "2026-11-20",
+    "from": 0
    },
    "edit": 1795176000000,
    "welcomed": false,
@@ -3572,8 +3572,8 @@
  },
  "expect": {
   "settled": [
-   false,
-   true
+   true,
+   false
   ],
   "meta": {
    "tgt": {
@@ -3591,11 +3591,10 @@
     "capped": false,
     "seen": false
    },
-   "stp": {
-    "t": 10000,
-    "base": 9000,
-    "at": "2026-11-17",
-    "last": null
+   "pr": {
+    "r": 1,
+    "at": "2026-11-20",
+    "from": 0
    }
   },
   "days": [
@@ -7056,7 +7055,7 @@
    "rho": 7619.259155058703,
    "liveProtein": 125,
    "perMeal": 30,
-   "stepGoal": 10000,
+   "stepGoal": 4400,
    "bmi": 32.48523413987054
   },
   "M": {
@@ -7068,16 +7067,20 @@
   },
   "plan": {
    "mode": "auto",
-   "t": 10000,
-   "base": 9000,
-   "med": 3690,
-   "at": "2026-11-17",
-   "next": "2026-12-01",
-   "last": null
+   "t": 4400,
+   "was": 4400,
+   "n": 9
   },
   "T": {
    "kcal": 1650,
-   "protein": 125,
+   "protein": 90,
+   "full": 125,
+   "step": {
+    "i": 1,
+    "of": 3,
+    "full": 125
+   },
+   "perMeal": 30,
    "locked": true,
    "next": "2026-11-23",
    "fibre": 30
@@ -7933,13 +7936,13 @@
   "protein": [
    {
     "have": 56,
-    "target": 125,
-    "gap": 69,
-    "want": 45,
+    "target": 90,
+    "gap": 34,
+    "want": 32,
     "behind": false,
     "m": "lunch",
     "left": 1,
-    "share": 40,
+    "share": 34,
     "picks": [
      {
       "id": "whey",
@@ -7948,7 +7951,7 @@
       "q": 1.5,
       "p": 36,
       "k": 180,
-      "score": 2.5,
+      "score": 2.541176470588235,
       "own": 0
      },
      {
@@ -7958,17 +7961,17 @@
       "q": 2.5,
       "p": 38,
       "k": 220,
-      "score": 2.3011363636363633,
+      "score": 2.2606951871657754,
       "own": 0
      },
      {
-      "id": "soya",
-      "n": "Soya chunks",
-      "kind": "legume",
-      "q": 1.5,
-      "p": 39,
-      "k": 258,
-      "score": 2.1843023255813954,
+      "id": "amul_hp_milk",
+      "n": "Amul High Protein Milk",
+      "kind": "dairy",
+      "q": 1,
+      "p": 35,
+      "k": 225,
+      "score": 2.215032679738562,
       "own": 0
      }
     ],
@@ -7976,13 +7979,13 @@
    },
    {
     "have": 56,
-    "target": 125,
-    "gap": 69,
-    "want": 9,
+    "target": 90,
+    "gap": 34,
+    "want": 6,
     "behind": false,
     "m": "lunch",
     "left": 1,
-    "share": 40,
+    "share": 34,
     "picks": [
      {
       "id": "whey",
@@ -7991,7 +7994,7 @@
       "q": 1.5,
       "p": 36,
       "k": 180,
-      "score": 2.5,
+      "score": 2.541176470588235,
       "own": 0
      },
      {
@@ -8001,17 +8004,17 @@
       "q": 2.5,
       "p": 38,
       "k": 220,
-      "score": 2.3011363636363633,
+      "score": 2.2606951871657754,
       "own": 0
      },
      {
-      "id": "soya",
-      "n": "Soya chunks",
-      "kind": "legume",
-      "q": 1.5,
-      "p": 39,
-      "k": 258,
-      "score": 2.1843023255813954,
+      "id": "amul_hp_milk",
+      "n": "Amul High Protein Milk",
+      "kind": "dairy",
+      "q": 1,
+      "p": 35,
+      "k": 225,
+      "score": 2.215032679738562,
       "own": 0
      }
     ],
@@ -8019,13 +8022,13 @@
    },
    {
     "have": 56,
-    "target": 125,
-    "gap": 69,
-    "want": 116,
+    "target": 90,
+    "gap": 34,
+    "want": 84,
     "behind": true,
     "m": "lunch",
     "left": 1,
-    "share": 40,
+    "share": 34,
     "picks": [
      {
       "id": "whey",
@@ -8034,7 +8037,7 @@
       "q": 1.5,
       "p": 36,
       "k": 180,
-      "score": 2.5,
+      "score": 2.541176470588235,
       "own": 0
      },
      {
@@ -8044,17 +8047,17 @@
       "q": 2.5,
       "p": 38,
       "k": 220,
-      "score": 2.3011363636363633,
+      "score": 2.2606951871657754,
       "own": 0
      },
      {
-      "id": "soya",
-      "n": "Soya chunks",
-      "kind": "legume",
-      "q": 1.5,
-      "p": 39,
-      "k": 258,
-      "score": 2.1843023255813954,
+      "id": "amul_hp_milk",
+      "n": "Amul High Protein Milk",
+      "kind": "dairy",
+      "q": 1,
+      "p": 35,
+      "k": 225,
+      "score": 2.215032679738562,
       "own": 0
      }
     ],
@@ -8062,13 +8065,13 @@
    },
    {
     "have": 59,
-    "target": 125,
-    "gap": 66,
-    "want": 125,
+    "target": 90,
+    "gap": 31,
+    "want": 90,
     "behind": true,
     "m": "lunch",
     "left": 1,
-    "share": 40,
+    "share": 31,
     "picks": [
      {
       "id": "whey",
@@ -8077,27 +8080,27 @@
       "q": 1.5,
       "p": 36,
       "k": 180,
-      "score": 2.5,
+      "score": 2.438709677419355,
       "own": 0
      },
      {
       "id": "egg_white_omelette",
       "n": "Egg-white omelette",
       "kind": "egg",
-      "q": 2.5,
-      "p": 38,
-      "k": 220,
-      "score": 0.8011363636363633,
+      "q": 2,
+      "p": 30,
+      "k": 176,
+      "score": 2.3313782991202343,
       "own": 0
      },
      {
-      "id": "soya",
-      "n": "Soya chunks",
-      "kind": "legume",
+      "id": "amul_pshake",
+      "n": "Amul High Protein Shake",
+      "kind": "dairy",
       "q": 1.5,
-      "p": 39,
-      "k": 258,
-      "score": 0.6843023255813954,
+      "p": 30,
+      "k": 207,
+      "score": 2.1271622253389433,
       "own": 0
      }
     ],
@@ -8146,10 +8149,10 @@
   "evid": {
    "kcal": "Resting energy by Mifflin-St Jeor: <b>1,743 kcal</b>. Daily burn by formula, from steps and training: <b>2,233 kcal</b>. Burn learned from your scale and your log: <b>2,189 kcal</b>, ±309 (95%).<br><br>The equation misses by 10–15% in individuals, so the target moves from the formula to your own burn as its interval narrows: today it leans <b>95%</b> on your data (fully once its standard error is 150 kcal or less). Until then it may pull at most 25% from the formula; after that your own burn is used as measured.<br><br>Daily burn <b>2,192</b> less a deficit of <b>548</b> gives <b>1,650 kcal</b>. The deficit is your pace times the energy in a kilogram of <i>your</i> change (7,619 kcal/kg, see <a class=\"why\" href=\"#why-burn\">the burn</a>). Your target is held at <b>1,650 kcal</b> until Monday, so it does not wobble with each day's steps. <a class=\"why\" href=\"#why-lock\">Why weekly</a>",
    "rate": "Losing 0.7% of body weight a week while lifting preserved and slightly increased lean mass. Losing 1.4% a week did not, and the slower group gained more strength. Reviews of dieting lifters land on 0.5–1% a week.<br><br>Your pace is <b>steady</b>: 0.6% a week, about 0.6 kg. Change it in You › Goal. If the trend drops faster than 1% a week, the app tells you to eat more.",
-   "protein": "Muscle gain from resistance training stops improving above about 1.6 g of protein per kg a day. Fat mass does not need protein, so the app uses an adjusted weight of 78 kg: 1.6 × 78 ≈ <b>125 g</b>. In a deficit, higher protein plus lifting kept more lean mass in a controlled trial.<br><br>Two plates of poli, bhaji and varan give about 30–40 g. That gap is why whey, soya, usal and dahi carry this plan.",
+   "protein": "Muscle gain from resistance training stops improving above about 1.6 g of protein per kg a day. Fat mass does not need protein, so the app uses an adjusted weight of 78 kg: 1.6 × 78 ≈ <b>125 g</b>. In a trial of 40 young men on a steep deficit with hard training, 2.4 g/kg against 1.2 lost more fat (4.8 against 3.5 kg) and gained a little lean mass.<br><br>You are on step 2 of 3: <b>90 g</b> a day. When your complete days average well below it, the target starts at half, then seven tenths, then all of it. Each Monday, an average of nine tenths of the step you are on moves you up one; a step is never taken back. I found no trial of protein raised this way: the steps borrow from walking trials, where goals near what people already did were met far more often. You can switch it off in You › Goal.<br><br>Two plates of poli, bhaji and varan give about 30–40 g. That gap is why whey, soya, usal and dahi carry this plan.",
    "spread": "Muscle protein synthesis responds to each meal, and about 0.4 g per kg per meal saturates the response. Spread across three or four meals, that is <b>30 g</b> at each main meal for you. A 15 g breakfast and a 70 g dinner add up to the same total but give the muscle fewer chances to build.<br><br>The daily total matters most; spreading it is the refinement.",
    "project": "Each waist measurement is paired with your smoothed weight on that day, and a straight line is fitted through the pairs. It needs three waist measurements across at least 2 kg of change. Projecting forward assumes the line stays straight and the current rate holds; both drift, so the dates move as you log. The range under each date is the 95% interval of the weight trend’s rate over 21 days.",
-   "steps": "Mortality fell steadily with more daily steps and levelled off around 8,000–10,000 in adults under 60, and the benefit began well below that. So the goal starts where you are: the median of your last 28 days (<b>3,690</b>), leaving out days the watch was off and counts that look broken. About every fortnight, if you met it on most days (6 in 10 or more), it rises by an eighth. If not, it holds. It never falls below where it began and stops at 10,000, where the curve is flat. You can fix it yourself in You › Goal. Today it is <b>10,000</b>.",
+   "steps": "Mortality fell steadily with more daily steps and levelled off around 8,000–10,000 in adults under 60, and the benefit began well below that. So the goal stays near what you do: each morning it is the 60th percentile of your last nine days with a count, a level you already pass about four days in ten. Days the watch was off and counts that look broken are left out. It moves up and down with you, never during a day, and stops at 10,000, where the curve is flat. Today it is <b>4,400</b>; yesterday it was 4,400.<br><br>In a trial of 20 inactive adults, mostly women, goals set this way were met on 58% of days, against 23% for a fixed 10,000. It is one small trial. You can fix the goal yourself in You › Goal.",
    "lift": "Muscle growth rises with weekly sets per muscle, and training a muscle at least twice a week beats once. Your programme is <b>full body, three days</b>, trained in openGym from the plan file Health makes. Stop 1–3 reps short of failure. <a class=\"why\" href=\"#why-block\">How the block is set up</a><br><br>With shoulder care on, pressing is neutral-grip or angled, laterals stop at shoulder height, and overhead pressing and flyes are swapped for movements that never reach the provocative end range.",
    "trimp": "Each session's load is Edwards' zone TRIMP, a simple form of Banister's training impulse: minutes at 50–59% of maximum heart rate count once, 60–69% twice, and so on up to five times at 90% and above. Your maximum is <b>171</b> bpm (from your age, until the strap sees higher).<br><br>Only heart rate that is really there counts: the strap's trace, or the watch's once it has been matched to the strap. A session without either, lifting logged with no timed workout, or a strap session saved before traces were kept, is left out and named, not guessed.<br><br>The last 7 days are shown beside your usual week over the last four, and monotony (Foster: the week's average daily load divided by its spread; above about 2, every day is alike) as context. The ratio of this week to the usual is not shown as an injury risk: re-analysis found that reading does not hold up.",
    "zones": "Intensity is a share of your heart-rate reserve, the gap between resting and maximum (Karvonen): moderate is 40–59%, vigorous 60–89%. For you: moderate <b>124–139</b>, vigorous <b>140–162</b> bpm.<br><br>Maximum: <b>171</b> by 208 − 0.7 × age; formulas miss by about 10 bpm either way, so the first workout that goes higher replaces it. Resting: <b>93</b>, median of 7 morning checks with the strap.<br><br>WHO advises 150–300 moderate minutes a week, vigorous counting double, and muscle-strengthening on 2 or more days.",
@@ -9257,11 +9260,11 @@
      "manual": false
     },
     "line": "160 kcal left · 1,490 of 1,650",
-    "line2": "Protein 69 g left · 3,377 steps · HRV 36"
+    "line2": "Protein 34 g left · 3,377 steps · HRV 36"
    },
    "extra": [
-    "Protein 69 g left · 3,377 steps · HRV 36",
-    "Protein 66 g left · 3,463 steps · HRV 36 2 days ago"
+    "Protein 34 g left · 3,377 steps · HRV 36",
+    "Protein 31 g left · 3,463 steps · HRV 36 2 days ago"
    ],
    "ip": {
     "days": 28,
@@ -14498,18 +14501,21 @@
     [
      "protein",
      {
-      "value": 125,
+      "value": 90,
       "lo": null,
       "hi": null,
       "n": 1,
       "sources": [
        "weight",
-       "height"
+       "height",
+       "food log"
       ],
       "confidence": "good",
-      "word": "g a day"
+      "word": "Up from 65 g: you reached it.",
+      "full": 125,
+      "step": 2
      },
-     "125"
+     "90"
     ],
     [
      "recovery",
@@ -14602,7 +14608,7 @@
     [
      "proteinGap",
      {
-      "value": 69,
+      "value": 34,
       "lo": null,
       "hi": null,
       "n": 3,
@@ -14611,29 +14617,26 @@
        "weight"
       ],
       "confidence": "good",
-      "word": "69 g short of 125. Whey protein, Egg-white omelette, Soya chunks at lunch would add 113 g."
+      "word": "34 g short of 90. Whey protein, Egg-white omelette, Amul High Protein Milk at lunch would add 109 g."
      },
-     "69"
+     "34"
     ],
     [
      "stepTarget",
      {
-      "value": 10000,
+      "value": 4400,
       "lo": null,
       "hi": null,
-      "n": 28,
+      "n": 9,
       "sources": [
        "steps"
       ],
       "confidence": "good",
-      "word": "At the 10,000 ceiling.",
-      "long": "At the 10,000 ceiling.",
+      "word": "From your last 9 days.",
       "mode": "auto",
-      "base": 9000,
-      "median": 3690,
-      "next": "2026-12-01"
+      "was": 4400
      },
-     "10,000"
+     "4,400"
     ],
     [
      "morningCheck",
@@ -14702,7 +14705,7 @@
     ],
     [
      "stepTarget",
-     "Levels off at 10,000 · sure"
+     "9 recent days · sure"
     ],
     [
      "recovery",
@@ -14986,12 +14989,6 @@
      "href": "#review-energy"
     },
     {
-     "dom": "food",
-     "t": "14 of 42 main meals reached 30 g protein",
-     "s": "Spreading protein across meals (about 0.4 g/kg each) supports muscle better than one large serving.",
-     "href": "#food"
-    },
-    {
      "dom": "heart",
      "t": "More steps is your biggest lever",
      "s": "Going from 3,591 to 6,000 a day went with about 40% lower mortality in cohorts.",
@@ -15039,7 +15036,7 @@
       "need": 7,
       "manual": false
      },
-     "line2": "Protein 94 g left · 3,377 steps · HRV 36",
+     "line2": "Protein 49 g left · 3,377 steps · HRV 36",
      "meals": [
       {
        "m": "breakfast",
@@ -15196,7 +15193,7 @@
      },
      "steps": {
       "v": 3377,
-      "goal": 10000,
+      "goal": 4400,
       "active": null
      },
      "insights": [
@@ -15204,11 +15201,6 @@
        "t": "Weekends run 683 kcal higher",
        "c": "fuel",
        "href": "#review-energy"
-      },
-      {
-       "t": "14 of 42 main meals reached 30 g protein",
-       "c": "fuel",
-       "href": "#food"
       },
       {
        "t": "More steps is your biggest lever",
@@ -15321,8 +15313,8 @@
         "l": "Protein",
         "c": "pro",
         "v": 56,
-        "of": 150,
-        "f": 0.37333333333333335
+        "of": 105,
+        "f": 0.5333333333333333
        },
        {
         "l": "Carbs",
@@ -15347,17 +15339,17 @@
        }
       ],
       "known": "Carbs and fat known for 0% of the day's energy.",
-      "coach": "Breakfast and dinner were light on protein. 94 g protein to go. 1 scoop whey protein + 1 katori dahi + 1 glass taak gives 32 g for 250 kcal.",
+      "coach": "Breakfast and dinner were light on protein. 49 g protein to go. 1 scoop whey protein + 1 katori dahi + 1 glass taak gives 32 g for 250 kcal.",
       "open": true
      },
      "blocks": {
-      "slots": 15,
+      "slots": 11,
       "full": 5,
       "part": 0.6,
-      "at": 15,
+      "at": 10.5,
       "crossed": false,
       "p": 56,
-      "target": 150
+      "target": 105
      },
      "due": null,
      "find": {
@@ -15755,8 +15747,8 @@
         "l": "Protein",
         "c": "pro",
         "v": 59,
-        "of": 150,
-        "f": 0.3933333333333333
+        "of": 105,
+        "f": 0.5619047619047619
        },
        {
         "l": "Carbs",
@@ -15781,17 +15773,17 @@
        }
       ],
       "known": "Carbs and fat known for 0% of the day's energy.",
-      "coach": "91 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
+      "coach": "46 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
       "open": true
      },
      "blocks": {
-      "slots": 15,
+      "slots": 11,
       "full": 5,
       "part": 0.9,
-      "at": 15,
+      "at": 10.5,
       "crossed": false,
       "p": 59,
-      "target": 150
+      "target": 105
      },
      "due": null,
      "find": {
@@ -18679,7 +18671,7 @@
        {
         "cls": "more",
         "h": "Do more",
-        "of": "3 of 6",
+        "of": "3 of 5",
         "empty": "",
         "items": [
          {
@@ -18707,12 +18699,12 @@
          {
           "href": "#why-protein",
           "t": "Protein",
-          "v": "62 g · target 150",
+          "v": "62 g · target 105",
           "lv": 1,
           "chg": {
            "t": "→ same",
            "cls": "same",
-           "was": "Last week: 62 g · target 150"
+           "was": "Last week: 62 g · target 105"
           }
          }
         ]
@@ -19821,7 +19813,7 @@
       {
        "href": "#why-protein",
        "l": "Protein",
-       "v": "150",
+       "v": "105",
        "u": "g",
        "hi": true,
        "s": ""
@@ -19845,10 +19837,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "10,000",
+       "v": "4,400",
        "u": "",
        "hi": false,
-       "s": "Levels off at 10,000 · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -19994,7 +19986,7 @@
       {
        "href": "#why-protein",
        "l": "Protein",
-       "v": "150",
+       "v": "105",
        "u": "g",
        "hi": true,
        "s": ""
@@ -20018,10 +20010,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "10,000",
+       "v": "4,400",
        "u": "",
        "hi": false,
-       "s": "Levels off at 10,000 · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -20198,7 +20190,7 @@
       "need": 7,
       "manual": false
      },
-     "line2": "Protein 94 g left · 3,377 steps · HRV 36",
+     "line2": "Protein 49 g left · 3,377 steps · HRV 36",
      "meals": [
       {
        "m": "breakfast",
@@ -20355,7 +20347,7 @@
      },
      "steps": {
       "v": 3377,
-      "goal": 10000,
+      "goal": 4400,
       "active": null
      },
      "insights": [
@@ -20363,11 +20355,6 @@
        "t": "Weekends run 683 kcal higher",
        "c": "fuel",
        "href": "#review-energy"
-      },
-      {
-       "t": "14 of 42 main meals reached 30 g protein",
-       "c": "fuel",
-       "href": "#food"
       },
       {
        "t": "More steps is your biggest lever",
@@ -20480,8 +20467,8 @@
         "l": "Protein",
         "c": "pro",
         "v": 56,
-        "of": 150,
-        "f": 0.37333333333333335
+        "of": 105,
+        "f": 0.5333333333333333
        },
        {
         "l": "Carbs",
@@ -20506,17 +20493,17 @@
        }
       ],
       "known": "Carbs and fat known for 0% of the day's energy.",
-      "coach": "Breakfast and dinner were light on protein. 94 g protein to go. 1 scoop whey protein + 1 katori dahi + 1 glass taak gives 32 g for 250 kcal.",
+      "coach": "Breakfast and dinner were light on protein. 49 g protein to go. 1 scoop whey protein + 1 katori dahi + 1 glass taak gives 32 g for 250 kcal.",
       "open": true
      },
      "blocks": {
-      "slots": 15,
+      "slots": 11,
       "full": 5,
       "part": 0.6,
-      "at": 15,
+      "at": 10.5,
       "crossed": false,
       "p": 56,
-      "target": 150
+      "target": 105
      },
      "due": null,
      "find": {
@@ -20914,8 +20901,8 @@
         "l": "Protein",
         "c": "pro",
         "v": 59,
-        "of": 150,
-        "f": 0.3933333333333333
+        "of": 105,
+        "f": 0.5619047619047619
        },
        {
         "l": "Carbs",
@@ -20940,17 +20927,17 @@
        }
       ],
       "known": "Carbs and fat known for 0% of the day's energy.",
-      "coach": "91 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
+      "coach": "46 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
       "open": true
      },
      "blocks": {
-      "slots": 15,
+      "slots": 11,
       "full": 5,
       "part": 0.9,
-      "at": 15,
+      "at": 10.5,
       "crossed": false,
       "p": 59,
-      "target": 150
+      "target": 105
      },
      "due": null,
      "find": {
@@ -23838,7 +23825,7 @@
        {
         "cls": "more",
         "h": "Do more",
-        "of": "3 of 6",
+        "of": "3 of 5",
         "empty": "",
         "items": [
          {
@@ -23866,12 +23853,12 @@
          {
           "href": "#why-protein",
           "t": "Protein",
-          "v": "62 g · target 150",
+          "v": "62 g · target 105",
           "lv": 1,
           "chg": {
            "t": "→ same",
            "cls": "same",
-           "was": "Last week: 62 g · target 150"
+           "was": "Last week: 62 g · target 105"
           }
          }
         ]
@@ -24980,7 +24967,7 @@
       {
        "href": "#why-protein",
        "l": "Protein",
-       "v": "150",
+       "v": "105",
        "u": "g",
        "hi": true,
        "s": ""
@@ -25004,10 +24991,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "10,000",
+       "v": "4,400",
        "u": "",
        "hi": false,
-       "s": "Levels off at 10,000 · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -25153,7 +25140,7 @@
       {
        "href": "#why-protein",
        "l": "Protein",
-       "v": "150",
+       "v": "105",
        "u": "g",
        "hi": true,
        "s": ""
@@ -25177,10 +25164,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "10,000",
+       "v": "4,400",
        "u": "",
        "hi": false,
-       "s": "Levels off at 10,000 · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -25357,7 +25344,7 @@
       "need": 7,
       "manual": false
      },
-     "line2": "Protein 94 g left · 3,377 steps · HRV 36",
+     "line2": "Protein 49 g left · 3,377 steps · HRV 36",
      "meals": [
       {
        "m": "breakfast",
@@ -25514,7 +25501,7 @@
      },
      "steps": {
       "v": 3377,
-      "goal": 10000,
+      "goal": 4400,
       "active": null
      },
      "insights": [
@@ -25522,11 +25509,6 @@
        "t": "Weekends run 683 kcal higher",
        "c": "fuel",
        "href": "#review-energy"
-      },
-      {
-       "t": "14 of 42 main meals reached 30 g protein",
-       "c": "fuel",
-       "href": "#food"
       },
       {
        "t": "More steps is your biggest lever",
@@ -25639,8 +25621,8 @@
         "l": "Protein",
         "c": "pro",
         "v": 56,
-        "of": 150,
-        "f": 0.37333333333333335
+        "of": 105,
+        "f": 0.5333333333333333
        },
        {
         "l": "Carbs",
@@ -25665,17 +25647,17 @@
        }
       ],
       "known": "Carbs and fat known for 0% of the day's energy.",
-      "coach": "Breakfast and dinner were light on protein. 94 g protein to go. 1 scoop whey protein + 1 katori dahi + 1 glass taak gives 32 g for 250 kcal.",
+      "coach": "Breakfast and dinner were light on protein. 49 g protein to go. 1 scoop whey protein + 1 katori dahi + 1 glass taak gives 32 g for 250 kcal.",
       "open": true
      },
      "blocks": {
-      "slots": 15,
+      "slots": 11,
       "full": 5,
       "part": 0.6,
-      "at": 15,
+      "at": 10.5,
       "crossed": false,
       "p": 56,
-      "target": 150
+      "target": 105
      },
      "due": null,
      "find": {
@@ -26073,8 +26055,8 @@
         "l": "Protein",
         "c": "pro",
         "v": 59,
-        "of": 150,
-        "f": 0.3933333333333333
+        "of": 105,
+        "f": 0.5619047619047619
        },
        {
         "l": "Carbs",
@@ -26099,17 +26081,17 @@
        }
       ],
       "known": "Carbs and fat known for 0% of the day's energy.",
-      "coach": "91 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
+      "coach": "46 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
       "open": true
      },
      "blocks": {
-      "slots": 15,
+      "slots": 11,
       "full": 5,
       "part": 0.9,
-      "at": 15,
+      "at": 10.5,
       "crossed": false,
       "p": 59,
-      "target": 150
+      "target": 105
      },
      "due": null,
      "find": {
@@ -28997,7 +28979,7 @@
        {
         "cls": "more",
         "h": "Do more",
-        "of": "3 of 6",
+        "of": "3 of 5",
         "empty": "",
         "items": [
          {
@@ -29025,12 +29007,12 @@
          {
           "href": "#why-protein",
           "t": "Protein",
-          "v": "62 g · target 150",
+          "v": "62 g · target 105",
           "lv": 1,
           "chg": {
            "t": "→ same",
            "cls": "same",
-           "was": "Last week: 62 g · target 150"
+           "was": "Last week: 62 g · target 105"
           }
          }
         ]
@@ -30139,7 +30121,7 @@
       {
        "href": "#why-protein",
        "l": "Protein",
-       "v": "150",
+       "v": "105",
        "u": "g",
        "hi": true,
        "s": ""
@@ -30163,10 +30145,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "10,000",
+       "v": "4,400",
        "u": "",
        "hi": false,
-       "s": "Levels off at 10,000 · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -30312,7 +30294,7 @@
       {
        "href": "#why-protein",
        "l": "Protein",
-       "v": "150",
+       "v": "105",
        "u": "g",
        "hi": true,
        "s": ""
@@ -30336,10 +30318,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "10,000",
+       "v": "4,400",
        "u": "",
        "hi": false,
-       "s": "Levels off at 10,000 · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -30516,7 +30498,7 @@
       "need": 7,
       "manual": false
      },
-     "line2": "Protein 94 g left · 3,377 steps · HRV 36",
+     "line2": "Protein 49 g left · 3,377 steps · HRV 36",
      "meals": [
       {
        "m": "breakfast",
@@ -30673,7 +30655,7 @@
      },
      "steps": {
       "v": 3377,
-      "goal": 10000,
+      "goal": 4400,
       "active": null
      },
      "insights": [
@@ -30681,11 +30663,6 @@
        "t": "Weekends run 683 kcal higher",
        "c": "fuel",
        "href": "#review-energy"
-      },
-      {
-       "t": "14 of 42 main meals reached 30 g protein",
-       "c": "fuel",
-       "href": "#food"
       },
       {
        "t": "More steps is your biggest lever",
@@ -30798,8 +30775,8 @@
         "l": "Protein",
         "c": "pro",
         "v": 56,
-        "of": 150,
-        "f": 0.37333333333333335
+        "of": 105,
+        "f": 0.5333333333333333
        },
        {
         "l": "Carbs",
@@ -30824,17 +30801,17 @@
        }
       ],
       "known": "Carbs and fat known for 0% of the day's energy.",
-      "coach": "Breakfast and dinner were light on protein. 94 g protein to go. 1 scoop whey protein + 1 katori dahi + 1 glass taak gives 32 g for 250 kcal.",
+      "coach": "Breakfast and dinner were light on protein. 49 g protein to go. 1 scoop whey protein + 1 katori dahi + 1 glass taak gives 32 g for 250 kcal.",
       "open": true
      },
      "blocks": {
-      "slots": 15,
+      "slots": 11,
       "full": 5,
       "part": 0.6,
-      "at": 15,
+      "at": 10.5,
       "crossed": false,
       "p": 56,
-      "target": 150
+      "target": 105
      },
      "due": null,
      "find": {
@@ -31232,8 +31209,8 @@
         "l": "Protein",
         "c": "pro",
         "v": 59,
-        "of": 150,
-        "f": 0.3933333333333333
+        "of": 105,
+        "f": 0.5619047619047619
        },
        {
         "l": "Carbs",
@@ -31258,17 +31235,17 @@
        }
       ],
       "known": "Carbs and fat known for 0% of the day's energy.",
-      "coach": "91 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
+      "coach": "46 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
       "open": true
      },
      "blocks": {
-      "slots": 15,
+      "slots": 11,
       "full": 5,
       "part": 0.9,
-      "at": 15,
+      "at": 10.5,
       "crossed": false,
       "p": 59,
-      "target": 150
+      "target": 105
      },
      "due": null,
      "find": {
@@ -34156,7 +34133,7 @@
        {
         "cls": "more",
         "h": "Do more",
-        "of": "3 of 6",
+        "of": "3 of 5",
         "empty": "",
         "items": [
          {
@@ -34184,12 +34161,12 @@
          {
           "href": "#why-protein",
           "t": "Protein",
-          "v": "62 g · target 150",
+          "v": "62 g · target 105",
           "lv": 1,
           "chg": {
            "t": "→ same",
            "cls": "same",
-           "was": "Last week: 62 g · target 150"
+           "was": "Last week: 62 g · target 105"
           }
          }
         ]
@@ -35298,7 +35275,7 @@
       {
        "href": "#why-protein",
        "l": "Protein",
-       "v": "150",
+       "v": "105",
        "u": "g",
        "hi": true,
        "s": ""
@@ -35322,10 +35299,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "10,000",
+       "v": "4,400",
        "u": "",
        "hi": false,
-       "s": "Levels off at 10,000 · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -35471,7 +35448,7 @@
       {
        "href": "#why-protein",
        "l": "Protein",
-       "v": "150",
+       "v": "105",
        "u": "g",
        "hi": true,
        "s": ""
@@ -35495,10 +35472,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "10,000",
+       "v": "4,400",
        "u": "",
        "hi": false,
-       "s": "Levels off at 10,000 · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -35644,7 +35621,7 @@
       "id": "protein",
       "c": "pro",
       "icon": "bolt",
-      "t": "Protein 56 of 150 g: 94 to go",
+      "t": "Protein 56 of 105 g: 49 to go",
       "s": "",
       "b": "Add protein",
       "go": {
@@ -35677,7 +35654,7 @@
       "need": 7,
       "manual": false
      },
-     "line2": "Protein 94 g left · 3,377 steps · HRV 36",
+     "line2": "Protein 49 g left · 3,377 steps · HRV 36",
      "meals": [
       {
        "m": "breakfast",
@@ -35834,7 +35811,7 @@
      },
      "steps": {
       "v": 3377,
-      "goal": 10000,
+      "goal": 4400,
       "active": null
      },
      "insights": [
@@ -35842,11 +35819,6 @@
        "t": "Weekends run 683 kcal higher",
        "c": "fuel",
        "href": "#review-energy"
-      },
-      {
-       "t": "14 of 42 main meals reached 30 g protein",
-       "c": "fuel",
-       "href": "#food"
       },
       {
        "t": "More steps is your biggest lever",
@@ -35959,8 +35931,8 @@
         "l": "Protein",
         "c": "pro",
         "v": 56,
-        "of": 150,
-        "f": 0.37333333333333335
+        "of": 105,
+        "f": 0.5333333333333333
        },
        {
         "l": "Carbs",
@@ -35985,24 +35957,24 @@
        }
       ],
       "known": "Carbs and fat known for 0% of the day's energy.",
-      "coach": "Breakfast and dinner were light on protein. 94 g protein to go. 1 scoop whey protein + 1 katori dahi + 1 glass taak gives 32 g for 250 kcal.",
+      "coach": "Breakfast and dinner were light on protein. 49 g protein to go. 1 scoop whey protein + 1 katori dahi + 1 glass taak gives 32 g for 250 kcal.",
       "open": true
      },
      "blocks": {
-      "slots": 15,
+      "slots": 11,
       "full": 5,
       "part": 0.6,
-      "at": 15,
+      "at": 10.5,
       "crossed": false,
       "p": 56,
-      "target": 150
+      "target": 105
      },
      "due": {
       "done": false,
       "id": "protein",
       "c": "pro",
       "icon": "bolt",
-      "t": "Protein 56 of 150 g: 94 to go",
+      "t": "Protein 56 of 105 g: 49 to go",
       "s": "",
       "b": "Add protein",
       "go": {
@@ -36445,8 +36417,8 @@
         "l": "Protein",
         "c": "pro",
         "v": 59,
-        "of": 150,
-        "f": 0.3933333333333333
+        "of": 105,
+        "f": 0.5619047619047619
        },
        {
         "l": "Carbs",
@@ -36471,17 +36443,17 @@
        }
       ],
       "known": "Carbs and fat known for 0% of the day's energy.",
-      "coach": "91 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
+      "coach": "46 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
       "open": true
      },
      "blocks": {
-      "slots": 15,
+      "slots": 11,
       "full": 5,
       "part": 0.9,
-      "at": 15,
+      "at": 10.5,
       "crossed": false,
       "p": 59,
-      "target": 150
+      "target": 105
      },
      "due": null,
      "find": {
@@ -39369,7 +39341,7 @@
        {
         "cls": "more",
         "h": "Do more",
-        "of": "3 of 6",
+        "of": "3 of 5",
         "empty": "",
         "items": [
          {
@@ -39397,12 +39369,12 @@
          {
           "href": "#why-protein",
           "t": "Protein",
-          "v": "62 g · target 150",
+          "v": "62 g · target 105",
           "lv": 1,
           "chg": {
            "t": "→ same",
            "cls": "same",
-           "was": "Last week: 62 g · target 150"
+           "was": "Last week: 62 g · target 105"
           }
          }
         ]
@@ -40515,7 +40487,7 @@
       {
        "href": "#why-protein",
        "l": "Protein",
-       "v": "150",
+       "v": "105",
        "u": "g",
        "hi": true,
        "s": ""
@@ -40539,10 +40511,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "10,000",
+       "v": "4,400",
        "u": "",
        "hi": false,
-       "s": "Levels off at 10,000 · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -40688,7 +40660,7 @@
       {
        "href": "#why-protein",
        "l": "Protein",
-       "v": "150",
+       "v": "105",
        "u": "g",
        "hi": true,
        "s": ""
@@ -40712,10 +40684,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "10,000",
+       "v": "4,400",
        "u": "",
        "hi": false,
-       "s": "Levels off at 10,000 · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -40861,7 +40833,7 @@
       "id": "protein",
       "c": "pro",
       "icon": "bolt",
-      "t": "Protein 56 of 150 g: 94 to go",
+      "t": "Protein 56 of 105 g: 49 to go",
       "s": "",
       "b": "Add protein",
       "go": {
@@ -40894,7 +40866,7 @@
       "need": 7,
       "manual": false
      },
-     "line2": "Protein 94 g left · 3,377 steps · HRV 36",
+     "line2": "Protein 49 g left · 3,377 steps · HRV 36",
      "meals": [
       {
        "m": "breakfast",
@@ -41051,7 +41023,7 @@
      },
      "steps": {
       "v": 3377,
-      "goal": 10000,
+      "goal": 4400,
       "active": null
      },
      "insights": [
@@ -41059,11 +41031,6 @@
        "t": "Weekends run 683 kcal higher",
        "c": "fuel",
        "href": "#review-energy"
-      },
-      {
-       "t": "14 of 42 main meals reached 30 g protein",
-       "c": "fuel",
-       "href": "#food"
       },
       {
        "t": "More steps is your biggest lever",
@@ -41176,8 +41143,8 @@
         "l": "Protein",
         "c": "pro",
         "v": 56,
-        "of": 150,
-        "f": 0.37333333333333335
+        "of": 105,
+        "f": 0.5333333333333333
        },
        {
         "l": "Carbs",
@@ -41202,24 +41169,24 @@
        }
       ],
       "known": "Carbs and fat known for 0% of the day's energy.",
-      "coach": "Breakfast and dinner were light on protein. 94 g protein to go. 1 scoop whey protein + 1 katori dahi + 1 glass taak gives 32 g for 250 kcal.",
+      "coach": "Breakfast and dinner were light on protein. 49 g protein to go. 1 scoop whey protein + 1 katori dahi + 1 glass taak gives 32 g for 250 kcal.",
       "open": true
      },
      "blocks": {
-      "slots": 15,
+      "slots": 11,
       "full": 5,
       "part": 0.6,
-      "at": 15,
+      "at": 10.5,
       "crossed": false,
       "p": 56,
-      "target": 150
+      "target": 105
      },
      "due": {
       "done": false,
       "id": "protein",
       "c": "pro",
       "icon": "bolt",
-      "t": "Protein 56 of 150 g: 94 to go",
+      "t": "Protein 56 of 105 g: 49 to go",
       "s": "",
       "b": "Add protein",
       "go": {
@@ -41662,8 +41629,8 @@
         "l": "Protein",
         "c": "pro",
         "v": 59,
-        "of": 150,
-        "f": 0.3933333333333333
+        "of": 105,
+        "f": 0.5619047619047619
        },
        {
         "l": "Carbs",
@@ -41688,17 +41655,17 @@
        }
       ],
       "known": "Carbs and fat known for 0% of the day's energy.",
-      "coach": "91 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
+      "coach": "46 g protein to go. 1 scoop whey protein + 1 glass taak gives 27 g for 160 kcal.",
       "open": true
      },
      "blocks": {
-      "slots": 15,
+      "slots": 11,
       "full": 5,
       "part": 0.9,
-      "at": 15,
+      "at": 10.5,
       "crossed": false,
       "p": 59,
-      "target": 150
+      "target": 105
      },
      "due": null,
      "find": {
@@ -44586,7 +44553,7 @@
        {
         "cls": "more",
         "h": "Do more",
-        "of": "3 of 6",
+        "of": "3 of 5",
         "empty": "",
         "items": [
          {
@@ -44614,12 +44581,12 @@
          {
           "href": "#why-protein",
           "t": "Protein",
-          "v": "62 g · target 150",
+          "v": "62 g · target 105",
           "lv": 1,
           "chg": {
            "t": "→ same",
            "cls": "same",
-           "was": "Last week: 62 g · target 150"
+           "was": "Last week: 62 g · target 105"
           }
          }
         ]
@@ -45732,7 +45699,7 @@
       {
        "href": "#why-protein",
        "l": "Protein",
-       "v": "150",
+       "v": "105",
        "u": "g",
        "hi": true,
        "s": ""
@@ -45756,10 +45723,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "10,000",
+       "v": "4,400",
        "u": "",
        "hi": false,
-       "s": "Levels off at 10,000 · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -45905,7 +45872,7 @@
       {
        "href": "#why-protein",
        "l": "Protein",
-       "v": "150",
+       "v": "105",
        "u": "g",
        "hi": true,
        "s": ""
@@ -45929,10 +45896,10 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "10,000",
+       "v": "4,400",
        "u": "",
        "hi": false,
-       "s": "Levels off at 10,000 · sure"
+       "s": "9 recent days · sure"
       },
       {
        "href": "#why-burn",
@@ -46849,11 +46816,11 @@
      "end": "2026-11-15",
      "foodDays": 7,
      "focus": {
-      "t": "Protein to 125 g",
+      "t": "Protein to 90 g",
       "b": "You averaged 61 g. About 30 g at each main meal gets there.",
       "why": "protein"
      },
-     "text": "Week 9 Nov – 15 Nov\nWeight trend 94.1 kg (−0.3 kg)\nCalories: 1747 kcal\nProtein: 61 g\nFibre: 23 g\nSteps: 4045\nSleep: 5.5 h\nResting heart rate: 93 bpm\nMorning HRV: not enough days (2)\nLifting 0 of 3 · active minutes 0\nBurn learned from intake and weight: 2,189 ± 309 kcal a day (95%)\nNext week: Protein to 125 g",
+     "text": "Week 9 Nov – 15 Nov\nWeight trend 94.1 kg (−0.3 kg)\nCalories: 1747 kcal\nProtein: 61 g\nFibre: 23 g\nSteps: 4045\nSleep: 5.5 h\nResting heart rate: 93 bpm\nMorning HRV: not enough days (2)\nLifting 0 of 3 · active minutes 0\nBurn learned from intake and weight: 2,189 ± 309 kcal a day (95%)\nNext week: Protein to 90 g",
      "rows": [
       {
        "key": "kcal",
@@ -47086,7 +47053,7 @@
        "ev": "regular"
       },
       "change": {
-       "t": "Protein to 125 g",
+       "t": "Protein to 90 g",
        "ev": "protein"
       },
       "exp": "Dinner by 8 pm: likely change"
@@ -47120,7 +47087,7 @@
        {
         "w": 0.13,
         "t": "Protein",
-        "v": "61 g · target 125",
+        "v": "61 g · target 90",
         "ev": "protein",
         "n": {
          "v": 61,
@@ -47182,7 +47149,7 @@
         }
        }
       ],
-      "nMore": 6,
+      "nMore": 5,
       "nCut": 4,
       "nKeep": 1,
       "all": [
@@ -47225,25 +47192,13 @@
        {
         "w": 0.13,
         "t": "Protein",
-        "v": "61 g · target 125",
+        "v": "61 g · target 90",
         "ev": "protein",
         "n": {
          "v": 61,
          "s": "61 g",
          "a": "61",
          "d": null
-        }
-       },
-       {
-        "w": 0.09,
-        "t": "Protein at each meal",
-        "v": "14/42 meals at 30 g",
-        "ev": "spread",
-        "n": {
-         "v": 0.3333333333333333,
-         "s": "14/42",
-         "a": "14",
-         "d": 42
         }
        },
        {
@@ -47325,11 +47280,11 @@
      "end": "2026-11-08",
      "foodDays": 7,
      "focus": {
-      "t": "Protein to 125 g",
+      "t": "Protein to 90 g",
       "b": "You averaged 62 g. About 30 g at each main meal gets there.",
       "why": "protein"
      },
-     "text": "Week 2 Nov – 8 Nov\nWeight trend 94.4 kg (±0.0 kg)\nCalories: 1784 kcal\nProtein: 62 g\nFibre: 23 g\nSteps: 3430\nSleep: 5.5 h\nResting heart rate: 90 bpm\nMorning HRV: not enough days (0)\nLifting 0 of 3 · active minutes 0\nBurn learned from intake and weight: 2,189 ± 309 kcal a day (95%)\nNext week: Protein to 125 g",
+     "text": "Week 2 Nov – 8 Nov\nWeight trend 94.4 kg (±0.0 kg)\nCalories: 1784 kcal\nProtein: 62 g\nFibre: 23 g\nSteps: 3430\nSleep: 5.5 h\nResting heart rate: 90 bpm\nMorning HRV: not enough days (0)\nLifting 0 of 3 · active minutes 0\nBurn learned from intake and weight: 2,189 ± 309 kcal a day (95%)\nNext week: Protein to 90 g",
      "rows": [
       {
        "key": "kcal",
@@ -47518,7 +47473,7 @@
        "ev": "regular"
       },
       "change": {
-       "t": "Protein to 125 g",
+       "t": "Protein to 90 g",
        "ev": "protein"
       },
       "exp": "Dinner by 8 pm: day 13 of 14"
@@ -47552,7 +47507,7 @@
        {
         "w": 0.13,
         "t": "Protein",
-        "v": "64 g · target 125",
+        "v": "64 g · target 90",
         "ev": "protein",
         "n": {
          "v": 64,
@@ -47614,7 +47569,7 @@
         }
        }
       ],
-      "nMore": 6,
+      "nMore": 5,
       "nCut": 3,
       "nKeep": 1,
       "all": [
@@ -47657,25 +47612,13 @@
        {
         "w": 0.13,
         "t": "Protein",
-        "v": "64 g · target 125",
+        "v": "64 g · target 90",
         "ev": "protein",
         "n": {
          "v": 64,
          "s": "64 g",
          "a": "64",
          "d": null
-        }
-       },
-       {
-        "w": 0.09,
-        "t": "Protein at each meal",
-        "v": "10/27 meals at 30 g",
-        "ev": "spread",
-        "n": {
-         "v": 0.37037037037037035,
-         "s": "10/27",
-         "a": "10",
-         "d": 27
         }
        },
        {
@@ -48492,7 +48435,7 @@
       {
        "w": 0.13,
        "t": "Protein",
-       "v": "62 g · target 125",
+       "v": "62 g · target 90",
        "ev": "protein",
        "n": {
         "v": 62,
@@ -48566,7 +48509,7 @@
        }
       }
      ],
-     "nMore": 6,
+     "nMore": 5,
      "nCut": 3,
      "nKeep": 2,
      "all": [
@@ -48609,25 +48552,13 @@
       {
        "w": 0.13,
        "t": "Protein",
-       "v": "62 g · target 125",
+       "v": "62 g · target 90",
        "ev": "protein",
        "n": {
         "v": 62,
         "s": "62 g",
         "a": "62",
         "d": null
-       }
-      },
-      {
-       "w": 0.09,
-       "t": "Protein at each meal",
-       "v": "14/42 meals at 30 g",
-       "ev": "spread",
-       "n": {
-        "v": 0.3333333333333333,
-        "s": "14/42",
-        "a": "14",
-        "d": 42
        }
       },
       {
@@ -48733,7 +48664,7 @@
       {
        "w": 0.13,
        "t": "Protein",
-       "v": "62 g · target 125",
+       "v": "62 g · target 90",
        "ev": "protein",
        "n": {
         "v": 62,
@@ -48807,7 +48738,7 @@
        }
       }
      ],
-     "nMore": 6,
+     "nMore": 5,
      "nCut": 3,
      "nKeep": 2,
      "all": [
@@ -48850,25 +48781,13 @@
       {
        "w": 0.13,
        "t": "Protein",
-       "v": "62 g · target 125",
+       "v": "62 g · target 90",
        "ev": "protein",
        "n": {
         "v": 62,
         "s": "62 g",
         "a": "62",
         "d": null
-       }
-      },
-      {
-       "w": 0.09,
-       "t": "Protein at each meal",
-       "v": "15/42 meals at 30 g",
-       "ev": "spread",
-       "n": {
-        "v": 0.35714285714285715,
-        "s": "15/42",
-        "a": "15",
-        "d": 42
        }
       },
       {
@@ -48948,79 +48867,79 @@
    ],
    "focus": [
     {
-     "t": "Protein to 125 g",
+     "t": "Protein to 90 g",
      "b": "You averaged 61 g. About 30 g at each main meal gets there.",
      "why": "protein"
     },
     {
-     "t": "Protein to 125 g",
-     "b": "You averaged 63 g. About 30 g at each main meal gets there.",
+     "t": "Protein to 90 g",
+     "b": "You averaged 45 g. About 30 g at each main meal gets there.",
      "why": "protein"
     },
     {
-     "t": "30 g protein at breakfast",
-     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
-     "why": "spread"
+     "t": "Sleep at least 7 hours",
+     "b": "You averaged 6 h.",
+     "why": "sleep"
     },
     {
-     "t": "30 g protein at breakfast",
-     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
-     "why": "spread"
+     "t": "Calories to 1,650",
+     "b": "You averaged 2,145 kcal on complete days, 495 over.",
+     "why": "kcal"
     },
     {
-     "t": "30 g protein at breakfast",
-     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
-     "why": "spread"
+     "t": "Steps to 4,400",
+     "b": "You averaged 2,200.",
+     "why": "steps"
     },
     {
-     "t": "30 g protein at breakfast",
-     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
-     "why": "spread"
+     "t": "All 3 sessions",
+     "b": "0 of 3 done.",
+     "why": "lift"
     },
     {
-     "t": "30 g protein at breakfast",
-     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
-     "why": "spread"
+     "t": "Sleep at least 7 hours",
+     "b": "You averaged 6.5 h.",
+     "why": "sleep"
     },
     {
-     "t": "30 g protein at breakfast",
-     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
-     "why": "spread"
+     "t": "All 3 sessions",
+     "b": "0 of 3 done.",
+     "why": "lift"
     },
     {
-     "t": "30 g protein at breakfast",
-     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
-     "why": "spread"
+     "t": "All 3 sessions",
+     "b": "0 of 3 done.",
+     "why": "lift"
     },
     {
-     "t": "30 g protein at breakfast",
-     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
-     "why": "spread"
+     "t": "All 3 sessions",
+     "b": "0 of 3 done.",
+     "why": "lift"
     },
     {
-     "t": "30 g protein at breakfast",
-     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
-     "why": "spread"
+     "t": "All 3 sessions",
+     "b": "0 of 3 done.",
+     "why": "lift"
     },
     {
-     "t": "30 g protein at breakfast",
-     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
-     "why": "spread"
+     "t": "All 4 sessions",
+     "b": "2 of 4 done.",
+     "why": "lift"
     },
     {
-     "t": "30 g protein at breakfast",
-     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
-     "why": "spread"
+     "t": "Keep it as it is",
+     "b": "Every target was met or close. Change nothing for a week.",
+     "why": "rate"
     },
     {
-     "t": "30 g protein at breakfast",
-     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
-     "why": "spread"
+     "t": "Keep it as it is",
+     "b": "Every target was met or close. Change nothing for a week.",
+     "why": "rate"
     },
     {
-     "t": "30 g protein at breakfast",
-     "b": "7 of 21 main meals reached 30 g this week; breakfast the least often (0 of 7), about 24 g short.",
-     "why": "spread"
+     "t": "Keep it as it is",
+     "b": "Every target was met or close. Change nothing for a week.",
+     "why": "rate"
     }
    ],
    "cmp": [

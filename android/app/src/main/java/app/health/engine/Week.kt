@@ -124,10 +124,10 @@ class Week(val F: Facts) {
     fun focus(Rw: Rows): Focus {
         val T = M.targets(); val p = Rw.row("protein"); val sl = Rw.row("sleep"); val st = Rw.row("steps"); val kc = Rw.row("kcal")
         if (Rw.foodDays < 4) return Focus("Log four complete days", "${if (Rw.foodDays > 0) "Only ${Model.plural(Rw.foodDays, "day")}" else "No day was"} marked complete; your burn is learned from complete days.", "logging")
-        if (p.now != null && p.now < T.protein * ok("share")) return Focus("Protein to ${js(T.protein)} g", "You averaged ${round(p.now)} g. About ${js(T.live.perMeal)} g at each main meal gets there.", "protein")
+        if (p.now != null && p.now < T.protein * ok("share")) return Focus("Protein to ${js(T.protein)} g", "You averaged ${round(p.now)} g. About ${js(T.perMeal)} g at each main meal gets there.", "protein")
         // Enough protein in the day, but not at each meal: the refinement, with foods from your own log.
         val PM = I.proteinMeals(Rw.end, 7)
-        if (PM.tot >= 9 && PM.pct!! < 50 && PM.short != null) {
+        if (T.step == null && PM.tot >= 9 && PM.pct!! < 50 && PM.short != null) {
             val s = PM.short; val lbl = s.label.lowercase()
             return Focus("${js(PM.target)} g protein at $lbl",
                 "${PM.hit} of ${PM.tot} main meals reached ${js(PM.target)} g this week; $lbl the least often (${s.hit} of ${s.logged}), about ${round(s.gap!!)} g short.${if (PM.fix.isNotEmpty()) " From your own foods: ${fixText(PM.fix)}." else ""}", "spread")
@@ -210,7 +210,7 @@ class Week(val F: Facts) {
         val sj = by("sjl"); if (sj?.st != null && sj.st < 2) add(cut, if (sj.st == 0) 0.08 else 0.04, "Weekend clock shift", "${js(sj.v)} h · keep under 1", "sjl")
         // Food: protein (daily and at each main meal), fibre, and energy against the target on complete days.
         if (P.pAvg != null && full.size >= 5) { if (P.pAvg >= T.protein * 0.9) add(keep, 0.0, "Protein", "${round(P.pAvg)} g", "protein") else add(more, 0.13, "Protein", "${round(P.pAvg)} g · target ${js(T.protein)}", "protein") }
-        if (P.protein != null && (P.protein.third == null || P.protein.third!! < 50)) add(more, 0.09, "Protein at each meal", "${P.protein.first}/${P.protein.second} meals at ${js(T.live.perMeal)} g", "spread")
+        if (T.step == null && P.protein != null && (P.protein.third == null || P.protein.third!! < 50)) add(more, 0.09, "Protein at each meal", "${P.protein.first}/${P.protein.second} meals at ${js(T.perMeal)} g", "spread")
         val fb = full.takeLast(14).map { M.totals(it).fb }.filter { it > 0 }
         if (fb.size >= 5) { val m = Stats.mean(fb)!!; if (m >= T.fibre * 0.9) add(keep, 0.0, "Fibre", "${round(m)} g", "fibre") else add(more, 0.06, "Fibre", "${round(m)} g · target ${js(T.fibre)}", "fibre") }
         if (P.avg != null && full.size >= 5) {

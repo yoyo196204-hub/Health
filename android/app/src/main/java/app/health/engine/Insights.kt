@@ -417,7 +417,7 @@ class Insights(val M: Model, val zone: ZoneId = ZoneId.systemDefault()) {
     data class Fix(val id: String, val n: String, val u: String, val p: Double, val k: Double)
     data class ProteinMeals(val days: List<String>, val target: Double, val rows: List<MealRow>, val tot: Int, val hit: Int, val pct: Double?, val short: MealRow?, val fix: List<Fix>)
     fun proteinMeals(end: String = M.today, n: Int = 14): ProteinMeals = M.cached("PM$end$n") {
-        val T = M.targets(); val days = range(n, end); val target = T.live.perMeal; val ok = R.ok["share"]!!
+        val T = M.targets(); val days = range(n, end); val target = T.perMeal; val ok = R.ok["share"]!!
         val rows = listOf("breakfast" to "Breakfast", "lunch" to "Lunch", "dinner" to "Dinner").map { (m, label) ->
             val cells = days.map { k -> val t = M.totals(k, m); if (t.n != 0) Math.round(t.p).toDouble() else null }
             val got = cells.filterNotNull(); val hit = got.count { it >= target * ok }

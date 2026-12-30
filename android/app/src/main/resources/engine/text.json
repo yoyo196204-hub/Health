@@ -28,7 +28,8 @@
    "body": null,
    "refs": [
     "Morton RW, et al. Br J Sports Med. 2018;52:376–84",
-    "Longland TM, et al. Am J Clin Nutr. 2016;103:738–46"
+    "Longland TM, et al. Am J Clin Nutr. 2016;103:738–46",
+    "Adams MA, et al. PLoS One. 2013;8:e82901"
    ]
   },
   "spread": {
@@ -82,11 +83,12 @@
   },
   "steps": {
    "t": "Step goal",
-   "g": "Meta-analysis of 15 cohorts, 47,471 adults",
+   "g": "Meta-analysis of 15 cohorts; a small trial of moving goals",
    "lv": 2,
    "body": null,
    "refs": [
-    "Paluch AE, et al. Lancet Public Health. 2022;7:e219–28"
+    "Paluch AE, et al. Lancet Public Health. 2022;7:e219–28",
+    "Adams MA, et al. PLoS One. 2013;8:e82901"
    ]
   },
   "sleep": {

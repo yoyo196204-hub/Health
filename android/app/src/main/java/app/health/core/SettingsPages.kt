@@ -35,6 +35,8 @@ class SettingsPages(private val c: Core) {
         head("Protein", "protein", "The evidence")
         choose("protein", listOf("std" to "Standard · 1.6 g/kg", "high" to "Higher · 2.0 g/kg"))
         text(if (c.str("protein") == "high") "Worth it when the deficit is large or hunger is the struggle." else "Where the benefit for muscle levels off. Plenty for most.")
+        small("Step up to it"); choose("proteinUp", ONOFF)
+        if (T.step != null || M.proteinRose()) p("<b>${jsStr(T.protein)} g</b> a day now. ${c.F.factOf("protein").word}")
         head("Follow my measured burn", "kcal")
         choose("followBurn", ONOFF) { v -> c.set["followBurn"] = v; c.save(); val t = settled(); c.buzz("tick"); c.toast(if (v == "on") "Following your measured burn once it is reliable. Target ${fmt(t.kcal)} kcal" else "On the formula. Target ${fmt(t.kcal)} kcal") }
         if (c.str("followBurn") == "off") text("Off: the formula sets it.") else if (!L.reliable) text("From ${Model.BURN_FOLLOW_DAYS} complete days.")
@@ -42,11 +44,11 @@ class SettingsPages(private val c: Core) {
         head("Steps", "steps")
         val now = c.F.factOf("stepTarget").value as? Double ?: 8000.0
         fun hundred(x: Double) = (Math.round(x / 100) * 100.0).coerceIn(1000.0, 30000.0)
-        seg(listOf("auto" to "Grows with you", "fixed" to "Fixed"), c.str("stepMode")) { v -> if (v == "fixed" && (c.set["stepFixed"] as? Double ?: 0.0) == 0.0) c.set["stepFixed"] = hundred(now); put("stepMode", v) }
+        seg(listOf("auto" to "Follows you", "fixed" to "Fixed"), c.str("stepMode")) { v -> if (v == "fixed" && (c.set["stepFixed"] as? Double ?: 0.0) == 0.0) c.set["stepFixed"] = hundred(now); put("stepMode", v) }
         if (fixed) {
             val move = { d: Int -> { c.set["stepFixed"] = hundred(((c.set["stepFixed"] as? Double)?.takeIf { it != 0.0 } ?: now) + 500 * d); c.save(); c.buzz("tick") } }
             amount(c.F.factText("stepTarget"), move(-1), move(1)); text(c.F.sureText("stepTarget"))
-        }
+        } else p("<b>${c.F.factText("stepTarget")}</b> today. ${c.F.factOf("stepTarget").word}")
         head("This week")
         table(listOf("Calories ${c.F.sureText("kcal")}", "${c.F.factText("kcal")} kcal", "strong", ""), listOf("Protein", "${c.F.factText("protein")} g", "strong", ""),
             listOf("Live estimate today", "${fmt(L.live)} kcal · ${jsStr(L.liveProtein)} g", "muted", ""), listOf("Next update", Text.wdLong(T.next), "", ""))

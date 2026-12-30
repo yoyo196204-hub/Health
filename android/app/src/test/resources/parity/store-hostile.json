@@ -605,15 +605,10 @@
     "2026-11-20": 90.4,
     "x": 90
    },
-   "stp": {
-    "t": 8000,
-    "base": 7000,
+   "pr": {
+    "r": 1.2,
     "at": "2026-11-20",
-    "last": {
-     "at": "2026-11-20",
-     "from": 7000,
-     "hit": "x"
-    }
+    "from": 9
    },
    "back": {
     "to": "2026-11-20",
@@ -692,6 +687,7 @@
    "og": "auto",
    "followBurn": "on",
    "stepMode": "auto",
+   "proteinUp": "on",
    "stepSrc": "Zepp",
    "stepFixed": 7400
   },
@@ -1118,17 +1114,10 @@
     "d": 2600
    },
    "tnote": null,
-   "stp": {
-    "t": 8000,
-    "base": 7000,
+   "pr": {
+    "r": 1,
     "at": "2026-11-20",
-    "last": {
-     "from": 7000,
-     "hit": 0,
-     "of": 0,
-     "raised": false,
-     "at": "2026-11-20"
-    }
+    "from": 0
    },
    "edit": null,
    "welcomed": false,

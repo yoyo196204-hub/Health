@@ -175,7 +175,7 @@ function liveTargets() {
     const live = Math.max(p.sex === 'm' ? 1600 : 1400, Math.round((tdee - deficit) / 50) * 50);
     const ref = 25 * (p.h / 100) ** 2, adj = wt > ref ? ref + 0.25 * (wt - ref) : wt, pf = set.protein === 'high' ? 2.0 : 1.6;
     const base = Math.round((steps + 1000) / 500) * 500;
-    // The step target that grows with you (stepPlan); the fixed rule it replaces is only the start until there are 7 days.
+    // The step target that follows you (stepPlan); the fixed rule it replaces is only the start until there are 7 days.
     const oldGoal = steps >= 8000 ? clamp(Math.round(steps / 500) * 500, 8000, 10000) : clamp(base, 3000, 8000), SP = stepPlan(oldGoal);
     return {
       wt, bmr, formula, tdee, perWk, measured, trust, held, follow, reliable, complete: full.length, intake, deficit, live, adj, slope: sl, steps, pf, rho, model: M, stepPlan: SP,
@@ -209,8 +209,8 @@ function settleTargets() {
 function targets() {
   return cached('T', () => {
     const L = liveTargets(), t = S.meta.tgt, locked = !!t && t.sig === targetSig();
-    const kcal = locked ? t.k : L.live, protein = locked ? t.p : L.liveProtein;
-    return Object.assign({}, L, { kcal, protein, locked, next: shift(weekStart(), 7), fibre: Math.max(30, Math.round(15 * kcal / 1000)) });
+    const kcal = locked ? t.k : L.live, full = locked ? t.p : L.liveProtein, step = proteinStep(full), protein = step ? protAt(step.i, full) : full;
+    return Object.assign({}, L, { kcal, protein, full, step, perMeal: step ? Math.min(L.perMeal, Math.round(protein / 3 / 5) * 5) : L.perMeal, locked, next: shift(weekStart(), 7), fibre: Math.max(30, Math.round(15 * kcal / 1000)) });
   });
 }
 
@@ -224,44 +224,52 @@ function burnUsed(T = targets()) {
   return { v, label: 'Burn, blended', note: `${Math.round(T.trust * 100)}% your measured ${fmt(m)}, the rest the formula ${fmt(T.formula)}` };
 }
 
-// ---------- the step target that grows with you ----------
-// It starts at your own median of the last 28 days (days the watch was off, or whose count looks broken, are left out:
-// stepsOn). About a fortnight later, if you met it on most of those days, it rises by an eighth (STEP.grow); if not, it
-// holds and the fortnight starts again. It never falls below where it started, and never passes STEP.ceil, where the
-// benefit flattens (Paluch 2022). A fixed target you set yourself (You › Goal) replaces all of this.
-const STEP = { min: 1000, ceil: 10000, grow: 0.125, days: 14, most: 0.6, need: 7, enough: 10 };
-function stepMedian() {
-  const v = stepRun(range(28, shift(todayKey(), -1))).vals;
-  return v.length >= STEP.need ? median(v) : null;
+// ---------- the step target that follows you ----------
+// Each day's goal is the 60th percentile of your own last nine days with a count (days the watch was off, or whose
+// count looks broken, are left out: stepsOn): a day you already manage about four times in ten, so it is a small reach
+// and never a leap. It moves with you, up and down, and only between days, never during one. It never passes STEP.ceil,
+// where the benefit flattens (Paluch 2022). A fixed target you set yourself (You › Goal) replaces all of this.
+const STEP = { min: 1000, ceil: 10000, days: 9, need: 7, at: 0.6 };
+function stepGoalOn(k) {
+  const v = stepRun(range(28, shift(k, -1))).vals.slice(-STEP.days);
+  if (v.length < STEP.need) return null;
+  return clamp(Math.round(v.sort((a, b) => a - b)[Math.ceil(STEP.at * v.length) - 1] / 100) * 100, STEP.min, STEP.ceil);
 }
-const stepStart = med => clamp(Math.round(med / 100) * 100, STEP.min, STEP.ceil);
-// { mode, t (the target), base (where it started), med (your median now), at, next, last } for the screens and settleSteps.
+// { mode, t (the target), was (yesterday's, if there was one), n (the days it is read from) }.
 function stepPlan(fallback) {
-  const s = S.settings, st = S.meta.stp, med = stepMedian();
-  if (s.stepMode === 'fixed' && s.stepFixed) return { mode: 'fixed', t: s.stepFixed, base: st?.base ?? null, med };
-  if (st) return { mode: 'auto', t: st.t, base: st.base, med, at: st.at, next: shift(st.at, STEP.days), last: st.last || null };
-  if (med == null) return { mode: 'start', t: fallback, base: null, med };
-  const b = stepStart(med);
-  return { mode: 'auto', t: b, base: b, med, at: todayKey(), next: shift(todayKey(), STEP.days), last: null };
+  const s = S.settings, k = todayKey(), n = Math.min(STEP.days, stepRun(range(28, shift(k, -1))).vals.length);
+  if (s.stepMode === 'fixed' && s.stepFixed) return { mode: 'fixed', t: s.stepFixed, was: null, n };
+  const t = stepGoalOn(k);
+  return t == null ? { mode: 'start', t: fallback, was: null, n } : { mode: 'auto', t, was: stepGoalOn(shift(k, -1)), n };
 }
-// Run on every draw (cheap): starts the plan, and at the end of each fortnight raises the target or holds it.
-function settleSteps() {
-  const k = todayKey(), st = S.meta.stp;
-  if (!st) {
-    const med = stepMedian();
-    if (med == null) return false;
-    const b = stepStart(med);
-    S.meta.stp = { t: b, base: b, at: k, last: null };
-    save();
-    return true;
-  }
-  if (gapDays(st.at, k) < STEP.days) return false;
-  const days = range(gapDays(st.at, k), shift(k, -1)).map(stepsOn).filter(v => v != null), hit = days.filter(v => v >= st.t).length;
-  const met = days.length >= STEP.enough && hit / days.length >= STEP.most, raise = met && st.t < STEP.ceil;
-  const t = raise ? Math.min(STEP.ceil, Math.max(st.t + 100, Math.round(st.t * (1 + STEP.grow) / 100) * 100)) : st.t;
-  S.meta.stp = { t: Math.max(t, st.base), base: st.base, at: k, last: { from: st.t, hit, of: days.length, raised: raise, at: k } };
+
+// ---------- the protein target, a step at a time ----------
+// Far below the full target, the full figure is one you miss every day. So it comes in three steps (half, seven tenths,
+// all of it): you start on the first your complete days do not already reach, and move up one on a Monday once they
+// average nine tenths of it. A step is never taken back. Off (You › Goal), it is the full target from the start.
+const PROT = { steps: [0.5, 0.7, 1], days: 14, need: 5, met: 0.9 };
+const protAt = (i, full) => Math.round(full * PROT.steps[i] / 5) * 5;
+function proteinAvg() {
+  const d = range(PROT.days, shift(todayKey(), -1)).filter(k => S.food[k] && isComplete(k));
+  return { n: d.length, avg: d.length ? mean(d.map(k => totals(k).p)) : null };
+}
+// Run on every draw (cheap): sets the first step, and looks again each Monday.
+function settleProtein() {
+  const p = S.meta.pr, ws = weekStart();
+  if (S.settings.proteinUp === 'off' || (p && p.at >= ws)) return false;
+  const A = proteinAvg(), full = liveTargets().liveProtein, met = i => A.avg >= protAt(i, full) * PROT.met;
+  if (A.n < PROT.need) return false;
+  const first = PROT.steps.findIndex((x, i) => !met(i)), r = p ? Math.min(2, p.r + (met(p.r) ? 1 : 0)) : first < 0 ? 2 : first;
+  S.meta.pr = { r, at: todayKey(), from: p ? p.r : r };
   save();
   return true;
+}
+// It went up in the last seven days.
+const proteinRose = () => { const p = S.meta.pr; return S.settings.proteinUp !== 'off' && !!p && p.r > p.from && gapDays(p.at, todayKey()) < 7; };
+// The step you are on, or null when the target is the whole one: { i (0 or 1), of, full }.
+function proteinStep(full) {
+  const p = S.meta.pr;
+  return S.settings.proteinUp === 'off' || !p || p.r >= PROT.steps.length - 1 ? null : { i: p.r, of: PROT.steps.length, full };
 }
 
 // ---------- closing the protein gap ----------

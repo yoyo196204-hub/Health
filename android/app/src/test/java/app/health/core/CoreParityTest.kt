@@ -122,7 +122,7 @@ class CoreParityTest {
             diff("", W, G, e)
             (step["toast"] as? J).let { t -> if (t != null || ph.toast != null) diff("toast", t, ph.toast?.let { norm(it) }, e) }
             (step["ch"] as? J)?.let { ch -> val now = norm(core.S) as J
-                for ((k, v) in ch) if (k != "meta") diff("S.$k", keys(v), keys(now[k]), e) else for (x in listOf("tgt", "tnote", "welcomed")) diff("S.meta.$x", (v as J)[x], (now["meta"] as J)[x], e)
+                for ((k, v) in ch) if (k != "meta") diff("S.$k", keys(v), keys(now[k]), e) else for (x in listOf("tgt", "tnote", "pr", "welcomed")) diff("S.meta.$x", (v as J)[x], (now["meta"] as J)[x], e)
                 for (k in now.keys) if (k != "meta" && k !in ch && now[k] != data[k]) e.add("S.$k changed, and not in the web app") }
             data = norm(core.S) as J
             for (x in e.take(6)) errs.add("$n ${JsonText.write(st)} $x")

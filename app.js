@@ -127,9 +127,9 @@ function render() { try { renderPage(); } finally { shellPush(); } }
 function renderPage() {
   if (!viewOnly || memoDay !== todayKey()) memo.clear();
   viewOnly = false; memoDay = todayKey(); softQueued = false;
-  // The step target's fortnightly look, then the week's calorie target (model.js).
-  settleSteps();
+  // The week's calorie target, then the step of the protein target you are on (model.js).
   settleTargets();
+  settleProtein();
   // An evidence sheet (or, in landscape, a recording) opened from a page keeps that page underneath it.
   const base = underOf(overlay);
   const adding = base?.type === 'add' && MEALS.some(m => m[0] === base.key), setting = FULL.includes(base?.type);

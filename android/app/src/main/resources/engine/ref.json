@@ -550,6 +550,13 @@
     "fixed"
    ],
    "def": "auto"
+  },
+  "proteinUp": {
+   "allowed": [
+    "on",
+    "off"
+   ],
+   "def": "on"
   }
  },
  "kirana": [

@@ -55,7 +55,7 @@ function weekFocus(R) {
   if (p.now != null && p.now < T.protein * OK.share) return { t: `Protein to ${T.protein} g`, b: `You averaged ${Math.round(p.now)} g. About ${T.perMeal} g at each main meal gets there.`, why: 'protein' };
   // Enough protein in the day, but not at each meal: the refinement, with foods from your own log.
   const PM = proteinMeals(R.end, 7);
-  if (PM.tot >= 9 && PM.pct < 50 && PM.short) return { t: `${PM.target} g protein at ${PM.short.label.toLowerCase()}`, b: `${PM.hit} of ${PM.tot} main meals reached ${PM.target} g this week; ${PM.short.label.toLowerCase()} the least often (${PM.short.hit} of ${PM.short.logged}), about ${Math.round(PM.short.gap)} g short.${PM.fix.length ? ` From your own foods: ${fixText(PM.fix)}.` : ''}`, why: 'spread' };
+  if (!T.step && PM.tot >= 9 && PM.pct < 50 && PM.short) return { t: `${PM.target} g protein at ${PM.short.label.toLowerCase()}`, b: `${PM.hit} of ${PM.tot} main meals reached ${PM.target} g this week; ${PM.short.label.toLowerCase()} the least often (${PM.short.hit} of ${PM.short.logged}), about ${Math.round(PM.short.gap)} g short.${PM.fix.length ? ` From your own foods: ${fixText(PM.fix)}.` : ''}`, why: 'spread' };
   if (sl.now != null && sl.now < OK.sleepAvg) return { t: 'Sleep at least 7 hours', b: `You averaged ${r1(sl.now)} h.`, why: 'sleep' };
   if (kc.now != null && kc.now > T.kcal * (1 + OK.kcal)) return { t: `Calories to ${fmt(T.kcal)}`, b: `You averaged ${fmt(kc.now)} kcal on complete days, ${fmt(kc.now - T.kcal)} over.`, why: 'kcal' };
   if (st.now != null && st.now < T.stepGoal * OK.steps) return { t: `Steps to ${fmt(T.stepGoal)}`, b: `You averaged ${fmt(st.now)}.`, why: 'steps' };

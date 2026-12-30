@@ -24,12 +24,12 @@ const EXP_KEPT = 0.6;    // below this share of days kept, the result does not s
 // The changes you can test. kept(k, x): true, false, or null (the data cannot tell). x is fixed at the start.
 const EXP_CHANGES = {
   pbreak: { t: 'Protein at breakfast', o: 'weight', ev: 'spread',
-    how: () => `${targets().perMeal} g or more at breakfast`,
+    how: () => `${liveTargets().perMeal} g or more at breakfast`,
     kept: k => {
       if ((S.skip[k] || []).includes('breakfast')) return false;
       const b = (S.food[k] || []).some(e => e.m === 'breakfast');
       if (!b) return isComplete(k) ? false : null;
-      return totals(k, 'breakfast').p >= targets().perMeal;
+      return totals(k, 'breakfast').p >= liveTargets().perMeal;
     } },
   caf: { t: 'Last caffeine by 2 pm', o: 'sleep', ev: 'hrvdrivers',
     how: () => 'Answer the day tags on Today',
