@@ -14207,7 +14207,7 @@
        "burn",
        "pace"
       ],
-      "confidence": "some",
+      "confidence": "formula",
       "word": "kcal a day"
      },
      "1,550"
@@ -14412,7 +14412,7 @@
     ],
     [
      "kcal",
-     "6 complete days · fairly sure"
+     "Textbook formula · 6 complete days so far"
     ],
     [
      "stepTarget",
@@ -14929,7 +14929,7 @@
       "target": 1550,
       "f": 0.17129032258064517,
       "targetTxt": "1,550",
-      "targetSure": "6 complete days · fairly sure",
+      "targetSure": "Textbook formula · 6 complete days so far",
       "burn": "1,736",
       "burnSure": "8 complete days · fairly sure",
       "macs": [
@@ -15320,7 +15320,7 @@
       "target": 1550,
       "f": 0.6612903225806451,
       "targetTxt": "1,550",
-      "targetSure": "6 complete days · fairly sure",
+      "targetSure": "Textbook formula · 6 complete days so far",
       "burn": "1,736",
       "burnSure": "8 complete days · fairly sure",
       "macs": [
@@ -17664,7 +17664,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.4 kg.",
+      "read": "Needs two waist measurements to read. Since the start: −2.4 kg.",
       "flag": false,
       "waist": {
        "t": "Waist not measured yet",
@@ -17827,7 +17827,7 @@
        "v": "1,550",
        "u": "kcal",
        "hi": true,
-       "s": "6 complete days · fairly sure"
+       "s": "Textbook formula · 6 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -17986,7 +17986,7 @@
        "v": "1,550",
        "u": "kcal",
        "hi": true,
-       "s": "6 complete days · fairly sure"
+       "s": "Textbook formula · 6 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -18437,7 +18437,7 @@
       "target": 1550,
       "f": 0.17129032258064517,
       "targetTxt": "1,550",
-      "targetSure": "6 complete days · fairly sure",
+      "targetSure": "Textbook formula · 6 complete days so far",
       "burn": "1,736",
       "burnSure": "8 complete days · fairly sure",
       "macs": [
@@ -18828,7 +18828,7 @@
       "target": 1550,
       "f": 0.6612903225806451,
       "targetTxt": "1,550",
-      "targetSure": "6 complete days · fairly sure",
+      "targetSure": "Textbook formula · 6 complete days so far",
       "burn": "1,736",
       "burnSure": "8 complete days · fairly sure",
       "macs": [
@@ -21172,7 +21172,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.4 kg.",
+      "read": "Needs two waist measurements to read. Since the start: −2.4 kg.",
       "flag": false,
       "waist": {
        "t": "Waist not measured yet",
@@ -21335,7 +21335,7 @@
        "v": "1,550",
        "u": "kcal",
        "hi": true,
-       "s": "6 complete days · fairly sure"
+       "s": "Textbook formula · 6 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -21494,7 +21494,7 @@
        "v": "1,550",
        "u": "kcal",
        "hi": true,
-       "s": "6 complete days · fairly sure"
+       "s": "Textbook formula · 6 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -21945,7 +21945,7 @@
       "target": 1550,
       "f": 0.17129032258064517,
       "targetTxt": "1,550",
-      "targetSure": "6 complete days · fairly sure",
+      "targetSure": "Textbook formula · 6 complete days so far",
       "burn": "1,736",
       "burnSure": "8 complete days · fairly sure",
       "macs": [
@@ -22336,7 +22336,7 @@
       "target": 1550,
       "f": 0.6612903225806451,
       "targetTxt": "1,550",
-      "targetSure": "6 complete days · fairly sure",
+      "targetSure": "Textbook formula · 6 complete days so far",
       "burn": "1,736",
       "burnSure": "8 complete days · fairly sure",
       "macs": [
@@ -24680,7 +24680,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.4 kg.",
+      "read": "Needs two waist measurements to read. Since the start: −2.4 kg.",
       "flag": false,
       "waist": {
        "t": "Waist not measured yet",
@@ -24843,7 +24843,7 @@
        "v": "1,550",
        "u": "kcal",
        "hi": true,
-       "s": "6 complete days · fairly sure"
+       "s": "Textbook formula · 6 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -25002,7 +25002,7 @@
        "v": "1,550",
        "u": "kcal",
        "hi": true,
-       "s": "6 complete days · fairly sure"
+       "s": "Textbook formula · 6 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -25456,7 +25456,7 @@
       "target": 1550,
       "f": 0.17129032258064517,
       "targetTxt": "1,550",
-      "targetSure": "6 complete days · fairly sure",
+      "targetSure": "Textbook formula · 6 complete days so far",
       "burn": "1,736",
       "burnSure": "8 complete days · fairly sure",
       "macs": [
@@ -25859,7 +25859,7 @@
       "target": 1550,
       "f": 0.6612903225806451,
       "targetTxt": "1,550",
-      "targetSure": "6 complete days · fairly sure",
+      "targetSure": "Textbook formula · 6 complete days so far",
       "burn": "1,736",
       "burnSure": "8 complete days · fairly sure",
       "macs": [
@@ -28203,7 +28203,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.4 kg.",
+      "read": "Needs two waist measurements to read. Since the start: −2.4 kg.",
       "flag": false,
       "waist": {
        "t": "Waist not measured yet",
@@ -28366,7 +28366,7 @@
        "v": "1,550",
        "u": "kcal",
        "hi": true,
-       "s": "6 complete days · fairly sure"
+       "s": "Textbook formula · 6 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -28525,7 +28525,7 @@
        "v": "1,550",
        "u": "kcal",
        "hi": true,
-       "s": "6 complete days · fairly sure"
+       "s": "Textbook formula · 6 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -28979,7 +28979,7 @@
       "target": 1550,
       "f": 0.17129032258064517,
       "targetTxt": "1,550",
-      "targetSure": "6 complete days · fairly sure",
+      "targetSure": "Textbook formula · 6 complete days so far",
       "burn": "1,736",
       "burnSure": "8 complete days · fairly sure",
       "macs": [
@@ -29382,7 +29382,7 @@
       "target": 1550,
       "f": 0.6612903225806451,
       "targetTxt": "1,550",
-      "targetSure": "6 complete days · fairly sure",
+      "targetSure": "Textbook formula · 6 complete days so far",
       "burn": "1,736",
       "burnSure": "8 complete days · fairly sure",
       "macs": [
@@ -31726,7 +31726,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.4 kg.",
+      "read": "Needs two waist measurements to read. Since the start: −2.4 kg.",
       "flag": false,
       "waist": {
        "t": "Waist not measured yet",
@@ -31893,7 +31893,7 @@
        "v": "1,550",
        "u": "kcal",
        "hi": true,
-       "s": "6 complete days · fairly sure"
+       "s": "Textbook formula · 6 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -32052,7 +32052,7 @@
        "v": "1,550",
        "u": "kcal",
        "hi": true,
-       "s": "6 complete days · fairly sure"
+       "s": "Textbook formula · 6 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -32506,7 +32506,7 @@
       "target": 1550,
       "f": 0.17129032258064517,
       "targetTxt": "1,550",
-      "targetSure": "6 complete days · fairly sure",
+      "targetSure": "Textbook formula · 6 complete days so far",
       "burn": "1,736",
       "burnSure": "8 complete days · fairly sure",
       "macs": [
@@ -32909,7 +32909,7 @@
       "target": 1550,
       "f": 0.6612903225806451,
       "targetTxt": "1,550",
-      "targetSure": "6 complete days · fairly sure",
+      "targetSure": "Textbook formula · 6 complete days so far",
       "burn": "1,736",
       "burnSure": "8 complete days · fairly sure",
       "macs": [
@@ -35253,7 +35253,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.4 kg.",
+      "read": "Needs two waist measurements to read. Since the start: −2.4 kg.",
       "flag": false,
       "waist": {
        "t": "Waist not measured yet",
@@ -35420,7 +35420,7 @@
        "v": "1,550",
        "u": "kcal",
        "hi": true,
-       "s": "6 complete days · fairly sure"
+       "s": "Textbook formula · 6 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -35579,7 +35579,7 @@
        "v": "1,550",
        "u": "kcal",
        "hi": true,
-       "s": "6 complete days · fairly sure"
+       "s": "Textbook formula · 6 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -37369,7 +37369,7 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
      "text": "Week 12 Oct – 18 Oct\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: not enough days (0)\nSleep: not enough days (0)\nResting heart rate: not enough days (0)\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 0\nBurn learned from intake and weight: 1,736 ± 282 kcal a day (95%)\nNext week: Log four complete days",

@@ -3021,12 +3021,18 @@ test('the calorie target follows the measured burn once reliable, by at most 150
   assert.ok(T.live > 1700, `the live target ${T.live} is well above 1,550`);
   assert.strictEqual(k1, 1700, 'capped at 150 a week');
   assert.strictEqual(N.on, true);
-  assert.match(N.word, /Target moved 1,550 → 1,700: your logged days show you burn more\. It moves at most 150 a week\./);
+  assert.match(N.word, /Target moved 1,550 → 1,700: your logged days show you burn more\. It moves at most 150 at a time\./);
+  // Held for the week, unless the held target leaves under half the deficit: then once, early, by one step.
+  run(c, "S.meta.tgt = { k: targets().live + 400, p: 150, at: weekStart(), sig: targetSig(), d: 2900 }; memo.clear()");
+  assert.deepStrictEqual(run(c, '[settleTargets(), S.meta.tgt.k - targets().live, S.meta.tgt.e, settleTargets()]'), [true, 250, 1, false]);
+  run(c, "S.meta.tgt = { k: targets().live + 100, p: 150, at: weekStart(), sig: targetSig(), d: 2900 }; memo.clear()");
+  assert.strictEqual(run(c, 'settleTargets()'), false, 'a small difference waits for Monday');
   // Off: the target is the formula's, whatever the measured burn says, and the measured figure is shown, not used.
   run(c, "S.settings.followBurn = 'off'; S.meta.tgt = null; memo.clear(); settleTargets(); memo.clear()");
   const off = run(c, '({ tr: targets().trust, tdee: targets().tdee, formula: targets().formula, label: burnUsed().label, note: burnUsed().note })');
   assert.strictEqual(off.tr, 0); assert.strictEqual(off.tdee, off.formula); assert.strictEqual(off.label, 'Burn, formula');
   assert.match(off.note, /Follow my measured burn is off/);
+  assert.match(run(c, 'sureText("kcal")'), /^Textbook formula/, 'a target on the formula never says it is sure');
   // Too few complete days: not reliable, so the formula stands even with the switch on.
   burn(c, { days: 12 });
   assert.strictEqual(run(c, 'targets().reliable'), false);
@@ -3417,6 +3423,13 @@ test('what is not logged is named: a stream short of what its figures need, with
   run(c, 'S = sanitize({}); memo.clear()');
   assert.deepStrictEqual(run(c, 'missingData().map(x => x.t)'), ['Food: 0 of the last 7 days complete', 'Weight: none yet', 'Waist: none yet']);
   assert.strictEqual(run(c, 'watchOff()'), null);
+});
+test('recovery is called sure on 3 signals, but not while the watch has nights missing', c => {
+  run(c, `S = sanitize({}); const T2 = todayKey(); for (const k of range(40)) { S.sleep[k] = 7 + (dayNum(k) % 3) / 5; S.rhr[k] = 60 + dayNum(k) % 3; S.wx[k] = { hv: 58 + dayNum(k) % 7, rr: 14 + (dayNum(k) % 3) / 5 }; } memo.clear();`);
+  assert.ok(run(c, 'factOf("recovery").n') >= 3); assert.strictEqual(run(c, 'factOf("recovery").confidence'), 'good');
+  run(c, `for (const k of range(5, shift(T2, -3))) { delete S.sleep[k]; delete S.rhr[k]; delete S.wx[k]; } memo.clear();`);
+  assert.ok(run(c, 'factOf("recovery").n') >= 3 && !!run(c, 'watchOff()'), 'as many signals, after a gap');
+  assert.strictEqual(run(c, 'factOf("recovery").confidence'), 'some');
 });
 test('recovery after a gap: a low week with last night back at the usual is a nudge, not an easy day', c => {
   run(c, `S = sanitize({}); const T1 = todayKey(); for (const k of range(28, shift(T1, -11))) S.wx[k] = { hv: 58 + dayNum(k) % 7 };

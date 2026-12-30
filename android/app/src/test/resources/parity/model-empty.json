@@ -6662,7 +6662,7 @@
        "burn",
        "pace"
       ],
-      "confidence": "some",
+      "confidence": "formula",
       "word": "kcal a day"
      },
      "1,950"
@@ -6858,7 +6858,7 @@
     ],
     [
      "kcal",
-     "0 complete days · fairly sure"
+     "Textbook formula · 0 complete days so far"
     ],
     [
      "stepTarget",
@@ -7194,7 +7194,7 @@
       "target": 1950,
       "f": 0,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,534",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -7228,7 +7228,7 @@
        }
       ],
       "known": "",
-      "coach": "Start with 35 g protein: whey, or dahi with chilla.",
+      "coach": "Start with 35 g protein: whey or dahi.",
       "open": true
      },
      "blocks": {
@@ -7532,7 +7532,7 @@
       "target": 1950,
       "f": 0,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,534",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -7930,7 +7930,7 @@
      },
      "sleep": {
       "chart": null,
-      "text": "Bars under 6 h are marked.",
+      "text": "",
       "how": {
        "t": "Why it matters",
        "href": "#why-sleep"
@@ -8114,7 +8114,7 @@
      },
      "sleep": {
       "chart": null,
-      "text": "Bars under 6 h are marked.",
+      "text": "",
       "how": {
        "t": "Why it matters",
        "href": "#why-sleep"
@@ -8251,21 +8251,21 @@
         "cls": "more",
         "h": "Do more",
         "of": "",
-        "empty": "Nothing below its evidence band.",
+        "empty": "Not enough logged yet.",
         "items": []
        },
        {
         "cls": "cut",
         "h": "Cut down",
         "of": "",
-        "empty": "Nothing over its band.",
+        "empty": "Not enough logged yet.",
         "items": []
        }
       ],
       "keep": {
        "items": [],
        "more": "",
-       "empty": "Nothing in its best band yet."
+       "empty": "Not enough logged yet."
       },
       "gaps": [
        {
@@ -8374,7 +8374,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -8533,7 +8533,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -8882,7 +8882,7 @@
       "target": 1950,
       "f": 0,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,534",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -8916,7 +8916,7 @@
        }
       ],
       "known": "",
-      "coach": "Start with 35 g protein: whey, or dahi with chilla.",
+      "coach": "Start with 35 g protein: whey or dahi.",
       "open": true
      },
      "blocks": {
@@ -9232,7 +9232,7 @@
       "target": 1950,
       "f": 0,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,534",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -9630,7 +9630,7 @@
      },
      "sleep": {
       "chart": null,
-      "text": "Bars under 6 h are marked.",
+      "text": "",
       "how": {
        "t": "Why it matters",
        "href": "#why-sleep"
@@ -9827,7 +9827,7 @@
      },
      "sleep": {
       "chart": null,
-      "text": "Bars under 6 h are marked.",
+      "text": "",
       "how": {
        "t": "Why it matters",
        "href": "#why-sleep"
@@ -9964,21 +9964,21 @@
         "cls": "more",
         "h": "Do more",
         "of": "",
-        "empty": "Nothing below its evidence band.",
+        "empty": "Not enough logged yet.",
         "items": []
        },
        {
         "cls": "cut",
         "h": "Cut down",
         "of": "",
-        "empty": "Nothing over its band.",
+        "empty": "Not enough logged yet.",
         "items": []
        }
       ],
       "keep": {
        "items": [],
        "more": "",
-       "empty": "Nothing in its best band yet."
+       "empty": "Not enough logged yet."
       },
       "gaps": [
        {
@@ -10087,7 +10087,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -10246,7 +10246,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -10595,7 +10595,7 @@
       "target": 1950,
       "f": 0,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,534",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -10629,7 +10629,7 @@
        }
       ],
       "known": "",
-      "coach": "Start with 35 g protein: whey, or dahi with chilla.",
+      "coach": "Start with 35 g protein: whey or dahi.",
       "open": true
      },
      "blocks": {
@@ -10945,7 +10945,7 @@
       "target": 1950,
       "f": 0,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,534",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -11343,7 +11343,7 @@
      },
      "sleep": {
       "chart": null,
-      "text": "Bars under 6 h are marked.",
+      "text": "",
       "how": {
        "t": "Why it matters",
        "href": "#why-sleep"
@@ -11540,7 +11540,7 @@
      },
      "sleep": {
       "chart": null,
-      "text": "Bars under 6 h are marked.",
+      "text": "",
       "how": {
        "t": "Why it matters",
        "href": "#why-sleep"
@@ -11677,21 +11677,21 @@
         "cls": "more",
         "h": "Do more",
         "of": "",
-        "empty": "Nothing below its evidence band.",
+        "empty": "Not enough logged yet.",
         "items": []
        },
        {
         "cls": "cut",
         "h": "Cut down",
         "of": "",
-        "empty": "Nothing over its band.",
+        "empty": "Not enough logged yet.",
         "items": []
        }
       ],
       "keep": {
        "items": [],
        "more": "",
-       "empty": "Nothing in its best band yet."
+       "empty": "Not enough logged yet."
       },
       "gaps": [
        {
@@ -11800,7 +11800,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -11959,7 +11959,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -12308,7 +12308,7 @@
       "target": 1950,
       "f": 0,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,534",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -12658,7 +12658,7 @@
       "target": 1950,
       "f": 0,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,534",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -13056,7 +13056,7 @@
      },
      "sleep": {
       "chart": null,
-      "text": "Bars under 6 h are marked.",
+      "text": "",
       "how": {
        "t": "Why it matters",
        "href": "#why-sleep"
@@ -13253,7 +13253,7 @@
      },
      "sleep": {
       "chart": null,
-      "text": "Bars under 6 h are marked.",
+      "text": "",
       "how": {
        "t": "Why it matters",
        "href": "#why-sleep"
@@ -13390,21 +13390,21 @@
         "cls": "more",
         "h": "Do more",
         "of": "",
-        "empty": "Nothing below its evidence band.",
+        "empty": "Not enough logged yet.",
         "items": []
        },
        {
         "cls": "cut",
         "h": "Cut down",
         "of": "",
-        "empty": "Nothing over its band.",
+        "empty": "Not enough logged yet.",
         "items": []
        }
       ],
       "keep": {
        "items": [],
        "more": "",
-       "empty": "Nothing in its best band yet."
+       "empty": "Not enough logged yet."
       },
       "gaps": [
        {
@@ -13513,7 +13513,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -13672,7 +13672,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -14021,7 +14021,7 @@
       "target": 1950,
       "f": 0,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,534",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -14371,7 +14371,7 @@
       "target": 1950,
       "f": 0,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,534",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -14769,7 +14769,7 @@
      },
      "sleep": {
       "chart": null,
-      "text": "Bars under 6 h are marked.",
+      "text": "",
       "how": {
        "t": "Why it matters",
        "href": "#why-sleep"
@@ -14953,7 +14953,7 @@
      },
      "sleep": {
       "chart": null,
-      "text": "Bars under 6 h are marked.",
+      "text": "",
       "how": {
        "t": "Why it matters",
        "href": "#why-sleep"
@@ -15090,21 +15090,21 @@
         "cls": "more",
         "h": "Do more",
         "of": "",
-        "empty": "Nothing below its evidence band.",
+        "empty": "Not enough logged yet.",
         "items": []
        },
        {
         "cls": "cut",
         "h": "Cut down",
         "of": "",
-        "empty": "Nothing over its band.",
+        "empty": "Not enough logged yet.",
         "items": []
        }
       ],
       "keep": {
        "items": [],
        "more": "",
-       "empty": "Nothing in its best band yet."
+       "empty": "Not enough logged yet."
       },
       "gaps": [
        {
@@ -15217,7 +15217,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -15376,7 +15376,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -15725,7 +15725,7 @@
       "target": 1950,
       "f": 0,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,534",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -16075,7 +16075,7 @@
       "target": 1950,
       "f": 0,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,534",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -16473,7 +16473,7 @@
      },
      "sleep": {
       "chart": null,
-      "text": "Bars under 6 h are marked.",
+      "text": "",
       "how": {
        "t": "Why it matters",
        "href": "#why-sleep"
@@ -16657,7 +16657,7 @@
      },
      "sleep": {
       "chart": null,
-      "text": "Bars under 6 h are marked.",
+      "text": "",
       "how": {
        "t": "Why it matters",
        "href": "#why-sleep"
@@ -16794,21 +16794,21 @@
         "cls": "more",
         "h": "Do more",
         "of": "",
-        "empty": "Nothing below its evidence band.",
+        "empty": "Not enough logged yet.",
         "items": []
        },
        {
         "cls": "cut",
         "h": "Cut down",
         "of": "",
-        "empty": "Nothing over its band.",
+        "empty": "Not enough logged yet.",
         "items": []
        }
       ],
       "keep": {
        "items": [],
        "more": "",
-       "empty": "Nothing in its best band yet."
+       "empty": "Not enough logged yet."
       },
       "gaps": [
        {
@@ -16921,7 +16921,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -17080,7 +17080,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -17816,7 +17816,7 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
      "text": "Week 9 Nov – 15 Nov\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: not enough days (0)\nSleep: not enough days (0)\nResting heart rate: not enough days (0)\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 0\nNext week: Log four complete days",
@@ -17976,7 +17976,7 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
      "text": "Week 2 Nov – 8 Nov\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: not enough days (0)\nSleep: not enough days (0)\nResting heart rate: not enough days (0)\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 0\nNext week: Log four complete days",
@@ -18136,7 +18136,7 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
      "text": "Week 26 Oct – 1 Nov\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: not enough days (0)\nSleep: not enough days (0)\nResting heart rate: not enough days (0)\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 0\nNext week: Log four complete days",
@@ -18296,7 +18296,7 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
      "text": "Week 12 Oct – 18 Oct\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: not enough days (0)\nSleep: not enough days (0)\nResting heart rate: not enough days (0)\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 0\nNext week: Log four complete days",

@@ -25,12 +25,12 @@ const FACTS = {
     return { value: B.v, lo: null, hi: null, n: T.model.nI || 0, sources: T.trust ? ['food log', 'weigh-ins', 'formula'] : ['formula'],
       confidence: T.trust >= 1 ? 'good' : T.trust ? 'some' : 'formula', word: B.label };
   },
-  kcal() { const T = targets(); return { value: T.kcal, lo: null, hi: null, n: T.complete, sources: ['burn', 'pace'], confidence: T.locked && T.model.conf === 'tight' ? 'good' : 'some', word: 'kcal a day' }; },
+  kcal() { const T = targets(); return { value: T.kcal, lo: null, hi: null, n: T.trust > 0 ? T.model.nI : T.complete, sources: ['burn', 'pace'], confidence: !(T.trust > 0) ? 'formula' : T.locked && T.model.conf === 'tight' ? 'good' : 'some', word: 'kcal a day' }; },
   protein() { const T = targets(); return { value: T.protein, lo: null, hi: null, n: 1, sources: ['weight', 'height'], confidence: 'good', word: 'g a day' }; },
   // Recovery: a score only from 2 of the 4 signals (A2); with one, that signal stands alone and there is no score.
   recovery() {
     const RS = recoveryScore(), on = (RS.signals || []).filter(s => s.on), st = strapState();
-    const confidence = RS.score == null ? (RS.only ? 'low' : 'none') : on.length >= 3 ? 'good' : 'some';
+    const confidence = RS.score == null ? (RS.only ? 'low' : 'none') : on.length >= 3 && !watchOff() ? 'good' : 'some';
     return { value: RS.score, lo: null, hi: null, n: on.length, sources: on.map(s => s.label), confidence, word: ZONE[RS.level][0], strap: st, note: recoveryNote(RS, st) };
   },
   // The day's verdict: one vocabulary (VERDICT_WORD, words.js) wherever it is named.
@@ -87,7 +87,7 @@ const FACTS = {
   // Why the calorie target last moved (S.meta.tnote), for a week or until read.
   kcalNote() {
     const n = S.meta.tnote, k = todayKey(), on = !!n && gapDays(n.at, k) < 7;
-    const word = !n ? '' : `Target moved ${fmt(n.from)} → ${fmt(n.to)}: ${n.why === 'burn' ? `your logged days show you burn ${n.to > n.from ? 'more' : 'less'}` : 'your steps and training changed'}.${n.capped ? ` It moves at most ${TARGET_STEP} a week.` : ''}`;
+    const word = !n ? '' : `Target moved ${fmt(n.from)} → ${fmt(n.to)}: ${n.why === 'burn' ? `your logged days show you burn ${n.to > n.from ? 'more' : 'less'}` : 'your steps and training changed'}.${n.capped ? ` It moves at most ${TARGET_STEP} at a time.` : ''}`;
     return { value: n ? n.to : null, lo: null, hi: null, n: n ? 1 : 0, sources: n?.why === 'burn' ? ['food log', 'weigh-ins'] : ['formula'], confidence: n ? 'good' : 'none', word, on, seen: !!n?.seen };
   },
   // The experiment running now, or the one that ended in the last fortnight (experiments.js): its verdict in a sentence.
@@ -175,7 +175,7 @@ function watchOff(k = todayKey()) {
 }
 function recoveryNote(RS, st = strapState()) {
   const off = watchOff();
-  if (off) return off.whole ? 'The watch recorded no nights in the last two weeks.' : `No nights from the watch ${dateLabel(off.from, { day: 'numeric', month: 'short' })}–${dateLabel(off.to, { day: 'numeric', month: 'short' })}, so this week rests on ${plural(range(7).filter(d => sleepOn(d) != null).length, 'night')}.`;
+  if (off) return off.whole ? 'The watch recorded no nights in the last two weeks.' : `No nights from the watch ${off.from.slice(0, 7) === off.to.slice(0, 7) ? +off.from.slice(8) : dateLabel(off.from, { day: 'numeric', month: 'short' })}–${dateLabel(off.to, { day: 'numeric', month: 'short' })}, so this week rests on ${plural(range(7).filter(d => sleepOn(d) != null).length, 'night')}.`;
   const watchOnly = (RS.parts || []).some(p => p.id === 'whrv') && !(RS.parts || []).some(p => p.id === 'hrv');
   if (st.stale && watchOnly) return `From the watch's overnight HRV only: no strap morning check since ${st.last ? dateLabel(st.last, { day: 'numeric', month: 'short' }) : 'you paired it'}.`;
   if (st.stale) return `No strap morning check since ${st.last ? dateLabel(st.last, { day: 'numeric', month: 'short' }) : 'you paired it'}.`;

@@ -950,6 +950,7 @@ const MSCENES = {
   settle: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2300, p: 150, at: shift(todayKey(), -10), sig: targetSig(), d: 2600 };
     S.meta.stp = { t: 6000, base: 6000, at: shift(todayKey(), -15), last: null };`],
   // Last week's target from another profile: the new one applies at once. A plan whose fortnight was not met holds.
+  slack: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2900, p: 150, at: weekStart(), sig: targetSig(), d: 2600 };`],
   resig: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2300, p: 150, at: shift(todayKey(), -10), sig: 'old', d: 2600 };
     S.meta.stp = { t: 9900, base: 7000, at: shift(todayKey(), -14), last: null };`],
   // Nothing at all.

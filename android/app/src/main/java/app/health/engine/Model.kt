@@ -33,8 +33,10 @@ class Model(
         const val WEAR_WEEK = 4
         const val NONWEAR_BINS = 12
         const val TARGET_STEP = 150.0
+        /** The held target moves early, once in a week, when it leaves under this share of the deficit you chose. */
+        const val SLACK = 0.5
         const val BURN_FOLLOW_DAYS = 14
-        const val BURN_FOLLOW_SD = 200.0
+        const val BURN_FOLLOW_SD = 300.0
         const val PM_DAY_KCAL = 10000.0
         const val LINE_N = 6
         const val LINE_SPAN = 30.0
@@ -462,11 +464,13 @@ class Model(
     /** Recalculated on Mondays; one update moves calories by 150 kcal at most. A changed profile or goal applies at once. */
     fun settleTargets(): Boolean {
         val t = meta["tgt"] as? J; val sig = targetSig()
-        if (t != null && t["sig"] == sig && (t["at"] as String) >= weekStart()) return false
-        val L = liveTargets(); val same = t != null && t["sig"] == sig
-        val tk = t?.d("k")
+        val same = t != null && t["sig"] == sig; val week = same && (t!!["at"] as String) >= weekStart()
+        if (week && truthy(t!!["e"])) return false
+        val L = liveTargets(); val tk = t?.d("k")
+        val slack = week && L.trust > 0 && L.live < tk!! && L.tdee - tk < L.deficit * SLACK
+        if (week && !slack) return false
         val k = if (same) round(clamp(L.live, tk!! - TARGET_STEP, tk + TARGET_STEP) / 50) * 50 else L.live
-        meta["tgt"] = MJ().apply { put("k", k); put("p", L.liveProtein); put("at", today); put("sig", sig); put("d", round(L.tdee)) }
+        meta["tgt"] = MJ().apply { put("k", k); put("p", L.liveProtein); put("at", today); put("sig", sig); put("d", round(L.tdee)); if (slack) put("e", 1.0) }
         if (same && k != tk) {
             val td = t!!.d("d"); val dBurn = if (td != null) L.tdee - td else 0.0
             val burn = L.trust > 0 && sign(dBurn) == sign(k - tk!!) && abs(dBurn) >= 25

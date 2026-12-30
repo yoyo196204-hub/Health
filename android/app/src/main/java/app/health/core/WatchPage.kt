@@ -94,7 +94,7 @@ class WatchPage(private val c: Core) {
     }
     private fun source(): String {
         val fresh = c.meta["fresh"] as? J; val d = days(); val w = M.wornWatch(); val sync = c.meta["sync"] as? Double; val worn = d.count { (wx("wm")(it) ?: 0.0) >= 600 }
-        val src = if (fresh != null && w != null) "$w · read ${ago(fresh["read"] as? Double ?: 0.0)}" else if (sync != null && sync != 0.0) "last sync ${ago(sync)}" else "from your imports and the daily sync"
+        val src = if (fresh != null && w != null) "$w · read ${ago(fresh["read"] as? Double ?: 0.0)}" else if (sync != null && sync != 0.0) "last sync ${ago(sync)}" else "nothing synced yet"
         return "$src${if (d.any { wx("wm")(it) != null }) " · worn 10 h+ on $worn of ${d.size} days" else ""}."
     }
     private val rangeList get() = ranges.map { listOf(it.first, it.second) }

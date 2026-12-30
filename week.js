@@ -51,7 +51,7 @@ function weekRows(end) {
 function weekFocus(R) {
   const g = k => R.rows.find(r => r.key === k), T = targets();
   const p = g('protein'), sl = g('sleep'), st = g('steps'), kc = g('kcal');
-  if (R.foodDays < 4) return { t: 'Log four complete days', b: `Only ${plural(R.foodDays, 'day')} marked complete; your burn is learned from complete days.`, why: 'logging' };
+  if (R.foodDays < 4) return { t: 'Log four complete days', b: `${R.foodDays ? `Only ${plural(R.foodDays, 'day')}` : 'No day was'} marked complete; your burn is learned from complete days.`, why: 'logging' };
   if (p.now != null && p.now < T.protein * OK.share) return { t: `Protein to ${T.protein} g`, b: `You averaged ${Math.round(p.now)} g. About ${T.perMeal} g at each main meal gets there.`, why: 'protein' };
   // Enough protein in the day, but not at each meal: the refinement, with foods from your own log.
   const PM = proteinMeals(R.end, 7);

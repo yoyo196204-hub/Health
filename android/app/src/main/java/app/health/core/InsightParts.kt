@@ -43,7 +43,7 @@ class InsightParts(private val c: Core) {
         E.week?.let { w -> // a gap inside the burn's own error is not called a deficit (view-review.js weekBalance)
             val b = abs(w.bal); val err = 1.96 * E.sd!!; val d = if (w.n == 7) "Last 7 days" else "Last 7 days, ${w.n} complete"
             p(if (b < err) "$d: <b>${fmt(b)}</b> kcal a day ${if (w.bal < 0) "under" else "over"} your burn. That is inside its ±${fmt(err)}, so your weight decides."
-                else "$d: a ${if (w.bal < 0) "deficit" else "surplus"} of <b>${fmt(b)}</b> kcal a day, about ${jsStr(r1(b * 7 / rho))} kg a week.") }
+                else "$d: <b>${fmt(b)}</b> kcal a day ${if (w.bal < 0) "under" else "over"} your burn, ~${jsStr(r1(b * 7 / rho))} kg a week.") }
         more("ledger", "The ledger, 21 days") {
             val n = Days.range(21, c.today).count { c.sec("food")[it] != null && c.M.isComplete(it) }
             table(listOf("Eaten, ${plural(n, "complete day")}", L.intake?.let { "${fmt(it)} kcal" } ?: Facts.DASH, "", ""),

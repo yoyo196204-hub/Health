@@ -14454,7 +14454,7 @@
       "value": 1650,
       "lo": null,
       "hi": null,
-      "n": 21,
+      "n": 20,
       "sources": [
        "burn",
        "pace"
@@ -14667,7 +14667,7 @@
     ],
     [
      "kcal",
-     "21 complete days · fairly sure"
+     "20 complete days · fairly sure"
     ],
     [
      "stepTarget",
@@ -15282,7 +15282,7 @@
       "target": 1750,
       "f": 0.8514285714285714,
       "targetTxt": "1,750",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "20 complete days · fairly sure",
       "burn": "2,189",
       "burnSure": "20 complete days · fairly sure",
       "macs": [
@@ -15716,7 +15716,7 @@
       "target": 1750,
       "f": 0.9085714285714286,
       "targetTxt": "1,750",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "20 complete days · fairly sure",
       "burn": "2,189",
       "burnSure": "20 complete days · fairly sure",
       "macs": [
@@ -16074,7 +16074,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.56,
        "v": "56",
@@ -17279,7 +17279,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -17314,7 +17314,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.56,
        "v": "56",
@@ -18526,7 +18526,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -19785,7 +19785,7 @@
        "v": "1,750",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "20 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -19944,7 +19944,7 @@
        "v": "1,750",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "20 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -20413,7 +20413,7 @@
       "target": 1750,
       "f": 0.8514285714285714,
       "targetTxt": "1,750",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "20 complete days · fairly sure",
       "burn": "2,189",
       "burnSure": "20 complete days · fairly sure",
       "macs": [
@@ -20847,7 +20847,7 @@
       "target": 1750,
       "f": 0.9085714285714286,
       "targetTxt": "1,750",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "20 complete days · fairly sure",
       "burn": "2,189",
       "burnSure": "20 complete days · fairly sure",
       "macs": [
@@ -21205,7 +21205,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.56,
        "v": "56",
@@ -22410,7 +22410,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -22445,7 +22445,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.56,
        "v": "56",
@@ -23657,7 +23657,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -24916,7 +24916,7 @@
        "v": "1,750",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "20 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -25075,7 +25075,7 @@
        "v": "1,750",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "20 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -25544,7 +25544,7 @@
       "target": 1750,
       "f": 0.8514285714285714,
       "targetTxt": "1,750",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "20 complete days · fairly sure",
       "burn": "2,189",
       "burnSure": "20 complete days · fairly sure",
       "macs": [
@@ -25978,7 +25978,7 @@
       "target": 1750,
       "f": 0.9085714285714286,
       "targetTxt": "1,750",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "20 complete days · fairly sure",
       "burn": "2,189",
       "burnSure": "20 complete days · fairly sure",
       "macs": [
@@ -26336,7 +26336,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.56,
        "v": "56",
@@ -27541,7 +27541,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -27576,7 +27576,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.56,
        "v": "56",
@@ -28788,7 +28788,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -30047,7 +30047,7 @@
        "v": "1,750",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "20 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -30206,7 +30206,7 @@
        "v": "1,750",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "20 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -30675,7 +30675,7 @@
       "target": 1750,
       "f": 0.8514285714285714,
       "targetTxt": "1,750",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "20 complete days · fairly sure",
       "burn": "2,189",
       "burnSure": "20 complete days · fairly sure",
       "macs": [
@@ -31109,7 +31109,7 @@
       "target": 1750,
       "f": 0.9085714285714286,
       "targetTxt": "1,750",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "20 complete days · fairly sure",
       "burn": "2,189",
       "burnSure": "20 complete days · fairly sure",
       "macs": [
@@ -31467,7 +31467,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.56,
        "v": "56",
@@ -32672,7 +32672,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -32707,7 +32707,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.56,
        "v": "56",
@@ -33919,7 +33919,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -35178,7 +35178,7 @@
        "v": "1,750",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "20 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -35337,7 +35337,7 @@
        "v": "1,750",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "20 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -35808,7 +35808,7 @@
       "target": 1750,
       "f": 0.8514285714285714,
       "targetTxt": "1,750",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "20 complete days · fairly sure",
       "burn": "2,189",
       "burnSure": "20 complete days · fairly sure",
       "macs": [
@@ -36294,7 +36294,7 @@
       "target": 1750,
       "f": 0.9085714285714286,
       "targetTxt": "1,750",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "20 complete days · fairly sure",
       "burn": "2,189",
       "burnSure": "20 complete days · fairly sure",
       "macs": [
@@ -36652,7 +36652,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.56,
        "v": "56",
@@ -37857,7 +37857,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -37892,7 +37892,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.56,
        "v": "56",
@@ -39104,7 +39104,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -40367,7 +40367,7 @@
        "v": "1,750",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "20 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -40526,7 +40526,7 @@
        "v": "1,750",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "20 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -40997,7 +40997,7 @@
       "target": 1750,
       "f": 0.8514285714285714,
       "targetTxt": "1,750",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "20 complete days · fairly sure",
       "burn": "2,189",
       "burnSure": "20 complete days · fairly sure",
       "macs": [
@@ -41483,7 +41483,7 @@
       "target": 1750,
       "f": 0.9085714285714286,
       "targetTxt": "1,750",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "20 complete days · fairly sure",
       "burn": "2,189",
       "burnSure": "20 complete days · fairly sure",
       "macs": [
@@ -41841,7 +41841,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.56,
        "v": "56",
@@ -43046,7 +43046,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -43081,7 +43081,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.56,
        "v": "56",
@@ -44293,7 +44293,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -45556,7 +45556,7 @@
        "v": "1,750",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "20 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -45715,7 +45715,7 @@
        "v": "1,750",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "20 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -47907,7 +47907,7 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
      "text": "Week 12 Oct – 18 Oct\nWeight trend 94.3 kg (−0.1 kg)\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: 3585\nSleep: 5.5 h\nResting heart rate: 96 bpm\nMorning HRV: 33 ms\nLifting 0 of 3 · active minutes 0\nBurn learned from intake and weight: 2,189 ± 309 kcal a day (95%)\nNext week: Log four complete days",

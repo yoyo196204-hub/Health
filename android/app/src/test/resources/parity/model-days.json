@@ -24754,7 +24754,7 @@
       "value": 1600,
       "lo": null,
       "hi": null,
-      "n": 17,
+      "n": 33,
       "sources": [
        "burn",
        "pace"
@@ -24965,7 +24965,7 @@
     ],
     [
      "kcal",
-     "17 complete days · sure"
+     "33 complete days · sure"
     ],
     [
      "stepTarget",
@@ -25588,7 +25588,7 @@
       "target": 1600,
       "f": 0.225,
       "targetTxt": "1,600",
-      "targetSure": "17 complete days · fairly sure",
+      "targetSure": "33 complete days · fairly sure",
       "burn": "1,994",
       "burnSure": "33 complete days · sure",
       "macs": [
@@ -25979,7 +25979,7 @@
       "target": 1600,
       "f": 0.89375,
       "targetTxt": "1,600",
-      "targetSure": "17 complete days · fairly sure",
+      "targetSure": "33 complete days · fairly sure",
       "burn": "1,994",
       "burnSure": "33 complete days · sure",
       "macs": [
@@ -30589,7 +30589,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "17 complete days · fairly sure"
+       "s": "33 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -30748,7 +30748,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "17 complete days · fairly sure"
+       "s": "33 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -31230,7 +31230,7 @@
       "target": 1600,
       "f": 0.225,
       "targetTxt": "1,600",
-      "targetSure": "17 complete days · fairly sure",
+      "targetSure": "33 complete days · fairly sure",
       "burn": "1,994",
       "burnSure": "33 complete days · sure",
       "macs": [
@@ -31621,7 +31621,7 @@
       "target": 1600,
       "f": 0.89375,
       "targetTxt": "1,600",
-      "targetSure": "17 complete days · fairly sure",
+      "targetSure": "33 complete days · fairly sure",
       "burn": "1,994",
       "burnSure": "33 complete days · sure",
       "macs": [
@@ -36231,7 +36231,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "17 complete days · fairly sure"
+       "s": "33 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -36390,7 +36390,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "17 complete days · fairly sure"
+       "s": "33 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -36872,7 +36872,7 @@
       "target": 1600,
       "f": 0.225,
       "targetTxt": "1,600",
-      "targetSure": "17 complete days · fairly sure",
+      "targetSure": "33 complete days · fairly sure",
       "burn": "1,994",
       "burnSure": "33 complete days · sure",
       "macs": [
@@ -37263,7 +37263,7 @@
       "target": 1600,
       "f": 0.89375,
       "targetTxt": "1,600",
-      "targetSure": "17 complete days · fairly sure",
+      "targetSure": "33 complete days · fairly sure",
       "burn": "1,994",
       "burnSure": "33 complete days · sure",
       "macs": [
@@ -41873,7 +41873,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "17 complete days · fairly sure"
+       "s": "33 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -42032,7 +42032,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "17 complete days · fairly sure"
+       "s": "33 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -42516,7 +42516,7 @@
       "target": 1600,
       "f": 0.225,
       "targetTxt": "1,600",
-      "targetSure": "17 complete days · fairly sure",
+      "targetSure": "33 complete days · fairly sure",
       "burn": "1,994",
       "burnSure": "33 complete days · sure",
       "macs": [
@@ -42919,7 +42919,7 @@
       "target": 1600,
       "f": 0.89375,
       "targetTxt": "1,600",
-      "targetSure": "17 complete days · fairly sure",
+      "targetSure": "33 complete days · fairly sure",
       "burn": "1,994",
       "burnSure": "33 complete days · sure",
       "macs": [
@@ -47529,7 +47529,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "17 complete days · fairly sure"
+       "s": "33 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -47688,7 +47688,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "17 complete days · fairly sure"
+       "s": "33 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -48172,7 +48172,7 @@
       "target": 1600,
       "f": 0.225,
       "targetTxt": "1,600",
-      "targetSure": "17 complete days · fairly sure",
+      "targetSure": "33 complete days · fairly sure",
       "burn": "1,994",
       "burnSure": "33 complete days · sure",
       "macs": [
@@ -48575,7 +48575,7 @@
       "target": 1600,
       "f": 0.89375,
       "targetTxt": "1,600",
-      "targetSure": "17 complete days · fairly sure",
+      "targetSure": "33 complete days · fairly sure",
       "burn": "1,994",
       "burnSure": "33 complete days · sure",
       "macs": [
@@ -53189,7 +53189,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "17 complete days · fairly sure"
+       "s": "33 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -53348,7 +53348,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "17 complete days · fairly sure"
+       "s": "33 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -53832,7 +53832,7 @@
       "target": 1600,
       "f": 0.225,
       "targetTxt": "1,600",
-      "targetSure": "17 complete days · fairly sure",
+      "targetSure": "33 complete days · fairly sure",
       "burn": "1,994",
       "burnSure": "33 complete days · sure",
       "macs": [
@@ -54235,7 +54235,7 @@
       "target": 1600,
       "f": 0.89375,
       "targetTxt": "1,600",
-      "targetSure": "17 complete days · fairly sure",
+      "targetSure": "33 complete days · fairly sure",
       "burn": "1,994",
       "burnSure": "33 complete days · sure",
       "macs": [
@@ -58849,7 +58849,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "17 complete days · fairly sure"
+       "s": "33 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -59008,7 +59008,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "17 complete days · fairly sure"
+       "s": "33 complete days · fairly sure"
       },
       {
        "href": "#why-protein",

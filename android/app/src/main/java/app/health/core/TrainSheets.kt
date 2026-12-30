@@ -24,7 +24,7 @@ class TrainSheets(private val c: Core) {
     private fun sheet(key: String, title: String, eyebrow: String, body: Blocks.() -> Unit) = c.drawn(key, title, eyebrow, true, body)
 
     // ---------- next in openGym ----------
-    private val ease = mapOf("go" to "Recovery is normal. openGym’s loads are Health’s progression; go by them.", "care" to "One recovery signal is off. Do the session as written and skip added sets.",
+    private val ease = mapOf("go" to "Recovery is normal. openGym’s loads are Health’s progression; go by them.", "care" to "Not every recovery signal is at your usual. Do the session as written and skip added sets.",
         "easy" to "In openGym: leave out the last set of each exercise and keep last time’s weights, or walk instead. In the HRV-guided trials, easy days on a low week were what made the difference.",
         "unknown" to "Do the session as written; recovery adjusts it once it has data.")
     private fun next(): Map<String, Any?> {
@@ -135,26 +135,31 @@ class TrainSheets(private val c: Core) {
     }
     private fun put(k: String, l: List<J>) { if (l.isEmpty()) c.sec("cardio").remove(k) else c.sec("cardio")[k] = l }
     private fun who(s: Model.Session) = rnd((s.z[1] + 2 * (s.z[2] + s.z[3])) / 60)
+    private var pick: String? = null
+    /** What a strap session starts as: the kind picked here, else your last one's (h9.js strapKind). */
+    private fun strapKind() = pick ?: c.sec("cardio").let { m -> m.keys.sorted().reversed().firstNotNullOfOrNull { k -> (m[k] as List<J>).lastOrNull { it["m"] == null }?.get("kind") as? String } }?.takeIf { it in Ref.get.kinds } ?: "walk"
     /** Heart's Cardio part: the week against the WHO aim, every session of two weeks, and the aerobic threshold. */
     internal fun cardio(): Map<String, Any?> = c.drawn("p-recovery", "", "") {
         val A = M.activityWeek(); val H = M.hrProfile(); val met = A.who >= 150
+        val kinds = Ref.get.kinds.zip(Ref.get.kindNames); val kind = strapKind()
+        head("Record with the H9")
+        seg(kinds, kind) { pick = it; c.buzz("tick") }
+        buttons(Blocks.Btn("Start ${kinds.first { it.first == kind }.second.lowercase()}", "solid") { c.toWeb(); c.ask("hrworkout", "k" to kind) })
+        text("Wet the strap and put it on. Recording starts with the first heartbeat. Close Polar Beat and Zepp first.", "small")
+        c.dev.heart.said.let { if (it.isNotBlank()) text(it, if (it.startsWith("Saved")) "" else "flag") }
+        buttons(Blocks.Btn("Log cardio by hand") { act("cardioadd", emptyMap()) })
         head("Cardio, 14 days", "zones", "Zones")
         kpi(rnd(A.who), "of 150 active min this week"); text("${rnd(A.mod)} moderate + ${rnd(A.vig)} vigorous ×2", "small"); bar(A.who / 150, if (met) "good" else "move")
         p(if (met) "<b>The WHO aim is met</b> for this week. More still helps, up to about 300." else "<b>${rnd(150 - A.who)} min to go:</b> ${if (150 - A.who <= 30) "one brisk ${Math.ceil((150 - A.who) / 5).toInt() * 5}-minute walk" else "about ${Math.ceil((150 - A.who) / 30).toInt()} brisk 30-minute walks"} above ${jsStr(H.zones[0])} bpm.")
         val list = Days.range(14, c.today).flatMap { k -> M.sessions(k).filter { it.strength != true }.map { k to it } }.reversed()
         if (list.isEmpty()) text("No cardio in the last 14 days. Workouts the watch records arrive here by themselves.")
-        for ((k, s) in list) link("", s.kind, "${if (s.src == "strap") "H9" else if (s.src == "manual") "typed" else if (s.corrected == true) "watch, corrected" else "watch"} · ${Text.wdShort(k)}${s.t?.takeIf { it != 0.0 }?.let { " · ${c.clock(it)}" } ?: ""} · ${dur(s.dur / 60)}${
-            s.avg?.takeIf { it != 0.0 }?.let { " · avg ${rnd(it)}, max ${rnd(s.max!!)} bpm" } ?: ""}${if (s.noHr == true) " · no heart rate, counted as moderate" else ""}", who(s), "min", z = if (s.noHr != true && s.z.any { it != 0.0 }) s.z else null) { info(k, s.t, s.src) }
-        text("Wet the electrodes, put the strap on, then connect. Close Polar Beat or Zepp first if either is holding the strap.")
-        val h9 = c.meta["h9"] as? J
-        buttons(Blocks.Btn("Connect ${h9?.get("name") as? String ?: "Polar H9"}", "solid") { c.toWeb(); c.ask("hrconnect") })
-        c.dev.heart.said.let { if (it.isNotBlank()) text(it, if (it.startsWith("Saved")) "" else "flag") }
-        buttons(Blocks.Btn("Log cardio by hand") { act("cardioadd", emptyMap()) })
+        fun rows(l: List<Pair<String, Model.Session>>) { for ((k, s) in l) link("", s.kind, "${if (s.src == "strap") "H9" else if (s.src == "manual") "typed" else if (s.corrected == true) "watch, corrected" else "watch"} · ${Text.wdShort(k)}${s.t?.takeIf { it != 0.0 }?.let { " · ${c.clock(it)}" } ?: ""} · ${dur(s.dur / 60)}${
+            s.avg?.takeIf { it != 0.0 }?.let { " · avg ${rnd(it)}, max ${rnd(s.max!!)} bpm" } ?: ""}${if (s.noHr == true) " · no heart rate, counted as moderate" else ""}", who(s), "min", z = if (s.noHr != true && s.z.any { it != 0.0 }) s.z else null) { info(k, s.t, s.src) } }
+        rows(list.take(4)); if (list.size > 4) more("cardio", "Earlier · ${list.size - 4}") { rows(list.drop(4)) }
         head("Aerobic threshold", "dfa", "From your beats"); threshold(H)
         val K = Strap(M, emptyList(), c.zone).calState; val C = M.calibration(); fun pairs(n: Int, one: String) = "$n $one${if (n == 1) "" else "s"}"
         head("Watch against strap"); link("#strap-cal", when (K.due) { "never" -> "Not calibrated"; "due" -> "Check overdue"; "drift" -> "Drifted: recalibrate"; else -> "Calibrated" },
             "${pairs(C.rest.n, "morning pair")}${C.rest.bias?.let { " (watch ${signed(it, 1)} bpm)" } ?: ""} · ${pairs(C.ex.n, "shared workout")}${C.ex.bias?.let { " (${signed(it, 1)} bpm)" } ?: ""}", tone = when (K.due) { "ok" -> "good"; "never" -> "soft"; else -> "bad" })
-        val days = max(c.sec("wx").size, c.sec("steps").size); link("#watch", "Everything the watch recorded", if (days > 0) plural(days, "day") else "Once the watch syncs", tone = "move")
     }
     private fun Blocks.threshold(H: Model.HrProfile) {
         val T = c.sec("cardio").let { m -> m.keys.sorted().reversed().flatMap { k -> (m[k] as List<J>).mapNotNull { x -> (x["vt1"] as? Double)?.takeIf { it != 0.0 }?.let { k to it } } } }.take(12)

@@ -150,7 +150,7 @@ function wvCard(m, c) {
 }
 function wvSrc(e = esc) {
   const F = S.meta.fresh, days = wvDays(WV.range), worn = days.filter(k => (S.wx[k]?.wm ?? 0) >= 600).length, anyWm = days.some(k => S.wx[k]?.wm != null);
-  const W = wornWatch(), src = F && W ? `${e(W)} · read ${ago(F.read)}` : S.meta.sync ? `last sync ${ago(S.meta.sync)}` : 'from your imports and the daily sync';
+  const W = wornWatch(), src = F && W ? `${e(W)} · read ${ago(F.read)}` : S.meta.sync ? `last sync ${ago(S.meta.sync)}` : 'nothing synced yet';
   return `${src}${anyWm ? ` · worn 10 h+ on ${worn} of ${days.length} days` : ''}.`;
 }
 function wvTop() { return `<p class="sub small wvsrc">${wvSrc()} ${why('wvread', 'How it is read')}</p>`; }

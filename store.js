@@ -399,7 +399,7 @@ function sanitize(raw) {
       // The last backup read back after writing (safe.js): when, where, whether it matched, its checksum.
       bkv: obj(meta.bkv) && num(meta.bkv.at, 1e12, 1e13) != null ? { at: +meta.bkv.at, ok: meta.bkv.ok === true, where: str(meta.bkv.where, 60), sum: str(meta.bkv.sum, 24) } : null,
       h9: h9 && str(h9.id, 64) ? Object.assign({ id: str(h9.id, 64), name: str(h9.name, 40) }, num(h9.t, 1e12, 1e13) ? { t: num(h9.t, 1e12, 1e13) } : {}) : null,
-      tgt: tg && num(tg.k, 800, 6000) != null && isDay(tg.at) ? Object.assign({ k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) }, num(tg.d, 500, 9000) != null ? { d: +tg.d } : {}) : null,
+      tgt: tg && num(tg.k, 800, 6000) != null && isDay(tg.at) ? Object.assign({ k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) }, num(tg.d, 500, 9000) != null ? { d: +tg.d } : {}, tg.e ? { e: 1 } : {}) : null,
       // Why the calorie target last moved, and the step target's start and fortnightly review (model.js).
       tnote: obj(meta.tnote) && num(meta.tnote.from, 800, 6000) != null && num(meta.tnote.to, 800, 6000) != null && isDay(meta.tnote.at) ? { from: +meta.tnote.from, to: +meta.tnote.to, at: meta.tnote.at, why: meta.tnote.why === 'burn' ? 'burn' : 'steps', capped: meta.tnote.capped === true, seen: meta.tnote.seen === true } : null,
       stp: obj(meta.stp) && num(meta.stp.t, 1000, 30000) != null && num(meta.stp.base, 1000, 30000) != null && isDay(meta.stp.at)

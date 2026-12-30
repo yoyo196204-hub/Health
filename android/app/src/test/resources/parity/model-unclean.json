@@ -16808,7 +16808,7 @@
        "burn",
        "pace"
       ],
-      "confidence": "some",
+      "confidence": "formula",
       "word": "kcal a day"
      },
      "1,700"
@@ -17011,7 +17011,7 @@
     ],
     [
      "kcal",
-     "21 complete days · fairly sure"
+     "Textbook formula · 21 complete days so far"
     ],
     [
      "stepTarget",
@@ -17538,7 +17538,7 @@
       "target": 1800,
       "f": 0.24833333333333332,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "Textbook formula · 21 complete days so far",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -17965,7 +17965,7 @@
       "target": 1800,
       "f": 0.265,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "Textbook formula · 21 complete days so far",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -20587,7 +20587,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "Textbook formula · 21 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -20746,7 +20746,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "Textbook formula · 21 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -21127,7 +21127,7 @@
       "target": 1800,
       "f": 0.24833333333333332,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "Textbook formula · 21 complete days so far",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -21554,7 +21554,7 @@
       "target": 1800,
       "f": 0.265,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "Textbook formula · 21 complete days so far",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -24176,7 +24176,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "Textbook formula · 21 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -24335,7 +24335,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "Textbook formula · 21 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -24716,7 +24716,7 @@
       "target": 1800,
       "f": 0.24833333333333332,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "Textbook formula · 21 complete days so far",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -25143,7 +25143,7 @@
       "target": 1800,
       "f": 0.265,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "Textbook formula · 21 complete days so far",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -27765,7 +27765,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "Textbook formula · 21 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -27924,7 +27924,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "Textbook formula · 21 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -28305,7 +28305,7 @@
       "target": 1800,
       "f": 0.24833333333333332,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "Textbook formula · 21 complete days so far",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -28732,7 +28732,7 @@
       "target": 1800,
       "f": 0.265,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "Textbook formula · 21 complete days so far",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -31354,7 +31354,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "Textbook formula · 21 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -31513,7 +31513,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "Textbook formula · 21 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -31896,7 +31896,7 @@
       "target": 1800,
       "f": 0.24833333333333332,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "Textbook formula · 21 complete days so far",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -32375,7 +32375,7 @@
       "target": 1800,
       "f": 0.265,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "Textbook formula · 21 complete days so far",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -35001,7 +35001,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "Textbook formula · 21 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -35160,7 +35160,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "Textbook formula · 21 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -35543,7 +35543,7 @@
       "target": 1800,
       "f": 0.24833333333333332,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "Textbook formula · 21 complete days so far",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -36022,7 +36022,7 @@
       "target": 1800,
       "f": 0.265,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · fairly sure",
+      "targetSure": "Textbook formula · 21 complete days so far",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -38648,7 +38648,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "Textbook formula · 21 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -38807,7 +38807,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · fairly sure"
+       "s": "Textbook formula · 21 complete days so far"
       },
       {
        "href": "#why-protein",

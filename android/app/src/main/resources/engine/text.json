@@ -380,7 +380,7 @@
    "t": "Why the target holds for a week",
    "g": "Practical choice",
    "lv": 3,
-   "body": "Your burn estimate moves a little every day with steps and the weight trend. A target that changed every morning would be noise: nothing about your body changes in a day. So the calorie and protein targets are recalculated once a week, on Monday, and a single update never moves calories by more than 150 kcal. Changing your profile, pace or protein setting recalculates at once.",
+   "body": "Your burn estimate moves a little every day with steps and the weight trend. A target that changed every morning would be noise: nothing about your body changes in a day. So the calorie and protein targets are recalculated once a week, on Monday, and a single update never moves calories by more than 150 kcal. Once in a week it can move early: when your measured burn says the held target leaves less than half of the deficit you chose. The half is the app's own line, not from a study. Changing your profile, pace or protein setting recalculates at once.",
    "refs": [
     "Hall KD, et al. Lancet. 2011;378:826–37"
    ]

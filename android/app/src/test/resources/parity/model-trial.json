@@ -13743,7 +13743,7 @@
        "burn",
        "pace"
       ],
-      "confidence": "some",
+      "confidence": "formula",
       "word": "kcal a day"
      },
      "1,950"
@@ -13952,7 +13952,7 @@
     ],
     [
      "kcal",
-     "0 complete days · fairly sure"
+     "Textbook formula · 0 complete days so far"
     ],
     [
      "stepTarget",
@@ -14520,7 +14520,7 @@
       "target": 1950,
       "f": 0.18974358974358974,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -14889,7 +14889,7 @@
       "target": 1950,
       "f": 0.3158974358974359,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -16907,7 +16907,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -17112,7 +17112,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -18852,7 +18852,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -19057,7 +19057,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -19684,7 +19684,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.2 kg, −2.9 cm waist.",
+      "read": "Weight and waist are both down, as fat loss should look. Since the start: −2.2 kg, −2.9 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.53, 2.5 cm above 90",
@@ -19895,7 +19895,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -20054,7 +20054,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -20486,7 +20486,7 @@
       "target": 1950,
       "f": 0.18974358974358974,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -20855,7 +20855,7 @@
       "target": 1950,
       "f": 0.3158974358974359,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -22873,7 +22873,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -23078,7 +23078,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -24818,7 +24818,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -25023,7 +25023,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -25650,7 +25650,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.2 kg, −2.9 cm waist.",
+      "read": "Weight and waist are both down, as fat loss should look. Since the start: −2.2 kg, −2.9 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.53, 2.5 cm above 90",
@@ -25861,7 +25861,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -26020,7 +26020,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -26452,7 +26452,7 @@
       "target": 1950,
       "f": 0.18974358974358974,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -26821,7 +26821,7 @@
       "target": 1950,
       "f": 0.3158974358974359,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -28839,7 +28839,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -29044,7 +29044,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -30784,7 +30784,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -30989,7 +30989,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -31616,7 +31616,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.2 kg, −2.9 cm waist.",
+      "read": "Weight and waist are both down, as fat loss should look. Since the start: −2.2 kg, −2.9 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.53, 2.5 cm above 90",
@@ -31827,7 +31827,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -31986,7 +31986,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -32421,7 +32421,7 @@
       "target": 1950,
       "f": 0.18974358974358974,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -32842,7 +32842,7 @@
       "target": 1950,
       "f": 0.3158974358974359,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -34860,7 +34860,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -35065,7 +35065,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -36805,7 +36805,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -37010,7 +37010,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -37637,7 +37637,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.2 kg, −2.9 cm waist.",
+      "read": "Weight and waist are both down, as fat loss should look. Since the start: −2.2 kg, −2.9 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.53, 2.5 cm above 90",
@@ -37848,7 +37848,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -38007,7 +38007,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -38442,7 +38442,7 @@
       "target": 1950,
       "f": 0.18974358974358974,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -38823,7 +38823,7 @@
       "target": 1950,
       "f": 0.3158974358974359,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -40841,7 +40841,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -41046,7 +41046,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -42786,7 +42786,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -42991,7 +42991,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -43618,7 +43618,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.2 kg, −2.9 cm waist.",
+      "read": "Weight and waist are both down, as fat loss should look. Since the start: −2.2 kg, −2.9 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.53, 2.5 cm above 90",
@@ -43833,7 +43833,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -43992,7 +43992,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -44427,7 +44427,7 @@
       "target": 1950,
       "f": 0.18974358974358974,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -44808,7 +44808,7 @@
       "target": 1950,
       "f": 0.3158974358974359,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
+      "targetSure": "Textbook formula · 0 complete days so far",
       "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
@@ -46826,7 +46826,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -47031,7 +47031,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -48771,7 +48771,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -48976,7 +48976,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -49603,7 +49603,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.2 kg, −2.9 cm waist.",
+      "read": "Weight and waist are both down, as fat loss should look. Since the start: −2.2 kg, −2.9 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.53, 2.5 cm above 90",
@@ -49818,7 +49818,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -49977,7 +49977,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -50913,7 +50913,7 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
      "text": "Week 9 Nov – 15 Nov\nWeight trend 82.7 kg (−0.3 kg)\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: 7894\nSleep: 7.2 h\nResting heart rate: 51 bpm\nMorning HRV: 46 ms\nLifting 0 · active minutes 40\nNext week: Log four complete days",
@@ -51301,7 +51301,7 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
      "text": "Week 2 Nov – 8 Nov\nWeight trend 83 kg (−0.3 kg)\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: 8972\nSleep: 7.1 h\nResting heart rate: 51 bpm\nMorning HRV: 44 ms\nLifting 0 · active minutes 0\nNext week: Log four complete days",
@@ -51653,7 +51653,7 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
      "text": "Week 26 Oct – 1 Nov\nWeight trend 83.4 kg (−0.2 kg)\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: 8663\nSleep: 7.2 h\nResting heart rate: 51 bpm\nMorning HRV: 48 ms\nLifting 0 · active minutes 0\nNext week: Log four complete days",
@@ -51975,7 +51975,7 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
      "text": "Week 12 Oct – 18 Oct\nWeight trend 83.7 kg (−0.4 kg)\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: not enough days (0)\nSleep: 7.1 h\nResting heart rate: 57 bpm\nMorning HRV: 45 ms\nLifting 0 · active minutes 0\nNext week: Log four complete days",

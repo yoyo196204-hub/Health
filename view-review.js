@@ -16,7 +16,7 @@ function monthSpan(a, b) {
 function weekBalance(M) {
   const wk = M.week, b = Math.abs(wk.bal), err = 1.96 * M.sd, days = wk.n === 7 ? 'Last 7 days' : `Last 7 days, ${wk.n} complete`;
   if (b < err) return `${days}: <b>${fmt(b)}</b> kcal a day ${wk.bal < 0 ? 'under' : 'over'} your burn. That is inside its ±${fmt(err)}, so your weight decides.`;
-  return `${days}: a ${wk.bal < 0 ? 'deficit' : 'surplus'} of <b>${fmt(b)}</b> kcal a day, about ${r1(b * 7 / M.rho)} kg a week.`;
+  return `${days}: <b>${fmt(b)}</b> kcal a day ${wk.bal < 0 ? 'under' : 'over'} your burn, ~${r1(b * 7 / M.rho)} kg a week.`;
 }
 // The burn the model has learned, its interval over time, and what it means this week.
 function burnCard() {
@@ -49,10 +49,15 @@ function bodyParts() {
   const wks = Object.keys(S.waist).sort().filter(k => !G || k >= G.to), waist = P.waistNow, cut = P.cut, hasWaist = wks.length > 0;
   const dWaist = wks.length >= 2 ? S.waist[wks[wks.length - 1]] - S.waist[wks[0]] : null;
   const since = [weighed ? `${sign(dW, 1)} kg` : 'no weigh-ins yet', ...(dWaist != null ? [`${sign(dWaist, 1)} cm waist`] : [])].join(', ');
-  const read = dW > -0.5 ? 'Too early to read' : !St || !hasWaist ? 'Needs a waist measurement and two sessions per lift to read'
+  const read = dW > -0.5 ? 'Too early to read'
+    // No lifting is tracked, so there is no strength to wait for: weight and waist are the whole picture.
+    : !ogOn() && dWaist != null ? (dWaist < 0 ? 'Weight and waist are both down, as fat loss should look' : 'Weight is down but your waist is not; give it two more weeks')
+    : !ogOn() ? 'Needs two waist measurements to read' : !St || !hasWaist ? `Needs ${[!hasWaist && 'a waist measurement', !St && 'two sessions per lift'].filter(Boolean).join(' and ')} to read`
     : St.pct >= -2 && dWaist != null && dWaist < 0 ? 'Consistent with fat loss, muscle held' : St.pct < -5 ? 'Weight is falling with strength: muscle at risk' : 'Mixed signals; give it two more weeks';
   const hist = (M.hist || []).slice(-120), days = hist.map(h => h.k);
-  const dots = Object.fromEntries(days.filter(k => S.weights[k] != null).map(k => [k, S.weights[k]])), line = Object.fromEntries(hist.map(h => [h.k, h.W]));
+  const dots = Object.fromEntries(days.filter(k => S.weights[k] != null).map(k => [k, S.weights[k]])), weighIns = Object.keys(S.weights),
+    // Drawn only while a weigh-in of the last week holds it: past that it is the food log's guess, not your weight.
+    line = Object.fromEntries(hist.filter(h => weighIns.some(k => k <= h.k && gapDays(k, h.k) <= 7)).map(h => [h.k, h.W]));
   const look = k => dots[k] != null || line[k] != null ? `${dateLabel(k)}${dots[k] != null ? ` · ${kg(dots[k])} kg` : ''}${line[k] != null ? ` · trend ${r1(line[k])}` : ''}` : '';
   return { T, M, p, St, P, G, since, read, waist, cut, days, dots, line, look, bf: bodyFat() };
 }
@@ -203,6 +208,8 @@ function briefChange(x, P, good) {
 // arrow on last week; and the sources with nothing read. briefCard draws them; the shell's Insights shows the same.
 function briefCardData() {
   const B = briefData(), P = briefData(shift(todayKey(), -7)), lv = ev => EVID[ev]?.lv || 0;
+  // With nothing graded there is nothing to say of any band.
+  const none = B.nMore + B.nCut + B.nKeep ? '' : 'Not enough logged yet.';
   const list = (cls, h, a, all, empty) => ({ cls, h, of: all > a.length ? `${a.length} of ${all}` : '', empty: a.length ? '' : empty,
     items: a.map(x => ({ href: `#why-${x.ev}`, t: x.t, v: x.v, lv: lv(x.ev), chg: briefChangeData(x, P, cls === 'more' ? 'up' : 'down') })) });
   const keep = B.keep.map(x => {
@@ -210,8 +217,8 @@ function briefCardData() {
     return { href: `#why-${x.ev}`, t: x.t, s: `${x.v}${p ? `; last week ${p.v}` : ''}`, arr: lvl ? '' : d > 0 ? '↑' : '↓' };
   });
   return {
-    lists: [list('more', 'Do more', B.more, B.nMore, 'Nothing below its evidence band.'), list('cut', 'Cut down', B.cut, B.nCut, 'Nothing over its band.')],
-    keep: { items: keep, more: B.nKeep > B.keep.length ? `+${B.nKeep - B.keep.length}` : '', empty: B.keep.length ? '' : 'Nothing in its best band yet.' },
+    lists: [list('more', 'Do more', B.more, B.nMore, none || 'Nothing below its evidence band.'), list('cut', 'Cut down', B.cut, B.nCut, none || 'Nothing over its band.')],
+    keep: { items: keep, more: B.nKeep > B.keep.length ? `+${B.nKeep - B.keep.length}` : '', empty: B.keep.length ? '' : none || 'Nothing in its best band yet.' },
     gaps: missingData(),
   };
 }

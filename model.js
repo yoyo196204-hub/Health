@@ -87,8 +87,9 @@ function isComplete(k) {
 // trend, slope or burn is drawn across them. The trend starts again from the first weigh-in after the gap.
 const GAP_DAYS = 30;
 // Follow my measured burn (You › Goal): the target uses your own burn once it rests on this many complete days and its 95%
-// interval is this narrow (sd in kcal; 200 is where the model calls itself 'good').
-const BURN_FOLLOW = { days: 14, sd: 200 };
+// interval is narrower than the formula's own (sd in kcal). It fades out as weigh-ins stop, never drops at once: a week without
+// the scale used to hand the target back to the textbook, and raise it.
+const BURN_FOLLOW = { days: 14, sd: 300 };
 function weightGaps() {
   return cached('wGaps', () => {
     const ks = Object.keys(S.weights).filter(k => sane('weights', S.weights[k])).sort(), out = [];
@@ -159,7 +160,7 @@ function liveTargets() {
     const intake = full.length ? mean(full.map(k => totals(k).k)) : null, sl = slope(), M = energyModel();
     const measured = M.E != null && M.conf !== 'calibrating' ? M.E : null;
     // "Follow my measured burn" (You › Targets): on, the target leans on your own burn once it is reliable (enough complete
-    // days and a narrow interval, BURN_FOLLOW); off, it stays on the formula and the measured burn is only shown.
+    // days, and an interval still narrower than the formula's own, BURN_FOLLOW); off, it stays on the formula and the measured burn is only shown.
     const follow = set.followBurn !== 'off', reliable = measured != null && M.nI >= BURN_FOLLOW.days && M.sd <= BURN_FOLLOW.sd;
     // Lean on your data as its interval narrows: none at sd 300 kcal (the formula's own error), fully at sd 150. While
     // it is still narrowing, the data may pull the burn at most 25% from the formula: early weeks are noisy. Once the
@@ -188,13 +189,15 @@ function targetSig() { const p = S.profile, s = S.settings; return [s.pace, s.pr
 function weekStart(k = todayKey()) { const d = new Date(k + 'T12:00'); return shift(k, -((d.getDay() + 6) % 7)); }
 // Recalculated on Mondays; one update moves calories by 150 kcal at most. A changed profile or goal applies at once. A
 // move is remembered with its reason (S.meta.tnote) so the app can say what changed and why (factOf('kcalNote')).
-const TARGET_STEP = 150;
+// Once in a week it moves early: when your own burn says the held target leaves under half the deficit you chose (SLACK).
+const TARGET_STEP = 150, SLACK = 0.5;
 function settleTargets() {
-  const t = S.meta.tgt, sig = targetSig();
-  if (t && t.sig === sig && t.at >= weekStart()) return false;
-  const L = liveTargets(), same = t && t.sig === sig;
+  const t = S.meta.tgt, sig = targetSig(), same = t && t.sig === sig, week = same && t.at >= weekStart();
+  if (week && t.e) return false;
+  const L = liveTargets(), slack = week && L.trust > 0 && L.live < t.k && L.tdee - t.k < L.deficit * SLACK;
+  if (week && !slack) return false;
   const k = same ? Math.round(clamp(L.live, t.k - TARGET_STEP, t.k + TARGET_STEP) / 50) * 50 : L.live;
-  S.meta.tgt = { k, p: L.liveProtein, at: todayKey(), sig, d: Math.round(L.tdee) };
+  S.meta.tgt = { k, p: L.liveProtein, at: todayKey(), sig, d: Math.round(L.tdee), ...(slack ? { e: 1 } : {}) };
   if (same && k !== t.k) {
     // Burn-led when your own burn is in the target and it moved the same way; otherwise the formula's steps and training.
     const dBurn = t.d != null ? L.tdee - t.d : 0, burn = L.trust > 0 && Math.sign(dBurn) === Math.sign(k - t.k) && Math.abs(dBurn) >= 25;

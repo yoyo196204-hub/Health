@@ -464,7 +464,7 @@ object Store {
             "bkv" to bkv?.let { mj("at" to jsNumber(it["at"]), "ok" to (it["ok"] == true), "where" to str(it["where"], 60), "sum" to str(it["sum"], 24)) },
             "h9" to h9?.takeIf { str(it["id"], 64).isNotEmpty() }?.let { h -> mj("id" to str(h["id"], 64), "name" to str(h["name"], 40)).apply { num(h["t"], 1e12, 1e13)?.takeIf { it != 0.0 }?.let { put("t", it) } } },
             "tgt" to tg?.takeIf { num(it["k"], 800.0, 6000.0) != null && isDay(it["at"]) }?.let { t ->
-                mj("k" to jsNumber(t["k"]), "p" to (num(t["p"], 20.0, 400.0) ?: 0.0), "at" to t["at"], "sig" to str(t["sig"], 80)).apply { if (num(t["d"], 500.0, 9000.0) != null) put("d", jsNumber(t["d"])) }
+                mj("k" to jsNumber(t["k"]), "p" to (num(t["p"], 20.0, 400.0) ?: 0.0), "at" to t["at"], "sig" to str(t["sig"], 80)).apply { if (num(t["d"], 500.0, 9000.0) != null) put("d", jsNumber(t["d"])); if (truthy(t["e"])) put("e", 1.0) }
             },
             "tnote" to tn?.takeIf { num(it["from"], 800.0, 6000.0) != null && num(it["to"], 800.0, 6000.0) != null && isDay(it["at"]) }?.let { t ->
                 mj("from" to jsNumber(t["from"]), "to" to jsNumber(t["to"]), "at" to t["at"], "why" to (if (t["why"] == "burn") "burn" else "steps"), "capped" to (t["capped"] == true), "seen" to (t["seen"] == true))

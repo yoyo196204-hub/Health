@@ -849,7 +849,7 @@ function shellInsights() {
 }
 // The part of a tab under its switch, read like a page: everything but the title, the switch and what the shell draws
 // itself (what is due, the data checks, the way back to the brief). Only while that tab is the one on the screen.
-const PG_SKIP = 'header.appbar, nav.subnav, .nextcard, .ckbanner, .backrow, a.navrow[href="#set-checks"]';
+const PG_SKIP = 'header.appbar, nav.subnav, .nextcard, .ckbanner, .backrow, a.navrow[href="#set-checks"], .wvnav';
 function pgPart(t) {
   const v = $('#view');
   if (!v?.querySelector(`:scope > nav.subnav [data-t="${t}"]`)) return null;
