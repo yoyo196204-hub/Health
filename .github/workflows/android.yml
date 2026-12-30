@@ -108,6 +108,7 @@ jobs:
         # Maven Central sometimes answers a burst of downloads with 429 Too Many Requests: then wait and try once more.
         # A real compile or test error fails without that message and is not retried.
         run: |
+          set -o pipefail   # without it the step takes tee's result, and a failing test passes
           if gradle -p android testReleaseUnitTest --no-daemon 2>&1 | tee gradle.log; then exit 0; fi
           grep -qE 'status code 429|Could not resolve' gradle.log || exit 1
           sleep 60; gradle -p android testReleaseUnitTest --no-daemon
