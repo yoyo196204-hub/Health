@@ -95,7 +95,7 @@
    "t": "Sleep and fat loss",
    "g": "Crossover trial, 10 adults: small, direction consistent",
    "lv": 3,
-   "body": "On an identical calorie deficit, 5.5 hours in bed instead of 8.5 cut the share of weight lost as fat by 55% and raised hunger; the lost weight came from lean mass instead. Across 11 trials, short sleep raised next-day intake by about 385 kcal. Residency limits hours; a fixed wake time is the part you can control.",
+   "body": "On an identical calorie deficit, 5.5 hours in bed instead of 8.5 cut the share of weight lost as fat by 55% and raised hunger; the lost weight came from lean mass instead. Across 11 trials, short sleep raised next-day intake by about 385 kcal. Residency limits hours; a fixed wake time is the part you can control.<br><br>So after a night under 6 hours the calorie target stays where it is, and Today suggests a filling, high-protein snack from foods you log. The snack is a sensible way to meet the hunger, not something these trials tested.",
    "refs": [
     "Nedeltcheva AV, et al. Ann Intern Med. 2010;153:435–41",
     "Al Khatib HK, et al. Eur J Clin Nutr. 2017;71:614–24"
@@ -578,6 +578,27 @@
     "Cole CR, et al. N Engl J Med. 1999;341:1351–7",
     "Daanen HAM, et al. Int J Sports Physiol Perform. 2012;7:251–60",
     "Buchheit M. Front Physiol. 2014;5:73"
+   ]
+  },
+  "drift": {
+   "t": "Heart-rate drift",
+   "g": "Physiology reviews and small trials; no trial of it as a home fitness test",
+   "lv": 3,
+   "body": "At a pace that never changes, heart rate still creeps up. After 10 to 20 minutes the heart pumps a little less with each beat, mostly because it is beating faster, and beats more often to keep up. In nine cyclists riding in 35 °C heat, heart rate rose 12% between minutes 15 and 45, and the most oxygen they could use fell 19% with it: the same pace had become harder work.<br><br>The app takes the same minutes of every steady strap session, 5 to 20, and compares the second half with the first. A session is left out when the strap lost contact for long, or when the minutes differ by more than 15 bpm, which means the pace changed.<br><br>It is read only against your own earlier sessions of the same kind, once there are three. Less drift on the same walk suggests better endurance. The app cannot see the treadmill, so keep the speed and incline the same. Heat, short sleep and little water raise it too. The 1 point that counts as a change is this app’s choice: no study sets a cut-off for it.",
+   "refs": [
+    "Coyle EF, González-Alonso J. Exerc Sport Sci Rev. 2001;29:88–92",
+    "Wingo JE, et al. Med Sci Sports Exerc. 2005;37:248–55"
+   ]
+  },
+  "guided": {
+   "t": "Hard or easy today",
+   "g": "Small randomised trials; two meta-analyses: a small edge at best",
+   "lv": 2,
+   "body": "In these trials a morning HRV reading decided the day: at the usual level, train hard; below it, train easy or rest. In one, 26 men trained for four weeks, and the group guided by HRV gained more running speed (0.9 against 0.5 km/h) than the group on a fixed plan.<br><br>Pooled, the edge is small. Across 8 studies with 198 people it helped easy-effort fitness measures, while the gains in performance and peak fitness were too small to be sure of. What it did reliably was use fewer hard sessions for the same result, with fewer people who did not improve.<br><br>The app uses its whole recovery verdict: the morning check when there is one, last night from the watch when there is not. Hard cardio is suggested only when recovery is at your usual, never the day after a hard day, and at most twice in seven days. A hard day is 20 minutes of vigorous heart rate or 15 sets. Those last limits are this app’s caution, not figures from the trials. Easy means under your vigorous zone.",
+   "refs": [
+    "Kiviniemi AM, et al. Eur J Appl Physiol. 2007;101:743–51",
+    "Düking P, et al. J Sci Med Sport. 2021;24:1180–92",
+    "Manresa-Rocamora A, et al. Int J Environ Res Public Health. 2021;18:10299"
    ]
   },
   "markers": {

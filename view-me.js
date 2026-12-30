@@ -77,13 +77,13 @@ function vSetGoal() {
       ${PACE[S.settings.pace][1] ? para(`Deficit <b>${fmt(L.deficit)} kcal a day</b>, about ${r1(L.deficit * 7 / 7700)} kg a week${PACE[S.settings.pace][1] / 100 * T.wt * 1100 > 0.25 * L.tdee + 1 ? ', capped at ¼ of your burn' : ''}.`) : ''}`, { why: ['rate', 'Why these'] })}
     ${sec('Protein', `${seg('protein', [['std', 'Standard · 1.6 g/kg'], ['high', 'Higher · 2.0 g/kg']], S.settings.protein)}
       ${para(S.settings.protein === 'high' ? 'Worth it when the deficit is large or hunger is the struggle.' : 'Where the benefit for muscle levels off. Plenty for most.')}
-      <h3>Step up to it</h3>${seg('proteinup', [['on', 'On'], ['off', 'Off']], S.settings.proteinUp, 'tight')}
+      <h3>In steps</h3>${seg('proteinup', [['on', 'On'], ['off', 'Off']], S.settings.proteinUp, 'tight')}
       ${T.step || proteinRose() ? para(`<b>${T.protein} g</b> a day now. ${factOf('protein').word}`) : ''}`, { why: ['protein', 'The evidence'] })}
     ${sec('Follow my measured burn', `${seg('followburn', [['on', 'On'], ['off', 'Off']], S.settings.followBurn, 'tight')}
       ${S.settings.followBurn === 'off' ? para('Off: the formula sets it.') : T.reliable ? '' : para(`From ${BURN_FOLLOW.days} complete days.`)}
       ${factOf('kcalNote').word ? para(esc(factOf('kcalNote').word)) : ''}`, { why: ['kcal', 'Why'] })}
     ${sec('Steps', `${seg('stepmode', [['auto', 'Follows you'], ['fixed', 'Fixed']], S.settings.stepMode, 'tight')}
-      ${S.settings.stepMode === 'fixed' ? `<div class="amount"><button class="step" data-act="stepfix" data-d="-1" aria-label="Lower the step target">−</button><b class="num">${fact('stepTarget')}</b><button class="step" data-act="stepfix" data-d="1" aria-label="Raise the step target">+</button></div>${sureOf('stepTarget')}` : para(`<b>${fact('stepTarget')}</b> today. ${factOf('stepTarget').word}`)}`, { why: ['steps', 'Why'] })}
+      ${S.settings.stepMode === 'fixed' ? `<div class="amount"><button class="step" data-act="stepfix" data-d="-1" aria-label="Lower the step target">−</button><b class="num">${fact('stepTarget')}</b><button class="step" data-act="stepfix" data-d="1" aria-label="Raise the step target">+</button></div>${sureOf('stepTarget')}` : para(`<b>${fact('stepTarget')}</b> today. ${factOf('stepTarget').word}`) + sureOf('stepTarget')}`, { why: ['steps', 'Why'] })}
     ${sec('This week', table([
       trow(`Calories${sureOf('kcal')}`, `${fact('kcal')} kcal`, 'strong'), trow('Protein', `${fact('protein')} g`, 'strong'),
       trow('Live estimate today', `${fmt(L.live)} kcal · ${L.liveProtein} g`, 'muted'),

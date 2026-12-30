@@ -655,8 +655,10 @@ function shellFood() {
       const mt = totals(day, m), main = m !== 'snack', list = S.food[day] || [], my = totals(y, m), sk = main && !mt.n && mealSkipped(day, m);
       const chips = [];
       if (!sk) {
-        if (!mt.n && my.n) chips.push({ t: 'Yesterday’s', s: fmt(my.k), icon: 'copy', go: { act: 'copy', d: { m } } });
-        for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push({ t: `+ ${f.n.replace(/ \(.*| \/.*/, '')}`, s: fmt(f.k), go: { act: 'q', d: { m, id: f.id, d: '1' } } });
+        const U = mt.n ? null : usualMeal(m, day), has = new Set(U?.items.map(e => e.id));
+        if (U) chips.push({ t: usualMealWord(U), s: fmt(U.k), icon: 'copy', go: { act: 'copyusual', d: { m } } });
+        if (!mt.n && my.n && Math.round(my.k) !== Math.round(U?.k ?? -1)) chips.push({ t: 'Yesterday’s', s: fmt(my.k), icon: 'copy', go: { act: 'copy', d: { m } } });
+        for (const f of usualFor(m, 5).filter(f => !has.has(f.id)).slice(0, chips.length ? 1 : 2)) chips.push({ t: `+ ${f.n.replace(/ \(.*| \/.*/, '')}`, s: fmt(f.k), go: { act: 'q', d: { m, id: f.id, d: '1' } } });
         chips.splice(3);
       }
       if (main && !mt.n && day <= now) chips.push({ t: sk ? '✓ Skipped' : 'Skipped', s: '', on: sk, go: { act: 'skip', d: { m } } });
@@ -1214,7 +1216,7 @@ function pgRead(root) {
     const { l, s, v, tg } = pgParts(el, more.b ? 'button, a[href], .ckans' : ''), z = el.querySelector('.zbar'), sp = el.querySelector('svg.rspark');
     let g; if (sp) try { g = pgSvg(sp, FAIL); } catch (e) { if (e !== FAIL) throw e; }
     return { t: 'row', l, s, v: v || undefined, tg: tg.length ? tg : undefined, ...icon(el), z: z ? shares(z) : undefined, g,
-      on: el.classList.contains('on') || undefined, radio: !!el.querySelector('.radio') || undefined, i: el.matches('a[href], button, [data-act]') ? tap(el) : undefined, ...more };
+      x: el.closest('li')?.dataset.swipe ? tap(el.closest('li')) : undefined, on: el.classList.contains('on') || undefined, radio: !!el.querySelector('.radio') || undefined, i: el.matches('a[href], button, [data-act]') ? tap(el) : undefined, ...more };
   };
   const said = el => { const p = pgParts(el); return p.s || p.v; };
   let cur = null;
@@ -1277,6 +1279,7 @@ function pgRead(root) {
       // Anything else drawn by width or colour (style, role=img), or a picture inside a paragraph or a table, keeps the
       // whole screen on the page. Icons on buttons, links and rows are fine.
       // The week's logging, one row a stream: its name and the days it was logged, out of seven (the ritual).
+      if (c.matches('.rvbean')) { out.push({ t: 'bean', n: +c.dataset.n, l: T(c.querySelector('b')), s: T(c.querySelector('.sub')) }); continue; }
       if (c.matches('.rvlog')) { out.push({ t: 'tb', r: [...c.querySelectorAll('.rvrow')].map(r => [T(r.querySelector(':scope > span:not(.rvdots)')), T(r.querySelector('b')), '', '']) }); continue; }
       // The ruler under an amount (view-food.js scrubber): its range and steps, and the numbers on its long ticks. The
       // shell draws its own and sends each step back (NEV.act pgscrub, the page's SCRUB).
@@ -1488,6 +1491,7 @@ function pgDo(r) {
     return;
   }
   // A hold-to-delete: the shell has already had the press held for its full time.
+  if (el.dataset.swipe) { SWIPE[el.dataset.swipe]?.(el); return; }
   if (el.dataset.hold) { buzz('heavy'); (ACT_HOLD[el.dataset.hold] || ACT[el.dataset.hold])?.(el); return; }
   el.click();
 }

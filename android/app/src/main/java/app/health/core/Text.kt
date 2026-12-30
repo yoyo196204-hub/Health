@@ -123,14 +123,18 @@ class Blocks(private val go: (String) -> Unit) {
     fun tiles(t: List<J>) = add("t" to "ti", "s" to t)
     /** A day each: 1 done, 0 not, -1 not known, 2 still to come. */
     fun dots(d: List<Int>, l: String) = add("t" to "dot", "d" to d, "l" to l)
+    /** Bean with a petal for each thing logged on most days, and what it says. */
+    fun bean(l: String, s: String, n: Int) = add("t" to "bean", "l" to l, "s" to s, "n" to n)
+    /** The one thing on a page to act on, lit. */
+    fun lead(e: String, l: String) = add("t" to "lead", "e" to e, "l" to l)
     /** An effect with its 95% interval against zero. */
     fun forest(lo: Double, hi: Double, at: Double, tone: String) = add("t" to "fo", "lo" to lo, "hi" to hi, "at" to at, "c" to tone)
     /** One finding: what was looked at, the verdict, the effect in words and drawn, and how to test it. */
     fun finding(l: String, tag: String, tone: String, html: String, lo: Double, hi: Double, at: Double, test: String) =
         add("t" to "fi", "l" to l, "tag" to tag, "c" to tone, "r" to Runs.of(html), "lo" to lo, "hi" to hi, "at" to at, "s" to test)
-    /** A row that opens something: its name, a line under it, a figure at its end, and a dot in its tone. */
-    fun link(href: String, l: String, s: String = "", v: String = "", u: String = "", tone: String = "", z: List<Double>? = null, f: () -> Unit = { go(href) }) =
-        add("t" to "lk", "l" to l, "s" to s, "v" to v, "u" to u, "c" to tone, "z" to z, "i" to tap { f() })
+    /** A row that opens something: its name, a line under it, a figure at its end, and a dot in its tone. With [gone], a swipe left deletes it. */
+    fun link(href: String, l: String, s: String = "", v: String = "", u: String = "", tone: String = "", z: List<Double>? = null, gone: (() -> Unit)? = null, f: () -> Unit = { go(href) }) =
+        add("t" to "lk", "l" to l, "s" to s, "v" to v, "u" to u, "c" to tone, "z" to z, "i" to tap { f() }, "x" to gone?.let { g -> tap { g() } })
     /** A muscle on the body's outline: its shapes, how much it was trained (−1: never coloured), and what a tap does. */
     class Muscle(val p: List<List<List<Double>>>, val lv: Int, val on: Boolean, val dim: Boolean, val f: (() -> Unit)?)
     fun body(sides: List<Pair<String, List<Muscle>>>) { val at = HashMap<Any, Int>()

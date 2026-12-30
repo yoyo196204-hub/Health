@@ -11,7 +11,7 @@ import kotlin.math.max
 // from here instead of from the page without a single figure changing.
 
 @Suppress("UNCHECKED_CAST")
-class Front(val F: Facts) {
+class Front(val F: Facts, private val noBackup: Boolean = false) {
     private val I get() = F.I
     private val M get() = I.M
     private val R get() = Ref.get
@@ -35,11 +35,17 @@ class Front(val F: Facts) {
     private fun mealName(m: String) = R.mealNames[m] ?: m
 
     /** The one thing most worth doing now, from a fixed order: the morning check, the meal due, protein behind for the hour,
-     *  a session that is due, the weigh-in; else nothing. */
+     *  a session that is due, the weigh-in, a snack after a short night, a backup folder; else nothing. */
     fun nextAction(): Next {
         val k = M.today; val h = M.minute / 60; val m = M.nextMeal(); val MC = F.factOf("morningCheck")
         if (MC.x["owned"] == true && MC.x["done"] != true && h >= 4 && h < 12)
             return Next("hrv", "heart", "heart", "Morning check not done", if (MC.x["lapsed"] == true) MC.word else "", "Start morning check", go("amstart"))
+        // After a short night, the calories stay and a filling snack is planned (EVID sleep): in the afternoon, when a snack
+        // is the meal due, and otherwise when nothing else is.
+        val sl = M.sleepOn(k); val Q = if (sl != null && sl < Model.SHORT_NIGHT && h >= 11 && h < 20 && M.totals(k, "snack").n == 0) M.proteinClose(k) else null
+        val pick = if (Q != null && Q.kcalLeft >= 150) Q.picks.firstOrNull() else null
+        val snack = if (pick == null) null else Next("snack", "sleep", "sleep", "Short night: plan a filling snack", "Same calories, more protein. ${pick.n} gives ${Model.jsStr(pick.p)} g.", "Add snack", go("addto", "m" to "snack"))
+        if (snack != null && m == "snack") return snack
         if (h >= 6 && M.mealDue(k, m))
             return Next("meal", "fuel", R.mealIcon[m]!!, "${mealName(m)} not logged", "", "Log ${mealName(m).lowercase()}", go("addto", "m" to m))
         val P = F.factOf("proteinGap").read as Model.Protein
@@ -51,6 +57,8 @@ class Front(val F: Facts) {
             return Next("session", "move", "train", "${plan.name} is due", "", "Start session", go("nextgo"))
         if (sec("weights")[k] == null && h >= 5 && h < 12)
             return Next("weight", "body", "body", "No weigh-in yet today", "", "Weigh in", go("weigh", "s" to "weights"))
+        if (snack != null) return snack
+        if (noBackup && sec("food").size >= 3) return Next("backup", "accent", "copy", "No backup yet", "Pick a folder once. A copy goes there every day.", "Choose folder", go("bkpick"))
         return Next("none", "good", "check", "All done for now", "", "Your week", linkedMapOf("href" to "#review-brief"))
     }
 
@@ -209,8 +217,10 @@ class Front(val F: Facts) {
                 val mt = M.totals(day, m); val main = m != "snack"; val my = M.totals(y, m); val sk = main && mt.n == 0 && M.mealSkipped(day, m)
                 val chips = ArrayList<Map<String, Any?>>()
                 if (!sk) {
-                    if (mt.n == 0 && my.n != 0) chips.add(linkedMapOf("t" to "Yesterday’s", "s" to Model.fmt(my.k), "icon" to "copy", "go" to go("copy", "m" to m)))
-                    for (f in usualFor(day, m, if (chips.isNotEmpty()) 1 else 2))
+                    val U = if (mt.n != 0) null else M.usualMeal(m, day); val has = U?.items?.map { it["id"] }.orEmpty()
+                    if (U != null) chips.add(linkedMapOf("t" to M.usualMealWord(U), "s" to Model.fmt(U.k), "icon" to "copy", "go" to go("copyusual", "m" to m)))
+                    if (mt.n == 0 && my.n != 0 && Model.round(my.k) != (U?.let { Model.round(it.k) } ?: -1.0)) chips.add(linkedMapOf("t" to "Yesterday’s", "s" to Model.fmt(my.k), "icon" to "copy", "go" to go("copy", "m" to m)))
+                    for (f in usualFor(day, m, 5).filter { it["id"] !in has }.take(if (chips.isNotEmpty()) 1 else 2))
                         chips.add(linkedMapOf("t" to "+ ${(f["n"] as String).replaceFirst(Regex(" \\(.*| /.*"), "")}", "s" to Model.fmt(f.d("k") ?: 0.0), "go" to go("q", "m" to m, "id" to f["id"] as String, "d" to "1")))
                     while (chips.size > 3) chips.removeAt(chips.size - 1)
                 }

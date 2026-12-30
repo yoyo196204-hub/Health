@@ -249,7 +249,7 @@ class Core(internal val ph: Phone, raw: String?) {
         val m = linkedMapOf<String, Any?>("tab" to tab, "cover" to false, "wide" to false)
         val b = base; val over = pop
         if (b == null) when (tab) {
-            "today" -> m["today"] = Front(F).today()
+            "today" -> m["today"] = Front(F, dev.known && !dev.backup).today()
             "food" -> m["food"] = food.diary()
             "me" -> m["you"] = InsightsView(F).you(dev.view())
             "recovery" -> m["heart"] = heart()
@@ -270,7 +270,7 @@ class Core(internal val ph: Phone, raw: String?) {
     }
     /** A tab beside the one you are on, as it would show if you swiped to it now. Null where the page or a form has a part in it: it stays as it last was. */
     fun beside(t: String): Map<String, Any?>? = if (webUp || t == tab) null else when (t) {
-        "today" -> Front(F).today()
+        "today" -> Front(F, dev.known && !dev.backup).today()
         "food" -> food.glance()
         "recovery" -> if (subs[t] == "cardio" || (page["heart"] as? J)?.get("am") != null) null else HeartView(F).heart(dev.heart.copy(sub = subs[t]!!, trend = trend))
         "review" -> subs[t]!!.takeIf { it == "brief" || it == "body" }?.let { InsightsView(F).insights(dev.view().copy(sub = it)) }
@@ -292,12 +292,12 @@ class Core(internal val ph: Phone, raw: String?) {
             "body" to Runs.paragraphs(Evidence(F).body(k) ?: ""), "refs" to e.refs.map { Front.plainText(it) }) }
 
     /** What the phone, not the data, says: which the page works out until its last parts are here too. */
-    internal data class Dev(val ck: InsightsView.Checks = InsightsView.Checks(), val backup: Boolean = false, val synced: Boolean = false, val version: String = "", val build: String = "",
+    internal data class Dev(val known: Boolean = false, val ck: InsightsView.Checks = InsightsView.Checks(), val backup: Boolean = false, val synced: Boolean = false, val version: String = "", val build: String = "",
         val update: Boolean = false, val og: Boolean = false, val youDue: Boolean = false, val strapOn: Boolean = false, val bpm: Double? = null, val recs: Int = 0, val idle: Boolean = true, val heart: HeartView.Dev = HeartView.Dev(native = true)) {
         fun view() = InsightsView.Dev(native = true, ck = ck, backupFolder = backup, synced = synced, version = version, build = build, updateDue = update, ogStale = og)
         fun from(o: J): Dev { val c = o["ck"] as? J ?: emptyMap(); fun n(k: String) = (c[k] as? Double)?.toInt() ?: 0
             fun t(k: String) = o[k] == true
-            return copy(ck = InsightsView.Checks(n("bad"), n("look"), n("ok"), n("na")), backup = t("backup"), synced = t("synced"), version = o["version"] as? String ?: "", build = o["build"] as? String ?: "",
+            return copy(known = true, ck = InsightsView.Checks(n("bad"), n("look"), n("ok"), n("na")), backup = t("backup"), synced = t("synced"), version = o["version"] as? String ?: "", build = o["build"] as? String ?: "",
                 update = t("update"), og = t("og"), youDue = t("due"), strapOn = t("strap"), bpm = o["bpm"] as? Double, recs = (o["recs"] as? Double)?.toInt() ?: recs, idle = o["idle"] != false,
                 heart = HeartView.Dev(native = true, zepp = t("zepp"), gb = t("gb"), scr = o["scr"] as? String, granted = t("synced"), pulling = t("pulling"), said = o["said"] as? String ?: "",
                     strap = o["live"] as? J ?: heart.strap, sync = o["sync"] as? J)) }

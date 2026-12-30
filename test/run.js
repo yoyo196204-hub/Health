@@ -3088,6 +3088,55 @@ test('the step target is the 60th percentile of your last nine good days, moves 
   run(c, "S.settings.stepMode = 'auto'; S.steps = {}; S.stb = {}; memo.clear()");
   assert.strictEqual(run(c, 'factOf("stepTarget").mode'), 'start');
 });
+test('heart-rate drift: steady minutes 5 to 20 only, read against your own earlier sessions of the same kind', c => {
+  run(c, 'S.cardio = {}');
+  const put = (n, tr, kind = 'incline') => run(c, `S.cardio[shift(todayKey(), -${n})] = [{ t: ${1e12 + 1e8 - n}, kind: '${kind}', dur: 1300, avg: 150, max: 160, z: [0, 0, 1300, 0], tr: ${JSON.stringify(tr)} }]; memo.clear()`);
+  const flat = (a, b) => Array.from({ length: 260 }, (_, i) => (i < 60 ? 100 : i < 150 ? a : b));
+  put(9, flat(150, 156)); assert.strictEqual(run(c, 'Math.round(drifts()[0].d * 100) / 100'), 4, '156 over 150');
+  assert.match(run(c, 'driftWords(driftRead(drifts()[0].t))'), /^3 more steady sessions of the same kind \(incline walk\)/);
+  put(8, flat(150, 200)); put(7, flat(150, 153).slice(0, 239)); put(6, flat(150, 153).map((x, i) => (i > 150 && i < 180 ? 0 : x))); put(5, flat(150, 150), 'run');
+  assert.strictEqual(run(c, 'drifts().length'), 2, 'a changed pace, a short session and lost contact are left out');
+  put(8, flat(150, 156)); put(7, flat(150, 156)); put(1, flat(150, 153));
+  assert.deepStrictEqual(run(c, '(D => [D.n, Math.round(D.was * 100) / 100, D.word])(driftRead(drifts()[0].t))'), [3, 4, 'less']);
+  put(1, flat(150, 156)); assert.strictEqual(run(c, 'driftRead(drifts()[0].t).word'), 'same');
+  put(1, flat(150, 159)); assert.strictEqual(run(c, 'driftRead(drifts()[0].t).word'), 'more');
+});
+test('hard cardio is offered only at your usual recovery, never two days running, at most twice in a week', c => {
+  run(c, "S.cardio = {}; S.ex = {}; S.lifts = {}; readiness = () => ({ level: LV, why: [] }); illness = () => ({ on: SICK })");
+  const kind = (lv, hard = [], sick = false) => run(c, `var LV = '${lv}', SICK = ${sick}; S.cardio = {}; for (const n of ${JSON.stringify(hard)}) S.cardio[shift(todayKey(), -n)] = [{ t: 1e12 + n, kind: 'run', dur: 1500, z: [0, 0, 1300, 0] }]; memo.clear(); trainToday().kind`);
+  assert.deepStrictEqual([kind('go'), kind('go', [1]), kind('go', [2]), kind('go', [2, 5]), kind('go', [2, 7])], ['hard', 'easy', 'hard', 'easy', 'hard']);
+  assert.deepStrictEqual([kind('care'), kind('easy'), kind('unknown'), kind('go', [], true), kind('go', [0])], ['easy', 'easy', 'feel', 'rest', 'done']);
+});
+// Every script of the page, without a browser, at a moment of the day, on six ordinary weeks.
+function wholePage(at) {
+  const c = require('./contradict.js').page(new Date(at)); c.raw = seedV3(new Date(at));
+  run(c, 'var S = sanitize(raw); var day = todayKey(); var trainDay = null; memo.clear()'); return c;
+}
+test('your usual meal: foods on half of at least 4 logged days, as you last had them, in one tap with Undo', () => {
+  const c = wholePage('2026-11-20T13:00:00');
+  const eat = (n, ...ids) => run(c, `S.food[shift(todayKey(), -${n})] = ${JSON.stringify(ids)}.map(([id, q]) => ({ id, n: id, u: '1', k: 100, p: 3, fb: 1, cat: 'x', q, m: 'lunch' })); memo.clear()`);
+  run(c, 'S.food = {}'); eat(1, ['chapati', 3], ['dal', 1]); eat(2, ['chapati', 2], ['dal', 1]); eat(4, ['chapati', 2], ['bhaji', 1]);
+  assert.strictEqual(run(c, "usualMeal('lunch')"), null, 'three days is a guess');
+  eat(6, ['chapati', 2]);
+  assert.deepStrictEqual(run(c, "usualMeal('lunch').items.map(e => [e.id, e.q])"), [['chapati', 3], ['dal', 1]]);
+  assert.strictEqual(run(c, "usualMeal('lunch').k"), 400);
+  assert.match(run(c, "mealChips('lunch', shift(todayKey(), -1)).join('')"), /copyusual/);
+  assert.ok(!/Yesterday/.test(run(c, "mealChips('lunch', shift(todayKey(), -1)).join('')")), 'the same meal is not offered twice');
+  eat(20, ['fish', 1]); assert.ok(!run(c, "usualMeal('lunch').items.some(e => e.id === 'fish')"));
+});
+test('after a short night the Next card plans a filling snack, inside the same calories', () => {
+  const at = (h, sl) => { const c = wholePage(`2026-11-20T${h}:00:00`); return [run(c, `S.sleep[todayKey()] = ${sl}; S.food[todayKey()] = ['breakfast', 'lunch', 'dinner'].map(m => ({ id: 'whey', n: 'Whey', u: '1', k: 120, p: 30, fb: 0, cat: 'x', q: 1, m })); S.weights[todayKey()] = 90; memo.clear(); nextAction()`), run(c, 'targets().kcal')]; };
+  const [N, kcal] = at(16, 5.2);
+  assert.strictEqual(N.id, 'snack'); assert.match(N.s, /^Same calories, more protein\. .+ gives \d+ g\.$/);
+  assert.strictEqual(at(16, 7)[0].id, 'meal'); assert.notStrictEqual(at(21, 5.2)[0].id, 'snack');
+  assert.strictEqual(at(16, 7)[1], kcal, 'the target does not move');
+});
+test('every swipe on a list has its own handler, so one screen cannot take another one’s', () => {
+  const src = require('./stamp.js').assets().filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+  const made = [...src.matchAll(/^SWIPE\.(\w+) =/gm)].map(m => m[1]), used = new Set([...src.matchAll(/data-swipe="(\w+)"/g)].map(m => m[1]));
+  assert.strictEqual(new Set(made).size, made.length, `twice: ${made.filter((x, i) => made.indexOf(x) !== i)}`);
+  for (const u of used) assert.ok(made.includes(u), `${u} does nothing`);
+});
 test('protein comes in steps: the first you do not reach, up one on a Monday once met, never back, whole when off', c => {
   burn(c);
   const eat = p => run(c, `for (let n = 0; n <= 20; n++) S.food[shift(todayKey(), -n)] = ['lunch', 'dinner'].map(m => ({ id: 'x', m, q: 1, n: 'X', u: '1', k: 900, p: ${p / 2}, c: 0, ft: 0, fb: 0 })); memo.clear()`);

@@ -82,6 +82,11 @@ function nextAction() {
   // A strap that is paired and not checked today is offered first thing, one tap to start (the strap itself is only
   // reached after that tap: nothing connects by itself). With the check lapsed, the card says what that costs.
   if (MC.owned && !MC.done && h >= 4 && h < 12) return { id: 'hrv', c: 'var(--heart)', icon: 'heart', t: 'Morning check not done', s: MC.lapsed ? MC.word : '', rem: S.settings.remAm === 'off', b: 'Start morning check', at: 'data-act="amstart"' };
+  // After a short night, the calories stay and a filling snack is planned (EVID sleep): in the afternoon, when a snack is
+  // the meal due, and otherwise when nothing else is.
+  const sl = sleepOn(k), Q = sl != null && sl < SHORT_NIGHT && h >= 11 && h < 20 && !totals(k, 'snack').n ? proteinClose(k) : null, pick = Q && Q.kcalLeft >= 150 ? Q.picks[0] : null;
+  const snack = pick && { id: 'snack', m: 'snack', c: 'var(--sleep)', icon: 'sleep', t: 'Short night: plan a filling snack', s: `Same calories, more protein. ${pick.n} gives ${pick.p} g.`, b: 'Add snack', at: 'data-act="addto" data-m="snack"', picks: Q.picks };
+  if (snack && m === 'snack') return snack;
   if (h >= 6 && mealDue(k, m)) return { id: 'meal', m, c: 'var(--fuel)', icon: MEAL_IC[m], t: `${mealName(m)} not logged`, b: `Log ${mealName(m).toLowerCase()}`, at: `data-act="addto" data-m="${m}"` };
   const pd = proteinDue();
   if (pd) return pd;
@@ -89,6 +94,8 @@ function nextAction() {
   if (ogOn() && plan.lifts.length && !S.lifts[k] && h >= 6 && h < 21 && (!last || gapDays(last, k) >= 2) && readiness().level !== 'easy')
     return { id: 'session', c: 'var(--move)', icon: 'train', t: `${plan.name} is due`, b: 'Start session', at: 'data-act="nextgo"' };
   if (S.weights[k] == null && h >= 5 && h < 12) return { id: 'weight', c: 'var(--body)', icon: 'body', t: 'No weigh-in yet today', b: 'Weigh in', at: 'data-act="weigh" data-s="weights"' };
+  if (snack) return snack;
+  if (NATIVE && !BACKUP.folder && Object.keys(S.food).length >= 3) return { id: 'backup', c: 'var(--accent)', icon: 'copy', t: 'No backup yet', s: 'Pick a folder once. A copy goes there every day.', b: 'Choose folder', at: 'data-act="bkpick"' };
   return { id: 'none', c: 'var(--good)', icon: 'check', t: 'All done for now', b: 'Your week', at: 'href="#review-brief"' };
 }
 // The Next card is Today's Due card (flow.js): the same card, the same done state, as on every tab.

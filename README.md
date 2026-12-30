@@ -28,6 +28,7 @@ cardio and the strap lab.
   Amul high-protein packs, and what you log often), sized to close it at the next meal and one tap each; a skipped meal
   is never offered. A paired strap's morning check is offered first thing, with the days since the last.
 - **Food**: the day's diary, the week as rings, and each meal one tap from adding (search, plates, barcode, quick kcal).
+  A meal you usually have alike is one tap ("Your usual"), from at least four logged days.
   Swipe a logged food right to log it again (from a past day, for today) or left to remove it, each with Undo.
 - **Heart**: recovery and its four signals, sleep, and cardio with the strap.
 - **The day as a timeline** (the wave icon at the top of Today and Food, or Timeline on a night's sheet): one day on one

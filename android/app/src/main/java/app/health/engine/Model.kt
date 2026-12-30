@@ -68,6 +68,8 @@ class Model(
         /** lib.js r1: to one decimal place. */
         fun r1(x: Double) = Math.round(x * 10) / 10.0
         /** lib.js sign: "+3", "−1.5", "±0", to `d` places as toFixed gives them. */
+        /** A night this short raises hunger the next day (EVID sleep), and costs the day's readiness a point. */
+        const val SHORT_NIGHT = 6.0
         fun signed(v: Double, d: Int = 0): String {
             val s = BigDecimal(abs(v)).setScale(d, RoundingMode.HALF_UP)
             return (if (s.signum() == 0) "±" else if (v > 0) "+" else "−") + s.toPlainString()
@@ -333,6 +335,33 @@ class Model(
     }
     fun zoneOf(bpm: Double, H: HrProfile = hrProfile()) = if (bpm < H.zones[0]) 0 else if (bpm < H.zones[1]) 1 else if (bpm < H.zones[2]) 2 else 3
 
+    // ---------- heart-rate drift ----------
+    data class Drift(val k: String, val t: Double?, val kind: String, val d: Double, val hr: Double)
+    data class DriftRead(val x: Drift, val n: Int, val was: Double?, val word: String?)
+    /** The second half of minutes 5 to 20 against the first, at a steady pace; null when it cannot be read (model.js driftOf). */
+    private fun driftOf(k: String, c: J): Drift? {
+        val tr = c["tr"] as? List<Double>
+        if (truthy(c["m"]) || tr == null || tr.size < 240) return null
+        val a = tr.subList(60, 150).filter { it != 0.0 }; val b = tr.subList(150, 240).filter { it != 0.0 }
+        if (minOf(a.size, b.size) < 90 * 0.8) return null
+        val mins = (60 until 240 step 12).map { i -> tr.subList(i, i + 12).filter { it != 0.0 } }.filter { it.isNotEmpty() }.map { mean(it)!! }
+        if (mins.max() - mins.min() > 15) return null
+        return Drift(k, c.d("t"), (c["kind"] as? String)?.takeIf { it.isNotEmpty() } ?: "cardio", (mean(b)!! / mean(a)!! - 1) * 100, mean(a + b)!!)
+    }
+    fun drifts(): List<Drift> = cached("DR") { sec("cardio").keys.sortedDescending().flatMap { k -> sec("cardio").list(k).asReversed().mapNotNull { driftOf(k, it) } } }
+    /** One session's drift against up to five of its own kind before it. */
+    fun driftRead(t: Double?): DriftRead? {
+        val all = drifts(); val i = all.indexOfFirst { it.t == t }; if (i < 0) return null
+        val x = all[i]; val before = all.drop(i + 1).filter { it.kind == x.kind }.take(5); val was = if (before.size >= 3) Stats.median(before.map { it.d }) else null
+        return DriftRead(x, before.size, was, if (was == null) null else if (x.d <= was - 1) "less" else if (x.d >= was + 1) "more" else "same")
+    }
+    fun driftWords(D: DriftRead): String {
+        val kind = R.kindNames[R.kinds.indexOf(D.x.kind).let { if (it < 0) R.kinds.size - 1 else it }].lowercase(); val left = 3 - D.n
+        if (D.was == null) return "$left more steady session${if (left == 1) "" else "s"} of the same kind ($kind) and it is read against your own."
+        val u = "your usual ${signed(D.was, 1)}%"
+        return when (D.word) { "less" -> "Less than $u: a sign of better endurance."; "more" -> "More than $u. Heat, a short night or little water do this too."; else -> "Like $u." }
+    }
+
     // ---------- sessions and training load ----------
     data class Load(val load: Double?, val ez: List<Double>? = null, val noLoad: String? = null)
     /** Edwards' zone TRIMP: minutes in each tenth of maximum heart rate from 50% up, times 1 to 5. */
@@ -573,6 +602,26 @@ class Model(
     /** A main meal marked skipped is not due, whatever the hour. */
     fun mealDue(k: String, m: String = nextMeal()) = totals(k, m).n == 0 && !(MAIN_MEALS.contains(m) && mealSkipped(k, m))
 
+    /** The foods logged at a meal on at least half of the days you logged it, over the last 14, each as you last had it; null
+     *  before 4 such days (model.js usualMeal). */
+    class Usual(val items: List<J>, val k: Double)
+    fun usualMeal(m: String, k: String = today): Usual? {
+        val ds = Days.range(14, Days.shift(k, -1)).filter { mealLogged(it, m) }
+        if (ds.size < 4) return null
+        val n = HashMap<String, Int>(); val last = HashMap<String, J>()
+        for (d in ds) {
+            val day = LinkedHashMap<String, J>()
+            for (e in dayFood(d)!!) if (e["m"] == m) { val id = e["id"].toString(); val was = day[id]; day[id] = if (was != null) LinkedHashMap(was).also { it["q"] = was.d("q")!! + e.d("q")!! } else e }
+            for ((id, e) in day) { n[id] = (n[id] ?: 0) + 1; last[id] = e }
+        }
+        val items = n.keys.sorted().filter { n[it]!! >= ds.size * 0.5 }.map { last[it]!! }
+        return if (items.isEmpty()) null else Usual(items, items.fold(0.0) { a, e -> a + e.d("k")!! * e.d("q")!! })
+    }
+    fun usualMealWord(U: Usual): String {
+        val e = U.items[0]
+        return if (U.items.size > 1) "Your usual, ${U.items.size} foods" else "Usual ${(e["n"] as String).replaceFirst(Regex(" \\(.*| /.*"), "").lowercase()}${if (e.d("q") == 1.0) "" else " ×${qtxt(e.d("q")!!)}"}"
+    }
+
     data class Pick(val id: String, val n: String, val kind: String, val q: Double, val p: Double, val k: Double, val score: Double, val own: Double)
     data class Protein(
         val have: Double, val target: Double, val gap: Double, val want: Double, val behind: Boolean, val m: String?, val left: Int, val share: Double,
@@ -687,7 +736,7 @@ class Model(
         }
         if (Rt.delta != null && Rt.delta >= 5) why.add(Why(2.0, "Resting heart rate ${signed(Rt.delta)} bpm above the previous three weeks", "rhr"))
         else if (Rt.delta != null && Rt.delta >= 3) why.add(Why(1.0, "Resting heart rate ${signed(Rt.delta)} bpm above the previous three weeks", "rhr"))
-        if (sl != null && sl < 6) why.add(Why(1.0, "${t1(sl)} h of sleep last night", "sleep"))
+        if (sl != null && sl < SHORT_NIGHT) why.add(Why(1.0, "${t1(sl)} h of sleep last night", "sleep"))
         else { val n3 = range(3, k).mapNotNull(::sleepOn); if (n3.size == 3 && mean(n3)!! < R.ok["sleepAvg"]!!) why.add(Why(1.0, "${t1(mean(n3)!!)} h of sleep a night over the last three", "sleep")) }
         val sx = sec("sleepx")[k]; val sh = sleepStats(28, Days.shift(k, -1)); val shr = sleepHrOn(k)
         if (shr != null && shr != 0.0 && sh.hr != null && sh.hr != 0.0 && shr - sh.hr >= 4) why.add(Why(1.0, "Sleeping heart rate ${r(shr)}, ${r(shr - sh.hr)} above your 4-week average", "rhr"))

@@ -46,7 +46,7 @@ function recLine(r) {
 // drop: the recovery minute that followed this session, shown on its row instead of as a row of its own.
 function recRow(r, mine, drop) {
   const K = REC_KINDS[r.kind], A = recRead(r)?.A;
-  return `<li data-swipe="recdel" data-id="${r.id}"><a class="rowbtn recrow" href="#rec-${r.id}">` +
+  return `<li data-swipe="stdel" data-id="${r.id}"><a class="rowbtn recrow" href="#rec-${r.id}">` +
     `<span class="ri" style="--c:${r.kind === 'cardio' ? 'var(--move)' : r.kind === 'breathe' || r.kind === 'rf' ? 'var(--pro)'
         : r.kind === 'ortho' ? 'var(--sleep)' : 'var(--heart)'}">${ic(K[1] === 'run' ? 'move' : K[1] === 'trend' ? 'insight'
         : K[1] === 'breath' ? 'breathe' : K[1] === 'down' ? 'pulse' : K[1])}</span>
@@ -731,7 +731,8 @@ ACT_HOLD.stureddel = () => {
   recDel(r.id); save(); goBack();
   undoable(`${recTitle(r)} deleted`, () => { recPut(r); undoS?.(); });
 };
-SWIPE.recdel = el => {
+// Its own name: view-records.js has the recdel for the day-by-day records, and one of the two would win.
+SWIPE.stdel = el => {
   const r = recGet(el.dataset.id);
   if (!r) return;
   const undoS = r.who === 'me' ? recRefRemove(r.ref) : null;

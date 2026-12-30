@@ -35,7 +35,7 @@ class SettingsPages(private val c: Core) {
         head("Protein", "protein", "The evidence")
         choose("protein", listOf("std" to "Standard · 1.6 g/kg", "high" to "Higher · 2.0 g/kg"))
         text(if (c.str("protein") == "high") "Worth it when the deficit is large or hunger is the struggle." else "Where the benefit for muscle levels off. Plenty for most.")
-        small("Step up to it"); choose("proteinUp", ONOFF)
+        small("In steps"); choose("proteinUp", ONOFF)
         if (T.step != null || M.proteinRose()) p("<b>${jsStr(T.protein)} g</b> a day now. ${c.F.factOf("protein").word}")
         head("Follow my measured burn", "kcal")
         choose("followBurn", ONOFF) { v -> c.set["followBurn"] = v; c.save(); val t = settled(); c.buzz("tick"); c.toast(if (v == "on") "Following your measured burn once it is reliable. Target ${fmt(t.kcal)} kcal" else "On the formula. Target ${fmt(t.kcal)} kcal") }
@@ -48,7 +48,7 @@ class SettingsPages(private val c: Core) {
         if (fixed) {
             val move = { d: Int -> { c.set["stepFixed"] = hundred(((c.set["stepFixed"] as? Double)?.takeIf { it != 0.0 } ?: now) + 500 * d); c.save(); c.buzz("tick") } }
             amount(c.F.factText("stepTarget"), move(-1), move(1)); text(c.F.sureText("stepTarget"))
-        } else p("<b>${c.F.factText("stepTarget")}</b> today. ${c.F.factOf("stepTarget").word}")
+        } else { p("<b>${c.F.factText("stepTarget")}</b> today. ${c.F.factOf("stepTarget").word}"); text(c.F.sureText("stepTarget")) }
         head("This week")
         table(listOf("Calories ${c.F.sureText("kcal")}", "${c.F.factText("kcal")} kcal", "strong", ""), listOf("Protein", "${c.F.factText("protein")} g", "strong", ""),
             listOf("Live estimate today", "${fmt(L.live)} kcal · ${jsStr(L.liveProtein)} g", "muted", ""), listOf("Next update", Text.wdLong(T.next), "", ""))

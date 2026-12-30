@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -245,5 +246,20 @@ internal fun FeltRow(o: List<PgOpt>, tap: (Int) -> Unit) {
                 Txt(x.l, 13.5.sp, P.ink, FontWeight.SemiBold, Modifier.padding(top = 6.dp), lines = 1)
             }
         }
+    }
+}
+
+/** Bean saying something on a page: a petal for each thing logged on most days, bobbing gently; a tap makes it giggle. */
+@Composable
+internal fun BeanSays(l: String, s: String, n: Int) {
+    val P = LocalPalette.current; val moving = LocalMotion.current; val feel = LocalFeel.current; val scope = rememberCoroutineScope()
+    val now by liveClock(); val poke = remember { Animatable(0f) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(96.dp).semantics { contentDescription = "Bean" }.pointerInput(moving) { detectTapGestures { feel("ok"); if (moving) scope.launch { poke.snapTo(1f); poke.animateTo(0f, tween(1100)) } } }) {
+            val t = if (moving) secs(now) else 0f
+            bean(P, P.accent, center.copy(y = center.y + 2.dp.toPx() * sin(t * 1.6f)), size.minDimension * 0.38f, BeanShape(n.coerceIn(3, 6), 0.02f + 0.02f * n, turn = t * 0.2f), if (moving && t % 4.2f < 0.14f) 0f else 1f, 1f, poke = poke.value, t = t)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) { Txt(l, 16.sp, P.ink, FontWeight.SemiBold); if (s.isNotBlank()) { Spacer(Modifier.height(4.dp)); Txt(s, 13.5.sp, P.good) } }
     }
 }

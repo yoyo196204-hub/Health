@@ -2837,6 +2837,8 @@
   "ortho": 3,
   "live": 2,
   "hrr": 2,
+  "drift": 3,
+  "guided": 2,
   "markers": 2,
   "fitness": 2,
   "rhrrisk": 2,

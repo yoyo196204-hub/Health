@@ -230,6 +230,8 @@ class ParityTest {
             listOf("Zepp", "Fitness", "Shealth", "Polarflow", "My Scale", "com.x.y123", "abcdefghijklmnopqrstu", "", null).map(M::appLabel)))
         val today = M.today
         close("$name wear", e["wear"], listOf(M.wearNote(Days.range(28, today)), M.wearNote(Days.range(28, today), true)))
+        close("$name usual", e["usual"], Ref.get.meals.flatMap { m -> listOf(0, 1, 5).map { n -> M.usualMeal(m, Days.shift(today, -n))?.let { U -> listOf(U.items.map { listOf(it["id"], it["q"]) }, U.k, M.usualMealWord(U)) } } })
+        close("$name drift", e["drift"], M.drifts().map { x -> val D = M.driftRead(x.t)!!; listOf(x.k, x.d, x.hr, n(D.n), D.was, D.word, M.driftWords(D)) })
         close("$name due", e["due"], Ref.get.meals.map { M.mealDue(today, it) })
         close("$name meal", e["meal"], M.nextMeal())
         close("$name recent", e["recent"], M.recentFoods().map { it["id"] })
@@ -267,6 +269,7 @@ class ParityTest {
             Insights.bhAdjust(listOf(0.01, 0.04, 0.03, 0.2, 0.04))))
         close("$name ins day", ins["day"], Days.range(30, today).map { k -> listOf(k, I.lastMealHour(k), I.onsetDev(k), I.setsOn(k), I.kcalOf(k), I.lnHrv(k),
             I.sleepWindow(k)?.let { listOf(it.first, it.second) }, I.linesUp(k)) })
+        close("$name ins guide", ins["guide"], Days.range(30, today).map { k -> I.trainToday(k).let { listOf(it.kind, it.t, it.s) } })
         close("$name ins links", ins["links"], I.allLinks().map { l -> o("id" to l.L.id, "n" to n(l.n), "status" to l.status, "need" to l.need?.let(::n)) + assoc(l.A) +
             o("eff" to l.eff, "elo" to l.elo, "ehi" to l.ehi, "agrees" to l.agrees) })
         val D = I.hrvDrivers()
@@ -367,7 +370,7 @@ class ParityTest {
                 "L" to o("lifts" to n(R.L.lifts), "liftsB" to n(R.L.liftsB), "per" to R.L.per, "who" to R.L.who, "whoB" to R.L.whoB),
                 "moved" to Mv.moved.map(item), "held" to Mv.held.map(item),
                 "rit" to o("moved" to V.moved.map(item), "logged" to V.logged.map { o("id" to it.id, "label" to it.label, "days" to it.days, "n" to n(it.n)) },
-                    "keep" to V.keep?.let { o("t" to it.t, "ev" to it.ev) }, "change" to o("t" to V.change.t, "ev" to V.change.ev), "exp" to V.exp),
+                    "keep" to V.keep?.let { o("t" to it.t, "ev" to it.ev) }, "change" to o("t" to V.change.t, "ev" to V.change.ev), "exp" to V.exp, "say" to V.say, "up" to V.up),
                 "brief" to br(Wk.brief(e)))
         })
         close("$name brief", w["brief"], listOf(br(Wk.brief()), br(Wk.brief(Days.shift(M.today, -7)))))

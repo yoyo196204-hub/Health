@@ -88,10 +88,18 @@ function usualFor(m, n = 3) {
   return [...new Set([...Object.keys(fr).sort((a, b) => fr[b] - fr[a]), ...USUAL[m]])].map(id => food(id)).filter(f => f && !logged.has(f.id)).slice(0, n);
 }
 // One line: yesterday's meal again and your most usual food for it (the + opens the rest). Also on Today's Next card.
+// Foods logged once more on the day shown, with Undo.
+function copyFoods(items, words) {
+  if (!items.length) return;
+  const k = day, added = items.map(({ t, ...x }) => (k === todayKey() ? { ...x, t: Date.now() } : x));
+  (S.food[k] ||= []).push(...added); save(); buzz('ok'); render();
+  toast(`${plural(added.length, 'food')} ${words}`, 5000, { label: 'Undo', fn: () => { const L = S.food[k] || []; for (const x of added) { const j = L.indexOf(x); if (j >= 0) L.splice(j, 1); } if (!L.length) delete S.food[k]; save(); render(); } });
+}
 function mealChips(m, y, mt = totals(day, m), max = 3) {
-  const yt = totals(y, m), chips = [];
-  if (!mt.n && yt.n) chips.push(`<button class="chip" data-act="copy" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Yesterday’s · ${fmt(yt.k)}</button>`);
-  for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push(`<button class="chip" data-act="q" data-m="${m}" data-id="${esc(f.id)}" data-d="1">+ ${esc(f.n.replace(/ \(.*| \/.*/, ''))} <span class="muted">${fmt(f.k)}</span></button>`);
+  const yt = totals(y, m), chips = [], U = mt.n ? null : usualMeal(m, day), has = new Set(U?.items.map(e => e.id));
+  if (U) chips.push(`<button class="chip" data-act="copyusual" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}${esc(usualMealWord(U))} <span class="muted">${fmt(U.k)}</span></button>`);
+  if (!mt.n && yt.n && Math.round(yt.k) !== Math.round(U?.k ?? -1)) chips.push(`<button class="chip" data-act="copy" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Yesterday’s · ${fmt(yt.k)}</button>`);
+  for (const f of usualFor(m, 5).filter(f => !has.has(f.id)).slice(0, chips.length ? 1 : 2)) chips.push(`<button class="chip" data-act="q" data-m="${m}" data-id="${esc(f.id)}" data-d="1">+ ${esc(f.n.replace(/ \(.*| \/.*/, ''))} <span class="muted">${fmt(f.k)}</span></button>`);
   return chips.slice(0, max);
 }
 function mealCard(T, m, label, y) {

@@ -156,7 +156,10 @@ function claims(c) {
   say('verdict', 'train', R.level === 'unknown' ? null : R.level, g('VERDICT_DO')[R.level][0]);
   say('training card', 'train', train(g('EASE')[R.level][0]), g('EASE')[R.level][0]);
   if (c.illness().on) say('illness card', 'train', 'easy', 'Take it easy today');
+  // Hard cardio is only for a day the verdict is at your usual.
+  const G = c.trainToday(); say('cardio', 'train', G.kind === 'hard' ? 'go' : train(G.t), G.t);
   const N = c.nextAction();
+  if (N.id === 'snack') say('Next', 'kcal-day', 'room', N.t);
   say('Next', 'train', N.id === 'session' ? 'session' : null, N.t);
   if (N.id === 'protein') say('Next', 'protein-day', 'more', N.t);
   // The strap's reading of this morning's check, if there was one.

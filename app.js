@@ -349,10 +349,10 @@ const ACT = {
     undoable(`${f.n} removed from your foods`, () => { S.custom.splice(i, 0, f); for (const m in fr) if (fr[m]) S.freq[m][f.id] = fr[m]; });
   },
   copy: el => {
-    const items = S.food[shift(day, -1)].filter(x => x.m === el.dataset.m), added = items.map(x => ({ ...x }));
-    (S.food[day] ||= []).push(...added); save(); buzz('ok'); render();
-    toast(`${plural(added.length, 'food')} copied from yesterday`, 5000, { label: 'Undo', fn: () => { const L = S.food[day] || []; for (const x of added) { const j = L.indexOf(x); if (j >= 0) L.splice(j, 1); } if (!L.length) delete S.food[day]; save(); render(); } });
+    copyFoods((S.food[shift(day, -1)] || []).filter(x => x.m === el.dataset.m), 'copied from yesterday');
   },
+  // The meal as you usually have it (usualMeal, model.js), in one tap.
+  copyusual: el => copyFoods(usualMeal(el.dataset.m, day)?.items || [], `logged for ${mealName(el.dataset.m).toLowerCase()}`),
   day: el => { const d = +el.dataset.d; transition(d < 0 ? 'back' : 'fwd', () => { day = shift(day, d); if (day > todayKey()) day = todayKey(); buzz('tick'); render(); }); },
   today: () => transition('fwd', () => { day = todayKey(); buzz('tick'); render(); }),
   full: () => {

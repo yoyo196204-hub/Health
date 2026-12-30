@@ -149,13 +149,21 @@ function weekRitual(end = weekEnd()) {
     // An experiment that ran in the week: where it stands, in one line.
     const E = self.expList ? expList().find(e => e.start <= end && expLast(e) >= shift(end, -6)) : null, X = E ? expRead(E, end) : null;
     const exp = X ? `${X.C.t}: ${X.done ? EXP_VERDICT[X.verdict].toLowerCase() : `day ${X.day} of ${X.of}`}` : null;
-    return { end, moved: moved.slice(0, 3), logged, keep, change, exp };
+    // What Bean says first: the logging when most of it is there, else what went well, else where to start.
+    const say = food && food.n >= 5 ? `Food logged ${food.n} days of 7. That is what makes the rest work.` : good ? `${good.t}. That one is yours.` : food && food.n ? `Food logged ${food.n} ${food.n === 1 ? 'day' : 'days'} of 7. Next week, one more.` : 'A quiet week. One meal logged is a fresh start.';
+    const up = proteinRose() ? `Protein steps up to ${targets().protein} g now: you reached the last step.` : null;
+    return { end, moved: moved.slice(0, 3), logged, keep, change, exp, say, up };
   });
 }
 function weekSave(end) {
   const W = weekRitual(end);
   S.reviews[end] = { at: Date.now(), m: W.moved.map(x => x.t), l: Object.fromEntries(W.logged.map(x => [x.id, x.n])), keep: W.keep, change: W.change, exp: W.exp };
   S.meta.wk = end;
+}
+// Bean, drawn once: a bubble with a petal for each thing logged on most days, and what it says.
+function beanSays(say, up, petals) {
+  const r = a => 40 * (1 + 0.07 * Math.cos(petals * a)), pts = Array.from({ length: 73 }, (_, i) => { const a = i / 72 * 2 * Math.PI; return `${(50 + r(a) * Math.cos(a)).toFixed(1)},${(50 + r(a) * Math.sin(a)).toFixed(1)}`; });
+  return `<div class="rvbean" data-n="${petals}"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts.join(' ')}"/><ellipse cx="32" cy="29" rx="8" ry="5"/><circle cx="37" cy="48" r="4"/><circle cx="63" cy="48" r="4"/><path d="M42 58q8 8 16 0"/></svg><p><b>${esc(say)}</b>${up ? `<span class="sub">${esc(up)}</span>` : ''}</p></div>`;
 }
 // The sheet. Calm: no figures beyond what moved, the days as dots, and two lines to act on.
 function vRitual(p) {
@@ -164,9 +172,11 @@ function vRitual(p) {
   const moved = W.moved.length ? W.moved.map(x => `<span class="${x.good == null ? '' : x.good ? 'good' : 'bad'}">${esc(x.t)}</span>`).join('') : '<span class="sub">Nothing past day-to-day wobble</span>';
   const one = (h, x, cls) => `<div class="rvone ${cls}"><span class="eyebrow">${h}</span>${x ? `<b>${esc(x.t)}</b>${x.ev && EVID[x.ev] ? why(x.ev, 'Why') : ''}` : '<span class="sub">Nothing clear yet</span>'}</div>`;
   return `${sheetTop(`${lbl(shift(end, -6))} – ${lbl(end)}`, 'Your week', 'ritual')}<div class="ritual">
+    ${beanSays(W.say, W.up, W.logged.filter(x => x.n >= 5).length)}
+    <section class="rvs">${one('One thing to change', W.change, 'change')}</section>
     <section class="rvs"><h3>Moved</h3><div class="rvmoved">${moved}</div></section>
     <section class="rvs"><h3>Logged</h3><div class="rvlog">${W.logged.map(x => `<div class="rvrow"><span>${x.label}</span>${dots(x)}<b class="num">${x.n}<i>/7</i></b></div>`).join('')}</div></section>
-    <section class="rvs rvtwo">${one('Keep', W.keep, 'keep')}${one('Change', W.change, 'change')}</section>
+    <section class="rvs">${one('Keep', W.keep, 'keep')}</section>
     ${W.exp ? `<p class="sub small rvexp"><a href="#review-tests" data-act="popnav">${esc(W.exp)} ›</a></p>` : ''}
     <div class="rowb"><button class="solid" data-act="ritualdone" data-v="${end}">${saved ? 'Save again' : 'Done for this week'}</button></div></div></aside>`;
 }

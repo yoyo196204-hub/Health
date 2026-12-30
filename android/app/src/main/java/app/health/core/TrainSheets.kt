@@ -75,7 +75,7 @@ class TrainSheets(private val c: Core) {
         if (ks.isEmpty() && pending.isEmpty()) { text(if (c.meta["og"] != null || c.ph.call("ogFolder") != null) "No lifting in the last three weeks." else "Sessions you log in openGym appear here with every set. Link openGym in You › Data sources."); return }
         for ((k, s) in pending) table(listOf(s.kind, "watch", "muted", "${Text.wdShort(k)} · ${dur(s.dur / 60)}${s.avg?.takeIf { it != 0.0 }?.let { " · avg ${rnd(it)} bpm" } ?: ""} · sets arrive with openGym’s next backup"))
         fun row(b: Blocks, k: String) { val x = L.sum(k); val og = (c.sec("lifts")[k] as J)["src"] == "og"
-            b.link("", L.dayName(k), "${if (og) "openGym · " else ""}${Text.wdShort(k)} · ${plural(x.sets, "set")} · ${fmt(x.load)} kg${x.mins?.takeIf { it != 0.0 }?.let { " · ${dur(it)}" } ?: ""}${x.h?.avg?.takeIf { it != 0.0 }?.let { " · ${rnd(it)} bpm avg" } ?: ""}${if (x.prs > 0) " · ${plural(x.prs, "best")}" else ""}") { session(k) } }
+            b.link("", L.dayName(k), "${if (og) "openGym · " else ""}${Text.wdShort(k)} · ${plural(x.sets, "set")} · ${fmt(x.load)} kg${x.mins?.takeIf { it != 0.0 }?.let { " · ${dur(it)}" } ?: ""}${x.h?.avg?.takeIf { it != 0.0 }?.let { " · ${rnd(it)} bpm avg" } ?: ""}${if (x.prs > 0) " · ${plural(x.prs, "best")}" else ""}", gone = { dropSession(k) }) { session(k) } }
         ks.take(4).forEach { row(this, it) }
         if (ks.size > 4) more("earlier", "Earlier · ${ks.size - 4}") { ks.drop(4).forEach { row(this, it) } }
     }
@@ -107,7 +107,7 @@ class TrainSheets(private val c: Core) {
                     listOf(L.name(id), listOfNotNull(if (b > 0 && e > b * 1.001) "★ best" else null, sx?.let { Text.shoulder[it] }).joinToString(" · "), if (sx == null || sx == "ok") "good" else "note",
                         ss.filter { it.reps > 0 }.joinToString("  ") { "${if (it.kg != 0.0) "${kg(it.kg)}×" else ""}${jsStr(it.reps)}${if (L.hold(id)) "s" else ""}" } + if (e > 0) " · est. 1RM ${rnd(e)} kg" else "") }.toTypedArray())
                 if (og) text("Edits made in openGym come through on the next read; change it there.")
-                else buttons(Blocks.Btn("Hold to delete", "hold") { val was = c.sec("lifts").remove(k); c.save(); c.close(); c.undoable("Session deleted") { c.sec("lifts")[k] = was } })
+                else buttons(Blocks.Btn("Hold to delete", "hold") { c.close(); dropSession(k) })
             } }
     }
 
@@ -142,6 +142,7 @@ class TrainSheets(private val c: Core) {
     internal fun cardio(): Map<String, Any?> = c.drawn("p-recovery", "", "") {
         val A = M.activityWeek(); val H = M.hrProfile(); val met = A.who >= 150
         val kinds = Ref.get.kinds.zip(Ref.get.kindNames); val kind = strapKind()
+        val G = c.F.I.trainToday(); head(G.t, "guided", "Why"); text(G.s)
         head("Record with the H9")
         seg(kinds, kind) { pick = it; c.buzz("tick") }
         buttons(Blocks.Btn("Start ${kinds.first { it.first == kind }.second.lowercase()}", "solid", wide = true) { c.toWeb(); c.ask("hrworkout", "k" to kind) })
@@ -154,9 +155,12 @@ class TrainSheets(private val c: Core) {
         val list = Days.range(14, c.today).flatMap { k -> M.sessions(k).filter { it.strength != true }.map { k to it } }.reversed()
         if (list.isEmpty()) text("No cardio in the last 14 days. Workouts the watch records arrive here by themselves.")
         fun rows(l: List<Pair<String, Model.Session>>) { for ((k, s) in l) link("", s.kind, "${if (s.src == "strap") "H9" else if (s.src == "manual") "typed" else if (s.corrected == true) "watch, corrected" else "watch"} · ${Text.wdShort(k)}${s.t?.takeIf { it != 0.0 }?.let { " · ${c.clock(it)}" } ?: ""} · ${dur(s.dur / 60)}${
-            s.avg?.takeIf { it != 0.0 }?.let { " · avg ${rnd(it)}, max ${rnd(s.max!!)} bpm" } ?: ""}${if (s.noHr == true) " · no heart rate, counted as moderate" else ""}", who(s), "min", z = if (s.noHr != true && s.z.any { it != 0.0 }) s.z else null) { info(k, s.t, s.src) } }
+            s.avg?.takeIf { it != 0.0 }?.let { " · avg ${rnd(it)}, max ${rnd(s.max!!)} bpm" } ?: ""}${if (s.noHr == true) " · no heart rate, counted as moderate" else ""}", who(s), "min", z = if (s.noHr != true && s.z.any { it != 0.0 }) s.z else null, gone = if (s.src == "watch") null else ({ dropCardio(k, s.i ?: 0) })) { info(k, s.t, s.src) } }
         rows(list.take(4)); if (list.size > 4) more("cardio", "Earlier · ${list.size - 4}") { rows(list.drop(4)) }
         head("Aerobic threshold", "dfa", "From your beats"); threshold(H)
+        head("Heart-rate drift", "drift", "What it says"); val D = M.drifts().firstOrNull()?.let { M.driftRead(it.t) }
+        if (D == null) text("Not read yet. Keep one pace with the strap on for 20 minutes or more.") else {
+            stats(listOf("${signed(D.x.d, 1)}%" to "drift, minutes 5 to 20", rnd(D.x.hr) to "bpm meanwhile", (D.was?.let { "${signed(it, 1)}%" } ?: Facts.DASH) to "your usual")); text(M.driftWords(D)) }
         val K = Strap(M, emptyList(), c.zone).calState; val C = M.calibration(); fun pairs(n: Int, one: String) = "$n $one${if (n == 1) "" else "s"}"
         head("Watch against strap"); link("#strap-cal", when (K.due) { "never" -> "Not calibrated"; "due" -> "Check overdue"; "drift" -> "Drifted: recalibrate"; else -> "Calibrated" },
             "${pairs(C.rest.n, "morning pair")}${C.rest.bias?.let { " (watch ${signed(it, 1)} bpm)" } ?: ""} · ${pairs(C.ex.n, "shared workout")}${C.ex.bias?.let { " (${signed(it, 1)} bpm)" } ?: ""}", tone = when (K.due) { "ok" -> "good"; "never" -> "soft"; else -> "bad" })
@@ -176,14 +180,17 @@ class TrainSheets(private val c: Core) {
                 if (x != null) trace(x)
                 if (s.src != "manual" && s.z.sum() > 0) { share(s.z.zip(ZC)); marks(*s.z.indices.filter { s.z[it] != 0.0 }.map { ZC[it] to "${ZONES[it]} ${mmss(s.z[it])}" }.toTypedArray()) }
                 (x?.get("hrr") as? Double)?.let { p("Heart-rate recovery: <b>${jsStr(it)} bpm</b> in the first minute, from ${jsStr(x["hr0"])}. <a href=\"#why-hrr\">Why</a>") }
+                (if (x != null) M.driftRead(x["t"] as? Double) else null)?.let { p("Drift from minute 5 to 20: <b>${signed(it.x.d, 1)}%</b>. ${M.driftWords(it)} <a href=\"#why-drift\">What it says</a>") }
                 val vt = (x?.get("vt1") as? Double)?.takeIf { it != 0.0 }; val a1 = (x?.get("a1") as? List<List<Double>>).orEmpty().map { it[1] }
                 if (vt != null) p("Aerobic threshold estimate from this session: <b>${jsStr(vt)} bpm</b>. <a href=\"#why-dfa\">How</a>")
                 else if (a1.isNotEmpty()) text("α1 in ${a1.size} windows, from ${Experiments.fixed(a1.min(), 2)} to ${Experiments.fixed(a1.max(), 2)}: it did not cross 0.75 cleanly, so no threshold from this one.")
                 if (src == "watch") text("Recorded by ${s.app ?: "the watch"}. Delete it there; the next sync removes it here too.") else if (src == "manual") text("Typed in, ${if (s.eff == "vig") "vigorous" else "moderate"}.")
-                if (src != "watch") buttons(Blocks.Btn("Hold to delete", "hold") { val l = (c.sec("cardio")[k] as? List<J>).orEmpty(); val i = s.i ?: 0; val was = l.getOrNull(i)
-                    if (was != null) { put(k, l.filterIndexed { j, _ -> j != i }); c.save(); c.close(); c.undoable("Cardio session deleted") { put(k, (c.sec("cardio")[k] as? List<J>).orEmpty().toMutableList().apply { add(minOf(i, size), was) }) } } })
+                if (src != "watch") buttons(Blocks.Btn("Hold to delete", "hold") { c.close(); dropCardio(k, s.i ?: 0) })
             } }
     }
+    private fun dropCardio(k: String, i: Int) { val l = (c.sec("cardio")[k] as? List<J>).orEmpty(); val was = l.getOrNull(i) ?: return
+        put(k, l.filterIndexed { j, _ -> j != i }); c.save(); c.undoable("Cardio session deleted") { put(k, (c.sec("cardio")[k] as? List<J>).orEmpty().toMutableList().apply { add(minOf(i, size), was) }) } }
+    private fun dropSession(k: String) { val was = c.sec("lifts").remove(k) ?: return; c.save(); c.undoable("Lifting session deleted") { c.sec("lifts")[k] = was } }
     /** A saved session's heart rate over time, with the zone edges and its α1 windows marked where they fell. */
     private fun Blocks.trace(x: J) {
         val tr = (x["tr"] as? List<Double>).orEmpty(); val ok = tr.filter { it != 0.0 }; if (ok.size < 4) return

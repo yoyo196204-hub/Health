@@ -206,6 +206,22 @@ class Insights(val M: Model, val zone: ZoneId = ZoneId.systemDefault()) {
     // ---------- what moves your HRV ----------
     private fun tagOn(k: String, t: String): Boolean? = (sec("tags")[k] as? List<Any?>)?.contains(t)
     private fun sessionsVig(k: String) = M.sessions(k).sumOf { ((it.z.getOrNull(2) ?: 0.0) + (it.z.getOrNull(3) ?: 0.0)) / 60 }
+    /** A hard day: 20 minutes or more of vigorous heart rate, or 15 sets or more. */
+    private fun hardOn(k: String) = sessionsVig(k) >= 20 || (setsOn(k) ?: 0.0) >= 15
+    data class Today(val kind: String, val t: String, val s: String)
+    /** How hard cardio should be today (insights.js trainToday): hard only on a day recovery is at your usual. */
+    fun trainToday(k: String = M.today): Today {
+        val L = M.readiness(k).level; val bpm = Model.jsStr(M.hrProfile().zones[1]); val n = range(6, shift(k, -1)).count(::hardOn)
+        fun easy(s: String) = Today("easy", "Easy cardio today", "Stay under $bpm bpm. $s")
+        if (hardOn(k)) return Today("done", "Hard session done", "Keep the rest of today easy, and tomorrow too.")
+        if (M.illness(k).on) return Today("rest", "Take it easy today", "Two nights look like an infection starting. A short walk is enough.")
+        if (L == "easy") return easy("Recovery is well below your usual.")
+        if (L == "care") return easy("Recovery is a little off your usual.")
+        if (hardOn(shift(k, -1))) return easy("Yesterday was hard.")
+        if (n >= 2) return easy("$n hard days this week already.")
+        if (L == "unknown") return Today("feel", "Go by feel", "No recovery reading yet. Under $bpm bpm you can still talk.")
+        return Today("hard", "A good day for hard cardio", "Spend some minutes over $bpm bpm. Recovery is at your usual.")
+    }
     private fun dayKnown(k: String) = M.validDay(k) != false || has("lifts", k) || ((sec("cardio")[k] as? List<Any?>)?.isNotEmpty() ?: false)
     /** insights.js linesUp(): what the last two days hold that is known to move the heart signals, when one is off. */
     fun linesUp(k: String = M.today): String {
@@ -214,7 +230,7 @@ class Insights(val M: Model, val zone: ZoneId = ZoneId.systemDefault()) {
         val prev = listOf(shift(k, -1), shift(k, -2)); val out = ArrayList<String>()
         fun tagged(t: String, ds: List<String>) = ds.any { tagOn(it, t) == true }
         if (tagged("ill", listOf(k, prev[0]))) out.add("feeling ill")
-        prev.firstOrNull { sessionsVig(it) >= 20 || (setsOn(it) ?: 0.0) >= 15 }?.let { out.add("a hard session on ${Facts.dateLabel(it)}") }
+        prev.firstOrNull(::hardOn)?.let { out.add("a hard session on ${Facts.dateLabel(it)}") }
         val late = (listOf(k) + prev).maxOf { d ->
             val v = onsetDev(d); val on = sec("sleepx").m(d).d("on")
             if (v == null || on!! < Stats.median(range(28, shift(d, -1)).mapNotNull { sec("sleepx").m(it).d("on") })!!) 0.0 else v
@@ -235,7 +251,7 @@ class Insights(val M: Model, val zone: ZoneId = ZoneId.systemDefault()) {
         return listOf(
             Factor("hard", "A hard session the day before", "after a hard session", "after other days",
                 "Keep hard days as they are, but note the mornings after: if they stay low for two days, not one, space hard sessions further apart.") { k ->
-                val d = prev(k); if (!dayKnown(d)) null else sessionsVig(d) >= 20 || (setsOn(d) ?: 0.0) >= 15 },
+                val d = prev(k); if (!dayKnown(d)) null else hardOn(d) },
             Factor("load", "Training load in your top third", "after your heaviest training days", "after lighter or rest days",
                 "Alternate a week of your usual load with a week a third lighter, twice (ABAB), checking every morning.") { k ->
                 val d = prev(k); if (top == null || !dayKnown(d)) null else dayLoadOf(d) >= top },

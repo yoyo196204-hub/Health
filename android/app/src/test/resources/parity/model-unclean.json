@@ -10317,6 +10317,153 @@
    "",
    ""
   ],
+  "usual": [
+   [
+    [
+     [
+      "poha",
+      1
+     ]
+    ],
+    81,
+    "Usual pohe"
+   ],
+   [
+    [
+     [
+      "poha",
+      1
+     ]
+    ],
+    81,
+    "Usual pohe"
+   ],
+   [
+    [
+     [
+      "poha",
+      1
+     ]
+    ],
+    81,
+    "Usual pohe"
+   ],
+   [
+    [
+     [
+      "dal",
+      1
+     ],
+     [
+      "paneer",
+      1
+     ],
+     [
+      "rice",
+      2
+     ]
+    ],
+    222,
+    "Your usual, 3 foods"
+   ],
+   [
+    [
+     [
+      "dal",
+      1
+     ],
+     [
+      "paneer",
+      1
+     ],
+     [
+      "rice",
+      2
+     ]
+    ],
+    222,
+    "Your usual, 3 foods"
+   ],
+   [
+    [
+     [
+      "dal",
+      1
+     ],
+     [
+      "paneer",
+      1
+     ],
+     [
+      "rice",
+      2
+     ]
+    ],
+    222,
+    "Your usual, 3 foods"
+   ],
+   [
+    [
+     [
+      "chai",
+      2
+     ]
+    ],
+    54,
+    "Usual chai ×2"
+   ],
+   [
+    [
+     [
+      "chai",
+      2
+     ]
+    ],
+    54,
+    "Usual chai ×2"
+   ],
+   [
+    [
+     [
+      "chai",
+      2
+     ]
+    ],
+    54,
+    "Usual chai ×2"
+   ],
+   [
+    [
+     [
+      "roti",
+      4
+     ]
+    ],
+    120,
+    "Usual roti ×4"
+   ],
+   [
+    [
+     [
+      "roti",
+      5
+     ]
+    ],
+    150,
+    "Usual roti ×5"
+   ],
+   [
+    [
+     [
+      "roti",
+      3
+     ]
+    ],
+    90,
+    "Usual roti ×3"
+   ]
+  ],
+  "drift": [],
   "due": [
    false,
    false,
@@ -11000,6 +11147,158 @@
       312
      ],
      ""
+    ]
+   ],
+   "guide": [
+    [
+     "hard",
+     "A good day for hard cardio",
+     "Spend some minutes over 139 bpm. Recovery is at your usual."
+    ],
+    [
+     "hard",
+     "A good day for hard cardio",
+     "Spend some minutes over 139 bpm. Recovery is at your usual."
+    ],
+    [
+     "hard",
+     "A good day for hard cardio",
+     "Spend some minutes over 139 bpm. Recovery is at your usual."
+    ],
+    [
+     "done",
+     "Hard session done",
+     "Keep the rest of today easy, and tomorrow too."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. Yesterday was hard."
+    ],
+    [
+     "hard",
+     "A good day for hard cardio",
+     "Spend some minutes over 139 bpm. Recovery is at your usual."
+    ],
+    [
+     "done",
+     "Hard session done",
+     "Keep the rest of today easy, and tomorrow too."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. Yesterday was hard."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. 2 hard days this week already."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. 2 hard days this week already."
+    ],
+    [
+     "done",
+     "Hard session done",
+     "Keep the rest of today easy, and tomorrow too."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. Yesterday was hard."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. 2 hard days this week already."
+    ],
+    [
+     "done",
+     "Hard session done",
+     "Keep the rest of today easy, and tomorrow too."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. Yesterday was hard."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. 2 hard days this week already."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. 2 hard days this week already."
+    ],
+    [
+     "done",
+     "Hard session done",
+     "Keep the rest of today easy, and tomorrow too."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. Yesterday was hard."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. 2 hard days this week already."
+    ],
+    [
+     "done",
+     "Hard session done",
+     "Keep the rest of today easy, and tomorrow too."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. Yesterday was hard."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. 2 hard days this week already."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. 2 hard days this week already."
+    ],
+    [
+     "done",
+     "Hard session done",
+     "Keep the rest of today easy, and tomorrow too."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. Yesterday was hard."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. 2 hard days this week already."
+    ],
+    [
+     "done",
+     "Hard session done",
+     "Keep the rest of today easy, and tomorrow too."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. Yesterday was hard."
+    ],
+    [
+     "easy",
+     "Easy cardio today",
+     "Stay under 139 bpm. 2 hard days this week already."
     ]
    ],
    "links": [
@@ -20764,7 +21063,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -20937,7 +21236,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -24376,7 +24675,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -24549,7 +24848,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -27988,7 +28287,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -28161,7 +28460,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -31600,7 +31899,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -31773,7 +32072,3619 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Build dev. Everything stays on this device."
+    },
+    "checksB": {
+     "bad": false,
+     "t": "Data checks",
+     "s": "All 24 passed"
+    }
+   },
+   {
+    "hm": "16:30",
+    "today": {
+     "greet": "Good afternoon",
+     "date": "Friday, 20 November",
+     "next": {
+      "id": "session",
+      "c": "move",
+      "icon": "train",
+      "t": "Day B is due",
+      "s": "",
+      "b": "Start session",
+      "go": {
+       "act": "nextgo",
+       "d": {}
+      }
+     },
+     "rec": {
+      "f": 0.82,
+      "v": "82",
+      "u": "2 of 4 signals",
+      "l": "Ready",
+      "z": "go"
+     },
+     "fuel": {
+      "f": 0.24833333333333332,
+      "v": "1,353",
+      "u": "left",
+      "over": false,
+      "eaten": 447,
+      "target": 1800
+     },
+     "sleep": {
+      "f": 1.0444444444444445,
+      "v": "9:24",
+      "u": "hours",
+      "l": "Enough",
+      "need": 9,
+      "manual": false
+     },
+     "line2": "Protein 49 g left · 3,377 steps",
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "n": 1,
+       "k": 81,
+       "p": 6,
+       "due": false,
+       "icon": "sunrise"
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "n": 3,
+       "k": 222,
+       "p": 35,
+       "due": false,
+       "icon": "sun"
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "n": 1,
+       "k": 54,
+       "p": 6,
+       "due": true,
+       "icon": "cup"
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "n": 1,
+       "k": 90,
+       "p": 9,
+       "due": false,
+       "icon": "moon"
+      }
+     ],
+     "weight": {
+      "today": 93.2,
+      "trend": "93.3",
+      "rate": null,
+      "spark": [
+       [
+        0,
+        93.6
+       ],
+       [
+        5,
+        93.56
+       ],
+       [
+        10,
+        93.49
+       ],
+       [
+        15,
+        93.41
+       ],
+       [
+        19,
+        93.35
+       ]
+      ],
+      "span": 19
+     },
+     "steps": {
+      "v": 3377,
+      "goal": 4400,
+      "active": 100
+     },
+     "insights": [
+      {
+       "t": "Weekends run 206 kcal higher",
+       "c": "fuel",
+       "href": "#review-energy"
+      },
+      {
+       "t": "More steps is your biggest lever",
+       "c": "heart",
+       "href": "#review-long"
+      }
+     ],
+     "start": null,
+     "pet": true
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.265,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.2816666666666667,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.2816666666666667,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.265,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.24833333333333332,
+       "c": "fuel",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1353,
+      "over": false,
+      "eaten": 447,
+      "target": 1800,
+      "f": 0.24833333333333332,
+      "targetTxt": "1,800",
+      "targetSure": "Textbook formula · 21 complete days so far",
+      "burn": "–",
+      "burnSure": "19 complete days · not enough yet",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 56,
+        "of": 105,
+        "f": 0.5333333333333333
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 20,
+        "of": 30,
+        "f": 0.6666666666666666
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "Breakfast and dinner were light on protein. 49 g protein to go. 1 scoop whey protein + 1 katori matki usal + 1 katori dahi gives 39 g for 380 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 11,
+      "full": 5,
+      "part": 0.6,
+      "at": 10.5,
+      "crossed": false,
+      "p": 56,
+      "target": 105
+     },
+     "due": null,
+     "find": {
+      "m": "snack",
+      "l": "Find snacks"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 81,
+       "p": 6,
+       "per": 30,
+       "pOk": false,
+       "n": 1,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 81,
+         "k1": 81,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 222,
+       "p": 35,
+       "per": 30,
+       "pOk": true,
+       "n": 3,
+       "rows": [
+        {
+         "i": 1,
+         "id": "dal",
+         "n": "Dal",
+         "s": "1 katori · 9 g protein",
+         "kc": 48,
+         "k1": 48,
+         "p1": 9,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 2,
+         "id": "rice",
+         "n": "Rice",
+         "s": "2 × 100 g · 6 g protein",
+         "kc": 78,
+         "k1": 39,
+         "p1": 3,
+         "q": 2,
+         "u": "100 g"
+        },
+        {
+         "i": 3,
+         "id": "paneer",
+         "n": "Paneer",
+         "s": "1 katori · 20 g protein",
+         "kc": 96,
+         "k1": 96,
+         "p1": 20,
+         "q": 1,
+         "u": "1 katori"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 54,
+       "p": 6,
+       "per": 0,
+       "pOk": false,
+       "n": 1,
+       "rows": [
+        {
+         "i": 4,
+         "id": "chai",
+         "n": "Chai",
+         "s": "2 × cup · 6 g protein",
+         "kc": 54,
+         "k1": 27,
+         "p1": 3,
+         "q": 2,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 90,
+       "p": 9,
+       "per": 30,
+       "pOk": false,
+       "n": 1,
+       "rows": [
+        {
+         "i": 5,
+         "id": "roti",
+         "n": "Roti",
+         "s": "3 × medium · 9 g protein",
+         "kc": 90,
+         "k1": 30,
+         "p1": 3,
+         "q": 3,
+         "u": "1 medium"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": {
+      "done": true,
+      "t": "Counts toward learning your burn."
+     },
+     "split": {
+      "per": 30,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 6,
+        "f": 0.2
+       },
+       {
+        "l": "Lunch",
+        "p": 35,
+        "f": 1.1666666666666667
+       },
+       {
+        "l": "Dinner",
+        "p": 9,
+        "f": 0.3
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 81,
+        "pct": 18
+       },
+       {
+        "l": "Lunch",
+        "k": 222,
+        "pct": 50
+       },
+       {
+        "l": "Snacks",
+        "k": 54,
+        "pct": 12
+       },
+       {
+        "l": "Dinner",
+        "k": 90,
+        "pct": 20
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "14 of 42 main meals reached 30 g. Breakfast short most, by about 24 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      }
+     ]
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0.265,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0.2816666666666667,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0.2816666666666667,
+       "c": "fuel",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0.265,
+       "c": "fuel",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0.24833333333333332,
+       "c": "fuel",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": true
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1323,
+      "over": false,
+      "eaten": 477,
+      "target": 1800,
+      "f": 0.265,
+      "targetTxt": "1,800",
+      "targetSure": "Textbook formula · 21 complete days so far",
+      "burn": "–",
+      "burnSure": "19 complete days · not enough yet",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 59,
+        "of": 105,
+        "f": 0.5619047619047619
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 22,
+        "of": 30,
+        "f": 0.7333333333333333
+       }
+      ],
+      "known": "Carbs and fat known for 0% of the day's energy.",
+      "coach": "46 g protein to go. 1 scoop whey protein + 1 katori matki usal + 1 katori dahi gives 39 g for 380 kcal.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 11,
+      "full": 5,
+      "part": 0.9,
+      "at": 10.5,
+      "crossed": false,
+      "p": 59,
+      "target": 105
+     },
+     "due": null,
+     "find": {
+      "m": "snack",
+      "l": "Find snacks"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 81,
+       "p": 6,
+       "per": 30,
+       "pOk": false,
+       "n": 1,
+       "rows": [
+        {
+         "i": 0,
+         "id": "poha",
+         "n": "Pohe",
+         "s": "1 plate · 6 g protein",
+         "kc": 81,
+         "k1": 81,
+         "p1": 6,
+         "q": 1,
+         "u": "1 plate"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Oats, plain",
+         "s": "155",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "oats",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 222,
+       "p": 35,
+       "per": 30,
+       "pOk": true,
+       "n": 3,
+       "rows": [
+        {
+         "i": 1,
+         "id": "dal",
+         "n": "Dal",
+         "s": "1 katori · 9 g protein",
+         "kc": 48,
+         "k1": 48,
+         "p1": 9,
+         "q": 1,
+         "u": "1 katori"
+        },
+        {
+         "i": 2,
+         "id": "rice",
+         "n": "Rice",
+         "s": "2 × 100 g · 6 g protein",
+         "kc": 78,
+         "k1": 39,
+         "p1": 3,
+         "q": 2,
+         "u": "100 g"
+        },
+        {
+         "i": 3,
+         "id": "paneer",
+         "n": "Paneer",
+         "s": "1 katori · 20 g protein",
+         "kc": 96,
+         "k1": 96,
+         "p1": 20,
+         "q": 1,
+         "u": "1 katori"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": true
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 54,
+       "p": 6,
+       "per": 0,
+       "pOk": false,
+       "n": 1,
+       "rows": [
+        {
+         "i": 4,
+         "id": "chai",
+         "n": "Chai",
+         "s": "2 × cup · 6 g protein",
+         "kc": 54,
+         "k1": 27,
+         "p1": 3,
+         "q": 2,
+         "u": "1 cup"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 120,
+       "p": 12,
+       "per": 30,
+       "pOk": false,
+       "n": 1,
+       "rows": [
+        {
+         "i": 5,
+         "id": "roti",
+         "n": "Roti",
+         "s": "4 × medium · 12 g protein",
+         "kc": 120,
+         "k1": 30,
+         "p1": 3,
+         "q": 4,
+         "u": "1 medium"
+        }
+       ],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Add today",
+     "full": {
+      "done": true,
+      "t": "Counts toward learning your burn."
+     },
+     "split": {
+      "per": 30,
+      "pbars": [
+       {
+        "l": "Breakfast",
+        "p": 6,
+        "f": 0.2
+       },
+       {
+        "l": "Lunch",
+        "p": 35,
+        "f": 1.1666666666666667
+       },
+       {
+        "l": "Dinner",
+        "p": 12,
+        "f": 0.4
+       }
+      ],
+      "kcal": [
+       {
+        "l": "Breakfast",
+        "k": 81,
+        "pct": 17
+       },
+       {
+        "l": "Lunch",
+        "k": 222,
+        "pct": 47
+       },
+       {
+        "l": "Snacks",
+        "k": 54,
+        "pct": 11
+       },
+       {
+        "l": "Dinner",
+        "k": 120,
+        "pct": 25
+       }
+      ]
+     },
+     "lines": [
+      {
+       "t": "Protein at each meal, 14 days",
+       "s": "14 of 42 main meals reached 30 g. Breakfast short most, by about 24 g.",
+       "href": "",
+       "icon": "bolt",
+       "c": "pro"
+      }
+     ]
+    },
+    "heart": {
+     "sub": "rec",
+     "cardio": null,
+     "am": null,
+     "rest": 71,
+     "eyebrow": "Resting 71 · max 184 bpm",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "go",
+      "zone": "Ready",
+      "head": "Train as planned",
+      "sub": "Nothing in your data argues against it.",
+      "ring": {
+       "f": 0.82,
+       "v": "82",
+       "u": "",
+       "l": "recovery"
+      },
+      "pips": [
+       {
+        "l": "HRV",
+        "on": false
+       },
+       {
+        "l": "Resting HR",
+        "on": true
+       },
+       {
+        "l": "Sleep",
+        "on": true
+       },
+       {
+        "l": "Breathing",
+        "on": false
+       }
+      ],
+      "parts": [
+       {
+        "l": "Resting HR",
+        "note": "watch",
+        "v": "73 bpm",
+        "z": -0.6638749578764599,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "need about 9 h",
+        "v": "9h 24m",
+        "z": 0.4444444444444448,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "2 of 4 signals · fairly sure. No strap morning check since you paired it.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": {
+       "t": "Start morning check",
+       "go": {
+        "act": "amstart",
+        "d": {}
+       }
+      },
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "72",
+        "resting, 7 days"
+       ],
+       [
+        "−0.1",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         71,
+         1
+        ],
+        [
+         1,
+         72,
+         1
+        ],
+        [
+         2,
+         72,
+         1
+        ],
+        [
+         3,
+         71,
+         1
+        ],
+        [
+         4,
+         74,
+         1
+        ],
+        [
+         5,
+         74,
+         1
+        ],
+        [
+         6,
+         74,
+         1
+        ],
+        [
+         7,
+         74,
+         1
+        ],
+        [
+         8,
+         74,
+         1
+        ],
+        [
+         9,
+         73,
+         1
+        ],
+        [
+         10,
+         71,
+         1
+        ],
+        [
+         11,
+         70,
+         1
+        ],
+        [
+         12,
+         71,
+         1
+        ],
+        [
+         13,
+         70,
+         1
+        ],
+        [
+         14,
+         70,
+         1
+        ],
+        [
+         15,
+         72,
+         1
+        ],
+        [
+         16,
+         71,
+         1
+        ],
+        [
+         17,
+         73,
+         1
+        ],
+        [
+         18,
+         72,
+         1
+        ],
+        [
+         19,
+         73,
+         1
+        ],
+        [
+         20,
+         71,
+         1
+        ],
+        [
+         21,
+         74,
+         1
+        ],
+        [
+         22,
+         71,
+         1
+        ],
+        [
+         23,
+         71,
+         1
+        ],
+        [
+         24,
+         74,
+         1
+        ],
+        [
+         25,
+         70,
+         1
+        ],
+        [
+         26,
+         72,
+         1
+        ],
+        [
+         27,
+         70,
+         1
+        ],
+        [
+         28,
+         74,
+         1
+        ],
+        [
+         29,
+         73,
+         1
+        ]
+       ],
+       "line": [],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": false,
+       "read": [
+        "22 Oct · resting 71 bpm",
+        "23 Oct · resting 72 bpm",
+        "24 Oct · resting 72 bpm",
+        "25 Oct · resting 71 bpm",
+        "26 Oct · resting 74 bpm",
+        "27 Oct · resting 74 bpm",
+        "28 Oct · resting 74 bpm",
+        "29 Oct · resting 74 bpm",
+        "30 Oct · resting 74 bpm",
+        "31 Oct · resting 73 bpm",
+        "1 Nov · resting 71 bpm",
+        "2 Nov · resting 70 bpm",
+        "3 Nov · resting 71 bpm",
+        "4 Nov · resting 70 bpm",
+        "5 Nov · resting 70 bpm",
+        "6 Nov · resting 72 bpm",
+        "7 Nov · resting 71 bpm",
+        "8 Nov · resting 73 bpm",
+        "9 Nov · resting 72 bpm",
+        "10 Nov · resting 73 bpm",
+        "11 Nov · resting 71 bpm",
+        "12 Nov · resting 74 bpm",
+        "13 Nov · resting 71 bpm",
+        "14 Nov · resting 71 bpm",
+        "15 Nov · resting 74 bpm",
+        "16 Nov · resting 70 bpm",
+        "17 Nov · resting 72 bpm",
+        "18 Nov · resting 70 bpm",
+        "19 Nov · resting 74 bpm",
+        "20 Nov · resting 73 bpm"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From the watch alone until 5 mornings have both a morning check and a watch reading; mixing them earlier would show the change of device as a change in you.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: HRV needs 14 more nights of baseline.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": {
+       "n": 14,
+       "x": [
+        "7 Nov",
+        "13 Nov",
+        "20 Nov"
+       ],
+       "dots": [],
+       "line": [],
+       "bars": [
+        [
+         0,
+         9.4,
+         "ok"
+        ],
+        [
+         1,
+         9.4,
+         "ok"
+        ],
+        [
+         2,
+         9.4,
+         "ok"
+        ],
+        [
+         3,
+         9.4,
+         "ok"
+        ],
+        [
+         4,
+         9.4,
+         "ok"
+        ],
+        [
+         5,
+         9.4,
+         "ok"
+        ],
+        [
+         6,
+         9.4,
+         "ok"
+        ],
+        [
+         7,
+         9.4,
+         "ok"
+        ],
+        [
+         8,
+         9.4,
+         "ok"
+        ],
+        [
+         9,
+         9.4,
+         "ok"
+        ],
+        [
+         10,
+         9.4,
+         "ok"
+        ],
+        [
+         11,
+         9.4,
+         "ok"
+        ],
+        [
+         12,
+         9.4,
+         "ok"
+        ],
+        [
+         13,
+         9.4,
+         "ok"
+        ]
+       ],
+       "band": null,
+       "goal": 7,
+       "zero": true,
+       "dp": 1,
+       "c": "sleep",
+       "now": false,
+       "read": [
+        "Sat, 7 Nov · 9.4 h",
+        "Sun, 8 Nov · 9.4 h",
+        "Mon, 9 Nov · 9.4 h",
+        "Tue, 10 Nov · 9.4 h",
+        "Wed, 11 Nov · 9.4 h",
+        "Thu, 12 Nov · 9.4 h",
+        "Fri, 13 Nov · 9.4 h",
+        "Sat, 14 Nov · 9.4 h",
+        "Sun, 15 Nov · 9.4 h",
+        "Mon, 16 Nov · 9.4 h",
+        "Tue, 17 Nov · 9.4 h",
+        "Wed, 18 Nov · 9.4 h",
+        "Thu, 19 Nov · 9.4 h",
+        "Fri, 20 Nov · 9.4 h"
+       ],
+       "last": 13
+      },
+      "text": "9.4 h a night · regularity 90 (more regular than most). Weekends run 1.5 h later: wake within an hour of your weekday time.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "y0": -60,
+       "y1": 480,
+       "step": 120,
+       "on": 8,
+       "off": 328,
+       "bars": [
+        [
+         0,
+         -8,
+         312,
+         0
+        ],
+        [
+         1,
+         -7,
+         313,
+         0
+        ],
+        [
+         2,
+         83,
+         403,
+         1
+        ],
+        [
+         3,
+         80,
+         400,
+         1
+        ],
+        [
+         4,
+         8,
+         328,
+         0
+        ],
+        [
+         5,
+         18,
+         338,
+         0
+        ],
+        [
+         6,
+         -4,
+         316,
+         0
+        ],
+        [
+         7,
+         -6,
+         314,
+         0
+        ],
+        [
+         8,
+         -4,
+         316,
+         0
+        ],
+        [
+         9,
+         100,
+         420,
+         1
+        ],
+        [
+         10,
+         87,
+         407,
+         1
+        ],
+        [
+         11,
+         4,
+         324,
+         0
+        ],
+        [
+         12,
+         20,
+         340,
+         0
+        ],
+        [
+         13,
+         3,
+         323,
+         0
+        ],
+        [
+         14,
+         10,
+         330,
+         0
+        ],
+        [
+         15,
+         13,
+         333,
+         0
+        ],
+        [
+         16,
+         92,
+         412,
+         1
+        ],
+        [
+         17,
+         92,
+         412,
+         1
+        ],
+        [
+         18,
+         -8,
+         312,
+         0
+        ],
+        [
+         19,
+         -3,
+         317,
+         0
+        ],
+        [
+         20,
+         14,
+         334,
+         0
+        ],
+        [
+         21,
+         19,
+         339,
+         0
+        ],
+        [
+         22,
+         -5,
+         315,
+         0
+        ],
+        [
+         23,
+         108,
+         428,
+         1
+        ],
+        [
+         24,
+         95,
+         415,
+         1
+        ],
+        [
+         25,
+         -6,
+         314,
+         0
+        ],
+        [
+         26,
+         -4,
+         316,
+         0
+        ],
+        [
+         27,
+         8,
+         328,
+         0
+        ],
+        [
+         28,
+         -5,
+         315,
+         0
+        ],
+        [
+         29,
+         -8,
+         312,
+         0
+        ]
+       ],
+       "read": [
+        "Thu, 22 Oct · 23:52–05:12",
+        "Fri, 23 Oct · 23:53–05:13",
+        "Sat, 24 Oct · 01:23–06:43",
+        "Sun, 25 Oct · 01:20–06:40",
+        "Mon, 26 Oct · 00:08–05:28",
+        "Tue, 27 Oct · 00:18–05:38",
+        "Wed, 28 Oct · 23:56–05:16",
+        "Thu, 29 Oct · 23:54–05:14",
+        "Fri, 30 Oct · 23:56–05:16",
+        "Sat, 31 Oct · 01:40–07:00",
+        "Sun, 1 Nov · 01:27–06:47",
+        "Mon, 2 Nov · 00:04–05:24",
+        "Tue, 3 Nov · 00:20–05:40",
+        "Wed, 4 Nov · 00:03–05:23",
+        "Thu, 5 Nov · 00:10–05:30",
+        "Fri, 6 Nov · 00:13–05:33",
+        "Sat, 7 Nov · 01:32–06:52",
+        "Sun, 8 Nov · 01:32–06:52",
+        "Mon, 9 Nov · 23:52–05:12",
+        "Tue, 10 Nov · 23:57–05:17",
+        "Wed, 11 Nov · 00:14–05:34",
+        "Thu, 12 Nov · 00:19–05:39",
+        "Fri, 13 Nov · 23:55–05:15",
+        "Sat, 14 Nov · 01:48–07:08",
+        "Sun, 15 Nov · 01:35–06:55",
+        "Mon, 16 Nov · 23:54–05:14",
+        "Tue, 17 Nov · 23:56–05:16",
+        "Wed, 18 Nov · 00:08–05:28",
+        "Thu, 19 Nov · 23:55–05:15",
+        "Fri, 20 Nov · 23:52–05:12"
+       ],
+       "last": 29,
+       "usual": "usual 00:08–05:28"
+      },
+      "nights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov",
+        "h": "9.4 h",
+        "t": "23:52–05:12",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov",
+        "h": "9.4 h",
+        "t": "23:55–05:15",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov",
+        "h": "9.4 h",
+        "t": "00:08–05:28",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov",
+        "h": "9.4 h",
+        "t": "23:56–05:16",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov",
+        "h": "9.4 h",
+        "t": "23:54–05:14",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov",
+        "h": "9.4 h",
+        "t": "01:35–06:55",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov",
+        "h": "9.4 h",
+        "t": "01:48–07:08",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       }
+      ],
+      "screen": null,
+      "night": null
+     },
+     "watch": "121 days"
+    },
+    "heartN": {
+     "sub": "rec",
+     "cardio": null,
+     "am": null,
+     "rest": 71,
+     "eyebrow": "Resting 71 · max 184 bpm",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": {
+      "busy": false,
+      "bad": false,
+      "lag": false,
+      "t": "Not synced"
+     },
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "go",
+      "zone": "Ready",
+      "head": "Train as planned",
+      "sub": "Nothing in your data argues against it.",
+      "ring": {
+       "f": 0.82,
+       "v": "82",
+       "u": "",
+       "l": "recovery"
+      },
+      "pips": [
+       {
+        "l": "HRV",
+        "on": false
+       },
+       {
+        "l": "Resting HR",
+        "on": true
+       },
+       {
+        "l": "Sleep",
+        "on": true
+       },
+       {
+        "l": "Breathing",
+        "on": false
+       }
+      ],
+      "parts": [
+       {
+        "l": "Resting HR",
+        "note": "watch",
+        "v": "73 bpm",
+        "z": -0.6638749578764599,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "need about 9 h",
+        "v": "9h 24m",
+        "z": 0.4444444444444448,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "2 of 4 signals · fairly sure. No strap morning check since you paired it.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": {
+       "t": "Start morning check",
+       "go": {
+        "act": "amstart",
+        "d": {}
+       }
+      },
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "72",
+        "resting, 7 days"
+       ],
+       [
+        "−0.1",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         71,
+         1
+        ],
+        [
+         1,
+         72,
+         1
+        ],
+        [
+         2,
+         72,
+         1
+        ],
+        [
+         3,
+         71,
+         1
+        ],
+        [
+         4,
+         74,
+         1
+        ],
+        [
+         5,
+         74,
+         1
+        ],
+        [
+         6,
+         74,
+         1
+        ],
+        [
+         7,
+         74,
+         1
+        ],
+        [
+         8,
+         74,
+         1
+        ],
+        [
+         9,
+         73,
+         1
+        ],
+        [
+         10,
+         71,
+         1
+        ],
+        [
+         11,
+         70,
+         1
+        ],
+        [
+         12,
+         71,
+         1
+        ],
+        [
+         13,
+         70,
+         1
+        ],
+        [
+         14,
+         70,
+         1
+        ],
+        [
+         15,
+         72,
+         1
+        ],
+        [
+         16,
+         71,
+         1
+        ],
+        [
+         17,
+         73,
+         1
+        ],
+        [
+         18,
+         72,
+         1
+        ],
+        [
+         19,
+         73,
+         1
+        ],
+        [
+         20,
+         71,
+         1
+        ],
+        [
+         21,
+         74,
+         1
+        ],
+        [
+         22,
+         71,
+         1
+        ],
+        [
+         23,
+         71,
+         1
+        ],
+        [
+         24,
+         74,
+         1
+        ],
+        [
+         25,
+         70,
+         1
+        ],
+        [
+         26,
+         72,
+         1
+        ],
+        [
+         27,
+         70,
+         1
+        ],
+        [
+         28,
+         74,
+         1
+        ],
+        [
+         29,
+         73,
+         1
+        ]
+       ],
+       "line": [],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 0,
+       "c": "heart",
+       "now": false,
+       "read": [
+        "22 Oct · resting 71 bpm",
+        "23 Oct · resting 72 bpm",
+        "24 Oct · resting 72 bpm",
+        "25 Oct · resting 71 bpm",
+        "26 Oct · resting 74 bpm",
+        "27 Oct · resting 74 bpm",
+        "28 Oct · resting 74 bpm",
+        "29 Oct · resting 74 bpm",
+        "30 Oct · resting 74 bpm",
+        "31 Oct · resting 73 bpm",
+        "1 Nov · resting 71 bpm",
+        "2 Nov · resting 70 bpm",
+        "3 Nov · resting 71 bpm",
+        "4 Nov · resting 70 bpm",
+        "5 Nov · resting 70 bpm",
+        "6 Nov · resting 72 bpm",
+        "7 Nov · resting 71 bpm",
+        "8 Nov · resting 73 bpm",
+        "9 Nov · resting 72 bpm",
+        "10 Nov · resting 73 bpm",
+        "11 Nov · resting 71 bpm",
+        "12 Nov · resting 74 bpm",
+        "13 Nov · resting 71 bpm",
+        "14 Nov · resting 71 bpm",
+        "15 Nov · resting 74 bpm",
+        "16 Nov · resting 70 bpm",
+        "17 Nov · resting 72 bpm",
+        "18 Nov · resting 70 bpm",
+        "19 Nov · resting 74 bpm",
+        "20 Nov · resting 73 bpm"
+       ],
+       "last": 29
+      },
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From the watch alone until 5 mornings have both a morning check and a watch reading; mixing them earlier would show the change of device as a change in you.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: HRV needs 14 more nights of baseline.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": {
+       "n": 14,
+       "x": [
+        "7 Nov",
+        "13 Nov",
+        "20 Nov"
+       ],
+       "dots": [],
+       "line": [],
+       "bars": [
+        [
+         0,
+         9.4,
+         "ok"
+        ],
+        [
+         1,
+         9.4,
+         "ok"
+        ],
+        [
+         2,
+         9.4,
+         "ok"
+        ],
+        [
+         3,
+         9.4,
+         "ok"
+        ],
+        [
+         4,
+         9.4,
+         "ok"
+        ],
+        [
+         5,
+         9.4,
+         "ok"
+        ],
+        [
+         6,
+         9.4,
+         "ok"
+        ],
+        [
+         7,
+         9.4,
+         "ok"
+        ],
+        [
+         8,
+         9.4,
+         "ok"
+        ],
+        [
+         9,
+         9.4,
+         "ok"
+        ],
+        [
+         10,
+         9.4,
+         "ok"
+        ],
+        [
+         11,
+         9.4,
+         "ok"
+        ],
+        [
+         12,
+         9.4,
+         "ok"
+        ],
+        [
+         13,
+         9.4,
+         "ok"
+        ]
+       ],
+       "band": null,
+       "goal": 7,
+       "zero": true,
+       "dp": 1,
+       "c": "sleep",
+       "now": false,
+       "read": [
+        "Sat, 7 Nov · 9.4 h",
+        "Sun, 8 Nov · 9.4 h",
+        "Mon, 9 Nov · 9.4 h",
+        "Tue, 10 Nov · 9.4 h",
+        "Wed, 11 Nov · 9.4 h",
+        "Thu, 12 Nov · 9.4 h",
+        "Fri, 13 Nov · 9.4 h",
+        "Sat, 14 Nov · 9.4 h",
+        "Sun, 15 Nov · 9.4 h",
+        "Mon, 16 Nov · 9.4 h",
+        "Tue, 17 Nov · 9.4 h",
+        "Wed, 18 Nov · 9.4 h",
+        "Thu, 19 Nov · 9.4 h",
+        "Fri, 20 Nov · 9.4 h"
+       ],
+       "last": 13
+      },
+      "text": "9.4 h a night · regularity 90 (more regular than most). Weekends run 1.5 h later: wake within an hour of your weekday time.",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": {
+       "n": 30,
+       "x": [
+        "22 Oct",
+        "5 Nov",
+        "20 Nov"
+       ],
+       "y0": -60,
+       "y1": 480,
+       "step": 120,
+       "on": 8,
+       "off": 328,
+       "bars": [
+        [
+         0,
+         -8,
+         312,
+         0
+        ],
+        [
+         1,
+         -7,
+         313,
+         0
+        ],
+        [
+         2,
+         83,
+         403,
+         1
+        ],
+        [
+         3,
+         80,
+         400,
+         1
+        ],
+        [
+         4,
+         8,
+         328,
+         0
+        ],
+        [
+         5,
+         18,
+         338,
+         0
+        ],
+        [
+         6,
+         -4,
+         316,
+         0
+        ],
+        [
+         7,
+         -6,
+         314,
+         0
+        ],
+        [
+         8,
+         -4,
+         316,
+         0
+        ],
+        [
+         9,
+         100,
+         420,
+         1
+        ],
+        [
+         10,
+         87,
+         407,
+         1
+        ],
+        [
+         11,
+         4,
+         324,
+         0
+        ],
+        [
+         12,
+         20,
+         340,
+         0
+        ],
+        [
+         13,
+         3,
+         323,
+         0
+        ],
+        [
+         14,
+         10,
+         330,
+         0
+        ],
+        [
+         15,
+         13,
+         333,
+         0
+        ],
+        [
+         16,
+         92,
+         412,
+         1
+        ],
+        [
+         17,
+         92,
+         412,
+         1
+        ],
+        [
+         18,
+         -8,
+         312,
+         0
+        ],
+        [
+         19,
+         -3,
+         317,
+         0
+        ],
+        [
+         20,
+         14,
+         334,
+         0
+        ],
+        [
+         21,
+         19,
+         339,
+         0
+        ],
+        [
+         22,
+         -5,
+         315,
+         0
+        ],
+        [
+         23,
+         108,
+         428,
+         1
+        ],
+        [
+         24,
+         95,
+         415,
+         1
+        ],
+        [
+         25,
+         -6,
+         314,
+         0
+        ],
+        [
+         26,
+         -4,
+         316,
+         0
+        ],
+        [
+         27,
+         8,
+         328,
+         0
+        ],
+        [
+         28,
+         -5,
+         315,
+         0
+        ],
+        [
+         29,
+         -8,
+         312,
+         0
+        ]
+       ],
+       "read": [
+        "Thu, 22 Oct · 23:52–05:12",
+        "Fri, 23 Oct · 23:53–05:13",
+        "Sat, 24 Oct · 01:23–06:43",
+        "Sun, 25 Oct · 01:20–06:40",
+        "Mon, 26 Oct · 00:08–05:28",
+        "Tue, 27 Oct · 00:18–05:38",
+        "Wed, 28 Oct · 23:56–05:16",
+        "Thu, 29 Oct · 23:54–05:14",
+        "Fri, 30 Oct · 23:56–05:16",
+        "Sat, 31 Oct · 01:40–07:00",
+        "Sun, 1 Nov · 01:27–06:47",
+        "Mon, 2 Nov · 00:04–05:24",
+        "Tue, 3 Nov · 00:20–05:40",
+        "Wed, 4 Nov · 00:03–05:23",
+        "Thu, 5 Nov · 00:10–05:30",
+        "Fri, 6 Nov · 00:13–05:33",
+        "Sat, 7 Nov · 01:32–06:52",
+        "Sun, 8 Nov · 01:32–06:52",
+        "Mon, 9 Nov · 23:52–05:12",
+        "Tue, 10 Nov · 23:57–05:17",
+        "Wed, 11 Nov · 00:14–05:34",
+        "Thu, 12 Nov · 00:19–05:39",
+        "Fri, 13 Nov · 23:55–05:15",
+        "Sat, 14 Nov · 01:48–07:08",
+        "Sun, 15 Nov · 01:35–06:55",
+        "Mon, 16 Nov · 23:54–05:14",
+        "Tue, 17 Nov · 23:56–05:16",
+        "Wed, 18 Nov · 00:08–05:28",
+        "Thu, 19 Nov · 23:55–05:15",
+        "Fri, 20 Nov · 23:52–05:12"
+       ],
+       "last": 29,
+       "usual": "usual 00:08–05:28"
+      },
+      "nights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov",
+        "h": "9.4 h",
+        "t": "23:52–05:12",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       },
+       {
+        "k": "2026-11-19",
+        "d": "Thu, 19 Nov",
+        "h": "9.4 h",
+        "t": "23:55–05:15",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       },
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov",
+        "h": "9.4 h",
+        "t": "00:08–05:28",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       },
+       {
+        "k": "2026-11-17",
+        "d": "Tue, 17 Nov",
+        "h": "9.4 h",
+        "t": "23:56–05:16",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov",
+        "h": "9.4 h",
+        "t": "23:54–05:14",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       },
+       {
+        "k": "2026-11-15",
+        "d": "Sun, 15 Nov",
+        "h": "9.4 h",
+        "t": "01:35–06:55",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       },
+       {
+        "k": "2026-11-14",
+        "d": "Sat, 14 Nov",
+        "h": "9.4 h",
+        "t": "01:48–07:08",
+        "vw": "",
+        "bad": true,
+        "st": {
+         "w": 10,
+         "l": 200,
+         "d": 50,
+         "r": 60
+        }
+       }
+      ],
+      "screen": {
+       "chart": null,
+       "text": "Allowed. Nights show here from tomorrow; Android keeps about a week of detail, so the app saves each night as it reads it.",
+       "how": {
+        "t": "The evidence",
+        "href": "#why-screen"
+       }
+      },
+      "night": null
+     },
+     "watch": "121 days"
+    },
+    "insights": {
+     "sub": "brief",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "page": null,
+     "deep": "",
+     "checks": {
+      "bad": false,
+      "t": "Data checks",
+      "s": "2 worth a look"
+     },
+     "brief": {
+      "range": "9 Nov – 15 Nov · vs week before",
+      "tiles": [
+       {
+        "href": "#review-body",
+        "l": "Weight",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "1 of 3 weigh-ins",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "You burn",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "unclear",
+         "cls": "same"
+        },
+        "sure": {
+         "f": 0,
+         "l": "Not enough clean data yet"
+        },
+        "fs": "19 complete days · not enough yet"
+       },
+       {
+        "href": "#review-energy",
+        "l": "Calories",
+        "v": "524",
+        "u": "kcal",
+        "muted": false,
+        "chg": {
+         "t": "about the same",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "Protein",
+        "v": "61",
+        "u": "g",
+        "muted": false,
+        "chg": {
+         "t": "about the same",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Steps",
+        "v": "4,045",
+        "u": "",
+        "muted": false,
+        "chg": {
+         "t": "+615",
+         "cls": "good"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Sleep",
+        "v": "9.4",
+        "u": "h",
+        "muted": false,
+        "chg": {
+         "t": "about the same",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       }
+      ],
+      "lists": [
+       {
+        "cls": "more",
+        "h": "Do more",
+        "of": "3 of 5",
+        "empty": "",
+        "items": [
+         {
+          "href": "#why-steps",
+          "t": "Steps",
+          "v": "3,591 · aim 8,000",
+          "lv": 2,
+          "chg": {
+           "t": "→ same",
+           "cls": "same",
+           "was": "Last week: 3,690 · aim 8,000"
+          }
+         },
+         {
+          "href": "#why-msa",
+          "t": "Strength training",
+          "v": "0 min a week · aim 30–60",
+          "lv": 2,
+          "chg": {
+           "t": "→ same",
+           "cls": "same",
+           "was": "Last week: 0 min a week · aim 30–60"
+          }
+         },
+         {
+          "href": "#why-protein",
+          "t": "Protein",
+          "v": "62 g · target 105",
+          "lv": 1,
+          "chg": {
+           "t": "→ same",
+           "cls": "same",
+           "was": "Last week: 62 g · target 105"
+          }
+         }
+        ]
+       },
+       {
+        "cls": "cut",
+        "h": "Cut down",
+        "of": "",
+        "empty": "",
+        "items": [
+         {
+          "href": "#why-logging",
+          "t": "Weekend eating",
+          "v": "+206 kcal a day (95% 183 to 228)",
+          "lv": 2,
+          "chg": {
+           "t": "→ same",
+           "cls": "same",
+           "was": "Last week: +211 kcal a day (95% 186 to 235)"
+          }
+         },
+         {
+          "href": "#why-sleepdur",
+          "t": "Time asleep",
+          "v": "9:24 h · over 9",
+          "lv": 2,
+          "chg": {
+           "t": "→ same",
+           "cls": "same",
+           "was": "Last week: 9:24 h · over 9"
+          }
+         },
+         {
+          "href": "#why-sjl",
+          "t": "Weekend clock shift",
+          "v": "1.5 h · keep under 1",
+          "lv": 2,
+          "chg": {
+           "t": "→ same",
+           "cls": "same",
+           "was": "Last week: 1.5 h · keep under 1"
+          }
+         }
+        ]
+       }
+      ],
+      "keep": {
+       "items": [
+        {
+         "href": "#why-regular",
+         "t": "Sleep regularity",
+         "s": "SRI 90; last week SRI 91",
+         "arr": ""
+        }
+       ],
+       "more": "",
+       "empty": ""
+      },
+      "gaps": [],
+      "lines": [
+       {
+        "t": "Bed 30 minutes earlier: day 6 of 14",
+        "s": "Too little data",
+        "href": "#review-tests"
+       },
+       {
+        "t": "No link holds yet",
+        "s": "0 morning checks, need ~16",
+        "href": "#review-links"
+       }
+      ],
+      "grades": {
+       "t": "Grades",
+       "href": "#why-markers"
+      }
+     },
+     "body": {
+      "chart": {
+       "n": 20,
+       "x": [
+        "1 Nov",
+        "10 Nov",
+        "20 Nov"
+       ],
+       "dots": [
+        [
+         0,
+         93.6,
+         0
+        ],
+        [
+         5,
+         93.5,
+         0
+        ],
+        [
+         10,
+         93.39999999999999,
+         0
+        ],
+        [
+         15,
+         93.3,
+         0
+        ],
+        [
+         19,
+         93.22,
+         0
+        ]
+       ],
+       "line": [
+        [
+         0,
+         93.6
+        ],
+        [
+         1,
+         93.3828628459657
+        ],
+        [
+         2,
+         93.120067289097
+        ],
+        [
+         3,
+         92.86232076465004
+        ],
+        [
+         4,
+         92.61162373729606
+        ],
+        [
+         5,
+         92.79340225091421
+        ],
+        [
+         6,
+         92.55780869728756
+        ],
+        [
+         7,
+         92.3484844924337
+        ],
+        [
+         8,
+         92.14056536397523
+        ],
+        [
+         9,
+         91.89945986147767
+        ],
+        [
+         10,
+         92.3255465988652
+        ],
+        [
+         11,
+         92.11645733020997
+        ],
+        [
+         12,
+         91.89966314955667
+        ],
+        [
+         13,
+         91.69047877205301
+        ],
+        [
+         14,
+         91.50682770024645
+        ],
+        [
+         15,
+         92.12335139758447
+        ],
+        [
+         16,
+         91.96118939776228
+        ],
+        [
+         17,
+         91.80221844556888
+        ],
+        [
+         18,
+         91.63602763493364
+        ],
+        [
+         19,
+         92.15291128710356
+        ]
+       ],
+       "bars": [],
+       "band": null,
+       "goal": null,
+       "zero": false,
+       "dp": 1,
+       "c": "body",
+       "now": true,
+       "read": [
+        "1 Nov · 93.6 kg · trend 93.6",
+        "2 Nov · trend 93.4",
+        "3 Nov · trend 93.1",
+        "4 Nov · trend 92.9",
+        "5 Nov · trend 92.6",
+        "6 Nov · 93.5 kg · trend 92.8",
+        "7 Nov · trend 92.6",
+        "8 Nov · trend 92.3",
+        "9 Nov · trend 92.1",
+        "10 Nov · trend 91.9",
+        "11 Nov · 93.4 kg · trend 92.3",
+        "12 Nov · trend 92.1",
+        "13 Nov · trend 91.9",
+        "14 Nov · trend 91.7",
+        "15 Nov · trend 91.5",
+        "16 Nov · 93.3 kg · trend 92.1",
+        "17 Nov · trend 92",
+        "18 Nov · trend 91.8",
+        "19 Nov · trend 91.6",
+        "20 Nov · 93.22 kg · trend 92.2"
+       ],
+       "last": 19
+      },
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "No weigh-ins 28 Sept to 1 Nov. The trend starts again from 1 Nov.",
+      "stats": [
+       {
+        "v": "93.3",
+        "u": "kg",
+        "l": "trend",
+        "s": "5 weigh-ins · a rough guide"
+       },
+       {
+        "v": "21.5",
+        "u": "%",
+        "l": "body fat, from waist",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since 1 Nov: −0.3 kg.",
+      "flag": false,
+      "waist": {
+       "t": "Waist ÷ height 0.47",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "3.3 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "21.1 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "26.9 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [
+       {
+        "k": "2026-11-20",
+        "d": "Fri, 20 Nov, 26",
+        "t": "93.22 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-16",
+        "d": "Mon, 16 Nov, 26",
+        "t": "93.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-11",
+        "d": "Wed, 11 Nov, 26",
+        "t": "93.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-06",
+        "d": "Fri, 6 Nov, 26",
+        "t": "93.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-11-01",
+        "d": "Sun, 1 Nov, 26",
+        "t": "93.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-28",
+        "d": "Mon, 28 Sept, 26",
+        "t": "94.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-09-27",
+        "d": "Sun, 27 Sept, 26",
+        "t": "94.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-21",
+        "d": "Fri, 21 Aug, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-20",
+        "d": "Thu, 20 Aug, 26",
+        "t": "95.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-19",
+        "d": "Wed, 19 Aug, 26",
+        "t": "95.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-18",
+        "d": "Tue, 18 Aug, 26",
+        "t": "95.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-17",
+        "d": "Mon, 17 Aug, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-16",
+        "d": "Sun, 16 Aug, 26",
+        "t": "95.2 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-15",
+        "d": "Sat, 15 Aug, 26",
+        "t": "95.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-13",
+        "d": "Thu, 13 Aug, 26",
+        "t": "95.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-11",
+        "d": "Tue, 11 Aug, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-09",
+        "d": "Sun, 9 Aug, 26",
+        "t": "95.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-08",
+        "d": "Sat, 8 Aug, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-07",
+        "d": "Fri, 7 Aug, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-06",
+        "d": "Thu, 6 Aug, 26",
+        "t": "95.5 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-05",
+        "d": "Wed, 5 Aug, 26",
+        "t": "95.4 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-04",
+        "d": "Tue, 4 Aug, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-03",
+        "d": "Mon, 3 Aug, 26",
+        "t": "95.8 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-02",
+        "d": "Sun, 2 Aug, 26",
+        "t": "95.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-08-01",
+        "d": "Sat, 1 Aug, 26",
+        "t": "96.1 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-31",
+        "d": "Fri, 31 Jul, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-30",
+        "d": "Thu, 30 Jul, 26",
+        "t": "95.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-29",
+        "d": "Wed, 29 Jul, 26",
+        "t": "96 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-28",
+        "d": "Tue, 28 Jul, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-27",
+        "d": "Mon, 27 Jul, 26",
+        "t": "95.9 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-26",
+        "d": "Sun, 26 Jul, 26",
+        "t": "96.3 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-25",
+        "d": "Sat, 25 Jul, 26",
+        "t": "95.6 kg · from the watch or scale"
+       },
+       {
+        "k": "2026-07-23",
+        "d": "Thu, 23 Jul, 26",
+        "t": "95.8 kg · from the watch or scale"
+       }
+      ],
+      "waists": [
+       {
+        "k": "2026-11-18",
+        "d": "Wed, 18 Nov, 26",
+        "t": "80 cm"
+       },
+       {
+        "k": "2026-10-31",
+        "d": "Sat, 31 Oct, 26",
+        "t": "80 cm"
+       },
+       {
+        "k": "2026-09-21",
+        "d": "Mon, 21 Sept, 26",
+        "t": "80 cm"
+       },
+       {
+        "k": "2026-08-12",
+        "d": "Wed, 12 Aug, 26",
+        "t": "80 cm"
+       }
+      ]
+     }
+    },
+    "you": {
+     "eyebrow": "52 years · 170 cm · 93.3 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,800",
+       "u": "kcal",
+       "hi": true,
+       "s": "Textbook formula · 21 complete days so far"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "105",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "4,400",
+       "u": "",
+       "hi": false,
+       "s": "9 recent days · sure"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,226",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 19 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones",
+       "v": "116/139/173",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Held until",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "Full body · gym",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 96 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Synced not yet",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "2 worth a look",
+         "warn": false,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Daily",
+         "warn": false,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
+         "warn": false,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "Off",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "New version to get",
+         "warn": true,
+         "icon": "update"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "62 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Health 1.4.2, build 0123456789. The internet is used only to check GitHub for updates: nothing you log leaves this phone."
+    },
+    "youB": {
+     "eyebrow": "52 years · 170 cm · 93.3 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,800",
+       "u": "kcal",
+       "hi": true,
+       "s": "Textbook formula · 21 complete days so far"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "105",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "4,400",
+       "u": "",
+       "hi": false,
+       "s": "9 recent days · sure"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,226",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 19 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones",
+       "v": "116/139/173",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Held until",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "Full body · gym",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 96 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Files, H9",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "All 24 passed",
+         "warn": false,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Never exported",
+         "warn": true,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
+         "warn": false,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "In the Android app",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "Build dev",
+         "warn": false,
+         "icon": "update"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -35270,7 +39181,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -35443,7 +39354,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -38940,7 +42851,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -39113,7 +43024,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -40136,7 +44047,9 @@
        "t": "Protein to 90 g",
        "ev": "protein"
       },
-      "exp": "Bed 30 minutes earlier: day 1 of 14"
+      "exp": "Bed 30 minutes earlier: day 1 of 14",
+      "say": "Food logged 7 days of 7. That is what makes the rest work.",
+      "up": "Protein steps up to 90 g now: you reached the last step."
      },
      "brief": {
       "more": [
@@ -40576,7 +44489,9 @@
        "t": "Protein to 90 g",
        "ev": "protein"
       },
-      "exp": null
+      "exp": null,
+      "say": "Food logged 7 days of 7. That is what makes the rest work.",
+      "up": "Protein steps up to 90 g now: you reached the last step."
      },
      "brief": {
       "more": [
@@ -41016,7 +44931,9 @@
        "t": "Protein to 90 g",
        "ev": "protein"
       },
-      "exp": null
+      "exp": null,
+      "say": "Food logged 7 days of 7. That is what makes the rest work.",
+      "up": "Protein steps up to 90 g now: you reached the last step."
      },
      "brief": {
       "more": [
@@ -41450,7 +45367,9 @@
        "t": "Protein to 90 g",
        "ev": "protein"
       },
-      "exp": null
+      "exp": null,
+      "say": "Food logged 7 days of 7. That is what makes the rest work.",
+      "up": "Protein steps up to 90 g now: you reached the last step."
      },
      "brief": {
       "more": [

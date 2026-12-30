@@ -37,7 +37,7 @@ const DUE = {
   review: () => null,
 };
 // What a finished item reads as, in the done state.
-const DONE_WORDS = { hrv: 'Morning check done', meal: m => `${mealName(m)} logged`, protein: 'Protein on track', session: 'Session logged', weight: 'Weighed in', night: 'Night synced' };
+const DONE_WORDS = { hrv: 'Morning check done', meal: m => `${mealName(m)} logged`, protein: 'Protein on track', snack: 'Snack logged', backup: 'Backup folder chosen', session: 'Session logged', weight: 'Weighed in', night: 'Night synced' };
 const FLOW = { last: {}, show: {}, saveT: 0, undo: null, timer: 0 };
 // A change to the data: what was due a moment ago may be done now.
 const flowPlainSave = save;
@@ -62,7 +62,7 @@ function dueCard(t, eyebrow = 'Due') {
 // Whether what was due is now actually done (not merely gone because the hour or the part of the tab changed).
 function dueMet(N) {
   const k = todayKey();
-  return { meal: () => !!totals(k, N.m).n, weight: () => S.weights[k] != null, hrv: () => !!S.hrv[k], session: () => !!S.lifts[k], night: () => S.sleep[k] != null, protein: () => !proteinClose().behind }[N.id]?.() ?? false;
+  return { meal: () => !!totals(k, N.m).n, weight: () => S.weights[k] != null, hrv: () => !!S.hrv[k], session: () => !!S.lifts[k], night: () => S.sleep[k] != null, protein: () => !proteinClose().behind, snack: () => !!totals(k, 'snack').n, backup: () => !!BACKUP.folder }[N.id]?.() ?? false;
 }
 // The done state gives way to what is due next, but never under a finger: a row being swiped keeps its place.
 function dueSettle(t) {

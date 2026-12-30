@@ -25,6 +25,8 @@ const worn = now => { const s = watched(now); seedDays(s, new Date(now)); const 
   (s.cardio['2026-11-14'] ||= []).push({ t: Date.parse('2026-11-14T18:00:00+05:30'), kind: 'run', dur: 1200, avg: 140, max: 150, z: [100, 500, 600, 0], a1: [[300, 1.1], [600, 0.92]] });
   (s.cardio['2026-11-12'] ||= []).push({ t: Date.parse('2026-11-12T07:00:00+05:30'), kind: 'run', dur: 1200, avg: 132, max: 148, z: [200, 700, 300, 0], a1: [[300, 1], [600, 0.7]], vt1: 133 });
   s.cardio['2026-11-10'] = [{ dur: 2700, kind: 'cycle', t: Date.parse('2026-11-10T18:00:00+05:30'), m: 1, eff: 'vig', z: [0, 0, 2700, 0] }];
+  // Four incline walks at a steady pace, each creeping up a little less than the one before.
+  ['2026-11-09', '2026-11-11', '2026-11-13', '2026-11-17'].forEach((k, n) => (s.cardio[k] ||= []).push({ t: Date.parse(k + 'T08:00:00+05:30'), kind: 'incline', dur: 1300, avg: 150, max: 160, z: [0, 200, 1100, 0], tr: Array.from({ length: 260 }, (_, i) => i < 50 ? 100 + i : 146 + (i % 3) + Math.round(i / (24 + n * 14))) }));
   const L = s.lifts[Object.keys(s.lifts).sort().pop()], id = Object.keys(L.ex)[0]; L.sx = { [id]: 'niggle' }; L.ex['og:0025'] = [[40, 8], [40, 8]]; Object.assign(s.hrv[Y], { rr: Array.from({ length: 180 }, (_, i) => i === 60 ? 1800 : i === 90 ? 420 : Math.round(960 + 40 * Math.sin(i / 2.2) + 25 * Math.sin(i / 6))), pos: 'lying', dur: 180 }); s.meta.h9 = { id: 'AA:BB', name: 'Polar H9 1234', t: 1 };
   return s; };
 const go = (...h) => h.map(x => ['go', x]), act = (a, d, h) => ['act', a, d || {}, h];
@@ -39,7 +41,7 @@ exports.scenes = () => [
   { name: 'why', now: MORN, state: seed(MORN), steps: ['kcal', 'burn', 'steps', 'zones', 'lift', 'lock', 'sleep', 'waist'].flatMap(k => [['go', `why-${k}`], act('close')]) },
   { name: 'food', now: NOON, state: lunch(NOON), steps: [
     ...go('food'), act('q', { m: 'lunch', id: 'chapati', d: '1' }), ['undo'], act('q', { m: 'lunch', id: 'chapati', d: '1' }), ['wait', 5200], ['wait', 3000],
-    act('copy', { m: 'dinner' }), ['undo'], act('skip', { m: 'dinner' }), act('skip', { m: 'dinner' }), act('full'), ['undo'], act('fsumtog'), act('fsumtog'),
+    act('copy', { m: 'dinner' }), ['undo'], act('copyusual', { m: 'dinner' }), ['undo'], act('skip', { m: 'dinner' }), act('skip', { m: 'dinner' }), act('full'), ['undo'], act('fsumtog'), act('fsumtog'),
     act('gday', { k: Y }), act('gday', { k: '2026-11-17' }), act('full'), act('today'),
     ['ev', 'swipe', { s: 'fdelrow', i: 0, id: '' }], ['undo'], ['ev', 'swipe', { s: 'fagain', i: 0, id: '' }], ['ev', 'portion', { i: 0, id: '', q: 1.5 }], ['undo'],
     act('fedit', { i: '0' }), ['tap', '+'], ['tap', '2'], ['scrub', 'fq', '1.25'], ['tap', 'Snacks'], ['tap', 'Save as my food'], ['tap', 'Remove'], ['undo'],
@@ -62,12 +64,13 @@ exports.scenes = () => [
   { name: 'tabs', now: MORN, state: seed(MORN), steps: [...go('recovery-rec'), act('htr', { v: 'rhr' }), act('sub', { t: 'recovery', v: 'sleep' }), ...go('review'), act('sub', { t: 'review', v: 'body' }), ...go('why-waist'), act('close'), ...go('me', 'today', 'recovery-sleep', 'review-brief')] },
   { name: 'watch', now: NOON, state: watched(NOON), steps: [...go('watch'), ...['year', 'all', 'week', 'month'].map(v => act('wvrange', { v })), act('wvcat', { v: 'air' }), act('wvcat', { v: 'body' }), ...go('watch-steps'), ...['year', 'all', 'week', 'month'].map(v => act('wvrange', { v })), act('close'), ...go('watch-hrv', 'why-night'), act('close'), ...go('watch-bf', 'watch-weight')] },
   { name: 'day', now: NOON, state: watched(NOON), steps: [...go('day'), act('tlday', { v: Y }), act('tlday', { v: '2026-11-18' }), act('close'), ...go('day-20261110', 'why-timeline'), act('close'), ...go('day-20250101')] },
-  { name: 'parts', now: NOON, state: watched(NOON), steps: [...go('review-energy'), ['tap', 'The ledger, 21 days'], ...go('review-week'), act('wkprev'), act('wkprev'), act('wknext'), ...go('review-tests'), ['tap', 'A daily step target'], ['tap', 'Resting heart rate'], ['tap', '21 days'], ['tap', 'Start today'], ['tap', 'End now'], ['undo'], ...go('review-long', 'review-links'), ['tap', 'Not clear yet · 10'], ...go('review-week'), ['tap', 'Review'], ['tap', 'Done for this week']] },
-  { name: 'ran', now: NOON, state: ran(NOON), steps: go('review-tests', 'review-week', 'review-energy', 'review-links') },
+  { name: 'parts', now: NOON, state: watched(NOON), steps: [...go('review-energy'), ['tap', 'The ledger, 21 days'], ...go('review-week'), act('wkprev'), act('wkprev'), act('wknext'), ...go('review-tests'), ['tap', 'A daily step target'], ['tap', 'Resting heart rate'], ['tap', '21 days'], ['tap', 'Start today'], ['tap', 'End now'], ['undo'], ...go('review-long', 'review-links'), ['tap', 'Not clear yet · 10'], ...go('review-week'), ['tap', 'Review'], ['tap', 'Save again']] },
+  { name: 'ran', now: NOON, state: ran(NOON), steps: [...go('review-tests', 'review-week', 'review-energy', 'review-links'), act('ritual'), ['tap', 'Save again']] },
   { name: 'train', now: NOON, state: worn(NOON), steps: [act('nextgo'), ['tap', 'Shoulder routine · 5 min'], act('popclose'), act('trainlog'), ['tap', 'Muscles, last 7 days'], act('popclose'),
     ...['2026-11-18', '2026-11-16', '2026-11-14'].map(k => act('sessinfo', { k })), act('popclose'), act('cardioadd'), ['tap', 'Cycle'], ['tap', '+'], ['tap', 'Vigorous · few words'], ['tap', 'Save'], ['undo'],
     act('cardioadd'), ['tap', 'Save'], act('sxk', { k: '2026-11-16', id: 'db-bench', v: 'pain' }), act('sxk', { k: '2026-11-16', id: 'db-bench', v: 'pain' })] },
   { name: 'cardio', now: NOON, state: worn(NOON), steps: [...go('recovery-cardio'), ['tap', 'Every estimate · 2'], act('cardioinfo', { k: '2026-11-18', t: String(Date.parse('2026-11-18T07:00:00+05:30')), src: 'strap' }), act('popclose'),
+    act('cardioinfo', { k: '2026-11-17', t: String(Date.parse('2026-11-17T08:00:00+05:30')), src: 'strap' }), act('popclose'),
     act('cardioinfo', { k: '2026-11-10', t: String(Date.parse('2026-11-10T18:00:00+05:30')), src: 'manual' }), act('popclose')] },
   { name: 'dayx', now: NOON, state: worn(NOON), steps: [T, Y, '2026-11-18', '2026-11-12', '2026-08-01'].map(k => act('dayx', { k })).concat([act('popclose')]).concat([T, Y, '2026-11-13'].flatMap(k => [act('hrinfo', { k }), act('popclose')])) },
   { name: 'data', now: EVE, state: seed(EVE), steps: [...go('set-data'), ['tap', '3 months'], ['tap', 'Training'], act('close')] },

@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -50,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -70,7 +72,9 @@ sealed class PartB : PgBlock() {
     data class Dot(val d: List<Int>, val l: String) : PartB()
     data class Fo(val lo: Float, val hi: Float, val at: Float, val c: String) : PartB()
     data class Fi(val l: String, val tag: String, val c: String, val r: List<Pair<String, String>>, val f: Fo, val s: String) : PartB()
-    data class Lk(val l: String, val s: String, val v: String, val u: String, val c: String, val z: List<Float>, val i: Int) : PartB()
+    data class Lk(val l: String, val s: String, val v: String, val u: String, val c: String, val z: List<Float>, val i: Int, val x: Int?) : PartB()
+    /** Bean with a petal for each thing logged on most days, and what it says. */
+    data class Be(val l: String, val s: String, val n: Int) : PartB()
     data class Gn(val l: String, val s: String, val i: Int) : PartB()
     class Mus(val path: Path, val lv: Int, val on: Boolean, val dim: Boolean, val i: Int?, val pts: List<List<Offset>>)
     class Bm(val s: List<Pair<String, List<Mus>>>) : PartB()
@@ -107,7 +111,8 @@ sealed class PartB : PgBlock() {
             "dot" -> Dot(b.optJSONArray("d").let { a -> (0 until (a?.length() ?: 0)).map { a!!.optInt(it) } }, b.optString("l"))
             "fo" -> fo(b)
             "fi" -> Fi(b.optString("l"), b.optString("tag"), b.optString("c"), runsOf(b.optJSONArray("r")), fo(b), b.optString("s"))
-            "lk" -> Lk(b.optString("l"), b.optString("s"), b.optString("v"), b.optString("u"), b.optString("c"), b.optJSONArray("z").let { a -> (0 until (a?.length() ?: 0)).map { a!!.optDouble(it, 0.0).toFloat() } }, b.optInt("i"))
+            "lk" -> Lk(b.optString("l"), b.optString("s"), b.optString("v"), b.optString("u"), b.optString("c"), b.optJSONArray("z").let { a -> (0 until (a?.length() ?: 0)).map { a!!.optDouble(it, 0.0).toFloat() } }, b.optInt("i"), if (b.isNull("x")) null else b.optInt("x"))
+            "bean" -> Be(b.optString("l"), b.optString("s"), b.optInt("n"))
             "gn" -> Gn(b.optString("l"), b.optString("s"), b.optInt("i"))
             "bm" -> Bm(b.optJSONArray("ch").objs().map { x -> x.optString("l") to x.optJSONArray("m").objs().map(::mus) })
             "pc" -> Pc(b.optJSONArray("ch").objs(), b.optJSONArray("side").strs())
@@ -153,7 +158,8 @@ internal fun Part(b: PartB, tap: (Int) -> Unit) {
             Spacer(Modifier.height(6.dp)); Forest(b.f)
             if (b.s.isNotBlank()) { Spacer(Modifier.height(4.dp)); Txt(b.s, 13.sp, P.ink2) }
         }
-        is PartB.Lk -> LinkRow(b, tap)
+        is PartB.Lk -> SwipeAway(b.l + b.s, b.x, tap) { LinkRow(b, tap) }
+        is PartB.Be -> BeanSays(b.l, b.s, b.n)
         is PartB.Gn -> GoneRow(b, tap)
         is PartB.Bm -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) { b.s.forEach { (l, m) -> BodySide(l, m, Modifier.weight(1f), tap) } }
         is PartB.Pc -> { val g = remember(b, P) { b.g.mapNotNull { picIn(it, P) } }; if (g.isNotEmpty()) PicRow(g, b.side) }
@@ -271,17 +277,29 @@ private fun LinkRow(b: PartB.Lk, tap: (Int) -> Unit) {
     }
 }
 
-/** Dragged left far enough, it goes (with Undo): the same swipe as the food diary's. */
+/** Dragged left far enough, it goes (with Undo): the same swipe as the food diary's. With no [x], only its content;
+ *  [row] says which row it is, so the one that takes its place starts at rest. */
 @Composable
-private fun GoneRow(b: PartB.Gn, tap: (Int) -> Unit) {
-    val P = LocalPalette.current; val x = remember(b.l, b.s) { Animatable(0f) }; val scope = rememberCoroutineScope(); val feel = LocalFeel.current
-    Column(Modifier.fillMaxWidth().graphicsLayer { translationX = x.value; alpha = 1f - (abs(x.value) / size.width.coerceAtLeast(1f)).coerceIn(0f, 0.8f) }
-        .semantics { customActions = listOf(CustomAccessibilityAction("Remove") { tap(b.i); true }) }
-        .pointerInput(b) {
-            detectHorizontalDragGestures(onDragEnd = { scope.launch { if (x.value < -size.width * 0.35f) { feel("swipe"); x.animateTo(-size.width.toFloat(), Springs.medium()); tap(b.i); x.snapTo(0f) } else x.animateTo(0f, Springs.bouncy()) } },
-                onDragCancel = { scope.launch { x.animateTo(0f, Springs.bouncy()) } }) { ch, d -> ch.consume(); scope.launch { x.snapTo((x.value + d).coerceAtMost(0f)) } }
-        }.padding(vertical = 6.dp)) { Txt(b.l, 15.sp, P.ink, FontWeight.SemiBold); Txt(b.s, 12.5.sp, P.soft) }
+internal fun SwipeAway(row: Any, x: Int?, tap: (Int) -> Unit, content: @Composable () -> Unit) {
+    if (x == null) { content(); return }
+    val dx = remember(row) { Animatable(0f) }; val scope = rememberCoroutineScope(); val feel = LocalFeel.current; val gone by rememberUpdatedState { tap(x) }
+    Box(Modifier.fillMaxWidth().graphicsLayer { translationX = dx.value; alpha = 1f - (abs(dx.value) / size.width.coerceAtLeast(1f)).coerceIn(0f, 0.8f) }
+        .semantics { customActions = listOf(CustomAccessibilityAction("Delete") { gone(); true }) }
+        .pointerInput(row) {
+            var past = false
+            detectHorizontalDragGestures(onDragStart = { past = false },
+                onDragEnd = { scope.launch { if (dx.value < -size.width * 0.35f) { feel("swipe"); dx.animateTo(-size.width.toFloat(), Springs.gone()); gone(); delay(600); dx.snapTo(0f) } else dx.animateTo(0f, Springs.bouncy()) } },
+                onDragCancel = { scope.launch { dx.animateTo(0f, Springs.bouncy()) } }) { ch, d ->
+                ch.consume(); val v = (dx.value + d).coerceAtMost(0f); val now = v < -size.width * 0.35f
+                if (now != past) { past = now; feel("detent") }
+                scope.launch { dx.snapTo(v) }
+            }
+        }) { content() }
 }
+
+@Composable
+private fun GoneRow(b: PartB.Gn, tap: (Int) -> Unit) = SwipeAway(b.l + b.s, b.i, tap) { val P = LocalPalette.current
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) { Txt(b.l, 15.sp, P.ink, FontWeight.SemiBold); Txt(b.s, 12.5.sp, P.soft) } }
 
 @Composable
 private fun Meter(f: Float, c: Color, m: Modifier) {

@@ -52,7 +52,7 @@ class CoreParityTest {
 
     // An id made from the moment it was made differs by the milliseconds between two runs.
     private val stamped = Regex("^([qxe])(\\d{13}|[a-z0-9]{8})$")
-    private val off = setOf("i", "dn", "up", "sig", "phone", "youDue")
+    private val off = setOf("i", "x", "dn", "up", "sig", "phone", "youDue")
     private fun diff(at: String, want: Any?, got: Any?, out: MutableList<String>) {
         when {
             // After an undo the page still offered Undo on the done card, with nothing left to undo.

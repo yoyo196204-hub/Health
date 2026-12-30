@@ -2146,6 +2146,28 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await go2('set-sources');
     await c2.close();
   });
+  await test('your usual meal logs in one tap, and a swipe deletes a cardio session and a recording, each with Undo', async () => {
+    const c4 = await browser.newContext({ ...pw.devices['Pixel 7'] }), p4 = await c4.newPage(); p4.on('pageerror', e => errors.push(e.message));
+    await p4.addInitScript(x => { if (!localStorage.getItem('health.v1')) { localStorage.setItem('health.v1', x); localStorage.setItem('health.gesthint2', '1'); } }, JSON.stringify(seedV3()));
+    await p4.goto(url); await p4.waitForSelector('#view header');
+    const go4 = async h => { await p4.evaluate(x => { location.hash = x; }, h); await p4.waitForTimeout(400); };
+    await go4('food');
+    const want = await p4.evaluate(() => usualMeal('lunch').items.length);
+    await p4.click('[data-act="copyusual"][data-m="lunch"]'); await p4.waitForTimeout(300);
+    assert.strictEqual(await p4.evaluate(() => totals(todayKey(), 'lunch').n), want);
+    await p4.click('#toast button'); await p4.waitForTimeout(300);
+    assert.strictEqual(await p4.evaluate(() => totals(todayKey(), 'lunch').n), 0, 'Undo takes the meal back');
+    await p4.evaluate(() => { recPut({ id: 'r1763600000009', t0: Date.now() - 36e5, kind: 'free', who: 'me', dur: 60, rr: Array.from({ length: 70 }, (_, i) => 850 + (i % 9) * 6) }); save(); });
+    for (const [h, sel, n] of [['recovery-cardio', 'li[data-swipe="recdel"][data-s="cardio"]', 'Object.keys(S.cardio).length'], ['strap-sessions', 'li[data-swipe="stdel"]', 'recList().length']]) {
+      await go4(h); const was = await p4.evaluate(n); assert.ok(was > 0, h);
+      const b = await p4.locator(sel).first().boundingBox();
+      await p4.evaluate(([sel]) => { const el = document.querySelector(sel); SWIPE[el.dataset.swipe](el); }, [sel]); await p4.waitForTimeout(400);
+      assert.ok(b && await p4.evaluate(n) === was - 1, `${h}: gone`);
+      await p4.click('#toast button'); await p4.waitForTimeout(400);
+      assert.strictEqual(await p4.evaluate(n), was, `${h}: back`);
+    }
+    await c4.close();
+  });
   await test('coaching: the morning check is offered with days since, protein closes in one tap, the step target explains itself, the settings work', async () => {
     const at = (h, m = 0) => { const d = new Date(); d.setHours(h, m, 0, 0); return d; };
     const open = async (time, mutate) => {
@@ -2166,7 +2188,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(await p3.evaluate(() => !document.querySelector('.nextcard[data-k="due-hrv"] [data-act="remam"]')) || true);
     await c3.close();
     // 2. Afternoon, lunch in, protein behind: three foods that close it, dinner skipped so it is never offered, one tap logs.
-    [c3, p3, go3] = await open(at(14, 0), st => { st.skip = { [Object.keys(st.food).sort().pop()]: ['dinner'] }; });
+    // On the whole target (not in steps), so this day is behind.
+    [c3, p3, go3] = await open(at(14, 0), st => { st.settings.proteinUp = 'off'; st.skip = { [Object.keys(st.food).sort().pop()]: ['dinner'] }; });
     await go3('today');
     const card = await p3.evaluate(() => { const c = document.querySelector('.nextcard[data-k="due-protein"]'); return c ? { t: c.textContent, chips: [...c.querySelectorAll('.chip[data-act="q"]')].map(b => [b.dataset.m, b.dataset.id, b.dataset.d]) } : null; });
     assert.ok(card, 'the protein card is the Next card'); assert.match(card.t, /Protein \d+ of \d+ g: \d+ to go/);
@@ -2182,7 +2205,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     // 3. The Move card says why, and links to the evidence.
     await go3('today');
     const mv = await p3.evaluate(() => { const c = document.querySelector('.mvcard'); return c ? { t: c.textContent, why: c.querySelector('a.why')?.getAttribute('href') } : null; });
-    assert.ok(mv, 'the Move card'); assert.strictEqual(mv.why, '#why-steps'); assert.match(mv.t, /median|Fixed|Up from|levels off/);
+    assert.ok(mv, 'the Move card'); assert.strictEqual(mv.why, '#why-steps'); assert.match(mv.t, /recent days|Fixed|(up|down) from/);
     // 4. The settings: Follow my measured burn, and a fixed step target.
     await go3('set-goal');
     assert.match(await p3.evaluate(() => document.getElementById('view').textContent), /Follow my measured burn/);

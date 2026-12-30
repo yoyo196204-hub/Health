@@ -95,7 +95,7 @@ sealed class PgBlock {
     data class SegB(val o: List<PgOpt>, val nav: Boolean = false) : PgBlock()
     data class Table(val rows: List<PgRow>) : PgBlock()
     class RowB(val l: String, val s: String, val on: Boolean, val radio: Boolean, val i: Int?, val v: String = "", val tags: List<Pair<String, String>> = emptyList(), val ic: String = "",
-        val c: androidx.compose.ui.graphics.Color? = null, val z: List<Pair<Float, androidx.compose.ui.graphics.Color?>> = emptyList(), val g: PicSvg? = null, val dot: String = "", val b: List<PgBtn> = emptyList()) : PgBlock()
+        val c: androidx.compose.ui.graphics.Color? = null, val z: List<Pair<Float, androidx.compose.ui.graphics.Color?>> = emptyList(), val g: PicSvg? = null, val dot: String = "", val b: List<PgBtn> = emptyList(), val x: Int? = null) : PgBlock()
     /** A page's verdict: its tone, the word, its figures, why in a line, and what to do. */
     class Take(val tone: String, val eye: String, val h: String, val st: List<PgFig>, val p: List<List<Pair<String, String>>>, val act: String, val i: Int?) : PgBlock()
     class Tags(val it: List<Pair<String, String>>) : PgBlock()
@@ -139,7 +139,7 @@ class PageData(val key: String, val title: String, val eyebrow: String, val sig:
         private fun figs(a: JSONArray?) = if (a == null) emptyList() else (0 until a.length()).mapNotNull { j -> a.optJSONArray(j)?.let { PgFig(it.optString(0), it.optString(1), it.optString(2), it.optString(3)) } }
         private fun btns(a: JSONArray?) = a.objs().map { PgBtn(it.optString("l"), it.optString("k"), it.optInt("i"), it.optBoolean("off"), it.optString("ic"), it.optBoolean("w")) }
         private fun rowOf(b: JSONObject) = PgBlock.RowB(b.optString("l"), b.optString("s"), b.optBoolean("on"), b.optBoolean("radio"), b.idx("i"), b.optString("v"), pairs(b.optJSONArray("tg")),
-            b.optString("ic"), colorOf(b, "c"), shares(b.optJSONArray("z")), b.optJSONObject("g")?.let { picOf(it) }, b.optString("dot"), btns(b.optJSONArray("b")))
+            b.optString("ic"), colorOf(b, "c"), shares(b.optJSONArray("z")), b.optJSONObject("g")?.let { picOf(it) }, b.optString("dot"), btns(b.optJSONArray("b")), b.idx("x"))
 
         fun of(o: JSONObject) = PageData(o.optString("key"), o.optString("title"), o.optString("eyebrow"), o.optString("sig"),
             o.optJSONArray("blocks").objs().let { bl -> var lastBx: BxData? = null; bl.mapNotNull { b ->
@@ -335,7 +335,7 @@ private fun Block(b: PgBlock, a: PgActs) {
                 }
             }
         }
-        is PgBlock.RowB -> PgRowView(b, a)
+        is PgBlock.RowB -> SwipeAway(b.l + b.s, b.x, a::tap) { PgRowView(b, a) }
         is PgBlock.Take -> TakeView(b, a)
         is PgBlock.Tags -> TagRow(b.it)
         is PgBlock.Tiles -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -445,8 +445,8 @@ class FoodScreens(private val c: Core) {
             "addmeal" -> { val v = d["v"] ?: ""; if (v in meals && adding != null && v != adding) { c.buzz("tick"); c.replace("add-$v") } }
             "addto" -> { day = d["k"] ?: c.today; next = d["c"]; if (m in meals) c.nav("add-$m") }
             "scango" -> { day = d["k"] ?: c.today; hit = null; miss = null; code = ""; c.nav("scan-${m.ifEmpty { M.nextMeal() }}"); c.ph.call("foodLists") }
-            "copy" -> { val y = Days.shift(day, -1); val k = day; val add = entries(y).filter { it["m"] == m }.map { MJ(it) }; if (add.isEmpty()) return true
-                val s = snap(); put(k, entries(k) + add); c.save(); c.buzz("ok"); c.toast("${plural(add.size, "food")} copied from yesterday", 5000, "Undo") { val left = entries(k).toMutableList(); for (x in add) left.lastIndexOf(x).let { if (it >= 0) left.removeAt(it) }; put(k, left); if (s.l == null && left.isEmpty()) put(k, left); c.save() } }
+            "copy" -> copyFoods(entries(Days.shift(day, -1)).filter { it["m"] == m }, "copied from yesterday")
+            "copyusual" -> copyFoods(M.usualMeal(m, day)?.items.orEmpty(), "logged for ${low(m)}")
             "copyday" -> { val y = Days.shift(day, -1); val k = day; val add = entries(y); if (entries(k).isNotEmpty() || add.isEmpty()) return true
                 put(k, add.map { MJ(it) }); c.save(); c.done("${plural(add.size, "food")} copied from yesterday") { if (entries(k) == add) put(k, emptyList()) } }
             "gday" -> { val k = d["k"] ?: return true; if (k > c.today) return true; if (k != day) c.buzz("tick"); day = k; if (c.at != "food") c.nav("food") }
@@ -464,6 +464,13 @@ class FoodScreens(private val c: Core) {
             else -> return false
         }
         return true
+    }
+    /** Foods logged once more on the day shown, with Undo. */
+    private fun copyFoods(items: List<J>, words: String) {
+        if (items.isEmpty()) return
+        val k = day; val add = items.map { x -> MJ(x).also { it.remove("t"); if (k == c.today) it["t"] = c.nowMs } }
+        put(k, entries(k) + add); c.save(); c.buzz("ok")
+        c.toast("${plural(add.size, "food")} $words", 5000, "Undo") { val left = entries(k).toMutableList(); for (x in add) left.lastIndexOf(x).let { if (it >= 0) left.removeAt(it) }; put(k, left); c.save() }
     }
     private fun addAll(m: String, n: String, parts: List<Pair<J, Double>>) { val s = snap(); val b = M.totals(day).k; for ((f, q) in parts) bump(m, f, q); c.buzz("ok"); added("$n · ${whereTo(m)}", s, M.totals(day).k - b) }
 

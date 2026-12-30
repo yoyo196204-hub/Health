@@ -441,6 +441,21 @@
    "",
    ""
   ],
+  "usual": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "drift": [],
   "due": [
    true,
    true,
@@ -1026,6 +1041,158 @@
      null,
      null,
      ""
+    ]
+   ],
+   "guide": [
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
+    ],
+    [
+     "feel",
+     "Go by feel",
+     "No recovery reading yet. Under 141 bpm you can still talk."
     ]
    ],
    "links": [
@@ -8562,7 +8729,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -8735,7 +8902,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -10303,7 +10470,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -10476,7 +10643,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -12044,7 +12211,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -12217,7 +12384,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -13785,7 +13952,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -13958,7 +14125,1735 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Build dev. Everything stays on this device."
+    },
+    "checksB": {
+     "bad": false,
+     "t": "Data checks",
+     "s": "All 24 passed"
+    }
+   },
+   {
+    "hm": "16:30",
+    "today": {
+     "greet": "Good afternoon",
+     "date": "Friday, 20 November",
+     "next": {
+      "id": "meal",
+      "c": "fuel",
+      "icon": "cup",
+      "t": "Snacks not logged",
+      "s": "",
+      "b": "Log snacks",
+      "go": {
+       "act": "addto",
+       "d": {
+        "m": "snack"
+       }
+      }
+     },
+     "rec": {
+      "f": 0,
+      "v": "–",
+      "u": "learning",
+      "l": "Learning",
+      "z": "unknown"
+     },
+     "fuel": {
+      "f": 0,
+      "v": "1,950",
+      "u": "left",
+      "over": false,
+      "eaten": 0,
+      "target": 1950
+     },
+     "sleep": {
+      "f": 0,
+      "v": "–",
+      "u": "no night",
+      "l": "Not synced",
+      "need": 7.5,
+      "manual": false
+     },
+     "line2": "Protein 140 g left",
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "sunrise"
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "sun"
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": true,
+       "icon": "cup"
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "n": 0,
+       "k": 0,
+       "p": 0,
+       "due": false,
+       "icon": "moon"
+      }
+     ],
+     "weight": {
+      "today": null,
+      "trend": "–",
+      "rate": null,
+      "spark": [],
+      "span": 1
+     },
+     "steps": {
+      "v": null,
+      "goal": 3000,
+      "active": null
+     },
+     "insights": [],
+     "start": {
+      "left": 7,
+      "strap": false
+     },
+     "pet": true
+    },
+    "food": {
+     "k": "2026-11-20",
+     "isToday": true,
+     "title": "Today",
+     "sub": "Food · 20 November",
+     "tl": "#day-20261120",
+     "prev": "2026-11-19",
+     "next": null,
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with protein: whey, usal or dahi.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": {
+      "done": false,
+      "id": "meal",
+      "c": "fuel",
+      "icon": "cup",
+      "t": "Snacks not logged",
+      "s": "",
+      "b": "Log snacks",
+      "go": {
+       "act": "addto",
+       "d": {
+        "m": "snack"
+       }
+      },
+      "picks": []
+     },
+     "find": null,
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Again",
+     "full": null,
+     "split": null,
+     "lines": []
+    },
+    "past": {
+     "k": "2026-11-19",
+     "isToday": false,
+     "title": "Yesterday",
+     "sub": "Food · 19 November",
+     "tl": "#day-20261119",
+     "prev": "2026-11-18",
+     "next": "2026-11-20",
+     "week": [
+      {
+       "k": "2026-11-16",
+       "w": "M",
+       "n": 16,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-17",
+       "w": "T",
+       "n": 17,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-18",
+       "w": "W",
+       "n": 18,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-19",
+       "w": "T",
+       "n": 19,
+       "f": 0,
+       "c": "track",
+       "on": true,
+       "today": false,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-20",
+       "w": "F",
+       "n": 20,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": true,
+       "fut": false,
+       "full": false
+      },
+      {
+       "k": "2026-11-21",
+       "w": "S",
+       "n": 21,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      },
+      {
+       "k": "2026-11-22",
+       "w": "S",
+       "n": 22,
+       "f": 0,
+       "c": "track",
+       "on": false,
+       "today": false,
+       "fut": true,
+       "full": false
+      }
+     ],
+     "sum": {
+      "left": 1950,
+      "over": false,
+      "eaten": 0,
+      "target": 1950,
+      "f": 0,
+      "targetTxt": "1,950",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,534",
+      "burnSure": "Textbook formula · 0 complete days so far",
+      "macs": [
+       {
+        "l": "Protein",
+        "c": "pro",
+        "v": 0,
+        "of": 140,
+        "f": 0
+       },
+       {
+        "l": "Carbs",
+        "c": "carb",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fat",
+        "c": "fat",
+        "v": 0,
+        "of": null,
+        "f": 0
+       },
+       {
+        "l": "Fibre",
+        "c": "fibre",
+        "v": 0,
+        "of": 30,
+        "f": 0
+       }
+      ],
+      "known": "",
+      "coach": "Start with protein: whey, usal or dahi.",
+      "open": true
+     },
+     "blocks": {
+      "slots": 14,
+      "full": 0,
+      "part": 0,
+      "at": 14,
+      "crossed": false,
+      "p": 0,
+      "target": 140
+     },
+     "due": null,
+     "find": {
+      "m": "snack",
+      "l": "Find snacks"
+     },
+     "copy": null,
+     "meals": [
+      {
+       "m": "breakfast",
+       "l": "Breakfast",
+       "icon": "sunrise",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Whey protein",
+         "s": "120",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "whey",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Kande pohe",
+         "s": "270",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "breakfast",
+           "id": "poha",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "breakfast"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "lunch",
+       "l": "Lunch",
+       "icon": "sun",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "lunch",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "lunch"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "snack",
+       "l": "Snacks",
+       "icon": "cup",
+       "k": 0,
+       "p": 0,
+       "per": 0,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Futane",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "chana",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Taak",
+         "s": "40",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "snack",
+           "id": "taak",
+           "d": "1"
+          }
+         }
+        }
+       ],
+       "plate": false
+      },
+      {
+       "m": "dinner",
+       "l": "Dinner",
+       "icon": "moon",
+       "k": 0,
+       "p": 0,
+       "per": 35,
+       "pOk": false,
+       "n": 0,
+       "rows": [],
+       "chips": [
+        {
+         "t": "+ Chapati",
+         "s": "100",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "chapati",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "+ Suki bhaji",
+         "s": "110",
+         "go": {
+          "act": "q",
+          "d": {
+           "m": "dinner",
+           "id": "bhaji",
+           "d": "1"
+          }
+         }
+        },
+        {
+         "t": "Skipped",
+         "s": "",
+         "on": false,
+         "go": {
+          "act": "skip",
+          "d": {
+           "m": "dinner"
+          }
+         }
+        }
+       ],
+       "plate": false
+      }
+     ],
+     "again": "Add today",
+     "full": null,
+     "split": null,
+     "lines": []
+    },
+    "heart": {
+     "sub": "rec",
+     "cardio": null,
+     "am": null,
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": null,
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": null,
+      "hint": null
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": null,
+      "night": null
+     },
+     "watch": "Once the watch syncs"
+    },
+    "heartN": {
+     "sub": "rec",
+     "cardio": null,
+     "am": null,
+     "rest": 70,
+     "eyebrow": "Resting ~70 · max ~189 bpm (est.)",
+     "strap": {
+      "on": false,
+      "rec": false,
+      "bpm": null
+     },
+     "sync": {
+      "busy": false,
+      "bad": false,
+      "lag": false,
+      "t": "Not synced"
+     },
+     "pulling": false,
+     "due": null,
+     "hero": {
+      "level": "unknown",
+      "zone": "Learning",
+      "head": "Not enough data yet",
+      "sub": "A week of morning checks with the H9, or a few synced nights, and this fills in.",
+      "ring": {
+       "f": 0,
+       "v": "–",
+       "u": "",
+       "l": "learning"
+      },
+      "pips": [],
+      "parts": [
+       {
+        "l": "HRV",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-hrv"
+       },
+       {
+        "l": "Resting HR",
+        "note": "none yet today",
+        "v": "–",
+        "z": null,
+        "to": "rc-rhr"
+       },
+       {
+        "l": "Sleep",
+        "note": "sync Zepp",
+        "v": "–",
+        "z": null,
+        "to": "rc-sleep"
+       },
+       {
+        "l": "Breathing",
+        "note": "Zepp sends none",
+        "v": "–",
+        "z": null,
+        "to": "rc-night"
+       }
+      ],
+      "why": [],
+      "note": "No data yet.",
+      "how": {
+       "t": "How the number is made",
+       "href": "#why-score"
+      },
+      "btn": {
+       "t": "Sync Zepp",
+       "go": {
+        "act": "zepp",
+        "d": {}
+       }
+      },
+      "hint": {
+       "t": "No night synced. Open Zepp, then pull down here.",
+       "b": "Open Zepp"
+      }
+     },
+     "trend": "hrv",
+     "hrv": {
+      "stats": [
+       [
+        "–",
+        "today, ms"
+       ],
+       [
+        "–",
+        "7-day average"
+       ],
+       [
+        "–",
+        "usual range"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "daily"
+       ],
+       [
+        "line",
+        "7-day average"
+       ],
+       [
+        "band",
+        "your usual range"
+       ]
+      ],
+      "text": "0 readings so far. 7 more and your usual range appears.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "How it is read",
+       "href": "#why-hrv"
+      }
+     },
+     "rhr": {
+      "stats": [
+       [
+        "–",
+        "resting, 7 days"
+       ],
+       [
+        "–",
+        "bpm vs 3 weeks before"
+       ],
+       [
+        "–",
+        "sleeping, 7 days"
+       ]
+      ],
+      "sure": null,
+      "chart": null,
+      "key": [
+       [
+        "dot",
+        "resting, strap"
+       ],
+       [
+        "hollow",
+        "resting, watch"
+       ],
+       [
+        "line",
+        "sleeping, watch"
+       ]
+      ],
+      "text": "From morning checks with the strap.",
+      "flag": false,
+      "hist": [],
+      "how": {
+       "t": "What moves it",
+       "href": "#why-rhr"
+      }
+     },
+     "ill": {
+      "on": false,
+      "t": "Not read yet: no resting heart rate for the night before; HRV needs 14 more nights of baseline; no resting heart rate for last night.",
+      "how": {
+       "t": "How",
+       "href": "#why-ill"
+      }
+     },
+     "sleep": {
+      "chart": null,
+      "text": "",
+      "how": {
+       "t": "Why it matters",
+       "href": "#why-sleep"
+      },
+      "regular": {
+       "t": "Timing",
+       "href": "#why-regular"
+      },
+      "timing": null,
+      "nights": [],
+      "screen": {
+       "chart": null,
+       "text": "Allowed. Nights show here from tomorrow; Android keeps about a week of detail, so the app saves each night as it reads it.",
+       "how": {
+        "t": "The evidence",
+        "href": "#why-screen"
+       }
+      },
+      "night": null
+     },
+     "watch": "Once the watch syncs"
+    },
+    "insights": {
+     "sub": "brief",
+     "parts": [
+      [
+       "brief",
+       "Brief"
+      ],
+      [
+       "body",
+       "Body"
+      ],
+      [
+       "long",
+       "Long run"
+      ]
+     ],
+     "due": null,
+     "page": null,
+     "deep": "",
+     "checks": {
+      "bad": false,
+      "t": "Data checks",
+      "s": "2 worth a look"
+     },
+     "brief": {
+      "range": "9 Nov – 15 Nov · vs week before",
+      "tiles": [
+       {
+        "href": "#review-body",
+        "l": "Weight",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 3 weigh-ins",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "You burn",
+        "v": "2,534",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "learning",
+         "cls": "same"
+        },
+        "sure": {
+         "f": 0.9,
+         "l": "Estimated by formula while your own burn is learned: about ±15%"
+        },
+        "fs": "Textbook formula · 0 complete days so far"
+       },
+       {
+        "href": "#review-energy",
+        "l": "Calories",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-energy",
+        "l": "Protein",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Steps",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       },
+       {
+        "href": "#review-week",
+        "l": "Sleep",
+        "v": "–",
+        "u": "",
+        "muted": true,
+        "chg": {
+         "t": "0 of 4 days",
+         "cls": "same"
+        },
+        "sure": null,
+        "fs": ""
+       }
+      ],
+      "lists": [
+       {
+        "cls": "more",
+        "h": "Do more",
+        "of": "",
+        "empty": "Not enough logged yet.",
+        "items": []
+       },
+       {
+        "cls": "cut",
+        "h": "Cut down",
+        "of": "",
+        "empty": "Not enough logged yet.",
+        "items": []
+       }
+      ],
+      "keep": {
+       "items": [],
+       "more": "",
+       "empty": "Not enough logged yet."
+      },
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       },
+       {
+        "t": "Weight: none yet",
+        "s": "3 weigh-ins a fortnight show which way it is going.",
+        "href": "#review-body"
+       },
+       {
+        "t": "Waist: none yet",
+        "s": "Body fat is estimated from it.",
+        "href": "#review-body"
+       }
+      ],
+      "lines": [
+       {
+        "t": "Test one change",
+        "s": "Against your baseline",
+        "href": "#review-tests"
+       },
+       {
+        "t": "No link holds yet",
+        "s": "0 morning checks, need ~16",
+        "href": "#review-links"
+       }
+      ],
+      "grades": {
+       "t": "Grades",
+       "href": "#why-markers"
+      }
+     },
+     "body": {
+      "chart": null,
+      "empty": "Weigh in on two mornings and the trend line starts here.",
+      "gap": "",
+      "stats": [
+       {
+        "v": "–",
+        "u": "kg",
+        "l": "trend",
+        "s": "No data yet"
+       },
+       {
+        "v": "23.9",
+        "u": "%",
+        "l": "body fat, from BMI",
+        "s": ""
+       },
+       {
+        "v": "–",
+        "u": "",
+        "l": "strength",
+        "s": ""
+       }
+      ],
+      "read": "Too early to read. Since the start: no weigh-ins yet.",
+      "flag": false,
+      "waist": {
+       "t": "Waist not measured yet",
+       "href": "#why-waist"
+      },
+      "ahead": [
+       {
+        "l": "90 kg",
+        "togo": "4.5 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 25",
+        "togo": "10.8 kg to go",
+        "date": "–",
+        "span": ""
+       },
+       {
+        "l": "BMI 23",
+        "togo": "17.5 kg to go",
+        "date": "–",
+        "span": ""
+       }
+      ],
+      "rate": "Dates appear once the trend is falling.",
+      "project": {
+       "t": "How projected",
+       "href": "#why-project"
+      },
+      "how": {
+       "t": "How to read it",
+       "href": "#why-comp"
+      },
+      "weights": [],
+      "waists": []
+     }
+    },
+    "you": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Synced not yet",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "2 worth a look",
+         "warn": false,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Daily",
+         "warn": false,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
+         "warn": false,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "Off",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "New version to get",
+         "warn": true,
+         "icon": "update"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "62 topics",
+         "warn": false,
+         "icon": "book"
+        }
+       ]
+      }
+     ],
+     "build": "Health 1.4.2, build 0123456789. The internet is used only to check GitHub for updates: nothing you log leaves this phone."
+    },
+    "youB": {
+     "eyebrow": "26 years · 183 cm · 94.5 kg",
+     "stale": null,
+     "nums": [
+      {
+       "href": "#why-kcal",
+       "l": "Calories",
+       "v": "1,950",
+       "u": "kcal",
+       "hi": true,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-protein",
+       "l": "Protein",
+       "v": "140",
+       "u": "g",
+       "hi": true,
+       "s": ""
+      },
+      {
+       "href": "#why-spread",
+       "l": "Per meal",
+       "v": "35",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-fibre",
+       "l": "Fibre",
+       "v": "30",
+       "u": "g",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-steps",
+       "l": "Steps",
+       "v": "3,000",
+       "u": "",
+       "hi": false,
+       "s": "An estimate · 0 step days so far"
+      },
+      {
+       "href": "#why-burn",
+       "l": "Burn, formula",
+       "v": "2,534",
+       "u": "kcal",
+       "hi": false,
+       "s": "Textbook formula · 0 complete days so far"
+      },
+      {
+       "href": "#why-zones",
+       "l": "HR zones, est.",
+       "v": "118/141/177",
+       "u": "",
+       "hi": false,
+       "s": ""
+      },
+      {
+       "href": "#why-lock",
+       "l": "Next update",
+       "v": "23 Nov",
+       "u": "",
+       "hi": false,
+       "s": ""
+      }
+     ],
+     "note": "",
+     "groups": [
+      {
+       "h": "Plan",
+       "tiles": [
+        {
+         "href": "#set-goal",
+         "l": "Goal",
+         "s": "Steady · 0.6%/wk",
+         "warn": false,
+         "icon": "goal"
+        },
+        {
+         "href": "#set-train",
+         "l": "Training",
+         "s": "openGym off",
+         "warn": false,
+         "icon": "lift"
+        },
+        {
+         "href": "#set-profile",
+         "l": "Profile",
+         "s": "From 94.5 kg",
+         "warn": false,
+         "icon": "person"
+        }
+       ]
+      },
+      {
+       "h": "Watch and data",
+       "tiles": [
+        {
+         "href": "#set-sources",
+         "l": "Sources",
+         "s": "Files, H9",
+         "warn": false,
+         "icon": "link"
+        },
+        {
+         "href": "#watch",
+         "l": "Watch history",
+         "s": "By week, month",
+         "warn": false,
+         "icon": "watch"
+        },
+        {
+         "href": "#set-checks",
+         "l": "Data checks",
+         "s": "All 24 passed",
+         "warn": false,
+         "icon": "checks"
+        },
+        {
+         "href": "#set-records",
+         "l": "All data",
+         "s": "See or change",
+         "warn": false,
+         "icon": "list"
+        },
+        {
+         "href": "#set-data",
+         "l": "Backup",
+         "s": "Never exported",
+         "warn": true,
+         "icon": "box"
+        }
+       ]
+      },
+      {
+       "h": "App",
+       "tiles": [
+        {
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
+         "warn": false,
+         "icon": "gear"
+        },
+        {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "In the Android app",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "Build dev",
+         "warn": false,
+         "icon": "update"
+        },
+        {
+         "href": "#set-evid",
+         "l": "Evidence",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -15517,7 +17412,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -15690,7 +17585,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -17249,7 +19144,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -17422,7 +19317,7 @@
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "60 topics",
+         "s": "62 topics",
          "warn": false,
          "icon": "book"
         }
@@ -18161,7 +20056,9 @@
        "t": "Log four complete days",
        "ev": "logging"
       },
-      "exp": null
+      "exp": null,
+      "say": "A quiet week. One meal logged is a fresh start.",
+      "up": null
      },
      "brief": {
       "more": [],
@@ -18321,7 +20218,9 @@
        "t": "Log four complete days",
        "ev": "logging"
       },
-      "exp": null
+      "exp": null,
+      "say": "A quiet week. One meal logged is a fresh start.",
+      "up": null
      },
      "brief": {
       "more": [],
@@ -18481,7 +20380,9 @@
        "t": "Log four complete days",
        "ev": "logging"
       },
-      "exp": null
+      "exp": null,
+      "say": "A quiet week. One meal logged is a fresh start.",
+      "up": null
      },
      "brief": {
       "more": [],
@@ -18641,7 +20542,9 @@
        "t": "Log four complete days",
        "ev": "logging"
       },
-      "exp": null
+      "exp": null,
+      "say": "A quiet week. One meal logged is a fresh start.",
+      "up": null
      },
      "brief": {
       "more": [],

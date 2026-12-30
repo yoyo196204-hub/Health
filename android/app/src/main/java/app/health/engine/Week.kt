@@ -246,7 +246,7 @@ class Week(val F: Facts) {
     // ---------- the weekly review ----------
     data class Stream(val id: String, val label: String, val days: List<Boolean>, val n: Int)
     data class Pick(val t: String, val ev: String?)
-    data class Ritual(val end: String, val moved: List<Item>, val logged: List<Stream>, val keep: Pick?, val change: Pick, val exp: String?)
+    data class Ritual(val end: String, val moved: List<Item>, val logged: List<Stream>, val keep: Pick?, val change: Pick, val exp: String?, val say: String, val up: String?)
     /** Once a week: what moved, what was logged (a dot a day), one thing to keep and one to change, and a running experiment. */
     fun ritual(end: String = weekEnd()): Ritual = M.cached("RV$end") {
         val Rw = rows(end); val Fo = focus(Rw); val days = range(7, end); val moved = moves(end).moved
@@ -265,6 +265,10 @@ class Week(val F: Facts) {
         val E = X.list().firstOrNull { it.start <= end && X.last(it) >= shift(end, -6) }
         val Xr = E?.let { X.read(it, end) }
         val exp = Xr?.let { "${it.C.t}: ${if (it.done) Experiments.VERDICT[it.verdict]!!.lowercase() else "day ${it.day} of ${it.of}"}" }
-        Ritual(end, moved.take(3), logged, keep, change, exp)
+        // What Bean says first: the logging when most of it is there, else what went well, else where to start.
+        val say = if (food != null && food.n >= 5) "Food logged ${food.n} days of 7. That is what makes the rest work." else if (good != null) "${good.t}. That one is yours."
+            else if (food != null && food.n > 0) "Food logged ${food.n} ${if (food.n == 1) "day" else "days"} of 7. Next week, one more." else "A quiet week. One meal logged is a fresh start."
+        val up = if (M.proteinRose()) "Protein steps up to ${Model.jsStr(M.targets().protein)} g now: you reached the last step." else null
+        Ritual(end, moved.take(3), logged, keep, change, exp, say, up)
     }
 }

@@ -289,6 +289,28 @@ function recentFoods() {
     return [...seen.values()].slice(0, 40);
   });
 }
+// ---------- a meal as you usually have it ----------
+// The foods logged at a meal on at least half of the days you logged it, over the last 14, each as you last had it. It
+// needs 4 such days: before that a usual is a guess.
+const USUAL_MEAL = { days: 14, need: 4, share: 0.5 };
+function usualMeal(m, k = todayKey()) {
+  return cached(`UL${m}${k}`, () => {
+    const ds = range(USUAL_MEAL.days, shift(k, -1)).filter(d => mealLogged(d, m)), n = {}, last = {};
+    if (ds.length < USUAL_MEAL.need) return null;
+    for (const d of ds) {
+      const day = {};
+      for (const e of S.food[d]) if (e.m === m) day[e.id] = day[e.id] ? { ...day[e.id], q: day[e.id].q + e.q } : e;
+      for (const id in day) { n[id] = (n[id] || 0) + 1; last[id] = day[id]; }
+    }
+    const items = Object.keys(n).sort().filter(id => n[id] >= ds.length * USUAL_MEAL.share).map(id => last[id]);
+    return items.length ? { items, k: items.reduce((a, e) => a + e.k * e.q, 0) } : null;
+  });
+}
+// How the chip that logs it reads: the food itself when there is one, otherwise how many.
+function usualMealWord(U) {
+  const e = U.items[0];
+  return U.items.length > 1 ? `Your usual, ${U.items.length} foods` : `Usual ${e.n.replace(/ \(.*| \/.*/, '').toLowerCase()}${e.q === 1 ? '' : ` ×${qtxt(e.q)}`}`;
+}
 const PCLOSE = { min: 15, max: 40, done: 8 };
 const CLOSERS = { dairy: ['paneer', 'amul_hp_paneer', 'curd', 'amul_dahi', 'greek', 'amul_hp_milk', 'amul_pbm', 'amul_pshake', 'epigamia'], egg: ['egg', 'omelette', 'egg_white_omelette'],
   legume: ['soya', 'soya_bhaji', 'moong_chilla', 'sprouts', 'usal', 'sattu', 'chana', 'tofu'], powder: ['whey'] };
@@ -460,6 +482,8 @@ function watchSends(kind, field) {
   return Object.keys(S.wx).some(d => S.wx[d]?.[field] != null && gapDays(d, todayKey()) < 30);
 }
 // One verdict for the day from everything that bears on recovery. Each reason carries its weight and evidence.
+// A night this short raises hunger the next day (EVID sleep), and costs the day's readiness a point.
+const SHORT_NIGHT = 6;
 function readiness(k = todayKey()) {
   return cached('R' + k, () => {
     const V = hrvState(k), R = rhrTrend(k), sl = sleepOn(k), why = [];
@@ -473,7 +497,7 @@ function readiness(k = todayKey()) {
     }
     if (R.delta != null && R.delta >= 5) why.push([2, `Resting heart rate ${sign(R.delta)} bpm above the previous three weeks`, 'rhr']);
     else if (R.delta != null && R.delta >= 3) why.push([1, `Resting heart rate ${sign(R.delta)} bpm above the previous three weeks`, 'rhr']);
-    if (sl != null && sl < 6) why.push([1, `${r1(sl)} h of sleep last night`, 'sleep']);
+    if (sl != null && sl < SHORT_NIGHT) why.push([1, `${r1(sl)} h of sleep last night`, 'sleep']);
     else { const n3 = range(3, k).map(sleepOn).filter(v => v != null); if (n3.length === 3 && mean(n3) < OK.sleepAvg) why.push([1, `${r1(mean(n3))} h of sleep a night over the last three`, 'sleep']); }
     const sx = S.sleepx[k], sh = sleepStats(28, shift(k, -1));
     const shr = sleepHrOn(k);
@@ -798,6 +822,43 @@ function sessions(k) {
     });
     return [...strap, ...watch].sort((a, b) => (a.t || 0) - (b.t || 0));
   });
+}
+// ---------- heart-rate drift ----------
+// At a steady pace heart rate creeps up as you warm and dry out (EVID drift); less creep on the same session is a sign of
+// better endurance. Read over the same minutes every time, 5 to 20, the second half against the first, so a longer
+// session does not look worse. Held back when the strap lost contact for over a fifth of either half, or when the pace
+// changed (the minutes spread over more than 15 bpm). The trace holds one figure every 5 seconds, 0 for no contact.
+const DRIFT = { from: 60, mid: 150, to: 240, ok: 0.8, spread: 15, need: 3, last: 5, same: 1 };
+function driftOf(c) {
+  const tr = c.tr;
+  if (c.m || !tr || tr.length < DRIFT.to) return null;
+  const a = tr.slice(DRIFT.from, DRIFT.mid).filter(Boolean), b = tr.slice(DRIFT.mid, DRIFT.to).filter(Boolean);
+  if (Math.min(a.length, b.length) < (DRIFT.mid - DRIFT.from) * DRIFT.ok) return null;
+  const mins = [];
+  for (let i = DRIFT.from; i < DRIFT.to; i += 12) { const x = tr.slice(i, i + 12).filter(Boolean); if (x.length) mins.push(mean(x)); }
+  if (Math.max(...mins) - Math.min(...mins) > DRIFT.spread) return null;
+  return { d: (mean(b) / mean(a) - 1) * 100, hr: mean(a.concat(b)) };
+}
+// Every steady strap session's drift, newest first; and one read against the ones of its own kind before it.
+function drifts() {
+  return cached('DR', () => {
+    const out = [];
+    for (const k of Object.keys(S.cardio).sort().reverse()) for (const c of S.cardio[k].slice().reverse()) { const D = driftOf(c); if (D) out.push({ k, t: c.t, kind: c.kind || 'cardio', ...D }); }
+    return out;
+  });
+}
+function driftRead(t) {
+  const all = drifts(), i = all.findIndex(x => x.t === t);
+  if (i < 0) return null;
+  const x = all[i], before = all.slice(i + 1).filter(y => y.kind === x.kind).slice(0, DRIFT.last), was = before.length >= DRIFT.need ? median(before.map(y => y.d)) : null;
+  return { ...x, n: before.length, was, word: was == null ? null : x.d <= was - DRIFT.same ? 'less' : x.d >= was + DRIFT.same ? 'more' : 'same' };
+}
+// What it says, in a sentence: against your own earlier ones, or how many it still needs.
+function driftWords(D) {
+  const kind = (KINDS.find(x => x[0] === D.kind) || KINDS[KINDS.length - 1])[1].toLowerCase();
+  if (D.was == null) return `${plural(DRIFT.need - D.n, 'more steady session')} of the same kind (${kind}) and it is read against your own.`;
+  const u = `your usual ${sign(D.was, 1)}%`;
+  return D.word === 'less' ? `Less than ${u}: a sign of better endurance.` : D.word === 'more' ? `More than ${u}. Heat, a short night or little water do this too.` : `Like ${u}.`;
 }
 // The heart rate the watch saw during a lifting day's session: the openGym workout Health Connect has for that day,
 // or failing that any strength workout the watch recorded.

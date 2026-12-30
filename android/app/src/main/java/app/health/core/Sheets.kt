@@ -105,12 +105,13 @@ class Sheets(private val c: Core) {
     internal fun ritual(end: String) = c.open("ritual") {
         val R = InsightsView(c.F).W.ritual(end)
         c.drawn("ritual", "Your week", "${Facts.dateLabel(Days.shift(end, -6))} – ${Facts.dateLabel(end)}", true) {
+            bean(R.say, R.up ?: "", R.logged.count { it.n >= 5 })
+            lead("One thing to change", R.change.t); R.change.ev?.takeIf { Text.evid.containsKey(it) }?.let { p("<a href=\"#why-$it\">Why</a>") }
             small("Moved")
             if (R.moved.isEmpty()) text("Nothing past day-to-day wobble") else table(*R.moved.map { listOf(it.t, "", if (it.good == null) "" else if (it.good) "good" else "bad", "") }.toTypedArray())
             small("Logged")
             for (x in R.logged) table(listOf(x.label, "${x.n}/7", "", "")).also { dots(x.days.map { d -> if (d) 1 else 0 }, "${x.label}: ${x.n} of 7 days") }
-            fun one(h: String, x: Week.Pick?) { small(h); if (x == null) text("Nothing clear yet") else p("<b>${x.t}</b>${if (x.ev != null && Text.evid.containsKey(x.ev)) " <a href=\"#why-${x.ev}\">Why</a>" else ""}") }
-            one("Keep", R.keep); one("Change", R.change)
+            small("Keep"); R.keep.let { x -> if (x == null) text("Nothing clear yet") else p("<b>${x.t}</b>${if (x.ev != null && Text.evid.containsKey(x.ev)) " <a href=\"#why-${x.ev}\">Why</a>" else ""}") }
             R.exp?.let { p("<a href=\"#review-tests\">$it ›</a>") }
             buttons(Blocks.Btn(if (c.sec("reviews")[end] != null) "Save again" else "Done for this week", "solid") {
                 fun pick(x: Week.Pick?) = x?.let { linkedMapOf<String, Any?>("t" to it.t).apply { if (it.ev != null) put("ev", it.ev) } }

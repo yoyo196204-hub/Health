@@ -931,7 +931,7 @@ const MSCENES = {
       const k = days(TODAY, n), a = 112 + n * 2;
       S.ex[k] = [W(k, 7, 40, n % 2 ? 'Run' : 'Walk', 'Zepp', [[a, 600], [a + 15, 1200], [a + 30, 600]])];
       // The strap on the same session, and the two averages paired: the watch is put on the strap's scale.
-      S.cardio[k] = [{ t: at(k, 7), kind: n % 2 ? 'run' : 'walk', dur: 2400, avg: a + 18, max: a + 40, z: [0, 1200, 1000, 200], tr: Array.from({ length: 96 }, (_, i) => a + 10 + (i % 12)) }];
+      S.cardio[k] = [{ t: at(k, 7), kind: n % 2 ? 'run' : 'walk', dur: 2400, avg: a + 18, max: a + 40, z: [0, 1200, 1000, 200], tr: Array.from({ length: n === 20 ? 96 : 290 }, (_, i) => a + 10 + (i % 12) + Math.floor(i / (20 + n)) + (n === 16 && i > 200 ? 30 : 0)) }];
       S.pairs[at(k, 7)] = { a: a + 14, n: 30 };
     }
     S.ex[days(TODAY, 2)] = [W(days(TODAY, 2), 18, 50, 'Strength training', 'Zepp', [[118, 1800], [132, 1200]]), W(days(TODAY, 2), 18, 45, 'Weight training', 'Gadgetbridge', [[120, 600]]), W(days(TODAY, 2), 21, 30, 'Yoga', 'Zepp', [])];
@@ -953,6 +953,11 @@ const MSCENES = {
   slack: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2900, p: 150, at: weekStart(), sig: targetSig(), d: 2600 };`],
   resig: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2300, p: 150, at: shift(todayKey(), -10), sig: 'old', d: 2600 };
     S.settings.proteinUp = 'off'; S.meta.pr = { r: 0, at: shift(todayKey(), -2), from: 0 };`],
+  // The morning after a short night, with the meals and the protein in by one o'clock, after a fortnight of the same lunch.
+  short: () => [seedV3(new Date(TODAY + 'T12:00')), `S.sleep[todayKey()] = 5.2; S.weights[todayKey()] = 91; S.lifts[todayKey()] = JSON.parse(JSON.stringify(S.lifts[Object.keys(S.lifts).sort().pop()]));
+    for (let n = 0; n < 9; n++) S.food[shift(todayKey(), -n)] = ['breakfast', 'lunch'].flatMap(m => [{ id: 'chapati', n: 'Chapati / poli', u: '1 medium', k: 100, p: 3, fb: 3, cat: 'roti', q: 2 + (n % 2), m },
+      ...(m === 'lunch' ? [{ id: 'whey', n: 'Whey protein', u: '1 scoop', k: 120, p: 24, fb: 0, cat: 'protein', q: 3, m }] : [])]);
+    S.food = Object.fromEntries(Object.keys(S.food).sort().map(k => [k, S.food[k]]));`],
   // Nothing at all.
   empty: () => ({}),
   // Six weeks of a strap now and then and a watch every night: heart rate, HRV, breathing, skin temperature and blood
@@ -1119,7 +1124,7 @@ const MSCENES = {
 };
 // Today as the shell draws it, at times across the day: the greeting, the Next card and the meal that is due all turn on
 // the hour.
-const FRONT_AT = ['03:30', '07:15', '10:00', '13:00', '19:30', '22:45'];
+const FRONT_AT = ['03:30', '07:15', '10:00', '13:00', '16:30', '19:30', '22:45'];
 function frontAt(state, hm) {
   const c = engine(TODAY, hm);
   c.raw = JSON.parse(JSON.stringify(state));
@@ -1189,6 +1194,8 @@ function expectedModel(raw, prep = '') {
       ready: get('(({ V, WH, BR, ...r }) => ({ ...r, V, WH, BR }))(readiness())'), ill: get('illness()'), o2: get('spo2Nights()'),
       apps: get(`[wornWatch(), dataApps(), stepSources(), ['Zepp', 'Fitness', 'Shealth', 'Polarflow', 'My Scale', 'com.x.y123', 'abcdefghijklmnopqrstu', '', null].map(appLabel)]`),
       wear: get('[wearNote(range(28)), wearNote(range(28), true)]'),
+      usual: get('MEALS.flatMap(([m]) => [0, 1, 5].map(n => { const U = usualMeal(m, shift(todayKey(), -n)); return U && [U.items.map(e => [e.id, e.q]), U.k, usualMealWord(U)]; }))'),
+      drift: get('drifts().map(x => { const D = driftRead(x.t); return [x.k, x.d, x.hr, D.n, D.was, D.word, driftWords(D)]; })'),
       due: get('MEALS.map(([m]) => mealDue(todayKey(), m))'), meal: get('nextMeal()'), recent: get('recentFoods().map(e => e.id)'),
       protein: get('[proteinClose(), proteinClose(todayKey(), 8), proteinClose(todayKey(), 20), proteinClose(shift(todayKey(), -1), 21)]'),
       proj: get('projection()'),
@@ -1206,6 +1213,7 @@ function expectedModel(raw, prep = '') {
         return {
           stats: [t975(3), t975(10.5), t975(40), phi(-1.3), phi(0.4), phi(0), lnGamma(4.5), lnGamma(0.5), betaI(2, 3, 0.4), betaI(0.5, 7, 0.9), tP2(2.1, 9), tP2(0.3, 40), bhAdjust([0.01, 0.04, 0.03, 0.2, 0.04])],
           day: days.map(k => [k, lastMealHour(k), onsetDev(k), setsOn(k), kcalOf(k), lnHrv(k), sleepWindow(k), linesUp(k)]),
+          guide: days.map(k => { const G = trainToday(k); return [G.kind, G.t, G.s]; }),
           links: allLinks().map(l => o(l, LK)),
           drivers: { factors: D.factors.map(f => o(f, DK)), tested: D.tested, mornings: D.mornings, r: D.r },
           sri: [sri(), sri(7), sri(28)],
@@ -1276,7 +1284,7 @@ function expectedModel(raw, prep = '') {
               W: { n: R.W.n, now: R.W.now, was: nul(R.W.was), change: nul(R.W.change), pct: nul(R.W.pct) },
               L: { lifts: R.L.lifts, liftsB: R.L.liftsB, per: R.L.per, who: R.L.who, whoB: R.L.whoB },
               moved: M.moved.map(item), held: M.held.map(item),
-              rit: { moved: V.moved.map(item), logged: V.logged.map(x => ({ id: x.id, label: x.label, days: x.days, n: x.n })), keep: V.keep && { t: V.keep.t, ev: nul(V.keep.ev) }, change: V.change, exp: V.exp },
+              rit: { moved: V.moved.map(item), logged: V.logged.map(x => ({ id: x.id, label: x.label, days: x.days, n: x.n })), keep: V.keep && { t: V.keep.t, ev: nul(V.keep.ev) }, change: V.change, exp: V.exp, say: V.say, up: V.up },
               brief: br(briefData(e)),
             };
           }),
