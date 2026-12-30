@@ -20,6 +20,11 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.json.JSONObject
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -63,8 +68,8 @@ abstract class FluidBase {
     }
     private fun two(n: String, dark: Boolean = false, content: @Composable () -> Unit) { show(dark, content); shot(n); scroll(330f); shot("$n-mid"); scroll(2200f); shot("$n-low") }
 
-    @Test fun today() = two("today") { TodayScreen(TodayData.of(j("today")), 0, go, 52) }
-    @Test fun todayDark() = two("today-dark", true) { TodayScreen(TodayData.of(j("today")), 0, go, 52) }
+    @Test fun today() = two("today") { TodayScreen(TodayData.of(j("today")), 0, go) }
+    @Test fun todayDark() = two("today-dark", true) { TodayScreen(TodayData.of(j("today")), 0, go) }
     @Test fun food() = two("food") { FoodScreen(FoodData.of(j("day")), 0, FoodActs(go, { _, _, _ -> }, { _, _, _ -> })) }
     @Test fun heart() = two("heart") { HeartScreen(HeartData.of(j("heart-full")), 0, go) }
     @Test fun heartDark() = two("heart-dark", true) { HeartScreen(HeartData.of(j("heart-full")), 0, go) }
@@ -99,7 +104,7 @@ abstract class FluidBase {
     }
 
     private fun tabs(s: ShellState, asked: MutableList<String>) = show {
-        val t = rememberTabs(s, false) { asked += it }; val lean = remember { Lean() }
+        val t = rememberTabs(s, false) { asked += it }.also { bar = it }; val lean = remember { Lean() }
         TabPager(t, lean) { w -> when (w) { "food" -> FoodScreen(s.food!!, 0, FoodActs(go, { _, _, _ -> }, { _, _, _ -> })); "recovery" -> HeartScreen(s.heart!!, 0, go); "review" -> InsightsScreen(s.insights!!, 0, go); else -> TodayScreen(s.today!!, s.again[w] ?: 0, go) } }
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { TabBar(s.tab, t) { t.tap(it) } }
     }
@@ -111,6 +116,48 @@ abstract class FluidBase {
         pass(50); shot("tabs-between"); assertEquals("today", s.tab)
         rule.onRoot().performTouchInput { up() }; pass(2000); shot("tabs-food")
         assertEquals("food", s.tab); assertEquals(listOf("food"), asked)
+    }
+    /** A finger on the pill, in fractions of the root's width: down, then over in steps of a frame. */
+    private fun pill(from: Float, to: Float, n: Int = 16, up: Boolean = true) {
+        rule.onRoot().performTouchInput { down(Offset(width * from, height - 36.dp.toPx())) }; pass(16)
+        repeat(n) { rule.onRoot().performTouchInput { moveBy(Offset(width * (to - from) / n, 0f)) }; pass(16) }
+        if (up) rule.onRoot().performTouchInput { up() }
+    }
+    private lateinit var bar: Tabs
+    @Test fun thePillCarriesTheScreens() {
+        val s = state(); val asked = mutableListOf<String>(); tabs(s, asked)
+        val seen = mutableListOf(bar.at)
+        rule.onRoot().performTouchInput { down(Offset(width * 0.14f, height - 36.dp.toPx())) }; pass(48)
+        repeat(24) { k -> rule.onRoot().performTouchInput { moveBy(Offset(width * 0.02f, 0f)) }; pass(16); seen += bar.at; if (k % 3 == 0) shot("film-pill-%02d".format(k / 3)) }
+        assertTrue("it went back: $seen", seen.zipWithNext().all { (a, b) -> b >= a - 0.01f })
+        assertTrue("$seen", seen.last() > 1.6f); assertEquals("today", s.tab); assertTrue(asked.isEmpty())
+        rule.onRoot().performTouchInput { up() }; pass(2000)
+        assertEquals("recovery", s.tab); assertEquals(listOf("recovery"), asked); assertEquals(2f, bar.at, 0.001f); shot("pill-heart")
+        desc("Today").performClick(); pass(2000); assertEquals("today", s.tab); assertEquals(0f, bar.at, 0.001f)
+    }
+    @Test fun thePillStopsAtTheEnds() {
+        val s = state(); val asked = mutableListOf<String>(); tabs(s, asked)
+        pill(0.14f, 0.01f, up = false); shot("pill-end"); assertEquals(0f, bar.at, 0.001f)
+        rule.onRoot().performTouchInput { up() }; pass(2000); assertEquals("today", s.tab); assertTrue(asked.isEmpty())
+    }
+    @Test fun aFlickOfThePillGoesOneOn() {
+        val s = state(); val asked = mutableListOf<String>(); tabs(s, asked)
+        pill(0.14f, 0.26f, 4); pass(2000); assertEquals("food", s.tab); assertEquals(1f, bar.at, 0.001f)
+        // Caught again while it still glides: it goes with the finger, and is asked for once.
+        desc("Today").performClick(); pass(80); pill(0.3f, 0.62f); pass(2000); assertEquals(bar.at, bar.at.toInt().toFloat(), 0.001f); assertEquals(TABS[bar.at.toInt()].id, s.tab)
+    }
+    @Test fun aTapRightAfterThePillIsLetGoCounts() {
+        val s = state(); val asked = mutableListOf<String>(); tabs(s, asked)
+        pill(0.14f, 0.5f); pass(48); desc("Insights").performClick(); pass(2500); assertEquals("review", s.tab); assertEquals(3f, bar.at, 0.001f)
+    }
+    @Test fun aRowOfChoicesSlides() {
+        val picked = mutableListOf<String>(); var cur by mutableStateOf("a"); var take = true
+        show { Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) { Seg(listOf("a" to "Recovery", "b" to "Sleep", "c" to "Cardio"), cur) { picked += it; if (take) cur = it } } }
+        fun slide(from: Float, by: Float, name: String?) { rule.onRoot().performTouchInput { down(Offset(width * from, height * 0.5f)) }; repeat(12) { k -> rule.onRoot().performTouchInput { moveBy(Offset(width * by / 12, 0f)) }; pass(16); if (name != null && k % 3 == 0) shot("$name-${k / 3}") }; pass(100); rule.onRoot().performTouchInput { up() }; pass(1200) }
+        slide(0.2f, 0.62f, "film-seg"); assertEquals(listOf("c"), picked); shot("seg")
+        slide(0.8f, -0.08f, null); assertEquals(listOf("c"), picked)
+        desc("Sleep").performClick(); pass(1200); assertEquals(listOf("c", "b"), picked)
+        take = false; slide(0.5f, 0.35f, null); assertEquals("c", picked.last()); assertEquals("b", cur); pass(1500); shot("seg-refused")
     }
     @Test fun aShortSwipeStays() {
         val s = state(); val asked = mutableListOf<String>(); tabs(s, asked)

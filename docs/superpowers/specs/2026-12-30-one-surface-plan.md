@@ -1,6 +1,7 @@
 # Health: the "one surface" plan
 
-Status: a proposal, waiting for the owner's yes. Nothing here is built. Start the new chat from this file.
+Status: **approved by the owner on 30 December 2026.** Step 1 is built and waits for the owner's verdict on the feel (see
+"Where it stands"). Start any new chat from this file.
 
 ## What the owner asked for
 
@@ -14,7 +15,70 @@ Status: a proposal, waiting for the owner's yes. Nothing here is built. Start th
 - Spend tokens on visible improvement.
 
 Still true from before: keep the liquid rings and the tilt, keep every feature and every figure, never delete or
-expose health data, never touch `android/release.p12` or the signing steps, plain English, no subagents.
+expose health data, never touch `android/release.p12` or the signing steps, plain English. (Subagents are fine: the owner said so on 30 December 2026.)
+
+### Added by the owner after the demo
+
+Every one of these counts as much as the list above. None is done until its row says so.
+
+| Asked for | What it means here | Step | State |
+|---|---|---|---|
+| Less lag, less sloppiness | One progress value a finger can catch; nothing rebuilt while it moves | 1 | Built; the phone decides |
+| Tabs as a sliding pill | One pill for the tabs: slide it and the screens go with it | 1 | Built |
+| The same for every side-by-side choice | One control (`Seg`, `Glide.kt`) for all rows of up to four options | 1 | Built |
+| Understand it without background | Each figure says in one short line what it is and which way is good | 1 to 4 | Recovery done |
+| Less AI slop | Fewer words, the figure first, no filler; 25 words a card at most | 1 to 5 | Recovery done |
+| More personal | Your own usual before any general norm; say when there is too little of your data | 2, 3 | Partly there |
+| Better evidence | Every claim has a sheet and a real study; softer words where the evidence is thin | 2, 3 | Partly there |
+| Better analysis, points joined up | See "Each data point" below, last column | 3 | To do |
+| Know what is reliable | Each point has a rule for when it counts and when it is left out, and says so | 2, 3 | Partly there |
+| Screen time and more sensors | See "Screen time and sensors" | 3 | To do |
+| Fail-safes throughout | See "When something fails" | 2 to 5 | Partly there |
+| Better connections | Strap, watch and Health Connect: one place that says what came in, when, and what to do if not | 4 | To do |
+| Truly standalone | Move the hidden web page's jobs into the app, one at a time | 4, 5 | To do |
+| Tablet | The phone's design with more room. If a tablet layout ever costs trouble, fall back to that at once | all | Works today |
+
+## Each data point
+
+What it is worth, and when it is not. "Left out" is always shown, never silent.
+
+| Point | Best source, then next | Left out when | Read together with | What it tells you |
+|---|---|---|---|---|
+| Morning HRV | Strap check, then the watch's night | Too few clean beats, impossible, late in the day | Resting heart rate, sleep, alcohol, training load | Above your usual is a good sign |
+| Resting heart rate | Strap, then watch | Impossible, or no rest before it | HRV, temperature, breathing | Below your usual is a good sign |
+| Sleep | Watch, then your own entry | Overlapping or impossible nights | Screen time, last meal, caffeine, HRV | Enough for what you need, or short |
+| Breathing asleep | Watch, if it sends it | Not sent, or too few nights | Resting heart rate, temperature | A clear rise can come before illness |
+| Skin temperature | Watch, if it sends it | Too few nights for a usual | Breathing, resting heart rate | Same |
+| Weight | Your scale, same time of day | Impossible jump, until you confirm it | Food, salt, steps | The trend matters, one day does not |
+| Waist | Tape, weekly | Impossible | Weight, strength | Fat going, even when weight stalls |
+| Food | What you log | Days only partly logged | Weight trend | With weight, what you really burn |
+| Steps and movement | Phone or watch, never both added up | Counted twice, impossible | Food, sleep | Easy fat loss without extra tiredness |
+| Training | Your log | A set not finished | Recovery, protein, sleep | Whether strength holds while you lose fat |
+| Cardio heart rate | Strap, then watch | Strap slipping, impossible | Pace, recovery | Fitter: same pace, lower heart rate |
+| Evening phone use | The phone itself | No permission, or under 14 nights | Time you fall asleep, HRV | Whether late scrolling costs you sleep |
+
+## Screen time and sensors
+
+- Today the app reads phone use only from 20:00 to 04:00, and links it to sleep after 14 nights. Next: the whole day in
+  total, and the last use before sleep. It stays on the phone. App names are optional.
+- Your own use of this app counts too: what you never open can shrink. Counted on the phone only, sent nowhere.
+- Use a sensor only when it changes advice. Worth trying: light near bedtime, and whether the phone is still, as a check on
+  when sleep began. Each costs battery, so each is off until it proves its worth on your own nights.
+
+## When something fails
+
+- A figure that cannot be true is held back, with "It's right, use it" beside it (`sane.js`, already there).
+- Two sources disagree: use the more reliable one and say which.
+- A source goes quiet: say since when, use the next best, and lower the confidence shown. Never show an old figure as new.
+- Two screens would disagree: show neither's detail and open the source (Recovery on Today does this already).
+- Saving fails: say so at once (already there). An update goes wrong: the last backup is one tap away.
+- A new layout or movement misbehaves: the plain version stays ready. Motion off already gives it.
+
+## Where it stands
+
+**Step 1 is built** in `Topic.kt`, `Recovery.kt`, `LiveBar.kt` and `Glide.kt`. Filmed frame by frame in tests at 320, 360 and
+412 wide (`TopicShots.kt`, `FluidShots.kt`): at most one rebuild during a whole movement. Before, Bean's breathing alone rebuilt
+the top of Today at every frame, all day. **Not yet felt on the phone.** Do not start step 2 until the owner likes the feel.
 
 ## Why 3.395 still feels unfinished
 

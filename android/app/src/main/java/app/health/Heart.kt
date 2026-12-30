@@ -75,7 +75,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -208,7 +207,7 @@ class HeartData(
 @Composable
 fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
     val P = LocalPalette.current; val scope = rememberCoroutineScope(); val moving = LocalMotion.current
-    val stories = LocalStories.current
+    val stories = LocalStories.current; val topics = LocalTopics.current
     // The part shown follows a tap at once; the page is told, and its answer only moves it when it differs.
     var sub by remember { mutableStateOf(d.sub) }
     LaunchedEffect(d.sub) { sub = d.sub }
@@ -226,8 +225,11 @@ fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
             "rc-sleep", "rc-night" -> { pickSub("sleep"); next = id }
         }
     }
-    val zc = P.zone(zoneOf(d.hero.level))
-    val orbs = remember(d, sub, zc) { if (sub == "rec" && d.hero.ringF > 0f) listOf(Orb("rec", d.hero.ringV) { HeroRing(d, zc, it) }) else emptyList() }
+    // Asked for from Today: it opens once this screen has come to rest.
+    LaunchedEffect(topics.want) { val id = topics.want ?: return@LaunchedEffect; delay(if (moving) 750L else 60L); topics.want = null; goTo(id) }
+    val rec = remember(d) { RecV.of(d.hero, d.rest) }
+    val orb = remember(rec) { Orb("rec", rec.v) { RecRing(rec, topics.heart, it) } }
+    val orbs = remember(orb, sub) { if (sub == "rec" && rec.f > 0f) listOf(orb) else emptyList() }
 
     Pull(pulling = d.pulling || d.sync?.busy == true, rest = d.rest, onPull = { go(Go.act("refresh")) }, modifier = Modifier.fillMaxSize()) {
         Headed(
@@ -250,7 +252,7 @@ fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
                         // A morning check under way: the breathing orb and the live heart, drawn here every frame.
                         d.am?.let { PgCards(it, go, from = 2) }
                         d.due?.let { DueCardF(it, FoodActs(go, { _, _, _ -> }, { _, _, _ -> }), Modifier.arrive(2)) }
-                        HeroCard(d, go, ::goTo, orbs.firstOrNull(), head, Modifier.arrive(3))
+                        Recovery(topics.heart, rec, head, orb, go, ::goTo, Modifier.arrive(3))
                         TrendCards(d, trend, ::pickTrend, go, Modifier.arrive(4))
                         IllLine(d, go, Modifier.arrive(5))
                     }
@@ -305,33 +307,6 @@ private fun SyncPill(s: SyncV, go: (Go) -> Unit) {
         else Box(Modifier.size(7.dp).background(c, CircleShape))
         Spacer(Modifier.width(6.dp))
         Txt(s.t, 12.5.sp, P.ink2, FontWeight.SemiBold, lines = 1)
-    }
-}
-
-/** A row of choices on a track, with a pill that springs to the one picked. */
-@Composable
-internal fun Seg(items: List<Pair<String, String>>, cur: String, modifier: Modifier = Modifier, small: Boolean = false, pick: (String) -> Unit) {
-    val P = LocalPalette.current
-    val i = items.indexOfFirst { it.first == cur }.coerceAtLeast(0)
-    val x = remember { Animatable(i.toFloat()) }
-    LaunchedEffect(i) { x.animateTo(i.toFloat(), Springs.pill()) }
-    val h = if (small) 34.dp else 40.dp
-    BoxWithConstraints(modifier.fillMaxWidth().height(h).background(P.bg3, RoundedCornerShape(50)).padding(3.dp)) {
-        val w = maxWidth / items.size
-        Box(
-            Modifier.width(w).fillMaxHeight().graphicsLayer {
-                translationX = x.value * w.toPx()
-                val st = (abs(x.velocity) * 0.05f).coerceAtMost(0.25f); scaleX = 1f + st; scaleY = 1f - st * 0.3f
-                shadowElevation = if (P.dark) 0f else 2f * density; shape = RoundedCornerShape(50); clip = true
-            }.background(P.bg2)
-        )
-        Row(Modifier.fillMaxSize()) {
-            items.forEach { (v, l) ->
-                Box(Modifier.width(w).fillMaxHeight().squish(l, sink = 0.93f, tilt = 0f, haptic = "tick") { pick(v) }, contentAlignment = Alignment.Center) {
-                    Txt(l, if (small) 13.sp else 14.sp, if (v == cur) P.ink else P.soft, FontWeight.SemiBold, lines = 1)
-                }
-            }
-        }
     }
 }
 
@@ -430,73 +405,7 @@ private fun heartPath(s: Size): Path = Path().apply {
 
 // ---------- recovery ----------
 
-private fun zoneOf(level: String) = mapOf("go" to "go", "care" to "care", "easy" to "easy")[level]
-
-/** The recovery ring. It and the liquid in it beat at your resting heart rate: a lub and a smaller dub, then rest. */
-@Composable
-private fun HeroRing(d: HeartData, c: Color, flown: () -> Float) {
-    val P = LocalPalette.current; val h = d.hero; val scope = rememberCoroutineScope(); val slosh = remember { Animatable(0f) }
-    val beat = if (LocalMotion.current && h.ringF > 0f) {
-        val period = 60000 / d.rest.coerceIn(40, 110)
-        rememberInfiniteTransition(label = "beat").animateFloat(1f, 1f, infiniteRepeatable(keyframes { durationMillis = period; 1f at 0; 1.035f at period / 8; 1f at period / 4; 1.018f at period * 3 / 8; 1f at period / 2 }), label = "b")
-    } else remember { mutableFloatStateOf(1f) }
-    Ring(h.ringF, c, 118.dp, 10.dp, Modifier.graphicsLayer { scaleX = beat.value; scaleY = beat.value }.squish("Recovery ${h.ringV}", sink = 0.94f) { scope.launch { slosh.knock() } }, glow = h.ringF > 0f) {
-        Liquid(h.ringF.coerceIn(0f, 1f), c, Mood.Beat, Modifier.fillMaxSize().padding(14.dp), slosh, d.rest)
-        Column(Modifier.graphicsLayer { alpha = (1f - 2f * flown()).coerceAtLeast(0f) }, horizontalAlignment = Alignment.CenterHorizontally) {
-            Count(h.ringV, 32.sp, P.ink)
-            Txt(listOf(h.ringU, h.ringL).filter { it.isNotBlank() }.joinToString(" "), 11.5.sp, P.soft, FontWeight.Medium, lines = 1)
-            if (h.pips.isNotEmpty()) {
-                Spacer(Modifier.height(5.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { h.pips.forEachIndexed { j, (l, on) -> Pip(on, c, j, l) } }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HeroCard(d: HeartData, go: (Go) -> Unit, goTo: (String) -> Unit, orb: Orb?, head: HeadState, modifier: Modifier) {
-    val P = LocalPalette.current; val h = d.hero
-    val zc = P.zone(zoneOf(h.level)); val known = h.ringF > 0f
-    Column(Modifier.fillMaxWidth().then(modifier).card().clip(RoundedCornerShape(22.dp)).drawBehind {
-        // A wash of the zone's colour from the top left, so the card says the day before it is read.
-        drawRect(Brush.radialGradient(listOf(zc.copy(alpha = if (P.dark) 0.16f else 0.11f), Color.Transparent), Offset(size.width * 0.18f, size.height * 0.1f), size.width * 0.75f))
-    }.padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (orb != null) OrbHome(head, orb) else HeroRing(d, zc) { 0f }
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Box(Modifier.background(zc.copy(alpha = 0.15f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp)) {
-                    Txt(h.zone.uppercase(), 11.sp, zc, FontWeight.Bold, spacing = 0.7.sp, lines = 1)
-                }
-                Spacer(Modifier.height(8.dp))
-                Txt(h.head, 19.sp, P.ink, FontWeight.Bold)
-                Spacer(Modifier.height(3.dp))
-                Txt(h.sub, 13.5.sp, P.soft)
-            }
-        }
-        if (h.parts.isNotEmpty()) {
-            Spacer(Modifier.height(14.dp))
-            h.parts.forEachIndexed { j, p -> PartRow(p, j) { goTo(p.to) } }
-        }
-        if (h.why.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
-            h.why.forEach { w ->
-                Row(Modifier.fillMaxWidth().squish(w.t, sink = 0.98f) { go(Go.href(w.href)) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(6.dp).background(zc, CircleShape)); Spacer(Modifier.width(10.dp))
-                    Txt(w.t, 13.5.sp, P.ink2, modifier = Modifier.weight(1f)); Icon("fwd", P.faint, 14.dp)
-                }
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        NoteWithLink(h.note, h.how, go)
-        h.btn?.let { (t, g) -> Spacer(Modifier.height(12.dp)); Solid(t, zc.takeIf { known } ?: P.heart) { go(g) } }
-        h.hint?.let { t ->
-            Spacer(Modifier.height(10.dp))
-            Txt(t, 12.5.sp, P.soft)
-            if (h.hintB.isNotBlank()) Txt(h.hintB, 13.sp, P.heart, FontWeight.SemiBold, modifier = Modifier.squish(h.hintB) { go(Go.act("zepp")) }.padding(vertical = 6.dp))
-        }
-    }
-}
+internal fun zoneOf(level: String) = mapOf("go" to "go", "care" to "care", "easy" to "easy")[level]
 
 /** A number that counts up to itself when it first shows, and rolls to a new value after. Anything not a number is shown as it is. */
 @Composable
@@ -509,7 +418,7 @@ internal fun Count(v: String, size: androidx.compose.ui.unit.TextUnit, color: Co
 }
 
 @Composable
-private fun Pip(on: Boolean, c: Color, i: Int, label: String) {
+internal fun Pip(on: Boolean, c: Color, i: Int, label: String) {
     val P = LocalPalette.current; val moving = LocalMotion.current; val fresh = LocalFresh.current
     val s = remember { Animatable(if (moving && fresh) 0f else 1f) }
     LaunchedEffect(Unit) { delay(500L + 90L * i); s.animateTo(1f, Springs.bouncy()) }
@@ -521,7 +430,7 @@ private fun Pip(on: Boolean, c: Color, i: Int, label: String) {
 
 /** One part of the number: its value, and a dot on a track that slides out from the middle to where it sits against your usual. */
 @Composable
-private fun PartRow(p: PartV, i: Int, tap: () -> Unit) {
+internal fun PartRow(p: PartV, i: Int, tap: (() -> Unit)?) {
     val P = LocalPalette.current; val moving = LocalMotion.current
     val z = p.z
     val c = when { z == null -> P.soft; z <= -1f -> P.bad; z <= -0.5f -> P.mid; else -> P.good }
@@ -529,7 +438,7 @@ private fun PartRow(p: PartV, i: Int, tap: () -> Unit) {
     LaunchedEffect(z) { if (z != null) { delay(if (moving) 260L + 70L * i else 0L); pos.animateTo(0.5f + z * 0.2f, Springs.fill()) } }
     val track = P.named("track")
     Row(
-        Modifier.fillMaxWidth().squish("${p.l}, ${p.v}, ${p.note}", sink = 0.98f) { tap() }.padding(vertical = 7.dp),
+        Modifier.fillMaxWidth().then(if (tap != null) Modifier.squish("${p.l}, ${p.v}, ${p.note}", sink = 0.98f) { tap() } else Modifier).padding(vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.width(96.dp)) {
@@ -541,7 +450,7 @@ private fun PartRow(p: PartV, i: Int, tap: () -> Unit) {
             val h = 6.dp.toPx(); val y = size.height / 2
             drawRoundRect(Brush.horizontalGradient(listOf(lerp(track, P.bad, 0.45f), track, track, lerp(track, P.good, 0.45f))), Offset(0f, y - h / 2), Size(size.width, h), CornerRadius(h / 2))
             drawLine(P.soft.copy(alpha = 0.6f), Offset(size.width / 2, y - h), Offset(size.width / 2, y + h), 1.5.dp.toPx())
-            val x = (pos.value.coerceIn(0f, 1f)) * size.width; val r = 5.5.dp.toPx()
+            val r = 5.5.dp.toPx(); val edge = r + 2.5.dp.toPx(); val x = edge + pos.value.coerceIn(0f, 1f) * (size.width - 2 * edge)
             drawCircle(Color.Black.copy(alpha = 0.18f), r + 1.5.dp.toPx(), Offset(x, y + 1.dp.toPx()))
             drawCircle(P.bg2, r + 2.5.dp.toPx(), Offset(x, y))
             drawCircle(c, r, Offset(x, y))

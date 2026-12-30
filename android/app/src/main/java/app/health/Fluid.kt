@@ -87,7 +87,8 @@ fun LeanSource(lean: Lean, on: Boolean) {
     LaunchedEffect(run) {
         if (!run) return@LaunchedEffect
         var last = 0L
-        while (true) withInfiniteAnimationFrameNanos { now -> if (last != 0L) lean.clock.doubleValue += ((now - last) / 1e9).coerceAtMost(0.05); last = now; lean.tilt.floatValue = t.value }
+        // On a 120 Hz screen the water moves every other frame: slow as it is, no eye can tell, and it leaves the frames to what moves fast.
+        while (true) withInfiniteAnimationFrameNanos { now -> if (last != 0L && now - last < 14_000_000L) return@withInfiniteAnimationFrameNanos; if (last != 0L) lean.clock.doubleValue += ((now - last) / 1e9).coerceAtMost(0.05); last = now; lean.tilt.floatValue = t.value }
     }
     if (!run) lean.tilt.floatValue = 0f
 }
@@ -100,6 +101,8 @@ enum class Mood { Beat, Fizz, Tide }
 /** Sets a ring's liquid sloshing, as a knock does, and lets it settle. */
 internal suspend fun Animatable<Float, *>.knock() { @Suppress("UNCHECKED_CAST") (this as Animatable<Float, androidx.compose.animation.core.AnimationVector1D>).let { it.snapTo(7f); it.animateTo(0f, Springs.slosh()) } }
 
+/** One heartbeat, 0 to 1, at [bpm] on the clock everything liquid shares: a lub and a smaller dub, then rest. */
+internal fun beat(t: Double, bpm: Int): Float = ((t * bpm / 60.0) % 1.0).toFloat().let { bump(it, 0.10f, 0.055f) + 0.55f * bump(it, 0.32f, 0.07f) }
 private fun bump(f: Float, at: Float, w: Float): Float { val d = (f - at) / w; return exp(-d * d) }
 
 /**
@@ -116,7 +119,7 @@ internal fun Liquid(level: Float, color: Color, mood: Mood, modifier: Modifier, 
         val r = size.minDimension / 2; val c = center
         if (lv.value <= 0.005f) return@Canvas
         val t = lean.clock.doubleValue
-        val beat = if (mood == Mood.Beat) ((t * bpm / 60.0) % 1.0).toFloat().let { bump(it, 0.10f, 0.055f) + 0.55f * bump(it, 0.32f, 0.07f) } else 0f
+        val beat = if (mood == Mood.Beat) beat(t, bpm) else 0f
         clipPath(Path().apply { addOval(Rect(c, r)) }) {
             val top = c.y + r - lv.value * 2 * r - beat * r * 0.07f
             val speed = when (mood) { Mood.Beat -> 1.6; Mood.Fizz -> 2.6; Mood.Tide -> 0.9 }

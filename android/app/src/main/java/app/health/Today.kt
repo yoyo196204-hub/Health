@@ -47,6 +47,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -65,15 +66,18 @@ import kotlin.math.sign
  * finger, and a press on everything.
  */
 @Composable
-fun TodayScreen(d: TodayData, again: Int, go: (Go) -> Unit, rest: Int = 60) {
-    val orbs = todayRings(d, rest)
+fun TodayScreen(d: TodayData, again: Int, go: (Go) -> Unit, heart: HeartData? = null) {
+    val topics = LocalTopics.current
+    val rec = remember(d, heart) { RecV.of(d, heart) }
+    val orbs = listOf(remember(rec) { Orb("rec", rec.v) { RecRing(rec, topics.today, it) } }) + todayRings(d)
     Headed(d.greet, again = again, under = d.date, orbs = orbs, trail = {
         if (d.pet) Pet(d.rec.z, d.sleep.f)
         YouButton(go)
     }) { head ->
         Cards(Modifier.padding(horizontal = 16.dp).padding(bottom = 64.dp + 100.dp), head = 1) {
-            NextCard(d.next, go, Modifier.arrive(1))
-            Trio(d, orbs, head, go, Modifier.arrive(2))
+            // A signal opens what it comes from, on Heart.
+            Recovery(topics.today, rec, head, orbs[0], go, { id -> topics.want = id; go(Go.href("#recovery-rec")) }, Modifier.arrive(1))
+            FoodAndSleep(d, orbs[1], orbs[2], head, go, Modifier.arrive(2))
             Meals(d.meals, go, Modifier.arrive(3))
             when {
                 d.startLeft != null -> StartCard(d.startLeft, d.startStrap, Modifier.arrive(4))
@@ -87,20 +91,19 @@ fun TodayScreen(d: TodayData, again: Int, go: (Go) -> Unit, rest: Int = 60) {
     }
 }
 
-/** The day's three rings, each with its own liquid: recovery beats at your resting rate, food fizzes, sleep drifts. */
+/** The day's other two rings, each with its own liquid: food fizzes, sleep drifts. */
 @Composable
-private fun todayRings(d: TodayData, rest: Int): List<Orb> {
+private fun todayRings(d: TodayData): List<Orb> {
     val P = LocalPalette.current
     return listOf(
-        DayRing("rec", d.rec, P.zone(d.rec.z), Mood.Beat, rest, if (d.rec.f > 0f) "" else d.rec.u),
-        DayRing("fuel", d.fuel, if (d.fuel.over) P.bad else P.fuel, Mood.Fizz, rest, d.fuel.u),
-        DayRing("sleep", d.sleep, P.sleep, Mood.Tide, rest, d.sleep.u),
+        DayRing("fuel", d.fuel, if (d.fuel.over) P.bad else P.fuel, Mood.Fizz, d.fuel.u),
+        DayRing("sleep", d.sleep, P.sleep, Mood.Tide, d.sleep.u),
     ).map { r -> Orb(r.id, r.v.v) { flown -> r.Draw(flown) } }
 }
-private class DayRing(val id: String, val v: RingV, val c: Color, val mood: Mood, val rest: Int, val unit: String) {
+private class DayRing(val id: String, val v: RingV, val c: Color, val mood: Mood, val unit: String) {
     @Composable
     fun Draw(flown: () -> Float) = Ring(v.f, c, 92.dp, 8.dp, glow = v.f > 0f) {
-        Liquid(v.f.coerceIn(0f, 1f), c, mood, Modifier.fillMaxSize().padding(11.dp), bpm = rest)
+        Liquid(v.f.coerceIn(0f, 1f), c, mood, Modifier.fillMaxSize().padding(11.dp))
         RingFigure(v.v, unit, Modifier.graphicsLayer { alpha = (1f - 2f * flown()).coerceAtLeast(0f) })
     }
 }
@@ -110,10 +113,10 @@ private class DayRing(val id: String, val v: RingV, val c: Color, val mood: Mood
 @Composable
 internal fun Txt(
     s: String, size: TextUnit, color: Color, weight: FontWeight = FontWeight.Normal, modifier: Modifier = Modifier,
-    lines: Int = Int.MAX_VALUE, tnum: Boolean = false, spacing: TextUnit = TextUnit.Unspecified,
+    lines: Int = Int.MAX_VALUE, tnum: Boolean = false, spacing: TextUnit = TextUnit.Unspecified, align: TextAlign = TextAlign.Unspecified,
 ) = BasicText(
     s, modifier, maxLines = lines, overflow = TextOverflow.Ellipsis,
-    style = TextStyle(color = color, fontSize = size, fontWeight = weight, letterSpacing = spacing, fontFeatureSettings = if (tnum) "tnum" else null),
+    style = TextStyle(color = color, fontSize = size, fontWeight = weight, letterSpacing = spacing, textAlign = align, fontFeatureSettings = if (tnum) "tnum" else null),
 )
 
 @Composable
@@ -138,39 +141,12 @@ internal fun Chip(icon: String, c: Color, waiting: Boolean = false, size: Dp = 4
     ) { Icon(icon, c, size * 0.52f, 2f) }
 }
 
-/** What to do next: the same card as the page's, one tap to do it. */
+/** Food and sleep, side by side. Each ring opens its own screen. */
 @Composable
-private fun NextCard(n: NextV, go: (Go) -> Unit, modifier: Modifier) {
+private fun FoodAndSleep(d: TodayData, fuel: Orb, sleep: Orb, head: HeadState, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current
-    val c = P.named(n.c); val none = n.id == "none"
-    val button = @Composable {
-        Box(Modifier.background(if (none) P.bg3 else c, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 9.dp)) {
-            Txt(n.b, 13.5.sp, if (none) P.ink else if (P.dark) P.bg else Color.White, FontWeight.Bold, lines = 1)
-        }
-    }
-    BoxWithConstraints(modifier.fillMaxWidth().squish("${n.t}. ${n.b}") { n.go?.let(go) }.card().padding(14.dp)) {
-        // A long button on a narrow screen goes under the words, so neither is squeezed.
-        val under = maxWidth < 300.dp && n.b.length > 12
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Chip(n.icon.ifEmpty { "check" }, c, waiting = !none)
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Eyebrow("Next")
-                Txt(n.t, 16.sp, P.ink, FontWeight.SemiBold, lines = 2)
-                if (n.s.isNotBlank()) Txt(n.s, 13.sp, P.soft, lines = 2)
-                if (under) Box(Modifier.padding(top = 10.dp)) { button() }
-            }
-            if (!under) button()
-        }
-    }
-}
-
-/** The three numbers the day turns on. Each ring opens its own screen. */
-@Composable
-private fun Trio(d: TodayData, orbs: List<Orb>, head: HeadState, go: (Go) -> Unit, modifier: Modifier) {
-    val P = LocalPalette.current; val (rec, fuel, sleep) = orbs
     Column(modifier.fillMaxWidth().card().padding(vertical = 16.dp, horizontal = 8.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            RingTile("Recovery", d.rec.l, "Recovery ${d.rec.v}, ${d.rec.l}", { go(Go.href("#recovery-rec")) }) { OrbHome(head, rec) }
             RingTile("kcal", "${fmt(d.eaten)} of ${fmt(d.target)}", "${d.fuel.v} kcal ${d.fuel.u}", { go(Go("gotoday", emptyMap(), "#food")) }) { OrbHome(head, fuel) }
             RingTile("Sleep", d.sleep.l, "Sleep ${d.sleep.v} ${d.sleep.u}, ${d.sleep.l}", { go(Go.href("#recovery-sleep")) }) { OrbHome(head, sleep) }
         }

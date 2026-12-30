@@ -261,6 +261,8 @@ class Core(internal val ph: Phone, raw: String?) {
         }
         if (over != null) over.draw().let { if (it != null) m["sheet"] = it else pop = null }
         else if (kind(at) == "why") m["sheet"] = why(key(at))
+        // Said with every tab while it is on, for the live bar.
+        if (dev.heart.strap["on"] == true) m["strap"] = dev.heart.strap
         if (saveErr != null) m["saveErr"] = SAVE_ERR
         m["youDue"] = dev.youDue; m["haptics"] = str("haptics").ifEmpty { "full" }
         m["motion"] = str("motion") == "full" || (str("motion") != "reduced" && ph.call("still") != true)

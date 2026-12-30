@@ -91,6 +91,8 @@ val LocalMotion = compositionLocalOf { true }
  * ratio is c / 2√k).
  */
 object Springs {
+    /** Something growing, shrinking or moving from one place to another. It stops within a hair of its mark: ending a hundredth short, as a spring does by itself, is a jump of several pixels over a whole screen. */
+    fun travel(): SpringSpec<Float> = spring(dampingRatio = 0.88f, stiffness = 380f, visibilityThreshold = 0.0004f)
     fun <T> light(): SpringSpec<T> = spring(dampingRatio = 0.70f, stiffness = 900f)
     fun <T> medium(): SpringSpec<T> = spring(dampingRatio = 0.80f, stiffness = 450f)
     fun <T> heavy(): SpringSpec<T> = spring(dampingRatio = 0.96f, stiffness = 260f)

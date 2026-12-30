@@ -29,7 +29,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,16 +63,17 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineScope
 
 /** Which card has been opened into its story, and how far. */
 @Stable
-class Stories {
+class Stories : Shrinks {
     internal class Card(val full: @Composable () -> Unit, val small: @Composable () -> Unit)
     var open by mutableStateOf<String?>(null); private set
     /** 0 a card in its place, 1 the whole story. */
-    internal var p by mutableStateOf(Animatable(0f)); private set
-    internal var asked by mutableIntStateOf(0)
+    internal val p = Travel()
+    internal var scope: CoroutineScope? = null
+    internal var moving = true
     internal val cards = mutableStateMapOf<String, Card>()
     internal val homes = HashMap<String, LayoutCoordinates>()
     internal val seeds = HashMap<String, LayoutCoordinates>()
@@ -82,10 +82,17 @@ class Stories {
 
     fun show(id: String) {
         if (open != null) return
-        home = homes[id].box() ?: return; seed = seeds[id].box(); p = Animatable(0f); open = id
+        home = homes[id].box() ?: return; seed = seeds[id].box(); p.to(0f); open = id
     }
     /** Shrinks it back into its card. False when nothing is open. */
-    fun shut(): Boolean { if (open == null) return false; asked++; return true }
+    fun shut(speed: Float = 0f): Boolean {
+        if (open == null) return false
+        val s = scope; if (s == null || !moving) gone() else p.go(s, 0f, speed) { gone() }
+        return true
+    }
+    override fun lean(p: Float) = this.p.to(1f - 0.3f * p * (2f - p))
+    override fun shrink() { shut() }
+    override fun stay() { scope?.let { p.go(it, 1f) } }
     internal fun gone() { open = null; seed = null }
     private fun LayoutCoordinates?.box(): Rect? = this?.takeIf { it.isAttached }?.let { Rect(it.positionInRoot(), Size(it.size.width.toFloat(), it.size.height.toFloat())) }
 }
@@ -115,7 +122,7 @@ internal fun Modifier.seed(): Modifier { val g = LocalGrowing.current ?: return 
 internal fun Modifier.grown(): Modifier {
     val g = LocalGrowing.current ?: return this
     return onGloballyPositioned { c -> g.page?.takeIf { it.isAttached }?.let { val o = it.localPositionOf(c, Offset.Zero); if (g.at == null) g.at = o } }.graphicsLayer {
-        val from = g.st.seed; val at = g.at; val p = g.st.p.value
+        val from = g.st.seed; val at = g.at; val p = g.st.p.at
         if (from == null || at == null || p >= 1f || size.width <= 0f || size.height <= 0f) return@graphicsLayer
         // In the page's own coordinates, which are the card's at 0 and the open story's at 1.
         val start = from.topLeft - g.st.home.topLeft
@@ -125,7 +132,7 @@ internal fun Modifier.grown(): Modifier {
     }
 }
 
-private class Window(val r: Rect, val round: Float) : Shape {
+internal class Window(val r: Rect, val round: Float) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density) = Outline.Rounded(RoundRect(r, CornerRadius(round)))
 }
 
@@ -139,9 +146,7 @@ fun StoryHost(st: Stories) {
     val id = st.open ?: return
     val card = st.cards[id] ?: return
     val P = LocalPalette.current; val moving = LocalMotion.current; val feel = LocalFeel.current; val scope = rememberCoroutineScope(); val d = LocalDensity.current
-    val was = remember(id) { st.asked }
-    LaunchedEffect(id) { if (moving) st.p.animateTo(1f, Springs.open()) else st.p.snapTo(1f) }
-    LaunchedEffect(st.asked) { if (st.asked != was) { if (moving) st.p.animateTo(0f, Springs.open()) { if (value < 0.004f) st.gone() }; st.gone() } }
+    LaunchedEffect(id) { st.scope = scope; st.moving = moving; if (moving) st.p.go(scope, 1f) else st.p.to(1f) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat()
         // As tall as what it says, up to the whole screen; a list opened inside it makes it taller.
@@ -153,32 +158,32 @@ fun StoryHost(st: Stories) {
         val full = with(d) { val cw = minOf(w, 760.dp.toPx()); Rect((w - cw) / 2, top.value, (w + cw) / 2, h) }
         val round = with(d) { 24.dp.toPx() }; val way = h * 0.75f
         val scroll = rememberScrollState()
-        fun drag(dy: Float) { scope.launch { st.p.snapTo((st.p.value - dy / way).coerceIn(0f, 1f)) } }
-        fun drop(v: Float) { if (st.p.value < 0.8f || (v > 1400f && st.p.value < 1f)) { feel("swipe"); st.shut() } else scope.launch { st.p.animateTo(1f, Springs.medium()) } }
+        fun drag(dy: Float) = st.p.to((st.p.at - dy / way).coerceIn(0f, 1f))
+        fun drop(v: Float) { if (st.p.at < 0.8f || (v > 1400f && st.p.at < 1f)) { feel("swipe"); st.shut(-v / way) } else st.p.go(scope, 1f, -v / way) }
         val pull = remember(id, h) {
             object : NestedScrollConnection {
                 override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
-                    if (source == NestedScrollSource.UserInput && available.y < 0f && st.p.value < 1f) { drag(available.y); Offset(0f, available.y) } else Offset.Zero
+                    if (source == NestedScrollSource.UserInput && available.y < 0f && st.p.at < 1f) { drag(available.y); Offset(0f, available.y) } else Offset.Zero
                 override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
                     if (source == NestedScrollSource.UserInput && available.y > 0f) { if (moving) drag(available.y); Offset(0f, available.y) } else Offset.Zero
-                override suspend fun onPreFling(available: Velocity): Velocity = if (st.p.value < 1f) { drop(available.y); available } else Velocity.Zero
+                override suspend fun onPreFling(available: Velocity): Velocity = if (st.p.at < 1f) { drop(available.y); available } else Velocity.Zero
             }
         }
-        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = (if (P.dark) 0.6f else 0.42f) * st.p.value.coerceIn(0f, 1f)) }.pointerInput(Unit) { detectTapGestures { st.shut() } })
+        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = (if (P.dark) 0.6f else 0.42f) * st.p.at.coerceIn(0f, 1f)) }.pointerInput(Unit) { detectTapGestures { st.shut() } })
         val g = remember(id) { Growing(id, st) }
         Box(
             Modifier.fillMaxSize().graphicsLayer {
-                val p = st.p.value; val a = st.home
+                val p = st.p.at; val a = st.home
                 shape = Window(Rect(lerp(a.left, full.left, p), lerp(a.top, full.top, p), lerp(a.right, full.right, p), lerp(a.bottom, full.bottom + round, p)), round); clip = true
             }.background(P.bg2),
         ) {
             // The small card, as it was, giving way in the first moments.
             Box(Modifier.size(with(d) { st.home.width.toDp() }, with(d) { st.home.height.toDp() }).graphicsLayer {
-                val p = st.p.value; translationX = lerp(st.home.left, full.left, p); translationY = lerp(st.home.top, full.top, p); alpha = (1f - 3.6f * p).coerceIn(0f, 1f)
+                val p = st.p.at; translationX = lerp(st.home.left, full.left, p); translationY = lerp(st.home.top, full.top, p); alpha = (1f - 3.6f * p).coerceIn(0f, 1f)
             }.clearAndSetSemantics { }) { card.small() }
             Column(
                 Modifier.width(with(d) { full.width.toDp() }).height(with(d) { full.height.toDp() }).graphicsLayer {
-                    val p = st.p.value; translationX = lerp(st.home.left, full.left, p); translationY = lerp(st.home.top, full.top, p); alpha = (4f * p - 0.1f).coerceIn(0f, 1f)
+                    val p = st.p.at; translationX = lerp(st.home.left, full.left, p); translationY = lerp(st.home.top, full.top, p); alpha = (4f * p - 0.1f).coerceIn(0f, 1f)
                 }.onPlaced { g.page = it }.pointerInput(Unit) { detectTapGestures { } },
             ) {
                 Box(Modifier.fillMaxWidth().height(48.dp).pointerInput(id) {
