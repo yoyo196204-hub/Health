@@ -1,14 +1,8 @@
 package app.health
 
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -18,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,19 +19,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -103,19 +89,10 @@ class WatchData(
 @Composable
 fun WatchScreen(d: WatchData, go: (Go) -> Unit) {
     val P = LocalPalette.current
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).squish("Back", sink = 0.9f, tilt = 0f) { go(Go.act("close")) }, contentAlignment = Alignment.Center) { Icon("back", P.ink, 22.dp) }
-            Column(Modifier.weight(1f)) {
-                Txt(d.title, 22.sp, P.ink, FontWeight.Bold, lines = 1, modifier = Modifier.semantics { heading() })
-                Txt(d.sub, 12.5.sp, P.soft, lines = 1)
-            }
-            d.how?.let { h -> Txt(h.t, 13.sp, P.accent, FontWeight.SemiBold, lines = 1, modifier = Modifier.squish(h.t) { go(Go.href(h.href)) }.padding(horizontal = 8.dp, vertical = 10.dp)) }
-        }
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            Spacer(Modifier.height(8.dp))
-            Seg(d.ranges, d.range, Modifier.arrive(0)) { if (it != d.range) go(Go.act("wvrange", "v" to it)) }
-            Spacer(Modifier.height(12.dp))
+    Headed(d.title, under = d.sub, size = 26.sp, part = d.cat + d.range, lead = { BackButton { go(Go.act("close")) } },
+        trail = { d.how?.let { h -> Txt(h.t, 13.sp, P.accent, FontWeight.SemiBold, lines = 1, modifier = Modifier.squish(h.t) { go(Go.href(h.href)) }.padding(vertical = 10.dp)) } },
+        pin = { Seg(d.ranges, d.range) { if (it != d.range) go(Go.act("wvrange", "v" to it)) } }) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             if (d.key.isEmpty()) WatchList(d, go) else WatchMeasure(d, go)
             Spacer(Modifier.height(96.dp))
         }
@@ -146,10 +123,11 @@ private fun WatchList(d: WatchData, go: (Go) -> Unit) {
     Spacer(Modifier.height(12.dp))
     val on = d.cats.firstOrNull { it.id == d.cat }
     // Switching kind slides the list the way the chips moved.
+    val moving = LocalMotion.current
     val order = d.cats.map { it.id }
     AnimatedContent(on, transitionSpec = {
         val dir = if (order.indexOf(targetState?.id) >= order.indexOf(initialState?.id)) 1 else -1
-        (slideInHorizontally(Springs.medium()) { dir * it / 4 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(140)) { -dir * it / 5 } + fadeOut(tween(120)))
+        beside(dir, moving)
     }, contentKey = { "${it?.id}-${d.range}" }, label = "cat") { c ->
         if (c == null || c.rows.isEmpty()) {
             Column(Modifier.fillMaxWidth().card().padding(18.dp)) {
@@ -186,7 +164,7 @@ private fun WatchRow(r: WvRow, col: androidx.compose.ui.graphics.Color, i: Int, 
             Txt(r.l, 15.sp, P.ink, FontWeight.SemiBold, lines = 1)
             Txt(r.sub, 12.sp, P.soft, lines = 1, tnum = true)
         }
-        Spark(r.spark, col, Modifier.width(64.dp).height(26.dp))
+        Spark(remember(r.spark) { val n = (r.spark.size - 1).coerceAtLeast(1); r.spark.mapIndexedNotNull { j, x -> x?.let { j.toFloat() / n to it } } }, col, Modifier.width(64.dp).height(26.dp), wash = false)
         Spacer(Modifier.width(12.dp))
         Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(84.dp)) {
             Txt(r.v, 17.sp, P.ink, FontWeight.Bold, lines = 1, tnum = true)
@@ -195,25 +173,6 @@ private fun WatchRow(r: WvRow, col: androidx.compose.ui.graphics.Color, i: Int, 
         }
         Spacer(Modifier.width(6.dp))
         Icon("fwd", P.faint, 14.dp)
-    }
-}
-
-/** A small line of the period, drawn in as it arrives. */
-@Composable
-private fun Spark(v: List<Float?>, col: androidx.compose.ui.graphics.Color, modifier: Modifier) {
-    val moving = LocalMotion.current
-    val pts = v.mapIndexedNotNull { i, x -> x?.let { i to it } }
-    if (pts.size < 2) { Spacer(modifier); return }
-    val t = remember(v) { Animatable(if (moving) 0f else 1f) }
-    LaunchedEffect(v) { t.animateTo(1f, tween(700)) }
-    Canvas(modifier) {
-        val lo = pts.minOf { it.second }; val hi = pts.maxOf { it.second }; val n = (v.size - 1).coerceAtLeast(1)
-        val p = Path()
-        pts.forEachIndexed { j, (i, x) ->
-            val o = Offset(i.toFloat() / n * size.width, size.height - 2f - (x - lo) / ((hi - lo).takeIf { it > 0f } ?: 1f) * (size.height - 4f))
-            if (j == 0) p.moveTo(o.x, o.y) else p.lineTo(o.x, o.y)
-        }
-        clipRect(right = size.width * t.value) { drawPath(p, col, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)) }
     }
 }
 
@@ -267,7 +226,7 @@ private fun Weekdays(w: WvWeek, col: androidx.compose.ui.graphics.Color) {
     val P = LocalPalette.current; val moving = LocalMotion.current
     Row(Modifier.fillMaxWidth().height(if (w.dev) 120.dp else 100.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         w.rows.forEachIndexed { i, r ->
-            val h by animateFloatAsState(r.h, if (moving) Springs.bouncy<Float>() else tween<Float>(0), label = "wk$i")
+            val h by animateFloatAsState(r.h, if (moving) Springs.fill<Float>() else snap<Float>(), label = "wk$i")
             Column(Modifier.weight(1f).fillMaxHeight().semantics { contentDescription = "${r.d} ${r.v}" }, horizontalAlignment = Alignment.CenterHorizontally) {
                 Txt(r.v, 10.5.sp, P.ink2, lines = 1, tnum = true)
                 Canvas(Modifier.weight(1f).fillMaxWidth().padding(vertical = 4.dp)) {

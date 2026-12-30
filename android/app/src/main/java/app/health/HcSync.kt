@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit
  * Each read is the same as the app's own sync: the days since the last read (at least 3, at most 30), no heart-rate
  * windows. Results wait in a small queue file in the app's private storage (up to 24 reads, oldest dropped first)
  * and are merged by the page, the same way as a sync, the next time it opens. Nothing is worked out here:
- * the page stays the only place that decides anything. Nothing leaves the phone (the app has no internet permission).
+ * the page stays the only place that decides anything. Nothing leaves the phone (the internet is the updater's alone, Updater.kt).
  */
 object HcSync {
     private const val NAME = "hc-background"
@@ -73,7 +73,8 @@ class HcWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
             val days = if (last == 0L) 3 else ((System.currentTimeMillis() - last) / 86_400_000L + 2).toInt().coerceIn(3, 30)
             val data = reader.readQuietly(days).put("bg", true)
             HcSync.put(c, data)
-            HcSync.mark(c)
+            // A kind that failed to read is asked for again: the time of the last read only moves on when all of it came in.
+            if ((data.optJSONArray("errors")?.length() ?: 0) == 0) HcSync.mark(c)
             HcSync.failed(c, "")
             TodayWidget.sleepFrom(c, data)
             Result.success()

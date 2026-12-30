@@ -90,7 +90,7 @@
   "steps": {
    "2026-10-21": 6831,
    "2026-10-22": 5428,
-   "2026-10-23": 6126,
+   "2026-10-23": 8726,
    "2026-10-24": 7108,
    "2026-10-25": 5427,
    "2026-10-26": 6344,
@@ -104,7 +104,7 @@
    "2026-11-03": 9954,
    "2026-11-04": 9006,
    "2026-11-05": 5411,
-   "2026-11-06": 8727,
+   "2026-11-06": 11327,
    "2026-11-07": 6130,
    "2026-11-08": 10503,
    "2026-11-09": 9898,
@@ -118,7 +118,7 @@
    "2026-11-17": 7169,
    "2026-11-18": 8058,
    "2026-11-19": 5138,
-   "2026-11-20": 5479
+   "2026-11-20": 8079
   },
   "sleep": {
    "2026-10-07": 7.2,
@@ -1933,7 +1933,8 @@
    },
    "2026-10-23": {
     "Zepp": 6126,
-    "Google Fit": 6616
+    "Google Fit": 6616,
+    "This phone": 8726
    },
    "2026-10-24": {
     "Zepp": 7108,
@@ -1962,7 +1963,8 @@
    },
    "2026-10-30": {
     "Zepp": 9932,
-    "Google Fit": 10727
+    "Google Fit": 10727,
+    "This phone": 12532
    },
    "2026-10-31": {
     "Zepp": 8533,
@@ -1992,7 +1994,8 @@
    },
    "2026-11-06": {
     "Zepp": 8727,
-    "Google Fit": 9425
+    "Google Fit": 9425,
+    "This phone": 11327
    },
    "2026-11-07": {
     "Zepp": 6130,
@@ -2021,7 +2024,8 @@
    },
    "2026-11-13": {
     "Zepp": 5181,
-    "Google Fit": 5595
+    "Google Fit": 5595,
+    "This phone": 7781
    },
    "2026-11-14": {
     "Zepp": 10836,
@@ -2051,7 +2055,8 @@
    "2026-11-20": {
     "Zepp": 5479,
     "Google Fit": 5917,
-    "Mi Fitness": 2192
+    "Mi Fitness": 2192,
+    "This phone": 8079
    }
   },
   "custom": [
@@ -2144,12 +2149,12 @@
     "p": 155,
     "at": "2026-11-20",
     "sig": "steady|high|m|1989-04-02|176|3",
-    "d": 2418
+    "d": 2430
    },
    "tnote": null,
    "stp": {
-    "t": 8100,
-    "base": 8100,
+    "t": 8300,
+    "base": 8300,
     "at": "2026-11-20",
     "last": null
    }
@@ -2213,7 +2218,7 @@
      "lunch",
      "dinner"
     ],
-    "steps": 5479,
+    "steps": 8079,
     "valid": null,
     "wear": null,
     "low": null,
@@ -3237,7 +3242,7 @@
      "lunch",
      "dinner"
     ],
-    "steps": 8727,
+    "steps": 11327,
     "valid": null,
     "wear": null,
     "low": null,
@@ -4221,7 +4226,7 @@
      "lunch",
      "dinner"
     ],
-    "steps": 6126,
+    "steps": 8726,
     "valid": null,
     "wear": null,
     "low": null,
@@ -5463,7 +5468,7 @@
      7169,
      8058,
      5138,
-     5479
+     8079
     ],
     "out": [],
     "valid": 0
@@ -5483,7 +5488,7 @@
      9954,
      9006,
      5411,
-     8727,
+     11327,
      6130,
      10503,
      9898,
@@ -5497,7 +5502,7 @@
      7169,
      8058,
      5138,
-     5479
+     8079
     ],
     "out": [],
     "valid": 0
@@ -5506,8 +5511,8 @@
   "live": {
    "wt": 82.1858288589182,
    "bmr": 1738.6789593626247,
-   "formula": 2417.7417641728252,
-   "tdee": 2417.7417641728252,
+   "formula": 2429.9522301747215,
+   "tdee": 2429.9522301747215,
    "perWk": 3,
    "measured": null,
    "trust": 0,
@@ -5520,26 +5525,26 @@
    "live": 1950,
    "adj": 78.62645721472956,
    "slope": -0.06961538461538443,
-   "steps": 6819.428571428572,
+   "steps": 7190.857142857143,
    "pf": 2,
    "rho": 6940.634437546676,
    "liveProtein": 155,
    "perMeal": 30,
-   "stepGoal": 8100,
+   "stepGoal": 8300,
    "bmi": 26.53209867604539
   },
   "M": {
-   "E": 3209.055733045118,
+   "E": 3214.5349634753984,
    "conf": "calibrating",
-   "sd": 143.06133798503896,
+   "sd": 143.0613760630663,
    "nI": 0,
-   "formula": 2451.631677744435
+   "formula": 2457.7369107453833
   },
   "plan": {
    "mode": "auto",
-   "t": 8100,
-   "base": 8100,
-   "med": 8079,
+   "t": 8300,
+   "base": 8300,
+   "med": 8316.5,
    "at": "2026-11-20",
    "next": "2026-12-04",
    "last": null
@@ -5552,7 +5557,7 @@
    "fibre": 30
   },
   "burn": {
-   "v": 2417.7417641728252,
+   "v": 2429.9522301747215,
    "label": "Burn, formula",
    "note": ""
   },
@@ -5774,7 +5779,7 @@
      "dev": 0.06714285714285716,
      "up": false
     },
-    "pick": 5181,
+    "pick": 7781,
     "lift": null
    },
    {
@@ -6721,7 +6726,8 @@
    [
     "Zepp",
     "Google Fit",
-    "Mi Fitness"
+    "Mi Fitness",
+    "This phone"
    ],
    [
     "Zepp",
@@ -6967,6 +6973,24 @@
     }
    ]
   },
+  "evid": {
+   "kcal": "Resting energy by Mifflin-St Jeor: <b>1,739 kcal</b>. Daily burn by formula, from steps and training: <b>2,430 kcal</b>. Burn learned from your scale and your log: <b>3,215 kcal</b>, ±280 (95%).<br><br>The equation misses by 10–15% in individuals, so the target moves from the formula to your own burn as its interval narrows: today it leans <b>0%</b> on your data (fully once its standard error is 150 kcal or less). Until then it may pull at most 25% from the formula; after that your own burn is used as measured.<br><br>Daily burn <b>2,430</b> less a deficit of <b>489</b> gives <b>1,950 kcal</b>. The deficit is your pace times the energy in a kilogram of <i>your</i> change (6,941 kcal/kg, see <a class=\"why\" href=\"#why-burn\">the burn</a>). Your target is held at <b>1,950 kcal</b> until Monday, so it does not wobble with each day's steps. <a class=\"why\" href=\"#why-lock\">Why weekly</a>",
+   "rate": "Losing 0.7% of body weight a week while lifting preserved and slightly increased lean mass. Losing 1.4% a week did not, and the slower group gained more strength. Reviews of dieting lifters land on 0.5–1% a week.<br><br>Your pace is <b>steady</b>: 0.6% a week, about 0.5 kg. Change it in You › Goal. If the trend drops faster than 1% a week, the app tells you to eat more.",
+   "protein": "Muscle gain from resistance training stops improving above about 1.6 g of protein per kg a day. Fat mass does not need protein, so the app uses an adjusted weight of 79 kg: 1.6 × 79 ≈ <b>155 g</b>. In a deficit, higher protein plus lifting kept more lean mass in a controlled trial.<br><br>Two plates of poli, bhaji and varan give about 30–40 g. That gap is why whey, soya, usal and dahi carry this plan.",
+   "spread": "Muscle protein synthesis responds to each meal, and about 0.4 g per kg per meal saturates the response. Spread across three or four meals, that is <b>30 g</b> at each main meal for you. A 15 g breakfast and a 70 g dinner add up to the same total but give the muscle fewer chances to build.<br><br>The daily total matters most; spreading it is the refinement.",
+   "project": "Each waist measurement is paired with your smoothed weight on that day, and a straight line is fitted through the pairs. It needs three waist measurements across at least 2 kg of change. Projecting forward assumes the line stays straight and the current rate holds; both drift, so the dates move as you log. The range under each date is the 95% interval of the weight trend’s rate over 21 days.",
+   "steps": "Mortality fell steadily with more daily steps and levelled off around 8,000–10,000 in adults under 60, and the benefit began well below that. So the goal starts where you are: the median of your last 28 days (<b>8,317</b>), leaving out days the watch was off and counts that look broken. About every fortnight, if you met it on most days (6 in 10 or more), it rises by an eighth. If not, it holds. It never falls below where it began and stops at 10,000, where the curve is flat. You can fix it yourself in You › Goal. Today it is <b>8,300</b>.",
+   "lift": "Muscle growth rises with weekly sets per muscle, and training a muscle at least twice a week beats once. Your programme is <b>full body, three days</b>, trained in openGym from the plan file Health makes. Stop 1–3 reps short of failure. <a class=\"why\" href=\"#why-block\">How the block is set up</a><br><br>With shoulder care on, pressing is neutral-grip or angled, laterals stop at shoulder height, and overhead pressing and flyes are swapped for movements that never reach the provocative end range.",
+   "trimp": "Each session's load is Edwards' zone TRIMP, a simple form of Banister's training impulse: minutes at 50–59% of maximum heart rate count once, 60–69% twice, and so on up to five times at 90% and above. Your maximum is <b>182</b> bpm (from your age, until the strap sees higher).<br><br>Only heart rate that is really there counts: the strap's trace, or the watch's once it has been matched to the strap. A session without either, lifting logged with no timed workout, or a strap session saved before traces were kept, is left out and named, not guessed.<br><br>The last 7 days are shown beside your usual week over the last four, and monotony (Foster: the week's average daily load divided by its spread; above about 2, every day is alike) as context. The ratio of this week to the usual is not shown as an injury risk: re-analysis found that reading does not hold up.",
+   "zones": "Intensity is a share of your heart-rate reserve, the gap between resting and maximum (Karvonen): moderate is 40–59%, vigorous 60–89%. For you: moderate <b>108–131</b>, vigorous <b>132–169</b> bpm.<br><br>Maximum: <b>182</b> by 208 − 0.7 × age; formulas miss by about 10 bpm either way, so the first workout that goes higher replaces it. Resting: <b>58</b>, from the watch.<br><br>WHO advises 150–300 moderate minutes a week, vigorous counting double, and muscle-strengthening on 2 or more days.",
+   "balance": "Intake on complete days, minus the energy your body change represents, is the energy you burn. Health works it out every day with the energy model (<a class=\"why\" href=\"#why-burn\">how</a>), not from a fixed 7,700 kcal per kilogram: at your size a kilogram of change holds about <b>6,941 kcal</b>.<br><br>When the learned burn sits far below the formula (2,430 kcal), unlogged oil, snacks or outside meals are the commonest reason, not a slow metabolism. It does not matter for the target: the target is built on the same log, so it lands where it should either way.",
+   "burn": "Every morning weigh-in and every completely logged day go into a Kalman filter that tracks two hidden numbers: your true weight under the scale's noise, and the energy you burn a day. Weight tomorrow = weight today + (eaten − burned) ÷ the energy in a kilogram of change; the burn itself may drift slowly (adaptation, a new routine).<br><br>A kilogram of change is not 7,700 kcal for everyone: the share that is fat depends on how much fat there is (Forbes), and fat holds 9,440 kcal/kg against 1,816 for lean tissue with its water (Hall). Your body fat, <b>25.9%</b>, comes from your waist and height (Relative Fat Mass, calibrated against DXA in 12,581 adults); so about <b>67%</b> of a change is fat and a kilogram holds <b>6,932 kcal</b>.<br><br>Days without a complete log add uncertainty, not bias. The scale's own day-to-day noise is measured from your weigh-ins (yours: ±0.3 kg). The same principle, run with a metabolic model on weigh-ins alone, came within 40 kcal/d of doubly labelled water on average over two years in the CALERIE trial, and within 215 kcal/d for individuals.<br><br>Learning: 27 weigh-ins and 0 complete days so far. Until about 2 weeks of both, it leans on the formula.",
+   "dfa": "During cardio the strap sends every beat-to-beat interval. Every 30 seconds the app takes the last two minutes of them and works out <b>α1</b>, the short-term scaling exponent of detrended fluctuation analysis: how much each beat's timing depends on the ones before. At easy effort the pattern is well correlated (α1 near 1); as effort rises it breaks down, and a value of 0.75 has matched the first ventilatory threshold in recreational runners, people with heart disease, and the first lactate threshold in elite triathletes. 0.5 sits near the second threshold.<br><br>A threshold is estimated only when a session actually crosses 0.75: a straight line of α1 on heart rate through the windows between 0.5 and 1.1, at least six windows, 15 bpm of range and a clear negative relation. Missed beats bias α1, so a window with more than 5% corrected beats is dropped; under 3% the bias is small and the threshold moved by under a beat in testing. A chest strap is needed: wrist sensors do not give true beat-to-beat intervals. The agreement in the studies is within a few beats on average but about ±15 bpm for an individual test, so three estimates that agree are worth more than one.",
+   "rf": "Heart rate and blood pressure each have their own rhythm. At one breathing rate, different for each person and usually between 4.5 and 6.5 breaths a minute, breathing drives both in step and the swing in heart rate is largest: the resonance frequency. It depends mainly on blood volume, so taller people tend to resonate slower, and it is stable over months.<br><br>The finder runs the standard protocol: two minutes at each of 6.5, 6, 5.5, 5 and 4.5 breaths a minute. For each rate it measures the peak-to-trough swing of your heart rate per breath, the main criterion, and the height of the low-frequency peak; the largest swing wins, and a near tie goes to the stronger peak. ",
+   "fitness": "Aerobic fitness (VO2peak) is one of the strongest single predictors of mortality: in 33 cohorts with 102,980 people, each 1 MET higher (3.5 ml/kg/min) went with <b>13% lower all-cause mortality</b>, and below 7.9 METs risk was 70% higher than at 10.9 or more.<br><br>Measuring it takes a maximal treadmill test. The HUNT study measured it directly in 4,260 healthy adults and found that age, waist, resting heart rate and leisure activity together explained 61% of it in men and 56% in women. The app uses that equation, with your waist, your 4-week resting heart rate on one consistent scale, and an activity index built from what you actually did (sessions a week, their median length, how hard by heart rate).<br><br>Today: <b>47 ml/kg/min</b> (13.4 METs). Resting heart rate 57 from 28 days, waist 92.5 cm, 0.5 sessions a week of about 45 minutes, activity index 3.8 of 50.<br><br>It is an estimate: 95% of people sit within about ±11 ml/kg/min of it. For tracking <i>change</i> it does better: in an independent cohort retested over years it followed measured changes with an error of 3.6, so the app only calls a change beyond that.",
+   "sjl": "Social jetlag is the gap between the middle of your sleep on free days and on workdays: the shift your body clock goes through every weekend, as if flying across time zones and back. In a population survey of about 65,000 people, more of it went with a higher BMI beyond what sleep length explained.<br><br>The app takes the middle of each night from the watch, compares the nights ending on Saturday and Sunday mornings with the rest, over six weeks: <b>0.1 hours</b>, weekends later (from 12 weekend and 30 weekday nights). Under an hour is small. The fix is a wake-up time on weekends within an hour of weekdays, with morning light.",
+   "msa": "Independent of aerobic activity, muscle-strengthening activity went with 10–17% lower all-cause mortality, heart disease, cancer and diabetes. The curve was J-shaped: the most benefit at about <b>30–60 minutes a week</b>, then fading for mortality at much higher volumes (no harm shown for strength itself). Lifting and cardio together beat either alone.<br><br>The app counts the minutes of your strength workouts over four weeks: <b>23 minutes a week</b> on 0.5 days."
+  },
   "atw": [
    [
     "egg",
@@ -7028,7 +7052,8 @@
      [
       -39,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-23",
@@ -7040,7 +7065,8 @@
      [
       -45,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-24",
@@ -7052,7 +7078,8 @@
      [
       -43,
       380
-     ]
+     ],
+     "Nothing you logged in the last two days explains it."
     ],
     [
      "2026-10-25",
@@ -7064,7 +7091,8 @@
      [
       -25,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-26",
@@ -7076,7 +7104,8 @@
      [
       -30,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-27",
@@ -7088,7 +7117,8 @@
      [
       -36,
       380
-     ]
+     ],
+     "Nothing you logged in the last two days explains it."
     ],
     [
      "2026-10-28",
@@ -7100,7 +7130,8 @@
      [
       -28,
       380
-     ]
+     ],
+     "Nothing you logged in the last two days explains it."
     ],
     [
      "2026-10-29",
@@ -7112,7 +7143,8 @@
      [
       -33,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-30",
@@ -7124,7 +7156,8 @@
      [
       -49,
       380
-     ]
+     ],
+     "Nothing you logged in the last two days explains it."
     ],
     [
      "2026-10-31",
@@ -7136,7 +7169,8 @@
      [
       -35,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-01",
@@ -7148,7 +7182,8 @@
      [
       -45,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-02",
@@ -7160,7 +7195,8 @@
      [
       -25,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-03",
@@ -7172,7 +7208,8 @@
      [
       -48,
       380
-     ]
+     ],
+     "Nothing you logged in the last two days explains it."
     ],
     [
      "2026-11-04",
@@ -7184,7 +7221,8 @@
      [
       -46,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-05",
@@ -7196,7 +7234,8 @@
      [
       -40,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-06",
@@ -7208,7 +7247,8 @@
      [
       -22,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-07",
@@ -7220,7 +7260,8 @@
      [
       -29,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-08",
@@ -7232,7 +7273,8 @@
      [
       -36,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-09",
@@ -7244,7 +7286,8 @@
      [
       -47,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-10",
@@ -7256,7 +7299,8 @@
      [
       -31,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-11",
@@ -7268,7 +7312,8 @@
      [
       -38,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-12",
@@ -7280,7 +7325,8 @@
      [
       -25,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-13",
@@ -7292,7 +7338,8 @@
      [
       -33,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-14",
@@ -7304,7 +7351,8 @@
      [
       -29,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-15",
@@ -7316,7 +7364,8 @@
      [
       -45,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-16",
@@ -7328,7 +7377,8 @@
      [
       -48,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-17",
@@ -7340,7 +7390,8 @@
      [
       -39,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-18",
@@ -7352,7 +7403,8 @@
      [
       -24,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-19",
@@ -7364,7 +7416,8 @@
      [
       -37,
       380
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-20",
@@ -7376,7 +7429,8 @@
      [
       -49,
       380
-     ]
+     ],
+     ""
     ]
    ],
    "links": [
@@ -7548,16 +7602,16 @@
      "status": "none",
      "need": null,
      "neff": 30,
-     "r": 0.10796370646100845,
-     "rlo": -0.2625228058368185,
-     "rhi": 0.450707931141986,
-     "b": 0.000027901176040496277,
-     "lo": -0.00007155584906502437,
-     "hi": 0.00012735820114601694,
-     "sdx": 1795.6021856618538,
-     "eff": 3.3481411248595534,
-     "elo": -8.586701887802924,
-     "ehi": 15.282984137522032,
+     "r": 0.07309366118509994,
+     "rlo": -0.2949487246944918,
+     "rhi": 0.4222494665424441,
+     "b": 0.000018038289393063484,
+     "lo": -0.0000772389328275505,
+     "hi": 0.00011331551161367747,
+     "sdx": 1880.3522518383068,
+     "eff": 2.1645947271676182,
+     "elo": -9.26867193930606,
+     "ehi": 13.597861393641297,
      "agrees": true
     },
     {
@@ -7566,16 +7620,16 @@
      "status": "none",
      "need": null,
      "neff": 31,
-     "r": 0.14628632328266172,
-     "rlo": -0.21943434340293072,
-     "rhi": 0.47596051331526407,
-     "b": 560.4026304043824,
-     "lo": -878.8655150036371,
-     "hi": 1999.670775812402,
+     "r": 0.03320287961007714,
+     "rlo": -0.3249665238440769,
+     "rhi": 0.3830423393381134,
+     "b": 133.39085484953887,
+     "lo": -1391.5513394168734,
+     "hi": 1658.3330491159513,
      "sdx": 0.46370585519235913,
-     "eff": 560.4026304043824,
-     "elo": -878.8655150036371,
-     "ehi": 1999.670775812402,
+     "eff": 133.39085484953887,
+     "elo": -1391.5513394168734,
+     "ehi": 1658.3330491159513,
      "agrees": true
     }
    ],
@@ -8085,10 +8139,10 @@
      "manual": false
     },
     "line": "1,580 kcal left · 370 of 1,950",
-    "line2": "Protein 134 g left · 5,479 steps"
+    "line2": "Protein 134 g left · 8,079 steps"
    },
    "extra": [
-    "Protein 134 g left · 5,479 steps",
+    "Protein 134 g left · 8,079 steps",
     "Protein 125 g left · 5,138 steps"
    ],
    "ip": {
@@ -9251,18 +9305,18 @@
       "keptShare": 0,
       "lowKept": true,
       "verdict": "none",
-      "d": -977.8000000000002,
-      "lo": -2585.8961625937827,
-      "hi": 630.2961625937824,
-      "es": -0.5075756514349788,
+      "d": -1237.8000000000002,
+      "lo": -2861.252821679558,
+      "hi": 385.6528216795575,
+      "es": -0.619513353663666,
       "now": 7105.3,
-      "was": 8083.1,
-      "df": 17.53945258865673,
+      "was": 8343.1,
+      "df": 18.128237223838372,
       "good": null,
       "size": "moderate"
      },
-     "No clear change: 978 steps lower (−2,586 to +630), 10 days against 20 before.",
-     "978 steps lower",
+     "No clear change: 1,238 steps lower (−2,861 to +386), 10 days against 20 before.",
+     "1,238 steps lower",
      "30 g or more at breakfast"
     ],
     [
@@ -10206,18 +10260,18 @@
       "keptShare": null,
       "lowKept": false,
       "verdict": "none",
-      "d": -977.8000000000002,
-      "lo": -2585.8961625937827,
-      "hi": 630.2961625937824,
-      "es": -0.5075756514349788,
+      "d": -1237.8000000000002,
+      "lo": -2861.252821679558,
+      "hi": 385.6528216795575,
+      "es": -0.619513353663666,
       "now": 7105.3,
-      "was": 8083.1,
-      "df": 17.53945258865673,
+      "was": 8343.1,
+      "df": 18.128237223838372,
       "good": null,
       "size": "moderate"
      },
-     "No clear change: 978 steps lower (−2,586 to +630), 10 days against 20 before.",
-     "978 steps lower",
+     "No clear change: 1,238 steps lower (−2,861 to +386), 10 days against 20 before.",
+     "1,238 steps lower",
      "Answer the day tags on Today"
     ],
     [
@@ -10385,16 +10439,16 @@
        false,
        true,
        false,
-       false
+       true
       ],
-      "yes": 4,
-      "no": 7,
+      "yes": 5,
+      "no": 6,
       "told": 11,
       "nA": 10,
       "nB": 28,
       "need": 7,
       "watch": false,
-      "keptShare": 0.36363636363636365,
+      "keptShare": 0.45454545454545453,
       "lowKept": true,
       "verdict": "none",
       "d": 2.2928571428571445,
@@ -10433,7 +10487,7 @@
        null,
        false,
        false,
-       false,
+       true,
        false,
        false,
        false,
@@ -10450,14 +10504,14 @@
        true,
        false
       ],
-      "yes": 9,
-      "no": 9,
+      "yes": 10,
+      "no": 8,
       "told": 18,
       "nA": 28,
       "nB": 5,
       "need": 7,
       "watch": false,
-      "keptShare": 0.5,
+      "keptShare": 0.5555555555555556,
       "lowKept": true,
       "verdict": "few",
       "d": null,
@@ -10486,7 +10540,7 @@
       "kept": [
        false,
        false,
-       false,
+       true,
        false,
        false,
        false,
@@ -10496,14 +10550,14 @@
        true,
        true
       ],
-      "yes": 5,
-      "no": 6,
+      "yes": 6,
+      "no": 5,
       "told": 11,
       "nA": 11,
       "nB": 15,
       "need": 7,
       "watch": false,
-      "keptShare": 0.45454545454545453,
+      "keptShare": 0.5454545454545454,
       "lowKept": true,
       "verdict": "none",
       "d": -0.06666666666666998,
@@ -10530,16 +10584,16 @@
       "of": 14,
       "done": false,
       "kept": [
-       false
+       true
       ],
-      "yes": 0,
-      "no": 1,
+      "yes": 1,
+      "no": 0,
       "told": 1,
       "nA": 0,
       "nB": 28,
       "need": 7,
       "watch": false,
-      "keptShare": 0,
+      "keptShare": 1,
       "lowKept": false,
       "verdict": "few",
       "d": null,
@@ -10576,16 +10630,16 @@
        false,
        true,
        false,
-       false
+       true
       ],
-      "yes": 4,
-      "no": 7,
+      "yes": 5,
+      "no": 6,
       "told": 11,
       "nA": 10,
       "nB": 28,
       "need": 7,
       "watch": true,
-      "keptShare": 0.36363636363636365,
+      "keptShare": 0.45454545454545453,
       "lowKept": true,
       "verdict": "none",
       "d": -4.604999999999997,
@@ -10624,7 +10678,7 @@
        null,
        false,
        false,
-       false,
+       true,
        false,
        false,
        false,
@@ -10641,14 +10695,14 @@
        true,
        false
       ],
-      "yes": 9,
-      "no": 9,
+      "yes": 10,
+      "no": 8,
       "told": 18,
       "nA": 28,
       "nB": 5,
       "need": 7,
       "watch": true,
-      "keptShare": 0.5,
+      "keptShare": 0.5555555555555556,
       "lowKept": true,
       "verdict": "few",
       "d": null,
@@ -10677,7 +10731,7 @@
       "kept": [
        false,
        false,
-       false,
+       true,
        false,
        false,
        false,
@@ -10687,14 +10741,14 @@
        true,
        true
       ],
-      "yes": 5,
-      "no": 6,
+      "yes": 6,
+      "no": 5,
       "told": 11,
       "nA": 11,
       "nB": 15,
       "need": 7,
       "watch": true,
-      "keptShare": 0.45454545454545453,
+      "keptShare": 0.5454545454545454,
       "lowKept": true,
       "verdict": "none",
       "d": -0.789696969696962,
@@ -10721,16 +10775,16 @@
       "of": 14,
       "done": false,
       "kept": [
-       false
+       true
       ],
-      "yes": 0,
-      "no": 1,
+      "yes": 1,
+      "no": 0,
       "told": 1,
       "nA": 0,
       "nB": 28,
       "need": 7,
       "watch": true,
-      "keptShare": 0,
+      "keptShare": 1,
       "lowKept": false,
       "verdict": "few",
       "d": null,
@@ -10767,16 +10821,16 @@
        false,
        true,
        false,
-       false
+       true
       ],
-      "yes": 4,
-      "no": 7,
+      "yes": 5,
+      "no": 6,
       "told": 11,
       "nA": 10,
       "nB": 28,
       "need": 7,
       "watch": false,
-      "keptShare": 0.36363636363636365,
+      "keptShare": 0.45454545454545453,
       "lowKept": true,
       "verdict": "none",
       "d": -0.1642857142857137,
@@ -10815,7 +10869,7 @@
        null,
        false,
        false,
-       false,
+       true,
        false,
        false,
        false,
@@ -10832,14 +10886,14 @@
        true,
        false
       ],
-      "yes": 9,
-      "no": 9,
+      "yes": 10,
+      "no": 8,
       "told": 18,
       "nA": 28,
       "nB": 5,
       "need": 7,
       "watch": false,
-      "keptShare": 0.5,
+      "keptShare": 0.5555555555555556,
       "lowKept": true,
       "verdict": "few",
       "d": null,
@@ -10868,7 +10922,7 @@
       "kept": [
        false,
        false,
-       false,
+       true,
        false,
        false,
        false,
@@ -10878,14 +10932,14 @@
        true,
        true
       ],
-      "yes": 5,
-      "no": 6,
+      "yes": 6,
+      "no": 5,
       "told": 11,
       "nA": 11,
       "nB": 15,
       "need": 7,
       "watch": false,
-      "keptShare": 0.45454545454545453,
+      "keptShare": 0.5454545454545454,
       "lowKept": true,
       "verdict": "none",
       "d": -0.04969696969697068,
@@ -10912,16 +10966,16 @@
       "of": 14,
       "done": false,
       "kept": [
-       false
+       true
       ],
-      "yes": 0,
-      "no": 1,
+      "yes": 1,
+      "no": 0,
       "told": 1,
       "nA": 0,
       "nB": 28,
       "need": 7,
       "watch": false,
-      "keptShare": 0,
+      "keptShare": 1,
       "lowKept": false,
       "verdict": "few",
       "d": null,
@@ -10958,16 +11012,16 @@
        false,
        true,
        false,
-       false
+       true
       ],
-      "yes": 4,
-      "no": 7,
+      "yes": 5,
+      "no": 6,
       "told": 11,
       "nA": 7,
       "nB": 17,
       "need": 5,
       "watch": false,
-      "keptShare": 0.36363636363636365,
+      "keptShare": 0.45454545454545453,
       "lowKept": true,
       "verdict": "none",
       "d": -0.44900000000000406,
@@ -11006,7 +11060,7 @@
        null,
        false,
        false,
-       false,
+       true,
        false,
        false,
        false,
@@ -11023,14 +11077,14 @@
        true,
        false
       ],
-      "yes": 9,
-      "no": 9,
+      "yes": 10,
+      "no": 8,
       "told": 18,
       "nA": 16,
       "nB": 2,
       "need": 5,
       "watch": false,
-      "keptShare": 0.5,
+      "keptShare": 0.5555555555555556,
       "lowKept": true,
       "verdict": "few",
       "d": null,
@@ -11059,7 +11113,7 @@
       "kept": [
        false,
        false,
-       false,
+       true,
        false,
        false,
        false,
@@ -11069,14 +11123,14 @@
        true,
        true
       ],
-      "yes": 5,
-      "no": 6,
+      "yes": 6,
+      "no": 5,
       "told": 11,
       "nA": 8,
       "nB": 8,
       "need": 5,
       "watch": false,
-      "keptShare": 0.45454545454545453,
+      "keptShare": 0.5454545454545454,
       "lowKept": true,
       "verdict": "none",
       "d": 0.011666666666648645,
@@ -11103,16 +11157,16 @@
       "of": 14,
       "done": false,
       "kept": [
-       false
+       true
       ],
-      "yes": 0,
-      "no": 1,
+      "yes": 1,
+      "no": 0,
       "told": 1,
       "nA": 1,
       "nB": 17,
       "need": 5,
       "watch": false,
-      "keptShare": 0,
+      "keptShare": 1,
       "lowKept": false,
       "verdict": "few",
       "d": null,
@@ -11149,30 +11203,30 @@
        false,
        true,
        false,
-       false
+       true
       ],
-      "yes": 4,
-      "no": 7,
+      "yes": 5,
+      "no": 6,
       "told": 11,
       "nA": 10,
       "nB": 20,
       "need": 7,
       "watch": false,
-      "keptShare": 0.36363636363636365,
+      "keptShare": 0.45454545454545453,
       "lowKept": true,
       "verdict": "none",
-      "d": -977.8000000000002,
-      "lo": -2585.8961625937827,
-      "hi": 630.2961625937824,
-      "es": -0.5075756514349788,
+      "d": -1237.8000000000002,
+      "lo": -2861.252821679558,
+      "hi": 385.6528216795575,
+      "es": -0.619513353663666,
       "now": 7105.3,
-      "was": 8083.1,
-      "df": 17.53945258865673,
+      "was": 8343.1,
+      "df": 18.128237223838372,
       "good": null,
       "size": "moderate"
      },
-     "No clear change: 978 steps lower (−2,586 to +630), 10 days against 20 before.",
-     "978 steps lower",
+     "No clear change: 1,238 steps lower (−2,861 to +386), 10 days against 20 before.",
+     "1,238 steps lower",
      "8,000 steps a day"
     ],
     [
@@ -11197,7 +11251,7 @@
        null,
        false,
        false,
-       false,
+       true,
        false,
        false,
        false,
@@ -11214,14 +11268,14 @@
        true,
        false
       ],
-      "yes": 9,
-      "no": 9,
+      "yes": 10,
+      "no": 8,
       "told": 18,
       "nA": 18,
       "nB": 0,
       "need": 7,
       "watch": false,
-      "keptShare": 0.5,
+      "keptShare": 0.5555555555555556,
       "lowKept": true,
       "verdict": "few",
       "d": null,
@@ -11250,7 +11304,7 @@
       "kept": [
        false,
        false,
-       false,
+       true,
        false,
        false,
        false,
@@ -11260,14 +11314,14 @@
        true,
        true
       ],
-      "yes": 5,
-      "no": 6,
+      "yes": 6,
+      "no": 5,
       "told": 11,
       "nA": 11,
       "nB": 0,
       "need": 7,
       "watch": false,
-      "keptShare": 0.45454545454545453,
+      "keptShare": 0.5454545454545454,
       "lowKept": true,
       "verdict": "few",
       "d": null,
@@ -11294,16 +11348,16 @@
       "of": 14,
       "done": false,
       "kept": [
-       false
+       true
       ],
-      "yes": 0,
-      "no": 1,
+      "yes": 1,
+      "no": 0,
       "told": 1,
       "nA": 0,
       "nB": 28,
       "need": 7,
       "watch": false,
-      "keptShare": 0,
+      "keptShare": 1,
       "lowKept": false,
       "verdict": "few",
       "d": null,
@@ -12116,18 +12170,18 @@
       "keptShare": 1,
       "lowKept": false,
       "verdict": "none",
-      "d": -977.8000000000002,
-      "lo": -2585.8961625937827,
-      "hi": 630.2961625937824,
-      "es": -0.5075756514349788,
+      "d": -1237.8000000000002,
+      "lo": -2861.252821679558,
+      "hi": 385.6528216795575,
+      "es": -0.619513353663666,
       "now": 7105.3,
-      "was": 8083.1,
-      "df": 17.53945258865673,
+      "was": 8343.1,
+      "df": 18.128237223838372,
       "good": null,
       "size": "moderate"
      },
-     "No clear change: 978 steps lower (−2,586 to +630), 10 days against 20 before.",
-     "978 steps lower",
+     "No clear change: 1,238 steps lower (−2,861 to +386), 10 days against 20 before.",
+     "1,238 steps lower",
      "Asleep by 23:30"
     ],
     [
@@ -13071,18 +13125,18 @@
       "keptShare": null,
       "lowKept": false,
       "verdict": "none",
-      "d": -977.8000000000002,
-      "lo": -2585.8961625937827,
-      "hi": 630.2961625937824,
-      "es": -0.5075756514349788,
+      "d": -1237.8000000000002,
+      "lo": -2861.252821679558,
+      "hi": 385.6528216795575,
+      "es": -0.619513353663666,
       "now": 7105.3,
-      "was": 8083.1,
-      "df": 17.53945258865673,
+      "was": 8343.1,
+      "df": 18.128237223838372,
       "good": null,
       "size": "moderate"
      },
-     "No clear change: 978 steps lower (−2,586 to +630), 10 days against 20 before.",
-     "978 steps lower",
+     "No clear change: 1,238 steps lower (−2,861 to +386), 10 days against 20 before.",
+     "1,238 steps lower",
      "Last food logged by 20:00"
     ],
     [
@@ -13301,9 +13355,9 @@
     [
      "burn",
      {
-      "value": 2417.7417641728252,
-      "lo": 2055.0804995469016,
-      "hi": 2780.403028798749,
+      "value": 2429.9522301747215,
+      "lo": 2065.4593956485132,
+      "hi": 2794.4450647009294,
       "n": 0,
       "sources": [
        "formula"
@@ -13311,12 +13365,12 @@
       "confidence": "formula",
       "word": "Learning: 27 weigh-ins and 0 complete days so far. Until about 2 weeks of both, it leans on the formula."
      },
-     "2,418"
+     "2,430"
     ],
     [
      "burnUsed",
      {
-      "value": 2417.7417641728252,
+      "value": 2429.9522301747215,
       "lo": null,
       "hi": null,
       "n": 0,
@@ -13326,7 +13380,7 @@
       "confidence": "formula",
       "word": "Burn, formula"
      },
-     "2,418"
+     "2,430"
     ],
     [
      "kcal",
@@ -13339,7 +13393,7 @@
        "burn",
        "pace"
       ],
-      "confidence": "good",
+      "confidence": "formula",
       "word": "kcal a day"
      },
      "1,950"
@@ -13433,15 +13487,16 @@
     [
      "weight",
      {
-      "value": 81.77357527008549,
-      "lo": 81.40647765985265,
-      "hi": 82.14067288031832,
+      "value": 81.7755285930672,
+      "lo": 81.40843175926784,
+      "hi": 82.14262542686654,
       "n": 27,
       "sources": [
        "weigh-ins"
       ],
       "confidence": "good",
       "word": "−0.49 kg a week",
+      "recent": 9,
       "since": null
      },
      "81.8"
@@ -13465,7 +13520,7 @@
     [
      "stepTarget",
      {
-      "value": 8100,
+      "value": 8300,
       "lo": null,
       "hi": null,
       "n": 28,
@@ -13476,11 +13531,11 @@
       "word": "From your median.",
       "long": "From your median. Reviewed 4 Dec.",
       "mode": "auto",
-      "base": 8100,
-      "median": 8079,
+      "base": 8300,
+      "median": 8316.5,
       "next": "2026-12-04"
      },
-     "8,100"
+     "8,300"
     ],
     [
      "morningCheck",
@@ -13543,11 +13598,7 @@
     ],
     [
      "kcal",
-     "0 complete days · sure"
-    ],
-    [
-     "weight",
-     "27 weigh-ins · sure"
+     "Textbook formula · 0 complete days so far"
     ],
     [
      "stepTarget",
@@ -13568,6 +13619,10 @@
     [
      "experiment",
      "No data yet"
+    ],
+    [
+     "weight",
+     "27 weigh-ins · sure"
     ]
    ],
    "burnWords": "Learning: 27 weigh-ins and 0 complete days so far. Until about 2 weeks of both, it leans on the formula."
@@ -13592,12 +13647,12 @@
     {
      "id": "steps",
      "t": "Steps a day",
-     "v": "8,079",
+     "v": "8,090",
      "u": "4-week median",
      "st": 2,
-     "at": 8079,
+     "at": 8089.5,
      "ci": null,
-     "raw": 8079,
+     "raw": 8089.5,
      "s": "Cohorts at this level: 46% lower mortality than at 3,500. The curve flattens at 8,000–10,000.",
      "ev": "steps"
     },
@@ -13809,8 +13864,8 @@
     "",
     "",
     "",
-    "+3 min",
-    "+560 steps"
+    "+2 min",
+    "+133 steps"
    ],
    "head": [
     {
@@ -13861,7 +13916,7 @@
       "need": 7.139285714285715,
       "manual": false
      },
-     "line2": "Protein 134 g left · 5,479 steps",
+     "line2": "Protein 134 g left · 8,079 steps",
      "meals": [
       {
        "m": "breakfast",
@@ -13981,8 +14036,8 @@
       "span": 27
      },
      "steps": {
-      "v": 5479,
-      "goal": 8100,
+      "v": 8079,
+      "goal": 8300,
       "active": 85
      },
      "insights": [
@@ -14089,8 +14144,8 @@
       "target": 1950,
       "f": 0.18974358974358974,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
-      "burn": "2,418",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
        {
@@ -14451,8 +14506,8 @@
       "target": 1950,
       "f": 0.3158974358974359,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
-      "burn": "2,418",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
        {
@@ -15909,7 +15964,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -16114,7 +16169,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -17301,7 +17356,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -17506,7 +17561,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -17559,7 +17614,7 @@
        {
         "href": "#review-energy",
         "l": "You burn",
-        "v": "2,418",
+        "v": "2,430",
         "u": "",
         "muted": true,
         "chg": {
@@ -17692,8 +17747,8 @@
         {
          "href": "#why-steps",
          "t": "Steps",
-         "s": "8,079; last week 8,317",
-         "arr": ""
+         "s": "8,090; last week 8,630",
+         "arr": "↓"
         },
         {
          "href": "#why-sleepdur",
@@ -17711,7 +17766,13 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: food days, strap checks, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -17937,123 +17998,123 @@
         ],
         [
          15,
-         83.61642923057452
+         83.61731128027928
         ],
         [
          16,
-         83.62793455298836
+         83.62969879171575
         ],
         [
          17,
-         83.36185643360773
+         83.35711701296603
         ],
         [
          18,
-         83.37961675251093
+         83.37734556662525
         ],
         [
          19,
-         83.17278842469813
+         83.17191177882104
         ],
         [
          20,
-         83.2919660480606
+         83.29196904886658
         ],
         [
          21,
-         83.28206700866484
+         83.2829518684481
         ],
         [
          22,
-         83.28551119151027
+         83.2865527741194
         ],
         [
          23,
-         83.0999855527059
+         83.10120340554172
         ],
         [
          24,
-         83.16293348320056
+         83.16430352506607
         ],
         [
          25,
-         83.15969564137738
+         83.16194646850539
         ],
         [
          26,
-         83.16689185467762
+         83.17002363759018
         ],
         [
          27,
-         82.94292922974118
+         82.94507624241237
         ],
         [
          28,
-         82.93294738366859
+         82.93597542144408
         ],
         [
          29,
-         82.73537120874823
+         82.73752447759374
         ],
         [
          30,
-         82.74692358164148
+         82.74995662058565
         ],
         [
          31,
-         82.74277128126978
+         82.73436886204418
         ],
         [
          32,
-         82.82484608307477
+         82.8210533997746
         ],
         [
          33,
-         82.64785420487117
+         82.64610298956488
         ],
         [
          34,
-         82.55274827096382
+         82.55218856528752
         ],
         [
          35,
-         82.55156780804425
+         82.55188614815532
         ],
         [
          36,
-         82.57659677401057
+         82.57730833189459
         ],
         [
          37,
-         82.50751075922938
+         82.5085267284464
         ],
         [
          38,
-         82.23986092763721
+         82.24110929283034
         ],
         [
          39,
-         82.22574954275085
+         82.2278755074992
         ],
         [
          40,
-         81.98213302653814
+         81.98393921922943
         ],
         [
          41,
-         81.99401660882255
+         81.99669867742799
         ],
         [
          42,
-         81.99722946497505
+         82.00078739398396
         ],
         [
          43,
-         81.80780151187933
+         81.81012759642554
         ],
         [
          44,
-         81.77357527188707
+         81.77552859488439
         ]
        ],
        "bars": [],
@@ -18134,7 +18195,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.2 kg, −2.9 cm waist.",
+      "read": "Weight and waist are both down, as fat loss should look. Since the start: −2.2 kg, −2.9 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.53, 2.5 cm above 90",
@@ -18345,7 +18406,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -18374,7 +18435,7 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "8,100",
+       "v": "8,300",
        "u": "",
        "hi": false,
        "s": "28-day median · sure"
@@ -18382,7 +18443,7 @@
       {
        "href": "#why-burn",
        "l": "Burn, formula",
-       "v": "2,418",
+       "v": "2,430",
        "u": "kcal",
        "hi": false,
        "s": "Textbook formula · 0 complete days so far"
@@ -18518,7 +18579,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -18547,7 +18608,7 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "8,100",
+       "v": "8,300",
        "u": "",
        "hi": false,
        "s": "28-day median · sure"
@@ -18555,7 +18616,7 @@
       {
        "href": "#why-burn",
        "l": "Burn, formula",
-       "v": "2,418",
+       "v": "2,430",
        "u": "kcal",
        "hi": false,
        "s": "Textbook formula · 0 complete days so far"
@@ -18726,7 +18787,7 @@
       "need": 7.139285714285715,
       "manual": false
      },
-     "line2": "Protein 134 g left · 5,479 steps",
+     "line2": "Protein 134 g left · 8,079 steps",
      "meals": [
       {
        "m": "breakfast",
@@ -18846,8 +18907,8 @@
       "span": 27
      },
      "steps": {
-      "v": 5479,
-      "goal": 8100,
+      "v": 8079,
+      "goal": 8300,
       "active": 85
      },
      "insights": [
@@ -18954,8 +19015,8 @@
       "target": 1950,
       "f": 0.18974358974358974,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
-      "burn": "2,418",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
        {
@@ -19316,8 +19377,8 @@
       "target": 1950,
       "f": 0.3158974358974359,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
-      "burn": "2,418",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
        {
@@ -20774,7 +20835,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -20979,7 +21040,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -22166,7 +22227,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -22371,7 +22432,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -22424,7 +22485,7 @@
        {
         "href": "#review-energy",
         "l": "You burn",
-        "v": "2,418",
+        "v": "2,430",
         "u": "",
         "muted": true,
         "chg": {
@@ -22557,8 +22618,8 @@
         {
          "href": "#why-steps",
          "t": "Steps",
-         "s": "8,079; last week 8,317",
-         "arr": ""
+         "s": "8,090; last week 8,630",
+         "arr": "↓"
         },
         {
          "href": "#why-sleepdur",
@@ -22576,7 +22637,13 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: food days, strap checks, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -22802,123 +22869,123 @@
         ],
         [
          15,
-         83.61642925702893
+         83.6173113067339
         ],
         [
          16,
-         83.62793457944557
+         83.62969881817338
         ],
         [
          17,
-         83.36185643776933
+         83.35711701728509
         ],
         [
          18,
-         83.37961675528351
+         83.37734556952644
         ],
         [
          19,
-         83.17278842259084
+         83.17191177680397
         ],
         [
          20,
-         83.2919660483102
+         83.29196904917478
         ],
         [
          21,
-         83.28206700891441
+         83.28295186875627
         ],
         [
          22,
-         83.28551119178816
+         83.28655277442246
         ],
         [
          23,
-         83.09998555110295
+         83.1012034039475
         ],
         [
          24,
-         83.16293348277841
+         83.16430352464336
         ],
         [
          25,
-         83.15969564095525
+         83.16194646808268
         ],
         [
          26,
-         83.16689185425545
+         83.17002363716743
         ],
         [
          27,
-         82.94292922772226
+         82.94507624037729
         ],
         [
          28,
-         82.93294738164985
+         82.93597541940917
         ],
         [
          29,
-         82.73537120632366
+         82.73752447514825
         ],
         [
          30,
-         82.74692357921666
+         82.74995661813988
         ],
         [
          31,
-         82.74277127884505
+         82.73436885959875
         ],
         [
          32,
-         82.8248460822879
+         82.82105339899925
         ],
         [
          33,
-         82.64785420367895
+         82.64610298838467
         ],
         [
          34,
-         82.55274826988916
+         82.5521885642217
         ],
         [
          35,
-         82.55156780696962
+         82.55188614708949
         ],
         [
          36,
-         82.57659677342907
+         82.57730833131659
         ],
         [
          37,
-         82.50751075868097
+         82.50852672789851
         ],
         [
          38,
-         82.23986092656145
+         82.24110929175328
         ],
         [
          39,
-         82.22574954167523
+         82.22787550642227
         ],
         [
          40,
-         81.9821330252376
+         81.98393921792501
         ],
         [
          41,
-         81.99401660752187
+         81.99669867612342
         ],
         [
          42,
-         81.99722946367433
+         82.00078739267933
         ],
         [
          43,
-         81.80780151072487
+         81.81012759526374
         ],
         [
          44,
-         81.77357527109226
+         81.77552859408269
         ]
        ],
        "bars": [],
@@ -22999,7 +23066,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.2 kg, −2.9 cm waist.",
+      "read": "Weight and waist are both down, as fat loss should look. Since the start: −2.2 kg, −2.9 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.53, 2.5 cm above 90",
@@ -23210,7 +23277,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -23239,7 +23306,7 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "8,100",
+       "v": "8,300",
        "u": "",
        "hi": false,
        "s": "28-day median · sure"
@@ -23247,7 +23314,7 @@
       {
        "href": "#why-burn",
        "l": "Burn, formula",
-       "v": "2,418",
+       "v": "2,430",
        "u": "kcal",
        "hi": false,
        "s": "Textbook formula · 0 complete days so far"
@@ -23383,7 +23450,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -23412,7 +23479,7 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "8,100",
+       "v": "8,300",
        "u": "",
        "hi": false,
        "s": "28-day median · sure"
@@ -23420,7 +23487,7 @@
       {
        "href": "#why-burn",
        "l": "Burn, formula",
-       "v": "2,418",
+       "v": "2,430",
        "u": "kcal",
        "hi": false,
        "s": "Textbook formula · 0 complete days so far"
@@ -23591,7 +23658,7 @@
       "need": 7.139285714285715,
       "manual": false
      },
-     "line2": "Protein 134 g left · 5,479 steps",
+     "line2": "Protein 134 g left · 8,079 steps",
      "meals": [
       {
        "m": "breakfast",
@@ -23711,8 +23778,8 @@
       "span": 27
      },
      "steps": {
-      "v": 5479,
-      "goal": 8100,
+      "v": 8079,
+      "goal": 8300,
       "active": 85
      },
      "insights": [
@@ -23819,8 +23886,8 @@
       "target": 1950,
       "f": 0.18974358974358974,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
-      "burn": "2,418",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
        {
@@ -24181,8 +24248,8 @@
       "target": 1950,
       "f": 0.3158974358974359,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
-      "burn": "2,418",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
        {
@@ -25639,7 +25706,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -25844,7 +25911,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -27031,7 +27098,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -27236,7 +27303,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -27289,7 +27356,7 @@
        {
         "href": "#review-energy",
         "l": "You burn",
-        "v": "2,418",
+        "v": "2,430",
         "u": "",
         "muted": true,
         "chg": {
@@ -27422,8 +27489,8 @@
         {
          "href": "#why-steps",
          "t": "Steps",
-         "s": "8,079; last week 8,317",
-         "arr": ""
+         "s": "8,090; last week 8,630",
+         "arr": "↓"
         },
         {
          "href": "#why-sleepdur",
@@ -27441,7 +27508,13 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: food days, strap checks, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -27667,123 +27740,123 @@
         ],
         [
          15,
-         83.6164292764287
+         83.61731132613383
         ],
         [
          16,
-         83.62793459884739
+         83.62969883757552
         ],
         [
          17,
-         83.36185644082114
+         83.35711702045236
         ],
         [
          18,
-         83.37961675731671
+         83.37734557165396
         ],
         [
          19,
-         83.17278842104548
+         83.17191177532479
         ],
         [
          20,
-         83.29196604849324
+         83.29196904940079
         ],
         [
          21,
-         83.28206700909743
+         83.28295186898227
         ],
         [
          22,
-         83.28551119199194
+         83.28655277464469
         ],
         [
          23,
-         83.09998554992745
+         83.10120340277841
         ],
         [
          24,
-         83.16293348246884
+         83.16430352433338
         ],
         [
          25,
-         83.15969564064568
+         83.16194646777271
         ],
         [
          26,
-         83.16689185394586
+         83.17002363685744
         ],
         [
          27,
-         82.94292922624172
+         82.94507623888491
         ],
         [
          28,
-         82.93294738016944
+         82.93597541791691
         ],
         [
          29,
-         82.73537120454564
+         82.73752447335488
         ],
         [
          30,
-         82.74692357743845
+         82.74995661634631
         ],
         [
          31,
-         82.74277127706692
+         82.73436885780545
         ],
         [
          32,
-         82.82484608171086
+         82.82105339843069
         ],
         [
          33,
-         82.64785420280465
+         82.64610298751919
         ],
         [
          34,
-         82.55274826910106
+         82.55218856344008
         ],
         [
          35,
-         82.55156780618152
+         82.55188614630788
         ],
         [
          36,
-         82.5765967730026
+         82.57730833089272
         ],
         [
          37,
-         82.50751075827876
+         82.50852672749674
         ],
         [
          38,
-         82.23986092577253
+         82.24110929096342
         ],
         [
          39,
-         82.22574954088641
+         82.22787550563251
         ],
         [
          40,
-         81.98213302428387
+         81.98393921696844
         ],
         [
          41,
-         81.99401660656802
+         81.99669867516673
         ],
         [
          42,
-         81.99722946272045
+         82.00078739172261
         ],
         [
          43,
-         81.80780150987826
+         81.81012759441175
         ],
         [
          44,
-         81.77357527050938
+         81.77552859349477
         ]
        ],
        "bars": [],
@@ -27864,7 +27937,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.2 kg, −2.9 cm waist.",
+      "read": "Weight and waist are both down, as fat loss should look. Since the start: −2.2 kg, −2.9 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.53, 2.5 cm above 90",
@@ -28075,7 +28148,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -28104,7 +28177,7 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "8,100",
+       "v": "8,300",
        "u": "",
        "hi": false,
        "s": "28-day median · sure"
@@ -28112,7 +28185,7 @@
       {
        "href": "#why-burn",
        "l": "Burn, formula",
-       "v": "2,418",
+       "v": "2,430",
        "u": "kcal",
        "hi": false,
        "s": "Textbook formula · 0 complete days so far"
@@ -28248,7 +28321,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -28277,7 +28350,7 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "8,100",
+       "v": "8,300",
        "u": "",
        "hi": false,
        "s": "28-day median · sure"
@@ -28285,7 +28358,7 @@
       {
        "href": "#why-burn",
        "l": "Burn, formula",
-       "v": "2,418",
+       "v": "2,430",
        "u": "kcal",
        "hi": false,
        "s": "Textbook formula · 0 complete days so far"
@@ -28459,7 +28532,7 @@
       "need": 7.139285714285715,
       "manual": false
      },
-     "line2": "Protein 134 g left · 5,479 steps",
+     "line2": "Protein 134 g left · 8,079 steps",
      "meals": [
       {
        "m": "breakfast",
@@ -28579,8 +28652,8 @@
       "span": 27
      },
      "steps": {
-      "v": 5479,
-      "goal": 8100,
+      "v": 8079,
+      "goal": 8300,
       "active": 85
      },
      "insights": [
@@ -28687,8 +28760,8 @@
       "target": 1950,
       "f": 0.18974358974358974,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
-      "burn": "2,418",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
        {
@@ -29101,8 +29174,8 @@
       "target": 1950,
       "f": 0.3158974358974359,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
-      "burn": "2,418",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
        {
@@ -30559,7 +30632,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -30764,7 +30837,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -31951,7 +32024,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -32156,7 +32229,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -32209,7 +32282,7 @@
        {
         "href": "#review-energy",
         "l": "You burn",
-        "v": "2,418",
+        "v": "2,430",
         "u": "",
         "muted": true,
         "chg": {
@@ -32342,8 +32415,8 @@
         {
          "href": "#why-steps",
          "t": "Steps",
-         "s": "8,079; last week 8,317",
-         "arr": ""
+         "s": "8,090; last week 8,630",
+         "arr": "↓"
         },
         {
          "href": "#why-sleepdur",
@@ -32361,7 +32434,13 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: food days, strap checks, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -32587,123 +32666,123 @@
         ],
         [
          15,
-         83.61642929759202
+         83.61731134729732
         ],
         [
          16,
-         83.62793462001294
+         83.6296988587414
         ],
         [
          17,
-         83.36185644415038
+         83.35711702390756
         ],
         [
          18,
-         83.37961675953476
+         83.37734557397489
         ],
         [
          19,
-         83.17278841935966
+         83.17191177371114
         ],
         [
          20,
-         83.29196604869291
+         83.29196904964735
         ],
         [
          21,
-         83.2820670092971
+         83.28295186922881
         ],
         [
          22,
-         83.28551119221427
+         83.28655277488713
         ],
         [
          23,
-         83.09998554864514
+         83.10120340150304
         ],
         [
          24,
-         83.16293348213115
+         83.16430352399522
         ],
         [
          25,
-         83.159695640308
+         83.16194646743455
         ],
         [
          26,
-         83.16689185360816
+         83.17002363651926
         ],
         [
          27,
-         82.94292922462661
+         82.94507623725687
         ],
         [
          28,
-         82.93294737855449
+         82.93597541628901
         ],
         [
          29,
-         82.73537120260602
+         82.73752447139852
         ],
         [
          30,
-         82.74692357549861
+         82.74995661438972
         ],
         [
          31,
-         82.74277127512715
+         82.73436885584913
         ],
         [
          32,
-         82.82484608108136
+         82.82105339781043
         ],
         [
          33,
-         82.64785420185088
+         82.64610298657503
         ],
         [
          34,
-         82.55274826824133
+         82.55218856258742
         ],
         [
          35,
-         82.5515678053218
+         82.55188614545521
         ],
         [
          36,
-         82.5765967725374
+         82.57730833043031
         ],
         [
          37,
-         82.50751075784001
+         82.50852672705844
         ],
         [
          38,
-         82.2398609249119
+         82.24110929010176
         ],
         [
          39,
-         82.22574954002589
+         82.22787550477095
         ],
         [
          40,
-         81.98213302324342
+         81.98393921592489
         ],
         [
          41,
-         81.99401660552746
+         81.99669867412305
         ],
         [
          42,
-         81.99722946167986
+         82.0007873906789
         ],
         [
          43,
-         81.80780150895468
+         81.8101275934823
         ],
         [
          44,
-         81.77357526987352
+         81.7755285928534
         ]
        ],
        "bars": [],
@@ -32784,7 +32863,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.2 kg, −2.9 cm waist.",
+      "read": "Weight and waist are both down, as fat loss should look. Since the start: −2.2 kg, −2.9 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.53, 2.5 cm above 90",
@@ -32995,7 +33074,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -33024,7 +33103,7 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "8,100",
+       "v": "8,300",
        "u": "",
        "hi": false,
        "s": "28-day median · sure"
@@ -33032,7 +33111,7 @@
       {
        "href": "#why-burn",
        "l": "Burn, formula",
-       "v": "2,418",
+       "v": "2,430",
        "u": "kcal",
        "hi": false,
        "s": "Textbook formula · 0 complete days so far"
@@ -33168,7 +33247,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -33197,7 +33276,7 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "8,100",
+       "v": "8,300",
        "u": "",
        "hi": false,
        "s": "28-day median · sure"
@@ -33205,7 +33284,7 @@
       {
        "href": "#why-burn",
        "l": "Burn, formula",
-       "v": "2,418",
+       "v": "2,430",
        "u": "kcal",
        "hi": false,
        "s": "Textbook formula · 0 complete days so far"
@@ -33379,7 +33458,7 @@
       "need": 7.139285714285715,
       "manual": false
      },
-     "line2": "Protein 134 g left · 5,479 steps",
+     "line2": "Protein 134 g left · 8,079 steps",
      "meals": [
       {
        "m": "breakfast",
@@ -33499,8 +33578,8 @@
       "span": 27
      },
      "steps": {
-      "v": 5479,
-      "goal": 8100,
+      "v": 8079,
+      "goal": 8300,
       "active": 85
      },
      "insights": [
@@ -33607,8 +33686,8 @@
       "target": 1950,
       "f": 0.18974358974358974,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
-      "burn": "2,418",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
        {
@@ -33981,8 +34060,8 @@
       "target": 1950,
       "f": 0.3158974358974359,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
-      "burn": "2,418",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
        {
@@ -35439,7 +35518,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -35644,7 +35723,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -36831,7 +36910,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -37036,7 +37115,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -37089,7 +37168,7 @@
        {
         "href": "#review-energy",
         "l": "You burn",
-        "v": "2,418",
+        "v": "2,430",
         "u": "",
         "muted": true,
         "chg": {
@@ -37222,8 +37301,8 @@
         {
          "href": "#why-steps",
          "t": "Steps",
-         "s": "8,079; last week 8,317",
-         "arr": ""
+         "s": "8,090; last week 8,630",
+         "arr": "↓"
         },
         {
          "href": "#why-sleepdur",
@@ -37241,7 +37320,13 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: food days, strap checks, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -37467,123 +37552,123 @@
         ],
         [
          15,
-         83.61642934344556
+         83.61731139315123
         ],
         [
          16,
-         83.62793466587131
+         83.62969890460052
         ],
         [
          17,
-         83.36185645136368
+         83.35711703139378
         ],
         [
          18,
-         83.37961676434047
+         83.37734557900355
         ],
         [
          19,
-         83.17278841570707
+         83.17191177021495
         ],
         [
          20,
-         83.29196604912556
+         83.29196905018155
         ],
         [
          21,
-         83.2820670097297
+         83.28295186976297
         ],
         [
          22,
-         83.28551119269595
+         83.28655277541239
         ],
         [
          23,
-         83.09998554586673
+         83.10120339873976
         ],
         [
          24,
-         83.16293348139943
+         83.16430352326253
         ],
         [
          25,
-         83.15969563957631
+         83.16194646670188
         ],
         [
          26,
-         83.16689185287642
+         83.17002363578654
         ],
         [
          27,
-         82.94292922112719
+         82.94507623372947
         ],
         [
          28,
-         82.93294737505538
+         82.9359754127619
         ],
         [
          29,
-         82.73537119840348
+         82.73752446715972
         ],
         [
          30,
-         82.74692357129564
+         82.74995661015043
         ],
         [
          31,
-         82.74277127092434
+         82.73436885161045
         ],
         [
          32,
-         82.82484607971746
+         82.82105339646654
         ],
         [
          33,
-         82.64785419978438
+         82.64610298452935
         ],
         [
          34,
-         82.55274826637859
+         82.55218856073999
         ],
         [
          35,
-         82.55156780345908
+         82.55188614360779
         ],
         [
          36,
-         82.57659677152944
+         82.57730832942846
         ],
         [
          37,
-         82.50751075688939
+         82.50852672610881
         ],
         [
          38,
-         82.23986092304722
+         82.24110928823487
         ],
         [
          39,
-         82.22574953816145
+         82.22787550290428
         ],
         [
          40,
-         81.98213302098918
+         81.98393921366393
         ],
         [
          41,
-         81.99401660327298
+         81.99669867186182
         ],
         [
          42,
-         81.99722945942531
+         82.00078738841758
         ],
         [
          43,
-         81.80780150695365
+         81.81012759146854
         ],
         [
          44,
-         81.77357526849588
+         81.77552859146381
         ]
        ],
        "bars": [],
@@ -37664,7 +37749,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.2 kg, −2.9 cm waist.",
+      "read": "Weight and waist are both down, as fat loss should look. Since the start: −2.2 kg, −2.9 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.53, 2.5 cm above 90",
@@ -37879,7 +37964,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -37908,7 +37993,7 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "8,100",
+       "v": "8,300",
        "u": "",
        "hi": false,
        "s": "28-day median · sure"
@@ -37916,7 +38001,7 @@
       {
        "href": "#why-burn",
        "l": "Burn, formula",
-       "v": "2,418",
+       "v": "2,430",
        "u": "kcal",
        "hi": false,
        "s": "Textbook formula · 0 complete days so far"
@@ -38052,7 +38137,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -38081,7 +38166,7 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "8,100",
+       "v": "8,300",
        "u": "",
        "hi": false,
        "s": "28-day median · sure"
@@ -38089,7 +38174,7 @@
       {
        "href": "#why-burn",
        "l": "Burn, formula",
-       "v": "2,418",
+       "v": "2,430",
        "u": "kcal",
        "hi": false,
        "s": "Textbook formula · 0 complete days so far"
@@ -38263,7 +38348,7 @@
       "need": 7.139285714285715,
       "manual": false
      },
-     "line2": "Protein 134 g left · 5,479 steps",
+     "line2": "Protein 134 g left · 8,079 steps",
      "meals": [
       {
        "m": "breakfast",
@@ -38383,8 +38468,8 @@
       "span": 27
      },
      "steps": {
-      "v": 5479,
-      "goal": 8100,
+      "v": 8079,
+      "goal": 8300,
       "active": 85
      },
      "insights": [
@@ -38491,8 +38576,8 @@
       "target": 1950,
       "f": 0.18974358974358974,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
-      "burn": "2,418",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
        {
@@ -38865,8 +38950,8 @@
       "target": 1950,
       "f": 0.3158974358974359,
       "targetTxt": "1,950",
-      "targetSure": "0 complete days · fairly sure",
-      "burn": "2,418",
+      "targetSure": "Textbook formula · 0 complete days so far",
+      "burn": "2,430",
       "burnSure": "Textbook formula · 0 complete days so far",
       "macs": [
        {
@@ -40323,7 +40408,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -40528,7 +40613,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -41715,7 +41800,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 44 ms against its own range of 50–53 ms. Below range: a nudge toward an easier day when there is no strap reading. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: very low for you (z −4.5).",
+       "hvText": "7-day average 44 ms; usually 50–53 ms. Below range. Last night: very low for you.",
        "br": {
         "n": 30,
         "x": [
@@ -41920,7 +42005,7 @@
         ],
         "last": 29
        },
-       "brText": "Usually 14.5 breaths a minute; last night 17.5. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.",
+       "brText": "Usually 14.5 breaths a minute; last night 17.5. A clear rise can be an early sign of illness.",
        "more": "Blood oxygen in sleep under 92% on 4 of 13 nights in the last two weeks: worth mentioning to a doctor. Wrist SpO2 is not medical grade. 1 night left out: under 3 readings in the sleep or the watch off.",
        "how": {
         "t": "How these are read",
@@ -41973,7 +42058,7 @@
        {
         "href": "#review-energy",
         "l": "You burn",
-        "v": "2,418",
+        "v": "2,430",
         "u": "",
         "muted": true,
         "chg": {
@@ -42106,8 +42191,8 @@
         {
          "href": "#why-steps",
          "t": "Steps",
-         "s": "8,079; last week 8,317",
-         "arr": ""
+         "s": "8,090; last week 8,630",
+         "arr": "↓"
         },
         {
          "href": "#why-sleepdur",
@@ -42125,7 +42210,13 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: food days, strap checks, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -42351,123 +42442,123 @@
         ],
         [
          15,
-         83.61642936637215
+         83.617311416078
         ],
         [
          16,
-         83.62793468880031
+         83.6296989275299
         ],
         [
          17,
-         83.3618564549703
+         83.35711703513688
         ],
         [
          18,
-         83.3796167667433
+         83.37734558151786
         ],
         [
          19,
-         83.17278841388078
+         83.17191176846686
         ],
         [
          20,
-         83.29196604934188
+         83.29196905044866
         ],
         [
          21,
-         83.282067009946
+         83.28295187003005
         ],
         [
          22,
-         83.2855111929368
+         83.28655277567502
         ],
         [
          23,
-         83.09998554447755
+         83.10120339735813
         ],
         [
          24,
-         83.16293348103359
+         83.1643035228962
         ],
         [
          25,
-         83.15969563921047
+         83.16194646633556
         ],
         [
          26,
-         83.16689185251056
+         83.1700236354202
         ],
         [
          27,
-         82.9429292193775
+         82.94507623196579
         ],
         [
          28,
-         82.93294737330586
+         82.93597541099837
         ],
         [
          29,
-         82.73537119630225
+         82.73752446504032
         ],
         [
          30,
-         82.74692356919418
+         82.7499566080308
         ],
         [
          31,
-         82.74277126882296
+         82.73436884949113
         ],
         [
          32,
-         82.82484607903554
+         82.8210533957946
         ],
         [
          33,
-         82.64785419875115
+         82.64610298350652
         ],
         [
          34,
-         82.55274826544722
+         82.55218855981629
         ],
         [
          35,
-         82.55156780252773
+         82.5518861426841
         ],
         [
          36,
-         82.57659677102548
+         82.57730832892754
         ],
         [
          37,
-         82.50751075641409
+         82.508526725634
         ],
         [
          38,
-         82.23986092211489
+         82.24110928730143
         ],
         [
          39,
-         82.22574953722923
+         82.22787550197096
         ],
         [
          40,
-         81.98213301986205
+         81.98393921253346
         ],
         [
          41,
-         81.99401660214572
+         81.99669867073122
         ],
         [
          42,
-         81.99722945829802
+         82.00078738728693
         ],
         [
          43,
-         81.80780150595312
+         81.81012759046166
         ],
         [
          44,
-         81.77357526780703
+         81.77552859076901
         ]
        ],
        "bars": [],
@@ -42548,7 +42639,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since the start: −2.2 kg, −2.9 cm waist.",
+      "read": "Weight and waist are both down, as fat loss should look. Since the start: −2.2 kg, −2.9 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.53, 2.5 cm above 90",
@@ -42763,7 +42854,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -42792,7 +42883,7 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "8,100",
+       "v": "8,300",
        "u": "",
        "hi": false,
        "s": "28-day median · sure"
@@ -42800,7 +42891,7 @@
       {
        "href": "#why-burn",
        "l": "Burn, formula",
-       "v": "2,418",
+       "v": "2,430",
        "u": "kcal",
        "hi": false,
        "s": "Textbook formula · 0 complete days so far"
@@ -42936,7 +43027,7 @@
        "v": "1,950",
        "u": "kcal",
        "hi": true,
-       "s": "0 complete days · fairly sure"
+       "s": "Textbook formula · 0 complete days so far"
       },
       {
        "href": "#why-protein",
@@ -42965,7 +43056,7 @@
       {
        "href": "#why-steps",
        "l": "Steps",
-       "v": "8,100",
+       "v": "8,300",
        "u": "",
        "hi": false,
        "s": "28-day median · sure"
@@ -42973,7 +43064,7 @@
       {
        "href": "#why-burn",
        "l": "Burn, formula",
-       "v": "2,418",
+       "v": "2,430",
        "u": "kcal",
        "hi": false,
        "s": "Textbook formula · 0 complete days so far"
@@ -43886,7 +43977,7 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
      "text": "Week 9 Nov – 15 Nov\nWeight trend 82.7 kg (−0.3 kg)\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: 7894\nSleep: 7.2 h\nResting heart rate: 57 bpm\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 40\nNext week: Log four complete days",
@@ -43918,14 +44009,14 @@
       {
        "key": "steps",
        "now": 7893.714285714285,
-       "was": 8600.714285714286,
+       "was": 8972.142857142857,
        "n": 7,
        "need": 4,
        "C": {
-        "d": -707.0000000000009,
-        "lo": -3242.9493175675784,
-        "hi": 1828.9493175675766,
-        "es": -0.3434968701761033,
+        "d": -1078.4285714285716,
+        "lo": -3751.389048850311,
+        "hi": 1594.531905993168,
+        "es": -0.46793091330726994,
         "clear": false
        }
       },
@@ -44132,12 +44223,12 @@
        {
         "w": 0,
         "t": "Steps",
-        "v": "8,317",
+        "v": "8,630",
         "ev": "steps",
         "n": {
-         "v": 8317,
-         "s": "8,317",
-         "a": "8,317",
+         "v": 8630,
+         "s": "8,630",
+         "a": "8,630",
          "d": null
         }
        },
@@ -44169,36 +44260,6 @@
       "nMore": 3,
       "nCut": 1,
       "nKeep": 3,
-      "read": [
-       [
-        "food days",
-        0
-       ],
-       [
-        "weigh-ins",
-        17
-       ],
-       [
-        "waists",
-        3
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        26
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.08,
@@ -44251,12 +44312,12 @@
        {
         "w": 0,
         "t": "Steps",
-        "v": "8,317",
+        "v": "8,630",
         "ev": "steps",
         "n": {
-         "v": 8317,
-         "s": "8,317",
-         "a": "8,317",
+         "v": 8630,
+         "s": "8,630",
+         "a": "8,630",
          "d": null
         }
        },
@@ -44292,10 +44353,10 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
-     "text": "Week 2 Nov – 8 Nov\nWeight trend 83 kg (−0.3 kg)\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: 8601\nSleep: 7.1 h\nResting heart rate: 58 bpm\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 0\nNext week: Log four complete days",
+     "text": "Week 2 Nov – 8 Nov\nWeight trend 83 kg (−0.3 kg)\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: 8972\nSleep: 7.1 h\nResting heart rate: 58 bpm\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 0\nNext week: Log four complete days",
      "rows": [
       {
        "key": "kcal",
@@ -44323,15 +44384,15 @@
       },
       {
        "key": "steps",
-       "now": 8600.714285714286,
+       "now": 8972.142857142857,
        "was": 8662.714285714286,
        "n": 7,
        "need": 4,
        "C": {
-        "d": -62,
-        "lo": -2263.8740487692785,
-        "hi": 2139.8740487692785,
-        "es": -0.036706529289783935,
+        "d": 309.42857142857065,
+        "lo": -2067.4068667968086,
+        "hi": 2686.26400965395,
+        "es": 0.1831943374232069,
         "clear": false
        }
       },
@@ -44394,7 +44455,7 @@
      ],
      "held": [
       {
-       "t": "Steps 8,601",
+       "t": "Steps 8,972",
        "good": null
       },
       {
@@ -44514,12 +44575,12 @@
        {
         "w": 0,
         "t": "Steps",
-        "v": "8,533",
+        "v": "8,726",
         "ev": "steps",
         "n": {
-         "v": 8533,
-         "s": "8,533",
-         "a": "8,533",
+         "v": 8726,
+         "s": "8,726",
+         "a": "8,726",
          "d": null
         }
        },
@@ -44551,36 +44612,6 @@
       "nMore": 1,
       "nCut": 1,
       "nKeep": 3,
-      "read": [
-       [
-        "food days",
-        0
-       ],
-       [
-        "weigh-ins",
-        16
-       ],
-       [
-        "waists",
-        3
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        19
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.09,
@@ -44609,12 +44640,12 @@
        {
         "w": 0,
         "t": "Steps",
-        "v": "8,533",
+        "v": "8,726",
         "ev": "steps",
         "n": {
-         "v": 8533,
-         "s": "8,533",
-         "a": "8,533",
+         "v": 8726,
+         "s": "8,726",
+         "a": "8,726",
          "d": null
         }
        },
@@ -44650,7 +44681,7 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
      "text": "Week 26 Oct – 1 Nov\nWeight trend 83.4 kg (−0.2 kg)\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: 8663\nSleep: 7.2 h\nResting heart rate: 57 bpm\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 0\nNext week: Log four complete days",
@@ -44682,15 +44713,15 @@
       {
        "key": "steps",
        "now": 8662.714285714286,
-       "was": 6184,
+       "was": 6704,
        "n": 7,
        "need": 4,
        "C": {
-        "d": 2478.7142857142862,
-        "lo": 831.793773526641,
-        "hi": 4125.634797901932,
-        "es": 3.1865358921889855,
-        "clear": true
+        "d": 1958.7142857142862,
+        "lo": -21.046512022638126,
+        "hi": 3938.4750834512106,
+        "es": 1.4279000291768515,
+        "clear": false
        }
       },
       {
@@ -44744,16 +44775,15 @@
       "who": 0,
       "whoB": 0
      },
-     "moved": [
-      {
-       "t": "Steps +2479",
-       "good": true
-      }
-     ],
+     "moved": [],
      "held": [
       {
        "t": "Weight −0.2 kg",
        "good": true
+      },
+      {
+       "t": "Steps 8,663",
+       "good": null
       },
       {
        "t": "Sleep 7.2 h",
@@ -44765,12 +44795,7 @@
       }
      ],
      "rit": {
-      "moved": [
-       {
-        "t": "Steps +2479",
-        "good": true
-       }
-      ],
+      "moved": [],
       "logged": [
        {
         "id": "food",
@@ -44897,36 +44922,6 @@
       "nMore": 1,
       "nCut": 1,
       "nKeep": 2,
-      "read": [
-       [
-        "food days",
-        0
-       ],
-       [
-        "weigh-ins",
-        16
-       ],
-       [
-        "waists",
-        2
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        26
-       ],
-       [
-        "step days",
-        12
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.09,
@@ -44984,7 +44979,7 @@
      "foodDays": 0,
      "focus": {
       "t": "Log four complete days",
-      "b": "Only 0 days marked complete; your burn is learned from complete days.",
+      "b": "No day was marked complete; your burn is learned from complete days.",
       "why": "logging"
      },
      "text": "Week 12 Oct – 18 Oct\nWeight trend 83.7 kg (−0.4 kg)\nCalories: not enough days (0)\nProtein: not enough days (0)\nFibre: not enough days (0)\nSteps: not enough days (0)\nSleep: 7.1 h\nResting heart rate: 57 bpm\nMorning HRV: not enough days (0)\nLifting 0 · active minutes 0\nNext week: Log four complete days",
@@ -45208,36 +45203,6 @@
       "nMore": 0,
       "nCut": 1,
       "nKeep": 2,
-      "read": [
-       [
-        "food days",
-        0
-       ],
-       [
-        "weigh-ins",
-        7
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        12
-       ],
-       [
-        "step days",
-        0
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.12,
@@ -45337,12 +45302,12 @@
       {
        "w": 0,
        "t": "Steps",
-       "v": "8,079",
+       "v": "8,090",
        "ev": "steps",
        "n": {
-        "v": 8079,
-        "s": "8,079",
-        "a": "8,079",
+        "v": 8090,
+        "s": "8,090",
+        "a": "8,090",
         "d": null
        }
       },
@@ -45374,36 +45339,6 @@
      "nMore": 3,
      "nCut": 1,
      "nKeep": 3,
-     "read": [
-      [
-       "food days",
-       0
-      ],
-      [
-       "weigh-ins",
-       18
-      ],
-      [
-       "waists",
-       4
-      ],
-      [
-       "strap checks",
-       0
-      ],
-      [
-       "watch nights",
-       28
-      ],
-      [
-       "step days",
-       28
-      ],
-      [
-       "sessions",
-       0
-      ]
-     ],
      "all": [
       {
        "w": 0.08,
@@ -45456,12 +45391,12 @@
       {
        "w": 0,
        "t": "Steps",
-       "v": "8,079",
+       "v": "8,090",
        "ev": "steps",
        "n": {
-        "v": 8079,
-        "s": "8,079",
-        "a": "8,079",
+        "v": 8090,
+        "s": "8,090",
+        "a": "8,090",
         "d": null
        }
       },
@@ -45524,12 +45459,12 @@
       {
        "w": 0,
        "t": "Steps",
-       "v": "8,317",
+       "v": "8,630",
        "ev": "steps",
        "n": {
-        "v": 8317,
-        "s": "8,317",
-        "a": "8,317",
+        "v": 8630,
+        "s": "8,630",
+        "a": "8,630",
         "d": null
        }
       },
@@ -45561,36 +45496,6 @@
      "nMore": 1,
      "nCut": 1,
      "nKeep": 3,
-     "read": [
-      [
-       "food days",
-       0
-      ],
-      [
-       "weigh-ins",
-       17
-      ],
-      [
-       "waists",
-       3
-      ],
-      [
-       "strap checks",
-       0
-      ],
-      [
-       "watch nights",
-       28
-      ],
-      [
-       "step days",
-       24
-      ],
-      [
-       "sessions",
-       0
-      ]
-     ],
      "all": [
       {
        "w": 0.09,
@@ -45619,12 +45524,12 @@
       {
        "w": 0,
        "t": "Steps",
-       "v": "8,317",
+       "v": "8,630",
        "ev": "steps",
        "n": {
-        "v": 8317,
-        "s": "8,317",
-        "a": "8,317",
+        "v": 8630,
+        "s": "8,630",
+        "a": "8,630",
         "d": null
        }
       },

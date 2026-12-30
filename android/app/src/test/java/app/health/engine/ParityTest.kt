@@ -237,6 +237,9 @@ class ParityTest {
         val P = M.projection()
         close("$name proj", e["proj"], o("perKg" to P.perKg, "n" to n(P.n), "rate" to P.rate, "waistNow" to P.waistNow, "cut" to P.cut, "items" to P.items.map {
             o("label" to it.label, "kg" to it.kg, "togo" to it.togo, "weeks" to it.weeks, "date" to it.date, "early" to it.early, "late" to it.late, "open" to it.open) }))
+        // The evidence sheets with your own figures in them (Evidence.kt), word for word.
+        val ev = Evidence(Facts(Experiments(Insights(M, java.time.ZoneOffset.UTC))))
+        same("$name evidence", e["evid"], (e["evid"] as Map<String, Any?>).keys.associateWith { ev.body(it) })
         close("$name atwater", e["atw"], listOf("egg", "dal", "paneer", "whey", "rice", "c_chilla").map { M.food(it) }.map { f -> f?.let { listOf(it["id"], M.atwater(it), M.atwaterOff(it)) } })
         insights(name, M, e)
         val bf = M.backfillMacros()
@@ -263,7 +266,7 @@ class ParityTest {
             Insights.lnGamma(4.5), Insights.lnGamma(0.5), Insights.betaI(2.0, 3.0, 0.4), Insights.betaI(0.5, 7.0, 0.9), Insights.tP2(2.1, 9.0), Insights.tP2(0.3, 40.0),
             Insights.bhAdjust(listOf(0.01, 0.04, 0.03, 0.2, 0.04))))
         close("$name ins day", ins["day"], Days.range(30, today).map { k -> listOf(k, I.lastMealHour(k), I.onsetDev(k), I.setsOn(k), I.kcalOf(k), I.lnHrv(k),
-            I.sleepWindow(k)?.let { listOf(it.first, it.second) }) })
+            I.sleepWindow(k)?.let { listOf(it.first, it.second) }, I.linesUp(k)) })
         close("$name ins links", ins["links"], I.allLinks().map { l -> o("id" to l.L.id, "n" to n(l.n), "status" to l.status, "need" to l.need?.let(::n)) + assoc(l.A) +
             o("eff" to l.eff, "elo" to l.elo, "ehi" to l.ehi, "agrees" to l.agrees) })
         val D = I.hrvDrivers()
@@ -348,7 +351,7 @@ class ParityTest {
         val C = { c: Week.Cmp? -> c?.let { o("d" to nn(it.d), "lo" to nn(it.lo), "hi" to nn(it.hi), "es" to nn(it.es), "clear" to it.clear) } }
         val line = { x: Week.Line -> o("w" to x.w, "t" to x.t, "v" to x.v, "ev" to x.ev, "n" to x.n?.let { o("v" to it.v, "s" to it.s, "a" to it.a, "d" to it.d) }) }
         val br = { B: Week.Brief -> o("more" to B.more.map(line), "cut" to B.cut.map(line), "keep" to B.keep.map(line), "nMore" to n(B.nMore), "nCut" to n(B.nCut), "nKeep" to n(B.nKeep),
-            "read" to B.read.map { listOf(it.first, n(it.second)) }, "all" to B.all.values.map(line)) }
+            "all" to B.all.values.map(line)) }
         val item = { x: Week.Item -> o("t" to x.t, "good" to x.good) }
         val focus = { F: Week.Focus -> o("t" to F.t, "b" to F.b, "why" to F.why) }
         val e0 = Wk.weekEnd()

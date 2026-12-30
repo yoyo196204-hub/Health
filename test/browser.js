@@ -289,6 +289,35 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     const end = Date.now() - b * 1000;
     while (t < end) { const rr = 1000 + 60 * Math.sin(i / 2.3) + (i % 7) * 3; t += rr; const v = new DataView(new ArrayBuffer(4)); v.setUint8(0, 16 | 4 | 2); v.setUint8(1, Math.round(60000 / rr)); v.setUint16(2, Math.round(rr * 1.024), true); hrData(v, Math.round(t + 60)); i++; }
   }, [from, to]);
+  await test('one tap starts the usual strap session: Start before the strap is on, then the first heartbeat on skin begins it', async () => {
+    const r = await page.evaluate(async () => {
+      const keep = { nat: NATIVE, cardio: JSON.stringify(S.cardio), sup: strapSupported, con: strapConnect }, out = {};
+      const beat = (flags, bpm) => hrData(new DataView(Uint8Array.from([flags, bpm]).buffer), Date.now());
+      strapSupported = () => true; strapConnect = () => { HR.conn = 'connecting'; render(); };
+      Object.assign(HR, { conn: 'idle', bpm: null, mode: null, result: null, kind: null, want: 0, re: 0 }); draftDrop();
+      S.cardio[shift(todayKey(), -2)] = [{ t: Date.now() - 2 * 864e5, kind: 'incline', dur: 1200, avg: 130, max: 150, z: [0, 1200, 0, 0], tr: [], a1: [] }]; memo.clear();
+      document.body.insertAdjacentHTML('beforeend', `<div id="tst">${strapBlock('workout')}</div>`);
+      out.label = document.querySelector('#tst [data-act="hrworkout"]')?.textContent; document.getElementById('tst').remove();
+      hrAct('hrworkout'); out.waiting = [HR.mode, !!HR.want, strapBlock('workout')];
+      HR.conn = 'on';
+      beat(4, 90); out.offSkin = HR.mode;        // contact is reported, and there is none
+      beat(6, 90); out.on = [HR.mode, HR.kind, HR.want];
+      recDrop(); draftDrop(); hrEnd();
+      hrAct('hrworkout'); out.again = HR.mode;   // already beating: at once
+      recDrop(); draftDrop(); hrEnd();
+      Object.assign(HR, { conn: 'idle', bpm: null }); hrAct('hrworkout'); strapDisconnect(); HR.conn = 'on'; beat(6, 90); out.cancelled = HR.mode;
+      strapSupported = keep.sup; strapConnect = keep.con; S.cardio = JSON.parse(keep.cardio); memo.clear();
+      Object.assign(HR, { conn: 'idle', bpm: null, contact: null, kind: null, want: 0, pk: [], beats: [], wave: [], userOff: false }); save(); render();
+      return out;
+    });
+    assert.strictEqual(r.label, 'Start incline walk');
+    assert.deepStrictEqual(r.waiting.slice(0, 2), [null, true]);
+    assert.match(r.waiting[2], /Your incline walk starts with the first heartbeat/);
+    assert.strictEqual(r.offSkin, null, 'a strap in the hand starts nothing');
+    assert.deepStrictEqual(r.on, ['workout', 'incline', 0]);
+    assert.strictEqual(r.again, 'workout');
+    assert.strictEqual(r.cancelled, null, 'cancelled is cancelled');
+  });
   await test('the strap page: a morning check worn by someone else stays theirs, yours reaches the verdict, and both keep every beat', async () => {
     await page.evaluate(() => { S.people = [{ id: 'pasha01', n: 'Asha', sex: 'f', by: 1990 }]; S.settings.hrvDur = 60; delete S.hrv[todayKey()]; save(); HR.beats = []; HR.pk = []; Object.assign(HR, { conn: 'on', name: 'Polar H9 TEST' }); });
     await go('strap-live');
@@ -1333,6 +1362,18 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await pkt(123, 488, await page.evaluate(() => Date.now()));
     await page.waitForTimeout(260);
     assert.strictEqual(await page.evaluate(() => HR.painted > 0 && Date.now() - HR.painted < 400 && HR.bpm), 123);
+    // Screen off: the page's timer all but stops, and only packets come in. The trace still fills by the clock.
+    const T = await page.evaluate(() => {
+      clearInterval(HR.tick);
+      const real = Date.now, t = real(); let now = t; Date.now = () => now;
+      const len = HR.tr.length, secs = HR.secs;
+      for (let i = 1; i <= 600; i++) { now = t + i * 1000; const v = new DataView(new ArrayBuffer(4)); v.setUint8(0, 16 | 4 | 2); v.setUint8(1, 130); v.setUint16(2, 473 + Math.round(9 * Math.sin(i / 3) + (i * 7919 % 11) - 5), true); hrData(v, now); }
+      Date.now = real;
+      const out = { n: HR.tr.length - len, secs: HR.secs - secs, holes: HR.tr.slice(len + 1).filter(x => !x).length, a1: HR.a1.length };
+      return out;
+    });
+    assert.ok(T.n >= 118 && T.n <= 121, `ten minutes of trace: ${T.n} points`);
+    assert.ok(T.holes === 0 && T.a1 > 5, `no holes (${T.holes}), α1 kept (${T.a1})`);
     // A drop during a morning check ends it with a reason, and the strap is still being called back.
     await page.evaluate(() => { hrStop(); HR.result = null; hrStart('morning'); NEV.ble({ state: 'reconnecting', since: Date.now(), try: 1 }); });
     st = await page.evaluate(() => ({ mode: HR.mode, ok: HR.result?.ok, why: HR.result?.why || '' }));
@@ -1340,7 +1381,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     // Given up after three minutes: disconnected for good.
     await page.evaluate(() => NEV.ble({ state: 'disconnected', msg: 'The strap did not come back within three minutes.' }));
     assert.deepStrictEqual(await page.evaluate(() => [HR.conn, HR.re]), ['idle', 0]);
-    await page.evaluate(() => { HR.result = null; setMsg(''); });
+    // Its beats were stamped ten minutes ahead: they are not the next test's.
+    await page.evaluate(() => { Object.assign(HR, { result: null, beats: [], pk: [], wave: [] }); setMsg(''); });
     await go('today');
   });
   // No Bluetooth: said once, on Live, and on no other part of the strap's page.

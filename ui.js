@@ -99,7 +99,8 @@ function chart({ days, dots = {}, line = {}, bars = {}, band = null, goal = null
   if (goal != null) s += `<line class="goal" x1="${L}" x2="${W - R}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}"/>`;
   for (const [k, x] of Object.entries(bars)) if (idx[k] != null && Number.isFinite(val(x))) s += `<rect class="b ${x.cls || ''}" x="${(X(idx[k]) - bw / 2).toFixed(1)}" y="${Y(val(x)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5, Y(y0) - Y(val(x))).toFixed(1)}" rx="1.5"/>`;
   const lp = Object.entries(line).filter(([k, x]) => idx[k] != null && Number.isFinite(val(x))).sort((a, b) => idx[a[0]] - idx[b[0]]);
-  if (lp.length > 1) s += `<path class="ln" d="${lp.map(([k, x], i) => `${i ? 'L' : 'M'}${X(idx[k]).toFixed(1)},${Y(val(x)).toFixed(1)}`).join('')}"/>`;
+  // A line is not drawn across more than a week with nothing behind it.
+  if (lp.length > 1) s += `<path class="ln" d="${lp.map(([k, x], i) => `${i && idx[k] - idx[lp[i - 1][0]] <= 7 ? 'L' : 'M'}${X(idx[k]).toFixed(1)},${Y(val(x)).toFixed(1)}`).join('')}"/>`;
   if (now && lp.length) { const [k, x] = lp[lp.length - 1]; s += `<circle class="now" cx="${X(idx[k]).toFixed(1)}" cy="${Y(val(x)).toFixed(1)}" r="4.5"/>`; }
   for (const [k, x] of Object.entries(dots)) if (idx[k] != null && Number.isFinite(val(x))) s += `<circle class="${x.hollow ? 'hollow' : ''}" cx="${X(idx[k]).toFixed(1)}" cy="${Y(val(x)).toFixed(1)}" r="${n > 60 ? 2 : 2.8}"/>`;
   const ix = [0, Math.floor((n - 1) / 2), n - 1];

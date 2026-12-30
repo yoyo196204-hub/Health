@@ -1161,15 +1161,14 @@ test('the brief: at most three lines a list, each tied to evidence, and every st
     for (const x of B[l]) { assert.ok(run(c, `!!EVID[${JSON.stringify(x.ev)}]`), `no evidence for ${x.ev}`); assert.ok(x.v.length < 80, `too long: ${x.v}`); }
   }
   assert.ok(B.more.length + B.cut.length + B.keep.length >= 3, 'six weeks of data say something');
-  assert.deepStrictEqual(B.read.map(r => r[0]), ['food days', 'weigh-ins', 'waists', 'strap checks', 'watch nights', 'step days', 'sessions']);
   // A day eaten well over target puts calories under Cut down, with the number in it.
   run(c, `for (const k of range(14)) S.food[k] = [{ id: 'x', n: 'big', k: 3200, p: 120, c: 300, ft: 120, fb: 20, q: 1, m: 'lunch' }]; S.meta.done = Object.fromEntries(range(14).map(k => [k, 1]));`);
   const B2 = run(c, 'memo.clear(), briefData()'), cal = B2.cut.find(x => x.t === 'Calories');
   if (run(c, 'range(14).every(isComplete)')) assert.ok(cal && /target/.test(cal.v), JSON.stringify(B2.cut));
   const html = run(c, 'briefCard()');
-  assert.match(html, /Do more/); assert.match(html, /Cut down/); assert.doesNotMatch(html, /Nothing read/, 'with every source read, the line is not shown');
+  assert.match(html, /Do more/); assert.match(html, /Cut down/); 
   run(c, 'S.waist = {}; memo.clear()');
-  assert.match(run(c, 'briefCard()'), /Nothing read in 4 weeks from: waists/);
+  assert.match(run(c, 'briefCard()'), /Not logged[\s\S]*Waist: none yet/);
 });
 test('the latest strap reading: against your own usual and the reading before, in one word', c => {
   c.raw = seedV3(); run(c, 'S = sanitize(raw); var SCRUB = {}, PRESS = {}, SWIPE = {}, WEAR = { who: "me" };');
@@ -2892,6 +2891,32 @@ test('steps far below the walks the watch recorded are caught, left out, and the
   assert.strictEqual(C.status, 'look');
   assert.ok(C.items.length >= 2 && C.items.every(i => i.k !== k(2)), 'the day fixed by the better source is not listed');
 });
+test('the phone’s step counter is one source under every id Health Connect gives it, and stands in where the watch missed walks', c => {
+  trust(c);
+  const k = d => run(c, `shift(todayKey(), -${d})`), A = 'J9bf760590c593689bdcd944a4d4b8645', B = 'J914c36286ee2385a9bb5a886842ae086';
+  run(c, `S = sanitize(Object.assign({}, S, { stb: { '${k(6)}': { ${A}: 300, ${B}: 3738, Gadgetbridge: 102 }, '${k(7)}': { ${A}: 5900, Gadgetbridge: 5000 } } })); memo.clear()`);
+  assert.deepStrictEqual(run(c, `S.stb['${k(6)}']`), { 'This phone': 3738, Gadgetbridge: 102 }, 'the fullest count, never their sum');
+  assert.strictEqual(run(c, `appLabel('${A}')`), 'This phone');
+  assert.strictEqual(run(c, `stepPick('${k(6)}')`), 3738, 'the watch was off most of the day');
+  assert.strictEqual(run(c, `stepPick('${k(7)}')`), 5000, 'close counts stay the watch’s');
+  // A day the phone counted is read even though the watch was off; the watch's own count that day is not.
+  run(c, `delete S.ex['${k(6)}']; S.hrd['${k(6)}'] = Array(288).fill(0).map((_, i) => i < 24 ? 70 : 0); S.steps['${k(6)}'] = 3738; memo.clear()`);
+  assert.deepStrictEqual([run(c, `validDay('${k(6)}')`), run(c, `stepsOn('${k(6)}')`)], [false, 3738]);
+  run(c, `S.steps['${k(6)}'] = 102; memo.clear()`);
+  assert.strictEqual(run(c, `stepsOn('${k(6)}')`), null);
+});
+test('a cardio trace cut short by the screen going off is rebuilt from its recording, once, and a whole one is left alone', c => {
+  const t0 = T0, k = run(c, `dk(new Date(${t0}))`), rec = strapSynth('cardio', t0);
+  c.rec = Object.assign(rec, { ref: { s: 'cardio', k, t: t0 } });
+  run(c, `RSTORE.map.set(rec.id, cleanRec(rec)); S.cardio['${k}'] = [cleanCardio({ t: ${t0}, dur: 1400, avg: 128, max: 164, z: [500, 500, 300, 100], tr: Array(38).fill(120) })]`);
+  assert.strictEqual(run(c, 'cardioRepair()'), 1);
+  const x = run(c, `S.cardio['${k}'][0]`);
+  assert.strictEqual(x.tr.length, 280);
+  assert.ok(x.tr[2] < 105 && x.tr[270] > 145 && x.tr.filter(v => !v).length <= 1, `the ramp is there: ${x.tr[2]} → ${x.tr[270]}`);
+  assert.ok(x.a1.length > 25 && x.a1[2][1] > x.a1[x.a1.length - 3][1], 'α1 falls as it gets harder');
+  assert.deepStrictEqual([x.avg, x.max, x.z], [128, 164, [500, 500, 300, 100]], 'what was counted from the beats stands');
+  assert.strictEqual(run(c, 'cardioRepair()'), 0, 'not done twice');
+});
 test('a confirmed resting heart rate above 100 stays on screen but never enters a baseline', c => {
   trust(c);
   const k = run(c, 'shift(todayKey(), -10)');
@@ -3013,12 +3038,18 @@ test('the calorie target follows the measured burn once reliable, by at most 150
   assert.ok(T.live > 1700, `the live target ${T.live} is well above 1,550`);
   assert.strictEqual(k1, 1700, 'capped at 150 a week');
   assert.strictEqual(N.on, true);
-  assert.match(N.word, /Target moved 1,550 → 1,700: your logged days show you burn more\. It moves at most 150 a week\./);
+  assert.match(N.word, /Target moved 1,550 → 1,700: your logged days show you burn more\. It moves at most 150 at a time\./);
+  // Held for the week, unless the held target leaves under half the deficit: then once, early, by one step.
+  run(c, "S.meta.tgt = { k: targets().live + 400, p: 150, at: weekStart(), sig: targetSig(), d: 2900 }; memo.clear()");
+  assert.deepStrictEqual(run(c, '[settleTargets(), S.meta.tgt.k - targets().live, S.meta.tgt.e, settleTargets()]'), [true, 250, 1, false]);
+  run(c, "S.meta.tgt = { k: targets().live + 100, p: 150, at: weekStart(), sig: targetSig(), d: 2900 }; memo.clear()");
+  assert.strictEqual(run(c, 'settleTargets()'), false, 'a small difference waits for Monday');
   // Off: the target is the formula's, whatever the measured burn says, and the measured figure is shown, not used.
   run(c, "S.settings.followBurn = 'off'; S.meta.tgt = null; memo.clear(); settleTargets(); memo.clear()");
   const off = run(c, '({ tr: targets().trust, tdee: targets().tdee, formula: targets().formula, label: burnUsed().label, note: burnUsed().note })');
   assert.strictEqual(off.tr, 0); assert.strictEqual(off.tdee, off.formula); assert.strictEqual(off.label, 'Burn, formula');
   assert.match(off.note, /Follow my measured burn is off/);
+  assert.match(run(c, 'sureText("kcal")'), /^Textbook formula/, 'a target on the formula never says it is sure');
   // Too few complete days: not reliable, so the formula stands even with the switch on.
   burn(c, { days: 12 });
   assert.strictEqual(run(c, 'targets().reliable'), false);
@@ -3389,6 +3420,49 @@ test('timeline: hourly steps are stored, cleaned and deletable like the curve', 
   assert.deepStrictEqual(Object.keys(S2.sth), [k]);
   assert.strictEqual(S2.sth[k][3], 0); assert.strictEqual(S2.sth[k][4], 0); assert.strictEqual(S2.sth[k][23], 230);
   assert.ok('sth' in S2.gone, 'a deleted day is remembered so a sync cannot bring it back');
+});
+test('what is not logged is named: a stream short of what its figures need, with what that costs', c => {
+  run(c, `S = sanitize({}); const T0 = todayKey();
+    for (const k of range(40)) { S.food[k] = ['breakfast', 'lunch', 'dinner'].map(m => ({ id: 'x', n: 'x', u: '1', k: 600, p: 30, fb: 5, q: 1, m })); S.weights[k] = 90 + (dayNum(k) % 3) / 10; S.sleep[k] = 7; }
+    S.waist[T0] = 100; memo.clear();`);
+  assert.deepStrictEqual(run(c, 'missingData()'), [], 'everything logged: nothing to say');
+  assert.strictEqual(run(c, 'watchOff()'), null);
+  assert.strictEqual(typeof run(c, 'energyModel().rate'), 'number');
+  // Ten nights off, the food log quiet for a week, and one weigh-in in a fortnight.
+  run(c, `for (const k of range(10, shift(T0, -3))) delete S.sleep[k]; for (const k of range(7, shift(T0, -1))) delete S.food[k];
+    for (const k of range(14)) delete S.weights[k]; S.weights[T0] = 90; S.waist = { [shift(T0, -20)]: 100 }; memo.clear();`);
+  assert.deepStrictEqual(run(c, 'missingData().map(x => x.t.split(":")[0])'), ['Food', 'Weight', 'Waist', 'Sleep']);
+  assert.deepStrictEqual(run(c, '[watchOff().n, watchOff().to === shift(T0, -3)]'), [10, true]);
+  assert.match(run(c, 'recoveryNote(recoveryScore())'), /^No nights from the watch .* rests on 3 nights\.$/);
+  assert.strictEqual(run(c, 'energyModel().rate'), undefined, 'one weigh-in in 14 days gives no rate');
+  assert.match(run(c, 'sureText("weight")'), /^1 weigh-in in 14 days · a rough guide$/);
+  // A fresh install lists what to start with, and never claims the watch was off.
+  run(c, 'S = sanitize({}); memo.clear()');
+  assert.deepStrictEqual(run(c, 'missingData().map(x => x.t)'), ['Food: 0 of the last 7 days complete', 'Weight: none yet', 'Waist: none yet']);
+  assert.strictEqual(run(c, 'watchOff()'), null);
+});
+test('recovery is called sure on 3 signals, but not while the watch has nights missing', c => {
+  run(c, `S = sanitize({}); const T2 = todayKey(); for (const k of range(40)) { S.sleep[k] = 7 + (dayNum(k) % 3) / 5; S.rhr[k] = 60 + dayNum(k) % 3; S.wx[k] = { hv: 58 + dayNum(k) % 7, rr: 14 + (dayNum(k) % 3) / 5 }; } memo.clear();`);
+  assert.ok(run(c, 'factOf("recovery").n') >= 3); assert.strictEqual(run(c, 'factOf("recovery").confidence'), 'good');
+  run(c, `for (const k of range(5, shift(T2, -3))) { delete S.sleep[k]; delete S.rhr[k]; delete S.wx[k]; } memo.clear();`);
+  assert.ok(run(c, 'factOf("recovery").n') >= 3 && !!run(c, 'watchOff()'), 'as many signals, after a gap');
+  assert.strictEqual(run(c, 'factOf("recovery").confidence'), 'some');
+});
+test('a signal that is off names what it lines up with in the last two days, and says when nothing does', c => {
+  run(c, `S = sanitize({}); const T3 = todayKey(); for (const k of range(40)) { S.sleep[k] = 7.5; S.sleepx[k] = { on: 660, d: 90, r: 90, l: 270, a: 5 }; S.steps[k] = 6000; S.rhr[k] = gapDays(k, T3) < 7 ? 66 : 60; } memo.clear();`);
+  assert.ok(run(c, 'readiness().why.length') > 0); assert.strictEqual(run(c, 'linesUp()'), 'Nothing you logged in the last two days explains it.');
+  run(c, 'S.sleepx[shift(T3, -1)].on = 540; memo.clear()'); assert.match(run(c, 'linesUp()'), /^Nothing/, 'an early night is not a late one');
+  run(c, 'S.sleepx[shift(T3, -1)].on = 780; S.tags[T3] = ["ill"]; memo.clear()'); assert.strictEqual(run(c, 'linesUp()'), 'Lines up with feeling ill and a night begun 2 h late.');
+  run(c, 'for (const k of range(7)) S.rhr[k] = 60; memo.clear()'); assert.strictEqual(run(c, 'linesUp()'), '', 'nothing is off: nothing to explain');
+  run(c, 'S = sanitize({}); memo.clear()'); assert.strictEqual(run(c, 'linesUp()'), '', 'a fresh install explains nothing');
+});
+test('recovery after a gap: a low week with last night back at the usual is a nudge, not an easy day', c => {
+  run(c, `S = sanitize({}); const T1 = todayKey(); for (const k of range(28, shift(T1, -11))) S.wx[k] = { hv: 58 + dayNum(k) % 7 };
+    S.wx[shift(T1, -2)] = { hv: 44 }; S.wx[shift(T1, -1)] = { hv: 44 }; S.wx[T1] = { hv: 45 }; memo.clear();`);
+  assert.deepStrictEqual(run(c, '[nightly("hv", todayKey(), true).state, readiness().why[0][0]]'), ['low', 2]);
+  run(c, 'S.wx[T1] = { hv: 67 }; memo.clear()');
+  assert.deepStrictEqual(run(c, '[nightly("hv", todayKey(), true).state, readiness().why[0][0], readiness().level]'), ['low', 1, 'care']);
+  assert.match(run(c, 'readiness().why[0][1]'), /but last night was back to 67$/);
 });
 
 (async () => {

@@ -1,20 +1,19 @@
 package app.health
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,16 +23,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -44,35 +37,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import java.text.NumberFormat
 import java.time.LocalDate
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sign
-import kotlin.math.sin
 
 /**
  * Today, drawn natively. Every figure on it comes from the page (native.js shellToday), as plain values: nothing is
@@ -81,25 +69,45 @@ import kotlin.math.sin
  * finger, and a press on everything.
  */
 @Composable
-fun TodayScreen(d: TodayData, again: Int, go: (Go) -> Unit) {
-    val scroll = rememberScrollState()
-    LaunchedEffect(again) { if (again > 0) scroll.animateScrollTo(0, Springs.heavy()) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 14.dp, bottom = 64.dp + 100.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Header(d, go, Modifier.arrive(0))
-        NextCard(d.next, go, Modifier.arrive(1))
-        Trio(d, go, Modifier.arrive(2))
-        Meals(d.meals, go, Modifier.arrive(3))
-        when {
-            d.startLeft != null -> StartCard(d.startLeft, d.startStrap, Modifier.arrive(4))
-            d.insights.isNotEmpty() -> Deck(d.insights, go, Modifier.arrive(4))
+fun TodayScreen(d: TodayData, again: Int, go: (Go) -> Unit, heart: HeartData? = null) {
+    val topics = LocalTopics.current
+    val rec = remember(d, heart) { RecV.of(d, heart) }
+    val orbs = listOf(remember(rec) { Orb("rec", rec.v) { RecRing(rec, topics.today, it) } }) + todayRings(d)
+    Headed(d.greet, again = again, under = d.date, orbs = orbs, trail = {
+        if (d.pet) Pet(d.rec.z, d.sleep.f, d.meals.count { it.n > 0 } + (if (d.weightToday != null) 1 else 0) + (if (d.rec.z in listOf("go", "care", "easy")) 1 else 0), go)
+        YouButton(go)
+    }) { head ->
+        Cards(Modifier.padding(horizontal = 16.dp).padding(bottom = 64.dp + 100.dp), head = 1) {
+            // A signal opens what it comes from, on Heart.
+            Recovery(topics.today, rec, head, orbs[0], go, { id -> topics.want = id; go(Go.href("#recovery-rec")) }, Modifier.arrive(1))
+            FoodAndSleep(d, orbs[1], orbs[2], head, go, Modifier.arrive(2))
+            Meals(d.meals, go, Modifier.arrive(3))
+            when {
+                d.startLeft != null -> StartCard(d.startLeft, d.startStrap, Modifier.arrive(4))
+                d.insights.isNotEmpty() -> Deck(d.insights, go, Modifier.arrive(4))
+            }
+            Row(Modifier.arrive(5), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                WeightCard(d, go, Modifier.weight(1f))
+                MoveCard(d, go, Modifier.weight(1f))
+            }
         }
-        Row(Modifier.arrive(5), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            WeightCard(d, go, Modifier.weight(1f))
-            MoveCard(d, go, Modifier.weight(1f))
-        }
+    }
+}
+
+/** The day's other two rings, each with its own liquid: food fizzes, sleep drifts. */
+@Composable
+private fun todayRings(d: TodayData): List<Orb> {
+    val P = LocalPalette.current
+    return listOf(
+        DayRing("fuel", d.fuel, if (d.fuel.over) P.bad else P.fuel, Mood.Fizz, d.fuel.u),
+        DayRing("sleep", d.sleep, P.sleep, Mood.Tide, d.sleep.u),
+    ).map { r -> Orb(r.id, r.v.v) { flown -> r.Draw(flown) } }
+}
+private class DayRing(val id: String, val v: RingV, val c: Color, val mood: Mood, val unit: String) {
+    @Composable
+    fun Draw(flown: () -> Float) = Ring(v.f, c, 92.dp, 8.dp, glow = v.f > 0f) {
+        Liquid(v.f.coerceIn(0f, 1f), c, mood, Modifier.fillMaxSize().padding(11.dp))
+        RingFigure(v.v, unit, Modifier.graphicsLayer { alpha = (1f - 2f * flown()).coerceAtLeast(0f) })
     }
 }
 
@@ -108,10 +116,10 @@ fun TodayScreen(d: TodayData, again: Int, go: (Go) -> Unit) {
 @Composable
 internal fun Txt(
     s: String, size: TextUnit, color: Color, weight: FontWeight = FontWeight.Normal, modifier: Modifier = Modifier,
-    lines: Int = Int.MAX_VALUE, tnum: Boolean = false, spacing: TextUnit = TextUnit.Unspecified,
+    lines: Int = Int.MAX_VALUE, tnum: Boolean = false, spacing: TextUnit = TextUnit.Unspecified, align: TextAlign = TextAlign.Unspecified,
 ) = BasicText(
     s, modifier, maxLines = lines, overflow = TextOverflow.Ellipsis,
-    style = TextStyle(color = color, fontSize = size, fontWeight = weight, letterSpacing = spacing, fontFeatureSettings = if (tnum) "tnum" else null),
+    style = TextStyle(color = color, fontSize = size, fontWeight = weight, letterSpacing = spacing, textAlign = align, fontFeatureSettings = if (tnum) "tnum" else null),
 )
 
 @Composable
@@ -136,64 +144,14 @@ internal fun Chip(icon: String, c: Color, waiting: Boolean = false, size: Dp = 4
     ) { Icon(icon, c, size * 0.52f, 2f) }
 }
 
+/** Food and sleep, side by side. Each ring opens its own screen. */
 @Composable
-private fun Header(d: TodayData, go: (Go) -> Unit, modifier: Modifier) {
+private fun FoodAndSleep(d: TodayData, fuel: Orb, sleep: Orb, head: HeadState, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current
-    Row(modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Txt(d.greet, 29.sp, P.ink, FontWeight.Bold, spacing = (-0.4).sp)
-            Txt(d.date, 14.sp, P.soft, FontWeight.Medium)
-        }
-        if (d.pet) Pet(d.rec.z, d.sleep.f, d.meals.count { it.n > 0 } + (if (d.weightToday != null) 1 else 0) + (if (d.rec.z in listOf("go", "care", "easy")) 1 else 0), go, Modifier.padding(end = 10.dp))
-        YouButton(go)
-    }
-}
-
-/** What to do next: the same card as the page's, one tap to do it. */
-@Composable
-private fun NextCard(n: NextV, go: (Go) -> Unit, modifier: Modifier) {
-    val P = LocalPalette.current
-    val c = P.named(n.c); val none = n.id == "none"
-    Row(
-        modifier.fillMaxWidth().squish("${n.t}. ${n.b}") { n.go?.let(go) }.card().padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Chip(n.icon.ifEmpty { "check" }, c, waiting = !none)
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Eyebrow("Next")
-            Txt(n.t, 16.sp, P.ink, FontWeight.SemiBold, lines = 2)
-            if (n.s.isNotBlank()) Txt(n.s, 13.sp, P.soft, lines = 2)
-        }
-        Box(
-            Modifier.background(if (none) P.bg3 else c, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 9.dp),
-        ) { Txt(n.b, 13.5.sp, if (none) P.ink else if (P.dark) P.bg else Color.White, FontWeight.Bold, lines = 1) }
-    }
-}
-
-/** The three numbers the day turns on. Each ring opens its own screen. */
-@Composable
-private fun Trio(d: TodayData, go: (Go) -> Unit, modifier: Modifier) {
-    val P = LocalPalette.current; val scope = rememberCoroutineScope()
-    val slosh = remember { Animatable(0f) }
     Column(modifier.fillMaxWidth().card().padding(vertical = 16.dp, horizontal = 8.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            val rc = P.zone(d.rec.z)
-            RingTile("Recovery", d.rec.l, "Recovery ${d.rec.v}, ${d.rec.l}", { go(Go.href("#recovery-rec")) }) {
-                Ring(d.rec.f, rc, 92.dp, 8.dp, glow = d.rec.f > 0f) { RingFigure(d.rec.v, if (d.rec.f > 0f) "" else d.rec.u) }
-            }
-            val fc = if (d.fuel.over) P.bad else P.fuel
-            RingTile("kcal", "${fmt(d.eaten)} of ${fmt(d.target)}", "${d.fuel.v} kcal ${d.fuel.u}", {
-                scope.launch { slosh.snapTo(7f); slosh.animateTo(0f, spring(dampingRatio = 0.18f, stiffness = 45f)) }
-                go(Go("gotoday", emptyMap(), "#food"))
-            }) {
-                Ring(d.fuel.f, fc, 92.dp, 8.dp) {
-                    Liquid(d.fuel.f.coerceIn(0f, 1f), fc, slosh, Modifier.fillMaxSize().padding(10.dp))
-                    RingFigure(d.fuel.v, d.fuel.u)
-                }
-            }
-            RingTile("Sleep", d.sleep.l, "Sleep ${d.sleep.v} ${d.sleep.u}, ${d.sleep.l}", { go(Go.href("#recovery-sleep")) }) {
-                Ring(d.sleep.f, P.sleep, 92.dp, 8.dp, glow = d.sleep.f > 0f) { RingFigure(d.sleep.v, d.sleep.u) }
-            }
+            RingTile("kcal", "${fmt(d.eaten)} of ${fmt(d.target)}", "${d.fuel.v} kcal ${d.fuel.u}", { go(Go("gotoday", emptyMap(), "#food")) }) { OrbHome(head, fuel) }
+            RingTile("Sleep", d.sleep.l, "Sleep ${d.sleep.v} ${d.sleep.u}, ${d.sleep.l}", { go(Go.href("#recovery-sleep")) }) { OrbHome(head, sleep) }
         }
         if (d.line2.isNotBlank()) {
             Spacer(Modifier.height(12.dp))
@@ -214,9 +172,9 @@ private fun RingTile(label: String, sub: String, says: String, tap: () -> Unit, 
 }
 
 @Composable
-private fun BoxScope.RingFigure(v: String, u: String) {
+private fun BoxScope.RingFigure(v: String, u: String, modifier: Modifier) {
     val P = LocalPalette.current
-    Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
         Txt(v, 22.sp, P.ink, FontWeight.Bold, tnum = true, lines = 1)
         if (u.isNotBlank()) Txt(u, 10.5.sp, P.soft, FontWeight.Medium, lines = 1)
     }
@@ -225,9 +183,9 @@ private fun BoxScope.RingFigure(v: String, u: String) {
 /** A ring that fills on a slow spring, with a soft glow under the arc; past full, a second, deeper lap. */
 @Composable
 fun Ring(f: Float, color: Color, size: Dp, stroke: Dp, modifier: Modifier = Modifier, glow: Boolean = true, content: @Composable BoxScope.() -> Unit = {}) {
-    val P = LocalPalette.current; val moving = LocalMotion.current
+    val P = LocalPalette.current; val moving = LocalMotion.current; val fresh = LocalFresh.current
     val target = if (f.isFinite()) f.coerceIn(0f, 2f) else 0f
-    val a = remember { Animatable(if (moving) 0f else target) }
+    val a = remember { Animatable(if (moving && fresh) 0f else target) }
     LaunchedEffect(target, moving) { if (moving) a.animateTo(target, Springs.fill()) else a.snapTo(target) }
     Box(
         modifier.size(size).drawBehind {
@@ -243,42 +201,6 @@ fun Ring(f: Float, color: Color, size: Dp, stroke: Dp, modifier: Modifier = Modi
         },
         contentAlignment = Alignment.Center, content = content,
     )
-}
-
-/**
- * Water in the food ring, as high as the day's food: it rises on a spring as you eat, its surface keeps level as the
- * phone leans, and a tap sets it sloshing. With motion off it is still water, only still.
- */
-@Composable
-internal fun Liquid(level: Float, color: Color, slosh: Animatable<Float, *>, modifier: Modifier) {
-    val moving = LocalMotion.current
-    val tilt = rememberTilt(moving)
-    val phase: State<Float> = if (moving) rememberInfiniteTransition(label = "wave")
-        .animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "phase")
-        else remember { mutableFloatStateOf(0f) }
-    val lv = remember { Animatable(if (moving) 0f else level) }
-    LaunchedEffect(level, moving) { if (moving) lv.animateTo(level, Springs.fill()) else lv.snapTo(level) }
-    Canvas(modifier) {
-        val r = size.minDimension / 2; val c = center
-        if (lv.value <= 0.005f) return@Canvas
-        val clip = Path().apply { addOval(Rect(c, r)) }
-        clipPath(clip) {
-            val top = c.y + r - lv.value * 2 * r
-            val amp = (1.4f + slosh.value) * density
-            fun wave(ph: Float, a: Float, col: Color) {
-                val p = Path(); p.moveTo(0f, size.height)
-                var x = 0f
-                while (x <= size.width + 4f) {
-                    p.lineTo(x, top + a * sin(x / size.width * 2f * PI.toFloat() * 1.3f + ph) - tilt.value * (x - c.x) * 0.7f)
-                    x += 3f
-                }
-                p.lineTo(size.width, size.height); p.close()
-                drawPath(p, col)
-            }
-            wave(phase.value + PI.toFloat(), amp * 0.8f, color.copy(alpha = 0.13f))
-            wave(phase.value, amp, color.copy(alpha = 0.22f))
-        }
-    }
 }
 
 /** Today's meals, each one tap from adding; the one due now breathes. */
@@ -342,11 +264,11 @@ private fun Deck(items: List<InsightV>, go: (Go) -> Unit, modifier: Modifier) {
                     scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
                         away.snapTo(at); rise.snapTo(p); dx.snapTo(0f)
                         gone = leaving to dir; top += if (dir < 0) 1 else -1
-                        launch { rise.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 320f)) }
-                        away.animateTo(dir * w * 1.25f, spring(dampingRatio = 1f, stiffness = 240f), initialVelocity = v)
+                        launch { rise.animateTo(1f, Springs.medium()) }
+                        away.animateTo(dir * w * 1.25f, Springs.gone(), initialVelocity = v)
                         gone = null
                     }
-                } else scope.launch { dx.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = 420f), initialVelocity = v) }
+                } else scope.launch { dx.animateTo(0f, Springs.bouncy(), initialVelocity = v) }
             },
             onDragCancel = { scope.launch { dx.animateTo(0f, Springs.medium()) } },
         ) { change, amount ->
@@ -418,31 +340,10 @@ private fun WeightCard(d: TodayData, go: (Go) -> Unit, modifier: Modifier) {
             Txt(d.weightToday?.let { "%.1f".format(it) } ?: d.weightTrend, 22.sp, P.ink, FontWeight.Bold, tnum = true, lines = 1)
             Txt(" kg", 13.sp, P.soft, FontWeight.Medium, Modifier.padding(bottom = 3.dp))
         }
-        Txt(d.weightRate ?: "trend after a week", 12.sp, P.soft, lines = 1)
+        Txt(d.weightRate ?: "weigh in for the rate", 12.sp, P.soft, lines = 1)
         if (d.weightToday != null) Txt("trend ${d.weightTrend} kg", 12.sp, P.soft, lines = 1)
         Spacer(Modifier.height(8.dp))
-        Spark(d.spark, d.span, P.body, Modifier.fillMaxWidth().height(34.dp))
-    }
-}
-
-/** The weigh-ins of the last 30 days, each at its own day, so a gap between weigh-ins shows as one. */
-@Composable
-private fun Spark(pts: List<Pair<Float, Float>>, span: Int, color: Color, modifier: Modifier) {
-    if (pts.size < 2) { Spacer(modifier); return }
-    val moving = LocalMotion.current
-    val reveal = remember { Animatable(if (moving) 0f else 1f) }
-    LaunchedEffect(pts.size) { if (moving) reveal.animateTo(1f, Springs.heavy()) }
-    Canvas(modifier) {
-        val lo = pts.minOf { it.second }; val hi = pts.maxOf { it.second }; val rng = (hi - lo).takeIf { it > 0f } ?: 1f
-        val pad = 3.dp.toPx()
-        val xy = pts.map { (dd, v) -> Offset(dd / span * size.width, size.height - pad - (v - lo) / rng * (size.height - 2 * pad)) }
-        val line = Path().apply { moveTo(xy[0].x, xy[0].y); xy.drop(1).forEach { lineTo(it.x, it.y) } }
-        val fill = Path().apply { addPath(line); lineTo(xy.last().x, size.height); lineTo(xy[0].x, size.height); close() }
-        clipRect(right = size.width * reveal.value) {
-            drawPath(fill, Brush.verticalGradient(listOf(color.copy(alpha = 0.22f), color.copy(alpha = 0f))))
-            drawPath(line, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-        }
-        if (reveal.value > 0.97f) drawCircle(color, 3.dp.toPx(), xy.last())
+        Spark(remember(d.spark, d.span) { d.spark.map { (day, v) -> day / d.span to v } }, P.body, Modifier.fillMaxWidth().height(34.dp))
     }
 }
 

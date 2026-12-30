@@ -119,15 +119,20 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun mirrorWrite(json: String) { a.feel.mirrorWrite(json) }
     // The vault: your data as files in the app's private storage (Vault.kt)
     @JavascriptInterface fun vaultRead(): String? = a.vault.read()
-    @JavascriptInterface fun vaultWrite(json: String, seq: Double) { a.vault.write(json, seq.toLong()) }
+    @JavascriptInterface fun vaultWrite(json: String, seq: Double) { if (a.host.on) a.host.fromPage(json) else a.vault.write(json, seq.toLong()) }
+    /** The page has read what the core saved, up to this save number (store.js NEV.core). */
+    @JavascriptInterface fun coreRead(seq: Double) { a.host.pageRead(seq.toLong()) }
+    /** The small things the page kept in its own storage (what is folded, what was seen), for the core. */
+    @JavascriptInterface fun localKeep(json: String) { a.vault.localKeep(json) }
     @JavascriptInterface fun vaultFlush() { a.vault.flush() }
     @JavascriptInterface fun vaultPoints(): String = a.vault.points()
     @JavascriptInterface fun vaultPoint(kind: String, name: String): String? = a.vault.point(kind, name)
     @JavascriptInterface fun vaultStats(): String = a.vault.stats()
     // The native engine's read of your data, checked against the web engine's (engine/Handover.kt)
     @JavascriptInterface fun vaultHandoverDue(): Boolean = a.vault.handoverDue()
-    // Compared off the page's thread, which would stand still for a second or more; the answer comes as "handover".
-    @JavascriptInterface fun vaultHandover(raw: String, web: String): String { Thread { a.emit("handover", a.vault.handover(raw, web)) }.start(); return "" }
+    // Compared off the page's thread, which would stand still for a second or more; the answer comes as "handover", and the
+    // core starts once it is known.
+    @JavascriptInterface fun vaultHandover(raw: String, web: String): String { Thread { a.emit("handover", a.vault.handover(raw, web)); a.host.begin() }.start(); return "" }
     // Copies kept before a sync, an import or a clean-up, several at once, so an undo never wipes an older one
     @JavascriptInterface fun snapAdd(json: String, sync: Boolean): String? = a.vault.snapAdd(json, sync)
     @JavascriptInterface fun snapList(): String = a.vault.snapList()
@@ -145,6 +150,8 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun hcBgTake(): String = HcSync.take(a).toString()
     @JavascriptInterface fun hcBgInfo(): String = HcSync.info(a)
     @JavascriptInterface fun setTheme(dark: Boolean, mode: String) { a.setTheme(dark, mode) }
+    // Gadgetbridge asked to fetch from the watch now (WatchSync.kt); it answers with a "watch-sync" event
+    @JavascriptInterface fun watchSync() = a.main.post { a.watch.ask() }
     @JavascriptInterface fun openZepp() = a.main.post { a.zeppIntent()?.let { try { a.startActivity(it) } catch (e: Exception) { } } }
     @JavascriptInterface fun openGadgetbridge() = a.main.post { a.gadgetbridgeIntent()?.let { try { a.startActivity(it) } catch (e: Exception) { } } }
 }

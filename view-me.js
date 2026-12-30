@@ -213,7 +213,7 @@ function sourcesPick() {
   const W = wornWatch(), others = dataApps().filter(a => a !== W), src = stepSources();
   const line = W ? `Your watch: <b>${esc(W)}</b>, from your sleep and heart rate.${others.length ? ` Also writing: ${others.map(esc).join(', ')}.` : ''}` : '';
   const pick = src.length > 1 ? `<div class="opts"><span class="sub">Steps from</span>${seg('stepsrc', [['auto', 'Auto'], ...src.map(a => [a, esc(appLabel(a))])], S.settings.stepSrc, 'tight scroll')}</div>`
-    + para(S.settings.stepSrc === 'auto' ? `Auto: ${W ? esc(W) : 'your watch'}, unless it plainly misses walks it recorded. Never added together.` : 'Only this app’s count is used.', 'sub small') : '';
+    + para(S.settings.stepSrc === 'auto' ? `Auto: ${W ? esc(W) : 'your watch'}, unless another source shows it missed walks. Never added together.` : 'Only this app’s count is used.', 'sub small') : '';
   return line || pick ? `${line ? para(line) : ''}${pick}` : '';
 }
 function sourcesSection() {
@@ -238,7 +238,7 @@ function sourcesSection() {
           `<button class="ghost" data-act="fullsync">Re-read 90 days</button>` : ''}<button class="${granted ? 'ghost' : 'solid'}" data-act="hcask">${granted ? 'Permissions' : 'Allow access'}</button>` +
           `</div>
         ${sourcesPick()}
-        ${watchSetup()}`;
+        ${watchSetup()}${part(() => { const l = watchAskLine(); return l ? para(l, 'sub small') : ''; })}`;
   } else {
     hc = `${para('The Android app gets watch data by itself; here, import a file.')}
       <div class="rowb"><a class="solid link" href="${APK}" download>Get the Android app</a><button class="ghost" data-act="move">Move my data to the app</button></div>
@@ -293,8 +293,8 @@ function vSetData() {
       : ''}, plus one kept for each month. It survives uninstalling the app.`) + '<div class="rowb"><button class="ghost" data-act="bkpick">Change folder</button><button class="ghost" data-act="bknow">Back up now</button></div>'
     : para('<b>Choose a folder, say Documents.</b> A daily copy there survives uninstalling or a new phone.', 'flag') + '<div class="rowb"><button class="solid" data-act="bkpick">Choose backup folder</button></div>') : '';
   // ---- restore points ----
-  const pts = VH ? vaultPoints() : [], KIND = { day: 'End of day', month: 'Start of month', guard: 'Before a large removal' };
-  const ptList = pts.length ? `<ul class="list points">${pts.slice(0, 20).map(x => `<li><div class="row"><span class="grow">` +
+  const pts = VH ? vaultPoints() : [], KIND = { day: 'End of day', month: 'Start of month', guard: 'Before a large removal', first: 'Before the Android rebuild' };
+  const ptList = pts.length ? `<ul class="list points">${pts.filter((x, i) => i < 20 || x.kind === 'first').map(x => `<li><div class="row"><span class="grow">` +
     `<span class="nm">${KIND[x.kind]} · ${new Date(x.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` +
     `<span class="sub">${bytes(x.bytes)}</span></span>` +
     `<button class="ghost sm" data-hold="ptrestore" data-v="${x.kind}|${esc(x.name)}">Hold to restore</button></div>` +
@@ -360,7 +360,7 @@ function setAct(a, el) {
   switch (a) {
     case 'pace': return set('pace', v, `Pace: ${PACE[v][0].toLowerCase()}. Targets recalculated.`);
     case 'protein': return set('protein', v);
-    case 'followburn': s.followBurn = v; S.meta.tgt = null; settleTargets(); save(); buzz('tick'); render(); toast(v === 'on' ? `Following your measured burn once it is reliable. Target ${fmt(targets().kcal)} kcal` : `On the formula. Target ${fmt(targets().kcal)} kcal`); return true;
+    case 'followburn': s.followBurn = v; S.meta.tgt = null; save(); settleTargets(); save(); buzz('tick'); render(); toast(v === 'on' ? `Following your measured burn once it is reliable. Target ${fmt(targets().kcal)} kcal` : `On the formula. Target ${fmt(targets().kcal)} kcal`); return true;
     case 'stepmode': if (v === 'fixed' && !s.stepFixed) s.stepFixed = clamp(Math.round(factOf('stepTarget').value / 100) * 100, 1000, 30000); return set('stepMode', v);
     case 'stepfix': s.stepFixed = clamp(Math.round(((s.stepFixed || factOf('stepTarget').value) + 500 * +el.dataset.d) / 100) * 100, 1000, 30000); save(); buzz('tick'); render(); return true;
     case 'retarget': S.meta.tgt = null; settleTargets(); buzz('ok'); render(); toast(`Target now ${fmt(targets().kcal)} kcal`); return true;

@@ -9920,6 +9920,24 @@
     }
    ]
   },
+  "evid": {
+   "kcal": "Resting energy by Mifflin-St Jeor: <b>1,931 kcal</b>. Daily burn by formula, from steps and training: <b>2,744 kcal</b>. Burn learned from your scale and your log: <b>1,954 kcal</b>, ±238 (95%).<br><br>The equation misses by 10–15% in individuals, so the target moves from the formula to your own burn as its interval narrows: today it leans <b>100%</b> on your data (fully once its standard error is 150 kcal or less). Until then it may pull at most 25% from the formula; after that your own burn is used as measured.<br><br>Daily burn <b>1,954</b> less a deficit of <b>488</b> gives <b>1,600 kcal</b>. The deficit is your pace times the energy in a kilogram of <i>your</i> change (7,329 kcal/kg, see <a class=\"why\" href=\"#why-burn\">the burn</a>). Your target is held at <b>1,600 kcal</b> until Monday, so it does not wobble with each day's steps. <a class=\"why\" href=\"#why-lock\">Why weekly</a>",
+   "rate": "Losing 0.7% of body weight a week while lifting preserved and slightly increased lean mass. Losing 1.4% a week did not, and the slower group gained more strength. Reviews of dieting lifters land on 0.5–1% a week.<br><br>Your pace is <b>steady</b>: 0.6% a week, about 0.5 kg. Change it in You › Goal. If the trend drops faster than 1% a week, the app tells you to eat more.",
+   "protein": "Muscle gain from resistance training stops improving above about 1.6 g of protein per kg a day. Fat mass does not need protein, so the app uses an adjusted weight of 86 kg: 1.6 × 86 ≈ <b>135 g</b>. In a deficit, higher protein plus lifting kept more lean mass in a controlled trial.<br><br>Two plates of poli, bhaji and varan give about 30–40 g. That gap is why whey, soya, usal and dahi carry this plan.",
+   "spread": "Muscle protein synthesis responds to each meal, and about 0.4 g per kg per meal saturates the response. Spread across three or four meals, that is <b>35 g</b> at each main meal for you. A 15 g breakfast and a 70 g dinner add up to the same total but give the muscle fewer chances to build.<br><br>The daily total matters most; spreading it is the refinement.",
+   "project": "Each waist measurement is paired with your smoothed weight on that day, and a straight line is fitted through the pairs. So far your waist has moved <b>1.7 cm per kg</b> (3 measurements). Projecting forward assumes the line stays straight and the current rate holds; both drift, so the dates move as you log. The range under each date is the 95% interval of the weight trend’s rate over 21 days.",
+   "steps": "Mortality fell steadily with more daily steps and levelled off around 8,000–10,000 in adults under 60, and the benefit began well below that. So the goal starts where you are: the median of your last 28 days (<b>8,872</b>), leaving out days the watch was off and counts that look broken. About every fortnight, if you met it on most days (6 in 10 or more), it rises by an eighth. If not, it holds. It never falls below where it began and stops at 10,000, where the curve is flat. You can fix it yourself in You › Goal. Today it is <b>8,900</b>.",
+   "lift": "Muscle growth rises with weekly sets per muscle, and training a muscle at least twice a week beats once. Your programme is <b>full body, three days</b>, trained in openGym from the plan file Health makes. Stop 1–3 reps short of failure. <a class=\"why\" href=\"#why-block\">How the block is set up</a><br><br>With shoulder care on, pressing is neutral-grip or angled, laterals stop at shoulder height, and overhead pressing and flyes are swapped for movements that never reach the provocative end range.",
+   "trimp": "Each session's load is Edwards' zone TRIMP, a simple form of Banister's training impulse: minutes at 50–59% of maximum heart rate count once, 60–69% twice, and so on up to five times at 90% and above. Your maximum is <b>189</b> bpm (from your age, until the strap sees higher).<br><br>Only heart rate that is really there counts: the strap's trace, or the watch's once it has been matched to the strap. A session without either, lifting logged with no timed workout, or a strap session saved before traces were kept, is left out and named, not guessed.<br><br>The last 7 days are shown beside your usual week over the last four, and monotony (Foster: the week's average daily load divided by its spread; above about 2, every day is alike) as context. The ratio of this week to the usual is not shown as an injury risk: re-analysis found that reading does not hold up.",
+   "zones": "Intensity is a share of your heart-rate reserve, the gap between resting and maximum (Karvonen): moderate is 40–59%, vigorous 60–89%. For you: moderate <b>111–136</b>, vigorous <b>137–175</b> bpm.<br><br>Maximum: <b>189</b> by 208 − 0.7 × age; formulas miss by about 10 bpm either way, so the first workout that goes higher replaces it. Resting: <b>59</b>, median of 14 morning checks with the strap.<br><br>WHO advises 150–300 moderate minutes a week, vigorous counting double, and muscle-strengthening on 2 or more days.",
+   "balance": "Intake on complete days, minus the energy your body change represents, is the energy you burn. Health works it out every day with the energy model (<a class=\"why\" href=\"#why-burn\">how</a>), not from a fixed 7,700 kcal per kilogram: at your size a kilogram of change holds about <b>7,329 kcal</b>.<br><br>When the learned burn sits far below the formula (2,744 kcal), unlogged oil, snacks or outside meals are the commonest reason, not a slow metabolism. It does not matter for the target: the target is built on the same log, so it lands where it should either way.",
+   "burn": "Every morning weigh-in and every completely logged day go into a Kalman filter that tracks two hidden numbers: your true weight under the scale's noise, and the energy you burn a day. Weight tomorrow = weight today + (eaten − burned) ÷ the energy in a kilogram of change; the burn itself may drift slowly (adaptation, a new routine).<br><br>A kilogram of change is not 7,700 kcal for everyone: the share that is fat depends on how much fat there is (Forbes), and fat holds 9,440 kcal/kg against 1,816 for lean tissue with its water (Hall). Your body fat, <b>29.6%</b>, comes from your waist and height (Relative Fat Mass, calibrated against DXA in 12,581 adults); so about <b>72%</b> of a change is fat and a kilogram holds <b>7,316 kcal</b>.<br><br>Days without a complete log add uncertainty, not bias. The scale's own day-to-day noise is measured from your weigh-ins (yours: ±0.4 kg). The same principle, run with a metabolic model on weigh-ins alone, came within 40 kcal/d of doubly labelled water on average over two years in the CALERIE trial, and within 215 kcal/d for individuals.<br><br>Within ±238 kcal (95%), from 44 weigh-ins and 30 complete days of food.",
+   "dfa": "During cardio the strap sends every beat-to-beat interval. Every 30 seconds the app takes the last two minutes of them and works out <b>α1</b>, the short-term scaling exponent of detrended fluctuation analysis: how much each beat's timing depends on the ones before. At easy effort the pattern is well correlated (α1 near 1); as effort rises it breaks down, and a value of 0.75 has matched the first ventilatory threshold in recreational runners, people with heart disease, and the first lactate threshold in elite triathletes. 0.5 sits near the second threshold.<br><br>A threshold is estimated only when a session actually crosses 0.75: a straight line of α1 on heart rate through the windows between 0.5 and 1.1, at least six windows, 15 bpm of range and a clear negative relation. Missed beats bias α1, so a window with more than 5% corrected beats is dropped; under 3% the bias is small and the threshold moved by under a beat in testing. A chest strap is needed: wrist sensors do not give true beat-to-beat intervals. The agreement in the studies is within a few beats on average but about ±15 bpm for an individual test, so three estimates that agree are worth more than one.",
+   "rf": "Heart rate and blood pressure each have their own rhythm. At one breathing rate, different for each person and usually between 4.5 and 6.5 breaths a minute, breathing drives both in step and the swing in heart rate is largest: the resonance frequency. It depends mainly on blood volume, so taller people tend to resonate slower, and it is stable over months.<br><br>The finder runs the standard protocol: two minutes at each of 6.5, 6, 5.5, 5 and 4.5 breaths a minute. For each rate it measures the peak-to-trough swing of your heart rate per breath, the main criterion, and the height of the low-frequency peak; the largest swing wins, and a near tie goes to the stronger peak. ",
+   "fitness": "Aerobic fitness (VO2peak) is one of the strongest single predictors of mortality: in 33 cohorts with 102,980 people, each 1 MET higher (3.5 ml/kg/min) went with <b>13% lower all-cause mortality</b>, and below 7.9 METs risk was 70% higher than at 10.9 or more.<br><br>Measuring it takes a maximal treadmill test. The HUNT study measured it directly in 4,260 healthy adults and found that age, waist, resting heart rate and leisure activity together explained 61% of it in men and 56% in women. The app uses that equation, with your waist, your 4-week resting heart rate on one consistent scale, and an activity index built from what you actually did (sessions a week, their median length, how hard by heart rate).<br><br>Today: <b>48.1 ml/kg/min</b> (13.7 METs). Resting heart rate 59 from 28 days, waist 106.5 cm, 3.5 sessions a week of about 54 minutes, activity index 18.8 of 50.<br><br>It is an estimate: 95% of people sit within about ±11 ml/kg/min of it. For tracking <i>change</i> it does better: in an independent cohort retested over years it followed measured changes with an error of 3.6, so the app only calls a change beyond that.",
+   "sjl": "Social jetlag is the gap between the middle of your sleep on free days and on workdays: the shift your body clock goes through every weekend, as if flying across time zones and back. In a population survey of about 65,000 people, more of it went with a higher BMI beyond what sleep length explained.<br><br>The app takes the middle of each night from the watch, compares the nights ending on Saturday and Sunday mornings with the rest, over six weeks: <b>0.1 hours</b>, weekends earlier (from 12 weekend and 29 weekday nights). Under an hour is small. The fix is a wake-up time on weekends within an hour of weekdays, with morning light.",
+   "msa": "Independent of aerobic activity, muscle-strengthening activity went with 10–17% lower all-cause mortality, heart disease, cancer and diabetes. The curve was J-shaped: the most benefit at about <b>30–60 minutes a week</b>, then fading for mortality at much higher volumes (no harm shown for strength itself). Lifting and cardio together beat either alone.<br><br>The app counts the minutes of your strength workouts over four weeks; days logged without a timed workout count three minutes per work set, set plus rest: <b>176 minutes a week</b> on 3.3 days."
+  },
   "atw": [
    [
     "egg",
@@ -9977,7 +9995,8 @@
      [
       -44,
       356
-     ]
+     ],
+     "Lines up with a hard session on 21 Oct."
     ],
     [
      "2026-10-23",
@@ -9989,7 +10008,8 @@
      [
       -58,
       342
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-24",
@@ -10001,7 +10021,8 @@
      [
       -7,
       393
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-25",
@@ -10013,7 +10034,8 @@
      [
       -36,
       364
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-26",
@@ -10025,7 +10047,8 @@
      [
       -16,
       384
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-27",
@@ -10037,7 +10060,8 @@
      [
       -8,
       392
-     ]
+     ],
+     "Lines up with a hard session on 25 Oct."
     ],
     [
      "2026-10-28",
@@ -10049,7 +10073,8 @@
      [
       -31,
       369
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-29",
@@ -10061,7 +10086,8 @@
      [
       -30,
       370
-     ]
+     ],
+     "Lines up with a hard session on 27 Oct."
     ],
     [
      "2026-10-30",
@@ -10073,7 +10099,8 @@
      [
       -43,
       357
-     ]
+     ],
+     "Lines up with a hard session on 29 Oct."
     ],
     [
      "2026-10-31",
@@ -10085,7 +10112,8 @@
      [
       -19,
       381
-     ]
+     ],
+     "Lines up with a hard session on 29 Oct."
     ],
     [
      "2026-11-01",
@@ -10097,7 +10125,8 @@
      [
       -55,
       345
-     ]
+     ],
+     "Lines up with a hard session on 31 Oct."
     ],
     [
      "2026-11-02",
@@ -10109,7 +10138,8 @@
      [
       -52,
       348
-     ]
+     ],
+     "Lines up with a hard session on 31 Oct."
     ],
     [
      "2026-11-03",
@@ -10121,7 +10151,8 @@
      [
       -20,
       380
-     ]
+     ],
+     "Lines up with a hard session on 2 Nov."
     ],
     [
      "2026-11-04",
@@ -10133,7 +10164,8 @@
      [
       -4,
       396
-     ]
+     ],
+     "Lines up with a hard session on 2 Nov."
     ],
     [
      "2026-11-05",
@@ -10145,7 +10177,8 @@
      [
       -44,
       356
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-06",
@@ -10157,7 +10190,8 @@
      [
       -60,
       340
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-07",
@@ -10169,7 +10203,8 @@
      [
       -34,
       366
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-08",
@@ -10181,7 +10216,8 @@
      [
       -30,
       370
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-09",
@@ -10193,7 +10229,8 @@
      [
       -34,
       366
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-10",
@@ -10205,7 +10242,8 @@
      [
       -16,
       384
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-11",
@@ -10217,7 +10255,8 @@
      [
       -5,
       395
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-12",
@@ -10229,7 +10268,8 @@
      [
       -44,
       356
-     ]
+     ],
+     "Lines up with a hard session on 10 Nov."
     ],
     [
      "2026-11-13",
@@ -10241,7 +10281,8 @@
      [
       -40,
       360
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-14",
@@ -10253,7 +10294,8 @@
      [
       -52,
       348
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-15",
@@ -10265,7 +10307,8 @@
      [
       -49,
       351
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-16",
@@ -10277,7 +10320,8 @@
      [
       -52,
       348
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-17",
@@ -10289,7 +10333,8 @@
      [
       -24,
       376
-     ]
+     ],
+     "Lines up with a hard session on 16 Nov."
     ],
     [
      "2026-11-18",
@@ -10301,7 +10346,8 @@
      [
       -22,
       378
-     ]
+     ],
+     "Lines up with a hard session on 16 Nov."
     ],
     [
      "2026-11-19",
@@ -10313,7 +10359,8 @@
      [
       -12,
       388
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-20",
@@ -10322,7 +10369,8 @@
      18,
      null,
      3.839452312593311,
-     null
+     null,
+     ""
     ]
    ],
    "links": [
@@ -16169,7 +16217,7 @@
        "food log",
        "weigh-ins"
       ],
-      "confidence": "good",
+      "confidence": "some",
       "word": "Within ±238 kcal (95%), from 44 weigh-ins and 30 complete days of food."
      },
      "1,954"
@@ -16197,12 +16245,12 @@
       "value": 1600,
       "lo": null,
       "hi": null,
-      "n": 14,
+      "n": 30,
       "sources": [
        "burn",
        "pace"
       ],
-      "confidence": "good",
+      "confidence": "some",
       "word": "kcal a day"
      },
      "1,600"
@@ -16304,6 +16352,7 @@
       ],
       "confidence": "good",
       "word": "−0.60 kg a week",
+      "recent": 13,
       "since": null
      },
      "90.9"
@@ -16397,7 +16446,7 @@
    "sure": [
     [
      "burn",
-     "30 complete days · sure"
+     "30 complete days · fairly sure"
     ],
     [
      "burnUsed",
@@ -16405,11 +16454,7 @@
     ],
     [
      "kcal",
-     "14 complete days · sure"
-    ],
-    [
-     "weight",
-     "44 weigh-ins · sure"
+     "30 complete days · fairly sure"
     ],
     [
      "stepTarget",
@@ -16430,6 +16475,10 @@
     [
      "experiment",
      "No data yet"
+    ],
+    [
+     "weight",
+     "44 weigh-ins · sure"
     ]
    ],
    "burnWords": "Within ±238 kcal (95%), from 44 weigh-ins and 30 complete days of food."
@@ -17006,9 +17055,9 @@
       "target": 1600,
       "f": 0.84375,
       "targetTxt": "1,600",
-      "targetSure": "14 complete days · fairly sure",
+      "targetSure": "30 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -17453,9 +17502,9 @@
       "target": 1600,
       "f": 0.84375,
       "targetTxt": "1,600",
-      "targetSure": "14 complete days · fairly sure",
+      "targetSure": "30 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -20540,7 +20589,7 @@
          "f": 0.49,
          "l": "±238 kcal a day (95% interval)"
         },
-        "fs": "30 complete days · sure"
+        "fs": "30 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -20681,7 +20730,7 @@
        "more": "+2",
        "empty": ""
       },
-      "bread": "",
+      "gaps": [],
       "lines": [
        {
         "t": "Test one change",
@@ -21470,7 +21519,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "14 complete days · fairly sure"
+       "s": "30 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -21643,7 +21692,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "14 complete days · fairly sure"
+       "s": "30 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -22131,9 +22180,9 @@
       "target": 1600,
       "f": 0.84375,
       "targetTxt": "1,600",
-      "targetSure": "14 complete days · fairly sure",
+      "targetSure": "30 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -22578,9 +22627,9 @@
       "target": 1600,
       "f": 0.84375,
       "targetTxt": "1,600",
-      "targetSure": "14 complete days · fairly sure",
+      "targetSure": "30 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -25678,7 +25727,7 @@
          "f": 0.49,
          "l": "±238 kcal a day (95% interval)"
         },
-        "fs": "30 complete days · sure"
+        "fs": "30 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -25819,7 +25868,7 @@
        "more": "+2",
        "empty": ""
       },
-      "bread": "",
+      "gaps": [],
       "lines": [
        {
         "t": "Test one change",
@@ -26608,7 +26657,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "14 complete days · fairly sure"
+       "s": "30 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -26781,7 +26830,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "14 complete days · fairly sure"
+       "s": "30 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -27269,9 +27318,9 @@
       "target": 1600,
       "f": 0.84375,
       "targetTxt": "1,600",
-      "targetSure": "14 complete days · fairly sure",
+      "targetSure": "30 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -27716,9 +27765,9 @@
       "target": 1600,
       "f": 0.84375,
       "targetTxt": "1,600",
-      "targetSure": "14 complete days · fairly sure",
+      "targetSure": "30 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -30816,7 +30865,7 @@
          "f": 0.49,
          "l": "±238 kcal a day (95% interval)"
         },
-        "fs": "30 complete days · sure"
+        "fs": "30 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -30957,7 +31006,7 @@
        "more": "+2",
        "empty": ""
       },
-      "bread": "",
+      "gaps": [],
       "lines": [
        {
         "t": "Test one change",
@@ -31746,7 +31795,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "14 complete days · fairly sure"
+       "s": "30 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -31919,7 +31968,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "14 complete days · fairly sure"
+       "s": "30 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -32407,9 +32456,9 @@
       "target": 1600,
       "f": 0.84375,
       "targetTxt": "1,600",
-      "targetSure": "14 complete days · fairly sure",
+      "targetSure": "30 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -32866,9 +32915,9 @@
       "target": 1600,
       "f": 0.84375,
       "targetTxt": "1,600",
-      "targetSure": "14 complete days · fairly sure",
+      "targetSure": "30 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -35966,7 +36015,7 @@
          "f": 0.49,
          "l": "±238 kcal a day (95% interval)"
         },
-        "fs": "30 complete days · sure"
+        "fs": "30 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -36107,7 +36156,7 @@
        "more": "+2",
        "empty": ""
       },
-      "bread": "",
+      "gaps": [],
       "lines": [
        {
         "t": "Test one change",
@@ -36896,7 +36945,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "14 complete days · fairly sure"
+       "s": "30 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -37069,7 +37118,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "14 complete days · fairly sure"
+       "s": "30 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -37557,9 +37606,9 @@
       "target": 1600,
       "f": 0.84375,
       "targetTxt": "1,600",
-      "targetSure": "14 complete days · fairly sure",
+      "targetSure": "30 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -38016,9 +38065,9 @@
       "target": 1600,
       "f": 0.84375,
       "targetTxt": "1,600",
-      "targetSure": "14 complete days · fairly sure",
+      "targetSure": "30 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -41103,7 +41152,7 @@
          "f": 0.49,
          "l": "±238 kcal a day (95% interval)"
         },
-        "fs": "30 complete days · sure"
+        "fs": "30 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -41244,7 +41293,7 @@
        "more": "+2",
        "empty": ""
       },
-      "bread": "",
+      "gaps": [],
       "lines": [
        {
         "t": "Test one change",
@@ -42037,7 +42086,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "14 complete days · fairly sure"
+       "s": "30 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -42210,7 +42259,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "14 complete days · fairly sure"
+       "s": "30 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -42698,9 +42747,9 @@
       "target": 1600,
       "f": 0.84375,
       "targetTxt": "1,600",
-      "targetSure": "14 complete days · fairly sure",
+      "targetSure": "30 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -43157,9 +43206,9 @@
       "target": 1600,
       "f": 0.84375,
       "targetTxt": "1,600",
-      "targetSure": "14 complete days · fairly sure",
+      "targetSure": "30 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -46244,7 +46293,7 @@
          "f": 0.49,
          "l": "±238 kcal a day (95% interval)"
         },
-        "fs": "30 complete days · sure"
+        "fs": "30 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -46385,7 +46434,7 @@
        "more": "+2",
        "empty": ""
       },
-      "bread": "",
+      "gaps": [],
       "lines": [
        {
         "t": "Test one change",
@@ -47178,7 +47227,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "14 complete days · fairly sure"
+       "s": "30 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -47351,7 +47400,7 @@
        "v": "1,600",
        "u": "kcal",
        "hi": true,
-       "s": "14 complete days · fairly sure"
+       "s": "30 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -48617,36 +48666,6 @@
       "nMore": 3,
       "nCut": 1,
       "nKeep": 5,
-      "read": [
-       [
-        "food days",
-        19
-       ],
-       [
-        "weigh-ins",
-        28
-       ],
-       [
-        "waists",
-        2
-       ],
-       [
-        "strap checks",
-        17
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        15
-       ]
-      ],
       "all": [
        {
         "w": 0.14,
@@ -49101,36 +49120,6 @@
       "nMore": 3,
       "nCut": 1,
       "nKeep": 4,
-      "read": [
-       [
-        "food days",
-        18
-       ],
-       [
-        "weigh-ins",
-        28
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        18
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        14
-       ]
-      ],
       "all": [
        {
         "w": 0.06,
@@ -49561,36 +49550,6 @@
       "nMore": 2,
       "nCut": 1,
       "nKeep": 5,
-      "read": [
-       [
-        "food days",
-        18
-       ],
-       [
-        "weigh-ins",
-        26
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        17
-       ],
-       [
-        "watch nights",
-        26
-       ],
-       [
-        "step days",
-        26
-       ],
-       [
-        "sessions",
-        13
-       ]
-      ],
       "all": [
        {
         "w": 0.13,
@@ -50014,36 +49973,6 @@
       "nMore": 3,
       "nCut": 0,
       "nKeep": 3,
-      "read": [
-       [
-        "food days",
-        8
-       ],
-       [
-        "weigh-ins",
-        12
-       ],
-       [
-        "waists",
-        0
-       ],
-       [
-        "strap checks",
-        8
-       ],
-       [
-        "watch nights",
-        12
-       ],
-       [
-        "step days",
-        12
-       ],
-       [
-        "sessions",
-        6
-       ]
-      ],
       "all": [
        {
         "w": 0.06,
@@ -50216,36 +50145,6 @@
      "nMore": 3,
      "nCut": 1,
      "nKeep": 5,
-     "read": [
-      [
-       "food days",
-       18
-      ],
-      [
-       "weigh-ins",
-       27
-      ],
-      [
-       "waists",
-       1
-      ],
-      [
-       "strap checks",
-       19
-      ],
-      [
-       "watch nights",
-       27
-      ],
-      [
-       "step days",
-       27
-      ],
-      [
-       "sessions",
-       14
-      ]
-     ],
      "all": [
       {
        "w": 0.14,
@@ -50439,36 +50338,6 @@
      "nMore": 2,
      "nCut": 1,
      "nKeep": 5,
-     "read": [
-      [
-       "food days",
-       19
-      ],
-      [
-       "weigh-ins",
-       28
-      ],
-      [
-       "waists",
-       2
-      ],
-      [
-       "strap checks",
-       18
-      ],
-      [
-       "watch nights",
-       28
-      ],
-      [
-       "step days",
-       28
-      ],
-      [
-       "sessions",
-       14
-      ]
-     ],
      "all": [
       {
        "w": 0.13,

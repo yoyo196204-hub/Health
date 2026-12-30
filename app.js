@@ -418,7 +418,7 @@ const ACT = {
   importno: () => { pending = null; render(); },
   move: () => moveToApp(),
   // The button turns to Syncing… at once (the read itself takes a few seconds); a tap while one runs says so.
-  sync: () => { buzz('tick'); if (NATIVE && SYNC.busy) return toast('Already reading Health Connect'); syncNow(); if (NATIVE) renderSoft(); },
+  sync: () => { buzz('tick'); if (NATIVE && SYNC.busy) return toast('Already reading Health Connect'); watchSync(true); syncNow(); if (NATIVE) renderSoft(); },
   stepsrc: el => { S.settings.stepSrc = el.dataset.v; const n = stepsRepick(); save(); buzz('ok'); render(); if (n) toast(`Steps taken again for ${plural(n, 'day')}`); },
   hcwrite: el => { S.settings.hcWrite = el.dataset.v; save(); buzz('ok'); render(); if (el.dataset.v === 'on') hcwPush(); },
   fullsync: () => syncNow(90),
@@ -575,6 +575,7 @@ updatedNotice();
 // In a browser, IndexedDB may hold a newer copy than localStorage (localStorage was full or cleared).
 idbNewer().then(n => { if (n) { S = n; loadNote = 'Restored your latest data from the browser’s second copy.'; save(); render(); } });
 recInit().catch(e => { logError(e); RSTORE.ready = true; });
+localKeep();
 // Opened on Today: the morning check or the meal that is due may come first (flow.js).
 ctxOpen();
 route();

@@ -752,6 +752,7 @@ function all() {
     })`, c)))) }; })(),
     ...Object.fromEntries(Object.keys(TLSCENES).map(n => [`timeline-${n}`, expectedTimeline(n)])),
     ref: ref(),
+    text: text(),
     foodlib: foodLib(),
     'foods-db': foodsDb(),
   };
@@ -818,7 +819,7 @@ const SSCENES = {
     pairs: { '1700000000000': { a: '80', n: 3 }, 'abc': { a: 80, n: 3 } },
     calr: { '1700000000000': { s: 61.25, q: 'x', w: 60.6, hn: 1.6 }, '1700000000001': { s: 61, h: { a: 60.04, n: 12.4 } } },
     wmin: { '1700000000000': [70, 'x', null, 300], '1700000000001': [] },
-    stb: { [TODAY]: { '  Zepp ': 1200.6, '': 5, a: 'x' } },
+    stb: { [TODAY]: { '  Zepp ': 1200.6, '': 5, a: 'x', J914c36286ee2385a9bb5a886842ae086: 40, J9bf760590c593689bdcd944a4d4b8645: 900, Android: 300 } },
     freq: { breakfast: { egg: 3, toString: 1, ['__proto__']: 2, zero: 0 }, nope: { a: 1 } },
     manual: { weights: { [TODAY]: true, [days(TODAY, 1)]: 2 } },
     skip: { [TODAY]: ['lunch', 'lunch', 'snack', 3] }, full: { [TODAY]: 'yes', [days(TODAY, 1)]: false },
@@ -861,6 +862,26 @@ function ref() {
     progShort: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, p.short])),
     openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
   })`, c)));
+}
+// The app's longer words (evidence sheets, food lists, programmes, gestures) for the native screens (engine/Text.kt),
+// written from the web engine's own tables. An evidence text with your own figures in it is written out in
+// engine/Evidence.kt instead, and each scene's `evid` checks it word for word.
+const TEXT = path.join(root, 'android/app/src/main/resources/engine/text.json');
+const cut = (f, re) => fs.readFileSync(path.join(root, f), 'utf8').match(re)[0];
+piece('view-training.js', /^function thresholds\(\)[\s\S]*?\n}\n/m);
+const EVID_LIVE = `Object.keys(EVID).filter(k => /\\bS\\.|\\w+\\(\\)|factOf/.test(String(EVID[k].b).replace(/^\\(\\)/, '')))`;
+function text() {
+  const c = engine(TODAY);
+  vm.runInContext(`${cut('flow.js', /^const GESTURES = \[[\s\S]*?\n\];\n/m).replace('NATIVE ?', 'true ?')} ${cut('view-food.js', /^const SRC_TAG = .*$/m)}
+    ${cut('flow.js', /^const MEAL_HOURS = .*$/m)}`, c);
+  return JSON.parse(JSON.stringify(vm.runInContext(`(() => {
+    const live = ${EVID_LIVE};
+    return { evid: Object.fromEntries(Object.entries(EVID).map(([k, e]) => [k, { t: plainText(e.t), g: plainText(e.g), lv: e.lv || 0, body: live.includes(k) ? null : e.b(), refs: (e.s || []).map(plainText) }])),
+      level: LEVEL, cats: CATS, thali: THALI, alias: FOOD_ALIAS, kirana: KIRANA, src: SRC_TAG, gestures: GESTURES, mealHours: MEAL_HOURS, streams: STREAMS,
+      pace: PACE, programs: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, { n: p.n, short: p.short, blurb: p.blurb }])),
+      ex: Object.fromEntries(Object.entries(EXD).map(([k, e]) => [k, { bw: !!e.bw, hold: e.unit === 's' }])), mus: MUS, groups: GROUPS, sx: Object.fromEntries(Object.entries(SX).map(([k, v]) => [k, v[0]])), prehab: PREHAB,
+      og: OG_LIST.trim(), ogMus: OG_MUS, body: Object.fromEntries(Object.entries(BODY).map(([side, g]) => [side, g.map(x => [OUTLINE[x.muscle] || '', x.polys])])) };
+  })()`, c)));
 }
 // ---------- the day's model (model.js): food totals, wear, sessions, heart zones, the targets ----------
 const at = (k, h, m = 0) => +new Date(`${k}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
@@ -929,6 +950,7 @@ const MSCENES = {
   settle: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2300, p: 150, at: shift(todayKey(), -10), sig: targetSig(), d: 2600 };
     S.meta.stp = { t: 6000, base: 6000, at: shift(todayKey(), -15), last: null };`],
   // Last week's target from another profile: the new one applies at once. A plan whose fortnight was not met holds.
+  slack: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2900, p: 150, at: weekStart(), sig: targetSig(), d: 2600 };`],
   resig: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2300, p: 150, at: shift(todayKey(), -10), sig: 'old', d: 2600 };
     S.meta.stp = { t: 9900, base: 7000, at: shift(todayKey(), -14), last: null };`],
   // Nothing at all.
@@ -960,7 +982,9 @@ const MSCENES = {
         const z = Math.round(5000 + R() * 6000);
         S.stb[k] = { Zepp: z, 'Google Fit': Math.round(z * 1.08) };
         if (n % 5 === 0) S.stb[k]['Mi Fitness'] = Math.round(z * 0.4);
-        S.steps[k] = z;
+        // Days the watch missed walks the phone counted, the phone under one of Health Connect's made-up ids.
+        if (n % 7 === 0) S.stb[k]['J914c36286ee2385a9bb5a886842ae086'] = z + 2600;
+        S.steps[k] = n % 14 === 0 ? z + 2600 : z;
       }
       if (n >= 1 && n <= 21) S.food[k] = [F('egg', 'Egg', '1 egg', 78, 6, 'breakfast', 2), F('dal', 'Dal', '1 katori', 160, 9, 'lunch'), F('roti', 'Roti', '1 medium', 100, 3, 'dinner', 3)];
     }
@@ -1168,6 +1192,7 @@ function expectedModel(raw, prep = '') {
       due: get('MEALS.map(([m]) => mealDue(todayKey(), m))'), meal: get('nextMeal()'), recent: get('recentFoods().map(e => e.id)'),
       protein: get('[proteinClose(), proteinClose(todayKey(), 8), proteinClose(todayKey(), 20), proteinClose(shift(todayKey(), -1), 21)]'),
       proj: get('projection()'),
+      evid: get(`Object.fromEntries(${EVID_LIVE}.map(k => [k, EVID[k].b()]))`),
       atw: get(`['egg', 'dal', 'paneer', 'whey', 'rice', 'c_chilla'].map(id => food(id)).map(f => f && [f.id, atwater(f), atwaterOff(f)])`),
       // What the data says (insights.js) and experiments (experiments.js), as plain values.
       ins: get(`(() => {
@@ -1180,7 +1205,7 @@ function expectedModel(raw, prep = '') {
         const days = range(30);
         return {
           stats: [t975(3), t975(10.5), t975(40), phi(-1.3), phi(0.4), phi(0), lnGamma(4.5), lnGamma(0.5), betaI(2, 3, 0.4), betaI(0.5, 7, 0.9), tP2(2.1, 9), tP2(0.3, 40), bhAdjust([0.01, 0.04, 0.03, 0.2, 0.04])],
-          day: days.map(k => [k, lastMealHour(k), onsetDev(k), setsOn(k), kcalOf(k), lnHrv(k), sleepWindow(k)]),
+          day: days.map(k => [k, lastMealHour(k), onsetDev(k), setsOn(k), kcalOf(k), lnHrv(k), sleepWindow(k), linesUp(k)]),
           links: allLinks().map(l => o(l, LK)),
           drivers: { factors: D.factors.map(f => o(f, DK)), tested: D.tested, mornings: D.mornings, r: D.r },
           sri: [sri(), sri(7), sri(28)],
@@ -1205,7 +1230,7 @@ function expectedModel(raw, prep = '') {
       facts: get(`(() => {
         const o = (x, ks) => Object.fromEntries(ks.map(k => [k, x[k] ?? null]));
         const K = ['value', 'lo', 'hi', 'n', 'sources', 'confidence', 'word'];
-        const X = { recovery: ['note', 'strap'], sleep: ['need'], weight: ['since'], stepTarget: ['long', 'mode', 'base', 'median', 'next'],
+        const X = { recovery: ['note', 'strap'], sleep: ['need'], weight: ['recent', 'since'], stepTarget: ['long', 'mode', 'base', 'median', 'next'],
           morningCheck: ['owned', 'done', 'lapsed'], kcalNote: ['on', 'seen'], experiment: ['nB'] };
         const keys = Object.keys(FACTS).filter(k => k !== 'checks');
         return {
@@ -1237,7 +1262,7 @@ function expectedModel(raw, prep = '') {
       week: get(`(() => {
         const nul = x => x ?? null, C = c => c && { d: c.d, lo: c.lo, hi: c.hi, es: nul(c.es), clear: c.clear };
         const line = x => ({ w: x.w, t: x.t, v: x.v, ev: x.ev, n: nul(x.n) });
-        const br = B => ({ more: B.more.map(line), cut: B.cut.map(line), keep: B.keep.map(line), nMore: B.nMore, nCut: B.nCut, nKeep: B.nKeep, read: B.read, all: Object.values(B.all).map(line) });
+        const br = B => ({ more: B.more.map(line), cut: B.cut.map(line), keep: B.keep.map(line), nMore: B.nMore, nCut: B.nCut, nKeep: B.nKeep, all: Object.values(B.all).map(line) });
         const item = x => ({ t: x.t, good: nul(x.good) });
         const e0 = weekEnd(), ends = [e0, shift(e0, -7), shift(e0, -14), shift(e0, -28)];
         return {
@@ -1274,7 +1299,7 @@ function expectedModel(raw, prep = '') {
     },
   };
 }
-const file = n => n === 'ref' ? REF : n === 'foodlib' ? path.join(path.dirname(REF), 'foods.json') : path.join(OUT, `${n}.json`);
+const file = n => n === 'ref' ? REF : n === 'text' ? TEXT : n === 'foodlib' ? path.join(path.dirname(REF), 'foods.json') : path.join(OUT, `${n}.json`);
 
 function check() {
   const bad = [];

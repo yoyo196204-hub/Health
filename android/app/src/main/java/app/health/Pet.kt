@@ -95,9 +95,10 @@ fun Pet(rec: String, sleepF: Float, logged: Int, go: (Go) -> Unit, modifier: Mod
     var said by remember { mutableStateOf(false) }
     var taps by remember { mutableIntStateOf(0) }
 
+    // Read only where it is drawn: read here, it built Bean again at every frame of its breathing.
     val breath = if (moving) rememberInfiniteTransition(label = "pet").animateFloat(
         0f, 1f, infiniteRepeatable(tween(mood.breathMs, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breath",
-    ).value else 0.5f
+    ) else remember { mutableFloatStateOf(0.5f) }
     // Blinks now and then, at no fixed beat, so it reads as alive rather than looping.
     if (moving) LaunchedEffect(Unit) {
         while (true) {
@@ -125,7 +126,7 @@ fun Pet(rec: String, sleepF: Float, logged: Int, go: (Go) -> Unit, modifier: Mod
                 .semantics { contentDescription = "Bean, your pet. ${mood.line}" }
                 .graphicsLayer {
                     translationX = dx.value; translationY = dy.value + hop.value
-                    scaleX = sx.value * (1f + 0.025f * breath); scaleY = sy.value * (1f - 0.02f * breath)
+                    scaleX = sx.value * (1f + 0.025f * breath.value); scaleY = sy.value * (1f - 0.02f * breath.value)
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
                 }
                 .pointerInput(mood, moving) {
@@ -152,11 +153,11 @@ fun Pet(rec: String, sleepF: Float, logged: Int, go: (Go) -> Unit, modifier: Mod
                 },
         ) {
             val c = mood.body(P); val r = size.width * 0.36f; val o = Offset(size.width / 2, size.height * 0.56f)
-            bean(P, c, o, r, BeanShape(3, 0.035f, melt = if (mood.smile < 0f) 0.45f else 0f, turn = breath * PI.toFloat()), lids * blink, mood.smile)
+            bean(P, c, o, r, BeanShape(3, 0.035f, melt = if (mood.smile < 0f) 0.45f else 0f, turn = breath.value * PI.toFloat()), lids * blink, mood.smile)
             // A bubble for each thing logged today, round its head.
             val n = logged.coerceAtMost(7)
             for (i in 0 until n) {
-                val a = (-160f + 140f * (if (n == 1) 0.5f else i / (n - 1f))) * PI.toFloat() / 180f; val d = r * (1.32f + 0.05f * sin(breath * PI.toFloat() + i))
+                val a = (-160f + 140f * (if (n == 1) 0.5f else i / (n - 1f))) * PI.toFloat() / 180f; val d = r * (1.32f + 0.05f * sin(breath.value * PI.toFloat() + i))
                 val g = if (i == n - 1) fresh.value.coerceAtLeast(0f) else 1f
                 bubble(c, 3.4.dp.toPx() * g, Offset(o.x + cos(a) * d, o.y + sin(a) * d), 0.95f)
             }
@@ -183,4 +184,4 @@ fun Pet(rec: String, sleepF: Float, logged: Int, go: (Go) -> Unit, modifier: Mod
 }
 
 /** Moves less the further it is pulled, never past 1.6 × [reach]. */
-private fun rubber(v: Float, reach: Float): Float { val a = kotlin.math.abs(v); return kotlin.math.sign(v) * reach * 1.6f * (1 - 1 / (a / reach + 1)) }
+internal fun rubber(v: Float, reach: Float): Float { val a = kotlin.math.abs(v); return kotlin.math.sign(v) * reach * 1.6f * (1 - 1 / (a / reach + 1)) }

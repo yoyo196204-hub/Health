@@ -13,6 +13,11 @@ package app.health.engine
 typealias J = Map<String, Any?>
 typealias MJ = LinkedHashMap<String, Any?>
 
+/** The phone's own step counter, under whichever made-up id Health Connect gave it (store.js srcKey). */
+const val THIS_PHONE = "This phone"
+private val PHONE_ID = Regex("J[0-9a-f]{32}")
+fun srcKey(x: String) = if (x == "Android" || PHONE_ID.matches(x)) THIS_PHONE else x
+
 @Suppress("UNCHECKED_CAST")
 object Store {
     private val DATE = Regex("\\d{4}-\\d{2}-\\d{2}")
@@ -437,7 +442,7 @@ object Store {
             "pairs" to pairs, "calr" to calr, "wmin" to wmin,
             "stb" to dated(rw["stb"]) { v, _ ->
                 val m = obj(v) ?: return@dated null
-                val r = MJ(); for (a in m.keys.take(8)) { val n = num(m[a], 1.0, 1e6); val nm = jsTrim(str(a, 40)); if (n != null && nm.isNotEmpty()) r[nm] = round(n) }; r.ifEmpty { null }
+                val r = MJ(); for (a in m.keys.take(8)) { val n = num(m[a], 1.0, 1e6); val nm = srcKey(jsTrim(str(a, 40))); if (n != null && nm.isNotEmpty()) r[nm] = maxOf(r[nm] as? Double ?: 0.0, round(n)) }; r.ifEmpty { null }
             },
             "custom" to list(rw["custom"], 300) { cleanFood(it, false) }, "freq" to freq,
             "plates" to list(rw["plates"], 40, ::cleanPlate),
@@ -459,7 +464,7 @@ object Store {
             "bkv" to bkv?.let { mj("at" to jsNumber(it["at"]), "ok" to (it["ok"] == true), "where" to str(it["where"], 60), "sum" to str(it["sum"], 24)) },
             "h9" to h9?.takeIf { str(it["id"], 64).isNotEmpty() }?.let { h -> mj("id" to str(h["id"], 64), "name" to str(h["name"], 40)).apply { num(h["t"], 1e12, 1e13)?.takeIf { it != 0.0 }?.let { put("t", it) } } },
             "tgt" to tg?.takeIf { num(it["k"], 800.0, 6000.0) != null && isDay(it["at"]) }?.let { t ->
-                mj("k" to jsNumber(t["k"]), "p" to (num(t["p"], 20.0, 400.0) ?: 0.0), "at" to t["at"], "sig" to str(t["sig"], 80)).apply { if (num(t["d"], 500.0, 9000.0) != null) put("d", jsNumber(t["d"])) }
+                mj("k" to jsNumber(t["k"]), "p" to (num(t["p"], 20.0, 400.0) ?: 0.0), "at" to t["at"], "sig" to str(t["sig"], 80)).apply { if (num(t["d"], 500.0, 9000.0) != null) put("d", jsNumber(t["d"])); if (truthy(t["e"])) put("e", 1.0) }
             },
             "tnote" to tn?.takeIf { num(it["from"], 800.0, 6000.0) != null && num(it["to"], 800.0, 6000.0) != null && isDay(it["at"]) }?.let { t ->
                 mj("from" to jsNumber(t["from"]), "to" to jsNumber(t["to"]), "at" to t["at"], "why" to (if (t["why"] == "burn") "burn" else "steps"), "capped" to (t["capped"] == true), "seen" to (t["seen"] == true))

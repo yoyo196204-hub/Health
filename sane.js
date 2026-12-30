@@ -25,6 +25,7 @@ const FOOD_SANE = { ask: 2500, askQ: 6, item: 6000, q: 20, day: 10000 };
 // runs about 1.1 × BMR; the burn here is what your log implies, and logs under-read by 10–30%, so a little below 1.1
 // is honest, while below 0.8 the log or the scale is missing something.
 const BURN_SANE = { bmr: 0.8, hi: 6000 }, RATE_SANE = 2.5;   // kg a week the weight trend can move
+const RATE_MIN = 3;   // weigh-ins in 14 days before that trend is given a rate
 const HELD = ['weights', 'waist', 'steps', 'sleep', 'rhr', 'hrv', 'food'];
 
 // What may enter a baseline ("your usual"), the trend or a model: narrower than what may be stored. A value you

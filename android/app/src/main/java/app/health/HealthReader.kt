@@ -39,6 +39,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
+import app.health.engine.THIS_PHONE
 import java.time.ZoneId
 import java.util.TreeMap
 import kotlin.math.min
@@ -346,7 +347,7 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
             val o = day(d) ?: continue
             // Each app's own count for the day, so the page can choose a source per metric (and spot one that undercounts).
             val sb = JSONObject()
-            for ((pkg, v) in by) if (v >= 1 && pkg != ctx.packageName) sb.put(appName(pkg), Math.round(v).toDouble())
+            for ((pkg, v) in by) if (v >= 1 && pkg != ctx.packageName) appName(pkg).let { sb.put(it, maxOf(sb.optDouble(it, 0.0), Math.round(v).toDouble())) }
             if (sb.length() > 0) o.put("sb", sb)
             val w = by.filterKeys { it in watches }.values.maxOrNull() ?: continue
             if (w < 1) continue
@@ -376,7 +377,11 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
 
         // Point readings: daily average, or the morning value for weight and body fat.
         safe("resting") { avg(c, watches, RestingHeartRateRecord::class, instants, { dateOf(it.time) }, { it.beatsPerMinute.toDouble() }) { d, v -> day(d)?.put("rh", v.roundToInt()) } }
-        safe("hrv") { avg(c, watches, HeartRateVariabilityRmssdRecord::class, instants, { dateOf(it.time) }, { it.heartRateVariabilityMillis }) { d, v -> day(d)?.put("hv", Math.round(v * 10) / 10.0) } }
+        // HRV and breathing: the readings from the night's main sleep, the watch's own wherever it wrote any, so an hour
+        // on a treadmill or a stressful afternoon cannot pull the night's figure. The day's average only when no reading
+        // fell in a sleep the watch recorded (Gadgetbridge's own export is read the same way, gadgetbridge.js).
+        fun nightOf(t: Instant): LocalDate? { val d0 = dateOf(t); return listOf(d0, d0.plusDays(1)).firstOrNull { d -> mainSleep[d]?.let { t >= it.start && t <= it.end } == true } }
+        safe("hrv") { night(c, watches, HeartRateVariabilityRmssdRecord::class, instants, { it.time }, ::dateOf, ::nightOf, { it.heartRateVariabilityMillis }) { d, v -> day(d)?.put("hv", Math.round(v * 10) / 10.0) } }
         safe("spo2") {
             avg(c, watches, OxygenSaturationRecord::class, instants, { dateOf(it.time) }, { it.percentage.value }) { d, v -> day(d)?.put("o2", Math.round(v * 10) / 10.0) }
             // Blood oxygen in the night's main sleep (filed under the morning it ends): mean, count and lowest, the
@@ -443,7 +448,7 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
             readAll(c, BodyTemperatureRecord::class, instants) { r -> val v = r.temperature.inCelsius; if (v in 34.0..43.0) hi.merge(dateOf(r.time), v) { x, y -> maxOf(x, y) } }
             for ((d, v) in hi) day(d)?.put("bt", Math.round(v * 10) / 10.0)
         }
-        safe("breathing") { avg(c, watches, RespiratoryRateRecord::class, instants, { dateOf(it.time) }, { it.rate }) { d, v -> day(d)?.put("br", Math.round(v * 10) / 10.0) } }
+        safe("breathing") { night(c, watches, RespiratoryRateRecord::class, instants, { it.time }, ::dateOf, ::nightOf, { it.rate }) { d, v -> day(d)?.put("br", Math.round(v * 10) / 10.0) } }
         safe("weight") { first(c, WeightRecord::class, instants, { it.time }) { r -> day(dateOf(r.time))?.put("wt", Math.round(r.weight.inKilograms * 10) / 10.0) } }
         safe("bodyfat") { first(c, BodyFatRecord::class, instants, { it.time }) { r -> day(dateOf(r.time))?.put("bf", Math.round(r.percentage.value * 10) / 10.0) } }
         safe("vo2") { first(c, Vo2MaxRecord::class, instants, { it.time }, latest = true) { r -> day(dateOf(r.time))?.put("vo", Math.round(r.vo2MillilitersPerMinuteKilogram * 10) / 10.0) } }
@@ -578,6 +583,19 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
         }
         for ((d, s) in sums) { val m = mine[d]; put(d, if (m != null) m[0] / m[1] else s[0] / s[1]) }
     }
+    // The average through the night's main sleep; on a day with none in it, the day's average as above.
+    private suspend fun <T : Record> night(c: HealthConnectClient, watches: Set<String>, type: KClass<T>, range: TimeRangeFilter, time: (T) -> Instant, date: (Instant) -> LocalDate, nightOf: (Instant) -> LocalDate?, v: (T) -> Double, put: (LocalDate, Double) -> Unit) {
+        // For each day: [night, watch's own], [night, any app], [day, watch's own], [day, any app]; the first with a reading stands.
+        val by = HashMap<LocalDate, Array<DoubleArray>>()
+        fun add(d: LocalDate, i: Int, x: Double) { by.getOrPut(d) { Array(4) { DoubleArray(2) } }[i].let { it[0] += x; it[1]++ } }
+        readAll(c, type, range) { r ->
+            val t = time(r); val n = nightOf(t); val own = r.metadata.dataOrigin.packageName in watches; val x = v(r)
+            val d = n ?: date(t); val i = if (n != null) 0 else 2
+            if (own) add(d, i, x)
+            add(d, i + 1, x)
+        }
+        for ((d, a) in by) a.first { it[1] > 0 }.let { put(d, it[0] / it[1]) }
+    }
     // The earliest reading of each day (a morning weigh-in), or the latest when asked.
     private suspend fun <T : Record> first(c: HealthConnectClient, type: KClass<T>, range: TimeRangeFilter, time: (T) -> Instant, latest: Boolean = false, put: (T) -> Unit) {
         val pick = HashMap<LocalDate, T>()
@@ -604,7 +622,8 @@ class HealthReader(private val ctx: Context, private val act: MainActivity? = nu
         "com.garmin.android.apps.connectmobile" -> "Garmin Connect"
         "com.samsung.android.wear.shealth" -> "Samsung Health"
         OpenGym.PKG -> "openGym"
-        else -> pkg.substringAfterLast('.').replaceFirstChar { it.uppercase() }
+        "android" -> THIS_PHONE
+        else -> if (pkg.startsWith("com.android.healthconnect.phone.")) THIS_PHONE else pkg.substringAfterLast('.').replaceFirstChar { it.uppercase() }
     }
 
     private fun kind(type: Int, title: String?): String = when (type) {

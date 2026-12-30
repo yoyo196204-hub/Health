@@ -33,6 +33,8 @@ class Energy(private val inp: Input) {
     data class Result(
         val formula: Double, val bmr: Double, val hist: List<Day>, val nW: Int, val nI: Int, val days: Int,
         val e: Double?, val conf: String, val unclean: Boolean = false,
+        /** Weigh-ins in the last 14 days: under RATE_MIN there is no rate. */
+        val nR: Int = 0,
         val sd: Double? = null, val lo: Double? = null, val hi: Double? = null, val w: Double? = null, val sdW: Double? = null,
         val noise: Double? = null, val gap: Double? = null, val rate: Double? = null, val week: Week? = null,
         val rho: Double? = null, val fatShare: Double? = null, val fm: Double? = null, val bf: BodyFat? = null,
@@ -45,6 +47,7 @@ class Energy(private val inp: Input) {
         const val BURN_SANE_BMR = 0.8
         const val BURN_SANE_HI = 6000.0
         const val RATE_SANE = 2.5
+        const val RATE_MIN = 3
 
         /** kcal in one kilogram of change at this weight and fat %, and the share of it that is fat (Forbes, Hall 2008). */
         fun rhoOf(wt: Double, pct: Double): Rho {
@@ -98,7 +101,8 @@ class Energy(private val inp: Input) {
         val first = wkeys.firstOrNull { it >= startCap }
         val wNow = trend.trendOn(end) ?: p.w0
         val (bmrNow, tdeeNow) = formulaBurn(wNow, inp.stepMean, inp.perWk)
-        if (first == null) return Result(tdeeNow, bmrNow, emptyList(), 0, 0, 0, null, "none")
+        val nR = wkeys.count { Days.gap(it, end) < 14 }
+        if (first == null) return Result(tdeeNow, bmrNow, emptyList(), 0, 0, 0, null, "none", nR = nR)
 
         val recent = wkeys.filter { it >= first }
         val r = scaleNoise(recent).pow(2)
@@ -144,7 +148,7 @@ class Energy(private val inp: Input) {
         val last = hist.last(); val sd = last.sdE
         val ws = recent.map { inp.weights[it]!! }
         val wLo = ws.min(); val wHi = ws.max()
-        val base = Result(tdeeNow, bmrNow, hist, nW, nI, days, null, "none",
+        val base = Result(tdeeNow, bmrNow, hist, nW, nI, days, null, "none", nR = nR,
             rho = rhoEnd?.rho, fatShare = rhoEnd?.fat, fm = rhoEnd?.fm, bf = bfEnd)
         if (!(last.e >= bmrNow * BURN_SANE_BMR && last.e <= BURN_SANE_HI) || !(last.w >= wLo - 2 && last.w <= wHi + 2))
             return base.copy(unclean = true)
@@ -158,7 +162,7 @@ class Energy(private val inp: Input) {
         val back = hist.firstOrNull { Days.gap(it.k, end) <= 14 }
         var rate: Double? = null
         if (back != null && back !== last && Days.gap(back.k, end) >= 7) rate = (last.w - back.w) / Days.gap(back.k, end) * 7
-        if (rate != null && abs(rate) > RATE_SANE) rate = null
+        if (rate != null && (abs(rate) > RATE_SANE || nR < RATE_MIN)) rate = null
         val wk = Days.range(7, end).filter { inp.intake[it] != null }
         val week = if (wk.size >= 3) {
             val im = Stats.mean(wk.map { inp.intake[it]!! })!!

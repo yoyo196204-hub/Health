@@ -36,7 +36,7 @@ function recoveryHero() {
     <div class="rh-top">${ring('rec', RS.score != null ? RS.score / 100 : 0, { c: zc, size: 112, stroke: 9, glow: RS.score != null, inner })}
       <div><span class="zone">${fact('verdict')}</span><h2>${head}</h2><p class="sub">${sub}</p></div></div>
     ${parts ? `<div class="parts">${parts}</div>` : ''}
-    ${R.why.length ? `<ul class="reasons">${R.why.map(([, t, ev]) => `<li><a href="#why-${ev}">${t}</a></li>`).join('')}</ul>` : ''}
+    ${R.why.length ? `<ul class="reasons">${R.why.map(([, t, ev]) => `<li><a href="#why-${ev}">${t}</a></li>`).join('')}${linesUp() ? `<li class="lines"><a href="#why-score">${linesUp()}</a></li>` : ''}</ul>` : ''}
     <p class="sub small amline">${rests ? rests + ' ' : ''}${S.hrv[todayKey()] ? `Morning check done · ${r1(S.hrv[todayKey()].rmssd)} ms. ` : ''}${why('score', 'How the number is made')}</p>
     ${amCardDue() || S.hrv[todayKey()] ? '' : strapState().owned ? `<div class="rowb"><button class="solid" data-act="amstart">Start morning check</button></div>`
       : NATIVE && watchAppHere() && !R.src.night ? `<div class="rowb"><button class="solid" data-act="zepp">Sync ${watchApp()}</button></div>` : ''}
@@ -105,7 +105,7 @@ function sleepData() {
     : L.avg != null && L.avg < OK.sleepAvg ? 'Short: protect sleep before cutting calories.'
     : (Q.band === 'low' || Q.band === 'verylow' || (L.midSd ?? 0) > 60) ? 'A fixed wake time, days off included, is the lever.' : '';
   const left = L.out ? ` ${plural(L.out, 'night')} left out: watch off during it.` : '';
-  const line = L.avg != null ? `${r1(L.avg)} h a night${reg ? ` · ${reg}` : ''}.${left} ${fix} ${why('sleep', 'Why it matters')}` : `Bars under 6 h are marked. ${why('sleep', 'Why sleep matters here')}`;
+  const line = L.avg != null ? `${r1(L.avg)} h a night${reg ? ` · ${reg}` : ''}.${left} ${fix} ${why('sleep', 'Why it matters')}` : why('sleep', 'Why sleep matters here');
   // The last seven nights, newest first: how long, against your own usual, and when.
   const nights = range(7).reverse().filter(k => S.sleep[k] != null || S.sleepx[k]).map(k => {
     const x = S.sleepx[k], V = versus(S.sleep[k], range(28, shift(k, -1)).map(d => S.sleep[d]));
@@ -218,19 +218,19 @@ function nightData() {
   const vo = Object.keys(S.wx).sort().reverse().find(k => S.wx[k].vo);
   const o2v = Object.values(o2);
   const lastK = Object.keys(S.wx).sort().pop(), prev = lastK ? range(28, shift(lastK, -1)) : [];
-  const word = (f, v) => { const V = versus(v, prev.map(d => S.wx[d]?.[f])); return V.word ? ` Last night: <b>${V.word}</b> for you (z ${sign(V.z, 1)}).` : ''; };
+  const word = (f, v) => { const V = versus(v, prev.map(d => S.wx[d]?.[f])); return V.word ? ` Last night: <b>${V.word}</b> for you.` : ''; };
   return {
     days, hv, br,
     hvBand: WH.lo ? [WH.lo, WH.hi] : null, hvRead: k => hv[k] ? `${dateLabel(k)} · ${Math.round(hv[k])} ms` : '',
     hvText: WH.lo
-      ? `7-day average ${WH.roll ? Math.round(WH.roll) + ' ms' : DASH} against its own range of ${Math.round(WH.lo)}–${Math.round(WH.hi)} ms. ${V7(WH)} Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for.${lastK && S.wx[lastK].hv ? word('hv', S.wx[lastK].hv) : ''}`
+      ? `7-day average ${WH.roll ? Math.round(WH.roll) + ' ms' : DASH}; usually ${Math.round(WH.lo)}–${Math.round(WH.hi)} ms. ${V7(WH)}${lastK && S.wx[lastK].hv ? word('hv', S.wx[lastK].hv) : ''}`
       : `${plural(WH.n, 'night')} so far; its own range appears after ${WH.need} more.`,
     brBand: BR.base != null ? [BR.base - Math.max(1, 2 * BR.sd), BR.base + Math.max(1, 2 * BR.sd)] : null, brRead: k => br[k] ? `${dateLabel(k)} · ${r1(br[k])} a minute` : '',
     brText: BR.base != null
-      ? `Usually ${r1(BR.base)} breaths a minute${BR.now != null ? `; last night ${r1(BR.now)}` : ''}. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict.`
+      ? `Usually ${r1(BR.base)} breaths a minute${BR.now != null ? `; last night ${r1(BR.now)}` : ''}. A clear rise can be an early sign of illness.`
       : `${plural(BR.n, 'night')} so far; a baseline needs ${BR.need} more.`,
     more: o2v.length || O.nights.length || O.left.length || vo ? `${o2v.length || O.nights.length || O.left.length ? o2Line(O)
-        : ''} ${vo ? `VO2max estimate ${r1(S.wx[vo].vo)} (${dateLabel(vo)}): a watch estimate, useful as a trend over months.` : ''}` : '',
+        : ''} ${vo ? `VO2max estimate ${r1(S.wx[vo].vo)} (${dateLabel(vo)}): a watch estimate.` : ''}` : '',
   };
 }
 function nightSection() {
@@ -252,7 +252,7 @@ function o2Line(O) {
     : `Blood oxygen in sleep: ${avg}% on average over ${plural(O.nights.length, 'night')} in the last two weeks${O.low.length ? `, under ${O2_LOW}% on ${O.low.length}` : ''}.${O.ready ? '' : ` ${plural(O.need, 'more night')} before it is read for low nights.`}`;
   return `${head} Wrist SpO2 is not medical grade.${left} ${why('spo2', 'How')}`;
 }
-function V7(W) { return W.state === 'low' ? 'Below range: a nudge toward an easier day when there is no strap reading.' : W.state === 'high' ? 'Above range.' : W.state ? 'Inside range.' : ''; }
+function V7(W) { return W.state === 'low' ? 'Below range.' : W.state === 'high' ? 'Above range.' : W.state ? 'Inside range.' : ''; }
 // The watch against the strap, in one row: its status and the pairs so far. The table and the how live in Strap › Calibrate.
 function calRow() {
   const K = calState(), C = K.C;

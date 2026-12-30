@@ -33,8 +33,10 @@ class Model(
         const val WEAR_WEEK = 4
         const val NONWEAR_BINS = 12
         const val TARGET_STEP = 150.0
+        /** The held target moves early, once in a week, when it leaves under this share of the deficit you chose. */
+        const val SLACK = 0.5
         const val BURN_FOLLOW_DAYS = 14
-        const val BURN_FOLLOW_SD = 200.0
+        const val BURN_FOLLOW_SD = 300.0
         const val PM_DAY_KCAL = 10000.0
         const val LINE_N = 6
         const val LINE_SPAN = 30.0
@@ -214,7 +216,12 @@ class Model(
         val v = sec("steps").d(k)
         if (v == null || !Sane.ok("steps", v)) return null
         if (truthy(sec("manual").m("steps")[k])) return v
-        return if (validDay(k) != false && stepsLow(k) == null) v else null
+        return if ((validDay(k) != false || stepsByOther(k)) && stepsLow(k) == null) v else null
+    }
+    /** A day counted by the phone, not the watch: it does not depend on the watch being worn. */
+    private fun stepsByOther(k: String): Boolean {
+        val by = sec("stb")[k] as? J ?: return false; val w = wornWatch() ?: return false; val v = sec("steps").d(k)
+        return by.d(w) != v && by.keys.any { by.d(it) == v }
     }
     data class Run(val vals: List<Double>, val out: List<String>, val valid: Int)
     fun stepRun(days: List<String>): Run {
@@ -457,11 +464,13 @@ class Model(
     /** Recalculated on Mondays; one update moves calories by 150 kcal at most. A changed profile or goal applies at once. */
     fun settleTargets(): Boolean {
         val t = meta["tgt"] as? J; val sig = targetSig()
-        if (t != null && t["sig"] == sig && (t["at"] as String) >= weekStart()) return false
-        val L = liveTargets(); val same = t != null && t["sig"] == sig
-        val tk = t?.d("k")
+        val same = t != null && t["sig"] == sig; val week = same && (t!!["at"] as String) >= weekStart()
+        if (week && truthy(t!!["e"])) return false
+        val L = liveTargets(); val tk = t?.d("k")
+        val slack = week && L.trust > 0 && L.live < tk!! && L.tdee - tk < L.deficit * SLACK
+        if (week && !slack) return false
         val k = if (same) round(clamp(L.live, tk!! - TARGET_STEP, tk + TARGET_STEP) / 50) * 50 else L.live
-        meta["tgt"] = MJ().apply { put("k", k); put("p", L.liveProtein); put("at", today); put("sig", sig); put("d", round(L.tdee)) }
+        meta["tgt"] = MJ().apply { put("k", k); put("p", L.liveProtein); put("at", today); put("sig", sig); put("d", round(L.tdee)); if (slack) put("e", 1.0) }
         if (same && k != tk) {
             val td = t!!.d("d"); val dBurn = if (td != null) L.tdee - td else 0.0
             val burn = L.trust > 0 && sign(dBurn) == sign(k - tk!!) && abs(dBurn) >= 25
@@ -681,7 +690,10 @@ class Model(
         val sx = sec("sleepx")[k]; val sh = sleepStats(28, Days.shift(k, -1)); val shr = sleepHrOn(k)
         if (shr != null && shr != 0.0 && sh.hr != null && sh.hr != 0.0 && shr - sh.hr >= 4) why.add(Why(1.0, "Sleeping heart rate ${r(shr)}, ${r(shr - sh.hr)} above your 4-week average", "rhr"))
         val WH = hrv.nightly("hv", k, true); val BR = hrv.nightly("br", k)
-        if (V.state == null && WH.state == "low") why.add(Why(2.0, "The watch's overnight HRV, 7-day average ${r(WH.roll!!)} ms, is below its own range of ${r(WH.lo!!)}–${r(WH.hi!!)}", "night"))
+        if (V.state == null && WH.state == "low") {
+            val back = WH.z != null && WH.z >= 0 // last night back at your usual or better: the week is turning, so only a nudge
+            why.add(Why(if (back) 1.0 else 2.0, "The watch's overnight HRV, 7-day average ${r(WH.roll!!)} ms, is below its own range of ${r(WH.lo!!)}–${r(WH.hi!!)}${if (back) ", but last night was back to ${r(WH.now!!)}" else ""}", "night"))
+        }
         else if (V.now == null && WH.z != null && WH.z <= -1.5) why.add(Why(1.0, "No morning check today, and the watch's overnight HRV last night (${r(WH.now!!)} ms) is well below its usual ${r(WH.base!!)}", "night"))
         if (BR.now != null && BR.base != null && BR.now - BR.base >= maxOf(1.0, 2 * BR.sd!!)) why.add(Why(1.0, "Breathing rate in sleep ${t1(BR.now)} a minute, ${t1(BR.now - BR.base)} above your usual ${t1(BR.base)}", "night"))
         val SK = skinDev(k)
@@ -770,6 +782,7 @@ class Model(
     fun appLabel(x: String?): String {
         if (x.isNullOrEmpty()) return "another app"
         R.appNames[x]?.let { return it }
+        if (srcKey(x) == THIS_PHONE) return THIS_PHONE
         return if (PLAIN_NAME.matches(x)) x else "another app"
     }
     private fun topOf(n: Map<String, Int>) = n.keys.sortedByDescending { n[it] }.firstOrNull()
@@ -803,7 +816,9 @@ class Model(
         val w = wornWatch(); val order = by.keys.sortedByDescending { by.d(it) }
         val first = if (w != null && by[w] != null) w else order[0]
         if (stepsLow(k, by.d(first)) != null) order.firstOrNull { stepsLow(k, by.d(it)) == null }?.let { return by.d(it) }
-        return by.d(first)
+        // Another source with many more steps saw walks the watch missed (model.js STEP_MISS).
+        val top = by.d(order[0])!!; val own = by.d(first)!!
+        return if (top >= 1.5 * own && top - own >= 1000) top else own
     }
     /** After the choice changes: every synced day takes its steps from the chosen source again. Typed days stand. */
     fun stepsRepick(): Int {

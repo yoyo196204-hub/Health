@@ -145,6 +145,11 @@ function cleanLift(v) {
   return r;
 }
 // A cardio session from the strap (heart rate and zones), or one typed in by hand (m: 1, with an effort).
+// The phone's own step counter. Health Connect names it with a made-up id that differs by phone and changes over time
+// (developer.android.com, "Attribution change for on-device steps", June 2026; before that, plain "android"), so one
+// phone can appear under several ids on one day. All of them are this phone, and the fullest count stands.
+const THIS_PHONE = 'This phone';
+function srcKey(x) { return x === 'Android' || /^J[0-9a-f]{32}$/.test(x) ? THIS_PHONE : x; }
 function cleanCardio(c) {
   if (!obj(c)) return null;
   const dur = num(c.dur, 1, 36000), t = num(c.t, 1e12, 1e13), kind = str(c.kind, 12);
@@ -384,7 +389,7 @@ function sanitize(raw) {
     cardio: dated(raw.cardio, a => { const x = list(a, 10, cleanCardio); return x.length ? x : null; }),
     pairs, calr, wmin,
     // Each source's own step count for the day ({ app: steps }), so a source can be chosen per metric (stepPick, model.js).
-    stb: dated(raw.stb, v => { if (!obj(v)) return null; const r = {}; for (const a of Object.keys(v).slice(0, 8)) { const n = num(v[a], 1, 1e6), nm = str(a, 40).trim(); if (n != null && nm) r[nm] = Math.round(n); } return Object.keys(r).length ? r : null; }),
+    stb: dated(raw.stb, v => { if (!obj(v)) return null; const r = {}; for (const a of Object.keys(v).slice(0, 8)) { const n = num(v[a], 1, 1e6), nm = srcKey(str(a, 40).trim()); if (n != null && nm) r[nm] = Math.max(r[nm] || 0, Math.round(n)); } return Object.keys(r).length ? r : null; }),
     custom: list(raw.custom, 300, e => cleanFood(e, false)), freq,
     // Your own plates: a meal saved under a name, logged again in one tap. Each item keeps its own numbers.
     plates: list(raw.plates, 40, cleanPlate),
@@ -396,7 +401,7 @@ function sanitize(raw) {
       // The last backup read back after writing (safe.js): when, where, whether it matched, its checksum.
       bkv: obj(meta.bkv) && num(meta.bkv.at, 1e12, 1e13) != null ? { at: +meta.bkv.at, ok: meta.bkv.ok === true, where: str(meta.bkv.where, 60), sum: str(meta.bkv.sum, 24) } : null,
       h9: h9 && str(h9.id, 64) ? Object.assign({ id: str(h9.id, 64), name: str(h9.name, 40) }, num(h9.t, 1e12, 1e13) ? { t: num(h9.t, 1e12, 1e13) } : {}) : null,
-      tgt: tg && num(tg.k, 800, 6000) != null && isDay(tg.at) ? Object.assign({ k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) }, num(tg.d, 500, 9000) != null ? { d: +tg.d } : {}) : null,
+      tgt: tg && num(tg.k, 800, 6000) != null && isDay(tg.at) ? Object.assign({ k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) }, num(tg.d, 500, 9000) != null ? { d: +tg.d } : {}, tg.e ? { e: 1 } : {}) : null,
       // Why the calorie target last moved, and the step target's start and fortnightly review (model.js).
       tnote: obj(meta.tnote) && num(meta.tnote.from, 800, 6000) != null && num(meta.tnote.to, 800, 6000) != null && isDay(meta.tnote.at) ? { from: +meta.tnote.from, to: +meta.tnote.to, at: meta.tnote.at, why: meta.tnote.why === 'burn' ? 'burn' : 'steps', capped: meta.tnote.capped === true, seen: meta.tnote.seen === true } : null,
       stp: obj(meta.stp) && num(meta.stp.t, 1000, 30000) != null && num(meta.stp.base, 1000, 30000) != null && isDay(meta.stp.at)
@@ -560,6 +565,24 @@ function vaultPush() {
   const text = VAULT.textSeq === S.meta.seq && VAULT.text ? VAULT.text : stateText();
   VAULT.text = null;
   try { VH.vaultWrite(text, S.meta.seq || 0); } catch (e) { VAULT.ok = false; VAULT.err = String(e.message || e); VAULT.fails++; logError(e, 'store:vault write', true); }
+}
+// The phone's own core changed your data (android core/Core.kt): it is read again from the vault. A change of this
+// page's own that is not handed over yet goes first; the core merges the two and says so again.
+function coreRead() {
+  if (SAVEQ.on || VAULT.timer) { saveFlush(); clearTimeout(VAULT.timer); vaultPush(); return false; }
+  const raw = vaultText(), st = raw ? sanitize(JSON.parse(raw)) : null;
+  if (!st) return false;
+  S = st; VAULT.seq = S.meta.seq || 0; SEQ.hi = Math.max(SEQ.hi, VAULT.seq); memo.clear(); HRDJ.clear();
+  VH.coreRead(VAULT.seq);
+  hcwSoon(); devSoon();
+  return true;
+}
+// The small things kept in this page's own storage (what is folded, what has been seen), handed to the core once a start.
+function localKeep() {
+  if (!VH || typeof VH.localKeep !== 'function') return;
+  const o = {};
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('health.') && !k.startsWith(KEY)) o[k] = localStorage.getItem(k); } VH.localKeep(JSON.stringify(o)); }
+  catch (e) { logError(e, 'store:local keep'); }
 }
 // Called when the app goes to the background: everything queued reaches the disk now.
 function flushMirror() {

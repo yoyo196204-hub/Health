@@ -123,7 +123,7 @@ class Week(val F: Facts) {
     /** The first of these that the data shows, in order of what moves the outcome most. */
     fun focus(Rw: Rows): Focus {
         val T = M.targets(); val p = Rw.row("protein"); val sl = Rw.row("sleep"); val st = Rw.row("steps"); val kc = Rw.row("kcal")
-        if (Rw.foodDays < 4) return Focus("Log four complete days", "Only ${Model.plural(Rw.foodDays, "day")} marked complete; your burn is learned from complete days.", "logging")
+        if (Rw.foodDays < 4) return Focus("Log four complete days", "${if (Rw.foodDays > 0) "Only ${Model.plural(Rw.foodDays, "day")}" else "No day was"} marked complete; your burn is learned from complete days.", "logging")
         if (p.now != null && p.now < T.protein * ok("share")) return Focus("Protein to ${js(T.protein)} g", "You averaged ${round(p.now)} g. About ${js(T.live.perMeal)} g at each main meal gets there.", "protein")
         // Enough protein in the day, but not at each meal: the refinement, with foods from your own log.
         val PM = I.proteinMeals(Rw.end, 7)
@@ -193,7 +193,7 @@ class Week(val F: Facts) {
     // ---------- the four-week brief ----------
     class Line(val w: Double, val t: String, val v: String, val ev: String) { var n: Num? = null }
     data class Brief(val more: List<Line>, val cut: List<Line>, val keep: List<Line>, val nMore: Int, val nCut: Int, val nKeep: Int,
-                     val read: List<Pair<String, Int>>, val all: Map<String, Line>)
+                     val all: Map<String, Line>)
     /** Everything the app reads, in three lists: what to do more of, what to cut down, what to keep. Each line is one of your
      * numbers against the threshold the evidence sets; at most three a list, the largest gap first. */
     fun brief(end: String = M.today): Brief = M.cached("BR$end") {
@@ -240,7 +240,7 @@ class Week(val F: Facts) {
         val all = LinkedHashMap<String, Line>()
         for (x in more + cut + keep) { x.n = briefNum(x.v); all[x.t] = x }
         fun top(a: List<Line>) = a.sortedByDescending { it.w }.take(BRIEF_MAX)
-        Brief(top(more), top(cut), keep.take(BRIEF_MAX), more.size, cut.size, keep.size, read, all)
+        Brief(top(more), top(cut), keep.take(BRIEF_MAX), more.size, cut.size, keep.size, all)
     }
 
     // ---------- the weekly review ----------

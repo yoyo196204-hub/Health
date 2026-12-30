@@ -24,10 +24,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -157,10 +155,8 @@ private fun qText(q: Double) = when (q) { 0.5 -> "½"; 1.5 -> "1½"; else -> if 
  */
 @Composable
 fun FoodScreen(d: FoodData, again: Int, acts: FoodActs) {
-    val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     val moving = LocalMotion.current
-    LaunchedEffect(again) { if (again > 0) scroll.animateScrollTo(0, Springs.heavy()) }
 
     // The day pager: the diary slides with the finger on the band; a new day comes in from the side it was asked for.
     val shift = remember { Animatable(0f) }
@@ -172,37 +168,41 @@ fun FoodScreen(d: FoodData, again: Int, acts: FoodActs) {
     }
     fun goToday() {
         asked = 1
-        scope.launch { if (moving) shift.animateTo(-0.4f, spring(dampingRatio = 1f, stiffness = 900f)) }
+        scope.launch { if (moving) shift.animateTo(-0.4f, Springs.gone()) }
         acts.go(Go.act("today"))
     }
     fun goDay(k: String, dir: Int) {
         if (k.isEmpty() || k == dayNow.k) { scope.launch { shift.animateTo(0f, Springs.bouncy()) }; return }
         asked = dir
-        scope.launch { if (moving) shift.animateTo(-dir * 0.4f, spring(dampingRatio = 1f, stiffness = 900f)) }
+        scope.launch { if (moving) shift.animateTo(-dir * 0.4f, Springs.gone()) }
         acts.go(Go.act("gday", "k" to k))
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w = constraints.maxWidth.toFloat().coerceAtLeast(1f)
-        Column(
-            Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 14.dp, bottom = 64.dp + 100.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            DayBand(d, shift, w, onDay = ::goDay, toToday = ::goToday, acts = acts, modifier = Modifier.arrive(0))
-            Column(
-                Modifier.graphicsLayer {
-                    translationX = shift.value * w
-                    alpha = 1f - (abs(shift.value) * 1.6f).coerceAtMost(0.85f)
-                },
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                d.due?.let { DueCardF(it, acts, Modifier.arrive(1)) }
-                FindBar(d, acts, Modifier.arrive(2))
-                SummaryCard(d, acts, Modifier.arrive(3))
-                d.meals.forEachIndexed { j, m -> key(m.m) { MealCardF(d, m, acts, Modifier.arrive(4 + j)) } }
-                if (d.fullDone != null) FullLine(d.fullDone, d.fullT, acts)
-                if (d.pbars.isNotEmpty()) SplitCard(d)
-                if (d.lines.isNotEmpty()) LinesCard(d.lines, acts)
+        val turn = Modifier.turnDay(d, shift, w, ::goDay)
+        val fc = if (d.sum.over) LocalPalette.current.mid else LocalPalette.current.fuel
+        // Folding the day to one row answers at once; the page is told, and keeps the choice.
+        var open by remember(d.sum.open) { mutableStateOf(d.sum.open) }
+        val orb = Orb("kcal", fmt(d.sum.left)) { flown -> KcalRing(d, fc, open, flown) }
+        Headed(d.title, again = again, under = d.sub, orbs = listOf(orb), touch = turn, trail = { DayButtons(d, ::goToday, acts) }) { head ->
+            Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 64.dp + 100.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(turn.arrive(0)) { WeekStrip(d.week, ::goDay) }
+                Cards(
+                    Modifier.graphicsLayer {
+                        translationX = shift.value * w
+                        alpha = 1f - (abs(shift.value) * 1.6f).coerceAtMost(0.85f)
+                    },
+                    head = if (d.due != null) 2 else 1,
+                ) {
+                    d.due?.let { DueCardF(it, acts, Modifier.arrive(1)) }
+                    FindBar(d, acts, Modifier.arrive(2))
+                    SummaryCard(d, open, { open = !open; acts.go(Go.act("fsumtog")) }, { OrbHome(head, orb) }, Modifier.arrive(3))
+                    d.meals.forEachIndexed { j, m -> key(m.m) { MealCardF(d, m, acts, Modifier.arrive(4 + j)) } }
+                    if (d.fullDone != null) FullLine(d.fullDone, d.fullT, acts)
+                    if (d.pbars.isNotEmpty()) SplitCard(d)
+                    if (d.lines.isNotEmpty()) LinesCard(d.lines, acts)
+                }
             }
         }
     }
@@ -210,66 +210,57 @@ fun FoodScreen(d: FoodData, again: Int, acts: FoodActs) {
 
 // ---------- the day band: the title and the week ----------
 
+/** Sideways on the title or the week turns the day. Up and down is left to the screen's scroll. */
 @Composable
-private fun DayBand(d: FoodData, shift: Animatable<Float, *>, w: Float, onDay: (String, Int) -> Unit, toToday: () -> Unit, acts: FoodActs, modifier: Modifier) {
-    val P = LocalPalette.current; val feel = LocalFeel.current; val scope = rememberCoroutineScope()
-    val cur by rememberUpdatedState(d)
+private fun Modifier.turnDay(d: FoodData, shift: Animatable<Float, *>, w: Float, onDay: (String, Int) -> Unit): Modifier {
+    val feel = LocalFeel.current; val scope = rememberCoroutineScope()
+    val cur by rememberUpdatedState(d); val turn by rememberUpdatedState(onDay)
     val slop = LocalViewConfiguration.current.touchSlop
-    Column(
-        modifier.fillMaxWidth().pointerInput(Unit) {
-            // Sideways on the band turns the day. Up and down is left to the page's scroll.
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                val vt = VelocityTracker(); vt.addPosition(down.uptimeMillis, down.position)
-                var dx = 0f; var dy = 0f; var dragging = false; var crossed = false
-                while (true) {
-                    val ev = awaitPointerEvent(PointerEventPass.Initial)
-                    val c = ev.changes.firstOrNull { it.id == down.id } ?: break
-                    if (!c.pressed) break
-                    val dd = c.positionChange(); dx += dd.x; dy += dd.y
-                    vt.addPosition(c.uptimeMillis, c.position)
-                    if (!dragging) {
-                        if (abs(dy) > slop && abs(dy) > abs(dx)) return@awaitEachGesture
-                        if (abs(dx) > slop && abs(dx) > abs(dy) * 1.2f) dragging = true else continue
-                    }
-                    c.consume()
-                    // No day after today: the band gives a little and comes back.
-                    val raw = dx / w
-                    val v = if (raw < 0 && cur.next == null) raw * 0.25f else raw
-                    val past = abs(v) > 0.22f
-                    if (past != crossed) { crossed = past; if (past) feel("detent") }
-                    scope.launch { shift.snapTo(v.coerceIn(-0.9f, 0.9f)) }
+    return pointerInput(w) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            val vt = VelocityTracker(); vt.addPosition(down.uptimeMillis, down.position)
+            var dx = 0f; var dy = 0f; var dragging = false; var crossed = false
+            while (true) {
+                val ev = awaitPointerEvent(PointerEventPass.Initial)
+                val c = ev.changes.firstOrNull { it.id == down.id } ?: break
+                if (!c.pressed) break
+                val dd = c.positionChange(); dx += dd.x; dy += dd.y
+                vt.addPosition(c.uptimeMillis, c.position)
+                if (!dragging) {
+                    if (abs(dy) > slop && abs(dy) > abs(dx)) return@awaitEachGesture
+                    if (abs(dx) > slop && abs(dx) > abs(dy) * 1.2f) dragging = true else continue
                 }
-                if (!dragging) return@awaitEachGesture
-                val vx = vt.calculateVelocity().x / w
-                val v = shift.value
-                val dir = when { v > 0.22f || vx > 1.6f -> -1; v < -0.22f || vx < -1.6f -> 1; else -> 0 }
-                val to = if (dir < 0) cur.prev else if (dir > 0) cur.next else null
-                if (to != null) { feel("swipe"); onDay(to, dir) } else scope.launch { shift.animateTo(0f, Springs.bouncy(), initialVelocity = vx) }
+                c.consume()
+                // No day after today: the band gives a little and comes back.
+                val raw = dx / w
+                val v = if (raw < 0 && cur.next == null) raw * 0.25f else raw
+                val past = abs(v) > 0.22f
+                if (past != crossed) { crossed = past; if (past) feel("detent") }
+                scope.launch { shift.snapTo(v.coerceIn(-0.9f, 0.9f)) }
             }
-        },
-    ) {
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Txt(d.title, 29.sp, P.ink, FontWeight.Bold, spacing = (-0.4).sp, lines = 1)
-                Txt(d.sub, 14.sp, P.soft, FontWeight.Medium, lines = 1)
-            }
-            if (!d.isToday) {
-                Box(
-                    Modifier.squish("Back to today", sink = 0.9f) { toToday() }
-                        .background(P.accent.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 13.dp, vertical = 8.dp),
-                ) { Txt("Today ›", 13.5.sp, P.accent, FontWeight.Bold) }
-                Spacer(Modifier.width(8.dp))
-            }
-            Box(
-                Modifier.size(40.dp).squish("The day as a timeline", sink = 0.88f) { acts.go(Go.href(d.tl)) }.background(P.bg3, RoundedCornerShape(14.dp)),
-                contentAlignment = Alignment.Center,
-            ) { Icon("wave", P.ink2, 21.dp, 1.9f) }
-            Spacer(Modifier.width(8.dp))
-            YouButton(acts.go)
+            if (!dragging) return@awaitEachGesture
+            val vx = vt.calculateVelocity().x / w
+            val v = shift.value
+            val dir = when { v > 0.22f || vx > 1.6f -> -1; v < -0.22f || vx < -1.6f -> 1; else -> 0 }
+            val to = if (dir < 0) cur.prev else if (dir > 0) cur.next else null
+            if (to != null) { feel("swipe"); turn(to, dir) } else scope.launch { shift.animateTo(0f, Springs.bouncy(), initialVelocity = vx) }
         }
-        WeekStrip(d.week, onDay)
     }
+}
+
+@Composable
+private fun DayButtons(d: FoodData, toToday: () -> Unit, acts: FoodActs) {
+    val P = LocalPalette.current
+    if (!d.isToday) Box(
+        Modifier.squish("Back to today", sink = 0.9f) { toToday() }
+            .background(P.accent.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 13.dp, vertical = 8.dp),
+    ) { Txt("Today ›", 13.5.sp, P.accent, FontWeight.Bold) }
+    Box(
+        Modifier.size(40.dp).squish("The day as a timeline", sink = 0.88f) { acts.go(Go.href(d.tl)) }.background(P.bg3, RoundedCornerShape(14.dp)),
+        contentAlignment = Alignment.Center,
+    ) { Icon("wave", P.ink2, 21.dp, 1.9f) }
+    YouButton(acts.go)
 }
 
 /**
@@ -282,7 +273,7 @@ private fun WeekStrip(week: List<WeekDayV>, onDay: (String, Int) -> Unit) {
     if (week.isEmpty()) return
     val i = week.indexOfFirst { it.on }.coerceAtLeast(0)
     val x = remember { Animatable(i.toFloat()) }
-    LaunchedEffect(i) { x.animateTo(i.toFloat(), spring(dampingRatio = 0.62f, stiffness = 420f)) }
+    LaunchedEffect(i) { x.animateTo(i.toFloat(), Springs.pill()) }
     BoxWithConstraints(Modifier.fillMaxWidth().card().padding(vertical = 8.dp, horizontal = 4.dp)) {
         val cw = maxWidth / week.size
         Box(
@@ -320,7 +311,7 @@ internal fun DueCardF(due: DueV, acts: FoodActs, modifier: Modifier) {
     val P = LocalPalette.current; val c = P.named(due.c); val moving = LocalMotion.current
     // Done: squashed once, as something soft is pressed, and settled.
     val sq = remember { Animatable(1f) }
-    LaunchedEffect(due.done) { if (due.done && moving) { sq.snapTo(0.9f); sq.animateTo(1f, spring(dampingRatio = 0.32f, stiffness = 380f)) } }
+    LaunchedEffect(due.done) { if (due.done && moving) { sq.snapTo(0.9f); sq.animateTo(1f, Springs.bouncy()) } }
     Column(modifier.fillMaxWidth().graphicsLayer { scaleX = 2f - sq.value; scaleY = sq.value }.card().animateContentSize(Springs.medium())) {
         Row(
             Modifier.fillMaxWidth().then(if (!due.done && due.go != null) Modifier.squish("${due.t}. ${due.b}", sink = 0.97f) { acts.go(due.go) } else Modifier).padding(14.dp),
@@ -403,18 +394,28 @@ private fun Roll(key: String, v: Int, size: androidx.compose.ui.unit.TextUnit, c
     Txt(fmt(a.value.roundToInt()), size, color, weight, tnum = true, lines = 1)
 }
 
+/** The day's kcal ring, large with its figure and the fizz in it, or small in the folded row. */
 @Composable
-private fun SummaryCard(d: FoodData, acts: FoodActs, modifier: Modifier) {
+private fun KcalRing(d: FoodData, fc: Color, open: Boolean, flown: () -> Float) {
     val P = LocalPalette.current; val s = d.sum
-    // Folding answers at once; the page is told, and keeps the choice.
-    var open by remember(s.open) { mutableStateOf(s.open) }
-    val toggle = { open = !open; acts.go(Go.act("fsumtog")) }
-    val fc = if (s.over) P.mid else P.fuel
+    if (!open) { Ring(s.f, fc, 46.dp, 6.dp, glow = false) { Liquid(s.f.coerceIn(0f, 1f), fc, Mood.Fizz, Modifier.fillMaxSize().padding(8.dp)) }; return }
     val slosh = remember { Animatable(0f) }; val scope = rememberCoroutineScope()
+    Ring(s.f, fc, 118.dp, 9.dp, modifier = Modifier.squish("Slosh", sink = 0.94f) { scope.launch { slosh.knock() } }) {
+        Liquid(s.f.coerceIn(0f, 1f), fc, Mood.Fizz, Modifier.fillMaxSize().padding(13.dp), slosh)
+        Column(Modifier.graphicsLayer { alpha = (1f - 2f * flown()).coerceAtLeast(0f) }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Roll("left${d.k}", s.left, 25.sp, P.ink)
+            Txt("kcal ${if (s.over) "over" else "left"}", 11.sp, P.soft, FontWeight.Medium)
+        }
+    }
+}
+
+@Composable
+private fun SummaryCard(d: FoodData, open: Boolean, toggle: () -> Unit, ring: @Composable () -> Unit, modifier: Modifier) {
+    val P = LocalPalette.current; val s = d.sum
     Column(modifier.fillMaxWidth().card().animateContentSize(Springs.medium()).padding(14.dp)) {
         if (!open) {
             Row(Modifier.fillMaxWidth().squish("${fmt(s.left)} kcal ${if (s.over) "over" else "left"}. Show the whole day", sink = 0.98f) { toggle() }, verticalAlignment = Alignment.CenterVertically) {
-                Ring(s.f, fc, 46.dp, 6.dp, glow = false)
+                ring()
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Roll("left${d.k}", s.left, 22.sp, P.ink)
@@ -431,15 +432,7 @@ private fun SummaryCard(d: FoodData, acts: FoodActs, modifier: Modifier) {
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Ring(s.f, fc, 118.dp, 9.dp, modifier = Modifier.squish("Slosh", sink = 0.94f) {
-                    scope.launch { slosh.snapTo(7f); slosh.animateTo(0f, spring(dampingRatio = 0.18f, stiffness = 45f)) }
-                }) {
-                    Liquid(s.f.coerceIn(0f, 1f), fc, slosh, Modifier.fillMaxSize().padding(13.dp))
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Roll("left${d.k}", s.left, 25.sp, P.ink)
-                        Txt("kcal ${if (s.over) "over" else "left"}", 11.sp, P.soft, FontWeight.Medium)
-                    }
-                }
+                ring()
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Kv("Eaten", fmt(s.eaten), "")
@@ -531,7 +524,7 @@ private fun ProteinBlocks(day: String, b: BlocksV) {
                     val on = n < b.full; val part = n == b.full && b.part > 0f
                     val isNew = (on || part) && n >= now - fresh
                     val drop = remember(day, n, isNew) { Animatable(if (isNew) 0f else 1f) }
-                    LaunchedEffect(day, n, isNew) { if (isNew) { delay(45L * (n - (now - fresh)).coerceAtLeast(0)); drop.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 520f)) } }
+                    LaunchedEffect(day, n, isNew) { if (isNew) { delay(45L * (n - (now - fresh)).coerceAtLeast(0)); drop.animateTo(1f, Springs.bouncy()) } }
                     val past = n >= kotlin.math.ceil(b.at.toDouble()).toInt()
                     val col = if (past) P.pro.copy(alpha = 0.6f) else P.pro
                     Box(
@@ -722,11 +715,11 @@ private fun FoodRow(d: FoodData, m: FMealV, r: RowV, acts: FoodActs) {
                                     scope.launch {
                                         if (right) {
                                             // Again: it goes most of the way, and comes back as the copy is made.
-                                            dx.animateTo(w * 0.55f, spring(dampingRatio = 1f, stiffness = 700f), initialVelocity = vx)
+                                            dx.animateTo(w * 0.55f, Springs.gone(), initialVelocity = vx)
                                             acts.swipe("fagain", row.i, row.id)
-                                            dx.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = 300f))
+                                            dx.animateTo(0f, Springs.bouncy())
                                         } else {
-                                            dx.animateTo(-w * 1.1f, spring(dampingRatio = 1f, stiffness = 500f), initialVelocity = vx)
+                                            dx.animateTo(-w * 1.1f, Springs.gone(), initialVelocity = vx)
                                             gone.animateTo(0f, Springs.heavy())
                                             acts.swipe("fdelrow", row.i, row.id)
                                             // Gone from the page, the row is gone from here too and this never runs.
@@ -735,7 +728,7 @@ private fun FoodRow(d: FoodData, m: FMealV, r: RowV, acts: FoodActs) {
                                             dx.snapTo(0f); gone.animateTo(1f, Springs.medium())
                                         }
                                     }
-                                } else scope.launch { dx.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = 420f), initialVelocity = vx) }
+                                } else scope.launch { dx.animateTo(0f, Springs.bouncy(), initialVelocity = vx) }
                             }
                             // A tap (or a long press): everything about the entry.
                             0 -> acts.go(Go.act("fedit", "i" to row.i.toString()))

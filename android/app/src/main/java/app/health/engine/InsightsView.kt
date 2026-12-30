@@ -15,7 +15,7 @@ class InsightsView(val F: Facts) {
     private val I get() = F.I
     private val M get() = I.M
     private val R get() = Ref.get
-    private val W = Week(F)
+    val W = Week(F)
     private val H = HeartView(F)
     private fun sec(n: String) = M.sec(n)
     private val today get() = M.today
@@ -63,7 +63,7 @@ class InsightsView(val F: Facts) {
 
     // ---------- the brief ----------
     /** The burn's bar (ui.js burnSureData). */
-    private fun burnSure(E: Energy.Result): Map<String, Any?>? {
+    fun burnSure(E: Energy.Result): Map<String, Any?>? {
         if (E.unclean) return linkedMapOf("f" to 0, "l" to R.noClean)
         if (E.e == null || E.conf == "calibrating") return sureData(0.9, "Estimated by formula while your own burn is learned: about ±15%")
         val h = 1.96 * E.sd!!
@@ -106,6 +106,7 @@ class InsightsView(val F: Facts) {
     fun brief(): Map<String, Any?> {
         val (range, tiles) = briefWeek()
         val B = W.brief(); val P = W.brief(Days.shift(today, -7))
+        val none = if (B.nMore + B.nCut + B.nKeep > 0) null else "Not enough logged yet." // nothing graded: nothing to say of any band
         fun list(cls: String, h: String, a: List<Week.Line>, all: Int, empty: String) = linkedMapOf(
             "cls" to cls, "h" to h, "of" to (if (all > a.size) "${a.size} of $all" else ""), "empty" to (if (a.isNotEmpty()) "" else empty),
             "items" to a.map { x -> linkedMapOf("href" to "#why-${x.ev}", "t" to p(x.t), "v" to p(x.v), "lv" to (R.evidLv[x.ev] ?: 0), "chg" to change(x, P, if (cls == "more") "up" else "down")) })
@@ -114,12 +115,11 @@ class InsightsView(val F: Facts) {
             val lvl = d == null || abs(d) <= abs(pl!!.n!!.v) * 0.03
             linkedMapOf("href" to "#why-${x.ev}", "t" to p(x.t), "s" to p("${x.v}${if (pl != null) "; last week ${pl.v}" else ""}"), "arr" to if (lvl) "" else if (d!! > 0) "↑" else "↓")
         }
-        val missing = B.read.filter { it.second == 0 }.map { it.first }
         return linkedMapOf(
             "range" to range, "tiles" to tiles,
-            "lists" to listOf(list("more", "Do more", B.more, B.nMore, "Nothing below its evidence band."), list("cut", "Cut down", B.cut, B.nCut, "Nothing over its band.")),
-            "keep" to linkedMapOf("items" to keep, "more" to (if (B.nKeep > B.keep.size) "+${B.nKeep - B.keep.size}" else ""), "empty" to (if (B.keep.isNotEmpty()) "" else "Nothing in its best band yet.")),
-            "bread" to if (missing.isNotEmpty()) "Nothing read in 4 weeks from: ${missing.joinToString(", ")}." else "",
+            "lists" to listOf(list("more", "Do more", B.more, B.nMore, none ?: "Nothing below its evidence band."), list("cut", "Cut down", B.cut, B.nCut, none ?: "Nothing over its band.")),
+            "keep" to linkedMapOf("items" to keep, "more" to (if (B.nKeep > B.keep.size) "+${B.nKeep - B.keep.size}" else ""), "empty" to (if (B.keep.isNotEmpty()) "" else none ?: "Nothing in its best band yet.")),
+            "gaps" to F.missingData(),
             "lines" to listOfNotNull(expLine(), if (linksHold()) null else linksLine()),
             "grades" to why("markers", "Grades"),
         )
@@ -164,11 +164,13 @@ class InsightsView(val F: Facts) {
         val wks = waists.keys.sorted().filter { G == null || it >= G.to }; val waist = P.waistNow; val cut = P.cut
         val dWaist = if (wks.size >= 2) (waists[wks.last()] as Double) - (waists[wks.first()] as Double) else null
         val since = (listOf(if (weighed) "${sign(dW, 1)} kg" else "no weigh-ins yet") + listOfNotNull(dWaist?.let { "${sign(it, 1)} cm waist" })).joinToString(", ")
-        val read = if (dW > -0.5) "Too early to read" else if (St == null || wks.isEmpty()) "Needs a waist measurement and two sessions per lift to read"
+        val read = if (dW > -0.5) "Too early to read"
+            else if (!M.ogOn() && dWaist != null) (if (dWaist < 0) "Weight and waist are both down, as fat loss should look" else "Weight is down but your waist is not; give it two more weeks")
+            else if (!M.ogOn()) "Needs two waist measurements to read" else if (St == null || wks.isEmpty()) "Needs ${listOfNotNull("a waist measurement".takeIf { wks.isEmpty() }, "two sessions per lift".takeIf { St == null }).joinToString(" and ")} to read"
             else if (St.pct >= -2 && dWaist != null && dWaist < 0) "Consistent with fat loss, muscle held" else if (St.pct < -5) "Weight is falling with strength: muscle at risk" else "Mixed signals; give it two more weeks"
         val hist = E.hist.takeLast(120); val days = hist.map { it.k }
         val dots = LinkedHashMap<String, Pair<Double, Boolean>>(); for (k in days) (weights[k] as? Double)?.let { dots[k] = it to false }
-        val line = LinkedHashMap<String, Double>(); for (h in hist) line[h.k] = h.w
+        val line = LinkedHashMap<String, Double>(); for (h in hist) if (weights.keys.any { it <= h.k && Days.gap(it, h.k) <= 7 }) line[h.k] = h.w
         val look = { k: String -> if (dots[k] != null || line[k] != null) "${label(k)}${dots[k]?.let { " · ${kg(it.first)} kg" } ?: ""}${line[k]?.let { " · trend ${r1(it)}" } ?: ""}" else "" }
         val bf = M.energy.bodyFat(today); val h = pf["h"] as Double
         val manual = ((sec("manual")["weights"]) as? J).orEmpty()
