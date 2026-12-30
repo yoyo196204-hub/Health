@@ -217,11 +217,10 @@ fun PgCards(d: PageData, go: (Go) -> Unit, from: Int = 0) {
         d.blocks.forEach { b -> if (out.isEmpty() || (b is PgBlock.Head && !b.small)) out.add(mutableListOf()); out.last().add(b) }
         out
     }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        cards.forEachIndexed { n, blocks ->
-            Column(Modifier.fillMaxWidth().arrive(from + n).card().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                blocks.forEach { b -> Block(b, a) }
-            }
+    // Each is a card of its own to the layout they stand in (Shell.kt Cards).
+    cards.forEachIndexed { n, blocks ->
+        Column(Modifier.fillMaxWidth().arrive(from + n).card().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            blocks.forEach { b -> Block(b, a) }
         }
     }
 }

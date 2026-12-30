@@ -62,6 +62,9 @@ class Core(internal val ph: Phone, raw: String?) {
         while (sent.size > 4) sent.remove(sent.firstKey())
         ph.write(t, n); ph.web("core", mapOf("seq" to seqHi))
     }
+    private var saveErr: String? = null
+    /** Whether the last save reached the phone's storage (Vault.kt): when it did not, every tab says so until one does. */
+    fun saving(err: String?) { if ((err == null) != (saveErr == null)) step { saveErr = err; if (err != null) buzz("warn") else toast("Saving works again") } }
     /** The page has read the state saved here with this number. */
     fun pageRead(seq: Long) { val t = sent[seq] ?: return; had = t; ahead = sent.lastKey() != seq || dirty; sent.headMap(seq, true).clear() }
     /** The page saved: taken as it is when it had everything saved here, else the two are merged and handed back. */
@@ -258,6 +261,7 @@ class Core(internal val ph: Phone, raw: String?) {
         }
         if (over != null) over.draw().let { if (it != null) m["sheet"] = it else pop = null }
         else if (kind(at) == "why") m["sheet"] = why(key(at))
+        if (saveErr != null) m["saveErr"] = SAVE_ERR
         m["youDue"] = dev.youDue; m["haptics"] = str("haptics").ifEmpty { "full" }
         m["motion"] = str("motion") == "full" || (str("motion") != "reduced" && ph.call("still") != true)
         return m
@@ -290,6 +294,7 @@ class Core(internal val ph: Phone, raw: String?) {
     }
 
     companion object {
+        const val SAVE_ERR = "Not saved to the phone yet. It tries again every 30 seconds; free some space if the phone is full."
         val TABS = listOf("today", "food", "recovery", "review", "me")
         private val ALIAS = mapOf("heart" to "recovery", "trend" to "review", "insights" to "review", "train" to "today", "training" to "today", "diary" to "food")
         private val OVER = listOf("sheet", "add", "day", "watch", "page")

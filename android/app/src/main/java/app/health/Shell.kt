@@ -67,6 +67,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -108,6 +110,7 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     var page by mutableStateOf<PageData?>(null)
     /** The backup needs you: a dot on the face at the top of each screen. */
     var youDue by mutableStateOf(false)
+    var saveErr by mutableStateOf("")
     var haptics by mutableStateOf("full")
     var motion by mutableStateOf(true)
     var dark by mutableStateOf(false)
@@ -127,6 +130,7 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
         if (o.has("wide")) wide = o.optBoolean("wide", false)
         haptics = o.optString("haptics", "full")
         youDue = o.optBoolean("youDue", false)
+        saveErr = o.optString("saveErr")
         motion = o.optBoolean("motion", true)
         // Only a Today whose figures changed is taken: a new object each time redrew the whole screen on every message.
         o.optJSONObject("today")?.let { t ->
@@ -325,6 +329,30 @@ const val PAGE_MAX_DP = 640
  */
 fun Modifier.column(): Modifier = this.fillMaxHeight().widthIn(max = 760.dp).fillMaxWidth()
 
+/** A tab's own width: the whole phone, and on a tablet room for two columns of cards (Cards). */
+private fun Modifier.tabColumn(): Modifier = this.fillMaxHeight().widthIn(max = 1240.dp).fillMaxWidth()
+
+/**
+ * A tab's cards, 12 dp apart: one under another on a phone, and in two columns where there is room for both, each card
+ * going under the shorter one. The first [head] keep the whole width. It asks only how wide it is, so turning the
+ * tablet or splitting the screen needs nothing of its own.
+ */
+@Composable
+internal fun Cards(modifier: Modifier = Modifier, head: Int = 0, content: @Composable () -> Unit) = Layout(content, modifier) { items, c ->
+    val gap = 12.dp.roundToPx(); val w = c.maxWidth; val two = w >= 840.dp.roundToPx(); val half = (w - gap) / 2
+    val y = intArrayOf(0, 0); val at = ArrayList<Pair<Int, Int>>(items.size)
+    val placed = items.mapIndexed { i, m ->
+        val full = !two || i < head
+        val p = m.measure(Constraints(maxWidth = if (full) w else half))
+        val col = if (full || y[0] <= y[1]) 0 else 1; val top = if (full) maxOf(y[0], y[1]) else y[col]
+        at.add((if (col == 0) 0 else half + gap) to top)
+        val next = if (p.height == 0) top else top + p.height + gap
+        if (full) y.fill(next) else y[col] = next
+        p
+    }
+    layout(w, (maxOf(y[0], y[1]) - gap).coerceAtLeast(c.minHeight)) { placed.forEachIndexed { i, p -> p.placeRelative(at[i].first, at[i].second) } }
+}
+
 private data class Tab(val id: String, val label: String, val icon: String, val colour: (Palette) -> Color)
 private val TABS = listOf(
     Tab("today", "Today", "today") { it.accent }, Tab("food", "Food", "food") { it.fuel },
@@ -381,9 +409,11 @@ fun Shell(a: MainActivity, s: ShellState) {
                     .graphicsLayer { val k = depth * (1f - back.value); translationX = -size.width * 0.22f * k; scaleX = 1f - 0.04f * k; scaleY = scaleX }
                     .drawWithContent { drawContent(); val k = depth * (1f - back.value); if (k > 0.01f) drawRect(Color.Black, alpha = 0.28f * k) }
                     .background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
-                    .windowInsetsPadding(bars), contentAlignment = Alignment.TopCenter) { Box(Modifier.column()) {
+                    .windowInsetsPadding(bars), contentAlignment = Alignment.TopCenter) { Box(Modifier.tabColumn()) {
                     val shown = remember { mutableStateOf("today") }
                     if (under != null) shown.value = under
+                    Column {
+                    if (s.saveErr.isNotEmpty()) SaveStrip(s.saveErr)
                     // From one native tab to the other, the new one slides in from the side its tab is on.
                     AnimatedContent(
                         targetState = shown.value, label = "tab",
@@ -402,6 +432,7 @@ fun Shell(a: MainActivity, s: ShellState) {
                             "me" -> (s.you ?: kYou.value)?.let { YouScreen(it, s.again) { g -> a.go(g) } }
                             else -> (s.today ?: kToday.value)?.let { TodayScreen(it, s.again, go = { g -> a.go(g) }) }
                         }
+                    }
                     }
                     Fab(s.opening, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 64.dp + 16.dp)) {
                         if (!s.opening) {
@@ -542,6 +573,15 @@ private fun Fab(opening: Boolean, modifier: Modifier, tap: () -> Unit) {
         }.graphicsLayer { shadowElevation = 10f * density; shape = RoundedCornerShape(20.dp); clip = true }.background(P.accent),
         contentAlignment = Alignment.Center,
     ) { Icon("plus", P.onAccent, 26.dp, 2.6f, Modifier.graphicsLayer { rotationZ = turn }) }
+}
+
+/** Over every tab while your changes are not reaching the phone's storage: it goes by itself once they do. */
+@Composable
+internal fun SaveStrip(t: String) {
+    val P = LocalPalette.current
+    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).background(P.bad.copy(alpha = 0.14f), RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 10.dp)) {
+        Txt(t, 13.5.sp, P.ink, FontWeight.SemiBold)
+    }
 }
 
 /** A toast in the shell, for what the page said while Today is up: it rises on a spring, and Undo is one tap. */

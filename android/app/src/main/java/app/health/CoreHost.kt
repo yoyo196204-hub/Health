@@ -88,6 +88,7 @@ class CoreHost(private val a: MainActivity) : Phone {
     override fun toast(msg: String, ms: Long, label: String) { said = msg to System.currentTimeMillis(); val t = JSONObject().put("msg", msg).put("ms", ms).put("label", label).toString(); a.main.post { a.shell.takeToast(t) } }
     private val timers = ConcurrentHashMap<String, ScheduledFuture<*>>()
     override fun after(ms: Long, key: String, fn: () -> Unit) { timers.remove(key)?.cancel(false); timers[key] = ex.schedule({ core?.let { c -> guard { c.later(fn) } } }, ms, TimeUnit.MILLISECONDS) }
+    init { a.vault.saved = { err -> run { it.saving(err) } } }
     override fun write(text: String, seq: Long) = a.vault.write(text, seq)
     override fun web(event: String, data: Map<String, Any?>) { if (event == "back") a.main.post { if (a.web.canGoBack()) a.web.goBack() } else a.emit(event, JsonText.write(data)) }
     override fun call(name: String, vararg x: Any?): Any? = when (name) {

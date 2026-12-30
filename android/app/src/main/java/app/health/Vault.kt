@@ -1,15 +1,14 @@
 package app.health
 
 import android.content.Context
+import app.health.engine.StateFile
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
 import java.io.File
-import java.io.FileOutputStream
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * Where your data lives in the app: plain files in the app's private storage (filesDir/vault), with no size limit
@@ -25,26 +24,22 @@ import java.util.concurrent.Executors
  */
 class Vault(private val ctx: Context, private val emit: (String, String) -> Unit) {
     private val dir = File(ctx.filesDir, "vault").apply { mkdirs() }
-    private val days = File(dir, "days").apply { mkdirs() }
-    private val months = File(dir, "months").apply { mkdirs() }
-    private val guards = File(dir, "guard").apply { mkdirs() }
+    private val keep = StateFile(dir)
+    private val days = keep.days; private val months = keep.months; private val guards = keep.guards
     private val firsts = File(dir, "first").apply { mkdirs() }
     private val recs = File(dir, "rec").apply { mkdirs() }
     private val bin = File(recs, "bin").apply { mkdirs() }
-    private val state = File(dir, "state.json")
-    private val io = Executors.newSingleThreadExecutor()
+    private val state = keep.file
+    private val io = Executors.newSingleThreadScheduledExecutor()
+    /** Whether a failed save already has its next try set: one at a time, however many saves fail. Used on [io] only. */
+    private var retrying = false
+    /** Told after every save: null when it is on the disk, else why not. */
+    @Volatile var saved: (String?) -> Unit = {}
     private val lock = Any()
     @Volatile private var pending: Pair<String, Long>? = null
     @Volatile private var lastSeq = -1L
 
-    private fun day(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate()
-
-    /** Atomic write: temp file, fsync, rename. */
-    private fun atomic(f: File, text: String) {
-        val tmp = File(f.parentFile, f.name + ".tmp")
-        FileOutputStream(tmp).use { it.write(text.toByteArray()); it.fd.sync() }
-        if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw IllegalStateException("rename failed") }
-    }
+    private fun atomic(f: File, text: String) = StateFile.atomic(f, text)
 
     // ---------- the native side taking over (engine/Handover.kt) ----------
     private val takeover = app.health.engine.Handover(dir)
@@ -85,38 +80,27 @@ class Vault(private val ctx: Context, private val emit: (String, String) -> Unit
     /** Blocks until everything queued is on the disk: called when the app goes to the background. */
     fun flush() { try { io.submit { drain() }.get() } catch (e: Exception) { } }
 
-    private fun drain() = synchronized(lock) {
+    private fun drain(): Unit = synchronized(lock) {
         val (json, seq) = pending ?: return@synchronized
         pending = null
         try {
-            if (state.exists()) {
-                val was = day(state.lastModified())
-                // The day's first write: keep the last state of the earlier day.
-                if (was != LocalDate.now()) {
-                    val d = File(days, "$was.json")
-                    if (!d.exists()) state.copyTo(d, true)
-                    val m = File(months, "${was.toString().take(7)}.json")
-                    if (!m.exists()) state.copyTo(m, true)
-                    prune(days, 14); prune(months, 24)
-                }
-                // Losing more than half the data in one write is kept recoverable whatever caused it.
-                if (state.length() > 20_000 && json.length < state.length() / 2) {
-                    state.copyTo(File(guards, "${System.currentTimeMillis()}.json"), true); prune(guards, 5)
-                }
-            }
-            atomic(state, json)
+            keep.save(json)
             // Read back: what is on the disk must be exactly what was sent.
             val ok = state.length() == json.toByteArray().size.toLong()
             lastSeq = seq
             emit("vault", JSONObject().put("ok", ok).put("seq", seq).put("bytes", state.length()).put("at", System.currentTimeMillis()).toString())
+            if (!ok) throw IllegalStateException("what was saved could not be read back")
+            saved(null)
         } catch (e: Exception) {
             emit("vault", JSONObject().put("ok", false).put("seq", seq).put("err", e.message ?: "write failed").toString())
+            // Kept, and tried again by itself, unless something newer is already waiting.
+            if (pending == null) pending = json to seq
+            saved(e.message ?: "write failed")
+            if (!retrying) try {
+                io.schedule({ retrying = false; drain() }, 30, TimeUnit.SECONDS); retrying = true
+            } catch (x: java.util.concurrent.RejectedExecutionException) { /* closing */ }
         }
     }
-    private fun prune(d: File, keep: Int) {
-        d.listFiles { f -> f.name.endsWith(".json") }?.sortedByDescending { it.name }?.drop(keep)?.forEach { it.delete() }
-    }
-
     /** Restore points, newest first: what each is, when, and how big. */
     fun points(): String {
         val a = JSONArray()

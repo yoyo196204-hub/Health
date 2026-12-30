@@ -170,7 +170,7 @@ fun InsightsScreen(d: InsightsData, again: Int, go: (Go) -> Unit) {
                 (slideInHorizontally(Springs.medium()) { dir * it / 4 } + fadeIn(tween(180))) togetherWith (slideOutHorizontally(Springs.medium()) { -dir * it / 5 } + fadeOut(tween(110)))
             },
         ) { s ->
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Cards(head = if (s == "brief") 1 else 0) {
                 if (s == "body") d.body?.let { BodyCard(it, go, Modifier.arrive(3)) }
                 else if (s != "brief") d.page?.let { PgCards(it, go, from = 3) }
                 else d.brief?.let { b ->

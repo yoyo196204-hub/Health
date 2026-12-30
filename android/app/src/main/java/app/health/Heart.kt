@@ -274,7 +274,7 @@ fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
                     (slideInHorizontally(Springs.medium()) { dir * it / 4 } + fadeIn(tween(180))) togetherWith (slideOutHorizontally(Springs.medium()) { -dir * it / 5 } + fadeOut(tween(110)))
                 },
             ) { s ->
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Cards {
                     if (s == "cardio") {
                         // Cardio is the page's own cards, read off it; until they arrive the part shows nothing but the bar.
                         d.cardio?.let { PgCards(it, go, from = 2) }
@@ -941,7 +941,7 @@ fun ScrubChart(c: ChartV, h: Dp) {
                 drawRoundRect(bc, Offset(X(i.toFloat()) - bw / 2, bot - hh), Size(bw, hh), CornerRadius(min(bw / 2, 3.dp.toPx())))
             }
             if (c.line.size > 1) {
-                val p = Path(); c.line.forEachIndexed { j, (i, v) -> if (j == 0) p.moveTo(X(i.toFloat()), Y(v)) else p.lineTo(X(i.toFloat()), Y(v)) }
+                val p = Path(); c.line.forEachIndexed { j, (i, v) -> if (j == 0 || i - c.line[j - 1].first > 7) p.moveTo(X(i.toFloat()), Y(v)) else p.lineTo(X(i.toFloat()), Y(v)) }
                 val shown = if (draw.value >= 1f) p else Path().also { out -> val m = PathMeasure(); m.setPath(p, false); m.getSegment(0f, m.length * draw.value, out, true) }
                 drawPath(shown, col, style = Stroke(2.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
