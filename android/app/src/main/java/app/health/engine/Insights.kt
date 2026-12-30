@@ -207,6 +207,24 @@ class Insights(val M: Model, val zone: ZoneId = ZoneId.systemDefault()) {
     private fun tagOn(k: String, t: String): Boolean? = (sec("tags")[k] as? List<Any?>)?.contains(t)
     private fun sessionsVig(k: String) = M.sessions(k).sumOf { ((it.z.getOrNull(2) ?: 0.0) + (it.z.getOrNull(3) ?: 0.0)) / 60 }
     private fun dayKnown(k: String) = M.validDay(k) != false || has("lifts", k) || ((sec("cardio")[k] as? List<Any?>)?.isNotEmpty() ?: false)
+    /** insights.js linesUp(): what the last two days hold that is known to move the heart signals, when one is off. */
+    fun linesUp(k: String = M.today): String {
+        val why = M.readiness(k).why
+        if (why.none { it.kind != "sleep" }) return ""
+        val prev = listOf(shift(k, -1), shift(k, -2)); val out = ArrayList<String>()
+        fun tagged(t: String, ds: List<String>) = ds.any { tagOn(it, t) == true }
+        if (tagged("ill", listOf(k, prev[0]))) out.add("feeling ill")
+        prev.firstOrNull { sessionsVig(it) >= 20 || (setsOn(it) ?: 0.0) >= 15 }?.let { out.add("a hard session on ${Facts.dateLabel(it)}") }
+        val late = (listOf(k) + prev).maxOf { d ->
+            val v = onsetDev(d); val on = sec("sleepx").m(d).d("on")
+            if (v == null || on!! < Stats.median(range(28, shift(d, -1)).mapNotNull { sec("sleepx").m(it).d("on") })!!) 0.0 else v
+        }
+        if (late >= 1) out.add("a night begun ${Model.jsStr(Model.r1(late))} h late")
+        if (tagged("alc", prev)) out.add("alcohol")
+        if (tagged("str", prev)) out.add("a stressful day")
+        if (out.isNotEmpty()) return "Lines up with ${out.take(2).joinToString(" and ")}."
+        return if (prev.all(::dayKnown) && why.none { it.kind == "sleep" }) "Nothing you logged in the last two days explains it." else ""
+    }
     private fun dayLoadOf(k: String) = M.sessions(k).sumOf { it.load.load ?: 0.0 }
     class Factor(val id: String, val x: String, val yes: String, val no: String, val test: String, val f: (String) -> Boolean?)
     fun hrvFactors(days: List<String>): List<Factor> {

@@ -10825,6 +10825,24 @@
     }
    ]
   },
+  "evid": {
+   "kcal": "Resting energy by Mifflin-St Jeor: <b>1,741 kcal</b>. Daily burn by formula, from steps and training: <b>2,230 kcal</b>. Burn learned from your scale and your log: <b>2,008 kcal</b>, ±195 (95%).<br><br>The equation misses by 10–15% in individuals, so the target moves from the formula to your own burn as its interval narrows: today it leans <b>100%</b> on your data (fully once its standard error is 150 kcal or less). Until then it may pull at most 25% from the formula; after that your own burn is used as measured.<br><br>Daily burn <b>2,008</b> less a deficit of <b>502</b> gives <b>1,600 kcal</b>. The deficit is your pace times the energy in a kilogram of <i>your</i> change (7,466 kcal/kg, see <a class=\"why\" href=\"#why-burn\">the burn</a>). Your target is held at <b>1,600 kcal</b> until Monday, so it does not wobble with each day's steps. <a class=\"why\" href=\"#why-lock\">Why weekly</a>",
+   "rate": "Losing 0.7% of body weight a week while lifting preserved and slightly increased lean mass. Losing 1.4% a week did not, and the slower group gained more strength. Reviews of dieting lifters land on 0.5–1% a week.<br><br>Your pace is <b>steady</b>: 0.6% a week, about 0.6 kg. Change it in You › Goal. If the trend drops faster than 1% a week, the app tells you to eat more.",
+   "protein": "Muscle gain from resistance training stops improving above about 1.6 g of protein per kg a day. Fat mass does not need protein, so the app uses an adjusted weight of 78 kg: 1.6 × 78 ≈ <b>125 g</b>. In a deficit, higher protein plus lifting kept more lean mass in a controlled trial.<br><br>Two plates of poli, bhaji and varan give about 30–40 g. That gap is why whey, soya, usal and dahi carry this plan.",
+   "spread": "Muscle protein synthesis responds to each meal, and about 0.4 g per kg per meal saturates the response. Spread across three or four meals, that is <b>30 g</b> at each main meal for you. A 15 g breakfast and a 70 g dinner add up to the same total but give the muscle fewer chances to build.<br><br>The daily total matters most; spreading it is the refinement.",
+   "project": "Each waist measurement is paired with your smoothed weight on that day, and a straight line is fitted through the pairs. So far your waist has moved <b>0.6 cm per kg</b> (5 measurements). Projecting forward assumes the line stays straight and the current rate holds; both drift, so the dates move as you log. The range under each date is the 95% interval of the weight trend’s rate over 21 days.",
+   "steps": "Mortality fell steadily with more daily steps and levelled off around 8,000–10,000 in adults under 60, and the benefit began well below that. So the goal starts where you are: the median of your last 28 days (<b>3,690</b>), leaving out days the watch was off and counts that look broken. About every fortnight, if you met it on most days (6 in 10 or more), it rises by an eighth. If not, it holds. It never falls below where it began and stops at 10,000, where the curve is flat. You can fix it yourself in You › Goal. Today it is <b>10,000</b>.",
+   "lift": "Muscle growth rises with weekly sets per muscle, and training a muscle at least twice a week beats once. Your programme is <b>full body, three days</b>, trained in openGym from the plan file Health makes. Stop 1–3 reps short of failure. <a class=\"why\" href=\"#why-block\">How the block is set up</a><br><br>With shoulder care on, pressing is neutral-grip or angled, laterals stop at shoulder height, and overhead pressing and flyes are swapped for movements that never reach the provocative end range.",
+   "trimp": "Each session's load is Edwards' zone TRIMP, a simple form of Banister's training impulse: minutes at 50–59% of maximum heart rate count once, 60–69% twice, and so on up to five times at 90% and above. Your maximum is <b>171</b> bpm (from your age, until the strap sees higher).<br><br>Only heart rate that is really there counts: the strap's trace, or the watch's once it has been matched to the strap. A session without either, lifting logged with no timed workout, or a strap session saved before traces were kept, is left out and named, not guessed.<br><br>The last 7 days are shown beside your usual week over the last four, and monotony (Foster: the week's average daily load divided by its spread; above about 2, every day is alike) as context. The ratio of this week to the usual is not shown as an injury risk: re-analysis found that reading does not hold up.",
+   "zones": "Intensity is a share of your heart-rate reserve, the gap between resting and maximum (Karvonen): moderate is 40–59%, vigorous 60–89%. For you: moderate <b>118–134</b>, vigorous <b>135–161</b> bpm.<br><br>Maximum: <b>171</b> by 208 − 0.7 × age; formulas miss by about 10 bpm either way, so the first workout that goes higher replaces it. Resting: <b>82</b>, from the watch, corrected to the strap.<br><br>WHO advises 150–300 moderate minutes a week, vigorous counting double, and muscle-strengthening on 2 or more days.",
+   "balance": "Intake on complete days, minus the energy your body change represents, is the energy you burn. Health works it out every day with the energy model (<a class=\"why\" href=\"#why-burn\">how</a>), not from a fixed 7,700 kcal per kilogram: at your size a kilogram of change holds about <b>7,466 kcal</b>.<br><br>When the learned burn sits far below the formula (2,230 kcal), unlogged oil, snacks or outside meals are the commonest reason, not a slow metabolism. It does not matter for the target: the target is built on the same log, so it lands where it should either way.",
+   "burn": "Every morning weigh-in and every completely logged day go into a Kalman filter that tracks two hidden numbers: your true weight under the scale's noise, and the energy you burn a day. Weight tomorrow = weight today + (eaten − burned) ÷ the energy in a kilogram of change; the burn itself may drift slowly (adaptation, a new routine).<br><br>A kilogram of change is not 7,700 kcal for everyone: the share that is fat depends on how much fat there is (Forbes), and fat holds 9,440 kcal/kg against 1,816 for lean tissue with its water (Hall). Your body fat, <b>31.8%</b>, comes from your waist and height (Relative Fat Mass, calibrated against DXA in 12,581 adults); so about <b>74%</b> of a change is fat and a kilogram holds <b>7,461 kcal</b>.<br><br>Days without a complete log add uncertainty, not bias. The scale's own day-to-day noise is measured from your weigh-ins (yours: ±0.3 kg). The same principle, run with a metabolic model on weigh-ins alone, came within 40 kcal/d of doubly labelled water on average over two years in the CALERIE trial, and within 215 kcal/d for individuals.<br><br>Within ±195 kcal (95%), from 50 weigh-ins and 54 complete days of food.",
+   "dfa": "During cardio the strap sends every beat-to-beat interval. Every 30 seconds the app takes the last two minutes of them and works out <b>α1</b>, the short-term scaling exponent of detrended fluctuation analysis: how much each beat's timing depends on the ones before. At easy effort the pattern is well correlated (α1 near 1); as effort rises it breaks down, and a value of 0.75 has matched the first ventilatory threshold in recreational runners, people with heart disease, and the first lactate threshold in elite triathletes. 0.5 sits near the second threshold.<br><br>A threshold is estimated only when a session actually crosses 0.75: a straight line of α1 on heart rate through the windows between 0.5 and 1.1, at least six windows, 15 bpm of range and a clear negative relation. Missed beats bias α1, so a window with more than 5% corrected beats is dropped; under 3% the bias is small and the threshold moved by under a beat in testing. A chest strap is needed: wrist sensors do not give true beat-to-beat intervals. The agreement in the studies is within a few beats on average but about ±15 bpm for an individual test, so three estimates that agree are worth more than one.",
+   "rf": "Heart rate and blood pressure each have their own rhythm. At one breathing rate, different for each person and usually between 4.5 and 6.5 breaths a minute, breathing drives both in step and the swing in heart rate is largest: the resonance frequency. It depends mainly on blood volume, so taller people tend to resonate slower, and it is stable over months.<br><br>The finder runs the standard protocol: two minutes at each of 6.5, 6, 5.5, 5 and 4.5 breaths a minute. For each rate it measures the peak-to-trough swing of your heart rate per breath, the main criterion, and the height of the low-frequency peak; the largest swing wins, and a near tie goes to the stronger peak. ",
+   "fitness": "Aerobic fitness (VO2peak) is one of the strongest single predictors of mortality: in 33 cohorts with 102,980 people, each 1 MET higher (3.5 ml/kg/min) went with <b>13% lower all-cause mortality</b>, and below 7.9 METs risk was 70% higher than at 10.9 or more.<br><br>Measuring it takes a maximal treadmill test. The HUNT study measured it directly in 4,260 healthy adults and found that age, waist, resting heart rate and leisure activity together explained 61% of it in men and 56% in women. The app uses that equation, with your waist, your 4-week resting heart rate on one consistent scale, and an activity index built from what you actually did (sessions a week, their median length, how hard by heart rate).<br><br>Today: <b>33 ml/kg/min</b> (9.4 METs). Resting heart rate 82 from 28 days, waist 105.5 cm, 0 sessions a week of about 0 minutes, activity index 0 of 50.<br><br>It is an estimate: 95% of people sit within about ±11 ml/kg/min of it. For tracking <i>change</i> it does better: in an independent cohort retested over years it followed measured changes with an error of 3.6, so the app only calls a change beyond that.",
+   "sjl": "Social jetlag is the gap between the middle of your sleep on free days and on workdays: the shift your body clock goes through every weekend, as if flying across time zones and back. In a population survey of about 65,000 people, more of it went with a higher BMI beyond what sleep length explained.<br><br>The app takes the middle of each night from the watch, compares the nights ending on Saturday and Sunday mornings with the rest, over six weeks: <b>3.1 hours</b>, weekends later (from 12 weekend and 30 weekday nights). Under an hour is small. The fix is a wake-up time on weekends within an hour of weekdays, with morning light.",
+   "msa": "Independent of aerobic activity, muscle-strengthening activity went with 10–17% lower all-cause mortality, heart disease, cancer and diabetes. The curve was J-shaped: the most benefit at about <b>30–60 minutes a week</b>, then fading for mortality at much higher volumes (no harm shown for strength itself). Lifting and cardio together beat either alone.<br><br>The app counts the minutes of your strength workouts over four weeks: <b>0 minutes a week</b> on 0 days."
+  },
   "atw": [
    [
     "egg",
@@ -10882,7 +10900,8 @@
      [
       -9,
       311
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-23",
@@ -10894,7 +10913,8 @@
      [
       -5,
       315
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-24",
@@ -10906,7 +10926,8 @@
      [
       189,
       509
-     ]
+     ],
+     "Lines up with a night begun 2.9 h late."
     ],
     [
      "2026-10-25",
@@ -10918,7 +10939,8 @@
      [
       198,
       518
-     ]
+     ],
+     "Lines up with a night begun 3.1 h late."
     ],
     [
      "2026-10-26",
@@ -10930,7 +10952,8 @@
      [
       9,
       329
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-27",
@@ -10942,7 +10965,8 @@
      [
       5,
       325
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-28",
@@ -10954,7 +10978,8 @@
      [
       10,
       330
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-29",
@@ -10966,7 +10991,8 @@
      [
       5,
       325
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-30",
@@ -10978,7 +11004,8 @@
      [
       3,
       323
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-31",
@@ -10990,7 +11017,8 @@
      [
       194,
       514
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-01",
@@ -11002,7 +11030,8 @@
      [
       196,
       516
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-02",
@@ -11014,7 +11043,8 @@
      [
       -10,
       310
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-03",
@@ -11026,7 +11056,8 @@
      [
       6,
       326
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-04",
@@ -11038,7 +11069,8 @@
      [
       16,
       336
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-05",
@@ -11050,7 +11082,8 @@
      [
       17,
       337
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-06",
@@ -11062,7 +11095,8 @@
      [
       -7,
       313
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-07",
@@ -11074,7 +11108,8 @@
      [
       172,
       492
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-08",
@@ -11086,7 +11121,8 @@
      [
       173,
       493
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-09",
@@ -11098,7 +11134,8 @@
      [
       -1,
       319
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-10",
@@ -11110,7 +11147,8 @@
      [
       -6,
       314
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-11",
@@ -11122,7 +11160,8 @@
      [
       16,
       336
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-12",
@@ -11134,7 +11173,8 @@
      [
       8,
       328
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-13",
@@ -11146,7 +11186,8 @@
      [
       -3,
       317
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-14",
@@ -11158,7 +11199,8 @@
      [
       196,
       516
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-15",
@@ -11170,7 +11212,8 @@
      [
       175,
       495
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-16",
@@ -11182,7 +11225,8 @@
      [
       9,
       329
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-17",
@@ -11194,7 +11238,8 @@
      [
       -8,
       312
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-18",
@@ -11206,7 +11251,8 @@
      [
       13,
       333
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-19",
@@ -11218,7 +11264,8 @@
      [
       -9,
       311
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-20",
@@ -11230,7 +11277,8 @@
      [
       -9,
       311
-     ]
+     ],
+     ""
     ]
    ],
    "links": [
@@ -17119,7 +17167,7 @@
       "value": 1600,
       "lo": null,
       "hi": null,
-      "n": 21,
+      "n": 54,
       "sources": [
        "burn",
        "pace"
@@ -17226,6 +17274,7 @@
       ],
       "confidence": "good",
       "word": "−0.23 kg a week",
+      "recent": 12,
       "since": "2026-09-27"
      },
      "93.4"
@@ -17329,11 +17378,7 @@
     ],
     [
      "kcal",
-     "21 complete days · sure"
-    ],
-    [
-     "weight",
-     "50 weigh-ins · sure"
+     "54 complete days · sure"
     ],
     [
      "stepTarget",
@@ -17354,6 +17399,10 @@
     [
      "experiment",
      "3 days · a rough guide"
+    ],
+    [
+     "weight",
+     "50 weigh-ins · sure"
     ]
    ],
    "burnWords": "Within ±195 kcal (95%), from 50 weigh-ins and 54 complete days of food."
@@ -17955,7 +18004,7 @@
       "target": 1700,
       "f": 0.8764705882352941,
       "targetTxt": "1,700",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "54 complete days · sure",
       "burn": "2,008",
       "burnSure": "54 complete days · sure",
       "macs": [
@@ -18389,7 +18438,7 @@
       "target": 1700,
       "f": 0.9352941176470588,
       "targetTxt": "1,700",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "54 complete days · sure",
       "burn": "2,008",
       "burnSure": "54 complete days · sure",
       "macs": [
@@ -18747,7 +18796,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.37,
        "v": "37",
@@ -19887,7 +19936,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -19922,7 +19971,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.37,
        "v": "37",
@@ -21069,7 +21118,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -21289,7 +21338,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks, sessions.",
+      "gaps": [],
       "lines": [
        {
         "t": "Last caffeine by 2 pm: day 4 of 14",
@@ -21877,7 +21926,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since 27 Sept: −1.3 kg, −0.5 cm waist.",
+      "read": "Needs two sessions per lift to read. Since 27 Sept: −1.3 kg, −0.5 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.62, 15.5 cm above 90",
@@ -22328,7 +22377,7 @@
        "v": "1,700",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "54 complete days · sure"
       },
       {
        "href": "#why-protein",
@@ -22487,7 +22536,7 @@
        "v": "1,700",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "54 complete days · sure"
       },
       {
        "href": "#why-protein",
@@ -22961,7 +23010,7 @@
       "target": 1700,
       "f": 0.8764705882352941,
       "targetTxt": "1,700",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "54 complete days · sure",
       "burn": "2,008",
       "burnSure": "54 complete days · sure",
       "macs": [
@@ -23395,7 +23444,7 @@
       "target": 1700,
       "f": 0.9352941176470588,
       "targetTxt": "1,700",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "54 complete days · sure",
       "burn": "2,008",
       "burnSure": "54 complete days · sure",
       "macs": [
@@ -23753,7 +23802,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.37,
        "v": "37",
@@ -24893,7 +24942,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -24928,7 +24977,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.37,
        "v": "37",
@@ -26075,7 +26124,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -26295,7 +26344,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks, sessions.",
+      "gaps": [],
       "lines": [
        {
         "t": "Last caffeine by 2 pm: day 4 of 14",
@@ -26883,7 +26932,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since 27 Sept: −1.3 kg, −0.5 cm waist.",
+      "read": "Needs two sessions per lift to read. Since 27 Sept: −1.3 kg, −0.5 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.62, 15.5 cm above 90",
@@ -27334,7 +27383,7 @@
        "v": "1,700",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "54 complete days · sure"
       },
       {
        "href": "#why-protein",
@@ -27493,7 +27542,7 @@
        "v": "1,700",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "54 complete days · sure"
       },
       {
        "href": "#why-protein",
@@ -27967,7 +28016,7 @@
       "target": 1700,
       "f": 0.8764705882352941,
       "targetTxt": "1,700",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "54 complete days · sure",
       "burn": "2,008",
       "burnSure": "54 complete days · sure",
       "macs": [
@@ -28401,7 +28450,7 @@
       "target": 1700,
       "f": 0.9352941176470588,
       "targetTxt": "1,700",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "54 complete days · sure",
       "burn": "2,008",
       "burnSure": "54 complete days · sure",
       "macs": [
@@ -28759,7 +28808,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.37,
        "v": "37",
@@ -29899,7 +29948,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -29934,7 +29983,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.37,
        "v": "37",
@@ -31081,7 +31130,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -31301,7 +31350,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks, sessions.",
+      "gaps": [],
       "lines": [
        {
         "t": "Last caffeine by 2 pm: day 4 of 14",
@@ -31889,7 +31938,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since 27 Sept: −1.3 kg, −0.5 cm waist.",
+      "read": "Needs two sessions per lift to read. Since 27 Sept: −1.3 kg, −0.5 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.62, 15.5 cm above 90",
@@ -32340,7 +32389,7 @@
        "v": "1,700",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "54 complete days · sure"
       },
       {
        "href": "#why-protein",
@@ -32499,7 +32548,7 @@
        "v": "1,700",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "54 complete days · sure"
       },
       {
        "href": "#why-protein",
@@ -32973,7 +33022,7 @@
       "target": 1700,
       "f": 0.8764705882352941,
       "targetTxt": "1,700",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "54 complete days · sure",
       "burn": "2,008",
       "burnSure": "54 complete days · sure",
       "macs": [
@@ -33407,7 +33456,7 @@
       "target": 1700,
       "f": 0.9352941176470588,
       "targetTxt": "1,700",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "54 complete days · sure",
       "burn": "2,008",
       "burnSure": "54 complete days · sure",
       "macs": [
@@ -33765,7 +33814,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.37,
        "v": "37",
@@ -34905,7 +34954,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -34940,7 +34989,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.37,
        "v": "37",
@@ -36087,7 +36136,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -36307,7 +36356,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks, sessions.",
+      "gaps": [],
       "lines": [
        {
         "t": "Last caffeine by 2 pm: day 4 of 14",
@@ -36895,7 +36944,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since 27 Sept: −1.3 kg, −0.5 cm waist.",
+      "read": "Needs two sessions per lift to read. Since 27 Sept: −1.3 kg, −0.5 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.62, 15.5 cm above 90",
@@ -37346,7 +37395,7 @@
        "v": "1,700",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "54 complete days · sure"
       },
       {
        "href": "#why-protein",
@@ -37505,7 +37554,7 @@
        "v": "1,700",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "54 complete days · sure"
       },
       {
        "href": "#why-protein",
@@ -37981,7 +38030,7 @@
       "target": 1700,
       "f": 0.8764705882352941,
       "targetTxt": "1,700",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "54 complete days · sure",
       "burn": "2,008",
       "burnSure": "54 complete days · sure",
       "macs": [
@@ -38467,7 +38516,7 @@
       "target": 1700,
       "f": 0.9352941176470588,
       "targetTxt": "1,700",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "54 complete days · sure",
       "burn": "2,008",
       "burnSure": "54 complete days · sure",
       "macs": [
@@ -38825,7 +38874,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.37,
        "v": "37",
@@ -39965,7 +40014,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -40000,7 +40049,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.37,
        "v": "37",
@@ -41147,7 +41196,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -41367,7 +41416,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks, sessions.",
+      "gaps": [],
       "lines": [
        {
         "t": "Last caffeine by 2 pm: day 4 of 14",
@@ -41955,7 +42004,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since 27 Sept: −1.3 kg, −0.5 cm waist.",
+      "read": "Needs two sessions per lift to read. Since 27 Sept: −1.3 kg, −0.5 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.62, 15.5 cm above 90",
@@ -42410,7 +42459,7 @@
        "v": "1,700",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "54 complete days · sure"
       },
       {
        "href": "#why-protein",
@@ -42569,7 +42618,7 @@
        "v": "1,700",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "54 complete days · sure"
       },
       {
        "href": "#why-protein",
@@ -43045,7 +43094,7 @@
       "target": 1700,
       "f": 0.8764705882352941,
       "targetTxt": "1,700",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "54 complete days · sure",
       "burn": "2,008",
       "burnSure": "54 complete days · sure",
       "macs": [
@@ -43531,7 +43580,7 @@
       "target": 1700,
       "f": 0.9352941176470588,
       "targetTxt": "1,700",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "54 complete days · sure",
       "burn": "2,008",
       "burnSure": "54 complete days · sure",
       "macs": [
@@ -43889,7 +43938,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.37,
        "v": "37",
@@ -45029,7 +45078,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -45064,7 +45113,7 @@
       "level": "care",
       "zone": "Go steady",
       "head": "Train, but listen to your body",
-      "sub": "One signal is off. Keep the plan, skip anything extra.",
+      "sub": "Not every signal is at your usual. Keep the plan, skip anything extra.",
       "ring": {
        "f": 0.37,
        "v": "37",
@@ -46211,7 +46260,7 @@
         ],
         "last": 29
        },
-       "hvText": "7-day average 36 ms against its own range of 35–38 ms. Inside range. Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for. Last night: usual for you (z ±0.0).",
+       "hvText": "7-day average 36 ms; usually 35–38 ms. Inside range. Last night: usual for you.",
        "br": null,
        "brText": "0 nights so far; a baseline needs 10 more.",
        "more": "",
@@ -46431,7 +46480,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks, sessions.",
+      "gaps": [],
       "lines": [
        {
         "t": "Last caffeine by 2 pm: day 4 of 14",
@@ -47019,7 +47068,7 @@
         "s": ""
        }
       ],
-      "read": "Needs a waist measurement and two sessions per lift to read. Since 27 Sept: −1.3 kg, −0.5 cm waist.",
+      "read": "Needs two sessions per lift to read. Since 27 Sept: −1.3 kg, −0.5 cm waist.",
       "flag": false,
       "waist": {
        "t": "Waist ÷ height 0.62, 15.5 cm above 90",
@@ -47474,7 +47523,7 @@
        "v": "1,700",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "54 complete days · sure"
       },
       {
        "href": "#why-protein",
@@ -47633,7 +47682,7 @@
        "v": "1,700",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "54 complete days · sure"
       },
       {
        "href": "#why-protein",
@@ -48896,36 +48945,6 @@
       "nMore": 6,
       "nCut": 4,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        28
-       ],
-       [
-        "weigh-ins",
-        25
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        3
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.4,
@@ -49388,36 +49407,6 @@
       "nMore": 6,
       "nCut": 4,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        28
-       ],
-       [
-        "weigh-ins",
-        26
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        10
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.4,
@@ -49880,36 +49869,6 @@
       "nMore": 6,
       "nCut": 4,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        28
-       ],
-       [
-        "weigh-ins",
-        26
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        11
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.4,
@@ -50372,36 +50331,6 @@
       "nMore": 6,
       "nCut": 4,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        24
-       ],
-       [
-        "weigh-ins",
-        20
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        8
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        1
-       ]
-      ],
       "all": [
        {
         "w": 0.4,
@@ -50634,36 +50563,6 @@
      "nMore": 6,
      "nCut": 4,
      "nKeep": 1,
-     "read": [
-      [
-       "food days",
-       28
-      ],
-      [
-       "weigh-ins",
-       25
-      ],
-      [
-       "waists",
-       2
-      ],
-      [
-       "strap checks",
-       0
-      ],
-      [
-       "watch nights",
-       28
-      ],
-      [
-       "step days",
-       28
-      ],
-      [
-       "sessions",
-       0
-      ]
-     ],
      "all": [
       {
        "w": 0.4,
@@ -50893,36 +50792,6 @@
      "nMore": 6,
      "nCut": 4,
      "nKeep": 1,
-     "read": [
-      [
-       "food days",
-       28
-      ],
-      [
-       "weigh-ins",
-       25
-      ],
-      [
-       "waists",
-       1
-      ],
-      [
-       "strap checks",
-       5
-      ],
-      [
-       "watch nights",
-       28
-      ],
-      [
-       "step days",
-       28
-      ],
-      [
-       "sessions",
-       0
-      ]
-     ],
      "all": [
       {
        "w": 0.4,

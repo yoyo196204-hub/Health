@@ -82,10 +82,7 @@ import kotlin.math.sin
 fun TodayScreen(d: TodayData, again: Int, go: (Go) -> Unit) {
     val scroll = rememberScrollState()
     LaunchedEffect(again) { if (again > 0) scroll.animateScrollTo(0, Springs.heavy()) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 14.dp, bottom = 64.dp + 100.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    Cards(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 14.dp, bottom = 64.dp + 100.dp), head = 2) {
         Header(d, go, Modifier.arrive(0))
         NextCard(d.next, go, Modifier.arrive(1))
         Trio(d, go, Modifier.arrive(2))
@@ -393,7 +390,7 @@ private fun WeightCard(d: TodayData, go: (Go) -> Unit, modifier: Modifier) {
             Txt(d.weightToday?.let { "%.1f".format(it) } ?: d.weightTrend, 22.sp, P.ink, FontWeight.Bold, tnum = true, lines = 1)
             Txt(" kg", 13.sp, P.soft, FontWeight.Medium, Modifier.padding(bottom = 3.dp))
         }
-        Txt(d.weightRate ?: "trend after a week", 12.sp, P.soft, lines = 1)
+        Txt(d.weightRate ?: "weigh in for the rate", 12.sp, P.soft, lines = 1)
         if (d.weightToday != null) Txt("trend ${d.weightTrend} kg", 12.sp, P.soft, lines = 1)
         Spacer(Modifier.height(8.dp))
         Spark(d.spark, d.span, P.body, Modifier.fillMaxWidth().height(34.dp))

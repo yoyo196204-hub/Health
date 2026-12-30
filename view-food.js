@@ -7,7 +7,7 @@
 // One concrete suggestion, built from what is actually left today.
 function coach(T, t, k = day) {
   const pLeft = T.protein - t.p, kLeft = T.kcal - t.k, isToday = k === todayKey(), hour = new Date().getHours();
-  if (!t.n) return isToday && hour < 11 ? `Start with ${T.perMeal} g protein: whey, or dahi with chilla.` : `Start with protein: whey, usal or dahi.`;
+  if (!t.n) return isToday && hour < 11 ? `Start with ${T.perMeal} g protein: whey or dahi.` : `Start with protein: whey, usal or dahi.`;
   if (kLeft < -100) return `${fmt(-kLeft)} kcal over. One day does not move the trend; the 7-day average does. Log it and carry on.`;
   if (pLeft <= 8) return t.fb < T.fibre - 8 ? 'Protein done. Fibre is short: a peru, koshimbir, or bhakri instead of poli closes it.' : 'Protein done. Whatever calories remain are yours to spend.';
   const low = isToday ? MEALS.filter(([m]) => m !== 'snack' && totals(k, m).n && totals(k, m).p < T.perMeal * 0.6).map(m => m[1].toLowerCase()) : [];

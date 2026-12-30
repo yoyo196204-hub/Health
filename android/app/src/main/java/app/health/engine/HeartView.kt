@@ -24,12 +24,12 @@ class HeartView(val F: Facts) {
     private fun sec(n: String) = M.sec(n)
     private val today get() = M.today
 
-    /** The phone's side: [am] a morning check is running or due on the strap, or Heart was opened for it; [scr] Usage
+    /** The phone's side: [said] what the strap last said; [am] a morning check is running or due on the strap, or Heart was opened for it; [scr] Usage
      *  access: null not offered, "ask" not allowed yet, "on" allowed. */
     data class Dev(
         val native: Boolean = false, val sub: String = "rec", val zepp: Boolean = false, val gb: Boolean = false, val scr: String? = null,
         val granted: Boolean = false, val am: Boolean = false, val trend: String = "hrv", val pulling: Boolean = false,
-        val strap: Map<String, Any?> = linkedMapOf("on" to false, "rec" to false, "bpm" to null), val sync: Map<String, Any?>? = null,
+        val said: String = "", val strap: Map<String, Any?> = linkedMapOf("on" to false, "rec" to false, "bpm" to null), val sync: Map<String, Any?>? = null,
     )
 
     companion object {
@@ -197,16 +197,16 @@ class HeartView(val F: Facts) {
         if (hv.size + br.size + o2.size < 2 && O.nights.isEmpty() && O.left.isEmpty()) return null
         val wk = sec("wx").keys.sorted(); val vo = wk.reversed().firstOrNull { (wx(it)?.d("vo") ?: 0.0) != 0.0 }; val lastK = wk.lastOrNull()
         val prev = if (lastK != null) range(28, Days.shift(lastK, -1)) else emptyList()
-        fun word(f: String, v: Double): String { val V = Beats.versus(v, prev.map { wx(it)?.get(f) }); return if (V.word != null) " Last night: <b>${V.word}</b> for you (z ${sign(V.z!!, 1)})." else "" }
-        val v7 = when (WH.state) { "low" -> "Below range: a nudge toward an easier day when there is no strap reading."; "high" -> "Above range."; null -> ""; else -> "Inside range." }
+        fun word(f: String, v: Double): String { val V = Beats.versus(v, prev.map { wx(it)?.get(f) }); return if (V.word != null) " Last night: <b>${V.word}</b> for you." else "" }
+        val v7 = when (WH.state) { "low" -> "Below range."; "high" -> "Above range."; null -> ""; else -> "Inside range." }
         val lastHv = lastK?.let { wx(it)?.d("hv") }?.takeIf { it != 0.0 }
         val hvText = if (WH.lo != null && WH.lo != 0.0)
-            "7-day average ${WH.roll?.takeIf { it != 0.0 }?.let { rd(it) + " ms" } ?: DASH} against its own range of ${rd(WH.lo)}–${rd(WH.hi!!)} ms. $v7 Kept apart from the strap's morning check: a different measurement, and one Amazfit has not published a validation for.${lastHv?.let { word("hv", it) } ?: ""}"
+            "7-day average ${WH.roll?.takeIf { it != 0.0 }?.let { rd(it) + " ms" } ?: DASH}; usually ${rd(WH.lo)}–${rd(WH.hi!!)} ms. $v7${lastHv?.let { word("hv", it) } ?: ""}"
             else "${plural(WH.n, "night")} so far; its own range appears after ${WH.need} more."
-        val brText = if (BR.base != null) "Usually ${r1(BR.base)} breaths a minute${BR.now?.let { "; last night ${r1(it)}" } ?: ""}. A rise of 1 or more above your usual, beyond the shaded spread, often comes with infection or fever before you feel it, so it nudges the day's verdict."
+        val brText = if (BR.base != null) "Usually ${r1(BR.base)} breaths a minute${BR.now?.let { "; last night ${r1(it)}" } ?: ""}. A clear rise can be an early sign of illness."
             else "${plural(BR.n, "night")} so far; a baseline needs ${BR.need} more."
         val anyO2 = o2.isNotEmpty() || O.nights.isNotEmpty() || O.left.isNotEmpty()
-        val more = if (anyO2 || vo != null) "${if (anyO2) o2Line(O) else ""} ${vo?.let { "VO2max estimate ${r1(wx(it)!!.d("vo")!!)} (${label(it)}): a watch estimate, useful as a trend over months." } ?: ""}" else ""
+        val more = if (anyO2 || vo != null) "${if (anyO2) o2Line(O) else ""} ${vo?.let { "VO2max estimate ${r1(wx(it)!!.d("vo")!!)} (${label(it)}): a watch estimate." } ?: ""}" else ""
         return linkedMapOf(
             "hv" to chart(days, dots = hv, band = if (WH.lo != null && WH.lo != 0.0) listOf(WH.lo, WH.hi!!) else null, read = { k -> hv[k]?.let { "${label(k)} · ${rd(it.first)} ms" } ?: "" }, c = "sleep"),
             "hvText" to p(hvText),
@@ -225,7 +225,7 @@ class HeartView(val F: Facts) {
             else if (L.avg != null && L.avg < ok["sleepAvg"]!!) "Short: protect sleep before cutting calories."
             else if (Q.band == "low" || Q.band == "verylow" || (L.midSd ?: 0.0) > 60) "A fixed wake time, days off included, is the lever." else ""
         val left = if (L.out > 0) " ${plural(L.out, "night")} left out: watch off during it." else ""
-        val line = if (L.avg != null) "${r1(L.avg)} h a night${if (reg.isNotEmpty()) " · $reg" else ""}.$left $fix" else "Bars under 6 h are marked."
+        val line = if (L.avg != null) "${r1(L.avg)} h a night${if (reg.isNotEmpty()) " · $reg" else ""}.$left $fix" else ""
         val nights = range(7).reversed().filter { sleepOf(it) != null || sx(it) != null }.map { k ->
             val x = sx(k); val V = Beats.versus(sleepOf(k), range(28, Days.shift(k, -1)).map { sleepOf(it) })
             val t = listOf(x?.d("on")?.let { a -> "${hm(a)}–${hm(bedEnd(x, a))}" } ?: "", x?.d("hr")?.takeIf { it != 0.0 }?.let { "sleeping ${rd(it)} bpm" } ?: "").filter { it.isNotEmpty() }.joinToString(" · ")
@@ -255,8 +255,8 @@ class HeartView(val F: Facts) {
                 else linkedMapOf("f" to 0, "v" to DASH, "u" to "", "l" to "learning"),
             "pips" to if (RS.score != null || O != null) RS.signals.map { linkedMapOf("l" to it.label, "on" to it.on) } else emptyList(),
             "parts" to heroParts(RS, d),
-            "why" to Rd.why.map { linkedMapOf("t" to p(it.text), "href" to "#why-${it.kind}") },
-            "note" to "$rests ${if (am != null) "Morning check done · ${r1(am.d("rmssd")!!)} ms." else ""}".trim(), "how" to why("score", "How the number is made"),
+            "why" to Rd.why.map { linkedMapOf("t" to p(it.text), "href" to "#why-${it.kind}") } + (I.linesUp().takeIf { it.isNotEmpty() }?.let { listOf(linkedMapOf("t" to it, "href" to "#why-score")) } ?: emptyList()),
+            "note" to "${d.said} $rests ${if (am != null) "Morning check done · ${r1(am.d("rmssd")!!)} ms." else ""}".trim(), "how" to why("score", "How the number is made"),
             "btn" to if (am != null) null else if (F.strapState().owned) linkedMapOf("t" to "Start morning check", "go" to linkedMapOf("act" to "amstart", "d" to linkedMapOf<String, Any?>()))
                 else if (d.native && appHere(d) && !Rd.night) linkedMapOf("t" to "Sync $app", "go" to linkedMapOf("act" to "zepp", "d" to linkedMapOf<String, Any?>())) else null,
             "hint" to if (Rd.night || !d.native) null else linkedMapOf("t" to "No night synced. Open $app, then pull down here.", "b" to if (appHere(d)) "Open $app" else ""),
@@ -268,7 +268,7 @@ class HeartView(val F: Facts) {
         val nw = sec("wx").size; val ns = sec("steps").size; val cnt = if (nw + ns > 0) max(nw, ns) else 0
         val restS = n(H.rest); val maxS = n(H.max)
         return linkedMapOf(
-            "sub" to if (d.sub == "sleep") "sleep" else "rec", "cardio" to null, "rest" to H.rest,
+            "sub" to if (d.sub == "sleep") "sleep" else "rec", "cardio" to null, "am" to null, "rest" to H.rest,
             "eyebrow" to "Resting ${if (H.restDefault) "~" else ""}$restS · max ${if (H.maxSrc == "formula") "~" else ""}$maxS bpm${if (H.restDefault || H.maxSrc == "formula") " (est.)" else ""}",
             "strap" to d.strap, "sync" to if (d.native) d.sync else null, "pulling" to d.pulling,
             "due" to due, "hero" to hero, "trend" to if (d.trend == "rhr") "rhr" else "hrv", "hrv" to hrv(), "rhr" to rhr(), "ill" to ill(), "sleep" to sleep(d),

@@ -69,7 +69,7 @@ data class KeepV(val href: String, val t: String, val s: String, val arr: String
 data class NavV(val t: String, val s: String, val href: String)
 data class BriefV(
     val range: String, val tiles: List<TileV>, val lists: List<BListV>, val keep: List<KeepV>, val keepMore: String, val keepEmpty: String,
-    val bread: String, val lines: List<NavV>, val grades: LinkV?,
+    val gaps: List<NavV>, val lines: List<NavV>, val grades: LinkV?,
 )
 data class BStatV(val v: String, val u: String, val l: String, val s: String)
 data class AheadV(val l: String, val togo: String, val date: String, val span: String)
@@ -105,7 +105,7 @@ class InsightsData(
                             l.optJSONArray("items").each { x -> BItemV(x.optString("href"), x.optString("t"), x.optString("v"), x.optInt("lv"), chg(x.optJSONObject("chg"))) })
                     },
                     k.optJSONArray("items").each { x -> KeepV(x.optString("href"), x.optString("t"), x.optString("s"), x.optString("arr")) }, k.optString("more"), k.optString("empty"),
-                    b.optString("bread"), b.optJSONArray("lines").each { x -> NavV(x.optString("t"), x.optString("s"), x.optString("href")) }, link(b.optJSONObject("grades")),
+                    b.optJSONArray("gaps").each { x -> NavV(x.optString("t"), x.optString("s"), x.optString("href")) }, b.optJSONArray("lines").each { x -> NavV(x.optString("t"), x.optString("s"), x.optString("href")) }, link(b.optJSONObject("grades")),
                 )
             }
             val body = o.optJSONObject("body")?.let { b ->
@@ -170,7 +170,7 @@ fun InsightsScreen(d: InsightsData, again: Int, go: (Go) -> Unit) {
                 (slideInHorizontally(Springs.medium()) { dir * it / 4 } + fadeIn(tween(180))) togetherWith (slideOutHorizontally(Springs.medium()) { -dir * it / 5 } + fadeOut(tween(110)))
             },
         ) { s ->
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Cards(head = if (s == "brief") 1 else 0) {
                 if (s == "body") d.body?.let { BodyCard(it, go, Modifier.arrive(3)) }
                 else if (s != "brief") d.page?.let { PgCards(it, go, from = 3) }
                 else d.brief?.let { b ->
@@ -305,7 +305,15 @@ private fun BriefCard(b: BriefV, go: (Go) -> Unit, modifier: Modifier) {
             }
             if (b.keepMore.isNotBlank()) Txt(b.keepMore, 12.5.sp, P.soft, FontWeight.SemiBold, lines = 1)
         }
-        if (b.bread.isNotBlank()) { Spacer(Modifier.height(12.dp)); Txt(b.bread, 12.sp, P.faint) }
+        if (b.gaps.isNotEmpty()) {
+            Spacer(Modifier.height(16.dp)); ListHead("?", P.mid, "Not logged", "")
+            b.gaps.forEachIndexed { i, x ->
+                Row(Modifier.fillMaxWidth().arrive(6 + i).squish("${x.t}. ${x.s}", sink = 0.98f, tilt = 0f) { go(Go.href(x.href)) }.padding(start = 30.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { Txt(x.t, 14.sp, P.ink, FontWeight.SemiBold); Txt(x.s, 12.5.sp, P.soft) }
+                    Icon("fwd", P.faint, 14.dp)
+                }
+            }
+        }
     }
 }
 

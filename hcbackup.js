@@ -94,13 +94,21 @@ async function hcBackup(db, onStep = () => {}) {
     for (const [k, a] of Object.entries(all)) { const o = day(k), m = mine[k] || a; if (o) o[key] = round(m[0] / m[1]); }
   };
   await avg('resting_heart_rate_record_table', 'beats_per_minute', 'rh', Math.round, v => v >= 25 && v <= 150);
-  await avg('heart_rate_variability_rmssd_record_table', 'heart_rate_variability_millis', 'hv', r1, v => v > 0 && v <= 300);
+  // HRV and breathing: the readings from the night's main sleep, as the daily sync reads them (HealthReader.kt), and
+  // the day's average only where none fell in one.
+  const night = async (name, field, key, ok) => {
+    await avg(name, field, key, r1, ok);
+    const pts = [];
+    await t(name, r => { const v = r[field]; if (v != null && r.time > 946684800000 && ok(v)) pts.push([r.time, v, isW(pkg(r))]); });
+    hcbNightly(main, pts, day, [key]);
+  };
+  await night('heart_rate_variability_rmssd_record_table', 'heart_rate_variability_millis', 'hv', v => v > 0 && v <= 300);
   await avg('oxygen_saturation_record_table', 'percentage', 'o2', r1, v => v >= 70 && v <= 100);
   // Blood oxygen in the night's main sleep, the watch's own readings where it wrote any.
   const o2 = [];
   await t('oxygen_saturation_record_table', r => { const v = r.percentage; if (v >= 70 && v <= 100 && r.time > 946684800000) o2.push([r.time, v, isW(pkg(r))]); });
   hcbNightO2(main, o2, day);
-  await avg('respiratory_rate_record_table', 'rate', 'br', r1, v => v >= 4 && v <= 40);
+  await night('respiratory_rate_record_table', 'rate', 'br', v => v >= 4 && v <= 40);
   // The day's first weight and body fat (a morning weigh-in), and the day's latest VO2max estimate.
   const firstOf = async (name, field, key, conv, latest = false) => {
     const best = {};
@@ -170,7 +178,7 @@ function hcbNightly(main, pts, day, [km, kc, kl], round = r1) {
   }
   for (const k of Object.keys(by)) {
     const v = mine[k] || by[k], o = day(k);
-    if (o) Object.assign(o, { [km]: round(mean(v)), [kc]: v.length }, kl ? { [kl]: round(Math.min(...v)) } : {});
+    if (o) Object.assign(o, { [km]: round(mean(v)) }, kc ? { [kc]: v.length } : {}, kl ? { [kl]: round(Math.min(...v)) } : {});
   }
 }
 const hcbNightO2 = (main, pts, day) => hcbNightly(main, pts, day, ['o2n', 'o2c', 'o2l']);

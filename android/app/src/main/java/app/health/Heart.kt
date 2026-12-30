@@ -107,7 +107,7 @@ import kotlin.math.roundToInt
 data class ChartV(
     val n: Int, val x: List<String>, val dots: List<Triple<Int, Float, Boolean>>, val line: List<Pair<Int, Float>>,
     val bars: List<Triple<Int, Float, String>>, val band: Pair<Float, Float>?, val goal: Float?, val zero: Boolean, val dp: Int,
-    val c: String, val now: Boolean, val read: List<String>, val last: Int,
+    val c: String, val now: Boolean, val read: List<String>, val last: Int, val ci: List<Pair<Float, Float>> = emptyList(),
 )
 data class TBarV(val i: Int, val a: Float, val b: Float, val off: Boolean)
 data class TimingV(val n: Int, val x: List<String>, val y0: Float, val y1: Float, val step: Float, val on: Float, val off: Float, val bars: List<TBarV>, val read: List<String>, val last: Int, val usual: String)
@@ -152,7 +152,7 @@ class HeartData(
                 o.optJSONArray("bars").each { j -> o.optJSONArray("bars")!!.optJSONArray(j)?.let { p -> fin(p, 1)?.let { v -> Triple(p.optInt(0), v, p.optString(2)) } } },
                 pair(o.optJSONArray("band")), if (o.isNull("goal")) null else o.f("goal", Float.NaN).takeIf { it.isFinite() },
                 o.optBoolean("zero"), o.optInt("dp"), o.optString("c"), o.optBoolean("now"),
-                o.optJSONArray("read").strings(), o.optInt("last", -1),
+                o.optJSONArray("read").strings(), o.optInt("last", -1), o.optJSONArray("ci").each { j -> pair(o.optJSONArray("ci")!!.optJSONArray(j)) },
             )
         }
         private fun trend(o: JSONObject?): TrendV {
@@ -274,7 +274,7 @@ fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
                     (slideInHorizontally(Springs.medium()) { dir * it / 4 } + fadeIn(tween(180))) togetherWith (slideOutHorizontally(Springs.medium()) { -dir * it / 5 } + fadeOut(tween(110)))
                 },
             ) { s ->
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Cards {
                     if (s == "cardio") {
                         // Cardio is the page's own cards, read off it; until they arrive the part shows nothing but the bar.
                         d.cardio?.let { PgCards(it, go, from = 2) }
@@ -899,7 +899,7 @@ fun ScrubChart(c: ChartV, h: Dp) {
 
     val vals = remember(c) {
         val v = (c.dots.map { it.second } + c.line.map { it.second } + c.bars.map { it.second }).toMutableList()
-        c.band?.let { v += it.first; v += it.second }; c.goal?.let { v += it }; v
+        c.band?.let { v += it.first; v += it.second }; c.goal?.let { v += it }; c.ci.forEach { v += it.first; v += it.second }; v
     }
     var y0 = vals.minOrNull() ?: 0f; var y1 = vals.maxOrNull() ?: 1f
     val pad = ((y1 - y0) * 0.12f).takeIf { it > 0f } ?: (abs(y1) * 0.05f).takeIf { it > 0f } ?: 1f
@@ -928,17 +928,20 @@ fun ScrubChart(c: ChartV, h: Dp) {
             }
             c.band?.let { (lo, hi) -> drawRect(P.good.copy(alpha = 0.13f * draw.value.coerceIn(0f, 1f)), Offset(L, Y(hi)), Size(W - L - R, max(1f, Y(lo) - Y(hi)))) }
             c.goal?.let { g -> drawLine(P.soft.copy(alpha = 0.8f), Offset(L, Y(g)), Offset(W - R, Y(g)), 1.2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx()))) }
+            // How sure the line is on each day: its 95% interval as a band around it.
+            if (c.ci.size == n && n > 1) drawPath(Path().apply { c.ci.forEachIndexed { i, (_, hi) -> if (i == 0) moveTo(X(0f), Y(hi)) else lineTo(X(i.toFloat()), Y(hi)) }
+                for (i in n - 1 downTo 0) lineTo(X(i.toFloat()), Y(c.ci[i].first)); close() }, col.copy(alpha = 0.22f * draw.value))
             // The finger's day.
             if (cur >= 0) drawLine(P.ink.copy(alpha = 0.22f), Offset(X(cx.value), T - 2f), Offset(X(cx.value), H - B), 1.5.dp.toPx())
             val bw = max(2.dp.toPx(), (W - L - R) / n * 0.62f)
             c.bars.forEach { (i, v, cls) ->
                 val g = ((draw.value * 1.5f) - i.toFloat() / n * 0.5f).coerceIn(0f, 1f)
-                val bc = when (cls) { "ok" -> P.good; "low" -> P.bad; else -> col }.copy(alpha = if (cur < 0 || i == cur) 1f else 0.78f)
+                val bc = when (cls) { "ok" -> P.good; "low" -> P.bad; else -> col }.copy(alpha = if (cls == "dim") (if (i == cur) 0.6f else 0.3f) else if (cur < 0 || i == cur) 1f else 0.78f)
                 val top = Y(v); val bot = Y(y0); val hh = max(0.5f, bot - top) * g
                 drawRoundRect(bc, Offset(X(i.toFloat()) - bw / 2, bot - hh), Size(bw, hh), CornerRadius(min(bw / 2, 3.dp.toPx())))
             }
             if (c.line.size > 1) {
-                val p = Path(); c.line.forEachIndexed { j, (i, v) -> if (j == 0) p.moveTo(X(i.toFloat()), Y(v)) else p.lineTo(X(i.toFloat()), Y(v)) }
+                val p = Path(); c.line.forEachIndexed { j, (i, v) -> if (j == 0 || i - c.line[j - 1].first > 7) p.moveTo(X(i.toFloat()), Y(v)) else p.lineTo(X(i.toFloat()), Y(v)) }
                 val shown = if (draw.value >= 1f) p else Path().also { out -> val m = PathMeasure(); m.setPath(p, false); m.getSegment(0f, m.length * draw.value, out, true) }
                 drawPath(shown, col, style = Stroke(2.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             }

@@ -87,8 +87,9 @@ function isComplete(k) {
 // trend, slope or burn is drawn across them. The trend starts again from the first weigh-in after the gap.
 const GAP_DAYS = 30;
 // Follow my measured burn (You › Goal): the target uses your own burn once it rests on this many complete days and its 95%
-// interval is this narrow (sd in kcal; 200 is where the model calls itself 'good').
-const BURN_FOLLOW = { days: 14, sd: 200 };
+// interval is narrower than the formula's own (sd in kcal). It fades out as weigh-ins stop, never drops at once: a week without
+// the scale used to hand the target back to the textbook, and raise it.
+const BURN_FOLLOW = { days: 14, sd: 300 };
 function weightGaps() {
   return cached('wGaps', () => {
     const ks = Object.keys(S.weights).filter(k => sane('weights', S.weights[k])).sort(), out = [];
@@ -159,7 +160,7 @@ function liveTargets() {
     const intake = full.length ? mean(full.map(k => totals(k).k)) : null, sl = slope(), M = energyModel();
     const measured = M.E != null && M.conf !== 'calibrating' ? M.E : null;
     // "Follow my measured burn" (You › Targets): on, the target leans on your own burn once it is reliable (enough complete
-    // days and a narrow interval, BURN_FOLLOW); off, it stays on the formula and the measured burn is only shown.
+    // days, and an interval still narrower than the formula's own, BURN_FOLLOW); off, it stays on the formula and the measured burn is only shown.
     const follow = set.followBurn !== 'off', reliable = measured != null && M.nI >= BURN_FOLLOW.days && M.sd <= BURN_FOLLOW.sd;
     // Lean on your data as its interval narrows: none at sd 300 kcal (the formula's own error), fully at sd 150. While
     // it is still narrowing, the data may pull the burn at most 25% from the formula: early weeks are noisy. Once the
@@ -188,13 +189,15 @@ function targetSig() { const p = S.profile, s = S.settings; return [s.pace, s.pr
 function weekStart(k = todayKey()) { const d = new Date(k + 'T12:00'); return shift(k, -((d.getDay() + 6) % 7)); }
 // Recalculated on Mondays; one update moves calories by 150 kcal at most. A changed profile or goal applies at once. A
 // move is remembered with its reason (S.meta.tnote) so the app can say what changed and why (factOf('kcalNote')).
-const TARGET_STEP = 150;
+// Once in a week it moves early: when your own burn says the held target leaves under half the deficit you chose (SLACK).
+const TARGET_STEP = 150, SLACK = 0.5;
 function settleTargets() {
-  const t = S.meta.tgt, sig = targetSig();
-  if (t && t.sig === sig && t.at >= weekStart()) return false;
-  const L = liveTargets(), same = t && t.sig === sig;
+  const t = S.meta.tgt, sig = targetSig(), same = t && t.sig === sig, week = same && t.at >= weekStart();
+  if (week && t.e) return false;
+  const L = liveTargets(), slack = week && L.trust > 0 && L.live < t.k && L.tdee - t.k < L.deficit * SLACK;
+  if (week && !slack) return false;
   const k = same ? Math.round(clamp(L.live, t.k - TARGET_STEP, t.k + TARGET_STEP) / 50) * 50 : L.live;
-  S.meta.tgt = { k, p: L.liveProtein, at: todayKey(), sig, d: Math.round(L.tdee) };
+  S.meta.tgt = { k, p: L.liveProtein, at: todayKey(), sig, d: Math.round(L.tdee), ...(slack ? { e: 1 } : {}) };
   if (same && k !== t.k) {
     // Burn-led when your own burn is in the target and it moved the same way; otherwise the formula's steps and training.
     const dBurn = t.d != null ? L.tdee - t.d : 0, burn = L.trust > 0 && Math.sign(dBurn) === Math.sign(k - t.k) && Math.abs(dBurn) >= 25;
@@ -470,7 +473,11 @@ function readiness(k = todayKey()) {
     // The watch overnight: only when the strap has no verdict of its own this week. A low week weighs like resting heart
     // rate 5 bpm up; a single low night stays a nudge.
     const WH = nightly('hv', k, true), BR = nightly('br', k);
-    if (!V.state && WH.state === 'low') why.push([2, `The watch's overnight HRV, 7-day average ${Math.round(WH.roll)} ms, is below its own range of ${Math.round(WH.lo)}–${Math.round(WH.hi)}`, 'night']);
+    if (!V.state && WH.state === 'low') {
+      // Last night back at your usual or better: the week is still low, but it is turning, so it is only a nudge.
+      const back = WH.z != null && WH.z >= 0;
+      why.push([back ? 1 : 2, `The watch's overnight HRV, 7-day average ${Math.round(WH.roll)} ms, is below its own range of ${Math.round(WH.lo)}–${Math.round(WH.hi)}${back ? `, but last night was back to ${Math.round(WH.now)}` : ''}`, 'night']);
+    }
     // A day without a morning check: last night stands in, read against the watch's own nights, and still only a nudge.
     else if (!V.now && WH.z != null && WH.z <= -1.5) why.push([1, `No morning check today, and the watch's overnight HRV last night (${Math.round(WH.now)} ms) is well below its usual ${Math.round(WH.base)}`, 'night']);
     // Breathing rate during sleep rises with fever and infection, often before you feel it (Natarajan 2020).
@@ -609,7 +616,9 @@ function validDay(k) {
 }
 // The day's steps for any trend or model: none from a day the watch was worn under 10 h. A count you typed stands.
 // A count far below the walks the watch itself recorded (stepsLow) is left out too, and listed in Data checks.
-function stepsOn(k) { const v = S.steps[k]; return v == null || !sane('steps', v) ? null : S.manual.steps[k] ? v : validDay(k) !== false && stepsLow(k) == null ? v : null; }
+// A day counted by the phone, not the watch, does not depend on the watch being worn.
+function stepsOn(k) { const v = S.steps[k]; return v == null || !sane('steps', v) ? null : S.manual.steps[k] ? v : (validDay(k) !== false || stepsByOther(k)) && stepsLow(k) == null ? v : null; }
+function stepsByOther(k) { const by = S.stb[k], w = wornWatch(); return !!by && !!w && by[w] !== S.steps[k] && Object.values(by).includes(S.steps[k]); }
 // ---------- sources: which app is the watch, and which source each metric comes from ----------
 // Health Connect names the apps that wrote data by package; the app shows a friendly name, and an id it does not know
 // (a long opaque string) as "another app". Known apps only: never a guess from the id itself.
@@ -620,6 +629,7 @@ const WATCH_APPS = ['Zepp', 'Gadgetbridge', 'Mi Fitness', 'Polar Flow', 'Garmin 
 function appLabel(x) {
   if (!x) return 'another app';
   if (APP_NAMES[x]) return APP_NAMES[x];
+  if (srcKey(x) === THIS_PHONE) return THIS_PHONE;
   // A plain word or two (an app named after itself) reads as it is; anything with digits or past 20 letters is an id.
   return /^[A-Za-z][A-Za-z ]{1,19}$/.test(x) ? x : 'another app';
 }
@@ -671,7 +681,10 @@ function stepsLow(k, v = S.steps[k]) {
 }
 // The day's steps from its sources ({ app: steps }): the one you chose, else the watch you wear, else the most any one
 // source counted. Never a sum: two sources count the same steps. A source that plainly undercounts (stepsLow) gives
-// way to one that does not.
+// way to one that does not. So does a watch that another source clearly outcounts: two counters worn by one person see
+// the same steps, so one that has many more saw walks the other missed (the watch off, or the hand still on a rail or
+// a trolley).
+const STEP_MISS = { times: 1.5, more: 1000 };
 function stepPick(k, by = S.stb[k], fallback = null) {
   if (!by || !Object.keys(by).length) return fallback;
   const pref = S.settings.stepSrc;
@@ -679,7 +692,8 @@ function stepPick(k, by = S.stb[k], fallback = null) {
   const w = wornWatch(), order = Object.keys(by).sort((a, b) => by[b] - by[a]);
   const first = w && by[w] != null ? w : order[0];
   if (stepsLow(k, by[first]) != null) { const better = order.find(a => stepsLow(k, by[a]) == null); if (better) return by[better]; }
-  return by[first];
+  const top = by[order[0]];
+  return top >= STEP_MISS.times * by[first] && top - by[first] >= STEP_MISS.more ? top : by[first];
 }
 // After the choice changes: every synced day takes its steps from the chosen source again. Typed days stand.
 function stepsRepick() {

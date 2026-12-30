@@ -11,9 +11,9 @@
 //  - the Lab (lab.js): spot checks, paced breathing with biofeedback, the resonance finder, the orthostatic test.
 // A cardio session is saved as it runs, so a crash or a killed app never loses it.
 
-const HR = { conn: 'idle', name: '', battery: null, bpm: null, ibpm: null, contact: null, offSkin: 0, mode: null, kind: 'walk', t0: 0, last: 0,
+const HR = { conn: 'idle', name: '', battery: null, bpm: null, ibpm: null, contact: null, offSkin: 0, mode: null, kind: null, want: 0, t0: 0, last: 0,
   z: [0, 0, 0, 0], sum: 0, n: 0, max: 0, beats: [], wave: [], tr: [], bin: [], a1: [], a1At: 0, msg: '', tick: null, lock: null, gatt: null,
-  result: null, painted: 0, paintT: 0, re: 0, userOff: false, loc: null, model: '', fw: '', live: null, liveAt: 0, nextBeat: 0, stopHr: null, hrrFor: null, scale: null, raf: 0, pk: [], draftAt: 0 };
+  result: null, painted: 0, paintT: 0, re: 0, userOff: false, loc: null, model: '', fw: '', live: null, liveAt: 0, nextBeat: 0, stopHr: null, hrrFor: null, scale: null, raf: 0, pk: [], draftAt: 0, secs: 0, tickAt: 0, dAt: 0 };
 // Who is wearing the strap. Anyone but you: their recordings are kept apart (rec.js) and never reach your verdict,
 // baselines, calibration or training load. Back to you whenever the strap disconnects, so a friend's check can never
 // run on into your morning.
@@ -26,6 +26,20 @@ const DRAFT = 'health.v1.live';   // the cardio session in progress, written eve
 
 function strapSupported() { return !!NATIVE || !!navigator.bluetooth; }
 function setMsg(m) { HR.msg = m; }
+// What a strap session is: the kind you picked, else what your last one was, so the usual session needs no choosing.
+function strapKind() {
+  if (HR.kind) return HR.kind;
+  const last = Object.keys(S.cardio).sort().reverse().flatMap(k => S.cardio[k].slice().reverse()).find(x => !x.m);
+  return KINDS.some(x => x[0] === last?.kind) ? last.kind : 'walk';
+}
+const kindName = k => (KINDS.find(x => x[0] === k) || KINDS[KINDS.length - 1])[1];
+// Start, tapped before the strap is on: it connects, and the session begins with the first heartbeat on skin (wantStart).
+const WANT_MS = 300000;
+function strapWant() { HR.want = Date.now(); HR.noAuto = false; if (HR.conn === 'idle') strapConnect(); else render(); }
+function wantStart() {
+  if (HR.mode || Date.now() - HR.want > WANT_MS) { HR.want = 0; return; }
+  if (HR.contact !== false) { HR.want = 0; HR.amTry = 0; hrStart('workout'); sfx('start'); }
+}
 
 async function strapConnect() {
   setMsg(''); HR.result = HR.result?.type === 'draft' ? HR.result : null;
@@ -38,7 +52,7 @@ async function strapConnect() {
     await webAttach(dev);
     buzz('ok');
   } catch (e) {
-    HR.conn = 'idle';
+    HR.conn = 'idle'; HR.want = 0;
     setMsg(e.name === 'NotFoundError' ? '' : `Could not connect: ${e.message}`);
   }
   render();
@@ -87,7 +101,7 @@ function strapBack() {
 // The remembered strap connects by itself when the app opens with it on your chest: no dialogs and no errors.
 function strapAuto() {
   if (!NATIVE || typeof NATIVE.bleAuto !== 'function' || S.settings.strapAuto === 'off' || !S.meta.h9?.id) return;
-  if (HR.conn !== 'idle' || HR.noAuto || Date.now() - (HR.autoAt || 0) < 30000) return;
+  if (HR.conn !== 'idle' || HR.noAuto || Date.now() - (HR.autoAt || 0) < 8000) return;
   HR.autoAt = Date.now(); nat('bleAuto', S.meta.h9.id);
 }
 // Before 11, with no check yet today, the morning check starts by itself once the strap is on and beating: the
@@ -101,7 +115,7 @@ function amAuto() {
   hrStart('morning');
   toast('Morning check started. Lie still.');
 }
-function strapDisconnect() { HR.userOff = true; if (NATIVE) nat('bleDisconnect'); else if (HR.gatt?.connected) HR.gatt.disconnect(); else if (HR.re) { HR.re = 0; strapLost(''); } }
+function strapDisconnect() { HR.userOff = true; HR.want = 0; if (NATIVE) nat('bleDisconnect'); else if (HR.gatt?.connected) HR.gatt.disconnect(); else if (HR.re) { HR.re = 0; strapLost(''); } }
 function strapForget() { S.meta.h9 = null; save(); if (NATIVE) nat('bleForget'); strapDisconnect(); }
 function strapLost(msg) {
   if (HR.conn === 'on') sfx('lost');
@@ -109,11 +123,12 @@ function strapLost(msg) {
   if (HR.mode === 'workout') hrStop();
   else if (HR.mode === 'live' && typeof labDone === 'function') labDone();
   else if (HR.mode && HR.mode !== 'breathe') { const m = HR.mode, kept = recKeepFailed(m); hrEnd(); HR.result = { type: m === 'morning' ? 'morning' : m, ok: false, why: `The strap disconnected during the recording, so no result was saved.${kept}` }; msg = ''; }
-  Object.assign(HR, { conn: 'idle', bpm: null, ibpm: null, contact: null, gatt: null, live: null });
+  Object.assign(HR, { conn: 'idle', bpm: null, ibpm: null, contact: null, gatt: null, live: null, want: 0 });
   WEAR.who = 'me';
   setMsg(msg || '');
   if (msg) buzz('warn');
   render();
+  strapAuto();   // put on again, it comes back by itself
 }
 NEV.ble = e => {
   if (!e) return;
@@ -129,7 +144,7 @@ NEV.ble = e => {
     if (e.id && S.meta.h9?.id !== e.id) { S.meta.h9 = { id: e.id, name: e.name || 'Strap', t: Date.now() }; save(); }
   } else if (e.state === 'connecting' || e.state === 'scanning') HR.conn = 'connecting';
   else if (e.state === 'disconnected') return strapLost(e.msg);
-  else if (e.state === 'error') { HR.conn = 'idle'; setMsg(e.msg || 'Bluetooth error'); buzz('warn'); }
+  else if (e.state === 'error') { HR.conn = 'idle'; HR.want = 0; setMsg(e.msg || 'Bluetooth error'); buzz('warn'); }
   renderSoft();
 };
 // The app sends { t: when the phone received it, v: the packet's bytes }; older builds sent the bytes alone.
@@ -172,7 +187,10 @@ function hrData(v, now = Date.now()) {
     HR.z[zoneOf(bpm)] += Math.min(5, (now - HR.last) / 1000);
     HR.sum += bpm; HR.n++; HR.max = Math.max(HR.max, bpm);
   }
+  // The page's timer is behind (screen off): this packet moves the clock on, before it counts as the newest one.
+  if (HR.mode && now - HR.tickAt >= 1500) hrTick();
   HR.last = now;
+  if (HR.want) wantStart();
   if (HR.amTry) amAuto();
   if (first && !overlay?.type?.match?.(/add|set/)) return renderSoft();
   hrPaintSoon();
@@ -299,25 +317,32 @@ function keepAwake(on) {
   else { HR.lock?.release?.(); HR.lock = null; }
 }
 function hrStart(mode) {
-  Object.assign(HR, { mode, t0: Date.now(), last: Date.now(), z: [0, 0, 0, 0], sum: 0, n: 0, max: 0, tr: [], bin: [], a1: [], a1At: 0, msg: '', result: null, started: 0 });
+  if (mode === 'workout') HR.kind = strapKind();
+  Object.assign(HR, { mode, t0: Date.now(), last: Date.now(), z: [0, 0, 0, 0], sum: 0, n: 0, max: 0, tr: [], bin: [], a1: [], a1At: 0, msg: '', result: null, started: 0, secs: 0, tickAt: Date.now(), dAt: 0 });
   clearInterval(HR.tick);
   HR.tick = setInterval(hrTick, 1000);
   keepAwake(true);
   buzz('ok');
   render();
 }
-// The clock runs on its own, so a strap that stops sending is noticed instead of freezing the screen.
+// The clock runs on its own, so a strap that stops sending is noticed instead of freezing the screen. With the screen off
+// Android slows a page's timers to as little as one a minute, so each packet moves the clock on too (hrData), and the
+// trace is filled by the seconds that have passed, never by how many times this ran.
 function hrTick() {
   const now = Date.now(), el = (now - HR.t0) / 1000;
+  HR.tickAt = now;
   // While a dropped strap is being called back, a session that tolerates a gap is not 'silent'.
   const silent = now - HR.last > 15000 && !(HR.re && GAP_OK.includes(HR.mode)), off = HR.offSkin && now - HR.offSkin > 12000;
   if (HR.mode === 'morning') {
     if (silent || off) { const kept = recKeepFailed('morning'); hrEnd(); HR.result = { type: 'morning', ok: false, why: (off ? 'The strap lost skin contact for over 12 seconds. Wet the electrodes, tighten the strap and start again.' : 'Lost contact with the strap. Wet the electrodes and start again.') + kept }; buzz('warn'); return render(); }
-    if (Math.floor(el) === SETTLE && !HR.started) { HR.started = 1; buzz('tick'); sfx('start'); }
+    if (el >= SETTLE && !HR.started) { HR.started = 1; buzz('tick'); sfx('start'); }
     if (el >= SETTLE + S.settings.hrvDur) return hrMorningDone();
   } else if (HR.mode === 'workout') {
-    HR.bin.push(now - HR.last < 5000 && !off ? HR.bpm : 0);
-    if (HR.bin.length >= 5) { const ok = HR.bin.filter(Boolean); HR.tr.push(ok.length ? Math.round(mean(ok)) : 0); HR.bin = []; if (HR.tr.length > 1440) HR.tr.shift(); }
+    // A second nothing ran for, and no packet came in, is a second with no heart rate.
+    for (const sec = Math.floor(el); HR.secs < sec; HR.secs++) {
+      HR.bin.push(HR.t0 + (HR.secs + 1) * 1000 - HR.last < 5000 && !off ? HR.bpm : 0);
+      if (HR.bin.length >= 5) { const ok = HR.bin.filter(Boolean); HR.tr.push(ok.length ? Math.round(mean(ok)) : 0); HR.bin = []; if (HR.tr.length > 1440) HR.tr.shift(); }
+    }
     if (el >= 120 && now - HR.a1At >= 30000) {
       HR.a1At = now;
       const bs = beatsSince(now - 120000), raw = bs.map(b => b[1]), C = rrClean(raw);
@@ -327,7 +352,7 @@ function hrTick() {
         if (a != null && a > 0.1 && a < 2.5) { HR.a1.push([Math.round(el), Math.round(a * 1000) / 1000, Math.round(60000 / mean(C.rr))]); if (HR.a1.length > 300) HR.a1.shift(); }
       }
     }
-    if (Math.floor(el) % 15 === 0 && WEAR.who === 'me') draftWrite();
+    if (now - HR.dAt >= 15000 && WEAR.who === 'me') { HR.dAt = now; draftWrite(); }
   } else if (HR.mode === 'hrr') {
     if (silent) { recDrop(); hrEnd(); HR.result = { type: 'hrr', ok: false, why: 'Lost contact with the strap.' }; return render(); }
     if (el >= 60) return hrrDone();
@@ -524,7 +549,7 @@ function hrAct(a, el) {
   if (a === 'hrconnect') { buzz('tick'); HR.noAuto = false; return strapConnect(); }
   if (a === 'hrdisconnect') { buzz('tick'); HR.noAuto = true; return strapDisconnect(); }
   if (a === 'hrforget') { strapForget(); buzz('heavy'); return render(); }
-  if (a === 'hrworkout') return hrStart('workout');
+  if (a === 'hrworkout') { if (el?.dataset?.k) HR.kind = el.dataset.k; return HR.conn === 'on' && HR.bpm != null ? hrStart('workout') : strapWant(); }
   if (a === 'hrmorning') return hrStart('morning');
   if (a === 'strapauto' || a === 'amauto') { S.settings[a === 'amauto' ? 'amAuto' : 'strapAuto'] = el.dataset.v; save(); buzz('ok'); return render(); }
   if (a === 'hrkind') { HR.kind = el.dataset.k; buzz('tick'); return render(); }
@@ -546,12 +571,17 @@ function liveHead(lean) {
   return `<div class="bpm"><span class="beat" id="beat"></span><b class="num" id="bpm">${HR.bpm}</b>
     <span>bpm · <span id="zone">${zoneWord()}</span>${HR.battery != null && !lean ? ` · battery ${HR.battery}%` : ''}</span></div>${waveSvg()}${lean ? '' : `<div class="lchips" id="lchips">${liveChips()}</div>`}`;
 }
+const STRAP_ON = 'Wet the strap and put it on. Recording starts with the first heartbeat. Close Polar Beat and Zepp first.';
+function kindChips() { return `<div class="chips tight">${KINDS.map(([k, l]) => `<button class="${strapKind() === k ? 'on' : ''}" data-act="hrkind" data-k="${k}">${l}</button>`).join('')}</div>`; }
 function strapIdle(purpose) {
   // On the strap's own page the one line at the top has said it; elsewhere (Recovery, Training) once, briefly.
   if (!strapSupported() && HR.conn !== 'on') return overlay?.type === 'strap' ? '' : `<p class="sub small">No Bluetooth in this browser.</p>`;
   if (HR.conn === 'connecting') return `<div class="strap st-connecting"><div class="seek" aria-hidden="true"><i></i><i></i><i></i></div>
-    <p class="sub center">Connecting${S.meta.h9 ? ` to ${esc(S.meta.h9.name)}` : ''}… Wet the electrodes and wear the strap; it only wakes up on skin.</p><button class="ghost wide" data-act="hrdisconnect">Cancel</button></div>`;
-  if (HR.conn !== 'on') return `<div class="strap st-idle"><p class="sub">${purpose === 'morning' ? 'On waking, before getting up: wet the strap, put it on, connect, then lie still.' : purpose === 'lab' ? 'Wet the electrodes, put the strap on, then connect.' : 'Wet the electrodes, put the strap on, then connect.'} Close Polar Beat or Zepp first if either is holding the strap.</p>
+    <p class="sub center">${HR.want ? `Your ${kindName(strapKind()).toLowerCase()} starts with the first heartbeat. ` : ''}Connecting${S.meta.h9 ? ` to ${esc(S.meta.h9.name)}` : ''}… Wet the electrodes and wear the strap; it only wakes up on skin.</p><button class="ghost wide" data-act="hrdisconnect">Cancel</button></div>`;
+  if (HR.conn !== 'on' && purpose === 'workout') return `<div class="strap st-idle">${kindChips()}
+    <button class="solid wide" data-act="hrworkout">Start ${kindName(strapKind()).toLowerCase()}</button>
+    <p class="sub">${STRAP_ON}</p></div>`;
+  if (HR.conn !== 'on') return `<div class="strap st-idle"><p class="sub">${purpose === 'morning' ? 'On waking, before getting up: wet the strap, put it on, connect, then lie still.' : 'Wet the electrodes, put the strap on, then connect.'} Close Polar Beat or Zepp first if either is holding the strap.</p>
     <button class="solid" data-act="hrconnect">${S.meta.h9 && NATIVE ? `Connect ${esc(S.meta.h9.name)}` : 'Connect Polar H9'}</button></div>`;
   if (HR.bpm == null) return '<div class="strap st-connecting"><div class="seek" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub center">Connected. Waiting for the first beat…</p></div>';
   return null;
@@ -594,11 +624,11 @@ function strapBlock(purpose) {
       <p class="sub center small">${s.hrvDur >= 120 ? 'Two minutes or more adds the low-frequency band and a steadier breathing rate.' : 'One minute agrees closely with longer recordings for RMSSD.'} Keep the same length and position every morning. ${why('hrv', 'Why')}</p></div>`;
   }
   return `<div class="strap st-live">${liveHead()}<p class="sub">Zones today: moderate ${H.zones[0]}–${H.zones[1] - 1}, vigorous ${H.zones[1]}–${H.zones[2] - 1} bpm. For an aerobic-threshold estimate, start easy and build gradually over 15–20 minutes.</p>
-    <div class="chips tight">${KINDS.map(([k, l]) => `<button class="${HR.kind === k ? 'on' : ''}" data-act="hrkind" data-k="${k}">${l}</button>`).join('')}</div>
-    <button class="solid wide" data-act="hrworkout">Start ${(KINDS.find(x => x[0] === HR.kind) || KINDS[KINDS.length - 1])[1].toLowerCase()}</button></div>`;
+    ${kindChips()}
+    <button class="solid wide" data-act="hrworkout">Start ${kindName(strapKind()).toLowerCase()}</button></div>`;
 }
 function draftCard(d) {
-  return `<div class="result warnc"><b>A session was interrupted</b><p class="sub">${esc((KINDS.find(x => x[0] === d.kind) || KINDS[KINDS.length - 1])[1])} from ${hm(new Date(d.t).getHours() * 60 + new Date(d.t).getMinutes())} on ${dateLabel(dk(new Date(d.t)), { weekday: 'short', day: 'numeric', month: 'short' })}: ${dur(d.dur / 60)}, average ${d.avg} bpm. It was kept as it ran.</p>
+  return `<div class="result warnc"><b>A session was interrupted</b><p class="sub">${kindName(d.kind)} from ${hm(new Date(d.t).getHours() * 60 + new Date(d.t).getMinutes())} on ${dateLabel(dk(new Date(d.t)), { weekday: 'short', day: 'numeric', month: 'short' })}: ${dur(d.dur / 60)}, average ${d.avg} bpm. It was kept as it ran.</p>
     <div class="rowb"><button class="solid" data-act="hrdraftsave">Save it</button><button class="ghost" data-hold="hrdraftdrop">Hold to discard</button></div></div>`;
 }
 ACT_HOLD.hrdraftdrop = () => hrAct('hrdraftdrop');

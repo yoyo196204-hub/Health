@@ -89,10 +89,7 @@ fun YouScreen(d: YouData, again: Int, go: (Go) -> Unit) {
     val P = LocalPalette.current
     val scroll = rememberScrollState()
     LaunchedEffect(again) { if (again > 0) scroll.animateScrollTo(0, Springs.heavy()) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 64.dp + 100.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    Cards(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 64.dp + 100.dp), head = if (d.stale != null) 3 else 2) {
         Box(Modifier.size(40.dp).arrive(0).squish("Back", sink = 0.88f) { go(Go.act("meback")) }.background(P.bg3, CircleShape), contentAlignment = Alignment.Center) {
             Icon("back", P.ink, 20.dp, 2f)
         }

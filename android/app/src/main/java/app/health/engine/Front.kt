@@ -77,6 +77,7 @@ class Front(val F: Facts) {
             "steps" to linkedMapOf("v" to sec("steps")[k], "goal" to F.factOf("stepTarget").value, "active" to if (A.n != 0) Model.round(A.who) else null),
             "insights" to H.map { linkedMapOf("t" to plainText(it.t), "c" to (DOM_COLOUR[it.dom] ?: "accent"), "href" to it.href) },
             "start" to if (early) linkedMapOf("left" to (Insights.DATA_MIN - I.dataDays()).toDouble(), "strap" to M.strapInUse()) else null,
+            "pet" to ((M.S["settings"] as? J)?.get("pet") != "off"),
         )
     }
 
@@ -107,7 +108,7 @@ class Front(val F: Facts) {
     /** view-food.js coach: one concrete suggestion, built from what is left of the day. */
     fun coach(Tg: Model.Targets, t: Model.Tot, k: String): String {
         val pLeft = Tg.protein - t.p; val kLeft = Tg.kcal - t.k; val per = Tg.live.perMeal
-        if (t.n == 0) return if (k == M.today && M.minute / 60 < 11) "Start with ${Model.jsStr(per)} g protein: whey, or dahi with chilla." else "Start with protein: whey, usal or dahi."
+        if (t.n == 0) return if (k == M.today && M.minute / 60 < 11) "Start with ${Model.jsStr(per)} g protein: whey or dahi." else "Start with protein: whey, usal or dahi."
         if (kLeft < -100) return "${Model.fmt(-kLeft)} kcal over. One day does not move the trend; the 7-day average does. Log it and carry on."
         if (pLeft <= 8) return if (t.fb < Tg.fibre - 8) "Protein done. Fibre is short: a peru, koshimbir, or bhakri instead of poli closes it." else "Protein done. Whatever calories remain are yours to spend."
         val low = if (k == M.today) R.meals.filter { it != "snack" && M.totals(k, it).n != 0 && M.totals(k, it).p < per * 0.6 }.map { mealName(it).lowercase() } else emptyList()
@@ -134,7 +135,7 @@ class Front(val F: Facts) {
     }
 
     /** flow.js DUE.food: on today from 6 am, the meal that is due, else protein behind for the hour; null otherwise. */
-    private fun dueFood(day: String): Map<String, Any?>? {
+    internal fun dueFood(day: String): Map<String, Any?>? {
         val k = M.today; val m = M.nextMeal()
         if (day != k || M.minute / 60 < 6) return null
         if (M.mealDue(k, m)) return linkedMapOf("done" to false, "id" to "meal", "c" to "fuel", "icon" to R.mealIcon[m], "t" to "${mealName(m)} not logged", "s" to "",

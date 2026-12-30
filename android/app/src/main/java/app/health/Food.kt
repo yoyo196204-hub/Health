@@ -189,12 +189,12 @@ fun FoodScreen(d: FoodData, again: Int, acts: FoodActs) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             DayBand(d, shift, w, onDay = ::goDay, toToday = ::goToday, acts = acts, modifier = Modifier.arrive(0))
-            Column(
+            Cards(
                 Modifier.graphicsLayer {
                     translationX = shift.value * w
                     alpha = 1f - (abs(shift.value) * 1.6f).coerceAtMost(0.85f)
                 },
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                head = if (d.due != null) 2 else 1,
             ) {
                 d.due?.let { DueCardF(it, acts, Modifier.arrive(1)) }
                 FindBar(d, acts, Modifier.arrive(2))

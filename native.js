@@ -37,6 +37,7 @@ function batteryBlock(why) {
 // ---------- the vault ----------
 // Each write is read back by the app; a failure is retried and, if it keeps failing, shown at the top of the page.
 NEV.vault = r => { if (vaultDone(r)) render(); };
+NEV.core = () => { if (coreRead()) { applyTheme(); renderSoft(); } };
 
 // ---------- Health Connect ----------
 const SYNC = { back: false, again: false, busy: false, err: '', status: null, got: null, at: 0, zepp: 0, timer: null };
@@ -134,7 +135,7 @@ NEV['hc-write'] = R => {
   if ((R.put || []).length || (R.del || []).length) save();
   renderSoft();
 };
-NEV['hc-status'] = st => { SYNC.status = st; autoSync(); hcwSoon(); renderSoft(); };
+NEV['hc-status'] = st => { SYNC.status = st; autoSync(); watchSync(); hcwSoon(); renderSoft(); };
 NEV['hc-data'] = P => {
   SYNC.busy = SYNC.back = false; clearTimeout(SYNC.timer);
   if (SYNC.again) { SYNC.again = false; setTimeout(() => syncNow(), 0); }
@@ -145,12 +146,49 @@ NEV['hc-data'] = P => {
     // Kept with the data, so the app can always say how old the newest watch data is, not just when it last asked.
     const f = cleanFresh(Object.assign({}, obj(P.fresh) || {}, { read: num(P.read, 1e12, 1e13) || Date.now(), err: Array.isArray(P.errors) ? P.errors : [] }));
     if (f) S.meta.fresh = f;
+    readAgainOnce();
     save();
     widgetPush();
     setTimeout(backStep, 1500);
   }
   renderSoft();
 };
+// ---------- asking the watch ----------
+// Gadgetbridge passes data to Health Connect only after it has fetched from the watch, so opening Health asks it to
+// fetch (WatchSync.kt), and Health Connect is read again when it says it has. Asked at most every 10 minutes by itself
+// and once a minute by hand. No answer in 90 seconds: its Intent API is off, or the watch is out of reach, and Sources
+// says so (watchAskLine). Zepp has no such request.
+const WS = { at: 0, ok: 0, t: 0 };
+function watchSync(byHand) {
+  if (!NATIVE || typeof NATIVE.watchSync !== 'function' || !APP?.gb || watchApp() !== 'Gadgetbridge') return;
+  if (Date.now() - WS.at < (byHand ? 6e4 : 6e5)) return;
+  WS.at = Date.now(); nat('watchSync');
+  clearTimeout(WS.t); WS.t = setTimeout(renderSoft, 91000);
+}
+NEV['watch-sync'] = () => {
+  WS.ok = Date.now(); clearTimeout(WS.t);
+  // Gadgetbridge writes to Health Connect a few seconds after its fetch; a slow write is caught by the second read.
+  for (const ms of [3000, 25000]) setTimeout(() => { if (!document.hidden) autoSync(true); }, ms);
+  renderSoft();
+};
+function watchAskLine() {
+  if (!NATIVE || typeof NATIVE.watchSync !== 'function' || !APP?.gb) return '';
+  const on = 'In Gadgetbridge: Settings › Developer options › Intent API, allow activity sync';
+  if (WS.ok && WS.ok >= WS.at) return `Your watch was fetched ${ago(WS.ok)}, asked by Health.`;
+  if (WS.at && Date.now() - WS.at < 9e4) return 'Asking Gadgetbridge to fetch from your watch…';
+  return WS.at ? `Gadgetbridge did not answer. ${on}, and keep the watch in range.` : `${on}, and Health fetches from your watch each time you open it.`;
+}
+// ---------- read again once, after a change in how the watch is read ----------
+// From 3.393 overnight HRV and breathing come from the main sleep, not the whole day, and the phone's steps stand where
+// the watch missed walks. History read before that is walked through once more so a baseline never mixes the two.
+function readAgainOnce() {
+  try { if (localStorage.getItem('health.v1.reread') === '1') return; localStorage.setItem('health.v1.reread', '1'); } catch (e) { return logError(e); }
+  for (const k of Object.keys(S.stb)) {
+    const v = S.manual.steps[k] || S.gone?.steps?.[k] ? null : stepPick(k);
+    if (v != null && v > (S.steps[k] || 0)) S.steps[k] = v;
+  }
+  if (S.meta.back) S.meta.back = { to: todayKey(), empty: 0, done: false, at: Date.now() };
+}
 // ---------- reading back through history ----------
 // A sync reads the last few days. After it, the app walks back through everything Health Connect holds, 90 days at a
 // time, one chunk after each sync, until two chunks in a row come back empty (with the history permission Health
@@ -201,8 +239,8 @@ function hcBgIn() {
   if (n) save();
   return n;
 }
-NEV.resume = () => { sheetSettle(); batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); autoBackup(); ogAuto(); devInfo(); devScan(); actIn(); renderSoft(); };
-NEV.pause = () => { if (QUICK.on) quickClose(); PEEK.cancel?.(); remindPlan(); flushMirror(); widgetPush(); devWrite(); };
+NEV.resume = () => { sheetSettle(); batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); watchSync(); autoBackup(); ogAuto(); devInfo(); devScan(); actIn(); renderSoft(); };
+NEV.pause = () => { HR.autoAt = 0; if (QUICK.on) quickClose(); PEEK.cancel?.(); remindPlan(); flushMirror(); widgetPush(); devWrite(); };
 // The home-screen widget (TodayWidget.kt) shows today's three rings and the kcal left. The page hands it plain
 // values when the app goes to the background and after each sync; the widget does no sums of its own.
 // The HRV widget (HrvWidget.kt): 28 mornings, the 7-day average under each, and the usual range. Only real
@@ -263,7 +301,7 @@ function mergeSync(P, back = false) {
     if (!DATE.test(k) || k > today || !d) continue;
     let any = false;
     // Each source's own count, kept, and the day's count picked from them (stepPick, model.js).
-    const sb = obj(d.sb) ? Object.fromEntries(Object.entries(d.sb).slice(0, 8).map(([a, v]) => [str(a, 40).trim(), reading(v)]).filter(([a, v]) => a && v != null && v >= 1).map(([a, v]) => [a, Math.round(v)])) : null;
+    const sb = obj(d.sb) ? Object.fromEntries(Object.entries(d.sb).slice(0, 8).map(([a, v]) => [srcKey(str(a, 40).trim()), reading(v)]).filter(([a, v]) => a && v != null && v >= 1).map(([a, v]) => [a, Math.round(v)])) : null;
     if (sb && Object.keys(sb).length && !no('steps', k)) S.stb[k] = Object.assign({}, S.stb[k], sb);
     const st0 = reading(d.st), st = st0 == null ? null : stepPick(k, S.stb[k], Math.round(st0));
     if (st != null) { any = true; got.steps++; if (!S.manual.steps[k] && !no('steps', k)) S.steps[k] = Math.round(st); }
@@ -276,7 +314,8 @@ function mergeSync(P, back = false) {
     // Minutes worn, from the day's 5-minute heart rate, kept after the curve itself is let go at 45 days.
     const wm = d.wm ?? (Array.isArray(d.hd) && d.hd.length === 288 ? wornMin(d.hd.map(v => num(v, 25, 230) || 0)) : null);
     const x = cleanWx(Object.assign({}, d, { rp: d.rh == null && d.rp != null, wm }));
-    if (x && !no('wx', k)) S.wx[k] = x;
+    // Reading back adds to a day; what a file brought that Health Connect does not have stays.
+    if (x && !no('wx', k)) S.wx[k] = back ? Object.assign({}, S.wx[k], x) : x;
     // The day's heart rate in 5-minute steps, for the 24-hour curve.
     if (Array.isArray(d.hd) && d.hd.length === 288 && !no('hrd', k)) { const h = d.hd.map(v => Math.round(num(v, 25, 230) || 0)); if (h.filter(Boolean).length >= 12) S.hrd[k] = h; }
     // The watch's steps hour by hour, for the day's timeline.
@@ -667,6 +706,16 @@ function shellDue(t) {
   return done ? { done: true, c: dcol(done.c), t: typeof w === 'function' ? w(done.m) : w || 'Done', undo: !!FLOW.undo }
     : N ? { done: false, id: N.id, c: dcol(N.c), icon: N.icon, t: plainText(N.t), s: plainText(N.s || ''), b: plainText(N.b), go: shellGo(N.at), picks: [] } : null;
 }
+// The strap as it is now, when Health Connect was last read, and what the strap last said: only the phone knows these.
+function shellStrap() { return { on: HR.conn === 'on', rec: !!HR.mode, bpm: HR.bpm ?? null }; }
+function shellSyncNow() {
+  if (!NATIVE) return null;
+  const st = SYNC.status, W = watchWrote();
+  return { busy: !!SYNC.busy, bad: !!(SYNC.err || (st && st.sdk !== 'ok')), lag: watchLagging(), t: SYNC.busy ? 'Syncing' : !S.meta.sync ? 'Not synced' : (W ? ago(W.w) : ago(S.meta.sync)).replace(/ ago$/, '') };
+}
+function shellSaid() {
+  return [HR.msg, HR.result?.type === 'morning' && !HR.result.ok && !S.hrv[todayKey()] ? HR.result.why : ''].filter(Boolean).map(x => `${plainText(x).replace(/\.$/, '')}.`).join(' ');
+}
 function shellHeart() {
   // The shell draws Heart and says what the strap last said in the hero; a morning check running is read off the page
   // and drawn above it (its circle and beats moving in the shell), and Cardio is the page's own cards, read off it.
@@ -680,7 +729,6 @@ function shellHeart() {
     if (sec && !am) return null;
   }
   const H = hrProfile(), RS = recoveryScore(), R = RS.R, [head, sub] = VERDICT[R.level], k = todayKey(), O = RS.only;
-  const st = SYNC.status, W = watchWrote();
   // The top of the hero: the ring, and what the number rests on.
   const note = factOf('recovery').note, rests = `${plainText(sureOf('verdict'))}.${O && RS.score == null ? ` ${O.label} ${O.val}, ${O.word}.` : ''}${note ? ` ${plainText(note)}` : ''}`;
   const hero = {
@@ -689,8 +737,8 @@ function shellHeart() {
       : O ? { f: 0, v: String(O.n), u: O.u === 'hours' ? '' : O.u, l: O.id === 'whrv' ? 'HRV' : O.label } : { f: 0, v: DASH, u: '', l: 'learning' },
     pips: RS.score != null || O ? (RS.signals || []).map(x => ({ l: x.label, on: x.on })) : [],
     parts: heroParts(RS),
-    why: R.why.map(([, t, ev]) => ({ t: plainText(t), href: `#why-${ev}` })),
-    note: `${[L.msg, L.result?.type === 'morning' && !L.result.ok && !S.hrv[k] ? L.result.why : ''].filter(Boolean).map(x => `${plainText(x).replace(/\.$/, '')}.`).join(' ')} ${rests} ${S.hrv[k] ? `Morning check done · ${r1(S.hrv[k].rmssd)} ms.` : ''}`.trim(), how: shellWhy('score', 'How the number is made'),
+    why: [...R.why.map(([, t, ev]) => ({ t: plainText(t), href: `#why-${ev}` })), ...(linesUp() ? [{ t: linesUp(), href: '#why-score' }] : [])],
+    note: `${shellSaid()} ${rests} ${S.hrv[k] ? `Morning check done · ${r1(S.hrv[k].rmssd)} ms.` : ''}`.trim(), how: shellWhy('score', 'How the number is made'),
     btn: S.hrv[k] ? null : strapState().owned ? { t: 'Start morning check', go: { act: 'amstart', d: {} } }
       : NATIVE && watchAppHere() && !R.src.night ? { t: `Sync ${watchApp()}`, go: { act: 'zepp', d: {} } } : null,
     hint: R.src.night || !NATIVE ? null : { t: `No night synced. Open ${watchApp()}, then pull down here.`, b: watchAppHere() ? `Open ${watchApp()}` : '' },
@@ -739,8 +787,7 @@ function shellHeart() {
     sub: SUB.recovery === 'sleep' ? 'sleep' : SUB.recovery === 'cardio' ? 'cardio' : 'rec', cardio, am,
     rest: H.rest,
     eyebrow: `Resting ${H.restDefault ? '~' : ''}${H.rest} · max ${H.maxSrc === 'formula' ? '~' : ''}${H.max} bpm${H.restDefault || H.maxSrc === 'formula' ? ' (est.)' : ''}`,
-    strap: { on: HR.conn === 'on', rec: !!HR.mode, bpm: HR.bpm ?? null },
-    sync: NATIVE ? { busy: !!SYNC.busy, bad: !!(SYNC.err || (st && st.sdk !== 'ok')), lag: watchLagging(), t: SYNC.busy ? 'Syncing' : !S.meta.sync ? 'Not synced' : (W ? ago(W.w) : ago(S.meta.sync)).replace(/ ago$/, '') } : null,
+    strap: shellStrap(), sync: shellSyncNow(),
     pulling: !!REFRESH.on,
     due: shellDue('recovery'), hero, trend: HT.k === 'rhr' ? 'rhr' : 'hrv', hrv, rhr, ill, sleep,
     watch: n ? plural(n, 'day') : 'Once the watch syncs',
@@ -759,7 +806,7 @@ function shellBrief() {
     lists: B.lists.map(L => ({ cls: L.cls, h: L.h, of: L.of, empty: L.empty,
       items: L.items.map(x => ({ href: x.href, t: p(x.t), v: p(x.v), lv: x.lv, chg: { t: p(x.chg.t), cls: x.chg.cls, was: p(x.chg.was) } })) })),
     keep: { items: B.keep.items.map(x => ({ href: x.href, t: p(x.t), s: p(x.s), arr: x.arr })), more: B.keep.more, empty: B.keep.empty },
-    bread: B.bread,
+    gaps: B.gaps,
     lines: [expLineData(), linksHold() ? null : linksLineData()].filter(Boolean).map(x => ({ t: p(x.t), s: p(x.s), href: x.href })),
     grades: shellWhy('markers', 'Grades'),
   };
@@ -802,7 +849,7 @@ function shellInsights() {
 }
 // The part of a tab under its switch, read like a page: everything but the title, the switch and what the shell draws
 // itself (what is due, the data checks, the way back to the brief). Only while that tab is the one on the screen.
-const PG_SKIP = 'header.appbar, nav.subnav, .nextcard, .ckbanner, .backrow, a.navrow[href="#set-checks"]';
+const PG_SKIP = 'header.appbar, nav.subnav, .nextcard, .ckbanner, .backrow, a.navrow[href="#set-checks"], .wvnav';
 function pgPart(t) {
   const v = $('#view');
   if (!v?.querySelector(`:scope > nav.subnav [data-t="${t}"]`)) return null;
@@ -1471,9 +1518,11 @@ function shellPush() {
     if (sheet?.kind === 'gen') SHELL.gen = sheet.key; else if (!leaving) SHELL.gen = '';
     SHELL.drawn = !cover && screen;
     SHELL.add = !!add || !!dayv || !!watch || !!page;
-    // With Insights or You, what only the phone knows, so the app's own engine can work out the same screen (NativeToday.kt).
-    const phone = insights || you ? { ck: checkSummary(), backup: !!BACKUP.folder, synced: !!SYNC.status?.granted?.length, version: APP?.version || '', build: BUILD,
-      update: buildAge() >= 21 || !!UPD.up, og: ogPlanStale() } : null;
+    // What only the phone knows, so the app's own core can work out its screens (android core/Core.kt).
+    const phone = { ck: checkSummary(), backup: !!BACKUP.folder, synced: !!SYNC.status?.granted?.length, version: APP?.version || '', build: BUILD,
+      update: buildAge() >= 21 || !!UPD.up, og: ogPlanStale(),
+      due: backupDue(), strap: HR.conn === 'on', bpm: HR.bpm || null, recs: recList().length, live: shellStrap(), idle: HR.conn === 'idle' && !HR.mode && !HR.result && !draftFound(), sync: shellSyncNow(), pulling: !!REFRESH.on, said: shellSaid(),
+      zepp: !!APP?.zepp, gb: !!APP?.gb, scr: typeof NATIVE.scrAllowed === 'function' ? (nat('scrAllowed') === true ? 'on' : 'ask') : null };
     const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, phone, sheet, add, day: dayv, watch, page, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
     // While a screen the shell drew moves (a session's clock, the live heart rate), it is read again twice a second.

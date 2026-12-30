@@ -199,6 +199,24 @@ function hrvFactors(days) {
       test: 'Add a 30-minute walk on alternate weeks, twice over (ABAB).' },
   ];
 }
+// What the last two days hold that is known to move these heart signals, when one of them is off: the reasons say what is
+// off, this says what it lines up with. A hard session (recovery takes 24 to 48 h or more, Stanley 2013), a night begun
+// an hour or more later than usual (Faust 2020), or a day tagged ill, alcohol or stress. Short sleep has its own reason.
+const LATE_H = 1;
+function linesUp(k = todayKey()) {
+  const why = readiness(k).why;
+  if (!why.some(w => w[2] !== 'sleep')) return '';
+  const prev = [shift(k, -1), shift(k, -2)], out = [], tagged = (t, ds) => ds.some(d => tagOn(d, t));
+  if (tagged('ill', [k, prev[0]])) out.push('feeling ill');
+  const hard = prev.find(d => sessionsVig(d) >= 20 || (setsOn(d) || 0) >= 15);
+  if (hard) out.push(`a hard session on ${dateLabel(hard)}`);
+  const late = Math.max(...[k, ...prev].map(d => { const on = S.sleepx[d]?.on, v = onsetDev(d); return v == null || on < median(range(28, shift(d, -1)).map(x => S.sleepx[x]?.on).filter(x => x != null)) ? 0 : v; }));
+  if (late >= LATE_H) out.push(`a night begun ${r1(late)} h late`);
+  if (tagged('alc', prev)) out.push('alcohol');
+  if (tagged('str', prev)) out.push('a stressful day');
+  if (out.length) return `Lines up with ${out.slice(0, 2).join(' and ')}.`;
+  return prev.every(dayKnown) && !why.some(w => w[2] === 'sleep') ? 'Nothing you logged in the last two days explains it.' : '';
+}
 function hrvDrivers(end = todayKey()) {
   return cached('HD' + end, () => {
     const days = range(180, end), Y = detrend(seriesOf(lnHrv, days)), ks = Object.keys(Y).sort(), r = Math.max(0, lag1(Y)), infl = Math.sqrt((1 + r) / (1 - r));

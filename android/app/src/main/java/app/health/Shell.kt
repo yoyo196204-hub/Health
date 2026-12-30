@@ -67,6 +67,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -78,37 +80,37 @@ import kotlin.math.abs
 /**
  * The app's screens, drawn natively: the tab bar, Today, Food (Food.kt), Heart (Heart.kt), Insights (Insights.kt), You (You.kt),
  * every page pushed over them (Add.kt, Day.kt, Watch.kt, Page.kt), every sheet (Sheet.kt, LogSheet.kt, Why.kt), the log
- * button and the toasts. The page underneath is the engine: it works out every figure and hands each screen over
- * (native.js shellToday, shellFood, …), so the two can never disagree. It is drawn only as a fallback, if a screen's
- * reader fails (written to the error log; test/robust.js opens every screen and taps every button to keep that from happening). Before the page has loaded,
- * Today comes from the app's own engine (NativeToday.kt), which is checked against the page's after that. A tap here is sent back as the
- * page's own act, so each thing is done one way. The shell keeps no data of its own.
+ * button and the toasts. What they show comes from the app's own core (CoreHost.kt, core/Core.kt), and a tap goes back to
+ * it. For what the core does not do yet (the live strap and its lab, the data and checks pages) the hidden page works it
+ * out and hands its screen over, read off it (native.js), and is shown itself only where that reading fails (written to the
+ * error log). Until the core has started, Today comes from the engine (NativeToday.kt). The shell keeps no data of its own.
  */
 class ShellState(private val onError: (Throwable) -> Unit = {}) {
     var tab by mutableStateOf("today")
     /** The page has something up over its tab (a sheet, a page, the quick log): it is shown, not the native screen. */
     var cover by mutableStateOf(false)
     var today by mutableStateOf<TodayData?>(null)
-    /** Food's figures, while Food is the tab and the page hands them over (on a wide screen it keeps its own Food). */
+    /** Food's figures, while Food is the tab. */
     var food by mutableStateOf<FoodData?>(null)
-    /** Heart's Recovery and Sleep, while Heart is the tab and the page hands them over (Cardio and a morning check are the page's). */
+    /** Heart's Recovery and Sleep, while Heart is the tab (a morning check or a session running with the strap is the page's). */
     var heart by mutableStateOf<HeartData?>(null)
-    /** Insights' Brief and Body, while Insights is the tab and the page hands them over (Long run and Links are the page's). */
+    /** Insights' six parts, while Insights is the tab. */
     var insights by mutableStateOf<InsightsData?>(null)
-    /** You: the targets and every setting, while You is open (each setting's own page is the page's). */
+    /** You: the targets and every setting, while You is open. */
     var you by mutableStateOf<YouData?>(null)
-    /** The weigh-in or the waist, while the page has it open over a native screen (Sheet.kt). */
+    /** The weigh-in or the waist, while it is open (Sheet.kt). */
     var sheet by mutableStateOf<SheetData?>(null)
-    /** Adding food, while the page has its add page open on a phone (Add.kt); its forms stay the page's. */
+    /** Adding food, while its page is open (Add.kt). */
     var add by mutableStateOf<AddData?>(null)
-    /** One day as a timeline, while the page has a day open on a phone (Day.kt). */
+    /** One day as a timeline, while it is open (Day.kt). */
     var day by mutableStateOf<DayData?>(null)
-    /** The watch's page, every measure or one measure's chart, while the page has it open on a phone (Watch.kt). */
+    /** The watch's page, every measure or one measure's chart, while it is open (Watch.kt). */
     var watch by mutableStateOf<WatchData?>(null)
-    /** A settings page the page read off its own screen, while it is open on a phone (Page.kt). */
+    /** A settings page, or one read off the page's own screen, while it is open (Page.kt). */
     var page by mutableStateOf<PageData?>(null)
     /** The backup needs you: a dot on the face at the top of each screen. */
     var youDue by mutableStateOf(false)
+    var saveErr by mutableStateOf("")
     var haptics by mutableStateOf("full")
     var motion by mutableStateOf(true)
     var dark by mutableStateOf(false)
@@ -128,6 +130,7 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
         if (o.has("wide")) wide = o.optBoolean("wide", false)
         haptics = o.optString("haptics", "full")
         youDue = o.optBoolean("youDue", false)
+        saveErr = o.optString("saveErr")
         motion = o.optBoolean("motion", true)
         // Only a Today whose figures changed is taken: a new object each time redrew the whole screen on every message.
         o.optJSONObject("today")?.let { t ->
@@ -326,6 +329,30 @@ const val PAGE_MAX_DP = 640
  */
 fun Modifier.column(): Modifier = this.fillMaxHeight().widthIn(max = 760.dp).fillMaxWidth()
 
+/** A tab's own width: the whole phone, and on a tablet room for two columns of cards (Cards). */
+private fun Modifier.tabColumn(): Modifier = this.fillMaxHeight().widthIn(max = 1240.dp).fillMaxWidth()
+
+/**
+ * A tab's cards, 12 dp apart: one under another on a phone, and in two columns where there is room for both, each card
+ * going under the shorter one. The first [head] keep the whole width. It asks only how wide it is, so turning the
+ * tablet or splitting the screen needs nothing of its own.
+ */
+@Composable
+internal fun Cards(modifier: Modifier = Modifier, head: Int = 0, content: @Composable () -> Unit) = Layout(content, modifier) { items, c ->
+    val gap = 12.dp.roundToPx(); val w = c.maxWidth; val two = w >= 840.dp.roundToPx(); val half = (w - gap) / 2
+    val y = intArrayOf(0, 0); val at = ArrayList<Pair<Int, Int>>(items.size)
+    val placed = items.mapIndexed { i, m ->
+        val full = !two || i < head
+        val p = m.measure(Constraints(maxWidth = if (full) w else half))
+        val col = if (full || y[0] <= y[1]) 0 else 1; val top = if (full) maxOf(y[0], y[1]) else y[col]
+        at.add((if (col == 0) 0 else half + gap) to top)
+        val next = if (p.height == 0) top else top + p.height + gap
+        if (full) y.fill(next) else y[col] = next
+        p
+    }
+    layout(w, (maxOf(y[0], y[1]) - gap).coerceAtLeast(c.minHeight)) { placed.forEachIndexed { i, p -> p.placeRelative(at[i].first, at[i].second) } }
+}
+
 private data class Tab(val id: String, val label: String, val icon: String, val colour: (Palette) -> Color)
 private val TABS = listOf(
     Tab("today", "Today", "today") { it.accent }, Tab("food", "Food", "food") { it.fuel },
@@ -382,9 +409,11 @@ fun Shell(a: MainActivity, s: ShellState) {
                     .graphicsLayer { val k = depth * (1f - back.value); translationX = -size.width * 0.22f * k; scaleX = 1f - 0.04f * k; scaleY = scaleX }
                     .drawWithContent { drawContent(); val k = depth * (1f - back.value); if (k > 0.01f) drawRect(Color.Black, alpha = 0.28f * k) }
                     .background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
-                    .windowInsetsPadding(bars), contentAlignment = Alignment.TopCenter) { Box(Modifier.column()) {
+                    .windowInsetsPadding(bars), contentAlignment = Alignment.TopCenter) { Box(Modifier.tabColumn()) {
                     val shown = remember { mutableStateOf("today") }
                     if (under != null) shown.value = under
+                    Column {
+                    if (s.saveErr.isNotEmpty()) SaveStrip(s.saveErr)
                     // From one native tab to the other, the new one slides in from the side its tab is on.
                     AnimatedContent(
                         targetState = shown.value, label = "tab",
@@ -404,6 +433,7 @@ fun Shell(a: MainActivity, s: ShellState) {
                             else -> (s.today ?: kToday.value)?.let { TodayScreen(it, s.again, go = { g -> a.go(g) }) }
                         }
                     }
+                    }
                     Fab(s.opening, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 64.dp + 16.dp)) {
                         if (!s.opening) {
                             s.opening = true
@@ -419,7 +449,7 @@ fun Shell(a: MainActivity, s: ShellState) {
             LaunchedEffect(s.opening) {
                 if (!s.opening) return@LaunchedEffect
                 delay(if (a.pageReady) 1600L else 9000L)
-                if (s.opening) { s.opening = false; a.emit("shellSync", "{}") }
+                if (s.opening) { s.opening = false; a.sync() }
             }
 
             val keyboard = WindowInsets.ime.getBottom(LocalDensity.current) > 0
@@ -438,7 +468,7 @@ fun Shell(a: MainActivity, s: ShellState) {
             Pushed(add != null && !wide, bars.union(WindowInsets.ime), back, { a.go(Go.act("close")) }) {
                 val shown = remember { mutableStateOf<AddData?>(null) }
                 if (add != null) shown.value = add
-                shown.value?.let { d -> AddScreen(d, { g -> a.go(g) }) { q -> a.emit("query", JSONObject().put("q", q).toString()) } }
+                shown.value?.let { d -> AddScreen(d, { g -> a.go(g) }) { q -> a.query(q) } }
             }
 
             // One day as a timeline, over the page's own day view, which stays underneath for its sheets.
@@ -543,6 +573,15 @@ private fun Fab(opening: Boolean, modifier: Modifier, tap: () -> Unit) {
         }.graphicsLayer { shadowElevation = 10f * density; shape = RoundedCornerShape(20.dp); clip = true }.background(P.accent),
         contentAlignment = Alignment.Center,
     ) { Icon("plus", P.onAccent, 26.dp, 2.6f, Modifier.graphicsLayer { rotationZ = turn }) }
+}
+
+/** Over every tab while your changes are not reaching the phone's storage: it goes by itself once they do. */
+@Composable
+internal fun SaveStrip(t: String) {
+    val P = LocalPalette.current
+    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).background(P.bad.copy(alpha = 0.14f), RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 10.dp)) {
+        Txt(t, 13.5.sp, P.ink, FontWeight.SemiBold)
+    }
 }
 
 /** A toast in the shell, for what the page said while Today is up: it rises on a spring, and Undo is one tap. */

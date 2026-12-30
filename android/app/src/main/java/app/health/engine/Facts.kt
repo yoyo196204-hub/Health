@@ -18,12 +18,13 @@ import kotlin.math.floor
 class Facts(val X: Experiments, val K: Markers = Markers(X.I)) {
     companion object {
         const val DASH = "–"
+        const val WATCH_OFF = 3
         /** The keys, in facts.js order (less `checks`). */
         val KEYS = listOf("burn", "burnUsed", "kcal", "protein", "recovery", "verdict", "hrvRange", "sleep", "weight", "proteinGap", "stepTarget",
             "morningCheck", "kcalNote", "experiment")
         val SURE_WORD = mapOf("none" to "no data yet", "formula" to "a textbook estimate", "low" to "a rough guide", "some" to "fairly sure", "good" to "sure")
         /** The keys sureText answers for, in facts.js order (SURE_BASIS, then SURE_OWN). */
-        val SURE_KEYS = listOf("burn", "burnUsed", "kcal", "weight", "stepTarget", "recovery", "verdict", "hrvRange", "experiment")
+        val SURE_KEYS = listOf("burn", "burnUsed", "kcal", "stepTarget", "recovery", "verdict", "hrvRange", "experiment", "weight")
         internal val MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec")
         /** lib.js dateLabel with its default style ("5 Sept"), as the en-IN format gives it. */
         fun dateLabel(k: String): String { val d = LocalDate.parse(k); return "${d.dayOfMonth} ${MONTHS[d.monthValue - 1]}" }
@@ -54,7 +55,31 @@ class Facts(val X: Experiments, val K: Markers = Markers(X.I)) {
         val last = sec("hrv").keys.maxOrNull(); val owned = (M.S["meta"] as J)["h9"] != null || last != null
         return Strap(owned, last, owned && (last == null || Days.gap(last, today) >= R.strapDays))
     }
+    /** The latest run of 3 or more nights the watch did not record that can still colour this week (facts.js watchOff). */
+    data class Off(val from: String, val to: String, val n: Int, val whole: Boolean)
+    fun watchOff(): Off? {
+        val off = Days.range(14, Days.shift(today, -1)).filter { M.sleepOn(it) == null }
+        val to = off.lastOrNull() ?: return null; var from = to; var n = 1
+        if (Days.gap(to, today) >= 7) return null
+        while (Days.shift(from, -1) in off) { from = Days.shift(from, -1); n++ }
+        return if (n >= WATCH_OFF && sec("sleep").keys.any { it < from }) Off(from, to, n, n == 14) else null
+    }
+    /** What the app has too little of to read well: the stream, what that costs, and where to put it right (facts.js missingData). */
+    fun missingData(): List<Map<String, Any?>> {
+        val out = ArrayList<Map<String, Any?>>(); val back = Days.shift(today, -1)
+        fun add(t: String, s: String, href: String) { out.add(linkedMapOf("t" to t, "s" to s, "href" to href)) }
+        val full = Days.range(7, back).count { sec("food")[it] != null && M.isComplete(it) }
+        val ws = sec("weights").keys.filter { it <= today }.sorted(); val wt = sec("waist").keys.filter { it <= today }.sorted()
+        val near = ws.count { Days.gap(it, today) < 14 }; val nights = Days.range(14, back).count { M.sleepOn(it) != null }
+        if (full < 5) add("Food: $full of the last 7 days complete", "The other days are left out, not counted as zero.", "#food")
+        if (near < Energy.RATE_MIN) add(if (ws.isNotEmpty()) "Weight: last on ${dateLabel(ws.last())}" else "Weight: none yet", "${Energy.RATE_MIN} weigh-ins a fortnight show which way it is going.", "#review-body")
+        if (wt.isEmpty() || Days.gap(wt.last(), today) >= 14) add(if (wt.isNotEmpty()) "Waist: last on ${dateLabel(wt.last())}" else "Waist: none yet", "Body fat is estimated from it.", "#review-body")
+        if (nights < 10 && sec("sleep").isNotEmpty()) add("Sleep: $nights of the last 14 nights", "Wear the watch to bed: recovery is read from it.", "#recovery-sleep")
+        return out
+    }
     fun recoveryNote(RS: Insights.Recovery, st: Strap = strapState()): String {
+        watchOff()?.let { o -> return if (o.whole) "The watch recorded no nights in the last two weeks."
+            else "No nights from the watch ${if (o.from.take(7) == o.to.take(7)) o.from.drop(8).toInt() else dateLabel(o.from)}–${dateLabel(o.to)}, so this week rests on ${Model.plural(Days.range(7, today).count { M.sleepOn(it) != null }, "night")}." }
         val watchOnly = RS.parts.any { it.id == "whrv" } && RS.parts.none { it.id == "hrv" }
         val since = if (st.last != null) dateLabel(st.last) else "you paired it"
         if (st.stale && watchOnly) return "From the watch's overnight HRV only: no strap morning check since $since."
@@ -80,7 +105,7 @@ class Facts(val X: Experiments, val K: Markers = Markers(X.I)) {
             // With no value the web engine's range is null × 0.85, which is 0.
             Fact(value, if (own) E.lo else (value ?: 0.0) * 0.85, if (own) E.hi else (value ?: 0.0) * 1.15, E.nI,
                 if (own) listOf("food log", "weigh-ins") else listOf("formula"),
-                if (E.unclean) "none" else if (own) (if (E.conf == "tight" || E.conf == "good") "good" else "some") else "formula", burnWords(E))
+                if (E.unclean) "none" else if (own) (if (E.conf == "tight") "good" else if (E.conf == "good") "some" else "low") else "formula", burnWords(E))
         }
         // The burn the calorie target is built on, labelled for what it is.
         "burnUsed" -> {
@@ -88,12 +113,12 @@ class Facts(val X: Experiments, val K: Markers = Markers(X.I)) {
             Fact(B.v, null, null, T.live.model.nI, if (trust != 0.0) listOf("food log", "weigh-ins", "formula") else listOf("formula"),
                 if (trust >= 1) "good" else if (trust != 0.0) "some" else "formula", B.label)
         }
-        "kcal" -> { val T = M.targets(); Fact(T.kcal, null, null, T.live.complete, listOf("burn", "pace"), if (T.locked) "good" else "some", "kcal a day") }
+        "kcal" -> { val T = M.targets(); Fact(T.kcal, null, null, if (T.live.trust > 0) T.live.model.nI else T.live.complete, listOf("burn", "pace"), if (T.live.trust <= 0) "formula" else if (T.locked && T.live.model.conf == "tight") "good" else "some", "kcal a day") }
         "protein" -> Fact(M.targets().protein, null, null, 1, listOf("weight", "height"), "good", "g a day")
         // Recovery: a score only from 2 of the 4 signals; with one, that signal stands alone and there is no score.
         "recovery" -> {
             val RS = I.recoveryScore(); val on = RS.signals.filter { it.on }; val st = strapState()
-            val confidence = if (RS.score == null) (if (RS.only != null) "low" else "none") else if (on.size >= 3) "good" else "some"
+            val confidence = if (RS.score == null) (if (RS.only != null) "low" else "none") else if (on.size >= 3 && watchOff() == null) "good" else "some"
             Fact(RS.score, null, null, on.size, on.map { it.label }, confidence, R.verdictWord[RS.level]!!,
                 linkedMapOf("note" to recoveryNote(RS, st), "strap" to linkedMapOf("owned" to st.owned, "last" to st.last, "stale" to st.stale)))
         }
@@ -124,8 +149,8 @@ class Facts(val X: Experiments, val K: Markers = Markers(X.I)) {
             val v = E.w ?: if (M.weight.series.isNotEmpty()) T.live.wt else null
             val sd = E.sdW
             Fact(v, if (truthy(sd) && v != null) v - 1.96 * sd!! else null, if (truthy(sd) && v != null) v + 1.96 * sd!! else null, E.nW, listOf("weigh-ins"),
-                if (E.nW >= 6) "good" else if (E.nW > 0) "low" else "none", if (E.rate != null) "${Model.signed(E.rate, 2)} kg a week" else "trend",
-                linkedMapOf("since" to G?.to))
+                if (E.nW >= 6 && E.nR >= Energy.RATE_MIN) "good" else if (E.nW > 0) "low" else "none", if (E.rate != null) "${Model.signed(E.rate, 2)} kg a week" else "trend",
+                linkedMapOf("recent" to E.nR.toDouble(), "since" to G?.to))
         }
         // What is left of today's protein, and the foods that would close it at the next meal.
         "proteinGap" -> {
@@ -161,7 +186,7 @@ class Facts(val X: Experiments, val K: Markers = Markers(X.I)) {
             val word = if (n == null) "" else {
                 val from = n["from"] as Double; val to = n["to"] as Double
                 "Target moved ${fmt(from)} → ${fmt(to)}: ${if (n["why"] == "burn") "your logged days show you burn ${if (to > from) "more" else "less"}" else "your steps and training changed"}.${
-                    if (n["capped"] == true) " It moves at most ${jsStr(Model.TARGET_STEP)} a week." else ""}"
+                    if (n["capped"] == true) " It moves at most ${jsStr(Model.TARGET_STEP)} at a time." else ""}"
             }
             Fact(n?.get("to") as Double?, null, null, if (n != null) 1 else 0, if (n?.get("why") == "burn") listOf("food log", "weigh-ins") else listOf("formula"),
                 if (n != null) "good" else "none", word, linkedMapOf("on" to on, "seen" to (n?.get("seen") == true)))
@@ -209,10 +234,14 @@ class Facts(val X: Experiments, val K: Markers = Markers(X.I)) {
                     else if (v > (base ?: 0.0)) "Up from ${fmt(base ?: 0.0)} · ${Model.plural(F.n, "day")} · $sw" else "${F.n}-day median · $sw"
             }
         }
+        if (key == "weight") { // a trend is as good as its last fortnight
+            val near = M.targets().live.model.nR
+            return if (F.value == null) "No data yet" else if (near >= Energy.RATE_MIN) "${Model.plural(F.n, "weigh-in")} · ${SURE_WORD[F.confidence]}"
+                else "${if (near > 0) Model.plural(near, "weigh-in") else "No weigh-in"} in 14 days · ${SURE_WORD["low"]}"
+        }
         val C = if (key == "verdict") factOf("recovery").confidence else F.confidence
         val (n, unit, of) = when (key) {
             "burn", "burnUsed", "kcal" -> Triple(F.n, "complete day", null)
-            "weight" -> Triple(F.n, "weigh-in", null)
             "recovery" -> Triple(F.n, "signal", 4)
             "verdict" -> Triple(factOf("recovery").n, "signal", 4)
             "hrvRange" -> Triple(F.n, if (F.sources.firstOrNull() == "strap") "morning check" else "night", null)

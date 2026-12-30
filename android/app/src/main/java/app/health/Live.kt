@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +53,11 @@ import kotlin.math.sin
 class OrbData(val ph: List<Pair<String, Float>>, val cyc: Float, val t0: Long, val run: Boolean, val cue: Map<String, String>,
               val idle: String, val r0: Long, val rs: Float)
 class HrWave(val p: List<Pair<Long, Float>>, val span: Float, val zl: List<Float>)
+/**
+ * The strap's newest heart rate as it reaches the phone (Strap.kt), so the big figure moves with the packet. Read off
+ * the page alone it was up to half a second behind (native.js re-reads a live page twice a second).
+ */
+class LiveBeat(val bpm: Int, val at: Long) { companion object { var now by mutableStateOf<LiveBeat?>(null) } }
 class HrData(val v: String, val s: String, val nb: Long, val rr: Float, val w: HrWave?)
 
 internal fun orbOf(o: JSONObject): OrbData {
@@ -167,6 +174,8 @@ fun LiveHr(h: HrData) {
     val since = (now - last).coerceAtLeast(0L)
     val pulse = if (last > 0 && moving) exp(-since / 140f) else 0f
     val sc = remember { floatArrayOf(Float.NaN, Float.NaN) }
+    // Only where the page shows a figure too: it decides whether there is one.
+    val beat = LiveBeat.now?.takeIf { h.v.toIntOrNull() != null && now - it.at < 3000 }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Canvas(Modifier.size(46.dp)) {
@@ -176,7 +185,7 @@ fun LiveHr(h: HrData) {
             }
             Column {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Txt(h.v.ifEmpty { "–" }, 44.sp, P.ink, FontWeight.Bold, tnum = true)
+                    Txt(beat?.bpm?.toString() ?: h.v.ifEmpty { "–" }, 44.sp, P.ink, FontWeight.Bold, tnum = true)
                     Txt(" bpm", 15.sp, P.soft, FontWeight.SemiBold, Modifier.padding(bottom = 8.dp))
                 }
                 if (h.s.isNotEmpty()) Txt(h.s, 13.sp, P.soft, lines = 2)
