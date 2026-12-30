@@ -144,7 +144,7 @@ class ParityTest {
     private fun agree(a: Model.Agree) = if (a.bias == null) o("n" to n(a.n)) else o("n" to n(a.n), "bias" to a.bias, "sd" to a.sd, "lo" to a.lo, "hi" to a.hi, "mape" to a.mape)
     private fun line(l: Model.Line) = if (l.m == null) o("n" to n(l.n), "span" to l.span) else o("n" to n(l.n), "span" to l.span, "m" to l.m, "b" to l.b, "se" to l.se, "on" to l.on)
     private fun run(r: Model.Run) = o("vals" to r.vals, "out" to r.out, "valid" to n(r.valid))
-    private fun plan(p: Model.StepPlan) = linkedMapOf<String, Any?>("mode" to p.mode, "t" to p.t, "base" to p.base, "med" to p.med).apply { if (p.hasLast) { put("at", p.at); put("next", p.next); put("last", p.last) } }
+    private fun plan(p: Model.StepPlan) = o("mode" to p.mode, "t" to p.t, "was" to p.was, "n" to n(p.n))
     private fun sleep(x: Model.SleepStats) = o("n" to n(x.n), "avg" to x.avg, "out" to n(x.out), "mid" to x.mid, "midSd" to x.midSd, "onSd" to x.onSd, "hr" to x.hr)
 
     @Test fun model() {
@@ -153,9 +153,9 @@ class ParityTest {
             val S = Store.sanitize(fx["state"])
             val M = Model(S, today, java.time.LocalDate.parse(today).atTime(12, 0).toInstant(java.time.ZoneOffset.UTC).toEpochMilli(), 720)
             val e = fx["expect"] as Map<String, Any?>
-            close("$name settled", e["settled"], listOf(M.settleSteps(), M.settleTargets()))
+            close("$name settled", e["settled"], listOf(M.settleTargets(), M.settleProtein()))
             val meta = S["meta"] as Map<String, Any?>
-            close("$name meta", e["meta"], o("tgt" to meta["tgt"], "tnote" to meta["tnote"], "stp" to meta["stp"]))
+            close("$name meta", e["meta"], o("tgt" to meta["tgt"], "tnote" to meta["tnote"], "pr" to meta["pr"]))
             for (d in e["days"] as List<Map<String, Any?>>) {
                 val k = d["k"] as String
                 close("$name day $k", d, o("k" to k, "tot" to tot(M.totals(k)), "meals" to Ref.get.meals.associateWith { tot(M.totals(k, it)) }, "full" to M.isComplete(k),
@@ -185,7 +185,7 @@ class ParityTest {
             close("$name model", e["M"], o("E" to L.model.e, "conf" to L.model.conf, "sd" to L.model.sd, "nI" to n(L.model.nI), "formula" to L.model.formula).filter { it.key != "sd" || L.model.sd != null })
             close("$name plan", e["plan"], plan(L.stepPlan))
             val T = M.targets()
-            close("$name targets", e["T"], o("kcal" to T.kcal, "protein" to T.protein, "locked" to T.locked, "next" to T.next, "fibre" to T.fibre))
+            close("$name targets", e["T"], o("kcal" to T.kcal, "protein" to T.protein, "full" to T.full, "step" to T.step?.let { o("i" to n(it.i), "of" to n(it.of), "full" to it.full) }, "perMeal" to T.perMeal, "locked" to T.locked, "next" to T.next, "fibre" to T.fibre))
             val B = M.burnUsed()
             close("$name burn", e["burn"], o("v" to B.v, "label" to B.label, "note" to B.note))
             close("$name sleep", e["sleep"], listOf(sleep(M.sleepStats()), sleep(M.sleepStats(7))))
@@ -230,6 +230,8 @@ class ParityTest {
             listOf("Zepp", "Fitness", "Shealth", "Polarflow", "My Scale", "com.x.y123", "abcdefghijklmnopqrstu", "", null).map(M::appLabel)))
         val today = M.today
         close("$name wear", e["wear"], listOf(M.wearNote(Days.range(28, today)), M.wearNote(Days.range(28, today), true)))
+        close("$name usual", e["usual"], Ref.get.meals.flatMap { m -> listOf(0, 1, 5).map { n -> M.usualMeal(m, Days.shift(today, -n))?.let { U -> listOf(U.items.map { listOf(it["id"], it["q"]) }, U.k, M.usualMealWord(U)) } } })
+        close("$name drift", e["drift"], M.drifts().map { x -> val D = M.driftRead(x.t)!!; listOf(x.k, x.d, x.hr, n(D.n), D.was, D.word, M.driftWords(D)) })
         close("$name due", e["due"], Ref.get.meals.map { M.mealDue(today, it) })
         close("$name meal", e["meal"], M.nextMeal())
         close("$name recent", e["recent"], M.recentFoods().map { it["id"] })
@@ -237,6 +239,9 @@ class ParityTest {
         val P = M.projection()
         close("$name proj", e["proj"], o("perKg" to P.perKg, "n" to n(P.n), "rate" to P.rate, "waistNow" to P.waistNow, "cut" to P.cut, "items" to P.items.map {
             o("label" to it.label, "kg" to it.kg, "togo" to it.togo, "weeks" to it.weeks, "date" to it.date, "early" to it.early, "late" to it.late, "open" to it.open) }))
+        // The evidence sheets with your own figures in them (Evidence.kt), word for word.
+        val ev = Evidence(Facts(Experiments(Insights(M, java.time.ZoneOffset.UTC))))
+        same("$name evidence", e["evid"], (e["evid"] as Map<String, Any?>).keys.associateWith { ev.body(it) })
         close("$name atwater", e["atw"], listOf("egg", "dal", "paneer", "whey", "rice", "c_chilla").map { M.food(it) }.map { f -> f?.let { listOf(it["id"], M.atwater(it), M.atwaterOff(it)) } })
         insights(name, M, e)
         val bf = M.backfillMacros()
@@ -263,7 +268,8 @@ class ParityTest {
             Insights.lnGamma(4.5), Insights.lnGamma(0.5), Insights.betaI(2.0, 3.0, 0.4), Insights.betaI(0.5, 7.0, 0.9), Insights.tP2(2.1, 9.0), Insights.tP2(0.3, 40.0),
             Insights.bhAdjust(listOf(0.01, 0.04, 0.03, 0.2, 0.04))))
         close("$name ins day", ins["day"], Days.range(30, today).map { k -> listOf(k, I.lastMealHour(k), I.onsetDev(k), I.setsOn(k), I.kcalOf(k), I.lnHrv(k),
-            I.sleepWindow(k)?.let { listOf(it.first, it.second) }) })
+            I.sleepWindow(k)?.let { listOf(it.first, it.second) }, I.linesUp(k)) })
+        close("$name ins guide", ins["guide"], Days.range(30, today).map { k -> I.trainToday(k).let { listOf(it.kind, it.t, it.s) } })
         close("$name ins links", ins["links"], I.allLinks().map { l -> o("id" to l.L.id, "n" to n(l.n), "status" to l.status, "need" to l.need?.let(::n)) + assoc(l.A) +
             o("eff" to l.eff, "elo" to l.elo, "ehi" to l.ehi, "agrees" to l.agrees) })
         val D = I.hrvDrivers()
@@ -348,7 +354,7 @@ class ParityTest {
         val C = { c: Week.Cmp? -> c?.let { o("d" to nn(it.d), "lo" to nn(it.lo), "hi" to nn(it.hi), "es" to nn(it.es), "clear" to it.clear) } }
         val line = { x: Week.Line -> o("w" to x.w, "t" to x.t, "v" to x.v, "ev" to x.ev, "n" to x.n?.let { o("v" to it.v, "s" to it.s, "a" to it.a, "d" to it.d) }) }
         val br = { B: Week.Brief -> o("more" to B.more.map(line), "cut" to B.cut.map(line), "keep" to B.keep.map(line), "nMore" to n(B.nMore), "nCut" to n(B.nCut), "nKeep" to n(B.nKeep),
-            "read" to B.read.map { listOf(it.first, n(it.second)) }, "all" to B.all.values.map(line)) }
+            "all" to B.all.values.map(line)) }
         val item = { x: Week.Item -> o("t" to x.t, "good" to x.good) }
         val focus = { F: Week.Focus -> o("t" to F.t, "b" to F.b, "why" to F.why) }
         val e0 = Wk.weekEnd()
@@ -364,7 +370,7 @@ class ParityTest {
                 "L" to o("lifts" to n(R.L.lifts), "liftsB" to n(R.L.liftsB), "per" to R.L.per, "who" to R.L.who, "whoB" to R.L.whoB),
                 "moved" to Mv.moved.map(item), "held" to Mv.held.map(item),
                 "rit" to o("moved" to V.moved.map(item), "logged" to V.logged.map { o("id" to it.id, "label" to it.label, "days" to it.days, "n" to n(it.n)) },
-                    "keep" to V.keep?.let { o("t" to it.t, "ev" to it.ev) }, "change" to o("t" to V.change.t, "ev" to V.change.ev), "exp" to V.exp),
+                    "keep" to V.keep?.let { o("t" to it.t, "ev" to it.ev) }, "change" to o("t" to V.change.t, "ev" to V.change.ev), "exp" to V.exp, "say" to V.say, "up" to V.up),
                 "brief" to br(Wk.brief(e)))
         })
         close("$name brief", w["brief"], listOf(br(Wk.brief()), br(Wk.brief(Days.shift(M.today, -7)))))

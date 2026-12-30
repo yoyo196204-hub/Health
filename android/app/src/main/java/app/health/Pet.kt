@@ -63,7 +63,7 @@ import kotlin.random.Random
  * Bean: a small creature beside the greeting whose mood is this morning's recovery (the same verdict as the
  * Recovery ring) and whose eyelids are last night's sleep against what you need. It makes nothing up: with no
  * verdict yet it is only curious. Tap it and it hops and says how it feels; drag it and it stretches after the finger,
- * then springs home. Turned off in Me › Feel › Pet. Everything it reads is in [PetMood.of], so another creature or
+ * then springs home. Turned off in You › Look and feel › Pet. Everything it reads is in [PetMood.of], so another creature or
  * another rule is one place to change.
  */
 class PetMood(val body: (Palette) -> Color, val breathMs: Int, val bounce: Float, val smile: Float, val line: String) {
@@ -80,21 +80,25 @@ class PetMood(val body: (Palette) -> Color, val breathMs: Int, val bounce: Float
     }
 }
 
+/** How much was logged when Bean was last drawn, so coming back to Today shows what you just added. */
+private object Seen { var day = 0L; var n = 0 }
+
 @Composable
-fun Pet(rec: String, sleepF: Float, modifier: Modifier = Modifier) {
+fun Pet(rec: String, sleepF: Float, logged: Int, go: (Go) -> Unit, modifier: Modifier = Modifier) {
     val P = LocalPalette.current; val feel = LocalFeel.current; val moving = LocalMotion.current
     val mood = remember(rec, sleepF) { PetMood.of(rec, sleepF) }
     val lids = PetMood.lids(sleepF)
-    val scope = rememberCoroutineScope()
+    val scope = rememberCoroutineScope(); val dens = LocalDensity.current
     val sx = remember { Animatable(1f) }; val sy = remember { Animatable(1f) }; val hop = remember { Animatable(0f) }
     val dx = remember { Animatable(0f) }; val dy = remember { Animatable(0f) }
     var blink by remember { mutableFloatStateOf(1f) }
     var said by remember { mutableStateOf(false) }
     var taps by remember { mutableIntStateOf(0) }
 
+    // Read only where it is drawn: read here, it built Bean again at every frame of its breathing.
     val breath = if (moving) rememberInfiniteTransition(label = "pet").animateFloat(
         0f, 1f, infiniteRepeatable(tween(mood.breathMs, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breath",
-    ).value else 0.5f
+    ) else remember { mutableFloatStateOf(0.5f) }
     // Blinks now and then, at no fixed beat, so it reads as alive rather than looping.
     if (moving) LaunchedEffect(Unit) {
         while (true) {
@@ -102,7 +106,16 @@ fun Pet(rec: String, sleepF: Float, modifier: Modifier = Modifier) {
             val b = Animatable(1f); b.animateTo(0.05f, tween(70)) { blink = value }; b.animateTo(1f, tween(120)) { blink = value }
         }
     }
-    LaunchedEffect(taps) { if (taps > 0) { said = true; delay(2600); said = false } }
+    LaunchedEffect(taps) { if (taps > 0) { said = true; delay(4200); said = false } }
+    // Something new logged since Bean was last seen today: one hop, and the new bubble pops in.
+    val fresh = remember { Animatable(1f) }
+    LaunchedEffect(logged) {
+        val today = java.time.LocalDate.now().toEpochDay(); val more = Seen.day == today && logged > Seen.n; Seen.day = today; Seen.n = logged
+        if (!more || !moving) return@LaunchedEffect
+        delay(350); feel("ok"); launch { fresh.snapTo(0f); fresh.animateTo(1f, Springs.bouncy()) }
+        launch { sx.snapTo(1.18f); sy.snapTo(0.82f); launch { sx.animateTo(1f, Springs.bouncy()) }; sy.animateTo(1f, Springs.bouncy()) }
+        hop.animateTo(with(dens) { -18.dp.toPx() }, Springs.light()); hop.animateTo(0f, Springs.bouncy())
+    }
 
     // A fixed size: what Bean says floats over the screen (a popup) and never widens the header it sits in, which
     // used to push the greeting about and shift Bean itself the moment it spoke.
@@ -113,7 +126,7 @@ fun Pet(rec: String, sleepF: Float, modifier: Modifier = Modifier) {
                 .semantics { contentDescription = "Bean, your pet. ${mood.line}" }
                 .graphicsLayer {
                     translationX = dx.value; translationY = dy.value + hop.value
-                    scaleX = sx.value * (1f + 0.025f * breath); scaleY = sy.value * (1f - 0.02f * breath)
+                    scaleX = sx.value * (1f + 0.025f * breath.value); scaleY = sy.value * (1f - 0.02f * breath.value)
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
                 }
                 .pointerInput(mood, moving) {
@@ -139,30 +152,15 @@ fun Pet(rec: String, sleepF: Float, modifier: Modifier = Modifier) {
                     }
                 },
         ) {
-            val w = size.width; val h = size.height; val c = mood.body(P)
-            // Body: a soft blob whose edge ripples slightly with each breath.
-            val body = Path()
-            val cx = w / 2; val cy = h * 0.56f; val r = w * 0.42f
-            for (i in 0..48) {
-                val a = 2 * PI * i / 48
-                val wob = 1f + 0.035f * sin(3 * a + breath * PI).toFloat()
-                val x = cx + (r * wob * cos(a)).toFloat(); val y = cy + (r * 0.9f * wob * sin(a)).toFloat() * (if (sin(a) > 0) 0.92f else 1f)
-                if (i == 0) body.moveTo(x, y) else body.lineTo(x, y)
+            val c = mood.body(P); val r = size.width * 0.36f; val o = Offset(size.width / 2, size.height * 0.56f)
+            bean(P, c, o, r, BeanShape(3, 0.035f, melt = if (mood.smile < 0f) 0.45f else 0f, turn = breath.value * PI.toFloat()), lids * blink, mood.smile)
+            // A bubble for each thing logged today, round its head.
+            val n = logged.coerceAtMost(7)
+            for (i in 0 until n) {
+                val a = (-160f + 140f * (if (n == 1) 0.5f else i / (n - 1f))) * PI.toFloat() / 180f; val d = r * (1.32f + 0.05f * sin(breath.value * PI.toFloat() + i))
+                val g = if (i == n - 1) fresh.value.coerceAtLeast(0f) else 1f
+                bubble(c, 3.4.dp.toPx() * g, Offset(o.x + cos(a) * d, o.y + sin(a) * d), 0.95f)
             }
-            body.close()
-            drawPath(body, c)
-            drawCircle(Color.White.copy(alpha = 0.28f), r * 0.28f, Offset(cx - r * 0.38f, cy - r * 0.42f))
-            // Eyes: their height is the blink times how rested you are.
-            val ink = if (P.dark) P.bg else Color(0xFF1E2430)
-            val eh = (r * 0.26f * lids * blink).coerceAtLeast(1.2f)
-            for (s in listOf(-1f, 1f)) {
-                drawOval(ink, Offset(cx + s * r * 0.36f - r * 0.1f, cy - r * 0.18f - eh / 2), Size(r * 0.2f, eh))
-            }
-            // Mouth: a smile, a line or a small frown, from the recovery verdict.
-            val m = Path(); val mw = r * 0.34f; val my = cy + r * 0.22f
-            m.moveTo(cx - mw / 2, my); m.quadraticBezierTo(cx, my + mw * 0.6f * mood.smile, cx + mw / 2, my)
-            drawPath(m, ink, style = Stroke(width = r * 0.07f, cap = StrokeCap.Round))
-            if (mood.smile > 0.5f) for (s in listOf(-1f, 1f)) drawCircle(Color(0xFFFF7A8A).copy(alpha = 0.35f), r * 0.1f, Offset(cx + s * r * 0.62f, cy + r * 0.08f))
         }
         if (bubble.currentState || bubble.targetState) Popup(
             alignment = Alignment.TopEnd, offset = with(LocalDensity.current) { IntOffset(4.dp.roundToPx(), 56.dp.roundToPx()) },
@@ -175,8 +173,9 @@ fun Pet(rec: String, sleepF: Float, modifier: Modifier = Modifier) {
                     Canvas(Modifier.padding(end = 20.dp).size(14.dp, 7.dp)) {
                         drawPath(Path().apply { moveTo(0f, size.height); lineTo(size.width / 2, 0f); lineTo(size.width, size.height); close() }, P.bg3)
                     }
-                    Box(Modifier.widthIn(max = 220.dp).background(P.bg3, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    Column(Modifier.widthIn(max = 220.dp).background(P.bg3, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 8.dp)) {
                         Txt(mood.line, 13.sp, P.ink, lines = 3)
+                        Txt("Breathe with me ›", 13.5.sp, P.accent, androidx.compose.ui.text.font.FontWeight.SemiBold, Modifier.squish("Breathe with Bean") { said = false; go(Go.href("#lab-breathe")) }.padding(vertical = 8.dp))
                     }
                 }
             }
@@ -185,4 +184,4 @@ fun Pet(rec: String, sleepF: Float, modifier: Modifier = Modifier) {
 }
 
 /** Moves less the further it is pulled, never past 1.6 × [reach]. */
-private fun rubber(v: Float, reach: Float): Float { val a = kotlin.math.abs(v); return kotlin.math.sign(v) * reach * 1.6f * (1 - 1 / (a / reach + 1)) }
+internal fun rubber(v: Float, reach: Float): Float { val a = kotlin.math.abs(v); return kotlin.math.sign(v) * reach * 1.6f * (1 - 1 / (a / reach + 1)) }

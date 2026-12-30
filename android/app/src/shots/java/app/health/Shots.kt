@@ -112,6 +112,11 @@ abstract class ShotsBase {
 @Config(qualifiers = "w360dp-h2400dp-xxhdpi", sdk = [34]) class Shots360 : ShotsBase()
 @Config(qualifiers = "w320dp-h2400dp-xhdpi", sdk = [34]) class Shots320 : ShotsBase()
 
+/** A screen with the place its cards open into over it, as the shell has it. */
+@Composable
+internal fun WithStories(st: Stories = androidx.compose.runtime.remember { Stories() }, screen: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalStories provides st) { screen(); StoryHost(st) }
+
 /** The gestures on Food: what each sends back to the page. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -179,15 +184,17 @@ class HeartGestures {
         val d = HeartData.of(JSONObject(File("src/shots/fixtures/$f.json").readText()))
         rule.setContent {
             CompositionLocalProvider(LocalPalette provides Palette.light, LocalFeel provides Feelings.None, LocalMotion provides true) {
-                Box(Modifier.fillMaxSize().background(Palette.light.bg)) { HeartScreen(d, 0) { sent += "go:${it.act ?: it.href}:${it.d.entries.joinToString(",") { e -> "${e.key}=${e.value}" }}" } }
+                Box(Modifier.fillMaxSize().background(Palette.light.bg)) { WithStories { HeartScreen(d, 0) { sent += "go:${it.act ?: it.href}:${it.d.entries.joinToString(",") { e -> "${e.key}=${e.value}" }}" } } }
             }
         }
         rule.mainClock.advanceTimeBy(3000); rule.waitForIdle()
     }
     private fun desc(s: String) = rule.onNode(androidx.compose.ui.test.hasContentDescription(s, substring = true))
 
+    private fun openCard(s: String) { desc("$s.").performClick(); rule.mainClock.advanceTimeBy(1500); rule.waitForIdle() }
+
     @Test fun sleepTabSwitchesAndTellsThePage() {
-        show(); rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Sleep")).onFirst().performClick()
+        show(); rule.onNode(androidx.compose.ui.test.hasContentDescription("Sleep") and androidx.compose.ui.test.hasClickAction()).performClick()
         rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
         assert(sent.any { it == "go:sub:t=recovery,v=sleep" }) { sent.toString() }
         rule.onNode(androidx.compose.ui.test.hasText("Night by night")).assertExists()
@@ -196,9 +203,10 @@ class HeartGestures {
         show(); desc("Resting HR, 55 bpm").performClick()
         rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
         assert(sent.any { it == "go:htr:v=rhr" }) { sent.toString() }
+        rule.onNode(androidx.compose.ui.test.hasContentDescription("Close")).assertExists()
     }
     @Test fun scrubbingReadsAnotherDay() {
-        show()
+        show(); openCard("Morning HRV"); sent.clear()
         val before = rule.onAllNodes(androidx.compose.ui.test.hasText("13 Dec", substring = true)).fetchSemanticsNodes().size
         rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("13 Dec", substring = true)).onFirst()
             .performTouchInput { swipeRight(startX = left + 40f, endX = left + 120f, durationMillis = 300) }
@@ -217,7 +225,7 @@ class HeartGestures {
         assert(sent.none { it.startsWith("go:refresh") }) { sent.toString() }
     }
     @Test fun theMorningChecksOpenAndOneOpens() {
-        show(); rule.onNode(androidx.compose.ui.test.hasContentDescription("Every morning check", substring = true)).performClick()
+        show(); openCard("Morning HRV"); rule.onNode(androidx.compose.ui.test.hasContentDescription("Every morning check", substring = true)).performClick()
         rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
         rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Sun, 13 Dec, 26", substring = true)).onFirst().performClick()
         rule.waitForIdle()
@@ -236,7 +244,7 @@ class InsightsGestures {
         val d = InsightsData.of(JSONObject(File("src/shots/fixtures/$f.json").readText()))
         rule.setContent {
             CompositionLocalProvider(LocalPalette provides Palette.light, LocalFeel provides Feelings.None, LocalMotion provides true) {
-                Box(Modifier.fillMaxSize().background(Palette.light.bg)) { InsightsScreen(d, 0) { sent += "go:${it.act ?: it.href}:${it.d.entries.joinToString(",") { e -> "${e.key}=${e.value}" }}" } }
+                Box(Modifier.fillMaxSize().background(Palette.light.bg)) { WithStories { InsightsScreen(d, 0) { sent += "go:${it.act ?: it.href}:${it.d.entries.joinToString(",") { e -> "${e.key}=${e.value}" }}" } } }
             }
         }
         rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
@@ -259,7 +267,7 @@ class InsightsGestures {
         assert("go:#review-body:" in sent) { sent.toString() }
     }
     @Test fun aLineOpensItsEvidence() {
-        show(); desc("Protein at each meal").performClick(); rule.waitForIdle()
+        show(); desc("Last 4 weeks").performClick(); rule.mainClock.advanceTimeBy(1500); rule.waitForIdle(); desc("Protein at each meal").performClick(); rule.waitForIdle()
         assert("go:#why-spread:" in sent) { sent.toString() }
     }
     @Test fun weighInOpensTheSheet() {
@@ -295,7 +303,7 @@ class YouGestures {
     private fun you() = YouData.of(JSONObject(File("src/shots/fixtures/you.json").readText()))
     private fun desc(t: String) = rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(t, substring = true)).onFirst()
 
-    @Test fun backGoesBack() { val d = you(); show { YouScreen(d, 0, go) }; desc("Back").performClick(); rule.waitForIdle(); assert("go:meback:" in sent) { sent.toString() } }
+    @Test fun backGoesBack() { val d = you(); show { YouScreen(d, 0, go) }; rule.onNode(androidx.compose.ui.test.hasContentDescription("Back")).performClick(); rule.waitForIdle(); assert("go:meback:" in sent) { sent.toString() } }
     @Test fun aTargetOpensItsReasoning() { val d = you(); show { YouScreen(d, 0, go) }; desc("Calories,").performClick(); rule.waitForIdle(); assert("go:#why-kcal:" in sent) { sent.toString() } }
     @Test fun aSettingOpensItsPage() { val d = you(); show { YouScreen(d, 0, go) }; desc("Backup:").performClick(); rule.waitForIdle(); assert("go:#set-data:" in sent) { sent.toString() } }
     @Test fun everyScreenHasTheWayIn() {

@@ -497,7 +497,10 @@
    "2026-11-20": {
     "  Zepp ": 1200.6,
     "": 5,
-    "a": "x"
+    "a": "x",
+    "J914c36286ee2385a9bb5a886842ae086": 40,
+    "J9bf760590c593689bdcd944a4d4b8645": 900,
+    "Android": 300
    }
   },
   "freq": {
@@ -602,15 +605,10 @@
     "2026-11-20": 90.4,
     "x": 90
    },
-   "stp": {
-    "t": 8000,
-    "base": 7000,
+   "pr": {
+    "r": 1.2,
     "at": "2026-11-20",
-    "last": {
-     "at": "2026-11-20",
-     "from": 7000,
-     "hit": "x"
-    }
+    "from": 9
    },
    "back": {
     "to": "2026-11-20",
@@ -672,6 +670,7 @@
    "brRate": 6,
    "brMin": 5,
    "brHaptic": "on",
+   "brLen": "grow",
    "spDur": 120,
    "spPos": "sitting",
    "haptics": "full",
@@ -688,6 +687,7 @@
    "og": "auto",
    "followBurn": "on",
    "stepMode": "auto",
+   "proteinUp": "on",
    "stepSrc": "Zepp",
    "stepFixed": 7400
   },
@@ -1045,7 +1045,8 @@
   },
   "stb": {
    "2026-11-20": {
-    "Zepp": 1201
+    "Zepp": 1201,
+    "This phone": 900
    }
   },
   "custom": [
@@ -1113,17 +1114,10 @@
     "d": 2600
    },
    "tnote": null,
-   "stp": {
-    "t": 8000,
-    "base": 7000,
+   "pr": {
+    "r": 1,
     "at": "2026-11-20",
-    "last": {
-     "from": 7000,
-     "hit": 0,
-     "of": 0,
-     "raised": false,
-     "at": "2026-11-20"
-    }
+    "from": 0
    },
    "edit": null,
    "welcomed": false,

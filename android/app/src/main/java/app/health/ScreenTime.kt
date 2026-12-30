@@ -18,7 +18,7 @@ import java.time.ZoneId
  * Phone use late in the evening, read from Android's own usage records once you allow Usage access in Android
  * settings. Each night runs from 20:00 to 04:00 and is keyed by the morning it ends on, like sleep. Only minutes in
  * 15-minute steps and the five apps used most that night come back to the page; nothing leaves the phone (the app
- * has no internet permission).
+ * uses the internet for updates only).
  */
 class ScreenTime(private val a: MainActivity) {
     fun allowed(): Boolean = try {

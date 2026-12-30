@@ -9,7 +9,7 @@
 // was recorded, and files to share.
 
 const STU = { part: 'live', run: null, fWho: 'all', fKind: 'all', panel: 'measures', markAt: 0, open: {} };
-const STU_PARTS = [['live', 'Live'], ['sessions', 'Sessions'], ['trends', 'Trends'], ['cal', 'Calibrate'], ['people', 'People']];
+const STU_PARTS = [['live', 'Live'], ['sessions', 'Sessions'], ['trends', 'Trends'], ['cal', 'Watch check']];
 const REST_KINDS = ['morning', 'spot', 'live', 'breathe', 'rf', 'ortho', 'raw'];
 // What each session is for, in a line, and where it runs.
 // Each session: key, name, what it is, where it opens, icon, and the few words its tile shows (two tiles a row).
@@ -18,7 +18,7 @@ const STARTS = [
   ['spot', 'Spot check', 'Every measure at any time, in any position', '#lab-spot', 'pulse', 'any time'],
   ['live', 'Live', 'Open-ended, marked as you go, every measure moving', '#lab-live', 'insight', 'open-ended'],
   ['workout', 'Cardio', 'Zones, α1 every 30 s, your aerobic threshold, recovery after', 'run', 'move', 'zones · α1'],
-  ['breathe', 'Breathe', 'Paced slow breathing with your heart following it', '#lab-breathe', 'breathe', 'slow breathing'],
+  ['breathe', 'Breathe', 'Slow breathing, a little a day', '#lab-breathe', 'breathe', 'slow breathing'],
   ['ortho', 'Stand-up test', 'Lying, then standing: the rise, the 30:15 ratio', '#lab-ortho', 'stand', 'lie, then stand'],
   ['rf', 'Resonance finder', 'Five breathing rates: the one your heart follows most', '#lab-rf', 'wave', 'your best rate'],
 ];
@@ -43,19 +43,26 @@ function recLine(r) {
   // A resting check is always about the same length, so its length says nothing in a list.
   return [head, ['morning', 'spot'].includes(r.kind) && A ? '' : clock(R?.dur || 0)].filter(Boolean).join(' · ');
 }
-function recRow(r, mine) {
+// drop: the recovery minute that followed this session, shown on its row instead of as a row of its own.
+function recRow(r, mine, drop) {
   const K = REC_KINDS[r.kind], A = recRead(r)?.A;
-  return `<li data-swipe="recdel" data-id="${r.id}"><a class="rowbtn recrow" href="#rec-${r.id}">` +
+  return `<li data-swipe="stdel" data-id="${r.id}"><a class="rowbtn recrow" href="#rec-${r.id}">` +
     `<span class="ri" style="--c:${r.kind === 'cardio' ? 'var(--move)' : r.kind === 'breathe' || r.kind === 'rf' ? 'var(--pro)'
         : r.kind === 'ortho' ? 'var(--sleep)' : 'var(--heart)'}">${ic(K[1] === 'run' ? 'move' : K[1] === 'trend' ? 'insight'
         : K[1] === 'breath' ? 'breathe' : K[1] === 'down' ? 'pulse' : K[1])}</span>
     <span class="grow"><span class="nm">${esc(recTitle(r))} ${mine ? '' : whoChip(r.who)}${r.inc ? '<span class="tagx">incomplete</span>' : ''}${r.rcv ? '<span class="tagx">recovered</span>' : ''}${recEdited(r) ? '<span class="tagx ed">edited</span>' : ''}</span>
-    <span class="sub num">${hms(new Date(r.t0)).slice(0, 5)} · ${recLine(r)}</span></span>${recSpark(r)}${A && A.q < 95 ? qBadge(A.q) : ''}<span class="chev">›</span></a></li>`;
+    <span class="sub num">${hms(new Date(r.t0)).slice(0, 5)} · ${recLine(r)}${drop ? ` · −${drop} in 1 min` : ''}</span></span>${recSpark(r)}${A && A.q < 95 ? qBadge(A.q) : ''}<span class="chev">›</span></a></li>`;
 }
-function dayGroups(list, max = 400, mine = false) {
-  const by = new Map();
+// A recovery minute belongs to the session it followed: the pair is one row, and the session's page leads to it.
+function withDrops(list) {
+  const drop = {}, ids = new Set(list.map(r => r.id));
+  for (const r of list) if (r.kind === 'hrr' && r.x?.hrr != null && ids.has(r.x.of)) drop[r.x.of] = r.x.hrr;
+  return { drop, list: list.filter(r => !(r.kind === 'hrr' && drop[r.x?.of] != null)) };
+}
+function dayGroups(all, max = 400, mine = false) {
+  const by = new Map(), { drop, list } = withDrops(all);
   for (const r of list.slice(0, max)) { const k = dk(new Date(r.t0)); (by.get(k) || by.set(k, []).get(k)).push(r); }
-  return [...by.entries()].map(([k, rs]) => `<h3 class="dayh">${dateLabel(k, { weekday: 'long', day: 'numeric', month: 'long' })}${k === todayKey() ? ' · today' : ''}</h3><ul class="list swipelist recs">${rs.map(r => recRow(r, mine)).join('')}</ul>`).join('');
+  return [...by.entries()].map(([k, rs]) => `<h3 class="dayh">${dateLabel(k, { weekday: 'long', day: 'numeric', month: 'long' })}${k === todayKey() ? ' · today' : ''}</h3><ul class="list swipelist recs">${rs.map(r => recRow(r, mine, drop[r.id])).join('')}</ul>`).join('');
 }
 
 // ---------- the studio ----------
@@ -84,6 +91,8 @@ function stuDevice() {
 // Who is wearing it: you, or someone whose readings stay theirs.
 function stuWearer() {
   const busy = !!HR.mode;
+  // Nobody else yet: one quiet row, not a choice of one.
+  if (!people().length && WEAR.who === 'me') return `<a class="card navrow" href="#strap-people"><span class="ic" style="--c:var(--soft)">${ic('person')}</span><span class="grow"><span class="nm">Someone else wearing it?</span><span class="sub">Kept apart from your readings</span></span><span class="chev">›</span></a>`;
   const chips = [['me', 'You'], ...people().map(p => [p.id, p.n])].map(([id, n]) => `<button class="${WEAR.who === id ? 'on' : ''}" data-act="stuwear" data-v="${id}" ${busy ? 'disabled' : ''}>${esc(n)}</button>`).join('');
   return `<div class="wearer"><span class="eyebrow">Wearing it</span><div class="chips tight wrap">${chips}<button class="addp" data-act="stupnew" ${busy ? 'disabled' : ''}>+ Person</button></div>
     ${WEAR.who !== 'me' ? `<p class="callout lite2 wearnote"><span><b>Recording for ${esc(personName(WEAR.who))}.</b> Kept apart from your data. Back to you when the strap disconnects.</span></p>` : ''}</div>`;
@@ -107,9 +116,9 @@ function stuLive() {
     return `<${to === 'run' ? 'button' : 'a'} class="stile" ${attr} aria-label="${esc(n)}: ${esc(d)}"><span class="qi">${ic(icn)}</span><span class="grow"><b>${n}</b><span class="sub">${two ? sh : d}</span></span>${two ? '' : '<span class="chev">›</span>'}</${to === 'run' ? 'button' : 'a'}>`;
   }).join('');
   const rest = on ? '' : '<p class="sub small stneed">Connect the strap for every other session.</p>';
-  const recent = recList().slice(0, 4);
+  const W = withDrops(recList()), recent = W.list.slice(0, 3);
   return `${body}${run || which ? '' : `<h3 class="sech">Start a session</h3><div class="stiles ${two ? 'two' : ''}">${tiles}</div>${rest}`}
-    ${recent.length ? `<div class="secttl"><h3>Recent</h3><a href="#strap-sessions" data-act="stupart" data-v="sessions">All ${recList().length} ›</a></div><ul class="list recs">${recent.map(recRow).join('')}</ul>` : ''}`;
+    ${recent.length ? `<div class="secttl"><h3>Recent</h3><a href="#strap-sessions" data-act="stupart" data-v="sessions">All ${W.list.length} ›</a></div><ul class="list recs">${recent.map(r => recRow(r, false, W.drop[r.id])).join('')}</ul>` : ''}`;
 }
 // Every measure over the last minute, refreshed in place once a second while the strap is on.
 function stuLiveGrid() {
@@ -126,8 +135,9 @@ function stuSessions() {
   const store = RSTORE.mode === 'idb' ? '' : RSTORE.mode === 'ls'
       ? '<p class="flag small">This browser has no IndexedDB, so recordings are kept in its smaller storage. Export them now and then.</p>'
       : '<p class="flag">Storage is blocked here: recordings last only until the page closes. Export anything you want to keep.</p>';
-  return `${store}<div class="chips tight wrap">${whoChips}</div>${kindChips ? `<div class="chips tight wrap">${kindChips}</div>` : ''}
-    ${list.length ? `<p class="sub small">${plural(list.length, 'recording')}${list.length > 400 ? ', the newest 400 shown' : ''}. Swipe one left to delete it.</p>${dayGroups(list)}`
+  const rows = withDrops(list).list.length;
+  return `${store}${people().length ? `<div class="chips tight wrap">${whoChips}</div>` : ''}${kindChips ? `<div class="chips tight wrap">${kindChips}</div>` : ''}
+    ${list.length ? `<p class="sub small">${plural(rows, 'session')}${list.length > 400 ? ', the newest 400 shown' : ''}. Swipe one left to delete it.</p>${dayGroups(list)}`
         : `<p class="sub">${all.length ? 'Nothing matches.'
         : 'No recordings yet. Every session with the strap is kept here, beat by beat.'}</p>`}
     <div class="rowb"><button class="ghost" data-act="stuimp">Open a strap file</button>${list.length ? `<button class="ghost" data-act="stuexpall">Export ${list.length === all.length ? 'all' : 'these'}</button>` : ''}<input type="file" id="stuimpf" accept="application/json,.json" hidden></div>
@@ -143,14 +153,14 @@ function stuPeople() {
     ${para('Others can wear the strap without touching your data: pick them under Wearing it. Their readings stay theirs.')}`;
 }
 function vStrap(part) {
-  if (part && STU_PARTS.some(p => p[0] === part)) STU.part = part;
+  if (part && (part === 'people' || STU_PARTS.some(p => p[0] === part))) STU.part = part;
   const back = `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>`;
   const body = STU.part === 'sessions' ? part2(stuSessions) : STU.part === 'people' ? part2(stuPeople) : STU.part === 'trends'
       ? part2(stuTrends) : STU.part === 'cal' ? part2(stuCal) : `${S.meta.h9
       ? batteryBlock('A session keeps reading the strap with the screen off.')
-      : ''}${part2(latestCard, WEAR.who || 'me', HR.conn === 'on')}${part2(calNudge)}${part2(stuWearer)}${part2(stuLive)}`;
+      : ''}${people().length || WEAR.who !== 'me' ? part2(stuWearer) : ''}${part2(stuLive)}${part2(latestCard, WEAR.who || 'me', true)}${part2(calNudge)}${people().length || WEAR.who !== 'me' ? '' : part2(stuWearer)}`;
   return `${masthead('Strap', HR.conn === 'on' ? `${esc(HR.name || 'Strap')} · ${HR.bpm ?? DASH} bpm` : 'Polar H9', { before: back, after: why('metrics', 'The measures') })}
-    ${part2(stuDevice)}${seg('stupart', STU_PARTS, STU.part, 'subnav2')}<div class="stu stu-${STU.part}">${body}</div>`;
+    ${STU.part === 'live' ? part2(stuDevice) : ''}${seg('stupart', STU_PARTS, STU.part, 'subnav2')}<div class="stu stu-${STU.part}">${body}</div>`;
 }
 function part2(fn, ...a) { return part(fn, ...a); }
 
@@ -201,6 +211,28 @@ function recFacts(r, R) {
   else if (A) out.push([`${r1(A.rmssd)}<i>ms</i>`, 'HRV (RMSSD)'], [`${Math.round(A.hr)}<i>bpm</i>`, 'heart rate'], [clock(A.dur), 'analysed']);
   else if (r.x?.avg) out.push([r.x.avg, 'avg bpm'], [r.x.max, 'max bpm'], [clock(R.dur), 'long']);
   return out.length ? stats(out, 'facts three') : '';
+}
+// A cardio session against your own earlier ones: this one beside the middle of the rest. Recovery is compared only
+// with minutes that began within 10 bpm of this one, because the drop depends on how hard you stopped.
+const RIVALS = 3;
+function recVersus(r, R) {
+  const max = hrMaxOf(r.who);
+  if (r.kind !== 'cardio' || !R.X || !R.A || !max || R.dur < PEER_CARDIO) return '';
+  const of = (x, X) => ({ hr: X.A?.hr, load: hrLoad(X.X, max).trimp, hrr: x.x?.hrr, hr0: x.x?.hr0 });
+  const me = of(r, R), P = recPeers(r, 20).map(x => [x, recRead(x)]).filter(([, X]) => X?.X && X.A).map(([x, X]) => of(x, X));
+  if (P.length < RIVALS) return para(`${plural(P.length, 'earlier session')} of five minutes or more. From ${RIVALS}, this one is set beside your usual.`, 'sub small');
+  const drops = P.filter(p => p.hrr != null && (me.hr0 == null || p.hr0 == null || Math.abs(p.hr0 - me.hr0) <= 10)).map(p => p.hrr);
+  const row = (l, u, a, b) => a == null || b == null ? '' : `<tr><td>${l}<i>${u}</i></td><td class="num">${Math.round(a)}</td><td class="num">${Math.round(b)}</td></tr>`;
+  return `<table class="mt"><tr><th></th><th>This</th><th>Usual</th></tr>${row('Average heart rate', 'bpm', me.hr, median(P.map(p => p.hr)))}${row('Load', 'TRIMP', me.load, median(P.map(p => p.load)))}${row('Recovery', 'bpm in 1 min', me.hrr, drops.length ? median(drops) : null)}</table>
+    <p class="sub small">Usual: the middle of your last ${P.length}.</p>`;
+}
+// Heart rate through a session every 5 seconds, from the beats as the strap sent them: the few the app had to repair
+// (a strap coming off at the end) would draw a fall that never happened.
+function recTrace(r, R) {
+  if (!R.X) return r.tr || null;
+  const X = R.X, n = Math.ceil(X.dur / 5), b = Array.from({ length: n }, () => []);
+  for (let i = 0; i < X.n; i++) if (X.inc[i] && !X.fix[i]) b[Math.min(n - 1, Math.floor(X.T[i] / 5))].push(60000 / X.rr[i]);
+  return b.map(v => v.length >= 3 ? Math.round(median(v)) : null);
 }
 // The reading against the same person's own earlier ones, in one line and a strip of dots.
 function recOwn(r, R) {
@@ -345,12 +377,10 @@ function recKind(r, R) {
     const max = hrMaxOf(r.who), L = X && max ? hrLoad(X, max) : null;
     const zl = ['50–60%', '60–70%', '70–80%', '80–90%', '90%+'], zc = ['var(--track)', 'var(--good)', 'var(--move)', 'var(--accent)', 'var(--bad)'];
     const tot = L ? L.z.reduce((a, b) => a + b, 0) : 0;
-    return sec('Effort', `${stats([[L ? Math.round(L.trimp) : DASH, 'load (TRIMP)'], [x.vt1 ?? DASH, 'threshold bpm'], [x.hrr != null ? x.hrr : DASH, 'bpm drop, 1 min after']])}
+    const figs = [L ? [Math.round(L.trimp), 'load (TRIMP)'] : 0, x.vt1 ? [x.vt1, 'threshold bpm'] : 0, x.hrr != null ? [x.hrr, 'bpm drop, 1 min after'] : 0].filter(Boolean);
+    return sec('Effort', `${figs.length ? stats(figs) : ''}
       ${tot ? `<div class="zbar">${L.z.map((s, i) => s ? `<i style="flex:${s};background:${zc[i]}"></i>` : '').join('')}</div><p class="key">${L.z.map((s, i) => s ? `<span class="kk"><i class="k" style="background:${zc[i]}"></i>${zl[i]} ${clock(s)}</span>` : '').join('')}</p>` : ''}
-      ${para(`${max ? `Zones as shares of a maximum of ${max} bpm${r.who === 'me' ? '' : ' from age (Tanaka 2001)'}. `
-          : 'Add a year of birth for this person to see zones. '}TRIMP: minutes in each zone weighted 1 to 5 (Edwards 1993), comparable between your own sessions only.${x.vt1
-          ? ` Aerobic threshold saved with the session: ${x.vt1} bpm.` : ''}${X ? ''
-          : ' Saved before beats were kept, so α1 and the explorer are not available for it.'}`)}`);
+      ${!max ? para('Add a year of birth for this person to see zones.') : !X ? para('Saved before beats were kept: no α1 or beat-by-beat view.') : `<p class="sub small">Shares of ${max} bpm, ${r.who === 'me' ? 'your maximum' : 'the maximum for their age'}.</p>`}${recVersus(r, R)}`, { why: ['trimp', 'How it is counted'] });
   }
   if (r.kind === 'rf' && Array.isArray(x.seg)) {
     const mx = Math.max(...x.seg.map(s => s[1] || 0)) || 1;
@@ -400,14 +430,16 @@ function vRec(id) {
   const R = recRead(r), D = R.X ? bxLoad(r) : (BX.D = null, BX.key = r.id, null);
   const panel = STU.panel, panels = [['measures', 'Measures'], ['minutes', 'Minutes'], ['time', 'Over time'], ['signal', 'Signal']];
   const pbody = panel === 'minutes' ? recMinutes(r, R) : panel === 'time' ? recThrough(r, R) : panel === 'signal' ? recSignal(r, R) : recMeasures(r, R);
-  const cardioOld = !R.X && r.tr ? traceChart({ tr: r.tr, a1: r.x?.a1, vt1: r.x?.vt1 }) : '';
+  const T = recTakeaway(r, R), tr = r.kind === 'cardio' ? recTrace(r, R) : null, own = recOwn(r, R);
+  const trace = tr?.filter(Boolean).length > 5 ? `<section class="card rtrace" data-id="${r.id}">${traceChart({ tr, a1: r.x?.a1, vt1: r.x?.vt1 })}</section>` : '';
+  // A cardio session is read as a line of heart rate; its single beats are there for whoever wants them.
+  const beats = D ? (r.kind === 'cardio' ? `<section class="block folds"><details class="fold" ${STU.open.bx ? 'open' : ''}><summary data-act="stubx"><span class="grow"><b>Beat by beat</b><span class="sub">${fmt(D.X.n)} beats, to read, mark or cut</span></span></summary>${STU.open.bx ? `<section class="block explorer">${bxPanel()}</section>` : ''}</details></section>` : `<section class="block explorer">${bxPanel()}</section>`) : '';
   return `${masthead(esc(recTitle(r)), `${r.who !== 'me' ? `${esc(personName(r.who))} · ` : ''}${recWhen(r, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`, { before: back, after: `<button class="nav" data-act="stushare" aria-label="Share">${ic('share')}</button>` })}
-    ${part(recTakeawayCard, r, R)}
+    ${part(recTakeawayCard, r, R, recFacts(r, R))}${trace}
     <section class="card rechero">${r.inc ? `<p class="flag small">${r.rcv ? 'Recovered after the app closed while it ran.' : 'Incomplete: the session stopped before it finished.'} Every beat that arrived is here.</p>` : ''}
       <div class="rhtags">${r.pos ? `<span class="tagx">${REC_POS[r.pos]}</span>` : ''}<span class="tagx">${clock(R.dur)} recorded</span>${R.A ? qBadge(R.A.q) : ''}${recEdited(r) ? '<span class="tagx ed">edited</span>' : ''}</div>
-      ${recFacts(r, R)}${recOwn(r, R)}${r.note ? `<p class="recnote">${esc(r.note)}</p>` : ''}</section>
-    ${D ? `<section class="block explorer">${bxPanel()}</section>` : cardioOld ? sec('Heart rate', cardioOld) : ''}
-    ${part(recKind, r, R)}
+      ${T ? '' : recFacts(r, R)}${own}${r.note ? `<p class="recnote">${esc(r.note)}</p>` : ''}</section>
+    ${r.kind === 'cardio' ? part(recKind, r, R) + beats : beats + part(recKind, r, R)}
     <section class="block folds">
       ${R.A ? `<details class="fold"><summary><span class="grow"><b>Every measure</b>` +
         `<span class="sub">Minute by minute, through time, the signal${r.dev ? ` from ${esc(r.dev)}` : ''}</span></span>` +
@@ -622,6 +654,7 @@ function stuAct(a, el) {
     case 'stucalw': calrType(v); break;
     case 'stucalx': calrRemove(v); break;
     case 'stuwear': WEAR.who = v; buzz('tick'); render(); break;
+    case 'stubx': STU.open.bx = !STU.open.bx; buzz('tick'); renderView(); break;
     case 'sturun': STU.run = v || null; if (!v || !HR.result || (v === 'morning') !== (HR.result.type === 'morning')) HR.result = null; buzz('tick'); render(); scrollTo(0, 0); break;
     case 'stufwho': STU.fWho = v; buzz('tick'); renderView(); break;
     case 'stufkind': STU.fKind = v; buzz('tick'); renderView(); break;
@@ -698,7 +731,8 @@ ACT_HOLD.stureddel = () => {
   recDel(r.id); save(); goBack();
   undoable(`${recTitle(r)} deleted`, () => { recPut(r); undoS?.(); });
 };
-SWIPE.recdel = el => {
+// Its own name: view-records.js has the recdel for the day-by-day records, and one of the two would win.
+SWIPE.stdel = el => {
   const r = recGet(el.dataset.id);
   if (!r) return;
   const undoS = r.who === 'me' ? recRefRemove(r.ref) : null;

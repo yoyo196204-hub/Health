@@ -289,6 +289,35 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     const end = Date.now() - b * 1000;
     while (t < end) { const rr = 1000 + 60 * Math.sin(i / 2.3) + (i % 7) * 3; t += rr; const v = new DataView(new ArrayBuffer(4)); v.setUint8(0, 16 | 4 | 2); v.setUint8(1, Math.round(60000 / rr)); v.setUint16(2, Math.round(rr * 1.024), true); hrData(v, Math.round(t + 60)); i++; }
   }, [from, to]);
+  await test('one tap starts the usual strap session: Start before the strap is on, then the first heartbeat on skin begins it', async () => {
+    const r = await page.evaluate(async () => {
+      const keep = { nat: NATIVE, cardio: JSON.stringify(S.cardio), sup: strapSupported, con: strapConnect }, out = {};
+      const beat = (flags, bpm) => hrData(new DataView(Uint8Array.from([flags, bpm]).buffer), Date.now());
+      strapSupported = () => true; strapConnect = () => { HR.conn = 'connecting'; render(); };
+      Object.assign(HR, { conn: 'idle', bpm: null, mode: null, result: null, kind: null, want: 0, re: 0 }); draftDrop();
+      S.cardio[shift(todayKey(), -2)] = [{ t: Date.now() - 2 * 864e5, kind: 'incline', dur: 1200, avg: 130, max: 150, z: [0, 1200, 0, 0], tr: [], a1: [] }]; memo.clear();
+      document.body.insertAdjacentHTML('beforeend', `<div id="tst">${strapBlock('workout')}</div>`);
+      out.label = document.querySelector('#tst [data-act="hrworkout"]')?.textContent; document.getElementById('tst').remove();
+      hrAct('hrworkout'); out.waiting = [HR.mode, !!HR.want, strapBlock('workout')];
+      HR.conn = 'on';
+      beat(4, 90); out.offSkin = HR.mode;        // contact is reported, and there is none
+      beat(6, 90); out.on = [HR.mode, HR.kind, HR.want];
+      recDrop(); draftDrop(); hrEnd();
+      hrAct('hrworkout'); out.again = HR.mode;   // already beating: at once
+      recDrop(); draftDrop(); hrEnd();
+      Object.assign(HR, { conn: 'idle', bpm: null }); hrAct('hrworkout'); strapDisconnect(); HR.conn = 'on'; beat(6, 90); out.cancelled = HR.mode;
+      strapSupported = keep.sup; strapConnect = keep.con; S.cardio = JSON.parse(keep.cardio); memo.clear();
+      Object.assign(HR, { conn: 'idle', bpm: null, contact: null, kind: null, want: 0, pk: [], beats: [], wave: [], userOff: false }); save(); render();
+      return out;
+    });
+    assert.strictEqual(r.label, 'Start incline walk');
+    assert.deepStrictEqual(r.waiting.slice(0, 2), [null, true]);
+    assert.match(r.waiting[2], /Your incline walk starts with the first heartbeat/);
+    assert.strictEqual(r.offSkin, null, 'a strap in the hand starts nothing');
+    assert.deepStrictEqual(r.on, ['workout', 'incline', 0]);
+    assert.strictEqual(r.again, 'workout');
+    assert.strictEqual(r.cancelled, null, 'cancelled is cancelled');
+  });
   await test('the strap page: a morning check worn by someone else stays theirs, yours reaches the verdict, and both keep every beat', async () => {
     await page.evaluate(() => { S.people = [{ id: 'pasha01', n: 'Asha', sex: 'f', by: 1990 }]; S.settings.hrvDur = 60; delete S.hrv[todayKey()]; save(); HR.beats = []; HR.pk = []; Object.assign(HR, { conn: 'on', name: 'Polar H9 TEST' }); });
     await go('strap-live');
@@ -415,7 +444,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(after[0] < before[0] * 0.6, `pinch zoomed in: ${before[0]} → ${after[0]} s`);
     assert.notStrictEqual(after[1], before[1], 'the window’s numbers changed with it');
     await page.evaluate(() => { STU.panel = 'signal'; renderView(); }); await page.waitForTimeout(300);
-    const fold = await page.$('details.fold:not(.bxmore) > summary'); await fold.scrollIntoViewIfNeeded(); await fold.tap(); await page.waitForTimeout(200);
+    const fold = await page.$('.folds details.fold:not(.bxmore) > summary'); await fold.scrollIntoViewIfNeeded(); await fold.tap(); await page.waitForTimeout(200);
     await page.tap('[data-act="bxgo"]');
     assert.ok(/missed beat, split/.test(await page.evaluate(() => document.getElementById('bxread').textContent)), 'a correction can be gone to and read');
     await shot('beats-zoomed');
@@ -904,9 +933,14 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     console.log(`  cardio: ${HC?.cardio ? `native (${HC.cardio.blocks.length} blocks)` : `stays on the page (${await p2.evaluate(() => PGS.miss) || 'not read'})`}`);
     assert.ok(HC && HC.sub === 'cardio' && HC.cardio && !/<\/?[a-z]/i.test(JSON.stringify(HC.cardio)), 'Cardio is drawn whole, without markup');
     await p2.evaluate(([h9, hv]) => { SUB.recovery = 'rec'; S.meta.h9 = h9; if (hv) S.hrv[todayKey()] = hv; memo.clear(); save(); location.hash = '#today'; }, H0); await p2.waitForTimeout(450);
+    // A link to the address already open still answers: Eating, back to Brief by its pill, then Eating again.
+    await p2.evaluate(() => NEV.act({ href: '#review-energy' })); await p2.waitForTimeout(450);
+    await p2.evaluate(() => { SUB.review = 'brief'; renderView(); NEV.act({ href: '#review-energy' }); }); await p2.waitForTimeout(300);
+    assert.strictEqual(await p2.evaluate(() => SUB.review), 'energy', 'the same link twice opens its part twice');
+    await p2.evaluate(() => { SUB.review = 'brief'; location.hash = '#today'; }); await p2.waitForTimeout(450);
     // Settings pages are drawn by the shell: read off the page block by block, with taps sent back by place.
     const last = () => p2.evaluate(() => window.__sh[window.__sh.length - 1].page);
-    for (const k of ['set-goal', 'set-profile', 'set-app', 'set-evid', 'set-data']) {
+    for (const k of ['set-goal', 'set-profile', 'set-app', 'set-feel', 'set-remind', 'set-evid', 'set-data']) {
       await p2.evaluate(k => navTo(k), k); await p2.waitForTimeout(450);
       const PGX = await last();
       if (k === 'set-goal' || k === 'set-profile') assert.ok(PGX && PGX.blocks.length > 2 && PGX.title, `${k} is drawn by the shell`);
@@ -1259,7 +1293,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await go('me');
     const h = await page.evaluate(() => document.documentElement.scrollHeight);
     assert.ok(h <= 915, `You is ${h} px tall; the Nord CE 5's screen is 915`);
-    assert.strictEqual(await page.$$eval('.mgrid .mtile', t => t.length), 10);
+    assert.strictEqual(await page.$$eval('.mgrid .mtile', t => t.length), 12);
     assert.deepStrictEqual(await page.$$eval('.mgrp > .eyebrow', t => t.map(x => x.textContent)), ['Plan', 'Watch and data', 'App']);
     await go('today');
   });
@@ -1328,6 +1362,18 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await pkt(123, 488, await page.evaluate(() => Date.now()));
     await page.waitForTimeout(260);
     assert.strictEqual(await page.evaluate(() => HR.painted > 0 && Date.now() - HR.painted < 400 && HR.bpm), 123);
+    // Screen off: the page's timer all but stops, and only packets come in. The trace still fills by the clock.
+    const T = await page.evaluate(() => {
+      clearInterval(HR.tick);
+      const real = Date.now, t = real(); let now = t; Date.now = () => now;
+      const len = HR.tr.length, secs = HR.secs;
+      for (let i = 1; i <= 600; i++) { now = t + i * 1000; const v = new DataView(new ArrayBuffer(4)); v.setUint8(0, 16 | 4 | 2); v.setUint8(1, 130); v.setUint16(2, 473 + Math.round(9 * Math.sin(i / 3) + (i * 7919 % 11) - 5), true); hrData(v, now); }
+      Date.now = real;
+      const out = { n: HR.tr.length - len, secs: HR.secs - secs, holes: HR.tr.slice(len + 1).filter(x => !x).length, a1: HR.a1.length };
+      return out;
+    });
+    assert.ok(T.n >= 118 && T.n <= 121, `ten minutes of trace: ${T.n} points`);
+    assert.ok(T.holes === 0 && T.a1 > 5, `no holes (${T.holes}), α1 kept (${T.a1})`);
     // A drop during a morning check ends it with a reason, and the strap is still being called back.
     await page.evaluate(() => { hrStop(); HR.result = null; hrStart('morning'); NEV.ble({ state: 'reconnecting', since: Date.now(), try: 1 }); });
     st = await page.evaluate(() => ({ mode: HR.mode, ok: HR.result?.ok, why: HR.result?.why || '' }));
@@ -1335,7 +1381,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     // Given up after three minutes: disconnected for good.
     await page.evaluate(() => NEV.ble({ state: 'disconnected', msg: 'The strap did not come back within three minutes.' }));
     assert.deepStrictEqual(await page.evaluate(() => [HR.conn, HR.re]), ['idle', 0]);
-    await page.evaluate(() => { HR.result = null; setMsg(''); });
+    // Its beats were stamped ten minutes ahead: they are not the next test's.
+    await page.evaluate(() => { Object.assign(HR, { result: null, beats: [], pk: [], wave: [] }); setMsg(''); });
     await go('today');
   });
   // No Bluetooth: said once, on Live, and on no other part of the strap's page.
@@ -2099,6 +2146,28 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await go2('set-sources');
     await c2.close();
   });
+  await test('your usual meal logs in one tap, and a swipe deletes a cardio session and a recording, each with Undo', async () => {
+    const c4 = await browser.newContext({ ...pw.devices['Pixel 7'] }), p4 = await c4.newPage(); p4.on('pageerror', e => errors.push(e.message));
+    await p4.addInitScript(x => { if (!localStorage.getItem('health.v1')) { localStorage.setItem('health.v1', x); localStorage.setItem('health.gesthint2', '1'); } }, JSON.stringify(seedV3()));
+    await p4.goto(url); await p4.waitForSelector('#view header');
+    const go4 = async h => { await p4.evaluate(x => { location.hash = x; }, h); await p4.waitForTimeout(400); };
+    await go4('food');
+    const want = await p4.evaluate(() => usualMeal('lunch').items.length);
+    await p4.click('[data-act="copyusual"][data-m="lunch"]'); await p4.waitForTimeout(300);
+    assert.strictEqual(await p4.evaluate(() => totals(todayKey(), 'lunch').n), want);
+    await p4.click('#toast button'); await p4.waitForTimeout(300);
+    assert.strictEqual(await p4.evaluate(() => totals(todayKey(), 'lunch').n), 0, 'Undo takes the meal back');
+    await p4.evaluate(() => { recPut({ id: 'r1763600000009', t0: Date.now() - 36e5, kind: 'free', who: 'me', dur: 60, rr: Array.from({ length: 70 }, (_, i) => 850 + (i % 9) * 6) }); save(); });
+    for (const [h, sel, n] of [['recovery-cardio', 'li[data-swipe="recdel"][data-s="cardio"]', 'Object.keys(S.cardio).length'], ['strap-sessions', 'li[data-swipe="stdel"]', 'recList().length']]) {
+      await go4(h); const was = await p4.evaluate(n); assert.ok(was > 0, h);
+      const b = await p4.locator(sel).first().boundingBox();
+      await p4.evaluate(([sel]) => { const el = document.querySelector(sel); SWIPE[el.dataset.swipe](el); }, [sel]); await p4.waitForTimeout(400);
+      assert.ok(b && await p4.evaluate(n) === was - 1, `${h}: gone`);
+      await p4.click('#toast button'); await p4.waitForTimeout(400);
+      assert.strictEqual(await p4.evaluate(n), was, `${h}: back`);
+    }
+    await c4.close();
+  });
   await test('coaching: the morning check is offered with days since, protein closes in one tap, the step target explains itself, the settings work', async () => {
     const at = (h, m = 0) => { const d = new Date(); d.setHours(h, m, 0, 0); return d; };
     const open = async (time, mutate) => {
@@ -2119,7 +2188,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(await p3.evaluate(() => !document.querySelector('.nextcard[data-k="due-hrv"] [data-act="remam"]')) || true);
     await c3.close();
     // 2. Afternoon, lunch in, protein behind: three foods that close it, dinner skipped so it is never offered, one tap logs.
-    [c3, p3, go3] = await open(at(14, 0), st => { st.skip = { [Object.keys(st.food).sort().pop()]: ['dinner'] }; });
+    // On the whole target (not in steps), so this day is behind.
+    [c3, p3, go3] = await open(at(14, 0), st => { st.settings.proteinUp = 'off'; st.skip = { [Object.keys(st.food).sort().pop()]: ['dinner'] }; });
     await go3('today');
     const card = await p3.evaluate(() => { const c = document.querySelector('.nextcard[data-k="due-protein"]'); return c ? { t: c.textContent, chips: [...c.querySelectorAll('.chip[data-act="q"]')].map(b => [b.dataset.m, b.dataset.id, b.dataset.d]) } : null; });
     assert.ok(card, 'the protein card is the Next card'); assert.match(card.t, /Protein \d+ of \d+ g: \d+ to go/);
@@ -2135,7 +2205,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     // 3. The Move card says why, and links to the evidence.
     await go3('today');
     const mv = await p3.evaluate(() => { const c = document.querySelector('.mvcard'); return c ? { t: c.textContent, why: c.querySelector('a.why')?.getAttribute('href') } : null; });
-    assert.ok(mv, 'the Move card'); assert.strictEqual(mv.why, '#why-steps'); assert.match(mv.t, /median|Fixed|Up from|levels off/);
+    assert.ok(mv, 'the Move card'); assert.strictEqual(mv.why, '#why-steps'); assert.match(mv.t, /recent days|Fixed|(up|down) from/);
     // 4. The settings: Follow my measured burn, and a fixed step target.
     await go3('set-goal');
     assert.match(await p3.evaluate(() => document.getElementById('view').textContent), /Follow my measured burn/);

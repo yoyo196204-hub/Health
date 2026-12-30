@@ -127,9 +127,9 @@ function render() { try { renderPage(); } finally { shellPush(); } }
 function renderPage() {
   if (!viewOnly || memoDay !== todayKey()) memo.clear();
   viewOnly = false; memoDay = todayKey(); softQueued = false;
-  // The step target's fortnightly look, then the week's calorie target (model.js).
-  settleSteps();
+  // The week's calorie target, then the step of the protein target you are on (model.js).
   settleTargets();
+  settleProtein();
   // An evidence sheet (or, in landscape, a recording) opened from a page keeps that page underneath it.
   const base = underOf(overlay);
   const adding = base?.type === 'add' && MEALS.some(m => m[0] === base.key), setting = FULL.includes(base?.type);
@@ -283,11 +283,15 @@ function goBack() { if (history.length > 1) history.back(); else location.hash =
 function refreshAdd() { if (paneMeal()) return render(); const m = overlay.key; paint($('#rows'), addRows(m)); $('#foot').innerHTML = addFoot(m); settle(); }
 // The app may stay open past midnight: the view moves on with the date if you were looking at today.
 function rollDay() { const t = todayKey(); if (t !== lastToday) { if (day === lastToday) day = t; lastToday = t; return true; } return false; }
+// What the phone itself says about light and dark, once it has said it (NEV.night): the page's own view of it can lag.
+const NIGHT = { dark: null };
+if (typeof NEV !== 'undefined') NEV.night = r => { if (NIGHT.dark !== !!r?.dark) { NIGHT.dark = !!r?.dark; if (S.settings.theme === 'system') applyTheme(); } };
 function applyTheme() {
   const t = S.settings.theme, root = document.documentElement;
   if (t === 'system') delete root.dataset.theme; else root.dataset.theme = t;
-  const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  nat('setTheme', dark);
+  const dark = t === 'dark' || (t === 'system' && (NIGHT.dark ?? matchMedia('(prefers-color-scheme: dark)').matches));
+  if (t === 'system' && NIGHT.dark != null) root.dataset.theme = dark ? 'dark' : 'light';
+  nat('setTheme', dark, t);
   // Each meta keeps its own scheme's colour under 'system'; a chosen theme puts its colour on both.
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', t === 'system' ? (/dark/.test(m.media) ? '#0c0c0b' : '#f6f5f2') : dark ? '#0c0c0b' : '#f6f5f2'));
   applyEvening();
@@ -345,10 +349,10 @@ const ACT = {
     undoable(`${f.n} removed from your foods`, () => { S.custom.splice(i, 0, f); for (const m in fr) if (fr[m]) S.freq[m][f.id] = fr[m]; });
   },
   copy: el => {
-    const items = S.food[shift(day, -1)].filter(x => x.m === el.dataset.m), added = items.map(x => ({ ...x }));
-    (S.food[day] ||= []).push(...added); save(); buzz('ok'); render();
-    toast(`${plural(added.length, 'food')} copied from yesterday`, 5000, { label: 'Undo', fn: () => { const L = S.food[day] || []; for (const x of added) { const j = L.indexOf(x); if (j >= 0) L.splice(j, 1); } if (!L.length) delete S.food[day]; save(); render(); } });
+    copyFoods((S.food[shift(day, -1)] || []).filter(x => x.m === el.dataset.m), 'copied from yesterday');
   },
+  // The meal as you usually have it (usualMeal, model.js), in one tap.
+  copyusual: el => copyFoods(usualMeal(el.dataset.m, day)?.items || [], `logged for ${mealName(el.dataset.m).toLowerCase()}`),
   day: el => { const d = +el.dataset.d; transition(d < 0 ? 'back' : 'fwd', () => { day = shift(day, d); if (day > todayKey()) day = todayKey(); buzz('tick'); render(); }); },
   today: () => transition('fwd', () => { day = todayKey(); buzz('tick'); render(); }),
   full: () => {
@@ -414,7 +418,7 @@ const ACT = {
   importno: () => { pending = null; render(); },
   move: () => moveToApp(),
   // The button turns to Syncing… at once (the read itself takes a few seconds); a tap while one runs says so.
-  sync: () => { buzz('tick'); if (NATIVE && SYNC.busy) return toast('Already reading Health Connect'); syncNow(); if (NATIVE) renderSoft(); },
+  sync: () => { buzz('tick'); if (NATIVE && SYNC.busy) return toast('Already reading Health Connect'); watchSync(true); syncNow(); if (NATIVE) renderSoft(); },
   stepsrc: el => { S.settings.stepSrc = el.dataset.v; const n = stepsRepick(); save(); buzz('ok'); render(); if (n) toast(`Steps taken again for ${plural(n, 'day')}`); },
   hcwrite: el => { S.settings.hcWrite = el.dataset.v; save(); buzz('ok'); render(); if (el.dataset.v === 'on') hcwPush(); },
   fullsync: () => syncNow(90),
@@ -571,11 +575,13 @@ updatedNotice();
 // In a browser, IndexedDB may hold a newer copy than localStorage (localStorage was full or cleared).
 idbNewer().then(n => { if (n) { S = n; loadNote = 'Restored your latest data from the browser’s second copy.'; save(); render(); } });
 recInit().catch(e => { logError(e); RSTORE.ready = true; });
+localKeep();
 // Opened on Today: the morning check or the meal that is due may come first (flow.js).
 ctxOpen();
 route();
 // Once the first screen is up and the phone is idle: the native engine's check of your data (store.js).
-if (NATIVE) setTimeout(() => (self.requestIdleCallback || setTimeout)(vaultHandover, { timeout: 8000 }), 3000);
+// It waits for a quiet moment (no touch for 4 s), or for the app to be left (NEV.pause), so it never holds up a tap.
+if (NATIVE) setTimeout(function look() { if (performance.now() - WARM.input < 4000 || WARM.down) return setTimeout(look, 2000); vaultHandover(); }, 8000);
 fresh('fwd');
 if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 // Loaded: this file ran to the end.

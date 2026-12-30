@@ -19,11 +19,16 @@ cardio and the strap lab.
 
 - **Today**: a Next card with the one thing worth doing now (the morning check, the meal due, protein, a session, the
   weigh-in), then recovery, calories left and sleep as three rings, what is due, the meals, training, last night, and
-  weight and steps.
+  weight and steps. In the Android app the top of Today is Recovery instead, as one thing in three sizes: a glance; a tap
+  grows it into a card with the signals behind it; another tap fills the screen and says what each one tells you. Pull
+  down or go back to shrink it. What to do next sits in a slim bar above the tabs on every screen: tap to do it, push it
+  aside to skip it for now, + to log anything. Slide the pill under the tabs and the screens move with it; every row of
+  choices slides the same way.
   When protein is behind for the hour it names the gap and offers three Indian foods (paneer, dahi, eggs, soya, dal, whey,
   Amul high-protein packs, and what you log often), sized to close it at the next meal and one tap each; a skipped meal
   is never offered. A paired strap's morning check is offered first thing, with the days since the last.
 - **Food**: the day's diary, the week as rings, and each meal one tap from adding (search, plates, barcode, quick kcal).
+  A meal you usually have alike is one tap ("Your usual"), from at least four logged days.
   Swipe a logged food right to log it again (from a past day, for today) or left to remove it, each with Undo.
 - **Heart**: recovery and its four signals, sleep, and cardio with the strap.
 - **The day as a timeline** (the wave icon at the top of Today and Food, or Timeline on a night's sheet): one day on one

@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
  * "Health status - <device>.json", written here: when the app was last on screen on that device, and which of today's
  * reminders are no longer needed there (weighed in, food logged). A reminder then shows only on the device you used
  * last, and one dealt with on either device is cleared on the other. Both files only ever travel through the folder
- * (a folder-sync app such as Syncthing); the app has no internet permission.
+ * (a folder-sync app such as Syncthing); the app itself never sends them.
  */
 object SyncFolder {
     const val PREFIX = "Health sync - "

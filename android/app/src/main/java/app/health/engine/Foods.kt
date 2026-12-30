@@ -35,6 +35,13 @@ class Foods(packs: String? = null, whole: String? = null, indb: String? = null) 
         private fun num(s: String) = s.trim().let { if (it.isEmpty()) 0.0 else it.toDoubleOrNull() ?: Double.NaN }
         private fun Double?.or0() = if (this == null || this.isNaN()) 0.0 else this
 
+        /** The check digit of an EAN or UPC: a misread digit almost never passes it. */
+        fun eanOK(code: String): Boolean {
+            if (!Regex("\\d{8}|\\d{12,14}").matches(code)) return false
+            val d = code.map { it - '0' }; val s = d.dropLast(1).reversed().withIndex().sumOf { (i, v) -> v * if (i % 2 == 1) 1 else 3 }
+            return (10 - s % 10) % 10 == d.last()
+        }
+
         /** The text inside `self.NAME = "…";` in one of the shipped list files. */
         fun listText(file: String, name: String): String {
             val at = file.indexOf("self.$name = ")
@@ -46,7 +53,7 @@ class Foods(packs: String? = null, whole: String? = null, indb: String? = null) 
         }
         private fun index(text: String?): Map<String, String>? {
             if (text == null) return null
-            val map = HashMap<String, String>()
+            val map = LinkedHashMap<String, String>()
             for (line in text.split('\n')) { val i = line.indexOf('|'); if (i > 0) map[line.substring(0, i)] = line }
             return map
         }
@@ -125,6 +132,36 @@ class Foods(packs: String? = null, whole: String? = null, indb: String? = null) 
         val (n, g) = kirana[id.substring(1)] ?: return null
         return offPortion(id.substring(1), n, g)
     }
+
+    // ---------- finding by name (scan.js offSearch, findIn) ----------
+    /** Whether the pack list has been read in. */
+    val hasPacks get() = off != null
+    private fun rows(m: Map<String, String>?, brand: Boolean): List<Pair<String, String>> = m?.map { (id, line) ->
+        val f = line.split('|', limit = 4); fnorm(if (brand) "${f.getOrNull(1) ?: ""} ${f.getOrNull(2) ?: ""}" else f.getOrNull(1) ?: "") to id } ?: emptyList()
+    private val offRows by lazy { rows(off, true) }
+    private val onRows by lazy { rows(on, false) }
+    private val indRows by lazy { rows(ind, false) }
+    /** The names made ready to search, off the screen's thread, so the first search is quick. */
+    fun ready() { offRows.size; onRows.size; indRows.size }
+    private fun words(q: String) = fnorm(q).split(' ').filter { it.length > 1 }.takeIf { it.isNotEmpty() && it.sumOf { w -> w.length } >= 3 }
+
+    /** Packs by name or brand: a name starting with the first word, then an Indian barcode, then the shorter name; each pack once. */
+    fun offSearch(q: String, n: Int = 12): List<J> {
+        val ws = words(q) ?: return emptyList(); val alts = ws.map { w -> listOf(w) + (Text.alias[w] ?: emptyList()).filter { it.length > 1 } }; val hits = ArrayList<Pair<Double, String>>()
+        for ((hay, code) in offRows) {
+            if (alts.all { a -> a.any { hay.contains(it) } }) hits.add((if (hay.startsWith(ws[0])) 0.0 else 2.0) + (if (offFood("b$code")?.get("odd") != null) 10 else 0) + (if (code.startsWith("890")) 0 else 1) + hay.length / 200.0 + (if (ws.all { hay.contains(it) }) 0.0 else 0.5) to code)
+            if (hits.size > 4000) break
+        }
+        val seen = HashSet<String>(); val out = ArrayList<J>()
+        for ((_, code) in hits.sortedBy { it.first }) { val f = offFood("b$code") ?: continue; if (seen.add(fnorm(f["n"] as String))) { out.add(f); if (out.size >= n) break } }
+        return out
+    }
+    private fun findIn(rows: List<Pair<String, String>>, q: String, n: Int): List<String> {
+        val ws = words(q) ?: return emptyList()
+        return rows.filter { (hay, _) -> ws.all { hay.contains(it) } }.map { (hay, id) -> (if (hay.startsWith(ws[0])) 0.0 else 1.0) + hay.length / 200.0 to id }.sortedBy { it.first }.take(n).map { it.second }
+    }
+    fun wholeSearch(q: String, n: Int = 8): List<J> = if (on == null) emptyList() else findIn(onRows, q, n).mapNotNull { wholeFood("n$it") }
+    fun indbSearch(q: String, n: Int = 8): List<J> = if (ind == null) emptyList() else findIn(indRows, q, n).mapNotNull { indbFood("i$it") }
 
     private val INDB_ID = Regex("^i(ASC|BFP|OSR)\\d{3}$")
     private val WHOLE_ID = Regex("^n[A-Za-z0-9]{6,20}$")

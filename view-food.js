@@ -7,7 +7,7 @@
 // One concrete suggestion, built from what is actually left today.
 function coach(T, t, k = day) {
   const pLeft = T.protein - t.p, kLeft = T.kcal - t.k, isToday = k === todayKey(), hour = new Date().getHours();
-  if (!t.n) return isToday && hour < 11 ? `Start with ${T.perMeal} g protein: whey, or dahi with chilla.` : `Start with protein: whey, usal or dahi.`;
+  if (!t.n) return isToday && hour < 11 ? `Start with ${T.perMeal} g protein: whey or dahi.` : `Start with protein: whey, usal or dahi.`;
   if (kLeft < -100) return `${fmt(-kLeft)} kcal over. One day does not move the trend; the 7-day average does. Log it and carry on.`;
   if (pLeft <= 8) return t.fb < T.fibre - 8 ? 'Protein done. Fibre is short: a peru, koshimbir, or bhakri instead of poli closes it.' : 'Protein done. Whatever calories remain are yours to spend.';
   const low = isToday ? MEALS.filter(([m]) => m !== 'snack' && totals(k, m).n && totals(k, m).p < T.perMeal * 0.6).map(m => m[1].toLowerCase()) : [];
@@ -88,10 +88,18 @@ function usualFor(m, n = 3) {
   return [...new Set([...Object.keys(fr).sort((a, b) => fr[b] - fr[a]), ...USUAL[m]])].map(id => food(id)).filter(f => f && !logged.has(f.id)).slice(0, n);
 }
 // One line: yesterday's meal again and your most usual food for it (the + opens the rest). Also on Today's Next card.
+// Foods logged once more on the day shown, with Undo.
+function copyFoods(items, words) {
+  if (!items.length) return;
+  const k = day, added = items.map(({ t, ...x }) => (k === todayKey() ? { ...x, t: Date.now() } : x));
+  (S.food[k] ||= []).push(...added); save(); buzz('ok'); render();
+  toast(`${plural(added.length, 'food')} ${words}`, 5000, { label: 'Undo', fn: () => { const L = S.food[k] || []; for (const x of added) { const j = L.indexOf(x); if (j >= 0) L.splice(j, 1); } if (!L.length) delete S.food[k]; save(); render(); } });
+}
 function mealChips(m, y, mt = totals(day, m), max = 3) {
-  const yt = totals(y, m), chips = [];
-  if (!mt.n && yt.n) chips.push(`<button class="chip" data-act="copy" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Yesterday’s · ${fmt(yt.k)}</button>`);
-  for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push(`<button class="chip" data-act="q" data-m="${m}" data-id="${esc(f.id)}" data-d="1">+ ${esc(f.n.replace(/ \(.*| \/.*/, ''))} <span class="muted">${fmt(f.k)}</span></button>`);
+  const yt = totals(y, m), chips = [], U = mt.n ? null : usualMeal(m, day), has = new Set(U?.items.map(e => e.id));
+  if (U) chips.push(`<button class="chip" data-act="copyusual" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}${esc(usualMealWord(U))} <span class="muted">${fmt(U.k)}</span></button>`);
+  if (!mt.n && yt.n && Math.round(yt.k) !== Math.round(U?.k ?? -1)) chips.push(`<button class="chip" data-act="copy" data-m="${m}">${ic('copy', 'width="15" height="15" style="fill:none;stroke:currentColor;stroke-width:2"')}Yesterday’s · ${fmt(yt.k)}</button>`);
+  for (const f of usualFor(m, 5).filter(f => !has.has(f.id)).slice(0, chips.length ? 1 : 2)) chips.push(`<button class="chip" data-act="q" data-m="${m}" data-id="${esc(f.id)}" data-d="1">+ ${esc(f.n.replace(/ \(.*| \/.*/, ''))} <span class="muted">${fmt(f.k)}</span></button>`);
   return chips.slice(0, max);
 }
 function mealCard(T, m, label, y) {
@@ -133,7 +141,7 @@ function nutritionCard(T, t) {
     <p class="sub small">${mains.map(([m, l]) => `${l} ${Math.round(totals(day, m).k / t.k * 100)}%`).join(' · ')}</p>`;
   const pb = MEALS.filter(([m]) => m !== 'snack').map(([m, l]) => { const p = totals(day, m).p; return `<div class="pbar"><span>${l}</span>${meter2(p / T.perMeal, 'var(--pro)')}<b>${Math.round(p)} g</b></div>`; }).join('');
   return `<section class="card">${cardHead('Where it went', 'bowl', 'var(--pro)', why('spread', 'why'))}
-    <h3>Protein at each meal <span class="muted" style="font-weight:500">· ${T.perMeal} g each is about 0.4 g/kg</span></h3><div class="pbars">${pb}</div>
+    <h3>Protein at each meal <span class="muted" style="font-weight:500">· ${T.perMeal} g each${T.step ? '' : ' is about 0.4 g/kg'}</span></h3><div class="pbars">${pb}</div>
     <h3>Energy by meal</h3>${kcalSplit}
     ${(m => m ? `<h3>Macro split</h3>${m}` : '')(macroLine(t))}</section>`;
 }

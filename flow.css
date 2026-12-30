@@ -48,6 +48,7 @@ body.dash #view > .callout.hint { column-span: all; }
 /* Grouped tiles on a phone stay as short as the old single grid: a smaller icon and less padding pay for the group names. */
 @media (max-width: 759px) {
   .mgrid { gap: 6px; }
+  .mgrp:nth-child(3) .mrow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .mgrp > .eyebrow { margin-bottom: 3px; }
   .mrow .mtile { padding: 6px 4px 5px; gap: 2px; }
   .mrow .mtile .mi { width: 26px; height: 26px; border-radius: 9px; }
@@ -55,13 +56,13 @@ body.dash #view > .callout.hint { column-span: all; }
 }
 /* A wide screen: the three groups side by side, the plan and the app narrower than the data. */
 @media (min-width: 760px) {
-  .mgrid { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 2fr); gap: 14px; align-items: start; }
+  .mgrid { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr); gap: 14px; align-items: start; }
   .mgrp:nth-child(1) .mrow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mgrp:nth-child(2) .mrow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .mgrp:nth-child(3) .mrow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mgrp:nth-child(3) .mrow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 760px) and (max-width: 1099px) {
-  .mgrid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .mgrid { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr); }
   .mgrp:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
 }
 

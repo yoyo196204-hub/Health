@@ -4,8 +4,8 @@
 
 const SETPAGES = {
   goal: ['Goal and targets', () => vSetGoal()], train: ['Training', () => vSetTrain()], profile: ['Profile', () => vSetProfile()],
-  sources: ['Data sources', () => sourcesSection()], data: ['Backup and data', () => vSetData()], remind: ['Reminders', () => vSetRemind()], feel: ['Feel', () => vSetFeel()],
-  records: ['All your data', () => vRecords()], update: ['Updates', () => vSetUpdate()], app: ['App settings', () => vSetApp()],
+  sources: ['Data sources', () => sourcesSection()], data: ['Backup and data', () => vSetData()], remind: ['Reminders', () => vSetRemind()], feel: ['Look and feel', () => vSetFeel()],
+  records: ['All your data', () => vRecords()], update: ['Updates', () => vSetUpdate()], app: ['Look and feel', () => vSetFeel()],
   evid: ['The evidence', () => `<ul class="list evid">${Object.entries(EVID).map(([k, e]) => `<li><a href="#why-${k}"><span class="nm">${e.t} ${pill(e.lv)}</span><span class="sub">${e.g}</span></a></li>`).join('')}</ul>`],
 };
 // You, on one screen: the numbers as tiles (each opens its reasoning), then every setting as a tile with its state in
@@ -15,7 +15,7 @@ function mtile(href, label, sub, icon, warn) {
 }
 // Each tile's picture, by name (the shell draws its own of the same name).
 const ME_IC = { goal: () => ICON.goal, lift: () => ICON.lift, person: () => ICON.person, link: () => ICON.link, watch: () => `<svg viewBox="0 0 24 24">${IC.watch}</svg>`,
-  checks: () => ICON.check, list: () => ICON.list, box: () => ICON.box, gear: () => ICON.gear, book: () => ICON.book };
+  checks: () => ICON.check, list: () => ICON.list, box: () => ICON.box, gear: () => ICON.gear, bell: () => ICON.bell, update: () => ICON.update, book: () => ICON.book };
 // You as values: your numbers (each opens its reasoning) and every setting with its state in two or three words, a dot
 // on the one that needs you. vMe draws them; the shell's You shows the same. A figure kept in facts.js names its key.
 function meData() {
@@ -24,7 +24,7 @@ function meData() {
   const tile = (href, l, s, icon, warn = false, key = '') => ({ href, l, s, warn: !!warn, icon, key });
   const bk = !NATIVE ? (S.meta.exported ? `Exported ${dateLabel(S.meta.exported, { day: 'numeric', month: 'short' })}` : 'Never exported') : BACKUP.folder ? (S.meta.backup ? `Daily · ${dateLabel(S.meta.backup, { day: 'numeric', month: 'short' })}` : 'Daily') : 'No folder yet';
   const stale = NATIVE && BACKUP.folder && S.meta.backup && gapDays(S.meta.backup, todayKey()) >= 3;
-  const synced = !!SYNC.status?.granted?.length;
+  const synced = !!SYNC.status?.granted?.length, fresh = buildAge() >= 21 || !!UPD.up;
   return {
     eyebrow: `${Math.floor(ageYears())} years · ${p.h} cm · ${r1(T.wt)} kg`,
     stale: stale ? { t: `No backup since ${dateLabel(S.meta.backup)}.`, b: 'Choose the folder again', href: '#set-data' } : null,
@@ -42,14 +42,15 @@ function meData() {
         tile('#set-checks', 'Data checks', factText('checks'), 'checks', checkSummary().bad > 0, 'checks'),
         tile('#set-records', 'All data', 'See or change', 'list'),
         tile('#set-data', 'Backup', bk, 'box', stale || (!NATIVE && !S.meta.exported))] },
-      { h: 'App', tiles: [tile('#set-app', 'Settings', NATIVE ? `Reminders ${remindOn() ? 'on' : 'off'}` : 'Feel, updates', 'gear', buildAge() >= 21 || !!UPD.up),
+      { h: 'App', tiles: [tile('#set-feel', 'Look and feel', `${{ system: 'As the phone', light: 'Light', dark: 'Dark' }[S.settings.theme]} theme`, 'gear'),
+        tile('#set-remind', 'Reminders', !NATIVE ? 'In the Android app' : remindOn() ? 'On' : 'Off', 'bell'),
+        tile('#set-update', 'Updates', fresh ? 'New version to get' : `Build ${BUILD}`, 'update', fresh),
         tile('#set-evid', 'Evidence', `${Object.keys(EVID).length} topics`, 'book')] },
     ],
     build: NATIVE ? `Health ${APP.version || ''}, build ${BUILD}. The internet is used only to check GitHub for updates: nothing you log leaves this phone.` : `Build ${BUILD}. Everything stays on this device.`,
   };
 }
 function vMe() {
-  setJumped = '';
   const D = meData(), standalone = NATIVE || matchMedia('(display-mode: standalone)').matches;
   const n = x => `<a class="mnum ${x.c}" href="${x.href}"><span>${x.l}</span><b class="num">${x.key ? fact(x.key) : x.v.split('/').map(esc).join('<i>/</i>')}${x.u ? `<i>${x.u}</i>` : ''}</b>${x.f ? sureOf(x.f) : ''}</a>`;
   return `${masthead('You', D.eyebrow, { before: `<button class="nav" data-act="meback" aria-label="Back">${ic('back')}</button>` })}
@@ -60,23 +61,11 @@ function vMe() {
     ${standalone ? '' : installEvt ? '<div class="rowb"><button class="solid" data-act="install">Install as an app</button></div>' : '<p class="note">To install: Chrome ⋮ › <b>Add to Home screen</b>.</p>'}
     <p class="note buildno">${esc(D.build)}</p>`;
 }
-// Reminders, feel and updates are short, so they share one page. Their old addresses still open it, at their part.
-const SETJOIN = { remind: 's-remind', feel: 's-feel', update: 's-update' };
 // Pages of settings, as against lists of records, flow into two columns where the screen is wide enough.
 const SETCOLS = ['goal', 'train', 'profile', 'sources', 'data', 'app', 'remind', 'feel', 'update'];
-let setJumped = '';
-function vSetApp() {
-  const grp = (id, t, body) => `<section class="setgrp" id="${id}"><h2 class="grph">${t}</h2>${body}</section>`;
-  return `<nav class="jumps" aria-label="Sections">${[['s-remind', 'Reminders'], ['s-feel', 'Feel'], ['s-update', 'Updates']].map(([id, n]) => `<button class="chip" data-act="dsjump" data-v="${id}">${n}</button>`).join('')}</nav>
-    ${grp('s-remind', 'Reminders', part(vSetRemind))}${grp('s-feel', 'Feel', part(vSetFeel))}${grp('s-update', 'Updates', part(vSetUpdate))}`;
-}
 function vSet(key) {
-  const P = SETPAGES[SETJOIN[key] ? 'app' : key];
+  const P = SETPAGES[key];
   if (!P) return vMe();
-  if (SETJOIN[key] && setJumped !== key) {
-    setJumped = key;
-    requestAnimationFrame(() => document.getElementById(SETJOIN[key])?.scrollIntoView({ block: 'start' }));
-  }
   return `${masthead(P[0], 'You', { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>` })}<div class="setpage ${SETCOLS.includes(key) ? 'cols' : ''}">${part(P[1])}</div>`;
 }
 
@@ -87,12 +76,14 @@ function vSetGoal() {
       ${para(PACE[S.settings.pace][2])}
       ${PACE[S.settings.pace][1] ? para(`Deficit <b>${fmt(L.deficit)} kcal a day</b>, about ${r1(L.deficit * 7 / 7700)} kg a week${PACE[S.settings.pace][1] / 100 * T.wt * 1100 > 0.25 * L.tdee + 1 ? ', capped at ¼ of your burn' : ''}.`) : ''}`, { why: ['rate', 'Why these'] })}
     ${sec('Protein', `${seg('protein', [['std', 'Standard · 1.6 g/kg'], ['high', 'Higher · 2.0 g/kg']], S.settings.protein)}
-      ${para(S.settings.protein === 'high' ? 'Worth it when the deficit is large or hunger is the struggle.' : 'Where the benefit for muscle levels off. Plenty for most.')}`, { why: ['protein', 'The evidence'] })}
+      ${para(S.settings.protein === 'high' ? 'Worth it when the deficit is large or hunger is the struggle.' : 'Where the benefit for muscle levels off. Plenty for most.')}
+      <h3>In steps</h3>${seg('proteinup', [['on', 'On'], ['off', 'Off']], S.settings.proteinUp, 'tight')}
+      ${T.step || proteinRose() ? para(`<b>${T.protein} g</b> a day now. ${factOf('protein').word}`) : ''}`, { why: ['protein', 'The evidence'] })}
     ${sec('Follow my measured burn', `${seg('followburn', [['on', 'On'], ['off', 'Off']], S.settings.followBurn, 'tight')}
       ${S.settings.followBurn === 'off' ? para('Off: the formula sets it.') : T.reliable ? '' : para(`From ${BURN_FOLLOW.days} complete days.`)}
       ${factOf('kcalNote').word ? para(esc(factOf('kcalNote').word)) : ''}`, { why: ['kcal', 'Why'] })}
-    ${sec('Steps', `${seg('stepmode', [['auto', 'Grows with you'], ['fixed', 'Fixed']], S.settings.stepMode, 'tight')}
-      ${S.settings.stepMode === 'fixed' ? `<div class="amount"><button class="step" data-act="stepfix" data-d="-1" aria-label="Lower the step target">−</button><b class="num">${fact('stepTarget')}</b><button class="step" data-act="stepfix" data-d="1" aria-label="Raise the step target">+</button></div>${sureOf('stepTarget')}` : ''}`, { why: ['steps', 'Why'] })}
+    ${sec('Steps', `${seg('stepmode', [['auto', 'Follows you'], ['fixed', 'Fixed']], S.settings.stepMode, 'tight')}
+      ${S.settings.stepMode === 'fixed' ? `<div class="amount"><button class="step" data-act="stepfix" data-d="-1" aria-label="Lower the step target">−</button><b class="num">${fact('stepTarget')}</b><button class="step" data-act="stepfix" data-d="1" aria-label="Raise the step target">+</button></div>${sureOf('stepTarget')}` : para(`<b>${fact('stepTarget')}</b> today. ${factOf('stepTarget').word}`) + sureOf('stepTarget')}`, { why: ['steps', 'Why'] })}
     ${sec('This week', table([
       trow(`Calories${sureOf('kcal')}`, `${fact('kcal')} kcal`, 'strong'), trow('Protein', `${fact('protein')} g`, 'strong'),
       trow('Live estimate today', `${fmt(L.live)} kcal · ${L.liveProtein} g`, 'muted'),
@@ -143,7 +134,7 @@ function vSetRemind() {
   if (!NATIVE) return para('Reminders need the Android app.');
   const off = REMIND.allowed === false;
   const times = (k, list) => seg(k, [['off', 'Off'], ...list.map(t => [t, t])], s[k], 'scroll');
-  return `${para('Each reminder is only sent if the thing is still undone: a morning check already done, or a waist measured this week, is not reminded about. Today also lists everything due.')}
+  return `${para('Only sent if the thing is still undone.')}
     ${batteryBlock('Reminders are set as alarms.')}
     ${off ? `<p class="flag">Notifications for Health are switched off on this phone.</p><div class="rowb"><button class="solid" data-act="remask">Allow notifications</button></div>` : ''}
     ${sec('Morning check and weigh-in', times('remAm', ['05:30', '06:00', '06:30', '07:00', '07:30', '08:00', '08:30', '09:00']) + para('At your usual waking time. Type the weight into the notification itself.'), { why: ['checkin', 'Why regularly'] })}
@@ -155,7 +146,8 @@ function vSetRemind() {
 // ---------- feel ----------
 function vSetFeel() {
   const s = S.settings;
-  return `${sec('Haptics', seg('haptics', [['full', 'Full'], ['subtle', 'Subtle'], ['off', 'Off']],
+  return `${sec('Theme', seg('theme', [['system', 'As the phone'], ['light', 'Light'], ['dark', 'Dark']], s.theme))}
+    ${sec('Haptics', seg('haptics', [['full', 'Full'], ['subtle', 'Subtle'], ['off', 'Off']],
       s.haptics) + para(s.haptics === 'off' ? 'No vibration at all.' : s.haptics === 'subtle'
       ? 'Only for saves, finished sets, removals and warnings.' : 'Saves, finishes, warnings and dial detents. Taps never vibrate.') +
       `<div class="rowb tight">${['detent', 'ok', 'done', 'warn'].map(k => `<button class="mini" data-act="trybuzz" data-v="${k}">${{ detent: 'Dial', ok: 'Saved', done: 'Finished', warn: 'Refused' }[k]}</button>`).join('')}</div>`)}
@@ -167,8 +159,7 @@ function vSetFeel() {
         `<button class="solid" data-act="trysound" data-v="ok">Play a test sound</button>${[['done', 'Finished'], ['warn', 'Refused'], ['connect', 'Strap'], ['inhale', 'Breathe']].map(([k, l]) => `<button class="mini" data-act="trysound" data-v="${k}">${l}</button>`).join('')}</div>
       <p class="sub small" id="sndwhy" aria-live="polite"></p>`))}
     ${feelGestures()}
-    ${sec('Motion', seg('motion', [['system', 'As the phone'], ['full', 'Full'], ['reduced', 'Reduced']], s.motion) + para('Reduced: no motion.'))}
-    ${sec('Theme', seg('theme', [['system', 'As the phone'], ['light', 'Light'], ['dark', 'Dark']], s.theme))}
+    ${sec('Motion', seg('motion', [['system', 'As the phone'], ['full', 'Full'], ['reduced', 'Reduced']], s.motion) + para('Reduced: nothing moves.'))}
     ${sec('Evening', seg('evening', [['off', 'Off'], ['20', '8 pm'], ['21', '9 pm'], ['22', '10 pm']], s.evening))}
     ${sec('Pet', seg('pet', [['on', 'On'], ['off', 'Off']], s.pet))}
     ${meterSection()}`;
@@ -224,7 +215,7 @@ function sourcesPick() {
   const W = wornWatch(), others = dataApps().filter(a => a !== W), src = stepSources();
   const line = W ? `Your watch: <b>${esc(W)}</b>, from your sleep and heart rate.${others.length ? ` Also writing: ${others.map(esc).join(', ')}.` : ''}` : '';
   const pick = src.length > 1 ? `<div class="opts"><span class="sub">Steps from</span>${seg('stepsrc', [['auto', 'Auto'], ...src.map(a => [a, esc(appLabel(a))])], S.settings.stepSrc, 'tight scroll')}</div>`
-    + para(S.settings.stepSrc === 'auto' ? `Auto: ${W ? esc(W) : 'your watch'}, unless it plainly misses walks it recorded. Never added together.` : 'Only this app’s count is used.', 'sub small') : '';
+    + para(S.settings.stepSrc === 'auto' ? `Auto: ${W ? esc(W) : 'your watch'}, unless another source shows it missed walks. Never added together.` : 'Only this app’s count is used.', 'sub small') : '';
   return line || pick ? `${line ? para(line) : ''}${pick}` : '';
 }
 function sourcesSection() {
@@ -249,7 +240,7 @@ function sourcesSection() {
           `<button class="ghost" data-act="fullsync">Re-read 90 days</button>` : ''}<button class="${granted ? 'ghost' : 'solid'}" data-act="hcask">${granted ? 'Permissions' : 'Allow access'}</button>` +
           `</div>
         ${sourcesPick()}
-        ${watchSetup()}`;
+        ${watchSetup()}${part(() => { const l = watchAskLine(); return l ? para(l, 'sub small') : ''; })}`;
   } else {
     hc = `${para('The Android app gets watch data by itself; here, import a file.')}
       <div class="rowb"><a class="solid link" href="${APK}" download>Get the Android app</a><button class="ghost" data-act="move">Move my data to the app</button></div>
@@ -304,8 +295,8 @@ function vSetData() {
       : ''}, plus one kept for each month. It survives uninstalling the app.`) + '<div class="rowb"><button class="ghost" data-act="bkpick">Change folder</button><button class="ghost" data-act="bknow">Back up now</button></div>'
     : para('<b>Choose a folder, say Documents.</b> A daily copy there survives uninstalling or a new phone.', 'flag') + '<div class="rowb"><button class="solid" data-act="bkpick">Choose backup folder</button></div>') : '';
   // ---- restore points ----
-  const pts = VH ? vaultPoints() : [], KIND = { day: 'End of day', month: 'Start of month', guard: 'Before a large removal' };
-  const ptList = pts.length ? `<ul class="list points">${pts.slice(0, 20).map(x => `<li><div class="row"><span class="grow">` +
+  const pts = VH ? vaultPoints() : [], KIND = { day: 'End of day', month: 'Start of month', guard: 'Before a large removal', first: 'Before the Android rebuild' };
+  const ptList = pts.length ? `<ul class="list points">${pts.filter((x, i) => i < 20 || x.kind === 'first').map(x => `<li><div class="row"><span class="grow">` +
     `<span class="nm">${KIND[x.kind]} · ${new Date(x.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` +
     `<span class="sub">${bytes(x.bytes)}</span></span>` +
     `<button class="ghost sm" data-hold="ptrestore" data-v="${x.kind}|${esc(x.name)}">Hold to restore</button></div>` +
@@ -371,7 +362,8 @@ function setAct(a, el) {
   switch (a) {
     case 'pace': return set('pace', v, `Pace: ${PACE[v][0].toLowerCase()}. Targets recalculated.`);
     case 'protein': return set('protein', v);
-    case 'followburn': s.followBurn = v; S.meta.tgt = null; settleTargets(); save(); buzz('tick'); render(); toast(v === 'on' ? `Following your measured burn once it is reliable. Target ${fmt(targets().kcal)} kcal` : `On the formula. Target ${fmt(targets().kcal)} kcal`); return true;
+    case 'proteinup': return set('proteinUp', v);
+    case 'followburn': s.followBurn = v; S.meta.tgt = null; save(); settleTargets(); save(); buzz('tick'); render(); toast(v === 'on' ? `Following your measured burn once it is reliable. Target ${fmt(targets().kcal)} kcal` : `On the formula. Target ${fmt(targets().kcal)} kcal`); return true;
     case 'stepmode': if (v === 'fixed' && !s.stepFixed) s.stepFixed = clamp(Math.round(factOf('stepTarget').value / 100) * 100, 1000, 30000); return set('stepMode', v);
     case 'stepfix': s.stepFixed = clamp(Math.round(((s.stepFixed || factOf('stepTarget').value) + 500 * +el.dataset.d) / 100) * 100, 1000, 30000); save(); buzz('tick'); render(); return true;
     case 'retarget': S.meta.tgt = null; settleTargets(); buzz('ok'); render(); toast(`Target now ${fmt(targets().kcal)} kcal`); return true;

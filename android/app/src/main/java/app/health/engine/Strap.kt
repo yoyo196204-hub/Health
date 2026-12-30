@@ -162,9 +162,10 @@ class Strap(val M: Model, recs: List<J>, private val zone: ZoneId = ZoneId.syste
     fun recList(who: String? = null, kind: String? = null): List<J> =
         all.filter { (who == null || it["who"] == who) && (kind == null || it["kind"] == kind) && it["live"] != true }.sortedByDescending { it.d("t0")!! }
     fun recGet(id: String): J? = all.firstOrNull { it["id"] == id }
-    /** The same person's earlier recordings of the same kind and position, newest first. */
+    /** The same person's earlier recordings of the same kind and position, newest first; a cardio recording under five minutes is no usual session. */
+    private val PEER_CARDIO = 300.0
     fun recPeers(r: J, n: Int = 30): List<J> =
-        recList(r["who"] as String, r["kind"] as String).filter { it["id"] != r["id"] && it.d("t0")!! < r.d("t0")!! && (it["pos"] ?: "") == (r["pos"] ?: "") && it["inc"] != true }.take(n)
+        recList(r["who"] as String, r["kind"] as String).filter { it["id"] != r["id"] && it.d("t0")!! < r.d("t0")!! && (it["pos"] ?: "") == (r["pos"] ?: "") && it["inc"] != true && (r["kind"] != "cardio" || (recRead(it)?.dur ?: 0.0) >= PEER_CARDIO) }.take(n)
     data class Read(val X: Analysis.Series?, val A: Analysis.Result?, val dur: Double)
     private val reads = HashMap<String, Read>()
     /** The series and the whole-recording analysis, worked out once per recording. */
@@ -242,7 +243,7 @@ class Strap(val M: Model, recs: List<J>, private val zone: ZoneId = ZoneId.syste
             if (tot > 60) {
                 L!!; val easy = (L.z[0] + L.z[1]) / tot; val hard = (L.z[3] + L.z[4]) / tot; val mid = L.z[2] / tot
                 head = if (hard >= 0.4) "A hard session" else if (easy >= 0.7) "An easy, aerobic session" else if (mid >= 0.4) "A steady, moderate session" else "A mixed session"
-                why.add("${s(rnd(easy * 100))}% of the time was easy (under 70% of a ${s(max)} bpm maximum), ${s(rnd(mid * 100))}% moderate and ${s(rnd(hard * 100))}% hard.")
+                why.add("${s(rnd(easy * 100))}% of the time was easy, ${s(rnd(mid * 100))}% moderate, ${s(rnd(hard * 100))}% hard.")
                 // Load against the same person's own earlier cardio, the only fair comparison for TRIMP.
                 val prev = recPeers(r, 20).mapNotNull { p -> recRead(p)?.X?.let { Analysis.hrLoad(it, max!!).trimp } }.filter { it.isFinite() }
                 if (prev.size >= 3) {
@@ -256,7 +257,7 @@ class Strap(val M: Model, recs: List<J>, private val zone: ZoneId = ZoneId.syste
             (x["hrr"] as? Double)?.let { h -> why.add(if (h < 12) "Heart rate fell only ${s(h)} bpm in the minute after stopping; under 12 is slower than it should be (Cole 1999). If it repeats, mention it to a doctor." else "Heart rate fell ${s(h)} bpm in the minute after stopping${if (h >= 20) ", a strong recovery" else ", a normal recovery"}.") }
             if (loose.isNotEmpty()) why.add(loose)
             val hardDay = head.contains("hard", ignoreCase = true) || tone == "warn"
-            return out(tone, head, why, if (hardDay) "Give it a day or two of easy work before the next hard session; tomorrow's morning check will say how it landed."
+            return out(tone, head, why, if (hardDay) "Keep the next day or two easy."
                 else if (truthy(x["vt1"])) "Keep easy sessions under about ${s(x["vt1"])} bpm." else "Fine to train again tomorrow.")
         }
 

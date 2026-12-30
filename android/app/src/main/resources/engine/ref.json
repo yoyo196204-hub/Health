@@ -385,8 +385,10 @@
   "brPat": {
    "allowed": [
     "rf",
+    "long",
     "sigh",
-    "box"
+    "box",
+    "sit"
    ],
    "def": "rf"
   },
@@ -418,6 +420,13 @@
     "off"
    ],
    "def": "on"
+  },
+  "brLen": {
+   "allowed": [
+    "grow",
+    "set"
+   ],
+   "def": "grow"
   },
   "spDur": {
    "allowed": [
@@ -541,6 +550,13 @@
     "fixed"
    ],
    "def": "auto"
+  },
+  "proteinUp": {
+   "allowed": [
+    "on",
+    "off"
+   ],
+   "def": "on"
   }
  },
  "kirana": [
@@ -1341,7 +1357,7 @@
   ],
   "care": [
    "Train, but listen to your body",
-   "One signal is off. Keep the plan, skip anything extra."
+   "Not every signal is at your usual. Keep the plan, skip anything extra."
   ],
   "easy": [
    "Keep today easy",
@@ -2814,11 +2830,15 @@
   "strapdata": 2,
   "metrics": 2,
   "breathe": 2,
+  "evening": 2,
   "sigh": 2,
+  "meditate": 2,
   "rf": 2,
   "ortho": 3,
   "live": 2,
   "hrr": 2,
+  "drift": 3,
+  "guided": 2,
   "markers": 2,
   "fitness": 2,
   "rhrrisk": 2,

@@ -66,7 +66,7 @@ function recTakeaway(r, R) {
     if (tot > 60) {
       const easy = (L.z[0] + L.z[1]) / tot, hard = (L.z[3] + L.z[4]) / tot, mid = L.z[2] / tot;
       head = hard >= 0.4 ? 'A hard session' : easy >= 0.7 ? 'An easy, aerobic session' : mid >= 0.4 ? 'A steady, moderate session' : 'A mixed session';
-      why.push(`${Math.round(easy * 100)}% of the time was easy (under 70% of a ${max} bpm maximum), ${Math.round(mid * 100)}% moderate and ${Math.round(hard * 100)}% hard.`);
+      why.push(`${Math.round(easy * 100)}% of the time was easy, ${Math.round(mid * 100)}% moderate, ${Math.round(hard * 100)}% hard.`);
       // Load against the same person's own earlier cardio, the only fair comparison for TRIMP.
       const prev = recPeers(r, 20).map(p => { const P = recRead(p); return P?.X ? hrLoad(P.X, max).trimp : null; }).filter(Number.isFinite);
       if (prev.length >= 3) {
@@ -80,7 +80,7 @@ function recTakeaway(r, R) {
     if (x.hrr != null) why.push(x.hrr < 12 ? `Heart rate fell only ${x.hrr} bpm in the minute after stopping; under 12 is slower than it should be (Cole 1999). If it repeats, mention it to a doctor.` : `Heart rate fell ${x.hrr} bpm in the minute after stopping${x.hrr >= 20 ? ', a strong recovery' : ', a normal recovery'}.`);
     if (loose) why.push(loose);
     const hardDay = /hard/i.test(head) || tone === 'warn';
-    return out(tone, head, why, hardDay ? 'Give it a day or two of easy work before the next hard session; tomorrow\'s morning check will say how it landed.'
+    return out(tone, head, why, hardDay ? 'Keep the next day or two easy.'
       : x.vt1 ? `Keep easy sessions under about ${x.vt1} bpm.` : 'Fine to train again tomorrow.');
   }
 
@@ -132,10 +132,12 @@ function bandTxt(O) {
   const a = Math.exp(O.lo), b = Math.exp(O.hi);
   return Math.round(a) === Math.round(b) ? `${a.toFixed(1)}–${b.toFixed(1)}` : `${Math.round(a)}–${Math.round(b)}`;
 }
-function recTakeawayCard(r, R) {
+function recTakeawayCard(r, R, facts = '') {
   const t = recTakeaway(r, R);
   if (!t) return '';
+  // One reason in sight; the rest is a tap away.
   return `<section class="card take tk-${t.tone}"><span class="eyebrow">What this means</span><h2>${t.head}</h2>
-    ${t.why.map(s => `<p>${s}</p>`).join('')}${t.act ? `<p class="tkact"><b>What to do</b>${t.act}</p>` : ''}</section>`;
+    ${facts}<p>${t.why[0] || ''}</p>${t.act ? `<p class="tkact"><b>What to do</b>${t.act}</p>` : ''}
+    ${t.why.length > 1 ? `<details class="fold"><summary><span class="grow"><b>More on this</b></span></summary><div class="panel">${t.why.slice(1).map(s => `<p>${s}</p>`).join('')}</div></details>` : ''}</section>`;
 }
 (self.LOADED ||= []).push('strap-read.js');

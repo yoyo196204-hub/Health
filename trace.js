@@ -278,7 +278,7 @@ function trUiName(kind) {
     if (typeof QUICK !== 'undefined' && QUICK.on) return 'quick add';
     return overlay?.type === 'why' ? `why:${overlay.key}` : '';
   }
-  return overlay && overlay.type !== 'why' ? `${overlay.type}-${overlay.key}` : '';
+  return overlay && overlay.type !== 'why' ? overlay.type + (overlay.key ? `-${overlay.key}` : '') : '';
 }
 // On screen, and not hidden under the phone's own Today (the shell shows its Today unless told something covers it).
 const trUiSel = (kind, name) => kind === 'page' ? '#view > *' : name === 'quick add' ? '#quick.on .qk-list' : '#sheet .sheet:not(.leaving)';

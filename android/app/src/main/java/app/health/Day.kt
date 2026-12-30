@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,7 +36,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -198,34 +195,26 @@ fun DayScreen(d: DayData, go: (Go) -> Unit) {
         scope.launch { if (moving) z.animateTo(to, Springs.medium()) else z.snapTo(to) }
     }
 
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).squish("Back", sink = 0.9f, tilt = 0f) { go(Go.act("close")) }, contentAlignment = Alignment.Center) { Icon("back", P.ink, 22.dp) }
-            Column(Modifier.weight(1f)) {
-                Txt(d.eyebrow, 12.sp, P.soft, lines = 1)
-                Txt(d.title, 22.sp, P.ink, FontWeight.Bold, lines = 1)
-            }
-            Box(Modifier.size(44.dp).squish("Previous day", sink = 0.9f, tilt = 0f, haptic = "tick") { go(Go.act("tlday", "v" to d.prev)) }, contentAlignment = Alignment.Center) { Icon("back", P.ink2, 20.dp) }
+    Headed(d.title, over = d.eyebrow, size = 26.sp, lead = { BackButton { go(Go.act("close")) } }, trail = {
+        Row {
+            Box(Modifier.size(40.dp, 44.dp).squish("Previous day", sink = 0.9f, tilt = 0f, haptic = "tick") { go(Go.act("tlday", "v" to d.prev)) }, contentAlignment = Alignment.Center) { Icon("back", P.ink2, 20.dp) }
             val nx = d.next
             Box(
-                Modifier.size(44.dp).then(if (nx != null) Modifier.squish("Next day", sink = 0.9f, tilt = 0f, haptic = "tick") { go(Go.act("tlday", "v" to nx)) } else Modifier),
+                Modifier.size(40.dp, 44.dp).then(if (nx != null) Modifier.squish("Next day", sink = 0.9f, tilt = 0f, haptic = "tick") { go(Go.act("tlday", "v" to nx)) } else Modifier),
                 contentAlignment = Alignment.Center,
             ) { Icon("fwd", if (nx != null) P.ink2 else P.faint, 20.dp) }
             if (!d.none) {
                 val near = z.value > 0.5f
                 Box(
-                    Modifier.size(44.dp).squish(if (near) "The whole day" else "Zoom to two hours", sink = 0.9f, tilt = 0f) { zoomTo(if (near) 0f else 1f, cur) }
+                    Modifier.size(40.dp, 44.dp).squish(if (near) "The whole day" else "Zoom to two hours", sink = 0.9f, tilt = 0f) { zoomTo(if (near) 0f else 1f, cur) }
                         .background(if (near) P.accent.copy(alpha = 0.14f) else Color.Transparent, RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center,
                 ) { Icon("search", if (near) P.accent else P.ink2, 20.dp) }
             }
         }
-        if (d.none) {
-            Box(Modifier.padding(16.dp).fillMaxWidth().card().padding(18.dp)) { Txt("Nothing timed this day.", 15.sp, P.soft) }
-            return@Column
-        }
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            Spacer(Modifier.height(10.dp))
+    }) {
+        if (d.none) Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().card().padding(18.dp)) { Txt("Nothing timed this day.", 15.sp, P.soft) }
+        else Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             // The readout: four figures, each with its unit. A tap with the cursor showing puts the whole day back.
             val cells = d.read(cur, on)
             Row(

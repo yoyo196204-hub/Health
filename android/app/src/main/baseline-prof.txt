@@ -1,0 +1,4 @@
+# Android turns what is listed here into machine code ahead of time, instead of working it out while a finger waits:
+# after an update the first taps and swipes are as quick as the later ones.
+HSPLapp/health/**;->**(**)**
+Lapp/health/**;

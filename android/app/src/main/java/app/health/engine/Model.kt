@@ -33,8 +33,10 @@ class Model(
         const val WEAR_WEEK = 4
         const val NONWEAR_BINS = 12
         const val TARGET_STEP = 150.0
+        /** The held target moves early, once in a week, when it leaves under this share of the deficit you chose. */
+        const val SLACK = 0.5
         const val BURN_FOLLOW_DAYS = 14
-        const val BURN_FOLLOW_SD = 200.0
+        const val BURN_FOLLOW_SD = 300.0
         const val PM_DAY_KCAL = 10000.0
         const val LINE_N = 6
         const val LINE_SPAN = 30.0
@@ -47,11 +49,13 @@ class Model(
         // The step target that grows with you (model.js STEP).
         const val STEP_MIN = 1000.0
         const val STEP_CEIL = 10000.0
-        const val STEP_GROW = 0.125
-        const val STEP_DAYS = 14
-        const val STEP_MOST = 0.6
+        const val STEP_DAYS = 9
         const val STEP_NEED = 7
-        const val STEP_ENOUGH = 10
+        const val STEP_AT = 0.6
+        val PROT_STEPS = listOf(0.5, 0.7, 1.0)
+        const val PROT_NEED = 5
+        const val PROT_MET = 0.9
+        fun protAt(i: Int, full: Double) = round(full * PROT_STEPS[i] / 5) * 5
 
         /** Math.round, as a Double. */
         fun round(x: Double): Double = Math.round(x).toDouble()
@@ -64,6 +68,8 @@ class Model(
         /** lib.js r1: to one decimal place. */
         fun r1(x: Double) = Math.round(x * 10) / 10.0
         /** lib.js sign: "+3", "−1.5", "±0", to `d` places as toFixed gives them. */
+        /** A night this short raises hunger the next day (EVID sleep), and costs the day's readiness a point. */
+        const val SHORT_NIGHT = 6.0
         fun signed(v: Double, d: Int = 0): String {
             val s = BigDecimal(abs(v)).setScale(d, RoundingMode.HALF_UP)
             return (if (s.signum() == 0) "±" else if (v > 0) "+" else "−") + s.toPlainString()
@@ -214,7 +220,12 @@ class Model(
         val v = sec("steps").d(k)
         if (v == null || !Sane.ok("steps", v)) return null
         if (truthy(sec("manual").m("steps")[k])) return v
-        return if (validDay(k) != false && stepsLow(k) == null) v else null
+        return if ((validDay(k) != false || stepsByOther(k)) && stepsLow(k) == null) v else null
+    }
+    /** A day counted by the phone, not the watch: it does not depend on the watch being worn. */
+    private fun stepsByOther(k: String): Boolean {
+        val by = sec("stb")[k] as? J ?: return false; val w = wornWatch() ?: return false; val v = sec("steps").d(k)
+        return by.d(w) != v && by.keys.any { by.d(it) == v }
     }
     data class Run(val vals: List<Double>, val out: List<String>, val valid: Int)
     fun stepRun(days: List<String>): Run {
@@ -324,6 +335,33 @@ class Model(
     }
     fun zoneOf(bpm: Double, H: HrProfile = hrProfile()) = if (bpm < H.zones[0]) 0 else if (bpm < H.zones[1]) 1 else if (bpm < H.zones[2]) 2 else 3
 
+    // ---------- heart-rate drift ----------
+    data class Drift(val k: String, val t: Double?, val kind: String, val d: Double, val hr: Double)
+    data class DriftRead(val x: Drift, val n: Int, val was: Double?, val word: String?)
+    /** The second half of minutes 5 to 20 against the first, at a steady pace; null when it cannot be read (model.js driftOf). */
+    private fun driftOf(k: String, c: J): Drift? {
+        val tr = c["tr"] as? List<Double>
+        if (truthy(c["m"]) || tr == null || tr.size < 240) return null
+        val a = tr.subList(60, 150).filter { it != 0.0 }; val b = tr.subList(150, 240).filter { it != 0.0 }
+        if (minOf(a.size, b.size) < 90 * 0.8) return null
+        val mins = (60 until 240 step 12).map { i -> tr.subList(i, i + 12).filter { it != 0.0 } }.filter { it.isNotEmpty() }.map { mean(it)!! }
+        if (mins.max() - mins.min() > 15) return null
+        return Drift(k, c.d("t"), (c["kind"] as? String)?.takeIf { it.isNotEmpty() } ?: "cardio", (mean(b)!! / mean(a)!! - 1) * 100, mean(a + b)!!)
+    }
+    fun drifts(): List<Drift> = cached("DR") { sec("cardio").keys.sortedDescending().flatMap { k -> sec("cardio").list(k).asReversed().mapNotNull { driftOf(k, it) } } }
+    /** One session's drift against up to five of its own kind before it. */
+    fun driftRead(t: Double?): DriftRead? {
+        val all = drifts(); val i = all.indexOfFirst { it.t == t }; if (i < 0) return null
+        val x = all[i]; val before = all.drop(i + 1).filter { it.kind == x.kind }.take(5); val was = if (before.size >= 3) Stats.median(before.map { it.d }) else null
+        return DriftRead(x, before.size, was, if (was == null) null else if (x.d <= was - 1) "less" else if (x.d >= was + 1) "more" else "same")
+    }
+    fun driftWords(D: DriftRead): String {
+        val kind = R.kindNames[R.kinds.indexOf(D.x.kind).let { if (it < 0) R.kinds.size - 1 else it }].lowercase(); val left = 3 - D.n
+        if (D.was == null) return "$left more steady session${if (left == 1) "" else "s"} of the same kind ($kind) and it is read against your own."
+        val u = "your usual ${signed(D.was, 1)}%"
+        return when (D.word) { "less" -> "Less than $u: a sign of better endurance."; "more" -> "More than $u. Heat, a short night or little water do this too."; else -> "Like $u." }
+    }
+
     // ---------- sessions and training load ----------
     data class Load(val load: Double?, val ez: List<Double>? = null, val noLoad: String? = null)
     /** Edwards' zone TRIMP: minutes in each tenth of maximum heart rate from 50% up, times 1 to 5. */
@@ -413,7 +451,8 @@ class Model(
             if (st.isEmpty()) 4000.0 else mean(st)!!, perWk(today), today,
         ))
     }
-    data class StepPlan(val mode: String, val t: Double, val base: Double?, val med: Double?, val at: String? = null, val next: String? = null, val last: J? = null, val hasLast: Boolean = false)
+    /** The day's step target, yesterday's if there was one, and the days it is read from. */
+    data class StepPlan(val mode: String, val t: Double, val was: Double?, val n: Int)
     data class Live(
         val wt: Double, val bmr: Double, val formula: Double, val tdee: Double, val perWk: Double, val measured: Double?, val trust: Double, val held: Boolean,
         val follow: Boolean, val reliable: Boolean, val complete: Int, val intake: Double?, val deficit: Double, val live: Double, val adj: Double, val slope: Double?,
@@ -457,11 +496,13 @@ class Model(
     /** Recalculated on Mondays; one update moves calories by 150 kcal at most. A changed profile or goal applies at once. */
     fun settleTargets(): Boolean {
         val t = meta["tgt"] as? J; val sig = targetSig()
-        if (t != null && t["sig"] == sig && (t["at"] as String) >= weekStart()) return false
-        val L = liveTargets(); val same = t != null && t["sig"] == sig
-        val tk = t?.d("k")
+        val same = t != null && t["sig"] == sig; val week = same && (t!!["at"] as String) >= weekStart()
+        if (week && truthy(t!!["e"])) return false
+        val L = liveTargets(); val tk = t?.d("k")
+        val slack = week && L.trust > 0 && L.live < tk!! && L.tdee - tk < L.deficit * SLACK
+        if (week && !slack) return false
         val k = if (same) round(clamp(L.live, tk!! - TARGET_STEP, tk + TARGET_STEP) / 50) * 50 else L.live
-        meta["tgt"] = MJ().apply { put("k", k); put("p", L.liveProtein); put("at", today); put("sig", sig); put("d", round(L.tdee)) }
+        meta["tgt"] = MJ().apply { put("k", k); put("p", L.liveProtein); put("at", today); put("sig", sig); put("d", round(L.tdee)); if (slack) put("e", 1.0) }
         if (same && k != tk) {
             val td = t!!.d("d"); val dBurn = if (td != null) L.tdee - td else 0.0
             val burn = L.trust > 0 && sign(dBurn) == sign(k - tk!!) && abs(dBurn) >= 25
@@ -470,11 +511,14 @@ class Model(
         changed()
         return true
     }
-    data class Targets(val live: Live, val kcal: Double, val protein: Double, val locked: Boolean, val next: String, val fibre: Double)
+    /** The step of the protein target you are on: which (0 or 1), and of how many. */
+    data class ProteinStep(val i: Int, val of: Int, val full: Double)
+    data class Targets(val live: Live, val kcal: Double, val protein: Double, val full: Double, val step: ProteinStep?, val perMeal: Double, val locked: Boolean, val next: String, val fibre: Double)
     fun targets(): Targets = cached("T") {
         val L = liveTargets(); val t = meta["tgt"] as? J; val locked = t != null && t["sig"] == targetSig()
-        val kcal = if (locked) t!!.d("k")!! else L.live; val protein = if (locked) t!!.d("p")!! else L.liveProtein
-        Targets(L, kcal, protein, locked, Days.shift(weekStart(), 7), maxOf(30.0, round(15 * kcal / 1000)))
+        val kcal = if (locked) t!!.d("k")!! else L.live; val full = if (locked) t!!.d("p")!! else L.liveProtein
+        val step = proteinStep(full); val protein = if (step != null) protAt(step.i, full) else full
+        Targets(L, kcal, protein, full, step, if (step != null) minOf(L.perMeal, round(protein / 3 / 5) * 5) else L.perMeal, locked, Days.shift(weekStart(), 7), maxOf(30.0, round(15 * kcal / 1000)))
     }
     data class Burn(val v: Double, val label: String, val note: String)
     /** The burn the target is built on, named for what it is. */
@@ -486,41 +530,37 @@ class Model(
         return Burn(v, "Burn, blended", "${Math.round(L.trust * 100)}% your measured ${fmt(m)}, the rest the formula ${fmt(L.formula)}")
     }
 
-    // ---------- the step target that grows with you ----------
-    fun stepMedian(): Double? {
-        val v = stepRun(range(28, Days.shift(today, -1))).vals
-        return if (v.size >= STEP_NEED) Stats.median(v) else null
+    // ---------- the step target that follows you ----------
+    /** The 60th percentile of the last nine days with a count before this one, or null with fewer than seven. */
+    fun stepGoalOn(k: String): Double? {
+        val v = stepRun(range(28, Days.shift(k, -1))).vals.takeLast(STEP_DAYS)
+        return if (v.size < STEP_NEED) null else clamp(round(v.sorted()[Math.ceil(STEP_AT * v.size).toInt() - 1] / 100) * 100, STEP_MIN, STEP_CEIL)
     }
-    private fun stepStart(med: Double) = clamp(round(med / 100) * 100, STEP_MIN, STEP_CEIL)
     fun stepPlan(fallback: Double): StepPlan {
-        val s = settings; val st = meta["stp"] as? J; val med = stepMedian()
-        val fixed = s.d("stepFixed")
-        if (s["stepMode"] == "fixed" && fixed != null && fixed != 0.0) return StepPlan("fixed", fixed, st?.d("base"), med)
-        if (st != null) return StepPlan("auto", st.d("t")!!, st.d("base"), med, st["at"] as String, Days.shift(st["at"] as String, STEP_DAYS), st["last"] as? J, true)
-        if (med == null) return StepPlan("start", fallback, null, med)
-        val b = stepStart(med)
-        return StepPlan("auto", b, b, med, today, Days.shift(today, STEP_DAYS), null, true)
+        val n = minOf(STEP_DAYS, stepRun(range(28, Days.shift(today, -1))).vals.size); val fixed = settings.d("stepFixed")
+        if (settings["stepMode"] == "fixed" && fixed != null && fixed != 0.0) return StepPlan("fixed", fixed, null, n)
+        val t = stepGoalOn(today) ?: return StepPlan("start", fallback, null, n)
+        return StepPlan("auto", t, stepGoalOn(Days.shift(today, -1)), n)
     }
-    /** Starts the plan, and at the end of each fortnight raises the target or holds it. Run on every draw. */
-    fun settleSteps(): Boolean {
-        val st = meta["stp"] as? J
-        if (st == null) {
-            val med = stepMedian() ?: return false
-            val b = stepStart(med)
-            meta["stp"] = MJ().apply { put("t", b); put("base", b); put("at", today); put("last", null) }
-            changed(); return true
-        }
-        val at = st["at"] as String
-        if (gap(at, today) < STEP_DAYS) return false
-        val t0 = st.d("t")!!; val base = st.d("base")!!
-        val days = range(gap(at, today).toInt(), Days.shift(today, -1)).mapNotNull(::stepsOn); val hit = days.count { it >= t0 }
-        val met = days.size >= STEP_ENOUGH && hit.toDouble() / days.size >= STEP_MOST; val raise = met && t0 < STEP_CEIL
-        val t = if (raise) minOf(STEP_CEIL, maxOf(t0 + 100, round(t0 * (1 + STEP_GROW) / 100) * 100)) else t0
-        meta["stp"] = MJ().apply {
-            put("t", maxOf(t, base)); put("base", base); put("at", today)
-            put("last", MJ().apply { put("from", t0); put("hit", hit.toDouble()); put("of", days.size.toDouble()); put("raised", raise); put("at", today) })
-        }
+
+    // ---------- the protein target, a step at a time ----------
+    /** Sets the first step, and looks again each Monday: up one once met, never back. Run on every draw. */
+    fun settleProtein(): Boolean {
+        val p = meta["pr"] as? J
+        if (settings["proteinUp"] == "off" || (p != null && p["at"] as String >= weekStart())) return false
+        val d = range(14, Days.shift(today, -1)).filter { dayFood(it) != null && isComplete(it) }
+        if (d.size < PROT_NEED) return false
+        val avg = mean(d.map { totals(it).p })!!; val full = liveTargets().liveProtein; val met = { i: Int -> avg >= protAt(i, full) * PROT_MET }
+        val was = p?.d("r")?.toInt(); val r = if (was != null) minOf(2, was + if (met(was)) 1 else 0) else PROT_STEPS.indices.firstOrNull { !met(it) } ?: 2
+        meta["pr"] = MJ().apply { put("r", r.toDouble()); put("at", today); put("from", (was ?: r).toDouble()) }
         changed(); return true
+    }
+    /** It went up in the last seven days. */
+    fun proteinRose(): Boolean { val p = meta["pr"] as? J; return settings["proteinUp"] != "off" && p != null && p.d("r")!! > p.d("from")!! && gap(p["at"] as String, today) < 7 }
+    fun proteinFrom(): Int = (meta["pr"] as? J)?.d("from")?.toInt() ?: 0
+    private fun proteinStep(full: Double): ProteinStep? {
+        val r = (meta["pr"] as? J)?.d("r")?.toInt()
+        return if (settings["proteinUp"] == "off" || r == null || r >= PROT_STEPS.size - 1) null else ProteinStep(r, PROT_STEPS.size, full)
     }
 
     // ---------- the food database ----------
@@ -561,6 +601,26 @@ class Model(
     }
     /** A main meal marked skipped is not due, whatever the hour. */
     fun mealDue(k: String, m: String = nextMeal()) = totals(k, m).n == 0 && !(MAIN_MEALS.contains(m) && mealSkipped(k, m))
+
+    /** The foods logged at a meal on at least half of the days you logged it, over the last 14, each as you last had it; null
+     *  before 4 such days (model.js usualMeal). */
+    class Usual(val items: List<J>, val k: Double)
+    fun usualMeal(m: String, k: String = today): Usual? {
+        val ds = Days.range(14, Days.shift(k, -1)).filter { mealLogged(it, m) }
+        if (ds.size < 4) return null
+        val n = HashMap<String, Int>(); val last = HashMap<String, J>()
+        for (d in ds) {
+            val day = LinkedHashMap<String, J>()
+            for (e in dayFood(d)!!) if (e["m"] == m) { val id = e["id"].toString(); val was = day[id]; day[id] = if (was != null) LinkedHashMap(was).also { it["q"] = was.d("q")!! + e.d("q")!! } else e }
+            for ((id, e) in day) { n[id] = (n[id] ?: 0) + 1; last[id] = e }
+        }
+        val items = n.keys.sorted().filter { n[it]!! >= ds.size * 0.5 }.map { last[it]!! }
+        return if (items.isEmpty()) null else Usual(items, items.fold(0.0) { a, e -> a + e.d("k")!! * e.d("q")!! })
+    }
+    fun usualMealWord(U: Usual): String {
+        val e = U.items[0]
+        return if (U.items.size > 1) "Your usual, ${U.items.size} foods" else "Usual ${(e["n"] as String).replaceFirst(Regex(" \\(.*| /.*"), "").lowercase()}${if (e.d("q") == 1.0) "" else " ×${qtxt(e.d("q")!!)}"}"
+    }
 
     data class Pick(val id: String, val n: String, val kind: String, val q: Double, val p: Double, val k: Double, val score: Double, val own: Double)
     data class Protein(
@@ -676,12 +736,15 @@ class Model(
         }
         if (Rt.delta != null && Rt.delta >= 5) why.add(Why(2.0, "Resting heart rate ${signed(Rt.delta)} bpm above the previous three weeks", "rhr"))
         else if (Rt.delta != null && Rt.delta >= 3) why.add(Why(1.0, "Resting heart rate ${signed(Rt.delta)} bpm above the previous three weeks", "rhr"))
-        if (sl != null && sl < 6) why.add(Why(1.0, "${t1(sl)} h of sleep last night", "sleep"))
+        if (sl != null && sl < SHORT_NIGHT) why.add(Why(1.0, "${t1(sl)} h of sleep last night", "sleep"))
         else { val n3 = range(3, k).mapNotNull(::sleepOn); if (n3.size == 3 && mean(n3)!! < R.ok["sleepAvg"]!!) why.add(Why(1.0, "${t1(mean(n3)!!)} h of sleep a night over the last three", "sleep")) }
         val sx = sec("sleepx")[k]; val sh = sleepStats(28, Days.shift(k, -1)); val shr = sleepHrOn(k)
         if (shr != null && shr != 0.0 && sh.hr != null && sh.hr != 0.0 && shr - sh.hr >= 4) why.add(Why(1.0, "Sleeping heart rate ${r(shr)}, ${r(shr - sh.hr)} above your 4-week average", "rhr"))
         val WH = hrv.nightly("hv", k, true); val BR = hrv.nightly("br", k)
-        if (V.state == null && WH.state == "low") why.add(Why(2.0, "The watch's overnight HRV, 7-day average ${r(WH.roll!!)} ms, is below its own range of ${r(WH.lo!!)}–${r(WH.hi!!)}", "night"))
+        if (V.state == null && WH.state == "low") {
+            val back = WH.z != null && WH.z >= 0 // last night back at your usual or better: the week is turning, so only a nudge
+            why.add(Why(if (back) 1.0 else 2.0, "The watch's overnight HRV, 7-day average ${r(WH.roll!!)} ms, is below its own range of ${r(WH.lo!!)}–${r(WH.hi!!)}${if (back) ", but last night was back to ${r(WH.now!!)}" else ""}", "night"))
+        }
         else if (V.now == null && WH.z != null && WH.z <= -1.5) why.add(Why(1.0, "No morning check today, and the watch's overnight HRV last night (${r(WH.now!!)} ms) is well below its usual ${r(WH.base!!)}", "night"))
         if (BR.now != null && BR.base != null && BR.now - BR.base >= maxOf(1.0, 2 * BR.sd!!)) why.add(Why(1.0, "Breathing rate in sleep ${t1(BR.now)} a minute, ${t1(BR.now - BR.base)} above your usual ${t1(BR.base)}", "night"))
         val SK = skinDev(k)
@@ -770,6 +833,7 @@ class Model(
     fun appLabel(x: String?): String {
         if (x.isNullOrEmpty()) return "another app"
         R.appNames[x]?.let { return it }
+        if (srcKey(x) == THIS_PHONE) return THIS_PHONE
         return if (PLAIN_NAME.matches(x)) x else "another app"
     }
     private fun topOf(n: Map<String, Int>) = n.keys.sortedByDescending { n[it] }.firstOrNull()
@@ -803,7 +867,9 @@ class Model(
         val w = wornWatch(); val order = by.keys.sortedByDescending { by.d(it) }
         val first = if (w != null && by[w] != null) w else order[0]
         if (stepsLow(k, by.d(first)) != null) order.firstOrNull { stepsLow(k, by.d(it)) == null }?.let { return by.d(it) }
-        return by.d(first)
+        // Another source with many more steps saw walks the watch missed (model.js STEP_MISS).
+        val top = by.d(order[0])!!; val own = by.d(first)!!
+        return if (top >= 1.5 * own && top - own >= 1000) top else own
     }
     /** After the choice changes: every synced day takes its steps from the chosen source again. Typed days stand. */
     fun stepsRepick(): Int {

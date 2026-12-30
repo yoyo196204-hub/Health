@@ -187,6 +187,7 @@ async function recInit() {
   if (RVH) for (const r of RSTORE.map.values()) if (!inFiles.has(r.id) || inFiles.get(r.id) < r.at) recFile('put', r);
   recSettleDrafts();
   recMigrate();
+  try { cardioRepair(); } catch (e) { logError(e, 'rec:repair'); }
   memo.clear();
   if (typeof renderSoft === 'function') renderSoft();
   return RSTORE.mode;
@@ -222,6 +223,39 @@ function recMigrate() {
   }
 }
 
+// ---------- sessions whose trace was cut short ----------
+// Until 3.392 a cardio session's trace and α1 were kept by the page's own timer, which Android slows down once the
+// screen is off: a 20-minute session could keep three minutes of trace. The recording beside it holds every beat, so
+// the trace and α1 are worked out from it again, as the session would have kept them. Your own figures (average,
+// zones, recovery) were counted from the beats and stand.
+function cardioRepair() {
+  let n = 0;
+  for (const r of recAll()) {
+    if (r.kind !== 'cardio' || r.who !== 'me' || r.live || !r.ru || !r.pk || r.ref?.s !== 'cardio') continue;
+    const list = S.cardio[r.ref.k] || [], i = list.findIndex(x => x.t === r.ref.t), c = list[i];
+    if (!c || c.m || (c.tr?.length || 0) * 5 >= 0.8 * Math.min(c.dur, 7200)) continue;
+    const off = (c.t - r.t0) / 1000, secs = Array(Math.floor(c.dur)).fill(0);
+    for (const [, ms, bpm, on] of r.pk) { const s = Math.floor(ms / 1000 - off); if (s >= 0 && s < secs.length && on && bpm) secs[s] = bpm; }
+    // A second between two packets holds the last heart rate, for up to 5 seconds, as the live trace does.
+    for (let s = 0, last = 0, at = -9; s < secs.length; s++) { if (secs[s]) { last = secs[s]; at = s; } else if (s - at < 5) secs[s] = last; }
+    const tr = [];
+    for (let s = 0; s + 5 <= secs.length && tr.length < 1440; s += 5) { const ok = secs.slice(s, s + 5).filter(Boolean); tr.push(ok.length ? Math.round(mean(ok)) : 0); }
+    const raw = recRaw(r), { E } = recClock(r, raw), a1 = [];
+    for (let t = 120; t <= c.dur && a1.length < 300; t += 30) {
+      const at = E.findIndex(e => e >= off + t - 120), to = E.findLastIndex(e => e < off + t), w = at < 0 ? [] : raw.slice(at, to + 1);
+      let gap = false; for (let j = at + 1; j <= to; j++) if ((E[j] - E[j - 1]) * 1000 - raw[j] > 700) { gap = true; break; }
+      const C = w.length >= 100 && !gap ? rrClean(w) : null, a = C && C.bad <= 0.05 ? dfaA1(C.rr) : null;
+      if (a != null && a > 0.1 && a < 2.5) a1.push([t, Math.round(a * 1000) / 1000, Math.round(60000 / mean(C.rr))]);
+    }
+    const fixed = cleanCardio(Object.assign({}, c, { tr, a1, vt1: c.vt1 ?? hrvThreshold(a1)?.hr }));
+    if (!fixed?.tr || fixed.tr.length <= (c.tr?.length || 0)) continue;
+    list[i] = fixed; n++;
+    recPut(Object.assign({}, r, { x: Object.assign({}, r.x, { a1, vt1: fixed.vt1 ?? null }) }), true);
+  }
+  if (n) save();
+  return n;
+}
+
 // ---------- reading a recording ----------
 // The series and the whole-recording analysis, worked out once per version of the recording.
 function recRead(r) {
@@ -242,9 +276,11 @@ function recEdited(r) {
 function recTitle(r) { return r.title || REC_KINDS[r.kind][0]; }
 function recWhen(r, o = { weekday: 'short', day: 'numeric', month: 'short' }) { const d = new Date(r.t0); return `${dateLabel(dk(d), o)} · ${hms(d)}`; }
 function hms(d, ms) { const p = n => String(n).padStart(2, '0'); return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${ms ? '.' + String(d.getMilliseconds()).padStart(3, '0') : ''}`; }
-// The same person's earlier recordings of the same kind and position, for reading this one against them.
+// The same person's earlier recordings of the same kind and position, for reading this one against them. A cardio
+// recording under five minutes is a start by mistake or a warm-up, not one of your usual sessions.
+const PEER_CARDIO = 300;
 function recPeers(r, n = 30) {
-  return recList({ who: r.who, kind: r.kind }).filter(x => x.id !== r.id && x.t0 < r.t0 && (x.pos || '') === (r.pos || '') && !x.inc).slice(0, n);
+  return recList({ who: r.who, kind: r.kind }).filter(x => x.id !== r.id && x.t0 < r.t0 && (x.pos || '') === (r.pos || '') && !x.inc && (r.kind !== 'cardio' || (recRead(x)?.dur || 0) >= PEER_CARDIO)).slice(0, n);
 }
 
 // ---------- keeping the rest of the app in step ----------

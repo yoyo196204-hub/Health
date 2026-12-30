@@ -1,8 +1,6 @@
 package app.health
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,8 +90,9 @@ internal fun keyOf(o: JSONObject): KeyItem = KeyItem(colorOf(o, "c"), o.optBoole
 fun PicView(p: PicSvg, modifier: Modifier = Modifier) {
     val tm = rememberTextMeasurer()
     // Keyed by what it shows, not by each fresh read, so a live page read again every half second does not draw in again.
-    val reveal = remember(p.label, p.w, p.h) { Animatable(0f) }
-    LaunchedEffect(reveal) { reveal.animateTo(1f, tween(650, easing = FastOutSlowInEasing)) }
+    val moving = LocalMotion.current
+    val reveal = remember(p.label, p.w, p.h) { Animatable(if (moving) 0f else 1f) }
+    LaunchedEffect(reveal) { reveal.animateTo(1f, DRAW) }
     Spacer(modifier.widthIn(max = p.w.dp).fillMaxWidth().aspectRatio(p.w / p.h).semantics { if (p.label.isNotEmpty()) contentDescription = p.label }
         .drawWithCache {
             val sx = size.width / p.vb[2]; val sy = size.height / p.vb[3]
@@ -151,7 +150,8 @@ fun PicRow(g: List<PicSvg>, side: List<String>) {
 /** A bar of shares (time in each zone, each sleep stage), growing out from the left. */
 @Composable
 fun ShareBar(s: List<Pair<Float, Color?>>, thin: Boolean, label: String) {
-    val grow = remember(s) { Animatable(0f) }
+    val moving = LocalMotion.current
+    val grow = remember(s) { Animatable(if (moving) 0f else 1f) }
     LaunchedEffect(s) { grow.animateTo(1f, Springs.medium()) }
     Row(Modifier.fillMaxWidth().height(if (thin) 6.dp else 10.dp).graphicsLayer { scaleX = grow.value; transformOrigin = TransformOrigin(0f, 0.5f) }
         .clip(RoundedCornerShape(99.dp)).semantics { if (label.isNotEmpty()) contentDescription = label }, horizontalArrangement = Arrangement.spacedBy(2.dp)) {

@@ -166,6 +166,8 @@ function bhAdjust(ps) {
 }
 const DRV_MIN = 8;
 const sessionsVig = k => sessions(k).reduce((a, s) => a + ((s.z?.[2] || 0) + (s.z?.[3] || 0)) / 60, 0);
+// A hard day: 20 minutes or more of vigorous heart rate, or 15 sets or more.
+const hardOn = k => sessionsVig(k) >= 20 || (setsOn(k) || 0) >= 15;
 const dayKnown = k => validDay(k) !== false || !!S.lifts[k] || (S.cardio[k] || []).length > 0;
 const dayLoadOf = k => sessions(k).reduce((a, s) => a + (s.load || 0), 0);
 // Each factor: a label for each side, and a function of the morning's key giving true, false, or null (unknown).
@@ -177,7 +179,7 @@ function hrvFactors(days) {
   const top = loads.length >= 6 ? quantile(loads, 2 / 3) : null;
   const st = days.map(k => stepsOn(prev(k))).filter(v => v != null), stMed = st.length >= 16 ? median(st) : null;
   return [
-    { id: 'hard', x: 'A hard session the day before', yes: 'after a hard session', no: 'after other days', f: k => { const d = prev(k); if (!dayKnown(d)) return null; return sessionsVig(d) >= 20 || (setsOn(d) || 0) >= 15; },
+    { id: 'hard', x: 'A hard session the day before', yes: 'after a hard session', no: 'after other days', f: k => { const d = prev(k); if (!dayKnown(d)) return null; return hardOn(d); },
       test: 'Keep hard days as they are, but note the mornings after: if they stay low for two days, not one, space hard sessions further apart.' },
     { id: 'load', x: 'Training load in your top third', yes: 'after your heaviest training days', no: 'after lighter or rest days', f: k => { const d = prev(k); if (top == null || !dayKnown(d)) return null; return dayLoadOf(d) >= top; },
       test: 'Alternate a week of your usual load with a week a third lighter, twice (ABAB), checking every morning.' },
@@ -198,6 +200,40 @@ function hrvFactors(days) {
     { id: 'steps', x: 'More steps than your usual', yes: `after ${stMed ? fmt(stMed) : 'your median'}+ steps`, no: 'after fewer', f: k => { const v = stepsOn(prev(k)); return v == null || stMed == null ? null : v >= stMed; },
       test: 'Add a 30-minute walk on alternate weeks, twice over (ABAB).' },
   ];
+}
+// How hard cardio should be today, the way the HRV-guided trials decided it (EVID guided): hard only on a day recovery is
+// at your usual, never two days running, and at most two in a week; otherwise easy. Without a reading it goes by feel.
+// Easy ends where your vigorous zone starts.
+const HARD_WEEK = 2;
+function trainToday(k = todayKey()) {
+  const L = readiness(k).level, bpm = hrProfile().zones[1], n = range(6, shift(k, -1)).filter(hardOn).length;
+  const easy = s => ({ kind: 'easy', t: 'Easy cardio today', s: `Stay under ${bpm} bpm. ${s}` });
+  if (hardOn(k)) return { kind: 'done', t: 'Hard session done', s: 'Keep the rest of today easy, and tomorrow too.' };
+  if (illness(k).on) return { kind: 'rest', t: 'Take it easy today', s: 'Two nights look like an infection starting. A short walk is enough.' };
+  if (L === 'easy') return easy('Recovery is well below your usual.');
+  if (L === 'care') return easy('Recovery is a little off your usual.');
+  if (hardOn(shift(k, -1))) return easy('Yesterday was hard.');
+  if (n >= HARD_WEEK) return easy(`${n} hard days this week already.`);
+  if (L === 'unknown') return { kind: 'feel', t: 'Go by feel', s: `No recovery reading yet. Under ${bpm} bpm you can still talk.` };
+  return { kind: 'hard', t: 'A good day for hard cardio', s: `Spend some minutes over ${bpm} bpm. Recovery is at your usual.` };
+}
+// What the last two days hold that is known to move these heart signals, when one of them is off: the reasons say what is
+// off, this says what it lines up with. A hard session (recovery takes 24 to 48 h or more, Stanley 2013), a night begun
+// an hour or more later than usual (Faust 2020), or a day tagged ill, alcohol or stress. Short sleep has its own reason.
+const LATE_H = 1;
+function linesUp(k = todayKey()) {
+  const why = readiness(k).why;
+  if (!why.some(w => w[2] !== 'sleep')) return '';
+  const prev = [shift(k, -1), shift(k, -2)], out = [], tagged = (t, ds) => ds.some(d => tagOn(d, t));
+  if (tagged('ill', [k, prev[0]])) out.push('feeling ill');
+  const hard = prev.find(hardOn);
+  if (hard) out.push(`a hard session on ${dateLabel(hard)}`);
+  const late = Math.max(...[k, ...prev].map(d => { const on = S.sleepx[d]?.on, v = onsetDev(d); return v == null || on < median(range(28, shift(d, -1)).map(x => S.sleepx[x]?.on).filter(x => x != null)) ? 0 : v; }));
+  if (late >= LATE_H) out.push(`a night begun ${r1(late)} h late`);
+  if (tagged('alc', prev)) out.push('alcohol');
+  if (tagged('str', prev)) out.push('a stressful day');
+  if (out.length) return `Lines up with ${out.slice(0, 2).join(' and ')}.`;
+  return prev.every(dayKnown) && !why.some(w => w[2] === 'sleep') ? 'Nothing you logged in the last two days explains it.' : '';
 }
 function hrvDrivers(end = todayKey()) {
   return cached('HD' + end, () => {
@@ -404,7 +440,7 @@ function headline() {
     for (const l of L.slice(0, 2)) out.push({ dom: l.dom[1] === 'heart' ? 'heart' : l.dom[1], t: `${l.x} → ${l.y}`, s: `${effText(l, false)} per ${l.xu}, across ${l.n} days. ${l.agrees ? 'Matches the research.' : 'Opposite to what the research expects; worth a closer look.'}`, href: '#review-links' });
     const Q = sri();
     if (Q.v != null && Q.v < 74) out.push({ dom: 'sleep', t: `Sleep regularity ${Math.round(Q.v)}`, s: `Below the typical 74–86. Regularity predicted survival more strongly than sleep length in 61,000 adults.`, href: '#recovery-sleep' });
-    if (P.protein && P.protein.pct < 50) out.push({ dom: 'food', t: `${P.protein.hit} of ${P.protein.tot} main meals reached ${T.perMeal} g protein`, s: 'Spreading protein across meals (about 0.4 g/kg each) supports muscle better than one large serving.', href: '#food' });
+    if (!T.step && P.protein && P.protein.pct < 50) out.push({ dom: 'food', t: `${P.protein.hit} of ${P.protein.tot} main meals reached ${T.perMeal} g protein`, s: 'Spreading protein across meals (about 0.4 g/kg each) supports muscle better than one large serving.', href: '#food' });
     // The long game's biggest lever (markers.js), when there is one worth naming.
     const B = self.bestLever ? bestLever() : null;
     if (B) out.push({ dom: 'heart', t: B.t, s: B.s, href: '#review-long' });

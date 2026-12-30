@@ -752,6 +752,7 @@ function all() {
     })`, c)))) }; })(),
     ...Object.fromEntries(Object.keys(TLSCENES).map(n => [`timeline-${n}`, expectedTimeline(n)])),
     ref: ref(),
+    text: text(),
     foodlib: foodLib(),
     'foods-db': foodsDb(),
   };
@@ -818,14 +819,14 @@ const SSCENES = {
     pairs: { '1700000000000': { a: '80', n: 3 }, 'abc': { a: 80, n: 3 } },
     calr: { '1700000000000': { s: 61.25, q: 'x', w: 60.6, hn: 1.6 }, '1700000000001': { s: 61, h: { a: 60.04, n: 12.4 } } },
     wmin: { '1700000000000': [70, 'x', null, 300], '1700000000001': [] },
-    stb: { [TODAY]: { '  Zepp ': 1200.6, '': 5, a: 'x' } },
+    stb: { [TODAY]: { '  Zepp ': 1200.6, '': 5, a: 'x', J914c36286ee2385a9bb5a886842ae086: 40, J9bf760590c593689bdcd944a4d4b8645: 900, Android: 300 } },
     freq: { breakfast: { egg: 3, toString: 1, ['__proto__']: 2, zero: 0 }, nope: { a: 1 } },
     manual: { weights: { [TODAY]: true, [days(TODAY, 1)]: 2 } },
     skip: { [TODAY]: ['lunch', 'lunch', 'snack', 3] }, full: { [TODAY]: 'yes', [days(TODAY, 1)]: false },
     people: [{ id: ['pabcd'], n: 'List id' }, { id: 'pabcd1', n: '  Asha ', sex: 'f', by: 1990.4, note: '' }, { id: 'p1', n: 'Short id' }],
     plates: [{ n: ' Plate ', items: [{ id: 'egg', n: 'Egg', k: 78, q: 2 }] }, { n: 'Empty', items: [] }],
     custom: [{ id: 'mine', n: 'Mine', k: 100, cat: 'a-very-long-category-name', q: 9 }],
-    meta: { exported: [TODAY], watch: TODAY, sync: '1700000000000', tgt: { k: 2000, at: TODAY, p: 10, d: 2600 }, h9: { id: 'AA:BB', name: 'Polar', t: 1 }, seq: -1, ver: 'v'.repeat(20), acts: { a: 1.7e12, b: 1.8e12, 'bad key!': 1.7e12 }, hcw: { [TODAY]: 90.4, x: 90 }, stp: { t: 8000, base: 7000, at: TODAY, last: { at: TODAY, from: 7000, hit: 'x' } }, back: { to: TODAY, empty: 120 } },
+    meta: { exported: [TODAY], watch: TODAY, sync: '1700000000000', tgt: { k: 2000, at: TODAY, p: 10, d: 2600 }, h9: { id: 'AA:BB', name: 'Polar', t: 1 }, seq: -1, ver: 'v'.repeat(20), acts: { a: 1.7e12, b: 1.8e12, 'bad key!': 1.7e12 }, hcw: { [TODAY]: 90.4, x: 90 }, pr: { r: 1.2, at: TODAY, from: 9 }, back: { to: TODAY, empty: 120 } },
     held: { weights: { [days(TODAY, 9)]: 400 }, food: { [days(TODAY, 9)]: [{ id: 'h', n: 'Held', k: 9000, q: 1 }] } },
     ok: { rhr: { [days(TODAY, 1)]: 120 }, food: { [days(TODAY, 1)]: 3 } },
   }),
@@ -861,6 +862,26 @@ function ref() {
     progShort: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, p.short])),
     openGym: OG_LIST.split('\\n').map(l => l.split('|')[0]).filter(i => /^\\d+$/.test(i) && ogx(i)),
   })`, c)));
+}
+// The app's longer words (evidence sheets, food lists, programmes, gestures) for the native screens (engine/Text.kt),
+// written from the web engine's own tables. An evidence text with your own figures in it is written out in
+// engine/Evidence.kt instead, and each scene's `evid` checks it word for word.
+const TEXT = path.join(root, 'android/app/src/main/resources/engine/text.json');
+const cut = (f, re) => fs.readFileSync(path.join(root, f), 'utf8').match(re)[0];
+piece('view-training.js', /^function thresholds\(\)[\s\S]*?\n}\n/m);
+const EVID_LIVE = `Object.keys(EVID).filter(k => /\\bS\\.|\\w+\\(\\)|factOf/.test(String(EVID[k].b).replace(/^\\(\\)/, '')))`;
+function text() {
+  const c = engine(TODAY);
+  vm.runInContext(`${cut('flow.js', /^const GESTURES = \[[\s\S]*?\n\];\n/m).replace('NATIVE ?', 'true ?')} ${cut('view-food.js', /^const SRC_TAG = .*$/m)}
+    ${cut('flow.js', /^const MEAL_HOURS = .*$/m)}`, c);
+  return JSON.parse(JSON.stringify(vm.runInContext(`(() => {
+    const live = ${EVID_LIVE};
+    return { evid: Object.fromEntries(Object.entries(EVID).map(([k, e]) => [k, { t: plainText(e.t), g: plainText(e.g), lv: e.lv || 0, body: live.includes(k) ? null : e.b(), refs: (e.s || []).map(plainText) }])),
+      level: LEVEL, cats: CATS, thali: THALI, alias: FOOD_ALIAS, kirana: KIRANA, src: SRC_TAG, gestures: GESTURES, mealHours: MEAL_HOURS, streams: STREAMS,
+      pace: PACE, programs: Object.fromEntries(Object.entries(PROGRAMS).map(([k, p]) => [k, { n: p.n, short: p.short, blurb: p.blurb }])),
+      ex: Object.fromEntries(Object.entries(EXD).map(([k, e]) => [k, { bw: !!e.bw, hold: e.unit === 's' }])), mus: MUS, groups: GROUPS, sx: Object.fromEntries(Object.entries(SX).map(([k, v]) => [k, v[0]])), prehab: PREHAB,
+      og: OG_LIST.trim(), ogMus: OG_MUS, body: Object.fromEntries(Object.entries(BODY).map(([side, g]) => [side, g.map(x => [OUTLINE[x.muscle] || '', x.polys])])) };
+  })()`, c)));
 }
 // ---------- the day's model (model.js): food totals, wear, sessions, heart zones, the targets ----------
 const at = (k, h, m = 0) => +new Date(`${k}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
@@ -910,7 +931,7 @@ const MSCENES = {
       const k = days(TODAY, n), a = 112 + n * 2;
       S.ex[k] = [W(k, 7, 40, n % 2 ? 'Run' : 'Walk', 'Zepp', [[a, 600], [a + 15, 1200], [a + 30, 600]])];
       // The strap on the same session, and the two averages paired: the watch is put on the strap's scale.
-      S.cardio[k] = [{ t: at(k, 7), kind: n % 2 ? 'run' : 'walk', dur: 2400, avg: a + 18, max: a + 40, z: [0, 1200, 1000, 200], tr: Array.from({ length: 96 }, (_, i) => a + 10 + (i % 12)) }];
+      S.cardio[k] = [{ t: at(k, 7), kind: n % 2 ? 'run' : 'walk', dur: 2400, avg: a + 18, max: a + 40, z: [0, 1200, 1000, 200], tr: Array.from({ length: n === 20 ? 96 : 290 }, (_, i) => a + 10 + (i % 12) + Math.floor(i / (20 + n)) + (n === 16 && i > 200 ? 30 : 0)) }];
       S.pairs[at(k, 7)] = { a: a + 14, n: 30 };
     }
     S.ex[days(TODAY, 2)] = [W(days(TODAY, 2), 18, 50, 'Strength training', 'Zepp', [[118, 1800], [132, 1200]]), W(days(TODAY, 2), 18, 45, 'Weight training', 'Gadgetbridge', [[120, 600]]), W(days(TODAY, 2), 21, 30, 'Yoga', 'Zepp', [])];
@@ -925,12 +946,18 @@ const MSCENES = {
     S.sleepx[days(TODAY, 3)].on = 20;
     return S;
   },
-  // A target held from last week on the same profile: one week's move is capped. A step plan due its fortnight's look.
+  // A target held from last week on the same profile: one week's move is capped. A protein step due its Monday look.
   settle: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2300, p: 150, at: shift(todayKey(), -10), sig: targetSig(), d: 2600 };
-    S.meta.stp = { t: 6000, base: 6000, at: shift(todayKey(), -15), last: null };`],
-  // Last week's target from another profile: the new one applies at once. A plan whose fortnight was not met holds.
+    S.meta.pr = { r: 0, at: shift(todayKey(), -10), from: 0 };`],
+  // Last week's target from another profile: the new one applies at once. The protein target whole, by choice.
+  slack: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2900, p: 150, at: weekStart(), sig: targetSig(), d: 2600 };`],
   resig: () => [seedV3(new Date(TODAY + 'T12:00')), `S.meta.tgt = { k: 2300, p: 150, at: shift(todayKey(), -10), sig: 'old', d: 2600 };
-    S.meta.stp = { t: 9900, base: 7000, at: shift(todayKey(), -14), last: null };`],
+    S.settings.proteinUp = 'off'; S.meta.pr = { r: 0, at: shift(todayKey(), -2), from: 0 };`],
+  // The morning after a short night, with the meals and the protein in by one o'clock, after a fortnight of the same lunch.
+  short: () => [seedV3(new Date(TODAY + 'T12:00')), `S.sleep[todayKey()] = 5.2; S.weights[todayKey()] = 91; S.lifts[todayKey()] = JSON.parse(JSON.stringify(S.lifts[Object.keys(S.lifts).sort().pop()]));
+    for (let n = 0; n < 9; n++) S.food[shift(todayKey(), -n)] = ['breakfast', 'lunch'].flatMap(m => [{ id: 'chapati', n: 'Chapati / poli', u: '1 medium', k: 100, p: 3, fb: 3, cat: 'roti', q: 2 + (n % 2), m },
+      ...(m === 'lunch' ? [{ id: 'whey', n: 'Whey protein', u: '1 scoop', k: 120, p: 24, fb: 0, cat: 'protein', q: 3, m }] : [])]);
+    S.food = Object.fromEntries(Object.keys(S.food).sort().map(k => [k, S.food[k]]));`],
   // Nothing at all.
   empty: () => ({}),
   // Six weeks of a strap now and then and a watch every night: heart rate, HRV, breathing, skin temperature and blood
@@ -960,7 +987,9 @@ const MSCENES = {
         const z = Math.round(5000 + R() * 6000);
         S.stb[k] = { Zepp: z, 'Google Fit': Math.round(z * 1.08) };
         if (n % 5 === 0) S.stb[k]['Mi Fitness'] = Math.round(z * 0.4);
-        S.steps[k] = z;
+        // Days the watch missed walks the phone counted, the phone under one of Health Connect's made-up ids.
+        if (n % 7 === 0) S.stb[k]['J914c36286ee2385a9bb5a886842ae086'] = z + 2600;
+        S.steps[k] = n % 14 === 0 ? z + 2600 : z;
       }
       if (n >= 1 && n <= 21) S.food[k] = [F('egg', 'Egg', '1 egg', 78, 6, 'breakfast', 2), F('dal', 'Dal', '1 katori', 160, 9, 'lunch'), F('roti', 'Roti', '1 medium', 100, 3, 'dinner', 3)];
     }
@@ -1025,7 +1054,7 @@ const MSCENES = {
     for (const [n, w] of [[100, 108], [60, 107], [20, 106], [2, 105.5]]) S.waist[days(TODAY, n)] = w;
     S.lifts[days(TODAY, 60)] = { ex: { 'Leg press': [[100, 8], [100, 8]] } };
     S.exps[days(TODAY, 3)] = { c: 'caf', o: 'sleep', n: 14 };
-    return [S, `S.meta.stp = { t: 10000, base: 9000, at: shift(todayKey(), -3), last: null };
+    return [S, `S.meta.pr = { r: 1, at: todayKey(), from: 0 };
       S.meta.tgt = { k: liveTargets().live + 100, p: 150, at: shift(todayKey(), -10), sig: targetSig(), d: 0 };`];
   },
   // The same months with every logged day far under what the scale shows (a burn no body runs at, so none is shown),
@@ -1095,7 +1124,7 @@ const MSCENES = {
 };
 // Today as the shell draws it, at times across the day: the greeting, the Next card and the meal that is due all turn on
 // the hour.
-const FRONT_AT = ['03:30', '07:15', '10:00', '13:00', '19:30', '22:45'];
+const FRONT_AT = ['03:30', '07:15', '10:00', '13:00', '16:30', '19:30', '22:45'];
 function frontAt(state, hm) {
   const c = engine(TODAY, hm);
   c.raw = JSON.parse(JSON.stringify(state));
@@ -1139,13 +1168,13 @@ function expectedModel(raw, prep = '') {
   vm.runInContext(`var S = sanitize(raw); var day = todayKey(); ${prep} save(); var state = JSON.parse(JSON.stringify(S));`, c);
   const get = code => JSON.parse(JSON.stringify(vm.runInContext(code, c) ?? null));
   const state = get('state');
-  const settled = get('[settleSteps(), settleTargets()]');
+  const settled = get('[settleTargets(), settleProtein()]');
   const has = k => get(`['food', 'steps', 'sleep', 'ex', 'cardio', 'lifts', 'hrd', 'wx', 'sleepx'].some(s => S[s][${JSON.stringify(k)}] != null)`);
   const ks = [...Array(46).keys()].map(n => days(TODAY, n)).filter(has);
   return {
     today: TODAY, state,
     expect: {
-      settled, meta: get('({ tgt: S.meta.tgt ?? null, tnote: S.meta.tnote ?? null, stp: S.meta.stp ?? null })'),
+      settled, meta: get('({ tgt: S.meta.tgt ?? null, tnote: S.meta.tnote ?? null, pr: S.meta.pr ?? null })'),
       days: ks.map(k => get(`(k => ({ k, tot: totals(k), meals: Object.fromEntries(MEALS.map(([m]) => [m, totals(k, m)])), full: isComplete(k), miss: mealsMissing(k),
         usual: usualMeals(k), steps: stepsOn(k), valid: validDay(k), wear: wear(k), low: stepsLow(k), sleep: sleepOn(k), worn: nightWorn(k), sess: sessions(k), lifted: liftedOn(k),
         portions: (S.food[k] || []).map(portion) }))(${JSON.stringify(k)})`)),
@@ -1157,7 +1186,7 @@ function expectedModel(raw, prep = '') {
       live: get('(({ model, stepPlan, ...L }) => L)(liveTargets())'),
       M: get('(({ E, conf, sd, nI, formula }) => ({ E, conf, sd, nI, formula }))(liveTargets().model)'),
       plan: get('liveTargets().stepPlan'),
-      T: get('(({ kcal, protein, locked, next, fibre }) => ({ kcal, protein, locked, next, fibre }))(targets())'),
+      T: get('(({ kcal, protein, full, step, perMeal, locked, next, fibre }) => ({ kcal, protein, full, step, perMeal, locked, next, fibre }))(targets())'),
       burn: get('burnUsed()'),
       sleep: get('[sleepStats(), sleepStats(7)]'),
       nights: ks.map(k => get(`(k => ({ k, rhr: restingHR(k), rhrShow: restingHR(k, true), skin: skinDev(k), pick: stepPick(k), lift: liftHr(k) }))(${JSON.stringify(k)})`)),
@@ -1165,9 +1194,12 @@ function expectedModel(raw, prep = '') {
       ready: get('(({ V, WH, BR, ...r }) => ({ ...r, V, WH, BR }))(readiness())'), ill: get('illness()'), o2: get('spo2Nights()'),
       apps: get(`[wornWatch(), dataApps(), stepSources(), ['Zepp', 'Fitness', 'Shealth', 'Polarflow', 'My Scale', 'com.x.y123', 'abcdefghijklmnopqrstu', '', null].map(appLabel)]`),
       wear: get('[wearNote(range(28)), wearNote(range(28), true)]'),
+      usual: get('MEALS.flatMap(([m]) => [0, 1, 5].map(n => { const U = usualMeal(m, shift(todayKey(), -n)); return U && [U.items.map(e => [e.id, e.q]), U.k, usualMealWord(U)]; }))'),
+      drift: get('drifts().map(x => { const D = driftRead(x.t); return [x.k, x.d, x.hr, D.n, D.was, D.word, driftWords(D)]; })'),
       due: get('MEALS.map(([m]) => mealDue(todayKey(), m))'), meal: get('nextMeal()'), recent: get('recentFoods().map(e => e.id)'),
       protein: get('[proteinClose(), proteinClose(todayKey(), 8), proteinClose(todayKey(), 20), proteinClose(shift(todayKey(), -1), 21)]'),
       proj: get('projection()'),
+      evid: get(`Object.fromEntries(${EVID_LIVE}.map(k => [k, EVID[k].b()]))`),
       atw: get(`['egg', 'dal', 'paneer', 'whey', 'rice', 'c_chilla'].map(id => food(id)).map(f => f && [f.id, atwater(f), atwaterOff(f)])`),
       // What the data says (insights.js) and experiments (experiments.js), as plain values.
       ins: get(`(() => {
@@ -1180,7 +1212,8 @@ function expectedModel(raw, prep = '') {
         const days = range(30);
         return {
           stats: [t975(3), t975(10.5), t975(40), phi(-1.3), phi(0.4), phi(0), lnGamma(4.5), lnGamma(0.5), betaI(2, 3, 0.4), betaI(0.5, 7, 0.9), tP2(2.1, 9), tP2(0.3, 40), bhAdjust([0.01, 0.04, 0.03, 0.2, 0.04])],
-          day: days.map(k => [k, lastMealHour(k), onsetDev(k), setsOn(k), kcalOf(k), lnHrv(k), sleepWindow(k)]),
+          day: days.map(k => [k, lastMealHour(k), onsetDev(k), setsOn(k), kcalOf(k), lnHrv(k), sleepWindow(k), linesUp(k)]),
+          guide: days.map(k => { const G = trainToday(k); return [G.kind, G.t, G.s]; }),
           links: allLinks().map(l => o(l, LK)),
           drivers: { factors: D.factors.map(f => o(f, DK)), tested: D.tested, mornings: D.mornings, r: D.r },
           sri: [sri(), sri(7), sri(28)],
@@ -1205,7 +1238,7 @@ function expectedModel(raw, prep = '') {
       facts: get(`(() => {
         const o = (x, ks) => Object.fromEntries(ks.map(k => [k, x[k] ?? null]));
         const K = ['value', 'lo', 'hi', 'n', 'sources', 'confidence', 'word'];
-        const X = { recovery: ['note', 'strap'], sleep: ['need'], weight: ['since'], stepTarget: ['long', 'mode', 'base', 'median', 'next'],
+        const X = { recovery: ['note', 'strap'], sleep: ['need'], weight: ['recent', 'since'], stepTarget: ['mode', 'was'], protein: ['full', 'step'],
           morningCheck: ['owned', 'done', 'lapsed'], kcalNote: ['on', 'seen'], experiment: ['nB'] };
         const keys = Object.keys(FACTS).filter(k => k !== 'checks');
         return {
@@ -1237,7 +1270,7 @@ function expectedModel(raw, prep = '') {
       week: get(`(() => {
         const nul = x => x ?? null, C = c => c && { d: c.d, lo: c.lo, hi: c.hi, es: nul(c.es), clear: c.clear };
         const line = x => ({ w: x.w, t: x.t, v: x.v, ev: x.ev, n: nul(x.n) });
-        const br = B => ({ more: B.more.map(line), cut: B.cut.map(line), keep: B.keep.map(line), nMore: B.nMore, nCut: B.nCut, nKeep: B.nKeep, read: B.read, all: Object.values(B.all).map(line) });
+        const br = B => ({ more: B.more.map(line), cut: B.cut.map(line), keep: B.keep.map(line), nMore: B.nMore, nCut: B.nCut, nKeep: B.nKeep, all: Object.values(B.all).map(line) });
         const item = x => ({ t: x.t, good: nul(x.good) });
         const e0 = weekEnd(), ends = [e0, shift(e0, -7), shift(e0, -14), shift(e0, -28)];
         return {
@@ -1251,7 +1284,7 @@ function expectedModel(raw, prep = '') {
               W: { n: R.W.n, now: R.W.now, was: nul(R.W.was), change: nul(R.W.change), pct: nul(R.W.pct) },
               L: { lifts: R.L.lifts, liftsB: R.L.liftsB, per: R.L.per, who: R.L.who, whoB: R.L.whoB },
               moved: M.moved.map(item), held: M.held.map(item),
-              rit: { moved: V.moved.map(item), logged: V.logged.map(x => ({ id: x.id, label: x.label, days: x.days, n: x.n })), keep: V.keep && { t: V.keep.t, ev: nul(V.keep.ev) }, change: V.change, exp: V.exp },
+              rit: { moved: V.moved.map(item), logged: V.logged.map(x => ({ id: x.id, label: x.label, days: x.days, n: x.n })), keep: V.keep && { t: V.keep.t, ev: nul(V.keep.ev) }, change: V.change, exp: V.exp, say: V.say, up: V.up },
               brief: br(briefData(e)),
             };
           }),
@@ -1274,7 +1307,7 @@ function expectedModel(raw, prep = '') {
     },
   };
 }
-const file = n => n === 'ref' ? REF : n === 'foodlib' ? path.join(path.dirname(REF), 'foods.json') : path.join(OUT, `${n}.json`);
+const file = n => n === 'ref' ? REF : n === 'text' ? TEXT : n === 'foodlib' ? path.join(path.dirname(REF), 'foods.json') : path.join(OUT, `${n}.json`);
 
 function check() {
   const bad = [];

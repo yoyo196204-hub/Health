@@ -108,6 +108,7 @@ jobs:
         # Maven Central sometimes answers a burst of downloads with 429 Too Many Requests: then wait and try once more.
         # A real compile or test error fails without that message and is not retried.
         run: |
+          set -o pipefail   # without it the step takes tee's result, and a failing test passes
           if gradle -p android testReleaseUnitTest --no-daemon 2>&1 | tee gradle.log; then exit 0; fi
           grep -qE 'status code 429|Could not resolve' gradle.log || exit 1
           sleep 60; gradle -p android testReleaseUnitTest --no-daemon
@@ -166,6 +167,31 @@ jobs:
             health.apk
             notes.md
           retention-days: 14
+
+  # A branch's signed APK as a draft release, only when the commit asks for it with [draft apk]: a draft is seen by the
+  # repository's owner alone, is never "latest", and no phone updates to it. Delete it once the file has been taken.
+  draft:
+    if: github.ref_name != github.event.repository.default_branch && contains(github.event.head_commit.message, '[draft apk]')
+    needs: [apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: health-apk
+
+      - name: Check the signature
+        run: |
+          signer="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          "$signer" verify --print-certs health.apk | tee cert.txt
+          grep -q "SHA-256 digest: $CERT_SHA256" cert.txt
+
+      - name: Keep it as a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "draft-3.${GITHUB_RUN_NUMBER}" health.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease \
+            --title "Health 3.${GITHUB_RUN_NUMBER} (branch build, not released)" --notes-file notes.md
 
   # Only on the default branch, and only when every check, the screen tests and the APK all passed.
   publish:

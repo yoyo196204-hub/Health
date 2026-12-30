@@ -10,7 +10,7 @@ let mapSel = null;          // the muscle tapped on the map
 // own (VERDICT_DO in words.js), so Today, Heart and the session say the same thing.
 const EASE = {
   go: [VERDICT_DO.go[0], 'Recovery is normal. openGym’s loads are Health’s progression; go by them.'],
-  care: [VERDICT_DO.care[0], 'One recovery signal is off. Do the session as written and skip added sets.'],
+  care: [VERDICT_DO.care[0], 'Not every recovery signal is at your usual. Do the session as written and skip added sets.'],
   easy: [VERDICT_DO.easy[0], 'In openGym: leave out the last set of each exercise and keep last time’s weights, or walk instead. In the HRV-guided trials, easy days on a low week were what made the difference.'],
   unknown: [VERDICT_DO.unknown[0], 'Do the session as written; recovery adjusts it once it has data.'],
 };
@@ -81,13 +81,13 @@ function sessionList() {
   // openGym sessions Health Connect already has, whose sets have not arrived yet (openGym's backup comes later).
   const pending = range(7).filter(k => !S.lifts[k]).flatMap(k => sessions(k).filter(s => s.og).map(s => ({ k, s })));
   if (!ks.length && !pending.length) return para(S.meta.og || OGF.folder ? 'No lifting in the last three weeks.' : 'Sessions you log in openGym appear here with every set. Link openGym in You › Data sources.');
-  return `<ul class="list">${pending.map(({ k, s }) => `<li><span class="grow">` +
+  return `<ul class="list swipelist">${pending.map(({ k, s }) => `<li><span class="grow">` +
     `<span class="nm">${esc(s.kind)} ${src('watch')}</span>` +
     `<span class="sub">${dateLabel(k, { weekday: 'short', day: 'numeric', month: 'short' })} · ${dur(s.dur / 60)}${s.avg ? ` · avg ${Math.round(s.avg)} bpm` : ''} · sets arrive with openGym’s next backup</span>` +
     `</span></li>`).join('')}
     ${ks.map((k, i) => { const St = dayStats(k), L = S.lifts[k];
       return `${i === 4 ? `</ul><details class="inner hist"><summary>Earlier · ${ks.length - 4}</summary>` +
-        `<ul class="list">` : ''}<li><button class="rowbtn" data-act="sessinfo" data-k="${k}"><span class="grow">` +
+        `<ul class="list swipelist">` : ''}<li data-swipe="recdel" data-s="lifts" data-k="${k}"><button class="rowbtn" data-act="sessinfo" data-k="${k}"><span class="grow">` +
         `<span class="nm">${esc(dayName(k))} ${L.src === 'og' ? '<span class="src s-og">openGym</span>' : ''}</span>
         <span class="sub">${dateLabel(k,
             { weekday: 'short', day: 'numeric', month: 'short' })} · ${plural(St.sets, 'set')} · ${fmt(St.load)} kg${St.mins ? ` · ${dur(St.mins)}` : ''}${St.h?.avg ? ` · ${Math.round(St.h.avg)} bpm avg` : ''}${St.prs
@@ -145,10 +145,11 @@ function exFor(m) {
 }
 
 // ---------- cardio and the aerobic threshold ----------
+const CARDIO_TOP = 4;
 function cardioList() {
   const list = range(14).flatMap(k => sessions(k).filter(s => !s.strength).map(s => ({ ...s, k }))).reverse();
   if (!list.length) return para('No cardio in the last 14 days. Workouts the watch records arrive here by themselves.');
-  return `<ul class="list">${list.map(s => `<li>` +
+  const rows = l => `<ul class="list swipelist">${l.map(s => `<li${s.src === 'watch' ? '' : ` data-swipe="recdel" data-s="cardio" data-k="${s.k}" data-i="${s.i}"`}>` +
     `<button class="rowbtn" data-act="cardioinfo" data-k="${s.k}" data-t="${s.t || ''}" data-src="${s.src}"><span class="grow">` +
     `<span class="nm">${esc(s.kind)} ${src(s.src === 'strap' ? 'strap' : s.src === 'manual' ? 'typed' : s.corrected ? 'adj' : 'watch')}</span>
     <span class="sub">${dateLabel(s.k, { weekday: 'short', day: 'numeric', month: 'short' })}${s.t
@@ -157,6 +158,7 @@ function cardioList() {
         : ''}${s.noHr ? ' · no heart rate, counted as moderate' : ''}</span>${!s.noHr && s.z.some(Boolean) ? `<span class="zbar thin" aria-hidden="true">${s.z.map((x, i) => x ? `<i class="z${i}" style="flex:${x}"></i>` : '').join('')}</span>` : ''}` +
       `</span>
     <b class="num side">${Math.round((s.z[1] + 2 * (s.z[2] + s.z[3])) / 60)}<i>min</i></b></button></li>`).join('')}</ul>`;
+  return rows(list.slice(0, CARDIO_TOP)) + (list.length > CARDIO_TOP ? `<details class="inner hist"><summary>Earlier · ${list.length - CARDIO_TOP}</summary>${rows(list.slice(CARDIO_TOP))}</details>` : '');
 }
 // Every strap session that crossed α1 0.75, newest first, and the median of the last three.
 function thresholds() {
@@ -210,11 +212,20 @@ function cardioWeekBar() {
   return `<div class="cwk"><div class="cwkh"><b class="num">${Math.round(A.who)}</b><span class="sub">of 150 active min this week · ${Math.round(A.mod)} moderate + ${Math.round(A.vig)} vigorous ×2</span></div>
     <span class="pmeter"><i class="${A.who >= 150 ? 'ok' : ''}" style="width:${pct.toFixed(0)}%"></i></span>
     <p class="sub small">${A.who >= 150 ? '<b>The WHO aim is met</b> for this week. More still helps, up to about 300.'
-      : `<b>${Math.round(150 - A.who)} min to go:</b> about ${Math.ceil((150 - A.who) / 30)} brisk 30-minute walks above ${H.zones[0]} bpm.`}</p></div>`;
+      : `<b>${Math.round(150 - A.who)} min to go:</b> ${150 - A.who <= 30 ? `one brisk ${Math.ceil((150 - A.who) / 5) * 5}-minute walk` : `about ${Math.ceil((150 - A.who) / 30)} brisk 30-minute walks`} above ${H.zones[0]} bpm.`}</p></div>`;
+}
+function driftBlock() {
+  const D = drifts()[0] && driftRead(drifts()[0].t);
+  if (!D) return para('Not read yet. Keep one pace with the strap on for 20 minutes or more.');
+  return stats([[`${sign(D.d, 1)}%`, 'drift, minutes 5 to 20'], [Math.round(D.hr), 'bpm meanwhile'], [D.was == null ? DASH : `${sign(D.was, 1)}%`, 'your usual']]) + para(driftWords(D));
 }
 function cardioHeart() {
-  return `${sec('Cardio, 14 days', part(cardioWeekBar) + part(cardioList) + strapBlock('workout') + strapMsg() + '<div class="rowb"><button class="ghost" data-act="cardioadd">Log cardio by hand</button></div>', { why: ['zones', 'Zones'] })}
-    ${sec('Aerobic threshold', part(thresholdBlock), { why: ['dfa', 'From your beats'] })}`;
+  const G = trainToday();
+  return `${sec(G.t, para(G.s), { why: ['guided', 'Why'] })}
+    ${sec('Record with the H9', strapBlock('workout') + strapMsg() + '<div class="rowb"><button class="ghost" data-act="cardioadd">Log cardio by hand</button></div>')}
+    ${sec('Cardio, 14 days', part(cardioWeekBar) + part(cardioList), { why: ['zones', 'Zones'] })}
+    ${sec('Aerobic threshold', part(thresholdBlock), { why: ['dfa', 'From your beats'] })}
+    ${sec('Heart-rate drift', part(driftBlock), { why: ['drift', 'What it says'] })}`;
 }
 
 // ---------- sheets ----------
@@ -252,11 +263,12 @@ function vCardioAdd() {
 function vCardioInfo(p) {
   const s = sessions(p.k).find(x => String(x.t || '') === p.t && x.src === p.src);
   if (!s) return '';
-  const c = s.src === 'strap' ? S.cardio[p.k]?.[s.i] : null, del = s.src !== 'watch';
+  const c = s.src === 'strap' ? S.cardio[p.k]?.[s.i] : null, del = s.src !== 'watch', D = c ? driftRead(c.t) : null;
   return `${sheetTop(`${dateLabel(p.k, { weekday: 'long', day: 'numeric', month: 'long' })}${s.t ? ` · ${hm(new Date(s.t).getHours() * 60 + new Date(s.t).getMinutes())}` : ''}`, esc(s.kind), `cardio-${p.k}-${p.t}`)}
     ${stats([[dur(s.dur / 60), 'duration'], [s.avg ? `${Math.round(s.avg)} / ${Math.round(s.max)}` : DASH, 'avg / max bpm'], [Math.round((s.z[1] + 2 * (s.z[2] + s.z[3])) / 60), 'WHO minutes']])}
     ${c ? traceChart(c) : ''}${s.src !== 'manual' ? zoneBar(s.z) : ''}
     ${c?.hrr != null ? para(`Heart-rate recovery: <b>${c.hrr} bpm</b> in the first minute, from ${c.hr0}. ${why('hrr', 'Why')}`) : ''}
+    ${D ? para(`Drift from minute 5 to 20: <b>${sign(D.d, 1)}%</b>. ${driftWords(D)} ${why('drift', 'What it says')}`) : ''}
     ${c?.vt1 ? para(`Aerobic threshold estimate from this session: <b>${c.vt1} bpm</b>. ${why('dfa', 'How')}`) : c?.a1?.length
         ? para(`α1 in ${c.a1.length} windows, from ${Math.min(...c.a1.map(x => x[1])).toFixed(2)} to ${Math.max(...c.a1.map(x => x[1])).toFixed(2)}: it did not cross 0.75 cleanly, so no threshold from this one.`)
         : ''}

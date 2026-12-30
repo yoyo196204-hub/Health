@@ -12,6 +12,12 @@ function monthSpan(a, b) {
   if (a.slice(0, 7) === b.slice(0, 7)) return '';
   return y(a) === y(b) ? `${m(a)} – ${m(b)} ${y(b)}` : `${m(a)} ${y(a)} – ${m(b)} ${y(b)}`;
 }
+// The last week's complete days against the burn, in words: a gap inside the burn's own error is not called a deficit.
+function weekBalance(M) {
+  const wk = M.week, b = Math.abs(wk.bal), err = 1.96 * M.sd, days = wk.n === 7 ? 'Last 7 days' : `Last 7 days, ${wk.n} complete`;
+  if (b < err) return `${days}: <b>${fmt(b)}</b> kcal a day ${wk.bal < 0 ? 'under' : 'over'} your burn. That is inside its ±${fmt(err)}, so your weight decides.`;
+  return `${days}: <b>${fmt(b)}</b> kcal a day ${wk.bal < 0 ? 'under' : 'over'} your burn, ~${r1(b * 7 / M.rho)} kg a week.`;
+}
 // The burn the model has learned, its interval over time, and what it means this week.
 function burnCard() {
   const T = targets(), M = T.model, E = energy();
@@ -20,12 +26,12 @@ function burnCard() {
   const hist = M.hist.slice(-90), days = hist.map(h => h.k), line = {}, ci = {}, bars = {};
   for (const h of hist) { line[h.k] = h.E; ci[h.k] = [h.E - 1.96 * h.sdE, h.E + 1.96 * h.sdE]; const t = S.food[h.k] && isComplete(h.k) ? totals(h.k).k : null; if (t != null) bars[h.k] = { v: t, cls: 'dim' }; }
   const c = days.length >= 7 ? chart({ days, line, ci, bars, goal: T.kcal, c: 'var(--fuel)', fy: v => fmt(v), h: 130, now: true }) : '';
-  const wk = M.week, fatWk = wk ? wk.bal * 7 / M.rho : null;
+  const wk = M.week;
   return `<section class="card" id="in-burn">${cardHead('Your energy', 'bolt', 'var(--fuel)', why('burn', 'how'))}
     <div class="burnkpi"><span class="kpi"><b class="num">${fact('burn')}<i>kcal a day</i></b>${burnSure(M)}${sureOf('burn')}</span></div>
     ${c}${c ? legend([['line c-fuel', 'your burn'], ['band c-fuel', '95% interval'], ['bar c-fuel', 'days eaten'], ['goal', 'target']]) : ''}
     ${stats([[fmt(T.formula), 'textbook burn'], [`${sign((M.E - T.formula) / T.formula * 100)}<i>%</i>`, 'yours vs textbook'], [fmt(M.rho), 'kcal in 1 kg of change']])}
-    ${wk ? para(`Last 7 days: a ${wk.bal < 0 ? 'deficit' : 'surplus'} of <b>${fmt(Math.abs(wk.bal))}</b> kcal a day, about ${r1(Math.abs(fatWk))} kg a week.`) : ''}
+    ${wk ? para(weekBalance(M)) : ''}
     <details class="inner"><summary>The ledger, 21 days</summary>${table([
       trow(`Eaten, ${plural(E.n, 'complete day')}`, E.intake == null ? DASH : `${fmt(E.intake)} kcal`),
       trow(`Weight trend${M.rate == null ? '' : `, ${sign(M.rate, 2)} kg a week`}`, M.rate == null ? DASH : `${sign(M.rate / 7 * M.rho, 0)} kcal`),
@@ -43,10 +49,15 @@ function bodyParts() {
   const wks = Object.keys(S.waist).sort().filter(k => !G || k >= G.to), waist = P.waistNow, cut = P.cut, hasWaist = wks.length > 0;
   const dWaist = wks.length >= 2 ? S.waist[wks[wks.length - 1]] - S.waist[wks[0]] : null;
   const since = [weighed ? `${sign(dW, 1)} kg` : 'no weigh-ins yet', ...(dWaist != null ? [`${sign(dWaist, 1)} cm waist`] : [])].join(', ');
-  const read = dW > -0.5 ? 'Too early to read' : !St || !hasWaist ? 'Needs a waist measurement and two sessions per lift to read'
+  const read = dW > -0.5 ? 'Too early to read'
+    // No lifting is tracked, so there is no strength to wait for: weight and waist are the whole picture.
+    : !ogOn() && dWaist != null ? (dWaist < 0 ? 'Weight and waist are both down, as fat loss should look' : 'Weight is down but your waist is not; give it two more weeks')
+    : !ogOn() ? 'Needs two waist measurements to read' : !St || !hasWaist ? `Needs ${[!hasWaist && 'a waist measurement', !St && 'two sessions per lift'].filter(Boolean).join(' and ')} to read`
     : St.pct >= -2 && dWaist != null && dWaist < 0 ? 'Consistent with fat loss, muscle held' : St.pct < -5 ? 'Weight is falling with strength: muscle at risk' : 'Mixed signals; give it two more weeks';
   const hist = (M.hist || []).slice(-120), days = hist.map(h => h.k);
-  const dots = Object.fromEntries(days.filter(k => S.weights[k] != null).map(k => [k, S.weights[k]])), line = Object.fromEntries(hist.map(h => [h.k, h.W]));
+  const dots = Object.fromEntries(days.filter(k => S.weights[k] != null).map(k => [k, S.weights[k]])), weighIns = Object.keys(S.weights),
+    // Drawn only while a weigh-in of the last week holds it: past that it is the food log's guess, not your weight.
+    line = Object.fromEntries(hist.filter(h => weighIns.some(k => k <= h.k && gapDays(k, h.k) <= 7)).map(h => [h.k, h.W]));
   const look = k => dots[k] != null || line[k] != null ? `${dateLabel(k)}${dots[k] != null ? ` · ${kg(dots[k])} kg` : ''}${line[k] != null ? ` · trend ${r1(line[k])}` : ''}` : '';
   return { T, M, p, St, P, G, since, read, waist, cut, days, dots, line, look, bf: bodyFat() };
 }
@@ -144,7 +155,7 @@ function briefData(end = todayKey()) {
     const sj = by('sjl'); if (sj?.st != null && sj.st < 2) add(cut, sj.st === 0 ? 0.08 : 0.04, 'Weekend clock shift', `${sj.v} h · keep under 1`, 'sjl');
     // Food: protein (daily and at each main meal), fibre, and energy against the target on complete days.
     if (P.pAvg != null && full.length >= 5) (P.pAvg >= T.protein * 0.9 ? add(keep, 0, 'Protein', `${Math.round(P.pAvg)} g`, 'protein') : add(more, 0.13, 'Protein', `${Math.round(P.pAvg)} g · target ${T.protein}`, 'protein'));
-    if (P.protein && P.protein.pct < 50) add(more, 0.09, 'Protein at each meal', `${P.protein.hit}/${P.protein.tot} meals at ${T.perMeal} g`, 'spread');
+    if (!T.step && P.protein && P.protein.pct < 50) add(more, 0.09, 'Protein at each meal', `${P.protein.hit}/${P.protein.tot} meals at ${T.perMeal} g`, 'spread');
     const fb = full.slice(-14).map(k => totals(k).fb).filter(v => v > 0);
     if (fb.length >= 5) (mean(fb) >= T.fibre * 0.9 ? add(keep, 0, 'Fibre', `${Math.round(mean(fb))} g`, 'fibre') : add(more, 0.06, 'Fibre', `${Math.round(mean(fb))} g · target ${T.fibre}`, 'fibre'));
     if (P.avg != null && full.length >= 5) {
@@ -166,13 +177,10 @@ function briefData(end = todayKey()) {
     const we = end === todayKey() ? weekEnd() : weekEnd(new Date(end + 'T12:00')), fev = FOCUS_EV[weekFocus(weekRows(we)).why];
     if (fev) for (let i = keep.length - 1; i >= 0; i--) if (keep[i].ev === fev) keep.splice(i, 1);
     const top = a => a.sort((x, y) => y.w - x.w).slice(0, BRIEF_MAX);
-    // What was read in the last four weeks: each stream, its days, and an empty one named.
-    const n = o => days.filter(k => o[k] != null && (!Array.isArray(o[k]) || o[k].length)).length;
-    const read = [['food days', full.length], ['weigh-ins', n(S.weights)], ['waists', n(S.waist)], ['strap checks', n(S.hrv)], ['watch nights', n(S.sleep)], ['step days', n(S.steps)], ['sessions', n(S.lifts) + n(S.cardio)]];
     // Every line's own figure as a number, so the week before can be set beside it (briefChange).
     const all = {};
     for (const x of [...more, ...cut, ...keep]) { x.n = briefNum(x.v); all[x.t] = x; }
-    return { more: top(more), cut: top(cut), keep: keep.slice(0, BRIEF_MAX), nMore: more.length, nCut: cut.length, nKeep: keep.length, read, all };
+    return { more: top(more), cut: top(cut), keep: keep.slice(0, BRIEF_MAX), nMore: more.length, nCut: cut.length, nKeep: keep.length, all };
   });
 }
 // A line's figure: the first number in it ("3/12 meals" as a share), and how it is shown ("66 g", "3/12").
@@ -200,17 +208,18 @@ function briefChange(x, P, good) {
 // arrow on last week; and the sources with nothing read. briefCard draws them; the shell's Insights shows the same.
 function briefCardData() {
   const B = briefData(), P = briefData(shift(todayKey(), -7)), lv = ev => EVID[ev]?.lv || 0;
+  // With nothing graded there is nothing to say of any band.
+  const none = B.nMore + B.nCut + B.nKeep ? '' : 'Not enough logged yet.';
   const list = (cls, h, a, all, empty) => ({ cls, h, of: all > a.length ? `${a.length} of ${all}` : '', empty: a.length ? '' : empty,
     items: a.map(x => ({ href: `#why-${x.ev}`, t: x.t, v: x.v, lv: lv(x.ev), chg: briefChangeData(x, P, cls === 'more' ? 'up' : 'down') })) });
   const keep = B.keep.map(x => {
     const p = P.all[x.t], d = x.n && p?.n ? x.n.v - p.n.v : null, lvl = d == null || Math.abs(d) <= Math.abs(p.n.v) * 0.03;
     return { href: `#why-${x.ev}`, t: x.t, s: `${x.v}${p ? `; last week ${p.v}` : ''}`, arr: lvl ? '' : d > 0 ? '↑' : '↓' };
   });
-  const missing = B.read.filter(([, c]) => !c).map(([l]) => l);
   return {
-    lists: [list('more', 'Do more', B.more, B.nMore, 'Nothing below its evidence band.'), list('cut', 'Cut down', B.cut, B.nCut, 'Nothing over its band.')],
-    keep: { items: keep, more: B.nKeep > B.keep.length ? `+${B.nKeep - B.keep.length}` : '', empty: B.keep.length ? '' : 'Nothing in its best band yet.' },
-    bread: missing.length ? `Nothing read in 4 weeks from: ${missing.join(', ')}.` : '',
+    lists: [list('more', 'Do more', B.more, B.nMore, none || 'Nothing below its evidence band.'), list('cut', 'Cut down', B.cut, B.nCut, none || 'Nothing over its band.')],
+    keep: { items: keep, more: B.nKeep > B.keep.length ? `+${B.nKeep - B.keep.length}` : '', empty: B.keep.length ? '' : none || 'Nothing in its best band yet.' },
+    gaps: missingData(),
   };
 }
 function briefCard() {
@@ -224,7 +233,7 @@ function briefCard() {
     <div class="bl keep"><h3>Keep</h3>${K.items.length
         ? `<div class="bkeep">${K.items.map(x => `<a href="${x.href}" title="${esc(x.s)}">${esc(x.t)}${x.arr ? ` <i class="karr" aria-label="${x.arr === '↑' ? 'up' : 'down'} on last week">${x.arr}</i>` : ''}</a>`).join('')}${K.more
         ? `<span class="sub">${K.more}</span>` : ''}</div>` : `<p class="sub">${K.empty}</p>`}</div>
-    ${D.bread ? `<p class="sub small bread">${D.bread}</p>` : ''}</section>`;
+    ${D.gaps.length ? `<div class="bl gaps"><h3>Not logged</h3><ul>${D.gaps.map(x => `<li><a href="${x.href}"><span class="bt">${esc(x.t)}</span><span class="bv">${esc(x.s)}</span></a></li>`).join('')}</ul></div>` : ''}</section>`;
 }
 // The week at the top of the brief: the figures Eating and Week used to open on, six tiles, each one tap from its
 // detail. The burn the model has learned stands beside what was eaten, so the headline of Eating is here too. As values

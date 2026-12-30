@@ -37,6 +37,7 @@ function batteryBlock(why) {
 // ---------- the vault ----------
 // Each write is read back by the app; a failure is retried and, if it keeps failing, shown at the top of the page.
 NEV.vault = r => { if (vaultDone(r)) render(); };
+NEV.core = () => { if (coreRead()) { applyTheme(); renderSoft(); } };
 
 // ---------- Health Connect ----------
 const SYNC = { back: false, again: false, busy: false, err: '', status: null, got: null, at: 0, zepp: 0, timer: null };
@@ -134,7 +135,7 @@ NEV['hc-write'] = R => {
   if ((R.put || []).length || (R.del || []).length) save();
   renderSoft();
 };
-NEV['hc-status'] = st => { SYNC.status = st; autoSync(); hcwSoon(); renderSoft(); };
+NEV['hc-status'] = st => { SYNC.status = st; autoSync(); watchSync(); hcwSoon(); renderSoft(); };
 NEV['hc-data'] = P => {
   SYNC.busy = SYNC.back = false; clearTimeout(SYNC.timer);
   if (SYNC.again) { SYNC.again = false; setTimeout(() => syncNow(), 0); }
@@ -145,12 +146,49 @@ NEV['hc-data'] = P => {
     // Kept with the data, so the app can always say how old the newest watch data is, not just when it last asked.
     const f = cleanFresh(Object.assign({}, obj(P.fresh) || {}, { read: num(P.read, 1e12, 1e13) || Date.now(), err: Array.isArray(P.errors) ? P.errors : [] }));
     if (f) S.meta.fresh = f;
+    readAgainOnce();
     save();
     widgetPush();
     setTimeout(backStep, 1500);
   }
   renderSoft();
 };
+// ---------- asking the watch ----------
+// Gadgetbridge passes data to Health Connect only after it has fetched from the watch, so opening Health asks it to
+// fetch (WatchSync.kt), and Health Connect is read again when it says it has. Asked at most every 10 minutes by itself
+// and once a minute by hand. No answer in 90 seconds: its Intent API is off, or the watch is out of reach, and Sources
+// says so (watchAskLine). Zepp has no such request.
+const WS = { at: 0, ok: 0, t: 0 };
+function watchSync(byHand) {
+  if (!NATIVE || typeof NATIVE.watchSync !== 'function' || !APP?.gb || watchApp() !== 'Gadgetbridge') return;
+  if (Date.now() - WS.at < (byHand ? 6e4 : 6e5)) return;
+  WS.at = Date.now(); nat('watchSync');
+  clearTimeout(WS.t); WS.t = setTimeout(renderSoft, 91000);
+}
+NEV['watch-sync'] = () => {
+  WS.ok = Date.now(); clearTimeout(WS.t);
+  // Gadgetbridge writes to Health Connect a few seconds after its fetch; a slow write is caught by the second read.
+  for (const ms of [3000, 25000]) setTimeout(() => { if (!document.hidden) autoSync(true); }, ms);
+  renderSoft();
+};
+function watchAskLine() {
+  if (!NATIVE || typeof NATIVE.watchSync !== 'function' || !APP?.gb) return '';
+  const on = 'In Gadgetbridge: Settings › Developer options › Intent API, allow activity sync';
+  if (WS.ok && WS.ok >= WS.at) return `Your watch was fetched ${ago(WS.ok)}, asked by Health.`;
+  if (WS.at && Date.now() - WS.at < 9e4) return 'Asking Gadgetbridge to fetch from your watch…';
+  return WS.at ? `Gadgetbridge did not answer. ${on}, and keep the watch in range.` : `${on}, and Health fetches from your watch each time you open it.`;
+}
+// ---------- read again once, after a change in how the watch is read ----------
+// From 3.393 overnight HRV and breathing come from the main sleep, not the whole day, and the phone's steps stand where
+// the watch missed walks. History read before that is walked through once more so a baseline never mixes the two.
+function readAgainOnce() {
+  try { if (localStorage.getItem('health.v1.reread') === '1') return; localStorage.setItem('health.v1.reread', '1'); } catch (e) { return logError(e); }
+  for (const k of Object.keys(S.stb)) {
+    const v = S.manual.steps[k] || S.gone?.steps?.[k] ? null : stepPick(k);
+    if (v != null && v > (S.steps[k] || 0)) S.steps[k] = v;
+  }
+  if (S.meta.back) S.meta.back = { to: todayKey(), empty: 0, done: false, at: Date.now() };
+}
 // ---------- reading back through history ----------
 // A sync reads the last few days. After it, the app walks back through everything Health Connect holds, 90 days at a
 // time, one chunk after each sync, until two chunks in a row come back empty (with the history permission Health
@@ -201,8 +239,9 @@ function hcBgIn() {
   if (n) save();
   return n;
 }
-NEV.resume = () => { sheetSettle(); batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); autoBackup(); ogAuto(); devInfo(); devScan(); actIn(); renderSoft(); };
-NEV.pause = () => { if (QUICK.on) quickClose(); PEEK.cancel?.(); remindPlan(); flushMirror(); widgetPush(); devWrite(); };
+NEV.resume = () => { sheetSettle(); batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); watchSync(); autoBackup(); ogAuto(); devInfo(); devScan(); actIn(); renderSoft(); };
+NEV.pause = () => { HR.autoAt = 0; if (QUICK.on) quickClose(); PEEK.cancel?.(); remindPlan(); flushMirror(); widgetPush(); devWrite(); vaultHandover(); };
+NEV.handover = r => { if (r) handoverIn(r); };
 // The home-screen widget (TodayWidget.kt) shows today's three rings and the kcal left. The page hands it plain
 // values when the app goes to the background and after each sync; the widget does no sums of its own.
 // The HRV widget (HrvWidget.kt): 28 mornings, the 7-day average under each, and the usual range. Only real
@@ -263,7 +302,7 @@ function mergeSync(P, back = false) {
     if (!DATE.test(k) || k > today || !d) continue;
     let any = false;
     // Each source's own count, kept, and the day's count picked from them (stepPick, model.js).
-    const sb = obj(d.sb) ? Object.fromEntries(Object.entries(d.sb).slice(0, 8).map(([a, v]) => [str(a, 40).trim(), reading(v)]).filter(([a, v]) => a && v != null && v >= 1).map(([a, v]) => [a, Math.round(v)])) : null;
+    const sb = obj(d.sb) ? Object.fromEntries(Object.entries(d.sb).slice(0, 8).map(([a, v]) => [srcKey(str(a, 40).trim()), reading(v)]).filter(([a, v]) => a && v != null && v >= 1).map(([a, v]) => [a, Math.round(v)])) : null;
     if (sb && Object.keys(sb).length && !no('steps', k)) S.stb[k] = Object.assign({}, S.stb[k], sb);
     const st0 = reading(d.st), st = st0 == null ? null : stepPick(k, S.stb[k], Math.round(st0));
     if (st != null) { any = true; got.steps++; if (!S.manual.steps[k] && !no('steps', k)) S.steps[k] = Math.round(st); }
@@ -276,7 +315,8 @@ function mergeSync(P, back = false) {
     // Minutes worn, from the day's 5-minute heart rate, kept after the curve itself is let go at 45 days.
     const wm = d.wm ?? (Array.isArray(d.hd) && d.hd.length === 288 ? wornMin(d.hd.map(v => num(v, 25, 230) || 0)) : null);
     const x = cleanWx(Object.assign({}, d, { rp: d.rh == null && d.rp != null, wm }));
-    if (x && !no('wx', k)) S.wx[k] = x;
+    // Reading back adds to a day; what a file brought that Health Connect does not have stays.
+    if (x && !no('wx', k)) S.wx[k] = back ? Object.assign({}, S.wx[k], x) : x;
     // The day's heart rate in 5-minute steps, for the 24-hour curve.
     if (Array.isArray(d.hd) && d.hd.length === 288 && !no('hrd', k)) { const h = d.hd.map(v => Math.round(num(v, 25, 230) || 0)); if (h.filter(Boolean).length >= 12) S.hrd[k] = h; }
     // The watch's steps hour by hour, for the day's timeline.
@@ -615,8 +655,10 @@ function shellFood() {
       const mt = totals(day, m), main = m !== 'snack', list = S.food[day] || [], my = totals(y, m), sk = main && !mt.n && mealSkipped(day, m);
       const chips = [];
       if (!sk) {
-        if (!mt.n && my.n) chips.push({ t: 'Yesterday’s', s: fmt(my.k), icon: 'copy', go: { act: 'copy', d: { m } } });
-        for (const f of usualFor(m, chips.length ? 1 : 2)) chips.push({ t: `+ ${f.n.replace(/ \(.*| \/.*/, '')}`, s: fmt(f.k), go: { act: 'q', d: { m, id: f.id, d: '1' } } });
+        const U = mt.n ? null : usualMeal(m, day), has = new Set(U?.items.map(e => e.id));
+        if (U) chips.push({ t: usualMealWord(U), s: fmt(U.k), icon: 'copy', go: { act: 'copyusual', d: { m } } });
+        if (!mt.n && my.n && Math.round(my.k) !== Math.round(U?.k ?? -1)) chips.push({ t: 'Yesterday’s', s: fmt(my.k), icon: 'copy', go: { act: 'copy', d: { m } } });
+        for (const f of usualFor(m, 5).filter(f => !has.has(f.id)).slice(0, chips.length ? 1 : 2)) chips.push({ t: `+ ${f.n.replace(/ \(.*| \/.*/, '')}`, s: fmt(f.k), go: { act: 'q', d: { m, id: f.id, d: '1' } } });
         chips.splice(3);
       }
       if (main && !mt.n && day <= now) chips.push({ t: sk ? '✓ Skipped' : 'Skipped', s: '', on: sk, go: { act: 'skip', d: { m } } });
@@ -667,6 +709,16 @@ function shellDue(t) {
   return done ? { done: true, c: dcol(done.c), t: typeof w === 'function' ? w(done.m) : w || 'Done', undo: !!FLOW.undo }
     : N ? { done: false, id: N.id, c: dcol(N.c), icon: N.icon, t: plainText(N.t), s: plainText(N.s || ''), b: plainText(N.b), go: shellGo(N.at), picks: [] } : null;
 }
+// The strap as it is now, when Health Connect was last read, and what the strap last said: only the phone knows these.
+function shellStrap() { return { on: HR.conn === 'on', rec: !!HR.mode, bpm: HR.bpm ?? null }; }
+function shellSyncNow() {
+  if (!NATIVE) return null;
+  const st = SYNC.status, W = watchWrote();
+  return { busy: !!SYNC.busy, bad: !!(SYNC.err || (st && st.sdk !== 'ok')), lag: watchLagging(), t: SYNC.busy ? 'Syncing' : !S.meta.sync ? 'Not synced' : (W ? ago(W.w) : ago(S.meta.sync)).replace(/ ago$/, '') };
+}
+function shellSaid() {
+  return [HR.msg, HR.result?.type === 'morning' && !HR.result.ok && !S.hrv[todayKey()] ? HR.result.why : ''].filter(Boolean).map(x => `${plainText(x).replace(/\.$/, '')}.`).join(' ');
+}
 function shellHeart() {
   // The shell draws Heart and says what the strap last said in the hero; a morning check running is read off the page
   // and drawn above it (its circle and beats moving in the shell), and Cardio is the page's own cards, read off it.
@@ -680,7 +732,6 @@ function shellHeart() {
     if (sec && !am) return null;
   }
   const H = hrProfile(), RS = recoveryScore(), R = RS.R, [head, sub] = VERDICT[R.level], k = todayKey(), O = RS.only;
-  const st = SYNC.status, W = watchWrote();
   // The top of the hero: the ring, and what the number rests on.
   const note = factOf('recovery').note, rests = `${plainText(sureOf('verdict'))}.${O && RS.score == null ? ` ${O.label} ${O.val}, ${O.word}.` : ''}${note ? ` ${plainText(note)}` : ''}`;
   const hero = {
@@ -689,8 +740,8 @@ function shellHeart() {
       : O ? { f: 0, v: String(O.n), u: O.u === 'hours' ? '' : O.u, l: O.id === 'whrv' ? 'HRV' : O.label } : { f: 0, v: DASH, u: '', l: 'learning' },
     pips: RS.score != null || O ? (RS.signals || []).map(x => ({ l: x.label, on: x.on })) : [],
     parts: heroParts(RS),
-    why: R.why.map(([, t, ev]) => ({ t: plainText(t), href: `#why-${ev}` })),
-    note: `${[L.msg, L.result?.type === 'morning' && !L.result.ok && !S.hrv[k] ? L.result.why : ''].filter(Boolean).map(x => `${plainText(x).replace(/\.$/, '')}.`).join(' ')} ${rests} ${S.hrv[k] ? `Morning check done · ${r1(S.hrv[k].rmssd)} ms.` : ''}`.trim(), how: shellWhy('score', 'How the number is made'),
+    why: [...R.why.map(([, t, ev]) => ({ t: plainText(t), href: `#why-${ev}` })), ...(linesUp() ? [{ t: linesUp(), href: '#why-score' }] : [])],
+    note: `${shellSaid()} ${rests} ${S.hrv[k] ? `Morning check done · ${r1(S.hrv[k].rmssd)} ms.` : ''}`.trim(), how: shellWhy('score', 'How the number is made'),
     btn: S.hrv[k] ? null : strapState().owned ? { t: 'Start morning check', go: { act: 'amstart', d: {} } }
       : NATIVE && watchAppHere() && !R.src.night ? { t: `Sync ${watchApp()}`, go: { act: 'zepp', d: {} } } : null,
     hint: R.src.night || !NATIVE ? null : { t: `No night synced. Open ${watchApp()}, then pull down here.`, b: watchAppHere() ? `Open ${watchApp()}` : '' },
@@ -739,8 +790,7 @@ function shellHeart() {
     sub: SUB.recovery === 'sleep' ? 'sleep' : SUB.recovery === 'cardio' ? 'cardio' : 'rec', cardio, am,
     rest: H.rest,
     eyebrow: `Resting ${H.restDefault ? '~' : ''}${H.rest} · max ${H.maxSrc === 'formula' ? '~' : ''}${H.max} bpm${H.restDefault || H.maxSrc === 'formula' ? ' (est.)' : ''}`,
-    strap: { on: HR.conn === 'on', rec: !!HR.mode, bpm: HR.bpm ?? null },
-    sync: NATIVE ? { busy: !!SYNC.busy, bad: !!(SYNC.err || (st && st.sdk !== 'ok')), lag: watchLagging(), t: SYNC.busy ? 'Syncing' : !S.meta.sync ? 'Not synced' : (W ? ago(W.w) : ago(S.meta.sync)).replace(/ ago$/, '') } : null,
+    strap: shellStrap(), sync: shellSyncNow(),
     pulling: !!REFRESH.on,
     due: shellDue('recovery'), hero, trend: HT.k === 'rhr' ? 'rhr' : 'hrv', hrv, rhr, ill, sleep,
     watch: n ? plural(n, 'day') : 'Once the watch syncs',
@@ -759,7 +809,7 @@ function shellBrief() {
     lists: B.lists.map(L => ({ cls: L.cls, h: L.h, of: L.of, empty: L.empty,
       items: L.items.map(x => ({ href: x.href, t: p(x.t), v: p(x.v), lv: x.lv, chg: { t: p(x.chg.t), cls: x.chg.cls, was: p(x.chg.was) } })) })),
     keep: { items: B.keep.items.map(x => ({ href: x.href, t: p(x.t), s: p(x.s), arr: x.arr })), more: B.keep.more, empty: B.keep.empty },
-    bread: B.bread,
+    gaps: B.gaps,
     lines: [expLineData(), linksHold() ? null : linksLineData()].filter(Boolean).map(x => ({ t: p(x.t), s: p(x.s), href: x.href })),
     grades: shellWhy('markers', 'Grades'),
   };
@@ -802,7 +852,7 @@ function shellInsights() {
 }
 // The part of a tab under its switch, read like a page: everything but the title, the switch and what the shell draws
 // itself (what is due, the data checks, the way back to the brief). Only while that tab is the one on the screen.
-const PG_SKIP = 'header.appbar, nav.subnav, .nextcard, .ckbanner, .backrow, a.navrow[href="#set-checks"]';
+const PG_SKIP = 'header.appbar, nav.subnav, .nextcard, .ckbanner, .backrow, .wvnav, a.navrow[href="#set-checks"]';
 function pgPart(t) {
   const v = $('#view');
   if (!v?.querySelector(`:scope > nav.subnav [data-t="${t}"]`)) return null;
@@ -1079,10 +1129,10 @@ function pgBox(el, fail) {
 function pgOrb(c) {
   const am = c.matches('.mring'), s = S.settings, run = am || (HR.mode === LAB.kind && ['breathe', 'rf'].includes(LAB.kind));
   let ph = null, t0 = 0;
-  if (am) { if (s.amPace === 'on' && motionOK()) { ph = breathPhases(s.brPat, s.brRate); t0 = HR.t0 + SETTLE * 1000; } }
+  if (am) { if (s.amPace === 'on' && motionOK()) { ph = breathPhases(s.brPat === 'sit' ? 'rf' : s.brPat, s.brRate); t0 = HR.t0 + SETTLE * 1000; } }
   else { ph = LAB.phases || breathPhases(s.brPat, s.brRate); t0 = LAB.segT0 || HR.t0 || Date.now(); }
   return { t: 'orb', ph: ph ? ph.map(([k, v]) => [k, +v]) : [], cyc: ph ? ph.reduce((a, p) => a + p[1], 0) : 0, t0: Math.round(t0), run: !!run,
-    cue: run && !am ? CUE : {}, idle: am ? '' : plainText(c.querySelector('#cue')?.textContent) || 'Follow the circle',
+    cue: am ? {} : CUE, pat: am ? '' : LAB.kind === 'rf' ? 'rf' : s.brPat, pet: !am && s.pet !== 'off', nb: HR.conn === 'on' ? Math.round(HR.nextBeat || 0) : 0, rr: HR.conn === 'on' ? HR.beats?.[HR.beats.length - 1]?.[1] || 0 : 0, idle: am ? '' : plainText(c.querySelector('#cue')?.textContent) || 'Follow the circle',
     r0: run ? Math.round(HR.t0 || 0) : 0, rs: run ? (am ? SETTLE + s.hrvDur : LAB.total || 0) : 0 };
 }
 // The live heart rate: its number and what goes with it, when the next beat lands, and the last minute of beats (or of a
@@ -1098,6 +1148,37 @@ function pgHr(c) {
   return { t: 'hr', v: plainText(c.querySelector('#bpm')?.textContent), s: plainText(c.querySelector(':scope > span:last-child')?.textContent),
     nb: Math.round(HR.nextBeat || 0), rr: rr > 270 && rr < 2200 ? rr : 0, wave, w };
 }
+// What a row, a button or a fold says, in its parts: its name, the line under it, its figure, and its tags with their
+// tone. Each part keeps its own place in the shell; run together they read as one long word.
+const PG_DECO = '.chev, .ic, .ico, .ri, .qi, .avatar, .sw, .radio, .ckdot, .dvdot, svg, input, select, .zbar, .scale, [aria-hidden=true]';
+const PG_TAG = '.pill, .qb, .tagx, .ckw, .who, .vw, .ltd, .src, .tag';
+const pgTone = el => ['good', 'bad', 'mid', 'note'].find(t => el.classList.contains(t)) || '';
+// A figure and its unit, apart: 41.3 ms, not 41.3ms.
+function pgFig(el) { return plainText([...(el?.childNodes || [])].map(n => n.textContent).join(' ')).replace(/\s*›$/, ''); }
+function pgParts(el, skip = '') {
+  const out = { l: '', s: '', v: '', tg: [] }, sub = [], name = [...el.querySelectorAll('.nm, b:not(.num), h2, h3')].find(x => !x.closest('.sub')) || null;
+  const word = t => { t = plainText(t).replace(/\s*›$/, ''); if (t) sub.push(t); };
+  const go = n => {
+    for (const c of n.childNodes) {
+      if (c.nodeType === 3) { word(c.textContent); continue; }
+      if (c.nodeType !== 1 || c.hidden || c.matches(PG_DECO) || (skip && c.matches(skip))) continue;
+      if (c.matches(PG_TAG)) { const t = plainText(c.textContent); if (t) out.tg.push([t, pgTone(c)]); continue; }
+      if (c === name) {
+        out.l = plainText([...c.childNodes].filter(x => !(x.nodeType === 1 && x.matches(PG_TAG))).map(x => x.textContent).join(' '));
+        for (const x of c.children) if (x.matches(PG_TAG)) { const t = plainText(x.textContent); if (t) out.tg.push([t, pgTone(x)]); }
+        continue;
+      }
+      if (name && c.contains(name)) { go(c); continue; }
+      if (!out.v && c.matches('.num:not(.sub)')) { out.v = pgFig(c); continue; }
+      if (c.matches('.sub, p') || [...c.children].every(x => x.matches('i, em, b, strong, br'))) { word(c.textContent); continue; }
+      go(c);
+    }
+  };
+  go(el);
+  if (!name) out.l = sub.shift() || '';
+  out.s = sub.join(' · ');
+  return out;
+}
 // Read a page or a sheet (root) into blocks; null when it holds something the reader does not know.
 const PG_LIVE = '#wave, #bpm, #beat, #zone, #lchips, #clock, #ring, #beats, #hrrdrop, #orb, #cue, #labclock, #labstage, #labring, #rsalive, #livech';
 function pgRead(root) {
@@ -1108,10 +1189,16 @@ function pgRead(root) {
   const EX = 'a, button, .ic, .ico, header, .chev, .mh, .rvlog';
   const sty = x => /(^|;)\s*(?!--)[a-z-]+\s*:/i.test(x.getAttribute('style') || '');
   const drawn = c => sty(c) || [...c.querySelectorAll('[style]')].some(x => { if (!sty(x)) return false; const e = x.closest(EX); return !(e && c.contains(e)); });
+  // The icon in front of a row or a heading, by name, in the colour the page gives it.
+  const icon = el => { const x = el.querySelector('svg[data-ic]'); return x ? { ic: x.dataset.ic, c: pgCol(getComputedStyle(x.parentElement).color, FAIL) ?? undefined } : null; };
+  // Cards of their own (section.card) start and end where the page's do.
+  const brk = () => { if (out.length && out[out.length - 1].t !== 'brk') out.push({ t: 'brk' }); };
+  const shares = z => [...z.children].map(i => [+i.style.flexGrow || 0, pgCol(getComputedStyle(i).backgroundColor, FAIL)]).filter(x => x[0] > 0);
+  const figs = c => [...c.children].map(d => { const x = d.querySelector('.ltd'); return [pgFig(d.querySelector('b')), T(d.querySelector('.sub')), T(x), x ? pgTone(x) : '']; });
   const box = c => { const g = pgBox(c, FAIL); if (g) out.push({ t: 'pic', g: [g] }); };
   const MEDIA = 'canvas, img, video, iframe';
   const kind = el => ['solid', 'ghost', 'mini', 'link', 'danger'].find(k => el.classList.contains(k)) || 'ghost';
-  const btn = b => ({ l: T(b), k: b.dataset.hold ? 'hold' : kind(b), i: tap(b), off: !!b.disabled || undefined });
+  const btn = b => ({ l: T(b) || b.getAttribute('aria-label') || '', ic: T(b) ? undefined : icon(b)?.ic, k: b.dataset.hold ? 'hold' : kind(b), i: tap(b), off: !!b.disabled || undefined, w: b.classList.contains('wide') || undefined });
   const para = (c, k) => {
     const links = [...c.querySelectorAll('a[href], button')].map(a => ({ l: T(a), i: tap(a) })).filter(a => a.l);
     const r = pgRuns(c, 'a, button, input, select');
@@ -1125,8 +1212,13 @@ function pgRead(root) {
     else if (x) out.push({ t: 'in', l: own(lab), i: tap(x), v: x.value, ty: x.type || 'text', ph: x.placeholder || '' });
     else if (ro) out.push({ t: 'tb', r: [[own(lab), T(ro), '']] });
   };
-  const row = el => ({ t: 'row', l: T(el.querySelector('.nm, b')) || T(el), s: el.querySelector('.nm, b') ? T(el.querySelector('.sub')) : '',
-    on: el.classList.contains('on') || undefined, radio: !!el.querySelector('.radio') || undefined, i: el.matches('a[href], button') ? tap(el) : undefined });
+  const row = (el, more = {}) => {
+    const { l, s, v, tg } = pgParts(el, more.b ? 'button, a[href], .ckans' : ''), z = el.querySelector('.zbar'), sp = el.querySelector('svg.rspark');
+    let g; if (sp) try { g = pgSvg(sp, FAIL); } catch (e) { if (e !== FAIL) throw e; }
+    return { t: 'row', l, s, v: v || undefined, tg: tg.length ? tg : undefined, ...icon(el), z: z ? shares(z) : undefined, g,
+      x: el.closest('li')?.dataset.swipe ? tap(el.closest('li')) : undefined, on: el.classList.contains('on') || undefined, radio: !!el.querySelector('.radio') || undefined, i: el.matches('a[href], button, [data-act]') ? tap(el) : undefined, ...more };
+  };
+  const said = el => { const p = pgParts(el); return p.s || p.v; };
   let cur = null;
   const walk = node => {
     for (const c of node.children) {
@@ -1142,12 +1234,52 @@ function pgRead(root) {
       // names beside them, a bar of shares, and a chart's key.
       if (c.matches('svg')) { if (c.querySelector('path, line, circle, ellipse, polygon, polyline, rect, text')) out.push({ t: 'pic', g: [pgSvg(c, FAIL)] }); if (c.matches(PG_LIVE)) lv = true; continue; }
       if (c.matches('.bodymap')) { out.push({ t: 'pic', g: [...c.querySelectorAll(':scope > svg')].map(x => pgSvg(x, FAIL)) }); continue; }
+      // The verdict of a page: its tone, the word, its figures, why in a line, and what to do. A tap opens what it rests on.
+      if (c.matches('section.take, a.latest, div.latest')) {
+        const act = c.querySelector('.tkact, .ltact'), st = c.querySelector('.stats, .ltrow'), eye = c.querySelector('.eyebrow');
+        const ab = act ? [...act.querySelectorAll('button, a[href]')] : [];
+        brk();
+        out.push({ t: 'take', tone: /\b(?:tk|lv)-(good|ok|warn|bad|none)\b/.exec(c.className)?.[1] || 'none', eye: T(eye), h: T(c.querySelector('h2')), st: st ? figs(st) : [],
+          p: [...c.querySelectorAll(':scope > p')].filter(x => x !== act).map(x => pgRuns(x, 'a, button')).filter(r => r.length),
+          act: act ? plainText([...act.childNodes].filter(n => !(n.nodeType === 1 && n.matches('b, button, a'))).map(n => n.textContent).join(' ')) : '',
+          i: c.matches('a, [data-act]') ? tap(c) : undefined });
+        if (ab.length) out.push({ t: 'btns', b: ab.map(btn) });
+        walk({ children: [...c.children].filter(x => !x.matches('.eyebrow, .mh, h2, p, .stats, .ltrow')) });
+        brk(); continue;
+      }
+      // A session's heart rate, as its figures: the shell draws it over its zones and lets a finger read it.
+      if (c.matches('.rtrace')) {
+        const r = recGet(c.dataset.id), tr = r && recTrace(r, recRead(r)); if (!tr) throw FAIL; brk();
+        const max = hrMaxOf(r.who);
+        out.push({ t: 'trace', v: tr, st: 5, z: max ? [0.7, 0.8].map(x => Math.round(max * x)) : [], n: ['easy', 'moderate', 'hard'], vt: r.x?.vt1 || 0 }); brk(); continue;
+      }
+      if (c.matches('section.card') && !c.matches('.explorer')) { brk(); walk(c); brk(); continue; }
+      if (c.matches('.mh') && c.querySelector(':scope > h2')) {
+        const w = c.querySelector(':scope > a.why'), rest = [...c.children].filter(x => x !== w && x.matches('a[href], button'));
+        out.push({ t: 'h', l: T(c.querySelector('h2')), ...icon(c), why: w ? { l: T(w), i: tap(w) } : undefined });
+        if (rest.length) out.push({ t: 'btns', b: rest.map(btn) });
+        continue;
+      }
+      if (c.matches('.eyebrow')) { if (T(c)) out.push({ t: 'p', k: 'eye', r: [[T(c), '']], a: [] }); continue; }
+      if (c.matches('.lever')) { out.push({ t: 'lead', e: T(c.querySelector('.eyebrow')), l: T(c.querySelector('b')) }); continue; }
+      if (c.matches('.cwkh')) { out.push({ t: 'fig', v: pgFig(c.querySelector('b')), s: T(c.querySelector('.sub')) }); continue; }
+      if (c.matches('.dvtop')) {
+        const k = c.parentElement.className;
+        out.push(row(c, { dot: /st-on\b/.test(k) ? 'good' : /st-(re|connecting)\b/.test(k) ? 'mid' : 'off', b: [...c.querySelectorAll('button')].map(btn), i: undefined })); continue;
+      }
+      if (c.matches('.dvfacts, .rhtags')) {
+        const it = [...c.children].filter(x => !x.matches('a, button')).map(x => [T(x), pgTone(x)]).filter(x => x[0]); if (it.length) out.push({ t: 'tags', it });
+        const a = [...c.querySelectorAll('a[href], button')].map(x => ({ l: T(x), i: tap(x) })); if (a.length) out.push({ t: 'p', k: '', r: [], a });
+        continue;
+      }
+      if (c.matches('.stiles.two')) { out.push({ t: 'tiles', it: [...c.children].map(x => row(x)) }); continue; }
       if (c.matches('.hypno')) { const g = c.querySelector(':scope > svg'); if (!g) throw FAIL; out.push({ t: 'pic', g: [pgSvg(g, FAIL)], side: [...c.querySelectorAll('.hl span')].map(T) }); continue; }
-      if (c.matches('.zbar')) { out.push({ t: 'bar', l: c.getAttribute('aria-label') || '', thin: c.classList.contains('thin') || undefined, s: [...c.children].map(i => [+i.style.flexGrow || 0, pgCol(getComputedStyle(i).backgroundColor, FAIL)]).filter(x => x[0] > 0) }); continue; }
+      if (c.matches('.zbar')) { out.push({ t: 'bar', l: c.getAttribute('aria-label') || '', thin: c.classList.contains('thin') || undefined, s: shares(c) }); continue; }
       if (c.matches('p.key')) { out.push({ t: 'key', spread: c.classList.contains('hx') || undefined, it: pgKey(c, FAIL) }); continue; }
       // Anything else drawn by width or colour (style, role=img), or a picture inside a paragraph or a table, keeps the
       // whole screen on the page. Icons on buttons, links and rows are fine.
       // The week's logging, one row a stream: its name and the days it was logged, out of seven (the ritual).
+      if (c.matches('.rvbean')) { out.push({ t: 'bean', n: +c.dataset.n, l: T(c.querySelector('b')), s: T(c.querySelector('.sub')) }); continue; }
       if (c.matches('.rvlog')) { out.push({ t: 'tb', r: [...c.querySelectorAll('.rvrow')].map(r => [T(r.querySelector(':scope > span:not(.rvdots)')), T(r.querySelector('b')), '', '']) }); continue; }
       // The ruler under an amount (view-food.js scrubber): its range and steps, and the numbers on its long ticks. The
       // shell draws its own and sends each step back (NEV.act pgscrub, the page's SCRUB).
@@ -1165,6 +1297,15 @@ function pgRead(root) {
         out.push(pgOrb(c)); lv = true;
         if (c.matches('.mring')) walk({ children: [...c.children].filter(x => !x.matches('canvas, svg')) });
         continue;
+      }
+      // Breathing: the ways to choose from (each with its breath, so the shell can shape Bean to it), the week's bubbles,
+      // and how you feel after.
+      if (c.matches('.brpats')) { out.push({ t: 'pats', o: [...c.children].map(b => ({ l: T(b.querySelector('b')), s: b.dataset.n, k: b.dataset.v, ph: breathPhases(b.dataset.v, S.settings.brRate), on: b.classList.contains('on') || undefined, i: tap(b) })) }); continue; }
+      if (c.matches('.brweek')) { out.push({ t: 'week', o: [...c.children].map(x => [T(x), x.classList.contains('on') ? 1 : 0]) }); continue; }
+      if (c.matches('.brfeel')) { out.push({ t: 'felt', o: [...c.children].map(b => ({ l: T(b), on: b.classList.contains('on') || undefined, i: tap(b) })) }); continue; }
+      if (c.matches('.mks')) {
+        const M = markers();
+        out.push({ t: 'marks', o: [...c.children].map((a, n) => { const m = M[n]; return { l: m.t, v: m.v != null ? String(m.v) : '', u: m.u || '', ic: m.ic, c: colourOf(m.c), st: m.st ?? -1, s: m.s, at: m.at ?? null, sc: (m.scale || []).map(x => [x[0], x[1] ? colourOf(x[1]) : '']), i: tap(a) }; }) }); continue;
       }
       if (c.matches('.bpm')) { out.push(pgHr(c)); lv = true; continue; }
       if (c.matches('.lchips')) { const t = [...c.children].map(T).filter(Boolean).join(' · '); if (t) out.push({ t: 'p', k: 'small', r: [[t, '']], a: [] }); lv = true; continue; }
@@ -1196,24 +1337,33 @@ function pgRead(root) {
       if (c.matches('header.top')) {
         title = T(c.querySelector('h1')); eyebrow = T(c.querySelector('.eyebrow'));
         // Its own buttons beside the title (Edit, Share...); Back is the shell's.
-        const hb = [...c.querySelectorAll('button:not(.nav), a[href]:not(.nav)')].map(btn).filter(x => x.l);
-        if (hb.length) out.push({ t: 'btns', b: hb });
+        const hb = [...c.querySelectorAll('button:not([aria-label=Back]), a[href]:not([aria-label=Back])')].map(btn).filter(x => x.l);
+        if (hb.length) out.push({ t: 'btns', top: true, b: hb });
         continue;
       }
       if (c.matches('nav.jumps')) continue;
       if (c.matches('section.block')) {
         const w = c.querySelector(':scope > .mh a.why');
-        out.push({ t: 'h', l: T(c.querySelector(':scope > .mh h2')), why: w ? { l: T(w), i: tap(w) } : undefined });
+        const hd = T(c.querySelector(':scope > .mh h2'));
+        if (!hd) brk(); else out.push({ t: 'h', l: hd, why: w ? { l: T(w), i: tap(w) } : undefined });
         for (const k of c.children) if (!k.matches('.mh')) walk({ children: [k] });
         continue;
       }
       if (c.matches('section.setgrp')) { out.push({ t: 'h', l: T(c.querySelector('h2')), big: true }); for (const k of c.children) if (!k.matches('h2')) walk({ children: [k] }); continue; }
-      if (c.matches('h2, h3, h4')) { out.push({ t: 'h', l: T(c), sm: c.tagName !== 'H2' || undefined }); continue; }
+      if (c.matches('.secttl')) { const w = c.querySelector('a, button'); out.push({ t: 'h', l: T(c.querySelector('h3')), why: w ? { l: T(w), i: tap(w) } : undefined }); continue; }
+      if (c.matches('h2, h3, h4')) { out.push({ t: 'h', l: T(c), sm: (c.tagName !== 'H2' && !c.matches('.sech')) || undefined }); continue; }
       if (c.matches('.chips')) { out.push({ t: 'seg', o: [...c.querySelectorAll('button')].map(b => ({ l: T(b), on: b.classList.contains('on'), i: tap(b) })) }); continue; }
       if (c.matches('.wstep')) { const b = c.querySelectorAll(':scope > button.step'); if (b.length !== 2) throw FAIL; out.push({ t: 'amt', v: T(c.querySelector('.grow') || c.querySelector('.num')), dn: tap(b[0]), up: tap(b[1]), l: '' }); continue; }
-      if (c.matches('.seg')) { out.push({ t: 'seg', o: [...c.querySelectorAll('button')].map(b => ({ l: T(b), on: b.classList.contains('on'), i: tap(b) })) }); continue; }
+      if (c.matches('.seg')) { out.push({ t: 'seg', nav: c.classList.contains('subnav2') || undefined, o: [...c.querySelectorAll('button')].map(b => ({ l: T(b), on: b.classList.contains('on'), i: tap(b) })) }); continue; }
       if (c.matches('.opts')) { const l = c.querySelector(':scope > .sub'); if (l) out.push({ t: 'h', l: T(l), sm: true }); for (const k of c.children) if (k !== l) walk({ children: [k] }); continue; }
       if (c.matches('p, .note')) { para(c, c.classList.contains('flag') ? 'flag' : c.classList.contains('note') || c.classList.contains('small') ? 'small' : ''); continue; }
+      // More than a name and a value: every column, under its heading, and a row that opens something still does.
+      if (c.matches('table') && [...c.rows].some(r => r.cells.length > 2)) {
+        const cell = td => [plainText([...td.childNodes].filter(n => !(n.nodeType === 1 && n.matches('i'))).map(n => n.textContent).join(' ')), T(td.querySelector('i'))];
+        const head = [...c.rows].find(r => r.querySelector('th'));
+        out.push({ t: 'grid', h: head ? [...head.cells].map(T) : [], r: [...c.rows].filter(r => r !== head).map(r => ({ c: [...r.cells].map(cell), i: r.dataset.act ? tap(r) : undefined })) });
+        continue;
+      }
       if (c.matches('table')) {
         // A cell's <i> is its small second line; a word in the value (span.vw) gives the row its tone.
         const main = td => plainText([...(td?.childNodes || [])].filter(n => !(n.nodeType === 1 && n.matches('i, .vw'))).map(n => n.textContent).join(' '));
@@ -1226,14 +1376,18 @@ function pgRead(root) {
       }
       if (c.matches('ul, ol')) {
         for (const li of c.children) {
-          const one = li.querySelector(':scope > a[href], :scope > button');
+          const main = li.querySelector(':scope > .rowbtn'), one = main || li.querySelector(':scope > a[href], :scope > button');
+          const acts = [...li.querySelectorAll('button, a[href]')].filter(x => x !== main && !main?.contains(x));
           if (one && li.children.length === 1) out.push(row(one));
-          else if (li.querySelector(':scope > .nm')) out.push(row(li));
+          else if (li.querySelector('details, table, input, p, ul') || li.matches('.hypno')) walk(li);
+          else if (main) out.push(row(main, { b: acts.map(btn) }));
+          else if (acts.length) { const r = row(li, { b: acts.map(btn), i: undefined }); if (!r.s && r.v) { r.s = r.v; r.v = undefined; } out.push(r); }
+          else if (li.querySelector('.nm') || said(li)) out.push(row(li));
           else walk(li);
         }
         continue;
       }
-      if (c.matches('a.navrow, a.mtile')) { out.push(row(c)); continue; }
+      if (c.matches('a.navrow, a.mtile')) { const own = c.matches('.card'); if (own) brk(); out.push(row(c)); if (own) brk(); continue; }
       if (c.matches('label.check')) {
         const cb = c.querySelector('input[type=checkbox]'); if (!cb) throw FAIL;
         out.push({ t: 'tog', l: T(c.querySelector('span')) || T(c), s: '', on: cb.checked, i: tap(cb) }); continue;
@@ -1243,7 +1397,7 @@ function pgRead(root) {
         out.push({ t: 'tog', l: T(c.querySelector('b')), s: T(c.querySelector('.sub')), on: cb.checked, i: tap(cb) }); continue;
       }
       if (c.matches('.rowb')) { const b = [...c.querySelectorAll('button, a[href]')].map(btn).filter(x => x.l); if (b.length) out.push({ t: 'btns', b }); continue; }
-      if (c.matches('button, a[href]')) { const b = btn(c); if (b.l) out.push({ t: 'btns', b: [b] }); continue; }
+      if (c.matches('button, a[href]')) { if (!c.dataset.hold && said(c)) { out.push(row(c)); continue; } const b = btn(c); if (b.l) out.push({ t: 'btns', b: [b] }); continue; }
       // The barcode page's number box, with its Look up button beside it.
       if (c.matches('.scanman')) {
         const x = c.querySelector('input'); if (!x) throw FAIL;
@@ -1278,10 +1432,11 @@ function pgRead(root) {
       }
       // What an amount comes to: kcal and the macros, one number each.
       if (c.matches('.pmacs')) { out.push({ t: 'st', s: [...c.children].map(d => [T(d.querySelector('b')), T(d.querySelector('span'))]) }); continue; }
-      if (c.matches('.stats')) { out.push({ t: 'st', s: [...c.children].map(d => [T(d.querySelector('b')), T(d.querySelector('.sub'))]) }); continue; }
+      if (c.matches('.stats')) { out.push({ t: 'st', s: figs(c) }); continue; }
       if (c.matches('details')) {
         const sm = c.querySelector(':scope > summary');
-        out.push({ t: 'det', l: T(sm), open: c.open, i: sm ? tap(sm) : undefined });
+        const { l, s, v, tg } = sm ? pgParts(sm) : { l: '', s: '', v: '', tg: [] };
+        out.push({ t: 'det', l, s: s || undefined, v: v || undefined, tg: tg.length ? tg : undefined, open: c.open, i: sm ? tap(sm) : undefined });
         if (c.open) for (const k of c.children) if (k !== sm) walk({ children: [k] });
         continue;
       }
@@ -1336,6 +1491,7 @@ function pgDo(r) {
     return;
   }
   // A hold-to-delete: the shell has already had the press held for its full time.
+  if (el.dataset.swipe) { SWIPE[el.dataset.swipe]?.(el); return; }
   if (el.dataset.hold) { buzz('heavy'); (ACT_HOLD[el.dataset.hold] || ACT[el.dataset.hold])?.(el); return; }
   el.click();
 }
@@ -1471,9 +1627,11 @@ function shellPush() {
     if (sheet?.kind === 'gen') SHELL.gen = sheet.key; else if (!leaving) SHELL.gen = '';
     SHELL.drawn = !cover && screen;
     SHELL.add = !!add || !!dayv || !!watch || !!page;
-    // With Insights or You, what only the phone knows, so the app's own engine can work out the same screen (NativeToday.kt).
-    const phone = insights || you ? { ck: checkSummary(), backup: !!BACKUP.folder, synced: !!SYNC.status?.granted?.length, version: APP?.version || '', build: BUILD,
-      update: buildAge() >= 21 || !!UPD.up, og: ogPlanStale() } : null;
+    // What only the phone knows, so the app's own core can work out its screens (android core/Core.kt).
+    const phone = { ck: checkSummary(), backup: !!BACKUP.folder, synced: !!SYNC.status?.granted?.length, version: APP?.version || '', build: BUILD,
+      update: buildAge() >= 21 || !!UPD.up, og: ogPlanStale(),
+      due: backupDue(), strap: HR.conn === 'on', bpm: HR.bpm || null, recs: recList().length, live: shellStrap(), idle: HR.conn === 'idle' && !HR.mode && !HR.result && !draftFound(), sync: shellSyncNow(), pulling: !!REFRESH.on, said: shellSaid(),
+      zepp: !!APP?.zepp, gb: !!APP?.gb, scr: typeof NATIVE.scrAllowed === 'function' ? (nat('scrAllowed') === true ? 'on' : 'ask') : null };
     const msg = JSON.stringify({ tab, cover, wide: WIDE.matches, today, food, heart, insights, you, phone, sheet, add, day: dayv, watch, page, youDue: backupDue(), haptics: S.settings.haptics || 'full', motion: motionOK() });
     if (msg !== SHELL.last) { SHELL.last = msg; nat('shell', msg); }
     // While a screen the shell drew moves (a session's clock, the live heart rate), it is read again twice a second.
@@ -1512,7 +1670,8 @@ NEV.act = r => {
       el.hidden = true; document.body.appendChild(el);
       try { el.click(); } finally { el.remove(); }
     }
-    if (nav && !pn) location.hash = r.href;
+    // The address already open fires no hashchange: Eating, back to Brief by its pill, then Eating again did nothing.
+    if (nav && !pn) { if (r.href === (location.hash || '#today')) route(); else location.hash = r.href; }
   } catch (e) { logError(e, 'shell:act'); }
   shellSync();
 };

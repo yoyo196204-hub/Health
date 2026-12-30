@@ -1,26 +1,16 @@
 package app.health
 
-import android.content.Context
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.SpringSpec
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -38,7 +28,6 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -97,17 +86,35 @@ val LocalFeel = compositionLocalOf<Feelings> { Feelings.None }
 val LocalMotion = compositionLocalOf { true }
 
 /**
- * Springs with the page's weights (motion.js SPRING: stiffness k, damping c, mass 1, so the damping ratio is
- * c / 2√k), and two livelier ones for things that should feel alive under the finger.
+ * Every speed the app moves at, each a spring by the job it does, so the same kind of movement feels the same on every
+ * screen. The first three are the page's weights (motion.js SPRING: stiffness k, damping c, mass 1, so the damping
+ * ratio is c / 2√k).
  */
 object Springs {
+    /** Something growing, shrinking or moving from one place to another. It stops within a hair of its mark: ending a hundredth short, as a spring does by itself, is a jump of several pixels over a whole screen. */
+    fun travel(): SpringSpec<Float> = spring(dampingRatio = 0.88f, stiffness = 380f, visibilityThreshold = 0.0004f)
     fun <T> light(): SpringSpec<T> = spring(dampingRatio = 0.70f, stiffness = 900f)
     fun <T> medium(): SpringSpec<T> = spring(dampingRatio = 0.80f, stiffness = 450f)
     fun <T> heavy(): SpringSpec<T> = spring(dampingRatio = 0.96f, stiffness = 260f)
     /** Lets go with an overshoot: a released press, an icon landing. */
     fun <T> bouncy(): SpringSpec<T> = spring(dampingRatio = 0.45f, stiffness = 420f)
-    /** Slow and loose: a ring filling, liquid settling. */
-    fun <T> fill(): SpringSpec<T> = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessVeryLow + 70f)
+    /** Slow and loose: a ring filling, a bar growing. */
+    fun <T> fill(): SpringSpec<T> = spring(dampingRatio = 0.72f, stiffness = 120f)
+    /** The pill behind a choice, sliding to the one picked. */
+    fun <T> pill(): SpringSpec<T> = spring(dampingRatio = 0.66f, stiffness = 420f)
+    /** Keeping up with a finger from point to point: a chart's droplet, a ruler. */
+    fun <T> track(): SpringSpec<T> = spring(dampingRatio = 0.80f, stiffness = 700f)
+    /** A page or a sheet coming in, and a card growing open. */
+    fun <T> open(): SpringSpec<T> = spring(dampingRatio = 0.86f, stiffness = 300f)
+    /** Something leaving for good: quick, and never past its mark. */
+    fun <T> gone(): SpringSpec<T> = spring(dampingRatio = 1f, stiffness = 700f)
+    /** A figure counting to its value. */
+    fun <T> count(): SpringSpec<T> = spring(dampingRatio = 1f, stiffness = 65f)
+    /** One line turning into another. */
+    fun <T> morph(): SpringSpec<T> = spring(dampingRatio = 0.78f, stiffness = 110f)
+    /** Liquid finding its level, and settling after a knock. */
+    fun <T> water(): SpringSpec<T> = spring(dampingRatio = 0.30f, stiffness = 40f)
+    fun <T> slosh(): SpringSpec<T> = spring(dampingRatio = 0.18f, stiffness = 45f)
 }
 
 /**
@@ -173,30 +180,15 @@ fun Modifier.squish(label: String? = null, sink: Float = 0.95f, tilt: Float = 5f
         .semantics { role = Role.Button; if (label != null) contentDescription = label; onClick(label) { click(); true } }
 }
 
-/** A card arriving: it rises into place on a spring, each a beat after the one above. */
-fun Modifier.arrive(index: Int): Modifier = composed {
-    val moving = LocalMotion.current
-    val p = remember { Animatable(if (moving) 0f else 1f) }
-    LaunchedEffect(Unit) { if (p.value < 1f) { delay(40L * index); p.animateTo(1f, Springs.heavy()) } }
-    graphicsLayer { alpha = p.value.coerceIn(0f, 1f); translationY = (1f - p.value) * 28f * density; scaleX = 0.97f + 0.03f * p.value; scaleY = scaleX }
-}
+/** Whether a screen's cards rise into place as it opens. Not on one being swiped to: it is whole under the finger. */
+val LocalRise = compositionLocalOf { true }
 
-/** Which way the phone leans, as -1…1 (left edge down … right edge down), settling on a loose spring. */
-@Composable
-fun rememberTilt(on: Boolean): State<Float> {
-    val ctx = LocalContext.current
-    val target = remember { mutableFloatStateOf(0f) }
-    DisposableEffect(on) {
-        val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager?
-        val s = sm?.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-        val l = object : SensorEventListener {
-            override fun onSensorChanged(e: SensorEvent) { target.floatValue = (-e.values[0] / SensorManager.GRAVITY_EARTH).coerceIn(-0.7f, 0.7f) }
-            override fun onAccuracyChanged(s: Sensor?, a: Int) {}
-        }
-        if (on && sm != null && s != null) sm.registerListener(l, s, SensorManager.SENSOR_DELAY_UI)
-        onDispose { sm?.unregisterListener(l); target.floatValue = 0f }
-    }
-    return animateFloatAsState(target.floatValue, spring(dampingRatio = 0.3f, stiffness = 40f), label = "tilt")
+/** A card arriving: it rises into place on a spring, each a beat after the one above. Those far down come together. */
+fun Modifier.arrive(index: Int): Modifier = composed {
+    val rise = LocalMotion.current && LocalRise.current
+    val p = remember { Animatable(if (rise) 0f else 1f) }
+    LaunchedEffect(Unit) { if (p.value < 1f) { delay(34L * minOf(index, 9)); p.animateTo(1f, Springs.heavy()) } }
+    graphicsLayer { alpha = p.value.coerceIn(0f, 1f); translationY = (1f - p.value) * 28f * density; scaleX = 0.97f + 0.03f * p.value; scaleY = scaleX }
 }
 
 /** The page's line icons (ui.js IC), 24-unit grid, stroked. Circles and rectangles are written as paths. */
@@ -225,6 +217,10 @@ object Ic {
         "wave" to "M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0M4 20v-3M9 20v-5M14 20v-7M19 20v-4",
         "search" to circle(11f, 11f, 6.5f) + "M20 20l-4-4",
         "back" to "M15 5l-7 7 7 7",
+        "share" to "M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7",
+        "cal" to rect(4f, 5f, 16f, 15f, 3f) + "M4 10h16M8 3v4M16 3v4",
+        "bell" to "M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0",
+        "update" to "M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14",
         "bowl" to "M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5",
         "copy" to rect(8f, 8f, 12f, 12f, 2.5f) + "M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2",
         "trash" to "M4.5 7h15M10 7V4.5h4V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5",

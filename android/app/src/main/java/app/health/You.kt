@@ -21,12 +21,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -87,46 +84,31 @@ fun YouButton(go: (Go) -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun YouScreen(d: YouData, again: Int, go: (Go) -> Unit) {
     val P = LocalPalette.current
-    val scroll = rememberScrollState()
-    LaunchedEffect(again) { if (again > 0) scroll.animateScrollTo(0, Springs.heavy()) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 64.dp + 100.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(Modifier.size(40.dp).arrive(0).squish("Back", sink = 0.88f) { go(Go.act("meback")) }.background(P.bg3, CircleShape), contentAlignment = Alignment.Center) {
-            Icon("back", P.ink, 20.dp, 2f)
+    Headed("You", again = again, under = d.eyebrow, lead = { BackButton { go(Go.act("meback")) } }, trail = { Face() }) {
+        Cards(Modifier.padding(horizontal = 16.dp).padding(bottom = 64.dp + 100.dp), head = if (d.stale != null) 2 else 1) {
+            d.stale?.let { StaleRow(it, go, Modifier.arrive(1)) }
+            Targets(d, go, Modifier.arrive(2))
+            d.groups.forEachIndexed { i, g -> Group(g, go, Modifier.arrive(3 + i)) }
+            if (d.build.isNotBlank()) Box(Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp, end = 12.dp).arrive(8), contentAlignment = Alignment.Center) { Txt(d.build, 11.5.sp, P.faint) }
         }
-        Hero(d, Modifier.arrive(1))
-        d.stale?.let { StaleRow(it, go, Modifier.arrive(2)) }
-        Targets(d, go, Modifier.arrive(3))
-        d.groups.forEachIndexed { i, g -> Group(g, go, Modifier.arrive(4 + i)) }
-        if (d.build.isNotBlank()) Box(Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp, end = 12.dp).arrive(8), contentAlignment = Alignment.Center) { Txt(d.build, 11.5.sp, P.faint) }
     }
 }
 
-/** The face: a soft ring that breathes slowly round it, and who the plan is for. */
+/** The face, where the button that led here was: a soft ring breathes slowly round it. */
 @Composable
-private fun Hero(d: YouData, modifier: Modifier) {
+private fun Face() {
     val P = LocalPalette.current; val moving = LocalMotion.current
     val breath = if (moving) rememberInfiniteTransition(label = "you").animateFloat(0f, 1f, infiniteRepeatable(tween(4200), RepeatMode.Reverse), label = "b")
         else remember { mutableFloatStateOf(0.5f) }
-    Row(modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                val b = breath.value
-                drawCircle(Brush.sweepGradient(listOf(P.accent, P.body, P.sleep, P.accent)), size.minDimension / 2 - 2.dp.toPx(), style = Stroke(2.5.dp.toPx()), alpha = 0.55f + 0.35f * b)
-            }
-            Box(
-                Modifier.size(62.dp).graphicsLayer { val s = 0.98f + 0.03f * breath.value; scaleX = s; scaleY = s }
-                    .background(Brush.linearGradient(listOf(P.accent.copy(alpha = 0.22f), P.body.copy(alpha = 0.22f))), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) { Icon("person", P.ink, 30.dp, 1.8f) }
+    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawCircle(Brush.sweepGradient(listOf(P.accent, P.body, P.sleep, P.accent)), size.minDimension / 2 - 1.dp.toPx(), style = Stroke(2.dp.toPx()), alpha = 0.55f + 0.35f * breath.value)
         }
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Txt("You", 30.sp, P.ink, FontWeight.Bold, spacing = (-0.5).sp)
-            Txt(d.eyebrow, 13.5.sp, P.soft, FontWeight.Medium, tnum = true)
-        }
+        Box(
+            Modifier.size(35.dp).graphicsLayer { val s = 0.98f + 0.03f * breath.value; scaleX = s; scaleY = s }
+                .background(Brush.linearGradient(listOf(P.accent.copy(alpha = 0.22f), P.body.copy(alpha = 0.22f))), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { Icon("person", P.ink, 19.dp, 1.9f) }
     }
 }
 
@@ -202,35 +184,39 @@ private fun Num(n: YNumV, w: Dp, go: (Go) -> Unit, modifier: Modifier) {
 }
 
 private fun tileColour(P: Palette, icon: String): Color = when (icon) {
-    "goal", "box" -> P.fuel; "lift", "watch" -> P.move; "person" -> P.body; "link", "book" -> P.sleep; "checks" -> P.good; "list" -> P.pro; else -> P.soft
+    "goal", "box", "bell" -> P.fuel; "lift", "watch" -> P.move; "person" -> P.body; "link", "book" -> P.sleep; "checks" -> P.good; "list" -> P.pro; else -> P.soft
 }
 
+/** A group of settings as one card: a row each, with its picture, its name and where it stands. */
 @Composable
 private fun Group(g: YGroupV, go: (Go) -> Unit, modifier: Modifier) {
+    val P = LocalPalette.current
     Column(modifier.fillMaxWidth()) {
         Box(Modifier.padding(start = 4.dp, top = 6.dp, bottom = 8.dp)) { Eyebrow(g.h) }
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val full = maxWidth
-            Grid(g.tiles, 2, full, 8.dp) { t, w, m -> SetTile(t, w, go, m) }
+        Column(Modifier.fillMaxWidth().card().padding(vertical = 6.dp)) {
+            g.tiles.forEachIndexed { i, t ->
+                if (i > 0) Box(Modifier.padding(start = 62.dp).fillMaxWidth().height(1.dp).background(P.line))
+                SetRow(t, go)
+            }
         }
     }
 }
 
 @Composable
-private fun SetTile(t: YTileV, w: Dp, go: (Go) -> Unit, modifier: Modifier) {
+private fun SetRow(t: YTileV, go: (Go) -> Unit) {
     val P = LocalPalette.current; val moving = LocalMotion.current
     val pulse = if (t.warn && moving) rememberInfiniteTransition(label = "warn").animateFloat(0f, 1f, infiniteRepeatable(tween(1600), RepeatMode.Restart), label = "p")
         else remember { mutableFloatStateOf(0f) }
-    Box(modifier.width(w).squish("${t.l}: ${t.s}", sink = 0.94f) { go(Go.href(t.href)) }.card()) {
-        Column(Modifier.padding(14.dp)) {
-            Chip(t.icon, if (t.warn) P.bad else tileColour(P, t.icon), size = 36.dp)
-            Spacer(Modifier.height(10.dp))
-            Txt(t.l, 15.sp, P.ink, FontWeight.SemiBold, lines = 1)
-            Txt(t.s, 12.5.sp, if (t.warn) P.bad else P.soft, lines = 2)
+    Row(Modifier.fillMaxWidth().squish("${t.l}: ${t.s}", sink = 0.98f, tilt = 0f) { go(Go.href(t.href)) }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Chip(t.icon, if (t.warn) P.bad else tileColour(P, t.icon), size = 36.dp)
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Txt(t.l, 15.5.sp, P.ink, FontWeight.SemiBold, lines = 1)
+            Txt(t.s, 12.5.sp, if (t.warn) P.bad else P.soft, lines = 1)
         }
-        if (t.warn) Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(18.dp), contentAlignment = Alignment.Center) {
+        if (t.warn) Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) { val p = pulse.value; drawCircle(P.bad.copy(alpha = (1f - p) * 0.4f), size.minDimension / 2 * (0.35f + 0.65f * p)) }
             Box(Modifier.size(8.dp).background(P.bad, CircleShape))
         }
+        Icon("fwd", P.faint, 16.dp)
     }
 }

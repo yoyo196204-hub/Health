@@ -12,7 +12,7 @@ const upper1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 const VERDICT_WORD = { go: 'Ready', care: 'Go steady', easy: 'Take it easy', unknown: 'Learning' };
 const VERDICT_DO = {
   go: ['Train as planned', 'Nothing in your data argues against it.'],
-  care: ['Train, but listen to your body', 'One signal is off. Keep the plan, skip anything extra.'],
+  care: ['Train, but listen to your body', 'Not every signal is at your usual. Keep the plan, skip anything extra.'],
   easy: ['Keep today easy', 'Walk, mobility or a light session. Rule out illness if it lasts.'],
   unknown: ['Not enough data yet', 'A week of morning checks with the H9, or a few synced nights, and this fills in.'],
 };

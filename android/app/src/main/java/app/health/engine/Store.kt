@@ -13,6 +13,11 @@ package app.health.engine
 typealias J = Map<String, Any?>
 typealias MJ = LinkedHashMap<String, Any?>
 
+/** The phone's own step counter, under whichever made-up id Health Connect gave it (store.js srcKey). */
+const val THIS_PHONE = "This phone"
+private val PHONE_ID = Regex("J[0-9a-f]{32}")
+fun srcKey(x: String) = if (x == "Android" || PHONE_ID.matches(x)) THIS_PHONE else x
+
 @Suppress("UNCHECKED_CAST")
 object Store {
     private val DATE = Regex("\\d{4}-\\d{2}-\\d{2}")
@@ -216,7 +221,7 @@ object Store {
         "t" to listOf(1e12, 1e13), "dur" to listOf(10.0, 36000.0), "rate" to listOf(1.0, 30.0), "cyc" to listOf(0.0, 2000.0), "q" to listOf(0.0, 100.0),
         "hr" to listOf(25.0, 220.0), "rmssd" to listOf(1.0, 400.0), "sd" to listOf(1.0, 400.0), "rsa" to listOf(0.0, 120.0),
         "hr1" to listOf(25.0, 220.0), "hr2" to listOf(25.0, 220.0), "share" to listOf(0.0, 100.0), "best" to listOf(1.0, 30.0), "hrSup" to listOf(25.0, 220.0),
-        "rmSup" to listOf(1.0, 400.0), "hrPeak" to listOf(25.0, 230.0), "hrStd" to listOf(25.0, 220.0), "rmStd" to listOf(1.0, 400.0), "a1" to listOf(0.1, 2.5),
+        "rmSup" to listOf(1.0, 400.0), "hrPeak" to listOf(25.0, 230.0), "hrStd" to listOf(25.0, 220.0), "rmStd" to listOf(1.0, 400.0), "a1" to listOf(0.1, 2.5), "fe" to listOf(1.0, 3.0),
     )
     fun cleanLab(v: Any?): J? {
         val o = obj(v) ?: return null
@@ -224,7 +229,7 @@ object Store {
         if (kind !in listOf("breathe", "rf", "ortho", "spot", "live") || num(o["t"], 1e12, 1e13) == null) return null
         val r = mj("kind" to kind)
         for ((k, b) in LABN) num(o[k], b)?.let { r[k] = it }
-        if (kind == "breathe") { if (o["pat"] !in listOf("rf", "sigh", "box")) return null; r["pat"] = o["pat"] }
+        if (kind == "breathe") { if (o["pat"] !in listOf("rf", "long", "sigh", "box", "sit")) return null; r["pat"] = o["pat"] }
         if (kind == "rf") {
             val seg = (o["seg"] as? List<Any?>)?.take(8)?.filter { it is List<*> && num(it.getOrNull(0), 1.0, 30.0) != null }
                 ?.map { x -> x as List<Any?>; listOf(jsNumber(x[0]), num(x.getOrNull(1), 0.0, 120.0), num(x.getOrNull(2), 0.0, 1e7)) } ?: emptyList()
@@ -437,7 +442,7 @@ object Store {
             "pairs" to pairs, "calr" to calr, "wmin" to wmin,
             "stb" to dated(rw["stb"]) { v, _ ->
                 val m = obj(v) ?: return@dated null
-                val r = MJ(); for (a in m.keys.take(8)) { val n = num(m[a], 1.0, 1e6); val nm = jsTrim(str(a, 40)); if (n != null && nm.isNotEmpty()) r[nm] = round(n) }; r.ifEmpty { null }
+                val r = MJ(); for (a in m.keys.take(8)) { val n = num(m[a], 1.0, 1e6); val nm = srcKey(jsTrim(str(a, 40))); if (n != null && nm.isNotEmpty()) r[nm] = maxOf(r[nm] as? Double ?: 0.0, round(n)) }; r.ifEmpty { null }
             },
             "custom" to list(rw["custom"], 300) { cleanFood(it, false) }, "freq" to freq,
             "plates" to list(rw["plates"], 40, ::cleanPlate),
@@ -452,23 +457,20 @@ object Store {
     private fun cleanMeta(meta: J, h9: J?, tg: J?): MJ {
         fun day(v: Any?) = if (isDay(v)) v else null
         val bkv = obj(meta["bkv"])?.takeIf { num(it["at"], 1e12, 1e13) != null }
-        val tn = obj(meta["tnote"]); val sp = obj(meta["stp"]); val bk = obj(meta["back"]); val og = obj(meta["og"]); val rf = obj(meta["rf"]); val op = obj(meta["ogplan"])
+        val tn = obj(meta["tnote"]); val pr = obj(meta["pr"]); val bk = obj(meta["back"]); val og = obj(meta["og"]); val rf = obj(meta["rf"]); val op = obj(meta["ogplan"])
         return mj(
             "exported" to day(meta["exported"]), "watch" to day(meta["watch"]),
             "sync" to num(meta["sync"], 1e12, 1e13), "fresh" to cleanFresh(meta["fresh"]), "backup" to day(meta["backup"]),
             "bkv" to bkv?.let { mj("at" to jsNumber(it["at"]), "ok" to (it["ok"] == true), "where" to str(it["where"], 60), "sum" to str(it["sum"], 24)) },
             "h9" to h9?.takeIf { str(it["id"], 64).isNotEmpty() }?.let { h -> mj("id" to str(h["id"], 64), "name" to str(h["name"], 40)).apply { num(h["t"], 1e12, 1e13)?.takeIf { it != 0.0 }?.let { put("t", it) } } },
             "tgt" to tg?.takeIf { num(it["k"], 800.0, 6000.0) != null && isDay(it["at"]) }?.let { t ->
-                mj("k" to jsNumber(t["k"]), "p" to (num(t["p"], 20.0, 400.0) ?: 0.0), "at" to t["at"], "sig" to str(t["sig"], 80)).apply { if (num(t["d"], 500.0, 9000.0) != null) put("d", jsNumber(t["d"])) }
+                mj("k" to jsNumber(t["k"]), "p" to (num(t["p"], 20.0, 400.0) ?: 0.0), "at" to t["at"], "sig" to str(t["sig"], 80)).apply { if (num(t["d"], 500.0, 9000.0) != null) put("d", jsNumber(t["d"])); if (truthy(t["e"])) put("e", 1.0) }
             },
             "tnote" to tn?.takeIf { num(it["from"], 800.0, 6000.0) != null && num(it["to"], 800.0, 6000.0) != null && isDay(it["at"]) }?.let { t ->
                 mj("from" to jsNumber(t["from"]), "to" to jsNumber(t["to"]), "at" to t["at"], "why" to (if (t["why"] == "burn") "burn" else "steps"), "capped" to (t["capped"] == true), "seen" to (t["seen"] == true))
             },
-            "stp" to sp?.takeIf { num(it["t"], 1000.0, 30000.0) != null && num(it["base"], 1000.0, 30000.0) != null && isDay(it["at"]) }?.let { s ->
-                val last = obj(s["last"])?.takeIf { isDay(it["at"]) }?.let { l ->
-                    mj("from" to (num(l["from"], 0.0, 30000.0) ?: 0.0), "hit" to (num(l["hit"], 0.0, 400.0) ?: 0.0), "of" to (num(l["of"], 0.0, 400.0) ?: 0.0), "raised" to (l["raised"] == true), "at" to l["at"])
-                }
-                mj("t" to jsNumber(s["t"]), "base" to jsNumber(s["base"]), "at" to s["at"], "last" to last)
+            "pr" to pr?.takeIf { num(it["r"], 0.0, 2.0) != null && isDay(it["at"]) }?.let { p ->
+                mj("r" to Model.round(jsNumber(p["r"])!!), "at" to p["at"], "from" to Model.round(num(p["from"], 0.0, 2.0) ?: 0.0))
             },
             "edit" to num(meta["edit"], 1e12, 1e13), "welcomed" to (meta["welcomed"] == true), "seq" to (num(meta["seq"], 0.0, 1e12) ?: 0.0),
             "ver" to str(meta["ver"], 12).ifEmpty { null }, "wk" to day(meta["wk"]), "imported" to str(meta["imported"], 40).ifEmpty { null },

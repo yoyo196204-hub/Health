@@ -108,7 +108,7 @@ function cardioTrend() {
 function stuTrends() {
   const H = hrvTrend(), { d60 } = H;
   let hrvBody, trendTake = '';
-  if (H.got < 7) hrvBody = para(`${plural(H.got, 'morning check')} in the last 60 days. The trend needs 7; your usual range 14. Take one most mornings on waking, lying still.`);
+  if (H.got < 7) hrvBody = para(`${H.got ? `<b>${H.got} of 7</b> morning checks so far.` : '<b>Seven morning checks</b> start this trend.'} Two minutes on waking, lying still.`);
   else {
     const { lo, hi, roll, cvs, dots, wk, cvNow, cvUsual, where } = H;
     const verdict = wk == null ? `Only ${plural(H.last7, 'morning')} this week: a weekly mean needs 3 or more.`
@@ -133,8 +133,8 @@ function stuTrends() {
   };
   const sparkDays = CT.since ? range(Math.min(365, gapDays(CT.since, now) + 1)) : [];
   const vtBody = vt.length ? `${vt.length >= 2 ? chart({ days: sparkDays, dots: Object.fromEntries(vt), fy: v => Math.round(v), c: 'var(--move)', h: 120 }) : ''}${para(`Latest <b>${vt[vt.length - 1][1]} bpm</b>. ${dir(CT.vtDir, 'bpm', 1)}`)}`
-    : para('Not found yet. A cardio session that starts easy and climbs steadily past moderate (20 minutes or more) lets α1 cross 0.75.');
-  const hrrBody = hrr.length ? `${hrr.length >= 2 ? chart({ days: sparkDays, dots: Object.fromEntries(hrr), fy: v => Math.round(v), c: 'var(--move)', h: 120 }) : ''}${para(`Latest <b>${hrr[hrr.length - 1][1]} bpm</b> in the first minute, from sessions stopped near ${Math.round(mid)} bpm. ${dir(CT.hrrDir, 'bpm', 1)} Under 12 bpm after hard effort is worth mentioning to a doctor (Cole 1999).`)}`
+    : para('<b>Not found yet.</b> Start very easy and build for 20 minutes: it shows where easy ends.');
+  const hrrBody = hrr.length ? `${hrr.length >= 2 ? chart({ days: sparkDays, dots: Object.fromEntries(hrr), fy: v => Math.round(v), c: 'var(--move)', h: 120 }) : ''}${para(`Latest <b>${hrr[hrr.length - 1][1]} bpm</b> in the first minute, stopping near ${Math.round(mid)}. ${dir(CT.hrrDir, 'bpm', 1)}${hrr[hrr.length - 1][1] < 12 ? ' Under 12 after hard effort is worth mentioning to a doctor.' : ''}`)}`
     : para('End a cardio session with the Recovery minute, standing still, to measure it.');
   return `${trendTake}${sec('Morning HRV', hrvBody, { why: ['hrv', 'How it is read'] })}
     ${sec('Aerobic threshold', vtBody, { why: ['dfa', 'The method'] })}

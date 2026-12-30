@@ -99,7 +99,8 @@ function chart({ days, dots = {}, line = {}, bars = {}, band = null, goal = null
   if (goal != null) s += `<line class="goal" x1="${L}" x2="${W - R}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}"/>`;
   for (const [k, x] of Object.entries(bars)) if (idx[k] != null && Number.isFinite(val(x))) s += `<rect class="b ${x.cls || ''}" x="${(X(idx[k]) - bw / 2).toFixed(1)}" y="${Y(val(x)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5, Y(y0) - Y(val(x))).toFixed(1)}" rx="1.5"/>`;
   const lp = Object.entries(line).filter(([k, x]) => idx[k] != null && Number.isFinite(val(x))).sort((a, b) => idx[a[0]] - idx[b[0]]);
-  if (lp.length > 1) s += `<path class="ln" d="${lp.map(([k, x], i) => `${i ? 'L' : 'M'}${X(idx[k]).toFixed(1)},${Y(val(x)).toFixed(1)}`).join('')}"/>`;
+  // A line is not drawn across more than a week with nothing behind it.
+  if (lp.length > 1) s += `<path class="ln" d="${lp.map(([k, x], i) => `${i && idx[k] - idx[lp[i - 1][0]] <= 7 ? 'L' : 'M'}${X(idx[k]).toFixed(1)},${Y(val(x)).toFixed(1)}`).join('')}"/>`;
   if (now && lp.length) { const [k, x] = lp[lp.length - 1]; s += `<circle class="now" cx="${X(idx[k]).toFixed(1)}" cy="${Y(val(x)).toFixed(1)}" r="4.5"/>`; }
   for (const [k, x] of Object.entries(dots)) if (idx[k] != null && Number.isFinite(val(x))) s += `<circle class="${x.hollow ? 'hollow' : ''}" cx="${X(idx[k]).toFixed(1)}" cy="${Y(val(x)).toFixed(1)}" r="${n > 60 ? 2 : 2.8}"/>`;
   const ix = [0, Math.floor((n - 1) / 2), n - 1];
@@ -162,7 +163,7 @@ const IC = {
   scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8v8M11 8v8M13.5 8v8M16 8v8"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
 };
-function ic(name, extra = '') { return `<svg viewBox="0 0 24 24" aria-hidden="true" ${extra}>${IC[name] || ''}</svg>`; }
+function ic(name, extra = '') { return `<svg viewBox="0 0 24 24" aria-hidden="true" data-ic="${name}" ${extra}>${IC[name] || ''}</svg>`; }
 const MEAL_IC = { breakfast: 'sunrise', lunch: 'sun', snack: 'cup', dinner: 'moon' };
 // A ring: the fraction filled in its colour, eased from where it was last time. inner is the HTML in the middle.
 const ringLast = {};

@@ -67,7 +67,7 @@ function energyModel(end = todayKey()) {
     const stepsAll = stepRun(range(28, end)).vals, stepMean = stepsAll.length ? mean(stepsAll) : 4000;
     const firstLift = Object.keys(S.lifts).sort()[0], perWk = firstLift && gapDays(firstLift, end) >= 28 ? range(28, end).filter(liftedOn).length / 4 : trainDays();
     const wNow = trendOn(end) ?? p.w0, F = formulaBurn(wNow, stepMean, perWk);
-    const out = { formula: F.tdee, bmr: F.bmr, perWk, stepMean, hist: [], nW: 0, nI: 0, days: 0 };
+    const out = { formula: F.tdee, bmr: F.bmr, perWk, stepMean, hist: [], nW: 0, nR: wkeys.filter(k => gapDays(k, end) < 14).length, nI: 0, days: 0 };
     if (!first) return Object.assign(out, { E: null, conf: 'none' });
 
     const recent = wkeys.filter(k => k >= first), R = scaleNoise(recent) ** 2;
@@ -113,10 +113,11 @@ function energyModel(end = todayKey()) {
       conf: out.nI < 7 || out.nW < 6 ? 'calibrating' : sd > 200 ? 'rough' : sd > 120 ? 'good' : 'tight',
       gap: (last.E - F.tdee) / F.tdee * 100,
     });
-    // The trend's own rate, from the filter's weight 14 days apart.
+    // The trend's own rate, from the filter's weight 14 days apart. With under RATE_MIN weigh-ins in those days it would be
+    // the food log's guess, not the scale's reading, so there is none.
     const back = out.hist.find(h => gapDays(h.k, end) <= 14);
     if (back && back !== last && gapDays(back.k, end) >= 7) out.rate = (last.W - back.W) / gapDays(back.k, end) * 7;
-    if (Math.abs(out.rate) > RATE_SANE) delete out.rate;
+    if (Math.abs(out.rate) > RATE_SANE || out.nR < RATE_MIN) delete out.rate;
     // Energy balance over the last 7 complete days, at today's burn.
     const wk = range(7, end).filter(k => S.food[k] && isComplete(k));
     if (wk.length >= 3) { out.week = { n: wk.length, intake: mean(wk.map(k => totals(k).k)) }; out.week.bal = out.week.intake - out.E; }

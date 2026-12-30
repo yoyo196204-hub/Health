@@ -24,7 +24,9 @@ const SETTINGS = {
   hcWrite: [['on', 'off'], 'on'],
   amPace: [['off', 'on'], 'off'],
   hrvDur: [[60, 120, 180, 300], 60], hrvPos: [['lying', 'sitting'], 'lying'],
-  brPat: [['rf', 'sigh', 'box'], 'rf'], brRate: [[4.5, 5, 5.5, 6, 6.5, 7], 6], brMin: [[2, 3, 5, 10, 15, 20], 5], brHaptic: [['on', 'off'], 'on'],
+  brPat: [['rf', 'long', 'sigh', 'box', 'sit'], 'rf'], brRate: [[4.5, 5, 5.5, 6, 6.5, 7], 6], brMin: [[2, 3, 5, 10, 15, 20], 5], brHaptic: [['on', 'off'], 'on'],
+  // How long a session is: grown a step at a time from two minutes (breathPath, lab.js), or the length you set (brMin).
+  brLen: [['grow', 'set'], 'grow'],
   spDur: [[60, 120, 180, 300], 120], spPos: [['sitting', 'lying', 'standing'], 'sitting'],
   haptics: [['full', 'subtle', 'off'], 'full'], sound: [['key', 'all', 'off'], 'key'], sndRing: [['follow', 'always'], 'follow'], sndVol: [['soft', 'normal', 'loud'], 'normal'], motion: [['system', 'full', 'reduced'], 'system'], theme: [['system', 'light', 'dark'], 'system'],
   // Evening (view-today.js): from this hour (or from 18:00 with the phone dark) until 5 in the morning Today is the calm one.
@@ -36,8 +38,9 @@ const SETTINGS = {
   shakeUndo: [['on', 'off'], 'off'], amOpen: [['on', 'off'], 'on'], mealOpen: [['on', 'off'], 'on'],
   // openGym: 'auto' is on once any openGym sets or workouts have arrived, off before (ogOn, opengym.js).
   og: [['auto', 'on', 'off'], 'auto'],
-  // The calorie target follows your measured burn once it is reliable (model.js, BURN_FOLLOW); the step target grows with you or is fixed.
-  followBurn: [['on', 'off'], 'on'], stepMode: [['auto', 'fixed'], 'auto'],
+  // The calorie target follows your measured burn once it is reliable (model.js, BURN_FOLLOW); the step target follows you or is
+  // fixed; the protein target comes a step at a time (proteinStep) or whole.
+  followBurn: [['on', 'off'], 'on'], stepMode: [['auto', 'fixed'], 'auto'], proteinUp: [['on', 'off'], 'on'],
 };
 let loadNote = '', saveFailed = false, loadedMain = false, recovered = '';
 // When this device last wrote the data, for Storage health (safe.js).
@@ -143,6 +146,11 @@ function cleanLift(v) {
   return r;
 }
 // A cardio session from the strap (heart rate and zones), or one typed in by hand (m: 1, with an effort).
+// The phone's own step counter. Health Connect names it with a made-up id that differs by phone and changes over time
+// (developer.android.com, "Attribution change for on-device steps", June 2026; before that, plain "android"), so one
+// phone can appear under several ids on one day. All of them are this phone, and the fullest count stands.
+const THIS_PHONE = 'This phone';
+function srcKey(x) { return x === 'Android' || /^J[0-9a-f]{32}$/.test(x) ? THIS_PHONE : x; }
 function cleanCardio(c) {
   if (!obj(c)) return null;
   const dur = num(c.dur, 1, 36000), t = num(c.t, 1e12, 1e13), kind = str(c.kind, 12);
@@ -191,7 +199,7 @@ const HRVX = { pnn: [0, 100], sd1: [0, 400], sd2: [0, 600], hf: [0, 1e6], lf: [0
 function hrvExtras(v, r) { for (const k in HRVX) { const x = num(v[k], ...HRVX[k]); if (x != null) r[k] = x; } return r; }
 // A Lab session (lab.js). Only known kinds and known numeric fields survive.
 const LABN = { t: [1e12, 1e13], dur: [10, 36000], rate: [1, 30], cyc: [0, 2000], q: [0, 100], hr: [25, 220], rmssd: [1, 400], sd: [1, 400], rsa: [0, 120],
-  hr1: [25, 220], hr2: [25, 220], share: [0, 100], best: [1, 30], hrSup: [25, 220], rmSup: [1, 400], hrPeak: [25, 230], hrStd: [25, 220], rmStd: [1, 400], a1: [0.1, 2.5] };
+  hr1: [25, 220], hr2: [25, 220], share: [0, 100], best: [1, 30], hrSup: [25, 220], rmSup: [1, 400], hrPeak: [25, 230], hrStd: [25, 220], rmStd: [1, 400], a1: [0.1, 2.5], fe: [1, 3] };
 // A Live session keeps its beats (up to about an hour at rest), a reading every 5 seconds, and each marked stretch.
 const RR_KEEP = 600, RR_KEEP_LIVE = 4000;
 function keepRR(a, max) { const rr = Array.isArray(a) ? a.slice(0, max).map(x => num(x, 250, 2500)).filter(x => x != null).map(Math.round) : []; return rr.length >= 20 ? rr : null; }
@@ -199,7 +207,7 @@ function cleanLab(v) {
   if (!obj(v) || !['breathe', 'rf', 'ortho', 'spot', 'live'].includes(v.kind) || num(v.t, 1e12, 1e13) == null) return null;
   const r = { kind: v.kind };
   for (const k in LABN) { const x = num(v[k], ...LABN[k]); if (x != null) r[k] = x; }
-  if (v.kind === 'breathe') { if (!['rf', 'sigh', 'box'].includes(v.pat)) return null; r.pat = v.pat; }
+  if (v.kind === 'breathe') { if (!['rf', 'long', 'sigh', 'box', 'sit'].includes(v.pat)) return null; r.pat = v.pat; }
   if (v.kind === 'rf') {
     const seg = Array.isArray(v.seg) ? v.seg.slice(0, 8).filter(x => Array.isArray(x) && num(x[0], 1, 30) != null).map(x => [+x[0], num(x[1], 0, 120), num(x[2], 0, 1e7)]) : [];
     if (seg.length < 3 || r.best == null) return null;
@@ -382,7 +390,7 @@ function sanitize(raw) {
     cardio: dated(raw.cardio, a => { const x = list(a, 10, cleanCardio); return x.length ? x : null; }),
     pairs, calr, wmin,
     // Each source's own step count for the day ({ app: steps }), so a source can be chosen per metric (stepPick, model.js).
-    stb: dated(raw.stb, v => { if (!obj(v)) return null; const r = {}; for (const a of Object.keys(v).slice(0, 8)) { const n = num(v[a], 1, 1e6), nm = str(a, 40).trim(); if (n != null && nm) r[nm] = Math.round(n); } return Object.keys(r).length ? r : null; }),
+    stb: dated(raw.stb, v => { if (!obj(v)) return null; const r = {}; for (const a of Object.keys(v).slice(0, 8)) { const n = num(v[a], 1, 1e6), nm = srcKey(str(a, 40).trim()); if (n != null && nm) r[nm] = Math.max(r[nm] || 0, Math.round(n)); } return Object.keys(r).length ? r : null; }),
     custom: list(raw.custom, 300, e => cleanFood(e, false)), freq,
     // Your own plates: a meal saved under a name, logged again in one tap. Each item keeps its own numbers.
     plates: list(raw.plates, 40, cleanPlate),
@@ -394,11 +402,11 @@ function sanitize(raw) {
       // The last backup read back after writing (safe.js): when, where, whether it matched, its checksum.
       bkv: obj(meta.bkv) && num(meta.bkv.at, 1e12, 1e13) != null ? { at: +meta.bkv.at, ok: meta.bkv.ok === true, where: str(meta.bkv.where, 60), sum: str(meta.bkv.sum, 24) } : null,
       h9: h9 && str(h9.id, 64) ? Object.assign({ id: str(h9.id, 64), name: str(h9.name, 40) }, num(h9.t, 1e12, 1e13) ? { t: num(h9.t, 1e12, 1e13) } : {}) : null,
-      tgt: tg && num(tg.k, 800, 6000) != null && isDay(tg.at) ? Object.assign({ k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) }, num(tg.d, 500, 9000) != null ? { d: +tg.d } : {}) : null,
-      // Why the calorie target last moved, and the step target's start and fortnightly review (model.js).
+      tgt: tg && num(tg.k, 800, 6000) != null && isDay(tg.at) ? Object.assign({ k: +tg.k, p: num(tg.p, 20, 400) || 0, at: tg.at, sig: str(tg.sig, 80) }, num(tg.d, 500, 9000) != null ? { d: +tg.d } : {}, tg.e ? { e: 1 } : {}) : null,
+      // Why the calorie target last moved (model.js).
       tnote: obj(meta.tnote) && num(meta.tnote.from, 800, 6000) != null && num(meta.tnote.to, 800, 6000) != null && isDay(meta.tnote.at) ? { from: +meta.tnote.from, to: +meta.tnote.to, at: meta.tnote.at, why: meta.tnote.why === 'burn' ? 'burn' : 'steps', capped: meta.tnote.capped === true, seen: meta.tnote.seen === true } : null,
-      stp: obj(meta.stp) && num(meta.stp.t, 1000, 30000) != null && num(meta.stp.base, 1000, 30000) != null && isDay(meta.stp.at)
-        ? { t: +meta.stp.t, base: +meta.stp.base, at: meta.stp.at, last: obj(meta.stp.last) && isDay(meta.stp.last.at) ? { from: num(meta.stp.last.from, 0, 30000) || 0, hit: num(meta.stp.last.hit, 0, 400) || 0, of: num(meta.stp.last.of, 0, 400) || 0, raised: meta.stp.last.raised === true, at: meta.stp.last.at } : null } : null,
+      // The step of the protein target you are on, when it was last looked at, and the one before.
+      pr: obj(meta.pr) && num(meta.pr.r, 0, 2) != null && isDay(meta.pr.at) ? { r: Math.round(+meta.pr.r), at: meta.pr.at, from: Math.round(num(meta.pr.from, 0, 2) || 0) } : null,
       edit: num(meta.edit, 1e12, 1e13), welcomed: meta.welcomed === true, seq: num(meta.seq, 0, 1e12) || 0, ver: str(meta.ver, 12) || null, wk: isDay(meta.wk) ? meta.wk : null, imported: str(meta.imported, 40) || null,
       // Reading back through Health Connect's history: the oldest day read so far, empty chunks in a row, and whether it is done.
       back: obj(meta.back) && isDay(meta.back.to) ? { to: meta.back.to, empty: num(meta.back.empty, 0, 99) || 0, done: meta.back.done === true, at: num(meta.back.at, 1e12, 1e13) } : null,
@@ -559,6 +567,24 @@ function vaultPush() {
   VAULT.text = null;
   try { VH.vaultWrite(text, S.meta.seq || 0); } catch (e) { VAULT.ok = false; VAULT.err = String(e.message || e); VAULT.fails++; logError(e, 'store:vault write', true); }
 }
+// The phone's own core changed your data (android core/Core.kt): it is read again from the vault. A change of this
+// page's own that is not handed over yet goes first; the core merges the two and says so again.
+function coreRead() {
+  if (SAVEQ.on || VAULT.timer) { saveFlush(); clearTimeout(VAULT.timer); vaultPush(); return false; }
+  const raw = vaultText(), st = raw ? sanitize(JSON.parse(raw)) : null;
+  if (!st) return false;
+  S = st; VAULT.seq = S.meta.seq || 0; SEQ.hi = Math.max(SEQ.hi, VAULT.seq); memo.clear(); HRDJ.clear();
+  VH.coreRead(VAULT.seq);
+  hcwSoon(); devSoon();
+  return true;
+}
+// The small things kept in this page's own storage (what is folded, what has been seen), handed to the core once a start.
+function localKeep() {
+  if (!VH || typeof VH.localKeep !== 'function') return;
+  const o = {};
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('health.') && !k.startsWith(KEY)) o[k] = localStorage.getItem(k); } VH.localKeep(JSON.stringify(o)); }
+  catch (e) { logError(e, 'store:local keep'); }
+}
 // Called when the app goes to the background: everything queued reaches the disk now.
 function flushMirror() {
   saveFlush();
@@ -588,16 +614,24 @@ function vaultSettle() {
 // The phone's own engine reads your data too (android engine/Handover.kt). Once per app version, a few seconds after
 // the start, it is handed the saved text and this engine's reading of it, keeps a copy, and compares value by value.
 // Nothing is changed either way; a difference only means the web side stays in charge, and is logged to be fixed.
+const HANDOVER = { sent: false };
 function vaultHandover() {
   if (!VH || typeof VH.vaultHandover !== 'function') return null;
   try {
     if (!VH.vaultHandoverDue()) return null;
     const raw = vaultText();
     if (!raw || raw.length < 2) return null;
-    const r = JSON.parse(VH.vaultHandover(raw, JSON.stringify(sanitize(JSON.parse(raw)))));
-    if (!r.ok) logError(new Error(`The native engine read the data differently (${r.step}): ${(r.diffs || []).slice(0, 3).join('; ')}`), 'store:handover', true);
-    return r;
-  } catch (e) { logError(e, 'store:handover', true); return null; }
+    if (HANDOVER.sent) return null;
+    HANDOVER.sent = true;
+    // The app answers later (NEV.handover), so nothing here waits for it; an older one answers at once.
+    const t = VH.vaultHandover(raw, JSON.stringify(sanitize(JSON.parse(raw))));
+    return t ? handoverIn(JSON.parse(t)) : null;
+  } catch (e) { HANDOVER.sent = false; logError(e, 'store:handover', true); return null; }
+}
+function handoverIn(r) {
+  HANDOVER.sent = false;
+  if (!r.ok) logError(new Error(`The native engine read the data differently (${r.step}): ${(r.diffs || []).slice(0, 3).join('; ')}`), 'store:handover', true);
+  return r;
 }
 function vaultStats() { try { return VH ? JSON.parse(VH.vaultStats()) : null; } catch (e) { logError(e, 'store:vault stats'); return null; } }
 function vaultPoints() { try { return VH ? JSON.parse(VH.vaultPoints()) : []; } catch (e) { logError(e, 'store:restore points', true); return []; } }
