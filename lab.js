@@ -80,7 +80,7 @@ function labTick(now, el, silent, off) {
     if (seg !== LAB.seg) { LAB.seg = seg; LAB.phases = breathPhases('rf', RF_RATES[seg]); LAB.cycle = LAB.phases.reduce((a, p) => a + p[1], 0); LAB.segT0 = HR.t0 + seg * RF_SEG * 1000; buzz('ok'); toast(`Now ${RF_RATES[seg]} breaths a minute`, 2200); }
   }
   if (K === 'ortho' && !LAB.stood && el >= ORTHO_LIE) { LAB.stood = true; buzz('done'); setTimeout(() => buzz('warn'), 500); }
-  if (K === 'spot' && Math.floor(el) === SPOT_SETTLE) buzz('tick');
+  if (K === 'spot' && el >= SPOT_SETTLE && !HR.started) { HR.started = 1; buzz('tick'); }
   if (el >= LAB.total) return labDone();
 }
 // Keeps the orb, the cue and the counters moving every frame while a breathing page is open.

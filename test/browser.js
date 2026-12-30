@@ -1328,6 +1328,18 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await pkt(123, 488, await page.evaluate(() => Date.now()));
     await page.waitForTimeout(260);
     assert.strictEqual(await page.evaluate(() => HR.painted > 0 && Date.now() - HR.painted < 400 && HR.bpm), 123);
+    // Screen off: the page's timer all but stops, and only packets come in. The trace still fills by the clock.
+    const T = await page.evaluate(() => {
+      clearInterval(HR.tick);
+      const real = Date.now, t = real(); let now = t; Date.now = () => now;
+      const len = HR.tr.length, secs = HR.secs;
+      for (let i = 1; i <= 600; i++) { now = t + i * 1000; const v = new DataView(new ArrayBuffer(4)); v.setUint8(0, 16 | 4 | 2); v.setUint8(1, 130); v.setUint16(2, 473 + Math.round(9 * Math.sin(i / 3) + (i * 7919 % 11) - 5), true); hrData(v, now); }
+      Date.now = real;
+      const out = { n: HR.tr.length - len, secs: HR.secs - secs, holes: HR.tr.slice(len + 1).filter(x => !x).length, a1: HR.a1.length };
+      return out;
+    });
+    assert.ok(T.n >= 118 && T.n <= 121, `ten minutes of trace: ${T.n} points`);
+    assert.ok(T.holes === 0 && T.a1 > 5, `no holes (${T.holes}), α1 kept (${T.a1})`);
     // A drop during a morning check ends it with a reason, and the strap is still being called back.
     await page.evaluate(() => { hrStop(); HR.result = null; hrStart('morning'); NEV.ble({ state: 'reconnecting', since: Date.now(), try: 1 }); });
     st = await page.evaluate(() => ({ mode: HR.mode, ok: HR.result?.ok, why: HR.result?.why || '' }));

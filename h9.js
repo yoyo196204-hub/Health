@@ -13,7 +13,7 @@
 
 const HR = { conn: 'idle', name: '', battery: null, bpm: null, ibpm: null, contact: null, offSkin: 0, mode: null, kind: 'walk', t0: 0, last: 0,
   z: [0, 0, 0, 0], sum: 0, n: 0, max: 0, beats: [], wave: [], tr: [], bin: [], a1: [], a1At: 0, msg: '', tick: null, lock: null, gatt: null,
-  result: null, painted: 0, paintT: 0, re: 0, userOff: false, loc: null, model: '', fw: '', live: null, liveAt: 0, nextBeat: 0, stopHr: null, hrrFor: null, scale: null, raf: 0, pk: [], draftAt: 0 };
+  result: null, painted: 0, paintT: 0, re: 0, userOff: false, loc: null, model: '', fw: '', live: null, liveAt: 0, nextBeat: 0, stopHr: null, hrrFor: null, scale: null, raf: 0, pk: [], draftAt: 0, secs: 0, tickAt: 0, dAt: 0 };
 // Who is wearing the strap. Anyone but you: their recordings are kept apart (rec.js) and never reach your verdict,
 // baselines, calibration or training load. Back to you whenever the strap disconnects, so a friend's check can never
 // run on into your morning.
@@ -87,7 +87,7 @@ function strapBack() {
 // The remembered strap connects by itself when the app opens with it on your chest: no dialogs and no errors.
 function strapAuto() {
   if (!NATIVE || typeof NATIVE.bleAuto !== 'function' || S.settings.strapAuto === 'off' || !S.meta.h9?.id) return;
-  if (HR.conn !== 'idle' || HR.noAuto || Date.now() - (HR.autoAt || 0) < 30000) return;
+  if (HR.conn !== 'idle' || HR.noAuto || Date.now() - (HR.autoAt || 0) < 8000) return;
   HR.autoAt = Date.now(); nat('bleAuto', S.meta.h9.id);
 }
 // Before 11, with no check yet today, the morning check starts by itself once the strap is on and beating: the
@@ -114,6 +114,7 @@ function strapLost(msg) {
   setMsg(msg || '');
   if (msg) buzz('warn');
   render();
+  strapAuto();   // put on again, it comes back by itself
 }
 NEV.ble = e => {
   if (!e) return;
@@ -172,6 +173,8 @@ function hrData(v, now = Date.now()) {
     HR.z[zoneOf(bpm)] += Math.min(5, (now - HR.last) / 1000);
     HR.sum += bpm; HR.n++; HR.max = Math.max(HR.max, bpm);
   }
+  // The page's timer is behind (screen off): this packet moves the clock on, before it counts as the newest one.
+  if (HR.mode && now - HR.tickAt >= 1500) hrTick();
   HR.last = now;
   if (HR.amTry) amAuto();
   if (first && !overlay?.type?.match?.(/add|set/)) return renderSoft();
@@ -299,25 +302,31 @@ function keepAwake(on) {
   else { HR.lock?.release?.(); HR.lock = null; }
 }
 function hrStart(mode) {
-  Object.assign(HR, { mode, t0: Date.now(), last: Date.now(), z: [0, 0, 0, 0], sum: 0, n: 0, max: 0, tr: [], bin: [], a1: [], a1At: 0, msg: '', result: null, started: 0 });
+  Object.assign(HR, { mode, t0: Date.now(), last: Date.now(), z: [0, 0, 0, 0], sum: 0, n: 0, max: 0, tr: [], bin: [], a1: [], a1At: 0, msg: '', result: null, started: 0, secs: 0, tickAt: Date.now(), dAt: 0 });
   clearInterval(HR.tick);
   HR.tick = setInterval(hrTick, 1000);
   keepAwake(true);
   buzz('ok');
   render();
 }
-// The clock runs on its own, so a strap that stops sending is noticed instead of freezing the screen.
+// The clock runs on its own, so a strap that stops sending is noticed instead of freezing the screen. With the screen off
+// Android slows a page's timers to as little as one a minute, so each packet moves the clock on too (hrData), and the
+// trace is filled by the seconds that have passed, never by how many times this ran.
 function hrTick() {
   const now = Date.now(), el = (now - HR.t0) / 1000;
+  HR.tickAt = now;
   // While a dropped strap is being called back, a session that tolerates a gap is not 'silent'.
   const silent = now - HR.last > 15000 && !(HR.re && GAP_OK.includes(HR.mode)), off = HR.offSkin && now - HR.offSkin > 12000;
   if (HR.mode === 'morning') {
     if (silent || off) { const kept = recKeepFailed('morning'); hrEnd(); HR.result = { type: 'morning', ok: false, why: (off ? 'The strap lost skin contact for over 12 seconds. Wet the electrodes, tighten the strap and start again.' : 'Lost contact with the strap. Wet the electrodes and start again.') + kept }; buzz('warn'); return render(); }
-    if (Math.floor(el) === SETTLE && !HR.started) { HR.started = 1; buzz('tick'); sfx('start'); }
+    if (el >= SETTLE && !HR.started) { HR.started = 1; buzz('tick'); sfx('start'); }
     if (el >= SETTLE + S.settings.hrvDur) return hrMorningDone();
   } else if (HR.mode === 'workout') {
-    HR.bin.push(now - HR.last < 5000 && !off ? HR.bpm : 0);
-    if (HR.bin.length >= 5) { const ok = HR.bin.filter(Boolean); HR.tr.push(ok.length ? Math.round(mean(ok)) : 0); HR.bin = []; if (HR.tr.length > 1440) HR.tr.shift(); }
+    // A second nothing ran for, and no packet came in, is a second with no heart rate.
+    for (const sec = Math.floor(el); HR.secs < sec; HR.secs++) {
+      HR.bin.push(HR.t0 + (HR.secs + 1) * 1000 - HR.last < 5000 && !off ? HR.bpm : 0);
+      if (HR.bin.length >= 5) { const ok = HR.bin.filter(Boolean); HR.tr.push(ok.length ? Math.round(mean(ok)) : 0); HR.bin = []; if (HR.tr.length > 1440) HR.tr.shift(); }
+    }
     if (el >= 120 && now - HR.a1At >= 30000) {
       HR.a1At = now;
       const bs = beatsSince(now - 120000), raw = bs.map(b => b[1]), C = rrClean(raw);
@@ -327,7 +336,7 @@ function hrTick() {
         if (a != null && a > 0.1 && a < 2.5) { HR.a1.push([Math.round(el), Math.round(a * 1000) / 1000, Math.round(60000 / mean(C.rr))]); if (HR.a1.length > 300) HR.a1.shift(); }
       }
     }
-    if (Math.floor(el) % 15 === 0 && WEAR.who === 'me') draftWrite();
+    if (now - HR.dAt >= 15000 && WEAR.who === 'me') { HR.dAt = now; draftWrite(); }
   } else if (HR.mode === 'hrr') {
     if (silent) { recDrop(); hrEnd(); HR.result = { type: 'hrr', ok: false, why: 'Lost contact with the strap.' }; return render(); }
     if (el >= 60) return hrrDone();

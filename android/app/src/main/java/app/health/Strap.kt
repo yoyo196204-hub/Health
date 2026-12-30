@@ -44,6 +44,9 @@ class Strap(private val a: MainActivity) {
     private var device: BluetoothDevice? = null
     private var name = "Strap"
     private var scanning: ScanCallback? = null
+    private var autoScan = false
+    /** When the last packet came: a link that is up but silent is dropped and called back (watch()). */
+    @Volatile private var heardAt = 0L
     private var picker: AlertDialog? = null
     private var userClosed = false
     private var connected = false
@@ -77,7 +80,11 @@ class Strap(private val a: MainActivity) {
         scan(remembered)
     }
 
-    /** Looks for the remembered strap without asking for anything: no permission prompt, no list, no error. */
+    /**
+     * Looks for the remembered strap without asking for anything: no permission prompt, no list, no error. It goes on
+     * looking while the app is on screen (rest() ends it), because a strap wakes only once it is on skin, which is often
+     * a minute after the app was opened.
+     */
     fun auto(remembered: String) {
         if (gatt != null || device != null || scanning != null) return
         if (needed().any { a.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) return
@@ -88,13 +95,15 @@ class Strap(private val a: MainActivity) {
             override fun onScanResult(type: Int, r: ScanResult) { if (r.device.address == remembered) pick(r.device) }
             override fun onScanFailed(code: Int) { if (scanning === this) scanning = null }
         }
-        scanning = cb
+        scanning = cb; autoScan = true
         try {
             scanner.startScan(listOf(ScanFilter.Builder().setServiceUuid(ParcelUuid(hrService)).build()),
                 ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_BALANCED).build(), cb)
         } catch (e: Exception) { scanning = null; return }
-        a.main.postDelayed({ if (scanning === cb) stopScan() }, 15000)
+        a.main.postDelayed({ if (scanning === cb) stopScan() }, AUTO_MS)
     }
+    /** The app left the screen: a strap nobody asked for by hand is no longer looked for. */
+    fun rest() { if (autoScan) stopScan() }
 
     private fun scan(remembered: String?) {
         val scanner = adapter()?.bluetoothLeScanner ?: return fail("Bluetooth is not ready. Try again.")
@@ -131,7 +140,7 @@ class Strap(private val a: MainActivity) {
 
     private fun stopScan() {
         scanning?.let { cb -> try { adapter()?.bluetoothLeScanner?.stopScan(cb) } catch (e: Exception) { } }
-        scanning = null
+        scanning = null; autoScan = false
     }
 
     private fun pick(dev: BluetoothDevice) = a.main.post {
@@ -159,13 +168,13 @@ class Strap(private val a: MainActivity) {
         StrapService.stop(a)
     }
 
-    private val callback = object : BluetoothGattCallback() {
+    private val callback: BluetoothGattCallback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
             if (newState == BluetoothProfile.STATE_CONNECTED) {
                 // A short pause before discovery avoids the stalls some phones show right after connecting, and a
                 // watchdog drops a connection whose discovery never answers, so the retry below can take over.
                 a.main.postDelayed({ if (gatt === g) g.discoverServices() }, 250)
-                a.main.postDelayed({ if (gatt === g && !connected) g.disconnect() }, 9000)
+                a.main.postDelayed({ if (gatt === g && !connected) drop(g) }, 9000)
                 return
             }
             if (newState != BluetoothProfile.STATE_DISCONNECTED) return
@@ -206,12 +215,16 @@ class Strap(private val a: MainActivity) {
             // The shortest connection interval: each packet reaches the phone as soon as the strap sends it.
             try { g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH) } catch (e: Exception) { }
             g.setCharacteristicNotification(ch, true)
-            val d = ch.getDescriptor(cccd) ?: return
+            val d = ch.getDescriptor(cccd) ?: return run { fail("This strap does not send its heart rate."); g.disconnect() }
             if (Build.VERSION.SDK_INT >= 33) g.writeDescriptor(d, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
             else { d.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE; g.writeDescriptor(d) }
         }
 
         override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, status: Int) {
+            // A refused subscription would leave a strap that looks connected and never sends a beat: tried again instead.
+            if (d.uuid != cccd) return
+            if (status != BluetoothGatt.GATT_SUCCESS) { a.main.post { drop(g) }; return }
+            heardAt = System.currentTimeMillis(); a.main.postDelayed({ watch(g) }, SILENT_MS / 3)
             connected = true; retries = 0; wasOn = true; dropAt = 0L
             // From here until it disconnects for good (retries included), the app stays alive with the screen off.
             StrapService.start(a, name)
@@ -236,6 +249,18 @@ class Strap(private val a: MainActivity) {
         }
     }
 
+    // A strap sends about once a second, on skin or off. When Bluetooth still says connected but nothing has come for
+    // SILENT_MS, the link is dead: it is dropped, and the usual calling back brings it up again.
+    private fun watch(g: BluetoothGatt) {
+        if (gatt !== g || !connected) return
+        if (System.currentTimeMillis() - heardAt > SILENT_MS) drop(g) else a.main.postDelayed({ watch(g) }, SILENT_MS / 3)
+    }
+    // Some phones never answer a disconnect on a dead link; after three seconds it is taken as done.
+    private fun drop(g: BluetoothGatt) {
+        g.disconnect()
+        a.main.postDelayed({ if (gatt === g) callback.onConnectionStateChange(g, BluetoothGatt.GATT_FAILURE, BluetoothProfile.STATE_DISCONNECTED) }, 3000)
+    }
+
     private fun nextRead(g: BluetoothGatt) {
         while (reads.isNotEmpty()) {
             val (sv, c) = reads.removeFirst()
@@ -248,7 +273,14 @@ class Strap(private val a: MainActivity) {
         // Stamped here, the moment Bluetooth delivers it, before any queue: beat times on the page stay true to the strap.
         if (ch.uuid != hrMeasure) return
         // The heart rate for the ongoing notification: uint16 when bit 0 of the flags is set, else uint8.
-        if (v.size >= 2) StrapService.bpm(a, name, if ((v[0].toInt() and 1) == 1 && v.size >= 3) (v[1].toInt() and 0xFF) or ((v[2].toInt() and 0xFF) shl 8) else v[1].toInt() and 0xFF)
+        heardAt = System.currentTimeMillis()
+        if (v.size >= 2) {
+            val flags = v[0].toInt()
+            val bpm = if ((flags and 1) == 1 && v.size >= 3) (v[1].toInt() and 0xFF) or ((v[2].toInt() and 0xFF) shl 8) else v[1].toInt() and 0xFF
+            StrapService.bpm(a, name, bpm)
+            // Off skin (contact reported, and none): no figure, as on the page.
+            LiveBeat.now = if (bpm in 25..240 && (flags and 6) != 4) LiveBeat(bpm, heardAt) else null
+        }
         a.emit("hr", "{\"t\":${System.currentTimeMillis()},\"v\":" + v.joinToString(",", "[", "]") { (it.toInt() and 0xFF).toString() } + "}")
     }
     private fun info(ch: BluetoothGattCharacteristic, v: ByteArray) {
@@ -261,5 +293,5 @@ class Strap(private val a: MainActivity) {
         }
     }
 
-    companion object { private const val RECONNECT_MS = 180_000L }
+    companion object { private const val RECONNECT_MS = 180_000L; private const val SILENT_MS = 12_000L; private const val AUTO_MS = 600_000L }
 }
