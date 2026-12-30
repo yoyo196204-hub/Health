@@ -21,12 +21,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -87,43 +84,31 @@ fun YouButton(go: (Go) -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun YouScreen(d: YouData, again: Int, go: (Go) -> Unit) {
     val P = LocalPalette.current
-    val scroll = rememberScrollState()
-    LaunchedEffect(again) { if (again > 0) scroll.animateScrollTo(0, Springs.heavy()) }
-    Cards(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 64.dp + 100.dp), head = if (d.stale != null) 3 else 2) {
-        Box(Modifier.size(40.dp).arrive(0).squish("Back", sink = 0.88f) { go(Go.act("meback")) }.background(P.bg3, CircleShape), contentAlignment = Alignment.Center) {
-            Icon("back", P.ink, 20.dp, 2f)
+    Headed("You", again = again, under = d.eyebrow, lead = { BackButton { go(Go.act("meback")) } }, trail = { Face() }) {
+        Cards(Modifier.padding(horizontal = 16.dp).padding(bottom = 64.dp + 100.dp), head = if (d.stale != null) 2 else 1) {
+            d.stale?.let { StaleRow(it, go, Modifier.arrive(1)) }
+            Targets(d, go, Modifier.arrive(2))
+            d.groups.forEachIndexed { i, g -> Group(g, go, Modifier.arrive(3 + i)) }
+            if (d.build.isNotBlank()) Box(Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp, end = 12.dp).arrive(8), contentAlignment = Alignment.Center) { Txt(d.build, 11.5.sp, P.faint) }
         }
-        Hero(d, Modifier.arrive(1))
-        d.stale?.let { StaleRow(it, go, Modifier.arrive(2)) }
-        Targets(d, go, Modifier.arrive(3))
-        d.groups.forEachIndexed { i, g -> Group(g, go, Modifier.arrive(4 + i)) }
-        if (d.build.isNotBlank()) Box(Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp, end = 12.dp).arrive(8), contentAlignment = Alignment.Center) { Txt(d.build, 11.5.sp, P.faint) }
     }
 }
 
-/** The face: a soft ring that breathes slowly round it, and who the plan is for. */
+/** The face, where the button that led here was: a soft ring breathes slowly round it. */
 @Composable
-private fun Hero(d: YouData, modifier: Modifier) {
+private fun Face() {
     val P = LocalPalette.current; val moving = LocalMotion.current
     val breath = if (moving) rememberInfiniteTransition(label = "you").animateFloat(0f, 1f, infiniteRepeatable(tween(4200), RepeatMode.Reverse), label = "b")
         else remember { mutableFloatStateOf(0.5f) }
-    Row(modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                val b = breath.value
-                drawCircle(Brush.sweepGradient(listOf(P.accent, P.body, P.sleep, P.accent)), size.minDimension / 2 - 2.dp.toPx(), style = Stroke(2.5.dp.toPx()), alpha = 0.55f + 0.35f * b)
-            }
-            Box(
-                Modifier.size(62.dp).graphicsLayer { val s = 0.98f + 0.03f * breath.value; scaleX = s; scaleY = s }
-                    .background(Brush.linearGradient(listOf(P.accent.copy(alpha = 0.22f), P.body.copy(alpha = 0.22f))), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) { Icon("person", P.ink, 30.dp, 1.8f) }
+    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawCircle(Brush.sweepGradient(listOf(P.accent, P.body, P.sleep, P.accent)), size.minDimension / 2 - 1.dp.toPx(), style = Stroke(2.dp.toPx()), alpha = 0.55f + 0.35f * breath.value)
         }
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Txt("You", 30.sp, P.ink, FontWeight.Bold, spacing = (-0.5).sp)
-            Txt(d.eyebrow, 13.5.sp, P.soft, FontWeight.Medium, tnum = true)
-        }
+        Box(
+            Modifier.size(35.dp).graphicsLayer { val s = 0.98f + 0.03f * breath.value; scaleX = s; scaleY = s }
+                .background(Brush.linearGradient(listOf(P.accent.copy(alpha = 0.22f), P.body.copy(alpha = 0.22f))), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { Icon("person", P.ink, 19.dp, 1.9f) }
     }
 }
 

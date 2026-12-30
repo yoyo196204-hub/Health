@@ -18,6 +18,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
+import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
 import androidx.compose.ui.platform.ComposeView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -138,8 +139,20 @@ class MainActivity : ComponentActivity() {
         setContentView(root)
         WindowInsetsControllerCompat(window, window.decorView).apply { isAppearanceLightStatusBars = !night; isAppearanceLightNavigationBars = !night }
 
+        // The fastest rate this screen has at its own size: some phones hold an app that does not ask at 60 a second.
+        @Suppress("DEPRECATION") val screen = windowManager.defaultDisplay
+        screen.supportedModes.filter { it.physicalWidth == screen.mode.physicalWidth && it.physicalHeight == screen.mode.physicalHeight }.maxByOrNull { it.refreshRate }
+            ?.let { m -> window.attributes = window.attributes.apply { preferredDisplayModeId = m.modeId } }
+
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            // What is open shrinks under the finger as it pulls back from the edge, and stays if the finger turns round.
+            private var held: Shrinks? = null
+            override fun handleOnBackStarted(backEvent: BackEventCompat) { held = shell.shrinks() }
+            override fun handleOnBackProgressed(backEvent: BackEventCompat) { if (shell.motion) held?.lean(backEvent.progress) }
+            override fun handleOnBackCancelled() { held?.stay(); held = null }
             override fun handleOnBackPressed() {
+                val small = held ?: shell.shrinks(); held = null
+                if (small != null) { small.shrink(); return }
                 if (host.on) host.back { went -> if (!went) leave() } else if (web.canGoBack()) web.goBack() else leave()
             }
             private fun leave() {

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -169,7 +168,6 @@ private fun rememberActs(d: PageData, go: (Go) -> Unit): PgActs {
 /** The page's blocks in cards, a new card at each section heading, each arriving in turn. */
 @Composable
 fun PageScreen(d: PageData, go: (Go) -> Unit) {
-    val P = LocalPalette.current
     val a = rememberActs(d, go)
     // A swipe back from the edge (Shell.kt Pushed) sends what was typed first, as Back does. Stale ones are ignored.
     androidx.compose.runtime.SideEffect { pageBeforeBack = { a.flush() } }
@@ -178,16 +176,8 @@ fun PageScreen(d: PageData, go: (Go) -> Unit) {
         d.blocks.forEach { b -> if (out.isEmpty() || (b is PgBlock.Head && !b.small)) out.add(mutableListOf()); out.last().add(b) }
         out
     }
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).squish("Back", sink = 0.9f, tilt = 0f) { a.flush(); go(Go.act("close")) }, contentAlignment = Alignment.Center) { Icon("back", P.ink, 22.dp) }
-            Column(Modifier.weight(1f)) {
-                if (d.eyebrow.isNotEmpty()) Eyebrow(d.eyebrow)
-                Txt(d.title, 22.sp, P.ink, FontWeight.Bold, lines = 2, modifier = Modifier.semantics { heading() })
-            }
-        }
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            Spacer(Modifier.height(10.dp))
+    Headed(d.title, over = d.eyebrow, size = 26.sp, lead = { BackButton { a.flush(); go(Go.act("close")) } }) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             cards.forEachIndexed { n, blocks ->
                 Column(Modifier.fillMaxWidth().arrive(n).card().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     blocks.forEach { b -> Block(b, a) }
@@ -452,7 +442,7 @@ private fun PgRuler(b: PgBlock.Ruler, a: PgActs) {
     var held by remember { mutableStateOf(false) }
     var sent by remember(b.k) { mutableIntStateOf(idx(b.v).roundToInt()) }
     // Set by − and +, a chip or a typed number: the ruler glides there.
-    LaunchedEffect(b.v) { val t = idx(b.v); sent = t.roundToInt(); if (!held && abs(pos.value - t) > 0.01f) pos.animateTo(t, spring(dampingRatio = 0.85f, stiffness = 420f)) }
+    LaunchedEffect(b.v) { val t = idx(b.v); sent = t.roundToInt(); if (!held && abs(pos.value - t) > 0.01f) pos.animateTo(t, Springs.track()) }
     val labels = remember(b.lab) { b.lab.associate { (v, t) -> idx(v).roundToInt() to t } }
     fun follow(p: Float) { val i = p.roundToInt().coerceIn(0, n.toInt()); if (i != sent) { sent = i; feel("detent"); a.scrub(b.k, b.min + i * b.step) } }
     Canvas(
@@ -471,7 +461,7 @@ private fun PgRuler(b: PgBlock.Ruler, a: PgActs) {
                     val vs = -vt.calculateVelocity().x / stepPx
                     scope.launch {
                         if (abs(vs) > 3f) pos.animateDecay(vs, exponentialDecay(frictionMultiplier = 2.2f)) { follow(value) }
-                        pos.animateTo(pos.value.roundToInt().toFloat(), spring(dampingRatio = 0.8f, stiffness = 600f))
+                        pos.animateTo(pos.value.roundToInt().toFloat(), Springs.track())
                         follow(pos.value); held = false
                     }
                 }

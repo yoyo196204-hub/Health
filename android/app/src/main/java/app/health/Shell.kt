@@ -1,5 +1,17 @@
 package app.health
 
+import androidx.compose.animation.core.snap
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.animation.core.animate
+import androidx.compose.foundation.MutatePriority
+import kotlinx.coroutines.channels.Channel
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.HorizontalPager
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.draw.drawWithContent
@@ -13,12 +25,9 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -27,7 +36,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,7 +47,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
@@ -53,14 +60,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -71,7 +76,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
@@ -90,11 +94,11 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     /** The page has something up over its tab (a sheet, a page, the quick log): it is shown, not the native screen. */
     var cover by mutableStateOf(false)
     var today by mutableStateOf<TodayData?>(null)
-    /** Food's figures, while Food is the tab. */
+    /** Food's figures. Each tab's are here as they last were, and kept fresh while you are on the one beside it. */
     var food by mutableStateOf<FoodData?>(null)
-    /** Heart's Recovery and Sleep, while Heart is the tab (a morning check or a session running with the strap is the page's). */
+    /** Heart's Recovery and Sleep (a morning check or a session running with the strap is the page's). */
     var heart by mutableStateOf<HeartData?>(null)
-    /** Insights' six parts, while Insights is the tab. */
+    /** Insights' six parts. */
     var insights by mutableStateOf<InsightsData?>(null)
     /** You: the targets and every setting, while You is open. */
     var you by mutableStateOf<YouData?>(null)
@@ -115,8 +119,19 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     var motion by mutableStateOf(true)
     var dark by mutableStateOf(false)
     var toast by mutableStateOf<Toast?>(null)
-    /** Bumped when the tab already open is tapped again: the screen goes back to its top. */
-    var again by mutableIntStateOf(0)
+    /** By tab, bumped when the one already open is tapped again: its screen goes back to its top. */
+    val again = mutableStateMapOf<String, Int>()
+    /** The card opened into its story (Story.kt). */
+    val stories = Stories()
+    /** Recovery at its three sizes (Topic.kt). */
+    val topics = Topics()
+    /** The strap is recording, and what it reads. */
+    var rec by mutableStateOf(false)
+    var bpm by mutableStateOf<Int?>(null)
+    /** What the live bar was told to skip; it asks again once something else is due. */
+    var skipped by mutableStateOf<String?>(null)
+    /** What Back makes smaller first, unless a page or a sheet is over it. */
+    fun shrinks(): Shrinks? = if (cover || sheet != null || add != null || day != null || watch != null || page != null) null else stories.takeIf { it.open != null } ?: topics.top(tab)
     /** The page has the wide layout (a tablet, wide.js): it draws everything, its own rail included. Null until it says. */
     var wide by mutableStateOf<Boolean?>(null)
     /** + was tapped and the log has not opened yet: more taps wait, so a second one cannot shut it again. */
@@ -154,37 +169,32 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
         val pg = o.optJSONObject("page")
         if (pg == null) { page = null; lastPage = "" }
         else { val raw = pg.toString(); if (raw != lastPage) try { page = PageData.of(pg); lastPage = raw } catch (e: Exception) { onError(e); page = null; lastPage = "" } }
-        if (tab == "food") {
-            val f = o.optJSONObject("food")
-            if (f == null) { food = null; lastFood = "" }
-            else { val raw = f.toString(); if (raw != lastFood) try { food = FoodData.of(f); lastFood = raw } catch (e: Exception) { onError(e); food = null; lastFood = "" } }
-        }
-        if (tab == "recovery") {
-            val h = o.optJSONObject("heart")
-            if (h == null) { heart = null; lastHeart = "" }
-            else { val raw = h.toString(); if (raw != lastHeart) try { heart = HeartData.of(h); lastHeart = raw } catch (e: Exception) { onError(e); heart = null; lastHeart = "" } }
-        }
-        if (tab == "review") {
-            val h = o.optJSONObject("insights")
-            if (h == null) { insights = null; lastInsights = "" }
-            else { val raw = h.toString(); if (raw != lastInsights) try { insights = InsightsData.of(h); lastInsights = raw } catch (e: Exception) { onError(e); insights = null; lastInsights = "" } }
-        }
-        if (tab == "me") {
-            val h = o.optJSONObject("you")
-            if (h == null) { you = null; lastYou = "" }
-            else { val raw = h.toString(); if (raw != lastYou) try { you = YouData.of(h); lastYou = raw } catch (e: Exception) { onError(e); you = null; lastYou = "" } }
-        }
+        // Said only while the strap is on; the page says it with Heart alone.
+        val st = o.optJSONObject("strap") ?: o.optJSONObject("heart")?.optJSONObject("strap")
+        rec = st?.optBoolean("rec") ?: false; bpm = st?.takeIf { it.has("bpm") && !it.isNull("bpm") }?.optInt("bpm")
+        if (tab in PARTS) part(tab, o.optJSONObject(PARTS.getValue(tab)))
     }
+    /** The figures of a tab you are not on, so it is there already as a finger swipes to it (Core.kt beside). */
+    fun takeBeside(id: String, json: String) {
+        if (id == tab) return
+        val o = try { JSONObject(json) } catch (e: Exception) { return }
+        if (id == "today") { val raw = o.toString(); if (raw != lastToday) try { today = TodayData.of(o); lastToday = raw } catch (e: Exception) { onError(e) } } else part(id, o)
+    }
+    /** One tab's figures, taken only if they changed. */
+    private fun part(id: String, o: JSONObject?) {
+        val raw = o?.toString() ?: ""
+        if (o != null && raw == last[id]) return
+        last[id] = raw
+        try { when (id) { "food" -> food = o?.let(FoodData::of); "recovery" -> heart = o?.let(HeartData::of); "review" -> insights = o?.let(InsightsData::of); "me" -> you = o?.let(YouData::of) } }
+        catch (e: Exception) { onError(e); last[id] = ""; when (id) { "food" -> food = null; "recovery" -> heart = null; "review" -> insights = null; "me" -> you = null } }
+    }
+    private val last = HashMap<String, String>()
     private var lastSheet = ""
     private var lastAdd = ""
     private var lastDay = ""
     private var lastWatch = ""
     private var lastPage = ""
-    private var lastInsights = ""
-    private var lastYou = ""
-    private var lastHeart = ""
     private var lastToday = ""
-    private var lastFood = ""
 
     fun takeToast(json: String) {
         val o = try { JSONObject(json) } catch (e: Exception) { return }
@@ -192,6 +202,9 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
         toast = Toast(msg, o.optString("label"), o.optLong("ms", 2400L).coerceIn(1200L, 8000L), System.nanoTime())
     }
 }
+
+/** Each tab with figures of its own, and the name they come under. */
+private val PARTS = mapOf("food" to "food", "recovery" to "heart", "review" to "insights", "me" to "you")
 
 data class Toast(val msg: String, val label: String, val ms: Long, val id: Long)
 
@@ -268,8 +281,8 @@ private fun Pushed(visible: Boolean, insets: WindowInsets, back: androidx.compos
     val P = LocalPalette.current; val moving = LocalMotion.current; val feel = LocalFeel.current
     AnimatedVisibility(
         visible = visible,
-        enter = if (moving) slideInHorizontally(spring(dampingRatio = 0.9f, stiffness = 520f)) { it } else fadeIn(tween(140)),
-        exit = if (moving) slideOutHorizontally(spring(dampingRatio = 1f, stiffness = 650f)) { it } else fadeOut(tween(120)),
+        enter = if (moving) slideInHorizontally(Springs.open()) { it } else fadeIn(snap()),
+        exit = if (moving) slideOutHorizontally(Springs.gone()) { it } else fadeOut(snap()),
     ) {
         val off = remember { Animatable(0f) }
         val scope = rememberCoroutineScope()
@@ -306,7 +319,7 @@ private fun Pushed(visible: Boolean, insets: WindowInsets, back: androidx.compos
                         val v = vt.calculateVelocity().x
                         if (off.value > size.width / 3f || v > 1100f) {
                             feel("swipe")
-                            scope.launch { off.animateTo(size.width.toFloat(), spring(dampingRatio = 1f, stiffness = 700f), initialVelocity = v.coerceAtLeast(0f)) }
+                            scope.launch { off.animateTo(size.width.toFloat(), Springs.gone(), initialVelocity = v.coerceAtLeast(0f)) }
                             back.value = 1f; onBack()
                         } else {
                             scope.launch { off.animateTo(0f, Springs.medium(), initialVelocity = v) }
@@ -330,7 +343,7 @@ const val PAGE_MAX_DP = 640
 fun Modifier.column(): Modifier = this.fillMaxHeight().widthIn(max = 760.dp).fillMaxWidth()
 
 /** A tab's own width: the whole phone, and on a tablet room for two columns of cards (Cards). */
-private fun Modifier.tabColumn(): Modifier = this.fillMaxHeight().widthIn(max = 1240.dp).fillMaxWidth()
+private fun Modifier.tabColumn(tall: Boolean = true): Modifier = (if (tall) this.fillMaxHeight() else this).widthIn(max = 1240.dp).fillMaxWidth()
 
 /**
  * A tab's cards, 12 dp apart: one under another on a phone, and in two columns where there is room for both, each card
@@ -353,8 +366,8 @@ internal fun Cards(modifier: Modifier = Modifier, head: Int = 0, content: @Compo
     layout(w, (maxOf(y[0], y[1]) - gap).coerceAtLeast(c.minHeight)) { placed.forEachIndexed { i, p -> p.placeRelative(at[i].first, at[i].second) } }
 }
 
-private data class Tab(val id: String, val label: String, val icon: String, val colour: (Palette) -> Color)
-private val TABS = listOf(
+internal data class Tab(val id: String, val label: String, val icon: String, val colour: (Palette) -> Color)
+internal val TABS = listOf(
     Tab("today", "Today", "today") { it.accent }, Tab("food", "Food", "food") { it.fuel },
     Tab("recovery", "Heart", "heart") { it.heart }, Tab("review", "Insights", "insight") { it.sleep },
 )
@@ -363,7 +376,7 @@ private val TABS = listOf(
 fun Shell(a: MainActivity, s: ShellState) {
     val P = if (s.dark) Palette.dark else Palette.light
     val feel = remember(a) { Feelings(a.feel) { s.haptics } }
-    CompositionLocalProvider(LocalPalette provides P, LocalFeel provides feel, LocalMotion provides s.motion, LocalYouDue provides s.youDue) {
+    CompositionLocalProvider(LocalPalette provides P, LocalFeel provides feel, LocalMotion provides s.motion, LocalYouDue provides s.youDue, LocalStories provides s.stories, LocalTopics provides s.topics) {
         // Clear where nothing native is drawn: the page is an ordinary view behind this layer (MainActivity), so it draws
         // itself as any page does, and a touch that lands on no native control goes through to it.
         Box(Modifier.fillMaxSize()) {
@@ -399,49 +412,45 @@ fun Shell(a: MainActivity, s: ShellState) {
             val kHeart = remember { mutableStateOf<HeartData?>(null) }; s.heart?.let { kHeart.value = it }
             val kIns = remember { mutableStateOf<InsightsData?>(null) }; s.insights?.let { kIns.value = it }
             val kYou = remember { mutableStateOf<YouData?>(null) }; s.you?.let { kYou.value = it }
+            val shown = remember { mutableStateOf("today") }
+            val tabs = rememberTabs(s, pushedUp) { a.goTab(it) }
+            val lean = remember { Lean() }
+            LeanSource(lean, s.motion && (!pushedUp || back.value > 0f))
+            LeanSwipe(lean, tabs)
+            LaunchedEffect(s.tab, s.cover) { s.stories.shut(); s.topics.all.forEach { if (it.over) it.set(it.rest) } }
+            // A sheet over the tab sets it back a little, as a page does.
+            val low by animateFloatAsState(if (which != null && s.sheet != null && s.motion) 1f else 0f, Springs.heavy(), label = "low")
             AnimatedVisibility(
                 visible = under != null,
-                enter = fadeIn(spring(stiffness = 700f)) + scaleIn(Springs.medium(), initialScale = 0.98f),
-                exit = fadeOut(tween(110)) + scaleOut(tween(110), targetScale = 0.985f),
+                enter = fadeIn(Springs.gone()) + scaleIn(Springs.medium(), initialScale = 0.98f),
+                exit = fadeOut(Springs.gone()) + scaleOut(Springs.gone(), targetScale = 0.985f),
             ) {
                 // Over the page: it takes every touch, so none reaches the page drawn underneath.
                 Box(Modifier.fillMaxSize()
-                    .graphicsLayer { val k = depth * (1f - back.value); translationX = -size.width * 0.22f * k; scaleX = 1f - 0.04f * k; scaleY = scaleX }
+                    .graphicsLayer { val k = depth * (1f - back.value); translationX = -size.width * 0.22f * k; scaleX = 1f - 0.04f * maxOf(k, low, s.topics.q); scaleY = scaleX
+                        // Wholly covered, it is not drawn at all.
+                        alpha = if (s.topics.q >= 1f) 0f else 1f }
                     .drawWithContent { drawContent(); val k = depth * (1f - back.value); if (k > 0.01f) drawRect(Color.Black, alpha = 0.28f * k) }
                     .background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
-                    .windowInsetsPadding(bars), contentAlignment = Alignment.TopCenter) { Box(Modifier.tabColumn()) {
-                    val shown = remember { mutableStateOf("today") }
+                    .windowInsetsPadding(bars)) {
                     if (under != null) shown.value = under
                     Column {
-                    if (s.saveErr.isNotEmpty()) SaveStrip(s.saveErr)
-                    // From one native tab to the other, the new one slides in from the side its tab is on.
-                    AnimatedContent(
-                        targetState = shown.value, label = "tab",
-                        transitionSpec = {
-                            // You, opened from the face at the top right, comes in from the right; going back, it leaves that way.
-                            val ord = { id: String -> if (id == "me") TABS.size else TABS.indexOfFirst { it.id == id } }
-                            val dir = if (ord(targetState) > ord(initialState)) 1 else -1
-                            (slideInHorizontally(Springs.medium()) { dir * it / 5 } + fadeIn(tween(160))) togetherWith
-                                (slideOutHorizontally(Springs.medium()) { -dir * it / 6 } + fadeOut(tween(110)))
-                        },
-                    ) { w ->
-                        when (w) {
-                            "food" -> (s.food ?: kFood.value)?.let { FoodScreen(it, s.again, a.foodActs) }
-                            "recovery" -> (s.heart ?: kHeart.value)?.let { HeartScreen(it, s.again) { g -> a.go(g) } }
-                            "review" -> (s.insights ?: kIns.value)?.let { InsightsScreen(it, s.again) { g -> a.go(g) } }
-                            "me" -> (s.you ?: kYou.value)?.let { YouScreen(it, s.again) { g -> a.go(g) } }
-                            else -> (s.today ?: kToday.value)?.let { TodayScreen(it, s.again, go = { g -> a.go(g) }) }
+                    if (s.saveErr.isNotEmpty()) Box(Modifier.align(Alignment.CenterHorizontally).tabColumn(false)) { SaveStrip(s.saveErr) }
+                    // You, opened from the face at the top right, comes in from the right; going back, it leaves that way.
+                    AnimatedContent(shown.value == "me", label = "you", transitionSpec = { beside(if (targetState) 1 else -1, s.motion) }) { you ->
+                        if (you) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { Box(Modifier.tabColumn()) { (s.you ?: kYou.value)?.let { YouScreen(it, 0) { g -> a.go(g) } } } }
+                        else TabPager(tabs, lean) { w ->
+                            val again = s.again[w] ?: 0
+                            when (w) {
+                                "food" -> (s.food ?: kFood.value)?.let { FoodScreen(it, again, a.foodActs) }
+                                "recovery" -> (s.heart ?: kHeart.value)?.let { HeartScreen(it, again) { g -> a.go(g) } }
+                                "review" -> (s.insights ?: kIns.value)?.let { InsightsScreen(it, again) { g -> a.go(g) } }
+                                else -> (s.today ?: kToday.value)?.let { TodayScreen(it, again, { g -> a.go(g) }, s.heart ?: kHeart.value) }
+                            }
                         }
                     }
                     }
-                    Fab(s.opening, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 64.dp + 16.dp)) {
-                        if (!s.opening) {
-                            s.opening = true
-                            if (!a.pageReady) s.toast = Toast("Opening the log as soon as the app has loaded", "", 2400L, System.nanoTime())
-                            a.go(Go.act("log"))
-                        }
-                    }
-                } }
+                }
             }
 
             // The log did not open: the frame stops waiting and asks the page where it is, so it never sits over a
@@ -452,15 +461,26 @@ fun Shell(a: MainActivity, s: ShellState) {
                 if (s.opening) { s.opening = false; a.sync() }
             }
 
+            if (under != null) CompositionLocalProvider(LocalLean provides lean) { StoryHost(s.stories); TopicHost(s.topics) }
+
             val keyboard = WindowInsets.ime.getBottom(LocalDensity.current) > 0
             AnimatedVisibility(
-                visible = !s.cover && !keyboard && !wide, modifier = Modifier.align(Alignment.BottomCenter),
-                enter = slideInVertically(Springs.medium()) { it } + fadeIn(), exit = slideOutVertically(tween(160)) { it } + fadeOut(tween(160)),
+                visible = !s.cover && !keyboard && !wide && s.stories.open == null, modifier = Modifier.align(Alignment.BottomCenter),
+                enter = slideInVertically(Springs.medium()) { it } + fadeIn(), exit = slideOutVertically(Springs.gone()) { it } + fadeOut(Springs.gone()),
             ) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) { Box(Modifier.widthIn(max = 560.dp).fillMaxWidth()) { TabBar(s.tab) { id ->
-                    if (id == s.tab) s.again++ else s.tab = id
-                    a.goTab(id)
-                } } }
+                // They sink out of the way as a topic takes the screen, and come back under the finger that shrinks it.
+                Box(Modifier.fillMaxWidth().graphicsLayer { translationY = size.height * s.topics.q }
+                    // What scrolls beneath fades out behind them instead of showing in the gaps.
+                    .background(Brush.verticalGradient(0f to P.bg.copy(alpha = 0f), 0.45f to P.bg.copy(alpha = 0.9f), 1f to P.bg)), contentAlignment = Alignment.BottomCenter) { Column(Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
+                    CompositionLocalProvider(LocalLean provides lean) { LiveBar(live(s.today ?: kToday.value, s.rec, s.bpm, s.skipped), s.opening, skip = { s.skipped = it }, go = { a.go(it) }) {
+                        if (!s.opening) {
+                            s.opening = true
+                            if (!a.pageReady) s.toast = Toast("Opening the log as soon as the app has loaded", "", 2400L, System.nanoTime())
+                            a.go(Go.act("log"))
+                        }
+                    } }
+                    TabBar(s.tab, tabs) { tabs.tap(it) }
+                } }
             }
 
             // Adding food, over the page's own add page, which stays underneath for its forms and sheets.
@@ -485,25 +505,21 @@ fun Shell(a: MainActivity, s: ShellState) {
                 val shown = remember { mutableStateOf<WatchData?>(null) }
                 if (watch != null) shown.value = watch
                 val w = shown.value
+                val trail = remember { mutableListOf<String>() }
                 if (w != null) AnimatedContent(w, transitionSpec = {
-                    val deeper = targetState.key.isNotEmpty() && initialState.key.isEmpty()
-                    val back = targetState.key.isEmpty() && initialState.key.isNotEmpty()
-                    when {
-                        deeper -> (slideInHorizontally(Springs.medium()) { it / 3 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { -it / 6 } + fadeOut(tween(120)))
-                        back -> (slideInHorizontally(Springs.medium()) { -it / 6 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { it / 3 } + fadeOut(tween(120)))
-                        else -> fadeIn(tween(120)) togetherWith fadeOut(tween(90))
-                    }
+                    beside(deeper(trail, initialState.key, targetState.key), s.motion)
                 }, contentKey = { it.key }, label = "watch") { d -> WatchScreen(d) { g -> a.go(g) } }
             }
 
-            // A settings page. Opening another one slides it in; its own changes redraw in place.
+            // A settings page. Opening another one slides it in, and going back slides it away; its own changes redraw in place.
             val page = s.page
             Pushed(page != null && !wide, bars, back, { pageBeforeBack?.invoke(); a.go(Go.act("close")) }, Modifier.imePadding()) {
                 val shown = remember { mutableStateOf<PageData?>(null) }
                 if (page != null) shown.value = page
                 val pd = shown.value
+                val trail = remember { mutableListOf<String>() }
                 if (pd != null) AnimatedContent(pd, transitionSpec = {
-                    (slideInHorizontally(Springs.medium()) { it / 4 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { -it / 6 } + fadeOut(tween(120)))
+                    beside(deeper(trail, initialState.key, targetState.key), s.motion)
                 }, contentKey = { it.key }, label = "page") { d -> PageScreen(d) { g -> a.go(g) } }
             }
 
@@ -512,67 +528,100 @@ fun Shell(a: MainActivity, s: ShellState) {
             // Over any pushed page too: the evidence behind a figure on it.
             SheetHost(if (which != null || pushedUp) s.sheet else null, Modifier.fillMaxSize()) { g -> a.go(g) }
 
-            ToastHost(s, which != null || ((s.add != null || s.day != null || s.watch != null || s.page != null) && !wide), Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = 64.dp + 18.dp)) { a.toastAct() }
+            ToastHost(s, which != null || ((s.add != null || s.day != null || s.watch != null || s.page != null) && !wide), Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bars).padding(bottom = if (which != null && !pushedUp && s.topics.all.none { it.over }) 140.dp else 82.dp)) { a.toastAct() }
         }
     }
 }
 
-/**
- * Four tabs on a pill that moves between them on a spring. On its way it stretches with its speed and settles round,
- * like a drop of liquid, and takes on the colour of the tab it lands on; the icon it lands on hops.
- */
-@Composable
-private fun TabBar(current: String, pick: (String) -> Unit) {
-    val P = LocalPalette.current
-    val i = TABS.indexOfFirst { it.id == current }
-    val x = remember { Animatable(maxOf(0, i).toFloat()) }
-    LaunchedEffect(i) { if (i >= 0) x.animateTo(i.toFloat(), spring(dampingRatio = 0.62f, stiffness = 380f)) }
-    val shown by animateFloatAsState(if (i >= 0) 1f else 0f, Springs.medium(), label = "pill")
-    val tint by animateColorAsState(TABS.getOrNull(i)?.colour?.invoke(P) ?: P.accent, Springs.medium(), label = "tint")
-    BoxWithConstraints(
-        Modifier.fillMaxWidth().background(P.bar).drawBehind { drawLine(P.line, Offset(0f, 0f), Offset(size.width, 0f), 1f) }
-            .navigationBarsPadding().height(64.dp).padding(horizontal = 6.dp)
-    ) {
-        val w = maxWidth / TABS.size
-        Box(
-            Modifier.width(w).fillMaxHeight().graphicsLayer {
-                translationX = x.value * w.toPx()
-                val stretch = (abs(x.velocity) * 0.09f).coerceAtMost(0.55f)
-                scaleX = (1f + stretch) * shown; scaleY = (1f - stretch * 0.3f) * shown; alpha = shown
-            }, contentAlignment = Alignment.Center,
-        ) { Box(Modifier.width(62.dp).height(34.dp).background(tint.copy(alpha = 0.15f), RoundedCornerShape(17.dp))) }
-        Row(Modifier.fillMaxSize()) {
-            TABS.forEachIndexed { j, t ->
-                val on = j == i
-                val hop = remember { Animatable(1f) }
-                LaunchedEffect(on) { if (on) { hop.snapTo(0.72f); hop.animateTo(1f, Springs.bouncy()) } }
-                val col by animateColorAsState(if (on) t.colour(P) else P.soft, Springs.medium(), label = "tab")
-                val ink by animateColorAsState(if (on) P.ink else P.soft, Springs.medium(), label = "label")
-                Column(
-                    Modifier.width(w).fillMaxHeight().squish(t.label, sink = 0.86f, tilt = 0f, haptic = "tick") { pick(t.id) },
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-                ) {
-                    Icon(t.icon, col, 23.dp, if (on) 2.1f else 1.8f, Modifier.graphicsLayer { scaleX = hop.value; scaleY = hop.value; translationY = if (on) -1.5f * density else 0f })
-                    Spacer(Modifier.height(3.dp))
-                    BasicText(t.label, style = TextStyle(color = ink, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp))
-                }
+/** Which way a page goes: 1 when it was opened from the one before, -1 when it is one already passed ([trail]). */
+private fun deeper(trail: MutableList<String>, from: String, to: String): Int {
+    val i = trail.lastIndexOf(to)
+    if (i >= 0) { while (trail.size > i) trail.removeAt(trail.size - 1); return -1 }
+    trail += from; return 1
+}
+
+/** The four tabs side by side. A finger sweeps from one to the next, which is there under it; a tap or a link glides there. */
+internal class Tabs(val pager: PagerState, private val s: ShellState, private val go: (String) -> Unit, private val scope: kotlinx.coroutines.CoroutineScope) {
+    /** A finger is what is moving them, or was the last to: the pill keeps to it until they rest. */
+    var finger by mutableStateOf(false)
+    /** A finger may move them: every tab has its figures, and nothing is open over them. */
+    var free by mutableStateOf(false)
+    /** The tabs either side are kept drawn, once the first has settled. */
+    var near by mutableStateOf(false)
+    val at: Float get() = pager.currentPage + pager.currentPageOffsetFraction
+
+    suspend fun glide(i: Int) { finger = false; if (s.motion) pager.animateScrollToPage(i, animationSpec = Springs.heavy()) else pager.scrollToPage(i) }
+    fun tap(id: String) {
+        val i = TABS.indexOfFirst { it.id == id }
+        if (id == s.tab && pager.targetPage == i) s.again[id] = (s.again[id] ?: 0) + 1
+        else if (id == s.tab) scope.launch { glide(i) } else s.tab = id
+        go(id)
+    }
+    /** The pill under the tabs is taken: the screens go where it is carried, all in one scroll until they rest. */
+    private var carried: Channel<Float>? = null
+    private var end = 0 to 0f
+    private var last = 0
+    /** From the pill being taken until the screens rest: caught mid-glide, the glide it ends is not where you are. */
+    private var held = 0
+    fun grab() {
+        finger = true; val c = Channel<Float>(Channel.CONFLATED); carried?.close(); carried = c; val mine = ++last; held = mine
+        scope.launch {
+            try { pager.scroll(MutatePriority.UserInput) {
+                val page = (pager.layoutInfo.pageSize + pager.layoutInfo.pageSpacing).toFloat()
+                for (x in c) scrollBy((x - at) * page)
             }
+            // Let go, it only glides: a tap on another tab may take over.
+            pager.scroll {
+                val page = (pager.layoutInfo.pageSize + pager.layoutInfo.pageSpacing).toFloat(); val (i, v) = end
+                if (s.motion) animate(at, i.toFloat(), v, Springs.travel()) { x, _ -> scrollBy((x - at) * page) }
+                scrollBy((i - at) * page)
+            } } finally { if (held == mine) held = 0 }
+            rest(pager.currentPage)
+        }
+    }
+    fun carry(x: Float) { carried?.trySend(x) }
+    fun drop(i: Int, v: Float) { end = i to v; carried?.close(); carried = null }
+    /** They came to rest: if a finger brought them to another tab, that is where you are. */
+    fun rest(i: Int) { if (held != 0) return; val by = finger; finger = false; val id = TABS[i].id; if (by && s.tab != id && s.tab != "me") { s.tab = id; go(id) } }
+}
+
+@Composable
+internal fun rememberTabs(s: ShellState, pushedUp: Boolean, go: (String) -> Unit): Tabs {
+    val first = remember { TABS.indexOfFirst { it.id == s.tab }.coerceAtLeast(0) }
+    val pager = rememberPagerState(first) { TABS.size }; val scope = rememberCoroutineScope()
+    val t = remember(pager) { Tabs(pager, s, go, scope) }
+    val keyboard = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val ready = s.today != null && s.food != null && s.heart != null && s.insights != null
+    t.free = ready && !pushedUp && !keyboard && s.stories.open == null && s.topics.all.none { it.over }
+    LaunchedEffect(ready) { if (ready) { delay(700); t.near = true } }
+    val i = TABS.indexOfFirst { it.id == s.tab }
+    LaunchedEffect(i) { if (i >= 0 && pager.targetPage != i) { if (pager.layoutInfo.pageSize == 0) pager.scrollToPage(i) else t.glide(i) } }
+    LaunchedEffect(pager) { pager.interactionSource.interactions.collect { if (it is DragInteraction.Start) t.finger = true } }
+    LaunchedEffect(pager) { snapshotFlow { pager.isScrollInProgress to pager.settledPage }.collect { (on, at) -> if (!on) t.rest(at) } }
+    return t
+}
+
+/** The tabs' screens, each in its own column. Only one you can see has moving water; those waiting beside it are still. */
+@Composable
+internal fun TabPager(tabs: Tabs, lean: Lean, screen: @Composable (String) -> Unit) {
+    val still = remember { Lean() }
+    HorizontalPager(tabs.pager, beyondViewportPageCount = if (tabs.near) 1 else 0, userScrollEnabled = tabs.free, key = { TABS[it].id }) { i ->
+        val seen by remember(i) { derivedStateOf { tabs.pager.isScrollInProgress || tabs.pager.currentPage == i } }
+        val rise = remember(i) { i == tabs.pager.currentPage }
+        CompositionLocalProvider(LocalLean provides if (seen) lean else still, LocalRise provides rise) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { Box(Modifier.tabColumn()) { screen(TABS[i].id) } }
         }
     }
 }
 
-/** The log button: everything that can be logged, as on every tab of the page. The plus turns as it is pressed. */
+/** The sweep of a swipe pushes the water in the rings the other way, and it settles once the tabs do. */
 @Composable
-private fun Fab(opening: Boolean, modifier: Modifier, tap: () -> Unit) {
-    val P = LocalPalette.current
-    // While the log is on its way the plus has turned a quarter: the tap was heard.
-    val turn by animateFloatAsState(if (opening) 90f else 0f, Springs.medium(), label = "fab")
-    Box(
-        modifier.size(58.dp).squish("Log something", sink = 0.88f, tilt = 0f) {
-            tap()
-        }.graphicsLayer { shadowElevation = 10f * density; shape = RoundedCornerShape(20.dp); clip = true }.background(P.accent),
-        contentAlignment = Alignment.Center,
-    ) { Icon("plus", P.onAccent, 26.dp, 2.6f, Modifier.graphicsLayer { rotationZ = turn }) }
+private fun LeanSwipe(lean: Lean, t: Tabs) {
+    LaunchedEffect(t.pager.isScrollInProgress) {
+        if (!t.pager.isScrollInProgress) { lean.push = 0f; return@LaunchedEffect }
+        var was = t.at
+        while (true) withFrameNanos { val now = t.at; lean.push = (lean.push * 0.7f + (now - was) * 5f).coerceIn(-0.6f, 0.6f); was = now }
+    }
 }
 
 /** Over every tab while your changes are not reaching the phone's storage: it goes by itself once they do. */
@@ -597,7 +646,7 @@ private fun ToastHost(s: ShellState, native: Boolean, modifier: Modifier, act: (
     AnimatedVisibility(
         visible = t != null && native, modifier = modifier,
         enter = slideInVertically(Springs.bouncy()) { it / 2 } + fadeIn() + scaleIn(Springs.bouncy(), initialScale = 0.9f),
-        exit = fadeOut(tween(160)) + scaleOut(tween(160), targetScale = 0.96f),
+        exit = fadeOut(Springs.gone()) + scaleOut(Springs.gone(), targetScale = 0.96f),
     ) {
         val x = shown ?: return@AnimatedVisibility
         Row(

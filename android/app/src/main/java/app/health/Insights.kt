@@ -1,19 +1,12 @@
 package app.health
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,10 +26,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -134,51 +125,40 @@ class InsightsData(
  */
 @Composable
 fun InsightsScreen(d: InsightsData, again: Int, go: (Go) -> Unit) {
-    val scroll = rememberScrollState()
-    LaunchedEffect(again) { if (again > 0) scroll.animateScrollTo(0, Springs.heavy()) }
+    val moving = LocalMotion.current
     // The part shown follows a tap at once; the page is told, and its answer only moves it when it differs.
     var sub by remember { mutableStateOf(d.sub) }
     LaunchedEffect(d.sub) { sub = d.sub }
     fun pick(v: String) { if (v != sub) { if (v == "brief" || v == "body") sub = v; go(Go.act("sub", "t" to "review", "v" to v)) } }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 14.dp, bottom = 64.dp + 100.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(Modifier.padding(horizontal = 2.dp).arrive(0), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Eyebrow("What your data says")
-                Txt("Insights", 30.sp, LocalPalette.current.ink, FontWeight.Bold, spacing = (-0.5).sp)
+    // Eating, Week and Tests open from the Brief, so the switch stays on Brief and a row leads back to it.
+    val deep = d.deep.takeIf { it.isNotEmpty() && sub == d.sub && d.parts.none { p -> p.first == sub } }
+    Headed("Insights", again = again, part = sub, over = "What your data says", trail = { YouButton(go) }, pin = { Seg(d.parts, if (deep != null) "brief" else sub) { pick(it) } }) {
+        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 64.dp + 100.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (d.checksBad && sub == "brief") ChecksRow(d, go, Modifier.arrive(1))
+            if (deep != null) Row(Modifier.squish("Back to the Brief") { pick("brief") }.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon("back", LocalPalette.current.accent, 18.dp)
+                Txt("Brief · $deep", 14.sp, LocalPalette.current.accent, FontWeight.SemiBold)
             }
-            YouButton(go)
-        }
-        if (d.checksBad && sub == "brief") ChecksRow(d, go, Modifier.arrive(1))
-        // Eating, Week and Tests open from the Brief, so the switch stays on Brief and a row leads back to it.
-        val deep = d.deep.takeIf { it.isNotEmpty() && sub == d.sub && d.parts.none { p -> p.first == sub } }
-        Seg(d.parts, if (deep != null) "brief" else sub, Modifier.arrive(1)) { pick(it) }
-        if (deep != null) Row(Modifier.squish("Back to the Brief") { pick("brief") }.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon("back", LocalPalette.current.accent, 18.dp)
-            Txt("Brief · $deep", 14.sp, LocalPalette.current.accent, FontWeight.SemiBold)
-        }
-        d.due?.let { DueCardF(it, FoodActs(go, { _, _, _ -> }, { _, _, _ -> }), Modifier.arrive(2)) }
-        AnimatedContent(
-            targetState = sub, label = "sub",
-            transitionSpec = {
-                // Left to right as the switch reads; a part a tile opens sits just after the Brief.
-                fun at(v: String) = d.parts.indexOfFirst { it.first == v }.let { if (it >= 0) it.toFloat() else 0.5f }
-                val dir = if (at(targetState) >= at(initialState)) 1 else -1
-                (slideInHorizontally(Springs.medium()) { dir * it / 4 } + fadeIn(tween(180))) togetherWith (slideOutHorizontally(Springs.medium()) { -dir * it / 5 } + fadeOut(tween(110)))
-            },
-        ) { s ->
-            Cards(head = if (s == "brief") 1 else 0) {
-                if (s == "body") d.body?.let { BodyCard(it, go, Modifier.arrive(3)) }
-                else if (s != "brief") d.page?.let { PgCards(it, go, from = 3) }
-                else d.brief?.let { b ->
-                    WeekTiles(b, go, Modifier.arrive(3))
-                    BriefCard(b, go, Modifier.arrive(4))
-                    b.lines.forEachIndexed { i, l -> NavRow(l, if (l.href.endsWith("tests")) "spark" else "insight", go, Modifier.arrive(5 + i)) }
+            d.due?.let { DueCardF(it, FoodActs(go, { _, _, _ -> }, { _, _, _ -> }), Modifier.arrive(2)) }
+            AnimatedContent(
+                targetState = sub, label = "sub",
+                transitionSpec = {
+                    // Left to right as the switch reads; a part a tile opens sits just after the Brief.
+                    fun at(v: String) = d.parts.indexOfFirst { it.first == v }.let { if (it >= 0) it.toFloat() else 0.5f }
+                    beside(if (at(targetState) >= at(initialState)) 1 else -1, moving)
+                },
+            ) { s ->
+                Cards(head = if (s == "brief") 1 else 0) {
+                    if (s == "body") d.body?.let { BodyCard(it, go, Modifier.arrive(3)) }
+                    else if (s != "brief") d.page?.let { PgCards(it, go, from = 3) }
+                    else d.brief?.let { b ->
+                        WeekTiles(b, go, Modifier.arrive(3))
+                        BriefCard(b, go, Modifier.arrive(4))
+                        b.lines.forEachIndexed { i, l -> NavRow(l, if (l.href.endsWith("tests")) "spark" else "insight", go, Modifier.arrive(5 + i)) }
+                    }
+                    if (!d.checksBad && (s == "brief" || s == "body")) ChecksRow(d, go, Modifier.arrive(7))
                 }
-                if (!d.checksBad && (s == "brief" || s == "body")) ChecksRow(d, go, Modifier.arrive(7))
             }
         }
     }
@@ -196,8 +176,8 @@ internal fun Tick(v: String, size: TextUnit, color: Color, weight: FontWeight = 
     val (sg, body) = m.destructured
     val dp = body.substringAfter('.', "").length; val grouped = body.contains(',')
     val n = body.replace(",", "").toFloatOrNull() ?: run { Txt(v, size, color, weight, tnum = true, lines = 1); return }
-    val a = remember { Animatable(if (moving) 0f else n) }
-    LaunchedEffect(n) { if (moving) a.animateTo(n, spring(dampingRatio = 1f, stiffness = 70f)) else a.snapTo(n) }
+    val fresh = LocalFresh.current; val a = remember { Animatable(if (moving && fresh) 0f else n) }
+    LaunchedEffect(n) { if (moving) a.animateTo(n, Springs.count()) else a.snapTo(n) }
     val f = remember(dp, grouped) { NumberFormat.getNumberInstance(java.util.Locale.UK).apply { minimumFractionDigits = dp; maximumFractionDigits = dp; isGroupingUsed = grouped } }
     Txt(sg + f.format(if (dp == 0) a.value.roundToInt().toDouble() else a.value.toDouble()), size, color, weight, tnum = true, lines = 1)
 }
@@ -210,7 +190,7 @@ private fun ChangePill(c: ChgV, small: Boolean = false) {
     val moving = LocalMotion.current
     // The arrow nods once in its own direction as it arrives.
     val nod = remember { Animatable(if (moving && (c.cls == "good" || c.cls == "bad")) 1f else 0f) }
-    LaunchedEffect(c.t) { if (nod.value > 0f) nod.animateTo(0f, spring(dampingRatio = 0.35f, stiffness = 260f)) }
+    LaunchedEffect(c.t) { if (nod.value > 0f) nod.animateTo(0f, Springs.bouncy()) }
     val up = c.t.startsWith("↑") || c.t.startsWith("+")
     Box(
         Modifier.graphicsLayer { translationY = nod.value * (if (up) 5f else -5f) * density }
@@ -274,12 +254,33 @@ private fun Tile(t: TileV, w: Dp, go: (Go) -> Unit, modifier: Modifier) {
     }
 }
 
-/** Four weeks in three lists: what to do more of, what to cut down, what to keep. Each line opens its evidence. */
-@OptIn(ExperimentalLayoutApi::class)
+/** Four weeks in short: how many lines each list holds, and the first of them. It opens into every line. */
 @Composable
 private fun BriefCard(b: BriefV, go: (Go) -> Unit, modifier: Modifier) {
     val P = LocalPalette.current
-    Column(modifier.fillMaxWidth().card().padding(16.dp).animateContentSize(Springs.medium())) {
+    StoryCard("in-brief", "Last 4 weeks. Open", modifier.fillMaxWidth(), { BriefStory(b, go) }) {
+        Column(Modifier.padding(16.dp)) {
+            StoryTitle("insight", P.sleep, "Last 4 weeks", "what to change, and what to keep")
+            val rows = b.lists.map { l -> listOf(if (l.cls == "cut") "↓" else "↑", l.h, l.items.size.toString(), l.items.firstOrNull()?.t ?: l.empty) to if (l.cls == "cut") P.mid else P.good } +
+                (listOf("✓", "Keep", (b.keep.size + (b.keepMore.filter(Char::isDigit).toIntOrNull() ?: 0)).toString(), b.keep.joinToString(", ") { it.t }.ifEmpty { b.keepEmpty }) to P.accent) +
+                if (b.gaps.isEmpty()) emptyList() else listOf(listOf("?", "Not logged", b.gaps.size.toString(), b.gaps.joinToString(", ") { it.t }) to P.mid)
+            rows.forEach { (r, c) ->
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ListHead(r[0], c, r[1], if (r[2] == "0") "" else r[2])
+                    Txt(r[3], 12.5.sp, P.soft, lines = 1, modifier = Modifier.padding(start = 10.dp).weight(1f))
+                }
+            }
+        }
+    }
+}
+
+/** Four weeks in three lists: what to do more of, what to cut down, what to keep. Each line opens its evidence. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BriefStory(b: BriefV, go: (Go) -> Unit) {
+    val P = LocalPalette.current
+    Column(Modifier.fillMaxWidth()) {
         CardTitle("insight", P.sleep, "Last 4 weeks", b.grades, go)
         var n = 0
         b.lists.forEach { l ->
@@ -414,7 +415,7 @@ private fun BodyCard(b: BodyV, go: (Go) -> Unit, modifier: Modifier) {
         Column(Modifier.fillMaxWidth().card().padding(16.dp)) {
             CardTitle("body", P.body, "Body", b.how, go)
             Spacer(Modifier.height(10.dp))
-            if (b.chart != null) { ScrubChart(b.chart, 170.dp); Legend(listOf("dot" to "weigh-ins", "line" to "trend, noise filtered"), P.body) }
+            if (b.chart != null) { ScrubChart(b.chart, 190.dp); Legend(listOf("dot" to "weigh-ins", "line" to "trend, noise filtered"), P.body) }
             else Txt(b.empty, 13.sp, P.soft)
             if (b.gap.isNotBlank()) { Spacer(Modifier.height(6.dp)); Txt(b.gap, 12.sp, P.soft) }
             Spacer(Modifier.height(14.dp))
@@ -462,7 +463,7 @@ private fun AheadCard(b: BodyV, go: (Go) -> Unit) {
     val P = LocalPalette.current; val moving = LocalMotion.current
     // The path draws itself down from the first stop.
     val grow = remember { Animatable(if (moving) 0f else 1f) }
-    LaunchedEffect(Unit) { grow.animateTo(1f, tween(700)) }
+    LaunchedEffect(Unit) { grow.animateTo(1f, Springs.count()) }
     Column(Modifier.fillMaxWidth().card().padding(16.dp)) {
         CardTitle("spark", P.body, "Where the trend leads", b.project, go)
         Spacer(Modifier.height(10.dp))

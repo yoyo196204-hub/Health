@@ -44,4 +44,15 @@ class CoreSyncTest {
     @Test fun aRemovalHereIsNotBroughtBack() { val (p, c) = start(); food(c); p.settle(); steps(p); c.swipe("fdelrow", 0, "chapati"); p.hand(); p.settle(); assertNull(lunch(c.S)); assertNull(lunch(p.S)); assertEquals(8123.0, (c.S["steps"] as J)["2026-11-19"]) }
     @Test fun aRemovalThereIsNotBroughtBack() { val (p, c) = start(); steps(p); p.hand(); p.settle(); p.change { it["steps"] = emptyMap<String, Any?>() }; food(c); p.hand(); p.settle(); assertTrue((c.S["steps"] as J).isEmpty()); assertEquals(listOf("chapati"), lunch(c.S)) }
     @Test fun theSaveNumberOnlyGrows() { val (p, c) = start(); var last = 5.0; repeat(4) { food(c); steps(p); p.hand(); p.settle(); val n = (c.meta["seq"] as Double); assertTrue(n > last); last = n } }
+
+    /** A swipe shows the next tab as a tap would, and getting it ready changes nothing: not what is saved, nor what is on screen. */
+    @Test fun lookingAtTheTabsBesideChangesNothing() {
+        val (p, c) = start(); food(c); p.settle()
+        val vault = p.vault; val data = JsonText.write(c.S); val shown = JsonText.write(c.frame())
+        val names = mapOf("food" to "food", "recovery" to "heart", "review" to "insights")
+        assertNull(c.beside("today"))
+        val seen = names.keys.associateWith { JsonText.write(c.beside(it)!!) }
+        assertEquals(vault, p.vault); assertEquals(data, JsonText.write(c.S)); assertEquals(shown, JsonText.write(c.frame())); assertEquals(0, p.told)
+        for ((t, n) in names) { c.act(null, href = "#$t"); assertEquals(t, seen[t], JsonText.write(c.frame()[n]!!)) }
+    }
 }

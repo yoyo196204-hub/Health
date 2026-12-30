@@ -261,10 +261,20 @@ class Core(internal val ph: Phone, raw: String?) {
         }
         if (over != null) over.draw().let { if (it != null) m["sheet"] = it else pop = null }
         else if (kind(at) == "why") m["sheet"] = why(key(at))
+        // Said with every tab while it is on, for the live bar.
+        if (dev.heart.strap["on"] == true) m["strap"] = dev.heart.strap
         if (saveErr != null) m["saveErr"] = SAVE_ERR
         m["youDue"] = dev.youDue; m["haptics"] = str("haptics").ifEmpty { "full" }
         m["motion"] = str("motion") == "full" || (str("motion") != "reduced" && ph.call("still") != true)
         return m
+    }
+    /** A tab beside the one you are on, as it would show if you swiped to it now. Null where the page or a form has a part in it: it stays as it last was. */
+    fun beside(t: String): Map<String, Any?>? = if (webUp || t == tab) null else when (t) {
+        "today" -> Front(F).today()
+        "food" -> food.glance()
+        "recovery" -> if (subs[t] == "cardio" || (page["heart"] as? J)?.get("am") != null) null else HeartView(F).heart(dev.heart.copy(sub = subs[t]!!, trend = trend))
+        "review" -> subs[t]!!.takeIf { it == "brief" || it == "body" }?.let { InsightsView(F).insights(dev.view().copy(sub = it)) }
+        else -> null
     }
     // The part the page still draws is shown once it is there; until then the part before it stays.
     private var heartSub = "rec"

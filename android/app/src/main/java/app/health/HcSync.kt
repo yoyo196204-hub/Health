@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit
  * Each read is the same as the app's own sync: the days since the last read (at least 3, at most 30), no heart-rate
  * windows. Results wait in a small queue file in the app's private storage (up to 24 reads, oldest dropped first)
  * and are merged by the page, the same way as a sync, the next time it opens. Nothing is worked out here:
- * the page stays the only place that decides anything. Nothing leaves the phone (the app has no internet permission).
+ * the page stays the only place that decides anything. Nothing leaves the phone (the internet is the updater's alone, Updater.kt).
  */
 object HcSync {
     private const val NAME = "hc-background"

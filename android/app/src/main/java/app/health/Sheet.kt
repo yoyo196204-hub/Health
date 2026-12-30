@@ -1,5 +1,12 @@
 package app.health
 
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.draggable
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -10,16 +17,13 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.horizontalDrag
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -121,7 +125,7 @@ internal fun weighNote(w: WeighData, v: Float, touched: Boolean): String {
 // ---------- the sheet ----------
 
 /**
- * A sheet that rises from the bottom over whatever is on screen, on a spring; drag it down by its handle, or tap
+ * A sheet that rises from the bottom over whatever is on screen, on a spring; drag it down, by its handle or from the top of its list, or tap
  * outside it, to put it away. The page keeps the sheet's place in history, so the back gesture closes it too. It is
  * drawn inside an AnimatedVisibility (Shell.kt), which plays its rise and its fall.
  */
@@ -130,38 +134,41 @@ fun BoxScope.Sheet(av: AnimatedVisibilityScope, close: () -> Unit, content: @Com
     val P = LocalPalette.current; val scope = rememberCoroutineScope(); val moving = LocalMotion.current
     val drag = remember { Animatable(0f) }
     var h by remember { mutableFloatStateOf(1f) }
-    fun shut() { scope.launch { if (moving) drag.animateTo(h * 0.35f, tween(120)); close() } }
+    fun drop(v: Float) { if (drag.value > h * 0.3f || (v > 1400f && drag.value > 0f)) close() else scope.launch { drag.animateTo(0f, Springs.medium()) } }
+    fun pull(dy: Float) { scope.launch { drag.snapTo((drag.value + dy).coerceAtLeast(0f)) } }
+    // A list in the sheet pulled down past its top takes the sheet with it.
+    val list = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource) = if (source == NestedScrollSource.UserInput && available.y < 0f && drag.value > 0f) { val u = maxOf(available.y, -drag.value); pull(u); Offset(0f, u) } else Offset.Zero
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) = if (source == NestedScrollSource.UserInput && available.y > 0f) { pull(available.y); Offset(0f, available.y) } else Offset.Zero
+            override suspend fun onPreFling(available: Velocity) = if (drag.value > 0f) { drop(available.y); available } else Velocity.Zero
+        }
+    }
     with(av) {
         Box(
             Modifier.matchParentSize()
-                .animateEnterExit(enter = if (moving) fadeIn(tween(200)) else EnterTransition.None, exit = if (moving) fadeOut(tween(200)) else ExitTransition.None)
+                .animateEnterExit(enter = if (moving) fadeIn(Springs.light()) else EnterTransition.None, exit = if (moving) fadeOut(Springs.gone()) else ExitTransition.None)
                 .graphicsLayer { alpha = 1f - (drag.value / h).coerceIn(0f, 1f) * 0.7f }
                 .background(Color.Black.copy(alpha = if (P.dark) 0.55f else 0.38f))
-                .pointerInput(Unit) { detectTapGestures { shut() } }
+                .pointerInput(Unit) { detectTapGestures { close() } }
                 .semantics { contentDescription = "Close" },
         )
         Column(
             Modifier.align(Alignment.BottomCenter).widthIn(max = 680.dp).fillMaxWidth()
                 .animateEnterExit(
-                    enter = if (moving) slideInVertically(spring(dampingRatio = 0.84f, stiffness = 420f)) { it } else EnterTransition.None,
-                    exit = if (moving) slideOutVertically(tween(210)) { it } + fadeOut(tween(210, 60)) else ExitTransition.None,
+                    enter = if (moving) slideInVertically(Springs.open()) { it } else EnterTransition.None,
+                    exit = if (moving) slideOutVertically(Springs.gone()) { it } else ExitTransition.None,
                 )
                 .graphicsLayer { translationY = drag.value; h = size.height.coerceAtLeast(1f) }
                 .background(P.bg2, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .pointerInput(Unit) { detectTapGestures { } }
+                .draggable(rememberDraggableState { pull(it) }, Orientation.Vertical, onDragStopped = { drop(it) }).nestedScroll(list)
                 .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
                 .padding(horizontal = 20.dp).padding(bottom = 16.dp),
         ) {
-            // The handle: drag the sheet down by it, and let go past a third (or with a flick) to put it away.
-            Box(
-                Modifier.fillMaxWidth().height(30.dp).semantics { contentDescription = "Drag down to close" }.pointerInput(Unit) {
-                    detectVerticalDragGestures(
-                        onDragEnd = { if (drag.value > h * 0.3f) shut() else scope.launch { drag.animateTo(0f, Springs.bouncy()) } },
-                        onDragCancel = { scope.launch { drag.animateTo(0f, Springs.bouncy()) } },
-                    ) { ch, dy -> ch.consume(); scope.launch { drag.snapTo((drag.value + dy).coerceAtLeast(0f)) } }
-                },
-                contentAlignment = Alignment.Center,
-            ) { Box(Modifier.width(40.dp).height(5.dp).background(P.faint.copy(alpha = 0.6f), CircleShape)) }
+            Box(Modifier.fillMaxWidth().height(30.dp).semantics { contentDescription = "Drag down to close" }, contentAlignment = Alignment.Center) {
+                Box(Modifier.width(40.dp).height(5.dp).background(P.faint.copy(alpha = 0.6f), CircleShape))
+            }
             content()
         }
     }
@@ -256,7 +263,7 @@ private fun Ruler(w: WeighData, v: Float, c: Color, set: (Float) -> Unit) {
     val pos = remember(w.s, w.k) { Animatable(v / w.step).apply { updateBounds(lo, hi) } }
     var held by remember { mutableStateOf(false) }
     // Set by − and + or typed: the ruler glides there.
-    LaunchedEffect(v) { if (!held && abs(pos.value - v / w.step) >= 0.5f) pos.animateTo(v / w.step, spring(dampingRatio = 0.9f, stiffness = 500f)) }
+    LaunchedEffect(v) { if (!held && abs(pos.value - v / w.step) >= 0.5f) pos.animateTo(v / w.step, Springs.track()) }
     fun follow(p: Float) { val n = p.roundToInt() * w.step; if (abs(n - cur) >= w.step / 2) { set(n); feel("detent") } }
     Canvas(
         Modifier.fillMaxWidth().height(74.dp).semantics { contentDescription = "Ruler, ${one(v)} ${w.unit}. Drag to set" }
@@ -274,7 +281,7 @@ private fun Ruler(w: WeighData, v: Float, c: Color, set: (Float) -> Unit) {
                     val vs = -vt.calculateVelocity().x / stepPx
                     scope.launch {
                         if (abs(vs) > 30f) pos.animateDecay(vs, exponentialDecay(frictionMultiplier = 2.2f)) { follow(value) }
-                        pos.animateTo(pos.value.roundToInt().toFloat(), spring(dampingRatio = 0.8f, stiffness = 600f))
+                        pos.animateTo(pos.value.roundToInt().toFloat(), Springs.track())
                         follow(pos.value); held = false
                     }
                 }

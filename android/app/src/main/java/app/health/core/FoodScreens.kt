@@ -102,6 +102,8 @@ class FoodScreens(private val c: Core) {
         if (doneUntil > now) doneAs?.let { x -> d["due"] = linkedMapOf("done" to true, "c" to x["c"], "t" to if (x["id"] == "meal") "${name(x["m"] as String)} logged" else "Protein on track", "undo" to c.canUndo) }
         return d
     }
+    /** Food as it stands, for a look from the tab beside it: nothing is taken as seen. */
+    internal fun glance(): Map<String, Any?> = Front(c.F).food(day, !folded)
     private fun met(n: Map<String, Any?>) = if (n["id"] == "meal") M.totals(c.today, n["m"] as String).n != 0 else !M.proteinClose().behind
     internal fun swipe(s: String, i: Int, id: String) {
         val k = day; val l = entries(k); val e = l.getOrNull(i) ?: return
