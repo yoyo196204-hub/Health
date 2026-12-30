@@ -242,9 +242,11 @@ function recEdited(r) {
 function recTitle(r) { return r.title || REC_KINDS[r.kind][0]; }
 function recWhen(r, o = { weekday: 'short', day: 'numeric', month: 'short' }) { const d = new Date(r.t0); return `${dateLabel(dk(d), o)} · ${hms(d)}`; }
 function hms(d, ms) { const p = n => String(n).padStart(2, '0'); return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${ms ? '.' + String(d.getMilliseconds()).padStart(3, '0') : ''}`; }
-// The same person's earlier recordings of the same kind and position, for reading this one against them.
+// The same person's earlier recordings of the same kind and position, for reading this one against them. A cardio
+// recording under five minutes is a start by mistake or a warm-up, not one of your usual sessions.
+const PEER_CARDIO = 300;
 function recPeers(r, n = 30) {
-  return recList({ who: r.who, kind: r.kind }).filter(x => x.id !== r.id && x.t0 < r.t0 && (x.pos || '') === (r.pos || '') && !x.inc).slice(0, n);
+  return recList({ who: r.who, kind: r.kind }).filter(x => x.id !== r.id && x.t0 < r.t0 && (x.pos || '') === (r.pos || '') && !x.inc && (r.kind !== 'cardio' || (recRead(x)?.dur || 0) >= PEER_CARDIO)).slice(0, n);
 }
 
 // ---------- keeping the rest of the app in step ----------

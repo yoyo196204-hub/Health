@@ -130,7 +130,13 @@ fun BoxScope.Sheet(av: AnimatedVisibilityScope, close: () -> Unit, content: @Com
     val P = LocalPalette.current; val scope = rememberCoroutineScope(); val moving = LocalMotion.current
     val drag = remember { Animatable(0f) }
     var h by remember { mutableFloatStateOf(1f) }
-    fun shut() { scope.launch { if (moving) drag.animateTo(h * 0.35f, tween(120)); close() } }
+    var going by remember { mutableStateOf(false) }
+    fun shut() { scope.launch { if (moving) drag.animateTo(h * 0.35f, tween(120)); close(); delay(900); going = false; drag.animateTo(0f, Springs.medium()) } }
+    // The phone's back gesture draws the sheet down with the finger, and it goes, or springs back, as you let go.
+    androidx.activity.compose.PredictiveBackHandler(enabled = !going) { events ->
+        try { events.collect { e -> if (moving) drag.snapTo(h * 0.3f * e.progress) }; going = true; shut() }
+        catch (e: kotlin.coroutines.cancellation.CancellationException) { scope.launch { drag.animateTo(0f, Springs.bouncy()) }; throw e }
+    }
     with(av) {
         Box(
             Modifier.matchParentSize()

@@ -4,8 +4,8 @@
 
 const SETPAGES = {
   goal: ['Goal and targets', () => vSetGoal()], train: ['Training', () => vSetTrain()], profile: ['Profile', () => vSetProfile()],
-  sources: ['Data sources', () => sourcesSection()], data: ['Backup and data', () => vSetData()], remind: ['Reminders', () => vSetRemind()], feel: ['Feel', () => vSetFeel()],
-  records: ['All your data', () => vRecords()], update: ['Updates', () => vSetUpdate()], app: ['App settings', () => vSetApp()],
+  sources: ['Data sources', () => sourcesSection()], data: ['Backup and data', () => vSetData()], remind: ['Reminders', () => vSetRemind()], feel: ['Look and feel', () => vSetFeel()],
+  records: ['All your data', () => vRecords()], update: ['Updates', () => vSetUpdate()], app: ['Look and feel', () => vSetFeel()],
   evid: ['The evidence', () => `<ul class="list evid">${Object.entries(EVID).map(([k, e]) => `<li><a href="#why-${k}"><span class="nm">${e.t} ${pill(e.lv)}</span><span class="sub">${e.g}</span></a></li>`).join('')}</ul>`],
 };
 // You, on one screen: the numbers as tiles (each opens its reasoning), then every setting as a tile with its state in
@@ -15,7 +15,7 @@ function mtile(href, label, sub, icon, warn) {
 }
 // Each tile's picture, by name (the shell draws its own of the same name).
 const ME_IC = { goal: () => ICON.goal, lift: () => ICON.lift, person: () => ICON.person, link: () => ICON.link, watch: () => `<svg viewBox="0 0 24 24">${IC.watch}</svg>`,
-  checks: () => ICON.check, list: () => ICON.list, box: () => ICON.box, gear: () => ICON.gear, book: () => ICON.book };
+  checks: () => ICON.check, list: () => ICON.list, box: () => ICON.box, gear: () => ICON.gear, bell: () => ICON.bell, update: () => ICON.update, book: () => ICON.book };
 // You as values: your numbers (each opens its reasoning) and every setting with its state in two or three words, a dot
 // on the one that needs you. vMe draws them; the shell's You shows the same. A figure kept in facts.js names its key.
 function meData() {
@@ -24,7 +24,7 @@ function meData() {
   const tile = (href, l, s, icon, warn = false, key = '') => ({ href, l, s, warn: !!warn, icon, key });
   const bk = !NATIVE ? (S.meta.exported ? `Exported ${dateLabel(S.meta.exported, { day: 'numeric', month: 'short' })}` : 'Never exported') : BACKUP.folder ? (S.meta.backup ? `Daily · ${dateLabel(S.meta.backup, { day: 'numeric', month: 'short' })}` : 'Daily') : 'No folder yet';
   const stale = NATIVE && BACKUP.folder && S.meta.backup && gapDays(S.meta.backup, todayKey()) >= 3;
-  const synced = !!SYNC.status?.granted?.length;
+  const synced = !!SYNC.status?.granted?.length, fresh = buildAge() >= 21 || !!UPD.up;
   return {
     eyebrow: `${Math.floor(ageYears())} years · ${p.h} cm · ${r1(T.wt)} kg`,
     stale: stale ? { t: `No backup since ${dateLabel(S.meta.backup)}.`, b: 'Choose the folder again', href: '#set-data' } : null,
@@ -42,14 +42,15 @@ function meData() {
         tile('#set-checks', 'Data checks', factText('checks'), 'checks', checkSummary().bad > 0, 'checks'),
         tile('#set-records', 'All data', 'See or change', 'list'),
         tile('#set-data', 'Backup', bk, 'box', stale || (!NATIVE && !S.meta.exported))] },
-      { h: 'App', tiles: [tile('#set-app', 'Settings', NATIVE ? `Reminders ${remindOn() ? 'on' : 'off'}` : 'Feel, updates', 'gear', buildAge() >= 21 || !!UPD.up),
+      { h: 'App', tiles: [tile('#set-feel', 'Look and feel', `${{ system: 'As the phone', light: 'Light', dark: 'Dark' }[S.settings.theme]} theme`, 'gear'),
+        tile('#set-remind', 'Reminders', !NATIVE ? 'In the Android app' : remindOn() ? 'On' : 'Off', 'bell'),
+        tile('#set-update', 'Updates', fresh ? 'New version to get' : `Build ${BUILD}`, 'update', fresh),
         tile('#set-evid', 'Evidence', `${Object.keys(EVID).length} topics`, 'book')] },
     ],
     build: NATIVE ? `Health ${APP.version || ''}, build ${BUILD}. The internet is used only to check GitHub for updates: nothing you log leaves this phone.` : `Build ${BUILD}. Everything stays on this device.`,
   };
 }
 function vMe() {
-  setJumped = '';
   const D = meData(), standalone = NATIVE || matchMedia('(display-mode: standalone)').matches;
   const n = x => `<a class="mnum ${x.c}" href="${x.href}"><span>${x.l}</span><b class="num">${x.key ? fact(x.key) : x.v.split('/').map(esc).join('<i>/</i>')}${x.u ? `<i>${x.u}</i>` : ''}</b>${x.f ? sureOf(x.f) : ''}</a>`;
   return `${masthead('You', D.eyebrow, { before: `<button class="nav" data-act="meback" aria-label="Back">${ic('back')}</button>` })}
@@ -60,23 +61,11 @@ function vMe() {
     ${standalone ? '' : installEvt ? '<div class="rowb"><button class="solid" data-act="install">Install as an app</button></div>' : '<p class="note">To install: Chrome ⋮ › <b>Add to Home screen</b>.</p>'}
     <p class="note buildno">${esc(D.build)}</p>`;
 }
-// Reminders, feel and updates are short, so they share one page. Their old addresses still open it, at their part.
-const SETJOIN = { remind: 's-remind', feel: 's-feel', update: 's-update' };
 // Pages of settings, as against lists of records, flow into two columns where the screen is wide enough.
 const SETCOLS = ['goal', 'train', 'profile', 'sources', 'data', 'app', 'remind', 'feel', 'update'];
-let setJumped = '';
-function vSetApp() {
-  const grp = (id, t, body) => `<section class="setgrp" id="${id}"><h2 class="grph">${t}</h2>${body}</section>`;
-  return `<nav class="jumps" aria-label="Sections">${[['s-remind', 'Reminders'], ['s-feel', 'Feel'], ['s-update', 'Updates']].map(([id, n]) => `<button class="chip" data-act="dsjump" data-v="${id}">${n}</button>`).join('')}</nav>
-    ${grp('s-remind', 'Reminders', part(vSetRemind))}${grp('s-feel', 'Feel', part(vSetFeel))}${grp('s-update', 'Updates', part(vSetUpdate))}`;
-}
 function vSet(key) {
-  const P = SETPAGES[SETJOIN[key] ? 'app' : key];
+  const P = SETPAGES[key];
   if (!P) return vMe();
-  if (SETJOIN[key] && setJumped !== key) {
-    setJumped = key;
-    requestAnimationFrame(() => document.getElementById(SETJOIN[key])?.scrollIntoView({ block: 'start' }));
-  }
   return `${masthead(P[0], 'You', { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>` })}<div class="setpage ${SETCOLS.includes(key) ? 'cols' : ''}">${part(P[1])}</div>`;
 }
 
@@ -143,7 +132,7 @@ function vSetRemind() {
   if (!NATIVE) return para('Reminders need the Android app.');
   const off = REMIND.allowed === false;
   const times = (k, list) => seg(k, [['off', 'Off'], ...list.map(t => [t, t])], s[k], 'scroll');
-  return `${para('Each reminder is only sent if the thing is still undone: a morning check already done, or a waist measured this week, is not reminded about. Today also lists everything due.')}
+  return `${para('Only sent if the thing is still undone.')}
     ${batteryBlock('Reminders are set as alarms.')}
     ${off ? `<p class="flag">Notifications for Health are switched off on this phone.</p><div class="rowb"><button class="solid" data-act="remask">Allow notifications</button></div>` : ''}
     ${sec('Morning check and weigh-in', times('remAm', ['05:30', '06:00', '06:30', '07:00', '07:30', '08:00', '08:30', '09:00']) + para('At your usual waking time. Type the weight into the notification itself.'), { why: ['checkin', 'Why regularly'] })}
@@ -155,7 +144,8 @@ function vSetRemind() {
 // ---------- feel ----------
 function vSetFeel() {
   const s = S.settings;
-  return `${sec('Haptics', seg('haptics', [['full', 'Full'], ['subtle', 'Subtle'], ['off', 'Off']],
+  return `${sec('Theme', seg('theme', [['system', 'As the phone'], ['light', 'Light'], ['dark', 'Dark']], s.theme))}
+    ${sec('Haptics', seg('haptics', [['full', 'Full'], ['subtle', 'Subtle'], ['off', 'Off']],
       s.haptics) + para(s.haptics === 'off' ? 'No vibration at all.' : s.haptics === 'subtle'
       ? 'Only for saves, finished sets, removals and warnings.' : 'Saves, finishes, warnings and dial detents. Taps never vibrate.') +
       `<div class="rowb tight">${['detent', 'ok', 'done', 'warn'].map(k => `<button class="mini" data-act="trybuzz" data-v="${k}">${{ detent: 'Dial', ok: 'Saved', done: 'Finished', warn: 'Refused' }[k]}</button>`).join('')}</div>`)}
@@ -167,8 +157,7 @@ function vSetFeel() {
         `<button class="solid" data-act="trysound" data-v="ok">Play a test sound</button>${[['done', 'Finished'], ['warn', 'Refused'], ['connect', 'Strap'], ['inhale', 'Breathe']].map(([k, l]) => `<button class="mini" data-act="trysound" data-v="${k}">${l}</button>`).join('')}</div>
       <p class="sub small" id="sndwhy" aria-live="polite"></p>`))}
     ${feelGestures()}
-    ${sec('Motion', seg('motion', [['system', 'As the phone'], ['full', 'Full'], ['reduced', 'Reduced']], s.motion) + para('Reduced: no motion.'))}
-    ${sec('Theme', seg('theme', [['system', 'As the phone'], ['light', 'Light'], ['dark', 'Dark']], s.theme))}
+    ${sec('Motion', seg('motion', [['system', 'As the phone'], ['full', 'Full'], ['reduced', 'Reduced']], s.motion) + para('Reduced: nothing moves.'))}
     ${sec('Evening', seg('evening', [['off', 'Off'], ['20', '8 pm'], ['21', '9 pm'], ['22', '10 pm']], s.evening))}
     ${sec('Pet', seg('pet', [['on', 'On'], ['off', 'Off']], s.pet))}
     ${meterSection()}`;

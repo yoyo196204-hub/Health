@@ -283,11 +283,15 @@ function goBack() { if (history.length > 1) history.back(); else location.hash =
 function refreshAdd() { if (paneMeal()) return render(); const m = overlay.key; paint($('#rows'), addRows(m)); $('#foot').innerHTML = addFoot(m); settle(); }
 // The app may stay open past midnight: the view moves on with the date if you were looking at today.
 function rollDay() { const t = todayKey(); if (t !== lastToday) { if (day === lastToday) day = t; lastToday = t; return true; } return false; }
+// What the phone itself says about light and dark, once it has said it (NEV.night): the page's own view of it can lag.
+const NIGHT = { dark: null };
+if (typeof NEV !== 'undefined') NEV.night = r => { if (NIGHT.dark !== !!r?.dark) { NIGHT.dark = !!r?.dark; if (S.settings.theme === 'system') applyTheme(); } };
 function applyTheme() {
   const t = S.settings.theme, root = document.documentElement;
   if (t === 'system') delete root.dataset.theme; else root.dataset.theme = t;
-  const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  nat('setTheme', dark);
+  const dark = t === 'dark' || (t === 'system' && (NIGHT.dark ?? matchMedia('(prefers-color-scheme: dark)').matches));
+  if (t === 'system' && NIGHT.dark != null) root.dataset.theme = dark ? 'dark' : 'light';
+  nat('setTheme', dark, t);
   // Each meta keeps its own scheme's colour under 'system'; a chosen theme puts its colour on both.
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', t === 'system' ? (/dark/.test(m.media) ? '#0c0c0b' : '#f6f5f2') : dark ? '#0c0c0b' : '#f6f5f2'));
   applyEvening();
@@ -575,7 +579,8 @@ recInit().catch(e => { logError(e); RSTORE.ready = true; });
 ctxOpen();
 route();
 // Once the first screen is up and the phone is idle: the native engine's check of your data (store.js).
-if (NATIVE) setTimeout(() => (self.requestIdleCallback || setTimeout)(vaultHandover, { timeout: 8000 }), 3000);
+// It waits for a quiet moment (no touch for 4 s), or for the app to be left (NEV.pause), so it never holds up a tap.
+if (NATIVE) setTimeout(function look() { if (performance.now() - WARM.input < 4000 || WARM.down) return setTimeout(look, 2000); vaultHandover(); }, 8000);
 fresh('fwd');
 if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 // Loaded: this file ran to the end.

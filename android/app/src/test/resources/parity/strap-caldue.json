@@ -32,6 +32,7 @@
    "brRate": 6,
    "brMin": 5,
    "brHaptic": "on",
+   "brLen": "grow",
    "spDur": 120,
    "spPos": "sitting",
    "haptics": "full",

@@ -20,19 +20,63 @@ const LABS = {
   spot: { n: 'Spot check', d: 'Every HRV measure at any time of day, in any position', ev: 'metrics', strap: true },
   live: { n: 'Live', d: 'Every measure as it happens; mark what you do', ev: 'live', strap: true },
 };
-// Breathing patterns: phases of [what, seconds]. Resonance follows the rate you choose (breath in 40%, out 60%).
+// Breathing patterns: phases of [what, seconds]. Resonance follows the rate you choose (breath in 40%, out 60%). Each is
+// for something, and min is the length its trial used (resonance: a common practice length, as its sheet says).
 const BREATHS = {
-  rf: { n: 'Resonance', d: 'Slow breaths at your rate, out a little longer than in', ev: 'breathe' },
-  sigh: { n: 'Cyclic sighing', d: 'Two breaths in through the nose, the second a short top-up, then a long slow breath out', ev: 'sigh' },
-  box: { n: 'Box', d: 'In, hold, out, hold, four seconds each', ev: 'sigh' },
+  rf: { n: 'Resonance', f: 'Steady heart', d: 'Slow breaths at your own rate', ev: 'breathe' },
+  long: { n: 'Long exhale', f: 'Before sleep', d: 'Three seconds in, seven out, in the evening', ev: 'evening' },
+  sigh: { n: 'Cyclic sighing', f: 'Better mood', d: 'In, a short top-up, then a long sigh out', ev: 'sigh' },
+  box: { n: 'Box', f: 'Settle', d: 'In, hold, out, hold, four seconds each', ev: 'sigh' },
+  sit: { n: 'Quiet sitting', f: 'Just sit', d: 'Mind wandered? Come back to one breath', ev: 'meditate' },
 };
+// The practice grows with you: three days at a length and the next one is a step longer; two weeks away and it eases
+// back one step. A missed day costs nothing.
+const PATH = [2, 3, 5, 10, 15], PATH_DAYS = 3, PATH_REST = 14;
+function breathPath(end = todayKey()) {
+  let lv = 0, got = 0, last = null;
+  const rest = k => { if (last && gapDays(last, k) > PATH_REST) { lv = Math.max(0, lv - 1); got = 0; } };
+  for (const k of Object.keys(S.lab).sort()) {
+    if (k > end) break;
+    const long = Math.max(0, ...S.lab[k].filter(x => x.kind === 'breathe').map(x => x.dur || 0));
+    if (!long) continue;
+    rest(k); last = k;
+    if (long >= PATH[lv] * 60 * 0.9 && ++got >= PATH_DAYS && lv < PATH.length - 1) { lv++; got = 0; }
+  }
+  rest(end);
+  return { min: PATH[lv], got, next: PATH[lv + 1] ?? null };
+}
+function breathMin() { return S.settings.brLen === 'set' ? S.settings.brMin : breathPath().min; }
+// Where you are on it, in one line.
+function pathLine() {
+  if (S.settings.brLen === 'set') return 'The length you set.';
+  const B = breathPath(), n = PATH_DAYS - B.got;
+  return B.next == null ? 'Your full length. Any day counts.' : B.got ? `${plural(n, 'more day')} like this, then ${B.next} minutes.` : `Three days like this, then ${B.next} minutes.`;
+}
+// The way of breathing that most often left you calmer, once one has been answered for four times and clearly leads.
+const FELT_MIN = 4;
+function breathBest() {
+  const by = {};
+  for (const x of labHist('breathe')) if (x.fe) (by[x.pat] ||= []).push(x.fe);
+  const L = Object.entries(by).filter(([, v]) => v.length >= FELT_MIN).map(([p, v]) => ({ p, n: v.length, c: v.filter(f => f === 3).length })).sort((a, b) => b.c / b.n - a.c / a.n)[0];
+  return L && L.c / L.n >= 0.6 ? L : null;
+}
+// The week's practice: a bubble for each day of the last seven, and what comes next.
+function breathJar() {
+  const days = range(7), on = days.map(k => (S.lab[k] || []).some(x => x.kind === 'breathe')), B = breathBest();
+  const min = Math.round(range(28).reduce((a, k) => a + (S.lab[k] || []).filter(x => x.kind === 'breathe').reduce((b, x) => b + (x.dur || 0), 0), 0) / 60);
+  return `<section class="card brjar"><div class="mh"><h2>${on[6] ? 'Done for today' : `${breathMin()} minutes today`}</h2>${why('meditate', 'Why short')}</div>
+    <div class="brweek" role="img" aria-label="${on.filter(Boolean).length} of the last 7 days">${days.map((k, i) => `<span class="${on[i] ? 'on' : ''}"><i></i>${dateLabel(k, { weekday: 'short' }).slice(0, 1)}</span>`).join('')}</div>
+    <p class="sub">${pathLine()}${min ? ` ${min} min in four weeks.` : ''}${B ? ` ${BREATHS[B.p].n} left you calmer ${B.c} of ${B.n} times.` : ''}</p></section>`;
+}
 const RF_RATES = [6.5, 6, 5.5, 5, 4.5], RF_SEG = 120;
 const ORTHO_LIE = 150, ORTHO_STAND = 150, SPOT_SETTLE = 30;
 const LIVE_MAX = 4 * 3600, LIVE_MIN = 60, LIVE_WIN = 300;   // longest session, shortest worth saving, the window a stretch is read from
 const LAB = { kind: null, phases: null, cycle: 10, segT0: 0, ph: -1, raf: 0, cue: '', tag0: 'rest', tag: 'rest', marks: [], ser: [], serAt: 0, step: 5, a1: null, a1At: 0, exp: null };
 
 function breathPhases(pat, rate) {
+  if (pat === 'long') return [['in', 3], ['out', 7]];
   if (pat === 'sigh') return [['in', 2.6], ['top', 1.2], ['out', 6.2]];
+  if (pat === 'sit') return [['rest', 12]];   // nothing to follow: the shape drifts, you breathe as you like
   if (pat === 'box') return [['in', 4], ['hold', 4], ['out', 4], ['hold2', 4]];
   const P = 60 / rate;
   return [['in', r1(P * 0.4)], ['out', r1(P * 0.6)]];
@@ -46,7 +90,7 @@ function breathAt(t, ph = LAB.phases, cyc = LAB.cycle, t0 = LAB.segT0) {
     if (x < s || i === ph.length - 1) {
       const p = clamp(x / s, 0, 1), e = 0.5 - 0.5 * Math.cos(Math.PI * p);
       const prevSize = i === 0 ? 0 : sizeAfter(i - 1, ph);
-      const size = name === 'in' ? e * (ph.some(q => q[0] === 'top') ? 0.82 : 1) : name === 'top' ? 0.82 + 0.18 * e : name === 'out' ? 1 - e : prevSize;
+      const size = name === 'in' ? e * (ph.some(q => q[0] === 'top') ? 0.82 : 1) : name === 'top' ? 0.82 + 0.18 * e : name === 'out' ? 1 - e : name === 'rest' ? 0.5 - 0.2 * Math.cos(2 * Math.PI * p) : prevSize;
       return { i, name, p, size, left: s - x };
     }
     x -= s;
@@ -54,13 +98,13 @@ function breathAt(t, ph = LAB.phases, cyc = LAB.cycle, t0 = LAB.segT0) {
   return { i: 0, name: 'in', p: 0, size: 0, left: 0 };
 }
 function sizeAfter(i, P = LAB.phases) { const n = P[i][0]; return n === 'in' ? (P.some(q => q[0] === 'top') ? 0.82 : 1) : n === 'top' ? 1 : n === 'out' ? 0 : n === 'hold' ? 1 : 0; }
-const CUE = { in: 'Breathe in', top: 'In a little more', out: 'Breathe out', hold: 'Hold', hold2: 'Hold' };
+const CUE = { in: 'Breathe in', top: 'In a little more', out: 'Breathe out', hold: 'Hold', hold2: 'Hold', rest: 'Just sit' };
 
 // ---------- running ----------
 function labStart(kind) {
   const s = S.settings;
   LAB.kind = kind; LAB.ph = -1; LAB.cue = '';
-  if (kind === 'breathe') { LAB.phases = breathPhases(s.brPat, s.brRate); LAB.total = s.brMin * 60; }
+  if (kind === 'breathe') { LAB.phases = breathPhases(s.brPat, s.brRate); LAB.total = breathMin() * 60; }
   else if (kind === 'rf') { LAB.phases = breathPhases('rf', RF_RATES[0]); LAB.total = RF_RATES.length * RF_SEG; LAB.seg = 0; }
   else if (kind === 'ortho') { LAB.phases = null; LAB.total = ORTHO_LIE + ORTHO_STAND; LAB.stood = false; }
   else if (kind === 'spot') { LAB.phases = null; LAB.total = SPOT_SETTLE + s.spDur; }
@@ -99,7 +143,7 @@ function labFrame() {
       LAB.ph = b.i;
       if (S.settings.brHaptic !== 'off') buzz(b.name === 'in' ? 'inhale' : b.name === 'out' ? 'exhale' : b.name === 'top' ? 'tick' : 'hold');
     }
-    if (cue) cue.textContent = `${CUE[b.name]} · ${Math.ceil(b.left)}`;
+    if (cue) cue.textContent = b.name === 'rest' ? CUE.rest : `${CUE[b.name]} · ${Math.ceil(b.left)}`;
   } else if (cue) cue.textContent = 'Follow the circle';
   LAB.raf = requestAnimationFrame(labFrame);
 }
@@ -117,7 +161,7 @@ function labPaint() {
   else c.textContent = `${clock(LAB.total - el)} left`;
   const ring = document.getElementById('labring'); if (ring) ring.setAttribute('stroke-dasharray', `${clamp(el / LAB.total * 100, 0, 100).toFixed(1)} 100`);
   const rs = document.getElementById('rsalive');
-  if (rs && (K === 'breathe' || K === 'rf') && HR.conn === 'on') {
+  if (rs && (K === 'breathe' || K === 'rf') && HR.conn === 'on' && !(K === 'breathe' && S.settings.brPat === 'sit')) {
     const bs = cleanBeats(Date.now() - 4 * LAB.cycle * 1000), R = bs.length > 10 ? rsaCycles(bs, LAB.segT0, LAB.cycle * 1000) : null;
     rs.textContent = R ? `Heart rate swing ${r1(R.amp)} bpm a breath` : 'Heart rate swing: after a few breaths';
   }
@@ -136,12 +180,15 @@ function labDone() {
   let rec = null, why = '';
   const all = rrSince(t0), strap = all.length >= 30;
   if (K === 'breathe') {
-    rec = { kind: 'breathe', t: t0, dur: Math.round(el), pat: s.brPat, rate: s.brPat === 'rf' ? s.brRate : r1(60 / LAB.cycle), cyc: Math.floor(el / LAB.cycle) };
+    rec = { kind: 'breathe', t: t0, dur: Math.round(el), pat: s.brPat };
+    // Sitting quietly has no pace, so it has no breath count and no swing to measure.
+    const paced = s.brPat !== 'sit';
+    if (paced) Object.assign(rec, { rate: s.brPat === 'rf' ? s.brRate : r1(60 / LAB.cycle), cyc: Math.floor(el / LAB.cycle) });
     if (strap) {
-      const m = hrvMetrics(all), R = rsaCycles(cleanBeats(t0), t0, LAB.cycle * 1000);
+      const m = hrvMetrics(all), R = paced && rsaCycles(cleanBeats(t0), t0, LAB.cycle * 1000);
       const h1 = cleanBeats(t0, t0 + 60000).map(b => b[1]), h2 = cleanBeats(end - 60000).map(b => b[1]);
       Object.assign(rec, { q: m?.q, hr: m ? r1(m.hr) : null, rmssd: m ? r1(m.rmssd) : null, rsa: R ? r1(R.amp) : null,
-        hr1: h1.length ? r1(mean(h1)) : null, hr2: h2.length ? r1(mean(h2)) : null, share: el >= 110 ? r1((rhythmShare(all, 1 / LAB.cycle) || 0) * 100) : null });
+        hr1: h1.length ? r1(mean(h1)) : null, hr2: h2.length ? r1(mean(h2)) : null, share: paced && el >= 110 ? r1((rhythmShare(all, 1 / LAB.cycle) || 0) * 100) : null });
     }
   } else if (K === 'rf') {
     const seg = RF_RATES.map((rate, i) => {
@@ -296,7 +343,7 @@ function rrExport(k, t) {
 // ---------- what a session says ----------
 function labHist(kind, before) { const out = []; for (const k of Object.keys(S.lab).sort().reverse()) S.lab[k].slice().reverse().forEach(x => { if (x.kind === kind && (!before || x.t < before)) out.push(Object.assign({ k }, x)); }); return out; }
 function labSummary(x) {
-  if (x.kind === 'breathe') return `${dur(x.dur / 60)} · ${BREATHS[x.pat]?.n || 'Breathing'}${x.pat === 'rf' ? ` ${x.rate}/min` : ''}${x.rsa != null ? ` · swing ${r1(x.rsa)} bpm` : ''}${x.hr1 != null && x.hr2 != null ? ` · ${Math.round(x.hr1)}→${Math.round(x.hr2)} bpm` : ''}`;
+  if (x.kind === 'breathe') return `${dur(x.dur / 60)} · ${BREATHS[x.pat]?.n || 'Breathing'}${x.pat === 'rf' ? ` ${x.rate}/min` : ''}${x.fe ? ` · ${['tenser', 'the same', 'calmer'][x.fe - 1]}` : ''}${x.rsa != null ? ` · swing ${r1(x.rsa)} bpm` : ''}${x.hr1 != null && x.hr2 != null ? ` · ${Math.round(x.hr1)}→${Math.round(x.hr2)} bpm` : ''}`;
   if (x.kind === 'rf') return `Best ${x.best} breaths a minute`;
   if (x.kind === 'live') return `${dur(x.dur / 60)} · ${Math.round(x.rmssd)} ms · ${Math.round(x.hr)} bpm${x.seg?.length > 1 ? ` · ${x.seg.length} stretches` : x.seg?.[0] ? ` · ${LIVETAGS[x.seg[0][0]].toLowerCase()}` : ''}`;
   if (x.kind === 'ortho') return `${Math.round(x.hrSup)}→${Math.round(x.hrStd)} bpm (${sign(x.hrStd - x.hrSup)}) · RMSSD ${Math.round(x.rmSup)}→${Math.round(x.rmStd)} ms`;
@@ -308,10 +355,11 @@ function labResult(K, rec) {
   const done = `<div class="rowb">${rid ? `<a class="ghost link" href="#rec-${rid}">Full analysis ›</a>` : ''}<span class="grow"></span><button class="solid" data-act="hrresdone">Done</button></div>`;
   if (K === 'breathe') {
     const V = rec.rsa != null ? versus(rec.rsa, prev.filter(x => x.rsa != null && x.pat === rec.pat).map(x => x.rsa)) : null;
-    return `<div class="result ok">${stampSvg}<b>${dur(rec.dur / 60)} of ${BREATHS[rec.pat]?.n.toLowerCase() || 'breathing'} saved</b>
+    const felt = `<h3>How do you feel now?</h3><div class="brfeel">${[[1, 'Tenser'], [2, 'The same'], [3, 'Calmer']].map(([v, l]) => `<button class="${rec.fe === v ? 'on' : ''}" data-act="brfeel" data-v="${v}">${l}</button>`).join('')}</div>`;
+    return `<div class="result ok">${stampSvg}<h2>${dur(rec.dur / 60)} of ${BREATHS[rec.pat]?.n.toLowerCase() || 'breathing'} saved</h2><p class="sub center">${pathLine()}</p>${felt}
       ${rec.rsa != null ? stats([[r1(rec.rsa), 'bpm swing a breath'], [rec.hr1 != null ? `${Math.round(rec.hr1)}→${Math.round(rec.hr2)}` : DASH, 'bpm, first → last min'], [rec.share != null ? `${Math.round(rec.share)}%` : DASH, 'power at your breath']])
-        : stats([[rec.cyc, 'breaths'], [r1(60 / LAB.cycle), 'a minute'], [dur(rec.dur / 60), 'in all']])}
-      ${para(rec.rsa != null ? `The swing is how far your heart rate rises on each breath in and falls on each breath out, the reflex slow breathing trains. ${V?.word ? `Against your last ${V.n} sessions it was <b>${V.word}</b>.` : ''} ${rec.share != null ? `${Math.round(rec.share)}% of all variability sat at your breathing rate: ${rec.share >= 60 ? 'heart and breath in step' : rec.share >= 35 ? 'partly in step' : 'not yet in step; smoother, slower breaths help'}.` : ''}` : 'Wear the strap next time to see your heart follow your breath.')} ${why(BREATHS[rec.pat]?.ev || 'breathe', 'Evidence')}${done}</div>`;
+        : rec.cyc ? stats([[rec.cyc, 'breaths'], [rec.rate, 'a minute'], [dur(rec.dur / 60), 'in all']]) : ''}
+      ${para(rec.rsa != null ? `The swing is how far your heart rate rises on each breath in and falls on each breath out, the reflex slow breathing trains. ${V?.word ? `Against your last ${V.n} sessions it was <b>${V.word}</b>.` : ''} ${rec.share != null ? `${Math.round(rec.share)}% of all variability sat at your breathing rate: ${rec.share >= 60 ? 'heart and breath in step' : rec.share >= 35 ? 'partly in step' : 'not yet in step; smoother, slower breaths help'}.` : ''}` : rec.pat === 'sit' ? '' : 'Wear the strap next time to see your heart follow your breath.')} ${why(BREATHS[rec.pat]?.ev || 'breathe', 'Evidence')}${done}</div>`;
   }
   if (K === 'rf') {
     const mx = Math.max(...rec.seg.map(x => x[1] || 0));
@@ -340,7 +388,7 @@ function vLab(kind) {
   const L = LABS[kind];
   if (!L) return vRecovery();
   const res = HR.result && HR.result.type === kind ? HR.result : null, running = HR.mode === kind, s = S.settings;
-  const strapLine = HR.conn === 'on' && HR.bpm != null ? '' : L.strap ? strapIdle('lab') || '' : HR.conn === 'on' ? '' : `<div class="callout lite2"><span class="sub">Optional strap: with it, your heart rate follows each breath.</span>${strapSupported() ? `<button class="ghost" data-act="hrconnect">${HR.conn === 'connecting' ? 'Connecting…' : 'Connect the strap'}</button>` : ''}</div>`;
+  const strapLine = HR.conn === 'on' && HR.bpm != null ? '' : L.strap ? strapIdle('lab') || '' : HR.conn === 'on' ? '' : `<div class="callout lite2"><span class="sub">The strap shows your heart following.</span>${strapSupported() ? `<button class="ghost" data-act="hrconnect">${HR.conn === 'connecting' ? 'Connecting…' : 'Connect the strap'}</button>` : ''}</div>`;
   let body = '';
   if (res) body = `<div data-swipe="hrresdone">${res.ok ? (res.who && res.who !== 'me' ? recResultCard(res) : labResult(kind, S.lab[res.k][res.i])) : `<div class="result bad"><b>Not saved</b><p class="sub">${esc(res.why)}</p><button class="solid wide" data-act="hrresdone">Done</button></div>`}</div>`;
   else if (kind === 'breathe' || kind === 'rf') {
@@ -348,11 +396,13 @@ function vLab(kind) {
     body = `<div class="pacer ${running ? 'run' : ''}">${running ? ring : ''}<div class="orb" id="orb" data-ph="in"><i></i><i></i><i></i></div><p class="cue" id="cue">Follow the circle</p></div>
       ${running ? `<p class="eyebrow center" id="labclock"></p>${HR.conn === 'on' ? `<div class="labhr">${liveHead()}<p class="sub center" id="rsalive">Heart rate swing: after a few breaths</p></div>` : ''}
         <button class="ghost wide" data-act="labstop">${kind === 'breathe' ? 'End now' : 'Cancel'}</button>`
-      : kind === 'breathe' ? `${seg('brpat', Object.entries(BREATHS).map(([k, b]) => [k, b.n]), s.brPat)}<p class="sub center">${BREATHS[s.brPat].d}.</p>
+      : kind === 'breathe' ? `<div class="brpats">${Object.entries(BREATHS).map(([k, b]) => `<button class="${k === s.brPat ? 'on' : ''}" data-act="brpat" data-v="${k}" data-n="${b.n}${k === 'long' && new Date().getHours() >= 20 ? ' · tonight' : ''}"><b>${b.f}</b></button>`).join('')}</div>
+        <p class="sub center brd">${BREATHS[s.brPat].d}. ${why(BREATHS[s.brPat].ev, 'Why it works')}</p>
         ${s.brPat === 'rf' ? `<h3>Breaths a minute${S.meta.rf ? ` <span class="src s-ok">yours: ${S.meta.rf.rate}</span>` : ''}</h3>${seg('brrate', [4.5, 5, 5.5, 6, 6.5, 7].map(r => [r, String(r)]), s.brRate, 'tight')}` : ''}
-        <h3>How long</h3>${seg('brmin', [2, 3, 5, 10, 15, 20].map(m => [m, `${m} min`]), s.brMin, 'tight')}
-        <h3>Feel each breath</h3>${seg('brhap', [['on', 'Vibrate'], ['off', 'Silent']], s.brHaptic, 'tight')}
-        <button class="solid wide" data-act="labgo" data-k="breathe">Start · ${s.brMin} min</button>`
+        <button class="solid wide" data-act="labgo" data-k="breathe">Start · ${breathMin()} min</button>
+        ${breathJar()}
+        <h3>How long</h3>${seg('brmin', [['grow', 'Grow'], ...[2, 3, 5, 10, 15, 20].map(m => [m, String(m)])], s.brLen === 'set' ? s.brMin : 'grow', 'tight')}
+        <h3>Feel each breath</h3>${seg('brhap', [['on', 'Vibrate'], ['off', 'Silent']], s.brHaptic, 'tight')}`
       : `${para('Lie still, strap on, and follow the circle: five rates, two minutes each.')}
         <button class="solid wide" data-act="labgo" data-k="rf" ${HR.conn === 'on' ? '' : 'disabled'}>Start · 10 min</button>`}`;
   } else if (kind === 'ortho') {
@@ -378,7 +428,7 @@ function vLab(kind) {
   }
   const hist = labHist(kind);
   return `${masthead(L.n, 'Strap lab', { before: `<button class="nav" data-act="close" aria-label="Back">${ic('back')}</button>`, after: why(L.ev, 'Evidence') })}
-    <div class="lab lab-${kind}">${running || res ? '' : `<p class="sub">${L.d}.</p>`}${running || res ? '' : strapLine}${body}${strapMsg()}
+    <div class="lab lab-${kind}">${running || res || kind === 'breathe' ? '' : `<p class="sub">${L.d}.</p>${strapLine}`}${body}${kind === 'breathe' && !running && !res ? strapLine : ''}${strapMsg()}
     ${hist.length && !running ? sec(`Your sessions · ${hist.length}`, `<ul class="list swipelist">${hist.slice(0, 40).map(x => `<li data-swipe="labdel" data-k="${x.k}" data-t="${x.t}"><button class="rowbtn" data-act="labinfo" data-k="${x.k}" data-t="${x.t}"><span class="grow"><span class="nm">${dateLabel(x.k, { weekday: 'short', day: 'numeric', month: 'short' })} · ${hm(new Date(x.t).getHours() * 60 + new Date(x.t).getMinutes())}</span><span class="sub">${labSummary(x)}</span></span><span class="chev">›</span></button></li>`).join('')}</ul>`) : ''}</div>`;
 }
 function vLabInfo(p) {
@@ -390,7 +440,7 @@ function vLabInfo(p) {
   else if (x.kind === 'live') body = liveBody(x, labHist('live', x.t));
   else if (x.kind === 'rf') body = `<div class="rfbars">${x.seg.map(([r, a]) => `<div class="${r === x.best ? 'best' : ''}"><i style="height:${a ? (a / Math.max(...x.seg.map(s => s[1] || 0)) * 100).toFixed(0) : 2}%"></i><b>${a != null ? r1(a) : DASH}</b><span>${r}</span></div>`).join('')}</div>`;
   else if (x.kind === 'ortho') body = table([trow('Lying heart rate', `${r1(x.hrSup)} bpm`), trow('Peak on standing', x.hrPeak ? `${r1(x.hrPeak)} bpm` : DASH), trow('Standing heart rate', `${r1(x.hrStd)} bpm`), trow('Rise', `${sign(x.hrStd - x.hrSup, 1)} bpm`), trow('RMSSD lying', `${r1(x.rmSup)} ms`), trow('RMSSD standing', `${r1(x.rmStd)} ms`)]);
-  else body = table([trow('Pattern', BREATHS[x.pat]?.n || DASH), trow('Rate', `${x.rate} a minute`), trow('Breaths', x.cyc), x.rsa != null ? trow('Heart-rate swing', `${r1(x.rsa)} bpm`) : '', x.hr1 != null ? trow('First → last minute', `${Math.round(x.hr1)} → ${Math.round(x.hr2)} bpm`) : '', x.share != null ? trow('Power at your breath', `${Math.round(x.share)}%`) : '']);
+  else body = table([trow('Pattern', BREATHS[x.pat]?.n || DASH), x.cyc ? trow('Rate', `${x.rate} a minute`) + trow('Breaths', x.cyc) : '', x.fe ? trow('You felt', ['tenser', 'the same', 'calmer'][x.fe - 1]) : '', x.rsa != null ? trow('Heart-rate swing', `${r1(x.rsa)} bpm`) : '', x.hr1 != null ? trow('First → last minute', `${Math.round(x.hr1)} → ${Math.round(x.hr2)} bpm`) : '', x.share != null ? trow('Power at your breath', `${Math.round(x.share)}%`) : '']);
   return `${sheetTop(`${dateLabel(p.k, { weekday: 'long', day: 'numeric', month: 'long' })} · ${hm(new Date(x.t).getHours() * 60 + new Date(x.t).getMinutes())}`, L.n, `lab-${x.t}`)}${body}
     <div class="rowb">${x.rr ? `<a class="solid link" href="#beats-l${x.t}">Explore beat by beat</a><button class="ghost" data-act="rrexp" data-k="${p.k}" data-t="${x.t}">Save as a file</button>` : ''}<span class="grow"></span><button class="danger" data-hold="labdelh" data-k="${p.k}" data-t="${x.t}">Hold to delete</button></div></aside>`;
 }
@@ -412,9 +462,10 @@ function labAct(a, el) {
     case 'livetag': liveTag(v); return true;
     case 'rrexp': rrExport(el.dataset.k, el.dataset.t); return true;
     case 'labinfo': openPop({ kind: 'labinfo', k: el.dataset.k, t: el.dataset.t }); return true;
+    case 'brfeel': { const R = HR.result, x = R?.type === 'breathe' && S.lab[R.k]?.[R.i]; if (!x) return true; x.fe = +v; save(); buzz('ok'); render(); return true; }
     case 'brpat': return set('brPat', v);
     case 'brrate': return set('brRate', +v);
-    case 'brmin': return set('brMin', +v);
+    case 'brmin': s.brLen = v === 'grow' ? 'grow' : 'set'; return v === 'grow' ? set('brLen', v) : set('brMin', +v);
     case 'brhap': return set('brHaptic', v);
     case 'spdur': return set('spDur', +v);
     case 'sppos': return set('spPos', v);

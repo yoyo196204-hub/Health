@@ -126,7 +126,8 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun vaultStats(): String = a.vault.stats()
     // The native engine's read of your data, checked against the web engine's (engine/Handover.kt)
     @JavascriptInterface fun vaultHandoverDue(): Boolean = a.vault.handoverDue()
-    @JavascriptInterface fun vaultHandover(raw: String, web: String): String = a.vault.handover(raw, web)
+    // Compared off the page's thread, which would stand still for a second or more; the answer comes as "handover".
+    @JavascriptInterface fun vaultHandover(raw: String, web: String): String { Thread { a.emit("handover", a.vault.handover(raw, web)) }.start(); return "" }
     // Copies kept before a sync, an import or a clean-up, several at once, so an undo never wipes an older one
     @JavascriptInterface fun snapAdd(json: String, sync: Boolean): String? = a.vault.snapAdd(json, sync)
     @JavascriptInterface fun snapList(): String = a.vault.snapList()
@@ -143,7 +144,7 @@ class Bridge(private val a: MainActivity) {
     // Health Connect read while the app was closed (HcSync.kt): the reads waiting, taken once, and the status
     @JavascriptInterface fun hcBgTake(): String = HcSync.take(a).toString()
     @JavascriptInterface fun hcBgInfo(): String = HcSync.info(a)
-    @JavascriptInterface fun setTheme(dark: Boolean) { a.setTheme(dark) }
+    @JavascriptInterface fun setTheme(dark: Boolean, mode: String) { a.setTheme(dark, mode) }
     @JavascriptInterface fun openZepp() = a.main.post { a.zeppIntent()?.let { try { a.startActivity(it) } catch (e: Exception) { } } }
     @JavascriptInterface fun openGadgetbridge() = a.main.post { a.gadgetbridgeIntent()?.let { try { a.startActivity(it) } catch (e: Exception) { } } }
 }

@@ -232,9 +232,11 @@ fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
     val P = LocalPalette.current; val scope = rememberCoroutineScope(); val moving = LocalMotion.current
     val scroll = rememberScrollState()
     LaunchedEffect(again) { if (again > 0) scroll.animateScrollTo(0, Springs.heavy()) }
-    // The part shown follows a tap at once; the page is told, and its answer only moves it when it differs.
-    var sub by remember { mutableStateOf(d.sub) }
-    LaunchedEffect(d.sub) { sub = d.sub }
+    // The part shown follows the pill at once; the page is told when it is let go, and catches up (Pill.kt).
+    val part = rememberPicked(d.sub); val sub = part.v
+    // Cardio's cards, kept once read, so sliding back to it shows them straight away.
+    var cardio by remember { mutableStateOf(d.cardio) }
+    LaunchedEffect(d.cardio) { d.cardio?.let { cardio = it } }
     var trend by remember { mutableStateOf(d.trend) }
     LaunchedEffect(d.trend) { trend = d.trend }
 
@@ -248,7 +250,7 @@ fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
         at[id]?.let { y -> scroll.animateScrollTo((scroll.value + y - top - 12f).roundToInt().coerceAtLeast(0), Springs.heavy()) }
         jump = null
     }
-    fun pickSub(v: String) { if (v != sub) { sub = v; go(Go.act("sub", "t" to "recovery", "v" to v)) } }
+    fun pickSub(v: String) { part.pick(v); if (v != d.sub) go(Go.act("sub", "t" to "recovery", "v" to v)) }
     fun goTo(id: String) {
         when (id) {
             "rc-hrv", "rc-rhr" -> { trend = id.removePrefix("rc-"); go(Go.act("htr", "v" to trend)); pickSub("rec") }
@@ -265,7 +267,7 @@ fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             HeartHeader(d, go, Modifier.arrive(0))
-            Seg(listOf("rec" to "Recovery", "sleep" to "Sleep", "cardio" to "Cardio"), sub, Modifier.arrive(1)) { pickSub(it) }
+            Seg(listOf("rec" to "Recovery", "sleep" to "Sleep", "cardio" to "Cardio"), sub, Modifier.arrive(1), over = { part.pick(it) }) { pickSub(it) }
             AnimatedContent(
                 targetState = sub, label = "sub",
                 transitionSpec = {
@@ -276,8 +278,8 @@ fun HeartScreen(d: HeartData, again: Int, go: (Go) -> Unit) {
             ) { s ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (s == "cardio") {
-                        // Cardio is the page's own cards, read off it; until they arrive the part shows nothing but the bar.
-                        d.cardio?.let { PgCards(it, go, from = 2) }
+                        // Cardio is the page's own cards, read off it.
+                        (d.cardio ?: cardio)?.let { PgCards(it, go, from = 2) } ?: PartWait()
                     } else if (s == "sleep") {
                         SleepCard(d.sleep, go, Modifier.mark("rc-sleep").arrive(2))
                         d.sleep.screen?.let { ScreenCard(it, go, Modifier.arrive(3)) }
@@ -352,33 +354,6 @@ private fun SyncPill(s: SyncV, go: (Go) -> Unit) {
         else Box(Modifier.size(7.dp).background(c, CircleShape))
         Spacer(Modifier.width(6.dp))
         Txt(s.t, 12.5.sp, P.ink2, FontWeight.SemiBold, lines = 1)
-    }
-}
-
-/** A row of choices on a track, with a pill that springs to the one picked. */
-@Composable
-internal fun Seg(items: List<Pair<String, String>>, cur: String, modifier: Modifier = Modifier, small: Boolean = false, pick: (String) -> Unit) {
-    val P = LocalPalette.current
-    val i = items.indexOfFirst { it.first == cur }.coerceAtLeast(0)
-    val x = remember { Animatable(i.toFloat()) }
-    LaunchedEffect(i) { x.animateTo(i.toFloat(), spring(dampingRatio = 0.7f, stiffness = 520f)) }
-    val h = if (small) 34.dp else 40.dp
-    BoxWithConstraints(modifier.fillMaxWidth().height(h).background(P.bg3, RoundedCornerShape(50)).padding(3.dp)) {
-        val w = maxWidth / items.size
-        Box(
-            Modifier.width(w).fillMaxHeight().graphicsLayer {
-                translationX = x.value * w.toPx()
-                val st = (abs(x.velocity) * 0.05f).coerceAtMost(0.25f); scaleX = 1f + st; scaleY = 1f - st * 0.3f
-                shadowElevation = if (P.dark) 0f else 2f * density; shape = RoundedCornerShape(50); clip = true
-            }.background(P.bg2)
-        )
-        Row(Modifier.fillMaxSize()) {
-            items.forEach { (v, l) ->
-                Box(Modifier.width(w).fillMaxHeight().squish(l, sink = 0.93f, tilt = 0f, haptic = "tick") { pick(v) }, contentAlignment = Alignment.Center) {
-                    Txt(l, if (small) 13.sp else 14.sp, if (v == cur) P.ink else P.soft, FontWeight.SemiBold, lines = 1)
-                }
-            }
-        }
     }
 }
 
@@ -465,7 +440,7 @@ private fun Pull(pulling: Boolean, rest: Int, onPull: () -> Unit, modifier: Modi
     }
 }
 
-private fun heartPath(s: Size): Path = Path().apply {
+internal fun heartPath(s: Size): Path = Path().apply {
     val w = s.width; val h = s.height
     moveTo(w * 0.5f, h * 0.9f)
     cubicTo(w * 0.12f, h * 0.62f, w * 0.0f, h * 0.38f, w * 0.12f, h * 0.2f)
@@ -875,7 +850,7 @@ private fun fmtV(v: Float, dp: Int): String = if (dp == 0) v.roundToInt().toStri
 private fun hmOf(m: Float): String { val x = ((m.roundToInt() % 1440) + 1440) % 1440; return "%02d:%02d".format(x / 60, x % 60) }
 
 /** Where the finger is on a chart: the nearest day, as it moves, with a detent as it crosses each one. */
-private fun Modifier.scrub(n: Int, left: () -> Float, right: () -> Float, on: (Int) -> Unit): Modifier =
+internal fun Modifier.scrub(n: Int, left: () -> Float, right: () -> Float, on: (Int) -> Unit): Modifier =
     pointerInput(n) {
         fun at(x: Float) = (((x - left()) / (right() - left()).coerceAtLeast(1f)) * (n - 1)).roundToInt().coerceIn(0, n - 1)
         detectTapGestures { on(at(it.x)) }

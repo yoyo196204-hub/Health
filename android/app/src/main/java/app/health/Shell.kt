@@ -27,6 +27,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -74,6 +75,9 @@ import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.abs
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.layout.onSizeChanged
 
 /**
  * The app's screens, drawn natively: the tab bar, Today, Food (Food.kt), Heart (Heart.kt), Insights (Insights.kt), You (You.kt),
@@ -119,10 +123,25 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
     var wide by mutableStateOf<Boolean?>(null)
     /** + was tapped and the log has not opened yet: more taps wait, so a second one cannot shut it again. */
     var opening by mutableStateOf(false)
+    /** The page has said where it is at least once: until then nothing of it is shown. */
+    var heard by mutableStateOf(false); private set
+    /** A tab was picked whose figures have not come yet: the one before stays until they do. */
+    var waiting by mutableStateOf(false)
+    private var asked: String? = null; private var askedAt = 0L
+    fun pick(id: String) { tab = id; asked = id; askedAt = android.os.SystemClock.uptimeMillis(); waiting = true }
+    /** The settings pages open on one another, the one shown last, so going back shows the one before at once. */
+    val stack = androidx.compose.runtime.mutableStateListOf<PageData>()
+    private fun stacked(p: PageData) {
+        val at = stack.indexOfFirst { it.key == p.key }
+        if (at >= 0) { while (stack.size > at + 1) stack.removeAt(stack.lastIndex); stack[at] = p } else stack.add(p)
+    }
 
     fun take(json: String) {
         val o = try { JSONObject(json) } catch (e: Exception) { return }
-        tab = o.optString("tab", tab)
+        heard = true
+        // A message sent before the page heard of the tab just picked does not pull the frame back to the old one.
+        val from = o.optString("tab", tab)
+        if (asked == null || from == asked || android.os.SystemClock.uptimeMillis() - askedAt > 3000) { tab = from; asked = null; waiting = false }
         cover = o.optBoolean("cover", false)
         if (cover) opening = false
         if (o.has("wide")) wide = o.optBoolean("wide", false)
@@ -150,23 +169,23 @@ class ShellState(private val onError: (Throwable) -> Unit = {}) {
         else { val raw = wv.toString(); if (raw != lastWatch) try { watch = WatchData.of(wv); lastWatch = raw } catch (e: Exception) { onError(e); watch = null; lastWatch = "" } }
         val pg = o.optJSONObject("page")
         if (pg == null) { page = null; lastPage = "" }
-        else { val raw = pg.toString(); if (raw != lastPage) try { page = PageData.of(pg); lastPage = raw } catch (e: Exception) { onError(e); page = null; lastPage = "" } }
-        if (tab == "food") {
+        else { val raw = pg.toString(); if (raw != lastPage) try { page = PageData.of(pg).also(::stacked); lastPage = raw } catch (e: Exception) { onError(e); page = null; lastPage = "" } }
+        if (from == "food") {
             val f = o.optJSONObject("food")
             if (f == null) { food = null; lastFood = "" }
             else { val raw = f.toString(); if (raw != lastFood) try { food = FoodData.of(f); lastFood = raw } catch (e: Exception) { onError(e); food = null; lastFood = "" } }
         }
-        if (tab == "recovery") {
+        if (from == "recovery") {
             val h = o.optJSONObject("heart")
             if (h == null) { heart = null; lastHeart = "" }
             else { val raw = h.toString(); if (raw != lastHeart) try { heart = HeartData.of(h); lastHeart = raw } catch (e: Exception) { onError(e); heart = null; lastHeart = "" } }
         }
-        if (tab == "review") {
+        if (from == "review") {
             val h = o.optJSONObject("insights")
             if (h == null) { insights = null; lastInsights = "" }
             else { val raw = h.toString(); if (raw != lastInsights) try { insights = InsightsData.of(h); lastInsights = raw } catch (e: Exception) { onError(e); insights = null; lastInsights = "" } }
         }
-        if (tab == "me") {
+        if (from == "me") {
             val h = o.optJSONObject("you")
             if (h == null) { you = null; lastYou = "" }
             else { val raw = h.toString(); if (raw != lastYou) try { you = YouData.of(h); lastYou = raw } catch (e: Exception) { onError(e); you = null; lastYou = "" } }
@@ -257,64 +276,93 @@ internal var pageBeforeBack: (() -> Unit)? = null
 
 /**
  * A page pushed over the tabs. It slides in from the right edge on a spring with a shadow down its left side, and
- * leaves the same way. A finger from the left edge pulls it back: it follows the finger, the tab under it comes
- * forward as it goes ([back], 0 to 1), and it closes if let go past a third of the way or flung.
+ * leaves the same way. The phone's back gesture pulls it: it follows the finger from either edge, the screen under it
+ * comes forward as it goes ([back], 0 to 1), and it goes for good when the phone says the gesture counts. A phone with
+ * back buttons gets the same pull from the left edge. With [under], a page was open beneath this one: that is what the
+ * pull uncovers, and only the top page moves.
  */
 @Composable
-private fun Pushed(visible: Boolean, insets: WindowInsets, back: androidx.compose.runtime.MutableState<Float>, onBack: () -> Unit, inner: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun Pushed(
+    visible: Boolean, insets: WindowInsets, back: androidx.compose.runtime.MutableState<Float>, onBack: () -> Unit, inner: Modifier = Modifier,
+    key: String = "", under: (@Composable () -> Unit)? = null, content: @Composable () -> Unit,
+) {
     val P = LocalPalette.current; val moving = LocalMotion.current; val feel = LocalFeel.current
+    val off = remember { Animatable(0f) }; val scope = rememberCoroutineScope()
+    var wide by remember { mutableStateOf(1f) }
+    val goBack by androidx.compose.runtime.rememberUpdatedState(onBack)
+    val nested by androidx.compose.runtime.rememberUpdatedState(under != null)
+    // The page beneath is up now (or this one is still here a second later): back in place, with nothing to see.
+    var left by remember { mutableStateOf(false) }; val keyLeft = remember { mutableStateOf("") }
+    LaunchedEffect(key, left, visible) { if (left && visible) { if (keyLeft.value == key) delay(1200); off.snapTo(0f); back.value = 0f; left = false } }
+    // Said in the same frame the page beneath takes over, a beat before the pull is put back to nothing.
+    val swapped = left && visible && keyLeft.value != key
+    val pulling by remember { derivedStateOf { off.value > 0.5f } }
+    fun follow(px: Float) { scope.launch { off.snapTo(px.coerceIn(0f, wide)) }; if (!nested) back.value = (px / wide).coerceIn(0f, 1f) }
+    fun leave(v: Float) {
+        keyLeft.value = key; left = true
+        // Over the tabs the page is told at once; over another page once this one is out of sight, as they share a place.
+        val told = !nested; if (told) goBack()
+        scope.launch { off.animateTo(wide, spring(dampingRatio = 1f, stiffness = 900f, visibilityThreshold = 2f), initialVelocity = v.coerceAtLeast(0f)); if (!told) goBack() }
+        if (!nested) scope.launch { Animatable(back.value).animateTo(1f, spring(dampingRatio = 1f, stiffness = 600f)) { back.value = value } }
+    }
+    fun stay(v: Float = 0f) {
+        scope.launch { off.animateTo(0f, Springs.medium(), initialVelocity = v) }
+        if (!nested) scope.launch { Animatable(back.value).animateTo(0f, Springs.medium()) { back.value = value } }
+    }
+    PredictiveBackHandler(enabled = visible) { events ->
+        var from = Float.NaN; var n = 0
+        try {
+            events.collect { e -> if (from.isNaN()) from = e.touchX; n++; if (moving) follow(abs(e.touchX - from)) }
+            if (moving && n > 0) { feel("swipe"); leave(0f) } else goBack()
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) { stay(); throw e }
+    }
     AnimatedVisibility(
         visible = visible,
         enter = if (moving) slideInHorizontally(spring(dampingRatio = 0.9f, stiffness = 520f)) { it } else fadeIn(tween(140)),
         exit = if (moving) slideOutHorizontally(spring(dampingRatio = 1f, stiffness = 650f)) { it } else fadeOut(tween(120)),
     ) {
-        val off = remember { Animatable(0f) }
-        val scope = rememberCoroutineScope()
-        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { back.value = 0f } }
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { back.value = 0f; left = false; scope.launch { off.snapTo(0f) } } }
+        Box(Modifier.fillMaxSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }) {
+        if (under != null && pulling && !swapped) Box(
+            Modifier.fillMaxSize().graphicsLayer { translationX = -size.width * 0.22f * (1f - off.value / wide) }
+                .drawWithContent { drawContent(); drawRect(Color.Black, alpha = 0.28f * (1f - off.value / wide).coerceIn(0f, 1f)) }
+                .background(P.bg).windowInsetsPadding(insets).then(inner), contentAlignment = Alignment.TopCenter,
+        ) { Box(Modifier.column()) { under() } }
         Box(
-            Modifier.fillMaxSize()
-                .graphicsLayer { translationX = off.value; shadowElevation = if (moving) 28.dp.toPx() else 0f; shape = RectangleShape; clip = false }
+            Modifier.fillMaxSize().onSizeChanged { wide = it.width.toFloat().coerceAtLeast(1f) }
+                .graphicsLayer { translationX = if (swapped) 0f else off.value; shadowElevation = if (moving) 28.dp.toPx() else 0f; shape = RectangleShape; clip = false }
                 .background(P.bg)
                 .pointerInput(moving) {
                     if (!moving) return@pointerInput
-                    // Claimed early (the first pass), so a list underneath never scrolls while the page is pulled.
+                    // Claimed early (the first pass), so a list underneath never scrolls while the page is pulled. With
+                    // gesture navigation the phone keeps this edge for itself and the pull above is used instead.
                     val edge = 24.dp.toPx(); val slop = viewConfiguration.touchSlop
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                         if (down.position.x > edge) return@awaitEachGesture
                         val vt = VelocityTracker(); vt.addPosition(down.uptimeMillis, down.position)
-                        var pulling = false; var sx = 0f
+                        var pulling = false; var sx = 0f; var up = false; var x = 0f
                         while (true) {
                             val ev = awaitPointerEvent(PointerEventPass.Initial)
                             val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-                            if (!ch.pressed) break
+                            // Taken over by the phone's own gesture: a cancel, not a letting go.
+                            if (!ch.pressed) { up = !ch.isConsumed; break }
                             val dx = ch.positionChange().x; sx += dx
                             if (!pulling) {
                                 if (sx > slop) { pulling = true; feel("tick") }
                                 else if (abs(ch.position.y - down.position.y) > slop || sx < -slop) return@awaitEachGesture
                             }
-                            if (pulling) {
-                                ch.consume(); vt.addPosition(ch.uptimeMillis, ch.position)
-                                val x = (off.value + dx).coerceIn(0f, size.width.toFloat())
-                                scope.launch { off.snapTo(x) }; back.value = x / size.width
-                            }
+                            if (pulling) { ch.consume(); vt.addPosition(ch.uptimeMillis, ch.position); x += dx; follow(x) }
                         }
                         if (!pulling) return@awaitEachGesture
                         val v = vt.calculateVelocity().x
-                        if (off.value > size.width / 3f || v > 1100f) {
-                            feel("swipe")
-                            scope.launch { off.animateTo(size.width.toFloat(), spring(dampingRatio = 1f, stiffness = 700f), initialVelocity = v.coerceAtLeast(0f)) }
-                            back.value = 1f; onBack()
-                        } else {
-                            scope.launch { off.animateTo(0f, Springs.medium(), initialVelocity = v) }
-                            scope.launch { Animatable(back.value).animateTo(0f, Springs.medium()) { back.value = value } }
-                        }
+                        if (up && (x > size.width / 3f || v > 1100f)) { feel("swipe"); leave(v) } else stay(v)
                     }
                 }
-                .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
                 .windowInsetsPadding(insets).then(inner),
             contentAlignment = Alignment.TopCenter,
         ) { Box(Modifier.column()) { content() } }
+        }
     }
 }
 
@@ -364,7 +412,7 @@ fun Shell(a: MainActivity, s: ShellState) {
             // Under a pushed page the tab it was opened from stays drawn, as it last was, so the page slides in over it
             // and a pull back shows it, never the page's own screen underneath.
             val kept = remember { mutableStateOf<String?>(null) }
-            val stay = pushedUp || depth > 0.01f
+            val stay = pushedUp || depth > 0.01f || (s.waiting && !s.cover)
             if (which != null) kept.value = which else if (!stay) kept.value = null
             val under = which ?: kept.value.takeIf { stay }
             val kToday = remember { mutableStateOf<TodayData?>(null) }; s.today?.let { kToday.value = it }
@@ -372,6 +420,19 @@ fun Shell(a: MainActivity, s: ShellState) {
             val kHeart = remember { mutableStateOf<HeartData?>(null) }; s.heart?.let { kHeart.value = it }
             val kIns = remember { mutableStateOf<InsightsData?>(null) }; s.insights?.let { kIns.value = it }
             val kYou = remember { mutableStateOf<YouData?>(null) }; s.you?.let { kYou.value = it }
+            // Before the page has said anything there is nothing right to show of it: a quiet heart instead, on the
+            // app's own colour, so a start goes straight from the icon to your Today with no half-made screen between.
+            var late by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) { delay(15_000); late = true }
+            BootCover(under == null && !s.heard && !late)
+
+            // Back: the pages and sheets above put themselves away; here, with none up, it is the page's own way back.
+            // On Today with nothing up it is left to the phone, which shows its home screen behind as you pull.
+            val leaving = remember { Animatable(0f) }
+            PredictiveBackHandler(enabled = s.heard && (s.cover || wide || s.tab != "today")) { events ->
+                try { events.collect { e -> if (s.motion) leaving.snapTo(e.progress) }; a.goBack() }
+                finally { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { leaving.animateTo(0f, Springs.medium()) } }
+            }
             AnimatedVisibility(
                 visible = under != null,
                 enter = fadeIn(spring(stiffness = 700f)) + scaleIn(Springs.medium(), initialScale = 0.98f),
@@ -379,7 +440,7 @@ fun Shell(a: MainActivity, s: ShellState) {
             ) {
                 // Over the page: it takes every touch, so none reaches the page drawn underneath.
                 Box(Modifier.fillMaxSize()
-                    .graphicsLayer { val k = depth * (1f - back.value); translationX = -size.width * 0.22f * k; scaleX = 1f - 0.04f * k; scaleY = scaleX }
+                    .graphicsLayer { val k = depth * (1f - back.value); translationX = -size.width * 0.22f * k; scaleX = 1f - 0.04f * k - 0.06f * leaving.value; scaleY = scaleX }
                     .drawWithContent { drawContent(); val k = depth * (1f - back.value); if (k > 0.01f) drawRect(Color.Black, alpha = 0.28f * k) }
                     .background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
                     .windowInsetsPadding(bars), contentAlignment = Alignment.TopCenter) { Box(Modifier.column()) {
@@ -427,10 +488,9 @@ fun Shell(a: MainActivity, s: ShellState) {
                 visible = !s.cover && !keyboard && !wide, modifier = Modifier.align(Alignment.BottomCenter),
                 enter = slideInVertically(Springs.medium()) { it } + fadeIn(), exit = slideOutVertically(tween(160)) { it } + fadeOut(tween(160)),
             ) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) { Box(Modifier.widthIn(max = 560.dp).fillMaxWidth()) { TabBar(s.tab) { id ->
-                    if (id == s.tab) s.again++ else s.tab = id
-                    a.goTab(id)
-                } } }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) { Box(Modifier.widthIn(max = 560.dp).fillMaxWidth()) { TabBar(s.tab, { id ->
+                    if (id == s.tab) s.again++ else s.pick(id)
+                }, { id -> a.goTab(id) }) } }
             }
 
             // Adding food, over the page's own add page, which stays underneath for its forms and sheets.
@@ -468,13 +528,28 @@ fun Shell(a: MainActivity, s: ShellState) {
 
             // A settings page. Opening another one slides it in; its own changes redraw in place.
             val page = s.page
-            Pushed(page != null && !wide, bars, back, { pageBeforeBack?.invoke(); a.go(Go.act("close")) }, Modifier.imePadding()) {
+            // Going back slides the other way, and a page pulled away with a finger has the one before already behind it.
+            LaunchedEffect(page == null) { if (page == null) { delay(500); s.stack.clear() } }
+            val pulled = remember { mutableStateOf(false) }; val deep = remember { mutableIntStateOf(0) }
+            val prev = s.stack.getOrNull(s.stack.size - 2)
+            Pushed(
+                page != null && !wide, bars, back, { pulled.value = true; pageBeforeBack?.invoke(); a.go(Go.act("close")) }, Modifier.imePadding(),
+                key = page?.key ?: "", under = prev?.takeIf { page != null }?.let { d -> { CompositionLocalProvider(LocalMotion provides false) { PageScreen(d, {}, peek = true) } } },
+            ) {
                 val shown = remember { mutableStateOf<PageData?>(null) }
                 if (page != null) shown.value = page
                 val pd = shown.value
                 if (pd != null) AnimatedContent(pd, transitionSpec = {
-                    (slideInHorizontally(Springs.medium()) { it / 4 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { -it / 6 } + fadeOut(tween(120)))
-                }, contentKey = { it.key }, label = "page") { d -> PageScreen(d) { g -> a.go(g) } }
+                    val dir = if (s.stack.size >= deep.intValue) 1 else -1
+                    deep.intValue = s.stack.size
+                    if (dir < 0 && pulled.value) androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+                    else (slideInHorizontally(Springs.medium()) { dir * it / 4 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(tween(180)) { -dir * it / 6 } + fadeOut(tween(120)))
+                }, contentKey = { it.key }, label = "page") { d ->
+                    // One uncovered by a pull was on screen already: it does not arrive a second time.
+                    var seen by remember { mutableStateOf(pulled.value) }
+                    LaunchedEffect(d.key) { pulled.value = false; deep.intValue = s.stack.size; seen = false }
+                    CompositionLocalProvider(LocalMotion provides (s.motion && !seen)) { PageScreen(d, { g -> a.go(g) }) }
+                }
             }
 
             // Over the screen and its tab bar: the weigh-in, the waist and the log.
@@ -492,11 +567,11 @@ fun Shell(a: MainActivity, s: ShellState) {
  * like a drop of liquid, and takes on the colour of the tab it lands on; the icon it lands on hops.
  */
 @Composable
-private fun TabBar(current: String, pick: (String) -> Unit) {
+private fun TabBar(current: String, over: (String) -> Unit, pick: (String) -> Unit) {
     val P = LocalPalette.current
-    val i = TABS.indexOfFirst { it.id == current }
-    val x = remember { Animatable(maxOf(0, i).toFloat()) }
-    LaunchedEffect(i) { if (i >= 0) x.animateTo(i.toFloat(), spring(dampingRatio = 0.62f, stiffness = 380f)) }
+    val chosen = rememberPicked(current)
+    val i = TABS.indexOfFirst { it.id == chosen.v }
+    val pill = rememberPill(i); val x = pill.x
     val shown by animateFloatAsState(if (i >= 0) 1f else 0f, Springs.medium(), label = "pill")
     val tint by animateColorAsState(TABS.getOrNull(i)?.colour?.invoke(P) ?: P.accent, Springs.medium(), label = "tint")
     BoxWithConstraints(
@@ -511,7 +586,8 @@ private fun TabBar(current: String, pick: (String) -> Unit) {
                 scaleX = (1f + stretch) * shown; scaleY = (1f - stretch * 0.3f) * shown; alpha = shown
             }, contentAlignment = Alignment.Center,
         ) { Box(Modifier.width(62.dp).height(34.dp).background(tint.copy(alpha = 0.15f), RoundedCornerShape(17.dp))) }
-        Row(Modifier.fillMaxSize()) {
+        // The same slide as every other pill (Pill.kt): the screen changes as it crosses a tab.
+        Row(Modifier.fillMaxSize().pillSlide(pill, TABS.size, over = { TABS[it].id.let { id -> chosen.pick(id); over(id) } }, done = { pick(TABS[it].id) })) {
             TABS.forEachIndexed { j, t ->
                 val on = j == i
                 val hop = remember { Animatable(1f) }
@@ -519,7 +595,7 @@ private fun TabBar(current: String, pick: (String) -> Unit) {
                 val col by animateColorAsState(if (on) t.colour(P) else P.soft, Springs.medium(), label = "tab")
                 val ink by animateColorAsState(if (on) P.ink else P.soft, Springs.medium(), label = "label")
                 Column(
-                    Modifier.width(w).fillMaxHeight().squish(t.label, sink = 0.86f, tilt = 0f, haptic = "tick") { pick(t.id) },
+                    Modifier.width(w).fillMaxHeight().squish(t.label, sink = 0.86f, tilt = 0f, haptic = "tick") { chosen.pick(t.id); over(t.id); pick(t.id) },
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                 ) {
                     Icon(t.icon, col, 23.dp, if (on) 2.1f else 1.8f, Modifier.graphicsLayer { scaleX = hop.value; scaleY = hop.value; translationY = if (on) -1.5f * density else 0f })
@@ -527,6 +603,22 @@ private fun TabBar(current: String, pick: (String) -> Unit) {
                     BasicText(t.label, style = TextStyle(color = ink, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp))
                 }
             }
+        }
+    }
+}
+
+/** The app starting: nothing but its own colour and, if it takes a moment, a small heart beating until Today is ready. */
+@Composable
+private fun BoxScope.BootCover(on: Boolean) {
+    val P = LocalPalette.current; val moving = LocalMotion.current
+    AnimatedVisibility(on, Modifier.matchParentSize(), enter = androidx.compose.animation.EnterTransition.None, exit = fadeOut(tween(260, 120))) {
+        val show = remember { Animatable(0f) }; val beat = remember { Animatable(1f) }
+        LaunchedEffect(Unit) {
+            delay(350); show.animateTo(1f, tween(300))
+            while (moving) { beat.animateTo(1.16f, tween(130)); beat.animateTo(1f, tween(260)); delay(610) }
+        }
+        Box(Modifier.fillMaxSize().background(P.bg).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }, contentAlignment = Alignment.Center) {
+            androidx.compose.foundation.Canvas(Modifier.size(30.dp).graphicsLayer { scaleX = beat.value; scaleY = scaleX; alpha = show.value * 0.9f }) { drawPath(heartPath(size), P.heart) }
         }
     }
 }

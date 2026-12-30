@@ -49,7 +49,7 @@ import kotlin.math.sin
 // ---------- a running session, drawn by the shell every frame: the breathing orb and the live heart (native.js pgOrb, pgHr) ----------
 
 class OrbData(val ph: List<Pair<String, Float>>, val cyc: Float, val t0: Long, val run: Boolean, val cue: Map<String, String>,
-              val idle: String, val r0: Long, val rs: Float)
+              val idle: String, val r0: Long, val rs: Float, val pat: String = "", val pet: Boolean = false, val nb: Long = 0, val rr: Float = 0f)
 class HrWave(val p: List<Pair<Long, Float>>, val span: Float, val zl: List<Float>)
 class HrData(val v: String, val s: String, val nb: Long, val rr: Float, val w: HrWave?)
 
@@ -58,7 +58,7 @@ internal fun orbOf(o: JSONObject): OrbData {
         a.optJSONArray(j)?.let { x -> x.optString(0) to x.optDouble(1, 0.0).toFloat() }?.takeIf { it.second > 0f } } }
     val cue = o.optJSONObject("cue")?.let { c -> c.keys().asSequence().associateWith { c.optString(it) } } ?: emptyMap()
     return OrbData(ph, ph.sumOf { it.second.toDouble() }.toFloat(), o.optLong("t0"), o.optBoolean("run"), cue, o.optString("idle"),
-        o.optLong("r0"), o.optDouble("rs", 0.0).toFloat())
+        o.optLong("r0"), o.optDouble("rs", 0.0).toFloat(), o.optString("pat"), o.optBoolean("pet"), o.optLong("nb"), o.optDouble("rr", 0.0).toFloat())
 }
 
 internal fun hrOf(o: JSONObject): HrData {
@@ -76,7 +76,7 @@ class Breath(val name: String, val p: Float, val size: Float, val left: Float)
 
 internal fun breathAt(t: Long, ph: List<Pair<String, Float>>, cyc: Float, t0: Long): Breath? {
     if (ph.isEmpty() || cyc <= 0f) return null
-    var x = ((t - t0) / 1000f) % cyc
+    var x = (((t - t0) / 1000.0) % cyc).toFloat()   // in doubles: a float has no room for a clock
     if (x < 0) x += cyc
     val top = ph.any { it.first == "top" }
     fun after(i: Int) = when (ph[i].first) { "in" -> if (top) 0.82f else 1f; "top" -> 1f; "out" -> 0f; "hold" -> 1f; else -> 0f }
@@ -84,7 +84,7 @@ internal fun breathAt(t: Long, ph: List<Pair<String, Float>>, cyc: Float, t0: Lo
         val (name, s) = ph[i]
         if (x < s || i == ph.lastIndex) {
             val p = (x / s).coerceIn(0f, 1f); val e = 0.5f - 0.5f * cos(PI.toFloat() * p)
-            val size = when (name) { "in" -> e * (if (top) 0.82f else 1f); "top" -> 0.82f + 0.18f * e; "out" -> 1f - e; else -> if (i == 0) 0f else after(i - 1) }
+            val size = when (name) { "in" -> e * (if (top) 0.82f else 1f); "top" -> 0.82f + 0.18f * e; "out" -> 1f - e; "rest" -> 0.5f - 0.2f * cos(2 * PI.toFloat() * p); else -> if (i == 0) 0f else after(i - 1) }
             return Breath(name, p, size, s - x)
         }
         x -= s
@@ -94,7 +94,7 @@ internal fun breathAt(t: Long, ph: List<Pair<String, Float>>, cyc: Float, t0: Lo
 
 /** The wall clock, ticking every frame while things move, and four times a second when they do not. */
 @Composable
-private fun liveClock(): State<Long> {
+internal fun liveClock(): State<Long> {
     val moving = LocalMotion.current
     return produceState(System.currentTimeMillis(), moving) {
         while (true) {
@@ -112,13 +112,14 @@ fun LiveOrb(o: OrbData) {
     val moving = LocalMotion.current
     val now by liveClock()
     val b = breathAt(now, o.ph, o.cyc, o.t0)
-    val idleSize = if (moving) 0.75f + 0.25f * sin(now / 1900f) else 0.6f
+    val idleSize = if (moving) 0.75f + 0.25f * sin((now % 3_600_000L) / 1900f) else 0.6f
     val size = b?.size ?: idleSize
     val s = 0.42f + 0.58f * size
     val tint = lerp(P.sleep, P.accent, size)
     val prog = if (o.run && o.r0 > 0 && o.rs > 0f) ((now - o.r0) / 1000f / o.rs).coerceIn(0f, 1f) else -1f
     val cue = b?.let { o.cue[it.name] }?.takeIf { it.isNotEmpty() }
     val line = when {
+        b?.name == "rest" -> cue ?: ""
         cue != null && b != null -> "$cue · ${ceil(b.left.toDouble()).toInt().coerceAtLeast(1)}"
         b != null && o.cue.isEmpty() -> ""
         else -> o.idle
@@ -134,8 +135,8 @@ fun LiveOrb(o: OrbData) {
             drawCircle(Brush.radialGradient(listOf(lerp(tint, Color.White, 0.35f), tint), Offset(c.x - r * 0.3f, c.y - r * 0.35f), r * 1.4f), r, c)
             drawCircle(Color.White.copy(alpha = 0.18f), r * 0.38f, Offset(c.x - r * 0.32f, c.y - r * 0.34f))
             if (moving) for (k in 0 until 3) {
-                val a = now / 1000f * (0.7f + 0.15f * k) + k * 2.094f
-                val rr = r * (1.16f + 0.06f * sin(now / 700f + k))
+                val a = (now % 3_600_000L) / 1000f * (0.7f + 0.15f * k) + k * 2.094f
+                val rr = r * (1.16f + 0.06f * sin((now % 3_600_000L) / 700f + k))
                 drawCircle(tint.copy(alpha = 0.55f), (2.5f + k).dp.toPx(), Offset(c.x + cos(a) * rr, c.y + sin(a) * rr))
             }
         }

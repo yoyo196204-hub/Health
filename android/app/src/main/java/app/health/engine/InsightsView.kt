@@ -197,7 +197,7 @@ class InsightsView(val F: Facts) {
         if (d.sub != "brief" && d.sub != "body") return null
         val parts = listOf(listOf("brief", "Brief"), listOf("body", "Body"), listOf("long", "Long run")) + if (linksHold()) listOf(listOf("links", "Links")) else emptyList()
         return linkedMapOf(
-            "sub" to d.sub, "parts" to parts, "due" to null,
+            "sub" to d.sub, "parts" to parts, "due" to null, "page" to null, "deep" to "",
             "checks" to linkedMapOf("bad" to (d.ck.bad > 0), "t" to "Data checks", "s" to Words.checksLine(d.ck.ok, d.ck.bad, d.ck.look, d.ck.na, true)),
             "brief" to brief(), "body" to body(),
         )
@@ -241,7 +241,9 @@ class InsightsView(val F: Facts) {
                     tile("#set-records", "All data", "See or change", "list"),
                     tile("#set-data", "Backup", bk, "box", stale || (!d.native && exported == null)))),
                 linkedMapOf("h" to "App", "tiles" to listOf(
-                    tile("#set-app", "Settings", if (d.native) "Reminders ${if (remind) "on" else "off"}" else "Feel, updates", "gear", d.updateDue),
+                    tile("#set-feel", "Look and feel", "${mapOf("system" to "As the phone", "light" to "Light", "dark" to "Dark")[set["theme"]]} theme", "gear"),
+                    tile("#set-remind", "Reminders", if (!d.native) "In the Android app" else if (remind) "On" else "Off", "bell"),
+                    tile("#set-update", "Updates", if (d.updateDue) "New version to get" else "Build ${d.build}", "update", d.updateDue),
                     tile("#set-evid", "Evidence", "${R.evidLv.size} topics", "book"))),
             ),
             "build" to if (d.native) "Health ${d.version}, build ${d.build}. The internet is used only to check GitHub for updates: nothing you log leaves this phone." else "Build ${d.build}. Everything stays on this device.",

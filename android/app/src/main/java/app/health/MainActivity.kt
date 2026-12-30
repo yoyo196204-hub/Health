@@ -18,7 +18,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
-import androidx.activity.OnBackPressedCallback
 import androidx.compose.ui.platform.ComposeView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
@@ -83,6 +82,8 @@ class MainActivity : ComponentActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Light or dark as chosen in the app, from the first frame: the phone's own setting is only the default.
+        shell.dark = nightNow()
         super.onCreate(savedInstanceState)
         Crash.install(this)
         shortcuts()
@@ -100,10 +101,10 @@ class MainActivity : ComponentActivity() {
 
         // Draw edge to edge, and pad the page by the system bars and the keyboard so nothing hides behind them.
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        shell.dark = night
+        val night = shell.dark
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(paper(night)))
         web = WebView(this)
-        web.setBackgroundColor(if (night) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
+        web.setBackgroundColor(paper(night))
         // The page is an ordinary view, and the native frame (Shell.kt) a layer over it, clear wherever it draws nothing.
         // Drawn inside that layer instead, the page reached the screen only while the layer itself was moving: a sheet
         // rising or a page-drawn tab opening stopped part way once the native screen had faded out.
@@ -124,7 +125,7 @@ class MainActivity : ComponentActivity() {
             v.setPadding(b.left, b.top, b.right, b.bottom); ins
         }
         root = FrameLayout(this).apply {
-            setBackgroundColor(if (night) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
+            setBackgroundColor(paper(night))
             addView(page, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, android.view.Gravity.CENTER_HORIZONTAL))
             addView(ComposeView(this@MainActivity).apply { setContent { Shell(this@MainActivity, shell) } }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         }
@@ -171,13 +172,6 @@ class MainActivity : ComponentActivity() {
         }
         web.addJavascriptInterface(Bridge(this), "HealthNative")
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (web.canGoBack()) web.goBack()
-                else { isEnabled = false; onBackPressedDispatcher.onBackPressed(); isEnabled = true }
-            }
-        })
 
         if (savedInstanceState == null) web.loadUrl("https://$HOST/www/index.html")
         else web.restoreState(savedInstanceState)
@@ -273,13 +267,44 @@ class MainActivity : ComponentActivity() {
         return """{"ringer":"${ringer()}","media":$m,"mediaMax":$mx}"""
     }
 
-    /** The page chose light or dark: match the status bar icons and the background behind the page. */
-    fun setTheme(dark: Boolean) = main.post {
+    // ---------- light or dark ----------
+    private val look by lazy { getSharedPreferences("look", MODE_PRIVATE) }
+    private fun paper(dark: Boolean) = if (dark) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt()
+    /** The theme picked in the app the last time it ran, or the phone's own. */
+    private fun nightNow(): Boolean = when (look.getString("theme", "system")) {
+        "light" -> false; "dark" -> true
+        else -> (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    }
+    private fun paint(dark: Boolean) {
         shell.dark = dark
-        web.setBackgroundColor(if (dark) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
-        root.setBackgroundColor(if (dark) 0xFF0C0C0B.toInt() else 0xFFF6F5F2.toInt())
+        web.setBackgroundColor(paper(dark)); root.setBackgroundColor(paper(dark))
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(paper(dark)))
         WindowInsetsControllerCompat(window, window.decorView).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
     }
+    /**
+     * The page chose light, dark or the phone's own ([mode]). It is kept, and Android is told too (12 and later), so the
+     * very first picture of the next start, which Android draws before any of the app runs, already has the right colour.
+     */
+    fun setTheme(dark: Boolean, mode: String) = main.post {
+        val m = if (mode == "light" || mode == "dark") mode else "system"
+        val told = look.getString("told", "")
+        look.edit().putString("theme", m).putString("told", m).apply()
+        if (told != m && android.os.Build.VERSION.SDK_INT >= 31) try {
+            (getSystemService(UI_MODE_SERVICE) as android.app.UiModeManager).setApplicationNightMode(when (m) {
+                "light" -> android.app.UiModeManager.MODE_NIGHT_NO; "dark" -> android.app.UiModeManager.MODE_NIGHT_YES; else -> android.app.UiModeManager.MODE_NIGHT_AUTO })
+        } catch (e: Exception) { Crash.note(this, e) }
+        paint(if (m == "system") nightNow() else dark)
+    }
+    /** The phone went light or dark while the app is open: followed only when the app is set to follow it. */
+    override fun onConfigurationChanged(c: Configuration) {
+        super.onConfigurationChanged(c)
+        val dark = nightNow()
+        if (dark != shell.dark) paint(dark)
+        if (look.getString("theme", "system") == "system") emit("night", JSONObject().put("dark", dark).toString())
+    }
+
+    /** Back, where the frame has nothing of its own to put away: the page's own way back, or Today. */
+    fun goBack() { if (web.canGoBack()) web.goBack() else goTab("today") }
 
     override fun onDestroy() {
         Acts.listener = null

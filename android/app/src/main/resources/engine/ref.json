@@ -385,8 +385,10 @@
   "brPat": {
    "allowed": [
     "rf",
+    "long",
     "sigh",
-    "box"
+    "box",
+    "sit"
    ],
    "def": "rf"
   },
@@ -418,6 +420,13 @@
     "off"
    ],
    "def": "on"
+  },
+  "brLen": {
+   "allowed": [
+    "grow",
+    "set"
+   ],
+   "def": "grow"
   },
   "spDur": {
    "allowed": [
@@ -2814,7 +2823,9 @@
   "strapdata": 2,
   "metrics": 2,
   "breathe": 2,
+  "evening": 2,
   "sigh": 2,
+  "meditate": 2,
   "rf": 2,
   "ortho": 3,
   "live": 2,

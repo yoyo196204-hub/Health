@@ -434,7 +434,7 @@ const ORB = { raf: 0, el: null, size: 0.5 };
 function orbPacer(now) {
   const s = S.settings;
   if (s.amPace !== 'on' || !motionOK()) return null;
-  const ph = breathPhases(s.brPat, s.brRate), cyc = ph.reduce((a, p) => a + p[1], 0);
+  const ph = breathPhases(s.brPat === 'sit' ? 'rf' : s.brPat, s.brRate), cyc = ph.reduce((a, p) => a + p[1], 0);
   return breathAt(now, ph, cyc, HR.t0 + SETTLE * 1000).size;
 }
 function orbFrame(now) {

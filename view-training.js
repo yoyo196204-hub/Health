@@ -210,7 +210,7 @@ function cardioWeekBar() {
   return `<div class="cwk"><div class="cwkh"><b class="num">${Math.round(A.who)}</b><span class="sub">of 150 active min this week · ${Math.round(A.mod)} moderate + ${Math.round(A.vig)} vigorous ×2</span></div>
     <span class="pmeter"><i class="${A.who >= 150 ? 'ok' : ''}" style="width:${pct.toFixed(0)}%"></i></span>
     <p class="sub small">${A.who >= 150 ? '<b>The WHO aim is met</b> for this week. More still helps, up to about 300.'
-      : `<b>${Math.round(150 - A.who)} min to go:</b> about ${Math.ceil((150 - A.who) / 30)} brisk 30-minute walks above ${H.zones[0]} bpm.`}</p></div>`;
+      : `<b>${Math.round(150 - A.who)} min to go:</b> ${150 - A.who <= 30 ? 'one short brisk walk' : `about ${Math.ceil((150 - A.who) / 30)} brisk 30-minute walks`} above ${H.zones[0]} bpm.`}</p></div>`;
 }
 function cardioHeart() {
   return `${sec('Cardio, 14 days', part(cardioWeekBar) + part(cardioList) + strapBlock('workout') + strapMsg() + '<div class="rowb"><button class="ghost" data-act="cardioadd">Log cardio by hand</button></div>', { why: ['zones', 'Zones'] })}

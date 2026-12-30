@@ -15,7 +15,6 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,6 +30,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -65,6 +66,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import java.text.NumberFormat
 import java.time.LocalDate
 import kotlin.math.PI
@@ -142,7 +144,7 @@ private fun Header(d: TodayData, go: (Go) -> Unit, modifier: Modifier) {
             Txt(d.greet, 29.sp, P.ink, FontWeight.Bold, spacing = (-0.4).sp)
             Txt(d.date, 14.sp, P.soft, FontWeight.Medium)
         }
-        if (d.pet) Pet(d.rec.z, d.sleep.f, Modifier.padding(end = 10.dp))
+        if (d.pet) Pet(d.rec.z, d.sleep.f, d.meals.count { it.n > 0 } + (if (d.weightToday != null) 1 else 0) + (if (d.rec.z in listOf("go", "care", "easy")) 1 else 0), go, Modifier.padding(end = 10.dp))
         YouButton(go)
     }
 }
@@ -308,48 +310,71 @@ private fun Meals(meals: List<MealV>, go: (Go) -> Unit, modifier: Modifier) {
 }
 
 /**
- * What your data says, one finding at a time. Drag it aside and let go: past a third of the way, or flung, it flies
- * off and the next rises from behind; short of that it springs back. A tap opens where it is explained.
+ * What your data says, as a ring of cards with no last one. Slide a card left and the next comes up, right and the one
+ * before does; past a quarter of the way, or flung, it flies off. The card behind is already the one that comes
+ * forward, so nothing is swapped, and the next slide can start before the last card has left.
  */
 @Composable
 private fun Deck(items: List<InsightV>, go: (Go) -> Unit, modifier: Modifier) {
-    val P = LocalPalette.current; val feel = LocalFeel.current; val scope = rememberCoroutineScope()
+    val feel = LocalFeel.current; val scope = rememberCoroutineScope()
     val n = items.size
-    val start = remember(n) { LocalDate.now().dayOfMonth % n }
-    var i by remember(n) { mutableIntStateOf(0) }
-    val dx = remember { Animatable(0f) }; val rise = remember { Animatable(1f) }
-    BoxWithConstraints(modifier.fillMaxWidth().pointerInput(n) {
+    // Counted without end, either way; the card is the count around the ring.
+    var top by remember { mutableIntStateOf(LocalDate.now().dayOfMonth) }
+    fun card(k: Int) = items[Math.floorMod(k, n)]
+    val dx = remember { Animatable(0f) }
+    // How far the front card has come forward from behind the last one: 1 at rest.
+    val rise = remember { Animatable(1f) }
+    var gone by remember { mutableStateOf<Pair<InsightV, Float>?>(null) }
+    val away = remember { Animatable(0f) }
+    Box(modifier.fillMaxWidth().pointerInput(n) {
         if (n < 2) return@pointerInput
-        val vt = VelocityTracker()
-        val w = size.width.toFloat()
+        val vt = VelocityTracker(); val w = size.width.toFloat()
+        var x = 0f
         detectHorizontalDragGestures(
-            onDragStart = { vt.resetTracking() },
+            onDragStart = { vt.resetTracking(); x = dx.value },
             onDragEnd = {
                 val v = vt.calculateVelocity().x
-                scope.launch {
-                    if (abs(dx.value) > w * 0.3f || abs(v) > 900f * density) {
-                        feel("swipe")
-                        val dir = if (dx.value != 0f) sign(dx.value) else sign(v)
-                        dx.animateTo(dir * w * 1.3f, spring(dampingRatio = 1f, stiffness = 260f), initialVelocity = v)
-                        i += 1; dx.snapTo(0f); rise.snapTo(0.9f); rise.animateTo(1f, Springs.bouncy())
-                    } else dx.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = 380f), initialVelocity = v)
-                }
+                val flung = abs(v) > 700f * density && (x == 0f || sign(v) == sign(x))
+                if (x != 0f && (abs(x) > w * 0.25f || flung)) {
+                    feel("swipe")
+                    val dir = sign(x); val at = x; val p = (abs(x) / w).coerceIn(0f, 1f)
+                    val leaving = card(top); x = 0f
+                    scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                        away.snapTo(at); rise.snapTo(p); dx.snapTo(0f)
+                        gone = leaving to dir; top += if (dir < 0) 1 else -1
+                        launch { rise.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 320f)) }
+                        away.animateTo(dir * w * 1.25f, spring(dampingRatio = 1f, stiffness = 240f), initialVelocity = v)
+                        gone = null
+                    }
+                } else scope.launch { dx.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = 420f), initialVelocity = v) }
             },
-            onDragCancel = { scope.launch { dx.animateTo(0f, Springs.bouncy()) } },
+            onDragCancel = { scope.launch { dx.animateTo(0f, Springs.medium()) } },
         ) { change, amount ->
-            change.consume(); vt.addPosition(change.uptimeMillis, change.position)
-            scope.launch { dx.snapTo(dx.value + amount) }
+            change.consume(); vt.addPosition(change.uptimeMillis, change.position); x += amount
+            scope.launch { dx.snapTo(x) }
         }
     }) {
-        val w = constraints.maxWidth.toFloat().coerceAtLeast(1f)
-        val cur = items[(start + i) % n]
-        if (n > 1) InsightCard(items[(start + i + 1) % n], "", Modifier.graphicsLayer {
-            val p = (abs(dx.value) / w).coerceIn(0f, 1f)
-            scaleX = 0.93f + 0.07f * p; scaleY = scaleX; alpha = 0.45f + 0.55f * p; translationY = (1f - p) * 10f * density
-        }, null)
-        InsightCard(cur, if (n > 1) "${i % n + 1} of $n" else "", Modifier.graphicsLayer {
-            translationX = dx.value; rotationZ = dx.value / w * 9f; scaleX = rise.value; scaleY = rise.value
+        // As tall as the tallest card, always, so nothing below moves as they turn.
+        items.forEach { InsightCard(it, "", Modifier.graphicsLayer { alpha = 0f }.clearAndSetSemantics { }, null) }
+        // Behind: the one a slide this way brings.
+        if (n > 1) {
+            val next by remember { derivedStateOf { if (dx.value > 0f) -1 else 1 } }
+            InsightCard(card(top + next), "", Modifier.matchParentSize().graphicsLayer {
+                val p = (abs(dx.value) / size.width.coerceAtLeast(1f)).coerceIn(0f, 1f)
+                scaleX = 0.93f + 0.07f * p; scaleY = scaleX; alpha = (0.45f + 0.55f * p) * rise.value.coerceIn(0f, 1f); translationY = (1f - p) * 10f * density
+            }.clearAndSetSemantics { }, null)
+        }
+        val cur = card(top)
+        InsightCard(cur, if (n > 1) "${Math.floorMod(top, n) + 1} of $n" else "", Modifier.matchParentSize().graphicsLayer {
+            val r = rise.value
+            translationX = dx.value; rotationZ = dx.value / size.width.coerceAtLeast(1f) * 7f
+            scaleX = 0.93f + 0.07f * r; scaleY = scaleX; alpha = (0.45f + 0.55f * r).coerceIn(0f, 1f); translationY = (1f - r) * 10f * density
         }) { go(Go.href(cur.href)) }
+        gone?.let { (x, _) ->
+            InsightCard(x, "", Modifier.matchParentSize().graphicsLayer {
+                translationX = away.value; rotationZ = away.value / size.width.coerceAtLeast(1f) * 7f
+            }.clearAndSetSemantics { }, null)
+        }
     }
 }
 

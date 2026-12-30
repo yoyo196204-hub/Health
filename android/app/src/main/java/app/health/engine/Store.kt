@@ -216,7 +216,7 @@ object Store {
         "t" to listOf(1e12, 1e13), "dur" to listOf(10.0, 36000.0), "rate" to listOf(1.0, 30.0), "cyc" to listOf(0.0, 2000.0), "q" to listOf(0.0, 100.0),
         "hr" to listOf(25.0, 220.0), "rmssd" to listOf(1.0, 400.0), "sd" to listOf(1.0, 400.0), "rsa" to listOf(0.0, 120.0),
         "hr1" to listOf(25.0, 220.0), "hr2" to listOf(25.0, 220.0), "share" to listOf(0.0, 100.0), "best" to listOf(1.0, 30.0), "hrSup" to listOf(25.0, 220.0),
-        "rmSup" to listOf(1.0, 400.0), "hrPeak" to listOf(25.0, 230.0), "hrStd" to listOf(25.0, 220.0), "rmStd" to listOf(1.0, 400.0), "a1" to listOf(0.1, 2.5),
+        "rmSup" to listOf(1.0, 400.0), "hrPeak" to listOf(25.0, 230.0), "hrStd" to listOf(25.0, 220.0), "rmStd" to listOf(1.0, 400.0), "a1" to listOf(0.1, 2.5), "fe" to listOf(1.0, 3.0),
     )
     fun cleanLab(v: Any?): J? {
         val o = obj(v) ?: return null
@@ -224,7 +224,7 @@ object Store {
         if (kind !in listOf("breathe", "rf", "ortho", "spot", "live") || num(o["t"], 1e12, 1e13) == null) return null
         val r = mj("kind" to kind)
         for ((k, b) in LABN) num(o[k], b)?.let { r[k] = it }
-        if (kind == "breathe") { if (o["pat"] !in listOf("rf", "sigh", "box")) return null; r["pat"] = o["pat"] }
+        if (kind == "breathe") { if (o["pat"] !in listOf("rf", "long", "sigh", "box", "sit")) return null; r["pat"] = o["pat"] }
         if (kind == "rf") {
             val seg = (o["seg"] as? List<Any?>)?.take(8)?.filter { it is List<*> && num(it.getOrNull(0), 1.0, 30.0) != null }
                 ?.map { x -> x as List<Any?>; listOf(jsNumber(x[0]), num(x.getOrNull(1), 0.0, 120.0), num(x.getOrNull(2), 0.0, 1e7)) } ?: emptyList()

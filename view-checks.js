@@ -322,12 +322,13 @@ function vChecks() {
   const FEW = 3, needs = c => c.status === 'bad' || c.status === 'look';
   const items = c => !c.items.length ? '' : `<ul class="ckitems">${c.items.slice(0, FEW).map(item).join('')}</ul>${c.items.length > FEW || c.more
     ? `<details class="ckmore"><summary class="sub">All ${c.items.length + (c.more || 0)}</summary><ul class="ckitems">${c.items.slice(FEW).map(item).join('')}${c.more ? `<li class="sub">and ${c.more} more</li>` : ''}</ul></details>` : ''}`;
-  return `${para(`${Sm.all} checks over ${CHECK_DAYS} days. Tap one for its numbers.`)}
-    ${stats([[Sm.bad, 'off'], [Sm.look, 'worth a look'], [Sm.ok, 'passed'], [Sm.na, 'need more data']], 'ckstats')}
-    ${groups.map(g => sec(g, `<ul class="checks">${C.filter(c => c.group === g).sort((a, b) => order[a.status] - order[b.status]).map(c => `<li class="ck ${c.status}">
+  const list = (t, L) => !L.length ? '' : sec(t, `<ul class="checks">${L.sort((a, b) => order[a.status] - order[b.status]).map(c => `<li class="ck ${c.status}">
       <details ${c.status === 'bad' ? 'open' : ''}><summary><i class="ckdot" aria-hidden="true"></i><span class="grow"><b>${c.title}</b>${needs(c) ? `<span class="sub">${c.result}</span>` : ''}</span><span class="ckw">${CHECKW[c.status]}</span></summary>
       ${needs(c) ? '' : `<p class="sub">${c.result}</p>`}${items(c)}
-      ${c.why ? `<p class="sub small">${c.why}</p>` : ''}</details></li>`).join('')}</ul>`)).join('')}
+      ${c.why ? `<p class="sub small">${c.why}</p>` : ''}</details></li>`).join('')}</ul>`);
+  return `${para(`${Sm.all} checks over ${CHECK_DAYS} days. Tap one for its numbers.`)}
+    ${stats([[Sm.bad, 'off'], [Sm.look, 'worth a look'], [Sm.ok, 'passed'], [Sm.na, 'need more data']], 'ckstats')}
+    ${groups.map(g => list(g, C.filter(c => c.group === g && needs(c)))).join('')}${C.some(c => !needs(c)) ? `<details class="fold"><summary><span class="grow"><b>Everything else</b><span class="sub">${Sm.ok} passed, ${Sm.na} need more data</span></span></summary>${groups.map(g => list(g, C.filter(c => c.group === g && !needs(c)))).join('')}</details>` : ''}
     ${vErrors()}
     <p class="sub"><a href="#set-usage">Usage log ›</a></p>`;
 }

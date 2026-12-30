@@ -136,10 +136,12 @@ class InsightsData(
 fun InsightsScreen(d: InsightsData, again: Int, go: (Go) -> Unit) {
     val scroll = rememberScrollState()
     LaunchedEffect(again) { if (again > 0) scroll.animateScrollTo(0, Springs.heavy()) }
-    // The part shown follows a tap at once; the page is told, and its answer only moves it when it differs.
-    var sub by remember { mutableStateOf(d.sub) }
-    LaunchedEffect(d.sub) { sub = d.sub }
-    fun pick(v: String) { if (v != sub) { if (v == "brief" || v == "body") sub = v; go(Go.act("sub", "t" to "review", "v" to v)) } }
+    // The part shown follows the pill at once; the page is told when it is let go, and catches up (Pill.kt).
+    val part = rememberPicked(d.sub); val sub = part.v
+    fun pick(v: String) { part.pick(v); if (v != d.sub) go(Go.act("sub", "t" to "review", "v" to v)) }
+    // Each part's cards as last read, so moving between parts never shows an empty screen.
+    val pages = remember { androidx.compose.runtime.mutableStateMapOf<String, PageData>() }
+    LaunchedEffect(d) { d.page?.let { pages[d.sub] = it } }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 14.dp, bottom = 64.dp + 100.dp),
@@ -155,7 +157,7 @@ fun InsightsScreen(d: InsightsData, again: Int, go: (Go) -> Unit) {
         if (d.checksBad && sub == "brief") ChecksRow(d, go, Modifier.arrive(1))
         // Eating, Week and Tests open from the Brief, so the switch stays on Brief and a row leads back to it.
         val deep = d.deep.takeIf { it.isNotEmpty() && sub == d.sub && d.parts.none { p -> p.first == sub } }
-        Seg(d.parts, if (deep != null) "brief" else sub, Modifier.arrive(1)) { pick(it) }
+        Seg(d.parts, if (deep != null) "brief" else sub, Modifier.arrive(1), over = { part.pick(it) }) { pick(it) }
         if (deep != null) Row(Modifier.squish("Back to the Brief") { pick("brief") }.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon("back", LocalPalette.current.accent, 18.dp)
             Txt("Brief · $deep", 14.sp, LocalPalette.current.accent, FontWeight.SemiBold)
@@ -172,7 +174,7 @@ fun InsightsScreen(d: InsightsData, again: Int, go: (Go) -> Unit) {
         ) { s ->
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (s == "body") d.body?.let { BodyCard(it, go, Modifier.arrive(3)) }
-                else if (s != "brief") d.page?.let { PgCards(it, go, from = 3) }
+                else if (s != "brief") (d.page?.takeIf { d.sub == s } ?: pages[s])?.let { PgCards(it, go, from = 3) } ?: PartWait()
                 else d.brief?.let { b ->
                     WeekTiles(b, go, Modifier.arrive(3))
                     BriefCard(b, go, Modifier.arrive(4))

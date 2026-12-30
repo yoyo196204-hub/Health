@@ -32,6 +32,7 @@
    "brRate": 6,
    "brMin": 5,
    "brHaptic": "on",
+   "brLen": "grow",
    "spDur": 120,
    "spPos": "sitting",
    "haptics": "full",
@@ -68533,7 +68534,7 @@
      "tone": "good",
      "head": "A steady, moderate session",
      "why": [
-      "57% of the time was easy (under 70% of a 176 bpm maximum), 41% moderate and 2% hard.",
+      "57% of the time was easy, 41% moderate, 2% hard.",
       "α1 put Asha's aerobic threshold near 132 bpm today: below it is truly easy, fat-burning work."
      ],
      "act": "Keep easy sessions under about 132 bpm."
@@ -68898,7 +68899,7 @@
      "tone": "good",
      "head": "An easy, aerobic session",
      "why": [
-      "100% of the time was easy (under 70% of a 184 bpm maximum), 0% moderate and 0% hard.",
+      "100% of the time was easy, 0% moderate, 0% hard.",
       "Its load (TRIMP 1) is lighter than your usual session (24)."
      ],
      "act": "Fine to train again tomorrow."
@@ -68928,10 +68929,10 @@
      "tone": "warn",
      "head": "A hard session",
      "why": [
-      "28% of the time was easy (under 70% of a 184 bpm maximum), 26% moderate and 46% hard.",
+      "28% of the time was easy, 26% moderate, 46% hard.",
       "Its load (TRIMP 51) is well above your usual session (24)."
      ],
-     "act": "Give it a day or two of easy work before the next hard session; tomorrow's morning check will say how it landed."
+     "act": "Keep the next day or two easy."
     }
    },
    {
@@ -69117,7 +69118,7 @@
      "tone": "good",
      "head": "An easy, aerobic session",
      "why": [
-      "70% of the time was easy (under 70% of a 184 bpm maximum), 30% moderate and 0% hard.",
+      "70% of the time was easy, 30% moderate, 0% hard.",
       "Its load (TRIMP 24) is about your usual (24).",
       "α1 put your aerobic threshold near 143 bpm today: below it is truly easy, fat-burning work.",
       "Heart rate fell 18 bpm in the minute after stopping, a normal recovery."
@@ -69548,7 +69549,7 @@
      "tone": "good",
      "head": "An easy, aerobic session",
      "why": [
-      "70% of the time was easy (under 70% of a 184 bpm maximum), 30% moderate and 0% hard.",
+      "70% of the time was easy, 30% moderate, 0% hard.",
       "Heart rate fell only 9 bpm in the minute after stopping; under 12 is slower than it should be (Cole 1999). If it repeats, mention it to a doctor."
      ],
      "act": "Fine to train again tomorrow."
@@ -69570,7 +69571,7 @@
      "tone": "good",
      "head": "An easy, aerobic session",
      "why": [
-      "71% of the time was easy (under 70% of a 184 bpm maximum), 29% moderate and 0% hard.",
+      "71% of the time was easy, 29% moderate, 0% hard.",
       "α1 put your aerobic threshold near 141 bpm today: below it is truly easy, fat-burning work.",
       "Heart rate fell 15 bpm in the minute after stopping, a normal recovery."
      ],
@@ -69589,7 +69590,7 @@
      "tone": "good",
      "head": "An easy, aerobic session",
      "why": [
-      "71% of the time was easy (under 70% of a 184 bpm maximum), 29% moderate and 0% hard.",
+      "71% of the time was easy, 29% moderate, 0% hard.",
       "α1 put your aerobic threshold near 138 bpm today: below it is truly easy, fat-burning work.",
       "Heart rate fell 24 bpm in the minute after stopping, a strong recovery."
      ],

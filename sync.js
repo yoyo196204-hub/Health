@@ -128,11 +128,15 @@ function devPayload() {
   const state = JSON.stringify(backupObj());
   return `{"app":"health-sync","v":2,"from":${JSON.stringify(DEV.me)},"at":${Date.now()},"edit":${S.meta.edit || 0},"seq":${S.meta.seq || 0},"inst":${JSON.stringify(devInst())},"sum":${JSON.stringify(bkSum(state))},"state":${state}}`;
 }
-// After a change, the file is written once things go quiet (3 s), and at once when the app goes to the background.
+// After a change, the file is written once things go quiet (3 s, and no finger on the screen in the last 4: writing
+// every recording out takes a moment), and at once when the app goes to the background.
 function devSoon() {
   if (!NATIVE || !DEV.folder || DEV.merging) return;
   DEV.dirty = true; clearTimeout(DEV.timer);
-  DEV.timer = setTimeout(devWrite, DEV_QUIET);
+  DEV.timer = setTimeout(function look() {
+    if (typeof WARM !== 'undefined' && (WARM.down || performance.now() - WARM.input < 4000)) { DEV.timer = setTimeout(look, 2000); return; }
+    devWrite();
+  }, DEV_QUIET);
 }
 function devWrite() {
   clearTimeout(DEV.timer);

@@ -31,6 +31,7 @@
    "brRate": 6,
    "brMin": 5,
    "brHaptic": "on",
+   "brLen": "grow",
    "spDur": 120,
    "spPos": "sitting",
    "haptics": "full",
@@ -21191,16 +21192,30 @@
        "h": "App",
        "tiles": [
         {
-         "href": "#set-app",
-         "l": "Settings",
-         "s": "Reminders off",
-         "warn": true,
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
+         "warn": false,
          "icon": "gear"
+        },
+        {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "Off",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "New version to get",
+         "warn": true,
+         "icon": "update"
         },
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "58 topics",
+         "s": "60 topics",
          "warn": false,
          "icon": "book"
         }
@@ -21350,16 +21365,30 @@
        "h": "App",
        "tiles": [
         {
-         "href": "#set-app",
-         "l": "Settings",
-         "s": "Feel, updates",
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
          "warn": false,
          "icon": "gear"
         },
         {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "In the Android app",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "Build dev",
+         "warn": false,
+         "icon": "update"
+        },
+        {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "58 topics",
+         "s": "60 topics",
          "warn": false,
          "icon": "book"
         }
@@ -26196,16 +26225,30 @@
        "h": "App",
        "tiles": [
         {
-         "href": "#set-app",
-         "l": "Settings",
-         "s": "Reminders off",
-         "warn": true,
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
+         "warn": false,
          "icon": "gear"
+        },
+        {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "Off",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "New version to get",
+         "warn": true,
+         "icon": "update"
         },
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "58 topics",
+         "s": "60 topics",
          "warn": false,
          "icon": "book"
         }
@@ -26355,16 +26398,30 @@
        "h": "App",
        "tiles": [
         {
-         "href": "#set-app",
-         "l": "Settings",
-         "s": "Feel, updates",
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
          "warn": false,
          "icon": "gear"
         },
         {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "In the Android app",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "Build dev",
+         "warn": false,
+         "icon": "update"
+        },
+        {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "58 topics",
+         "s": "60 topics",
          "warn": false,
          "icon": "book"
         }
@@ -31201,16 +31258,30 @@
        "h": "App",
        "tiles": [
         {
-         "href": "#set-app",
-         "l": "Settings",
-         "s": "Reminders off",
-         "warn": true,
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
+         "warn": false,
          "icon": "gear"
+        },
+        {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "Off",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "New version to get",
+         "warn": true,
+         "icon": "update"
         },
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "58 topics",
+         "s": "60 topics",
          "warn": false,
          "icon": "book"
         }
@@ -31360,16 +31431,30 @@
        "h": "App",
        "tiles": [
         {
-         "href": "#set-app",
-         "l": "Settings",
-         "s": "Feel, updates",
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
          "warn": false,
          "icon": "gear"
         },
         {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "In the Android app",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "Build dev",
+         "warn": false,
+         "icon": "update"
+        },
+        {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "58 topics",
+         "s": "60 topics",
          "warn": false,
          "icon": "book"
         }
@@ -36208,16 +36293,30 @@
        "h": "App",
        "tiles": [
         {
-         "href": "#set-app",
-         "l": "Settings",
-         "s": "Reminders off",
-         "warn": true,
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
+         "warn": false,
          "icon": "gear"
+        },
+        {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "Off",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "New version to get",
+         "warn": true,
+         "icon": "update"
         },
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "58 topics",
+         "s": "60 topics",
          "warn": false,
          "icon": "book"
         }
@@ -36367,16 +36466,30 @@
        "h": "App",
        "tiles": [
         {
-         "href": "#set-app",
-         "l": "Settings",
-         "s": "Feel, updates",
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
          "warn": false,
          "icon": "gear"
         },
         {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "In the Android app",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "Build dev",
+         "warn": false,
+         "icon": "update"
+        },
+        {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "58 topics",
+         "s": "60 topics",
          "warn": false,
          "icon": "book"
         }
@@ -41206,16 +41319,30 @@
        "h": "App",
        "tiles": [
         {
-         "href": "#set-app",
-         "l": "Settings",
-         "s": "Reminders off",
-         "warn": true,
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
+         "warn": false,
          "icon": "gear"
+        },
+        {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "Off",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "New version to get",
+         "warn": true,
+         "icon": "update"
         },
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "58 topics",
+         "s": "60 topics",
          "warn": false,
          "icon": "book"
         }
@@ -41365,16 +41492,30 @@
        "h": "App",
        "tiles": [
         {
-         "href": "#set-app",
-         "l": "Settings",
-         "s": "Feel, updates",
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
          "warn": false,
          "icon": "gear"
         },
         {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "In the Android app",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "Build dev",
+         "warn": false,
+         "icon": "update"
+        },
+        {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "58 topics",
+         "s": "60 topics",
          "warn": false,
          "icon": "book"
         }
@@ -46204,16 +46345,30 @@
        "h": "App",
        "tiles": [
         {
-         "href": "#set-app",
-         "l": "Settings",
-         "s": "Reminders off",
-         "warn": true,
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
+         "warn": false,
          "icon": "gear"
+        },
+        {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "Off",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "New version to get",
+         "warn": true,
+         "icon": "update"
         },
         {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "58 topics",
+         "s": "60 topics",
          "warn": false,
          "icon": "book"
         }
@@ -46363,16 +46518,30 @@
        "h": "App",
        "tiles": [
         {
-         "href": "#set-app",
-         "l": "Settings",
-         "s": "Feel, updates",
+         "href": "#set-feel",
+         "l": "Look and feel",
+         "s": "As the phone theme",
          "warn": false,
          "icon": "gear"
         },
         {
+         "href": "#set-remind",
+         "l": "Reminders",
+         "s": "In the Android app",
+         "warn": false,
+         "icon": "bell"
+        },
+        {
+         "href": "#set-update",
+         "l": "Updates",
+         "s": "Build dev",
+         "warn": false,
+         "icon": "update"
+        },
+        {
          "href": "#set-evid",
          "l": "Evidence",
-         "s": "58 topics",
+         "s": "60 topics",
          "warn": false,
          "icon": "book"
         }

@@ -222,6 +222,23 @@ test('verdict: on a day without a morning check a very low night from the watch 
   assert.strictEqual(R2.level, 'go', 'a strap reading today outranks the night');
   assert.strictEqual(R2.src.strap, true);
 });
+test('the breathing practice grows: three days at a length for the next, a missed day free, two weeks away one step back', c => {
+  c.addEventListener = () => {};
+  for (const f of ['feel.js', 'ui.js', 'lab.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  c.raw = seedV3(); run(c, 'S = sanitize(raw); S.lab = {}');
+  const P = () => run(c, 'breathPath()');
+  assert.deepStrictEqual(P(), { min: 2, got: 0, next: 3 }, 'it starts at two minutes');
+  const on = (ago, dur) => run(c, `S.lab[shift(todayKey(), -${ago})] = [{ kind: 'breathe', t: Date.now() - ${ago} * 864e5, dur: ${dur}, pat: 'long', fe: 3 }]`);
+  on(9, 120); on(7, 120);
+  assert.deepStrictEqual(P(), { min: 2, got: 2, next: 3 }, 'a day missed between costs nothing');
+  on(5, 60); assert.strictEqual(P().got, 2, 'half a session does not move it on');
+  on(3, 118); assert.deepStrictEqual(P(), { min: 3, got: 0, next: 5 });
+  run(c, `var L0 = S.lab; S.lab = Object.fromEntries(Object.entries(L0).map(([k, v]) => [shift(k, -20), v]))`);
+  assert.strictEqual(P().min, 2, 'two weeks away eases it back one step');
+  run(c, 'S.lab = L0'); assert.strictEqual(run(c, 'breathBest().p'), 'long', 'named once answered four times');
+  run(c, `S.settings.brLen = 'set'; S.settings.brMin = 10`); assert.strictEqual(run(c, 'breathMin()'), 10, 'a length you set is kept');
+  assert.strictEqual(run(c, `cleanLab({ kind: 'breathe', t: Date.now(), dur: 120, pat: 'sit', fe: 7 }).fe`), undefined);
+});
 test('Lab sessions: only known kinds and fields are kept, and a resonance result needs its rates', c => {
   c.L = [{ kind: 'breathe', t: Date.now(), dur: 300, pat: 'rf', rate: 6, rsa: 12.5, evil: '<b>' }, { kind: 'rf', t: Date.now(), seg: [[6, 10]], best: 6 }, { kind: 'nope', t: Date.now() },
     { kind: 'ortho', t: Date.now(), hrSup: 55, hrStd: 70, rmSup: 60, rmStd: 30 }];

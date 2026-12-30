@@ -314,7 +314,7 @@ const GESTURES = [
 ];
 function feelGestures() {
   const s = S.settings;
-  return sec('Gestures', `<ul class="list gest">${GESTURES.map(([g, d, alt]) => `<li><span class="grow"><span class="nm">${g}</span><span class="sub">${d}. Or: ${alt}.</span></span></li>`).join('')}</ul>` +
+  return sec('Gestures', `<details class="fold"><summary><span class="grow"><b>Every gesture</b><span class="sub">${GESTURES.length}, each with its button</span></span></summary><ul class="list gest">${GESTURES.map(([g, d, alt]) => `<li><span class="grow"><span class="nm">${g}</span><span class="sub">${d}. Or: ${alt}.</span></span></li>`).join('')}</ul></details>` +
     (NATIVE ? `<h3>Shake to undo</h3>${seg('shakeUndo', [['on', 'On'], ['off', 'Off']], s.shakeUndo)}` : '') +
     // Once a day each, and only when the app opens on Today (ctxOpen).
     `<h3>Opens by itself on</h3>${seg('amOpen', [['on', 'Morning check'], ['off', 'Off']], s.amOpen)}${seg('mealOpen', [['on', 'Meal due'], ['off', 'Off']], s.mealOpen)}`);

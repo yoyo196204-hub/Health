@@ -415,7 +415,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     assert.ok(after[0] < before[0] * 0.6, `pinch zoomed in: ${before[0]} → ${after[0]} s`);
     assert.notStrictEqual(after[1], before[1], 'the window’s numbers changed with it');
     await page.evaluate(() => { STU.panel = 'signal'; renderView(); }); await page.waitForTimeout(300);
-    const fold = await page.$('details.fold:not(.bxmore) > summary'); await fold.scrollIntoViewIfNeeded(); await fold.tap(); await page.waitForTimeout(200);
+    const fold = await page.$('.folds details.fold:not(.bxmore) > summary'); await fold.scrollIntoViewIfNeeded(); await fold.tap(); await page.waitForTimeout(200);
     await page.tap('[data-act="bxgo"]');
     assert.ok(/missed beat, split/.test(await page.evaluate(() => document.getElementById('bxread').textContent)), 'a correction can be gone to and read');
     await shot('beats-zoomed');
@@ -904,9 +904,14 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     console.log(`  cardio: ${HC?.cardio ? `native (${HC.cardio.blocks.length} blocks)` : `stays on the page (${await p2.evaluate(() => PGS.miss) || 'not read'})`}`);
     assert.ok(HC && HC.sub === 'cardio' && HC.cardio && !/<\/?[a-z]/i.test(JSON.stringify(HC.cardio)), 'Cardio is drawn whole, without markup');
     await p2.evaluate(([h9, hv]) => { SUB.recovery = 'rec'; S.meta.h9 = h9; if (hv) S.hrv[todayKey()] = hv; memo.clear(); save(); location.hash = '#today'; }, H0); await p2.waitForTimeout(450);
+    // A link to the address already open still answers: Eating, back to Brief by its pill, then Eating again.
+    await p2.evaluate(() => NEV.act({ href: '#review-energy' })); await p2.waitForTimeout(450);
+    await p2.evaluate(() => { SUB.review = 'brief'; renderView(); NEV.act({ href: '#review-energy' }); }); await p2.waitForTimeout(300);
+    assert.strictEqual(await p2.evaluate(() => SUB.review), 'energy', 'the same link twice opens its part twice');
+    await p2.evaluate(() => { SUB.review = 'brief'; location.hash = '#today'; }); await p2.waitForTimeout(450);
     // Settings pages are drawn by the shell: read off the page block by block, with taps sent back by place.
     const last = () => p2.evaluate(() => window.__sh[window.__sh.length - 1].page);
-    for (const k of ['set-goal', 'set-profile', 'set-app', 'set-evid', 'set-data']) {
+    for (const k of ['set-goal', 'set-profile', 'set-app', 'set-feel', 'set-remind', 'set-evid', 'set-data']) {
       await p2.evaluate(k => navTo(k), k); await p2.waitForTimeout(450);
       const PGX = await last();
       if (k === 'set-goal' || k === 'set-profile') assert.ok(PGX && PGX.blocks.length > 2 && PGX.title, `${k} is drawn by the shell`);
@@ -1259,7 +1264,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
     await go('me');
     const h = await page.evaluate(() => document.documentElement.scrollHeight);
     assert.ok(h <= 915, `You is ${h} px tall; the Nord CE 5's screen is 915`);
-    assert.strictEqual(await page.$$eval('.mgrid .mtile', t => t.length), 10);
+    assert.strictEqual(await page.$$eval('.mgrid .mtile', t => t.length), 12);
     assert.deepStrictEqual(await page.$$eval('.mgrp > .eyebrow', t => t.map(x => x.textContent)), ['Plan', 'Watch and data', 'App']);
     await go('today');
   });

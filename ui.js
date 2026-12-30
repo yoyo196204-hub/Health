@@ -162,7 +162,7 @@ const IC = {
   scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8v8M11 8v8M13.5 8v8M16 8v8"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
 };
-function ic(name, extra = '') { return `<svg viewBox="0 0 24 24" aria-hidden="true" ${extra}>${IC[name] || ''}</svg>`; }
+function ic(name, extra = '') { return `<svg viewBox="0 0 24 24" aria-hidden="true" data-ic="${name}" ${extra}>${IC[name] || ''}</svg>`; }
 const MEAL_IC = { breakfast: 'sunrise', lunch: 'sun', snack: 'cup', dinner: 'moon' };
 // A ring: the fraction filled in its colour, eased from where it was last time. inner is the HTML in the middle.
 const ringLast = {};

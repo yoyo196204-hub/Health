@@ -24,7 +24,9 @@ const SETTINGS = {
   hcWrite: [['on', 'off'], 'on'],
   amPace: [['off', 'on'], 'off'],
   hrvDur: [[60, 120, 180, 300], 60], hrvPos: [['lying', 'sitting'], 'lying'],
-  brPat: [['rf', 'sigh', 'box'], 'rf'], brRate: [[4.5, 5, 5.5, 6, 6.5, 7], 6], brMin: [[2, 3, 5, 10, 15, 20], 5], brHaptic: [['on', 'off'], 'on'],
+  brPat: [['rf', 'long', 'sigh', 'box', 'sit'], 'rf'], brRate: [[4.5, 5, 5.5, 6, 6.5, 7], 6], brMin: [[2, 3, 5, 10, 15, 20], 5], brHaptic: [['on', 'off'], 'on'],
+  // How long a session is: grown a step at a time from two minutes (breathPath, lab.js), or the length you set (brMin).
+  brLen: [['grow', 'set'], 'grow'],
   spDur: [[60, 120, 180, 300], 120], spPos: [['sitting', 'lying', 'standing'], 'sitting'],
   haptics: [['full', 'subtle', 'off'], 'full'], sound: [['key', 'all', 'off'], 'key'], sndRing: [['follow', 'always'], 'follow'], sndVol: [['soft', 'normal', 'loud'], 'normal'], motion: [['system', 'full', 'reduced'], 'system'], theme: [['system', 'light', 'dark'], 'system'],
   // Evening (view-today.js): from this hour (or from 18:00 with the phone dark) until 5 in the morning Today is the calm one.
@@ -191,7 +193,7 @@ const HRVX = { pnn: [0, 100], sd1: [0, 400], sd2: [0, 600], hf: [0, 1e6], lf: [0
 function hrvExtras(v, r) { for (const k in HRVX) { const x = num(v[k], ...HRVX[k]); if (x != null) r[k] = x; } return r; }
 // A Lab session (lab.js). Only known kinds and known numeric fields survive.
 const LABN = { t: [1e12, 1e13], dur: [10, 36000], rate: [1, 30], cyc: [0, 2000], q: [0, 100], hr: [25, 220], rmssd: [1, 400], sd: [1, 400], rsa: [0, 120],
-  hr1: [25, 220], hr2: [25, 220], share: [0, 100], best: [1, 30], hrSup: [25, 220], rmSup: [1, 400], hrPeak: [25, 230], hrStd: [25, 220], rmStd: [1, 400], a1: [0.1, 2.5] };
+  hr1: [25, 220], hr2: [25, 220], share: [0, 100], best: [1, 30], hrSup: [25, 220], rmSup: [1, 400], hrPeak: [25, 230], hrStd: [25, 220], rmStd: [1, 400], a1: [0.1, 2.5], fe: [1, 3] };
 // A Live session keeps its beats (up to about an hour at rest), a reading every 5 seconds, and each marked stretch.
 const RR_KEEP = 600, RR_KEEP_LIVE = 4000;
 function keepRR(a, max) { const rr = Array.isArray(a) ? a.slice(0, max).map(x => num(x, 250, 2500)).filter(x => x != null).map(Math.round) : []; return rr.length >= 20 ? rr : null; }
@@ -199,7 +201,7 @@ function cleanLab(v) {
   if (!obj(v) || !['breathe', 'rf', 'ortho', 'spot', 'live'].includes(v.kind) || num(v.t, 1e12, 1e13) == null) return null;
   const r = { kind: v.kind };
   for (const k in LABN) { const x = num(v[k], ...LABN[k]); if (x != null) r[k] = x; }
-  if (v.kind === 'breathe') { if (!['rf', 'sigh', 'box'].includes(v.pat)) return null; r.pat = v.pat; }
+  if (v.kind === 'breathe') { if (!['rf', 'long', 'sigh', 'box', 'sit'].includes(v.pat)) return null; r.pat = v.pat; }
   if (v.kind === 'rf') {
     const seg = Array.isArray(v.seg) ? v.seg.slice(0, 8).filter(x => Array.isArray(x) && num(x[0], 1, 30) != null).map(x => [+x[0], num(x[1], 0, 120), num(x[2], 0, 1e7)]) : [];
     if (seg.length < 3 || r.best == null) return null;
@@ -588,16 +590,24 @@ function vaultSettle() {
 // The phone's own engine reads your data too (android engine/Handover.kt). Once per app version, a few seconds after
 // the start, it is handed the saved text and this engine's reading of it, keeps a copy, and compares value by value.
 // Nothing is changed either way; a difference only means the web side stays in charge, and is logged to be fixed.
+const HANDOVER = { sent: false };
 function vaultHandover() {
   if (!VH || typeof VH.vaultHandover !== 'function') return null;
   try {
     if (!VH.vaultHandoverDue()) return null;
     const raw = vaultText();
     if (!raw || raw.length < 2) return null;
-    const r = JSON.parse(VH.vaultHandover(raw, JSON.stringify(sanitize(JSON.parse(raw)))));
-    if (!r.ok) logError(new Error(`The native engine read the data differently (${r.step}): ${(r.diffs || []).slice(0, 3).join('; ')}`), 'store:handover', true);
-    return r;
-  } catch (e) { logError(e, 'store:handover', true); return null; }
+    if (HANDOVER.sent) return null;
+    HANDOVER.sent = true;
+    // The app answers later (NEV.handover), so nothing here waits for it; an older one answers at once.
+    const t = VH.vaultHandover(raw, JSON.stringify(sanitize(JSON.parse(raw))));
+    return t ? handoverIn(JSON.parse(t)) : null;
+  } catch (e) { HANDOVER.sent = false; logError(e, 'store:handover', true); return null; }
+}
+function handoverIn(r) {
+  HANDOVER.sent = false;
+  if (!r.ok) logError(new Error(`The native engine read the data differently (${r.step}): ${(r.diffs || []).slice(0, 3).join('; ')}`), 'store:handover', true);
+  return r;
 }
 function vaultStats() { try { return VH ? JSON.parse(VH.vaultStats()) : null; } catch (e) { logError(e, 'store:vault stats'); return null; } }
 function vaultPoints() { try { return VH ? JSON.parse(VH.vaultPoints()) : []; } catch (e) { logError(e, 'store:restore points', true); return []; } }

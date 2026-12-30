@@ -77,6 +77,7 @@ class Front(val F: Facts) {
             "steps" to linkedMapOf("v" to sec("steps")[k], "goal" to F.factOf("stepTarget").value, "active" to if (A.n != 0) Model.round(A.who) else null),
             "insights" to H.map { linkedMapOf("t" to plainText(it.t), "c" to (DOM_COLOUR[it.dom] ?: "accent"), "href" to it.href) },
             "start" to if (early) linkedMapOf("left" to (Insights.DATA_MIN - I.dataDays()).toDouble(), "strap" to M.strapInUse()) else null,
+            "pet" to (sec("settings")["pet"] != "off"),
         )
     }
 

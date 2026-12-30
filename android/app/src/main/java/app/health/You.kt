@@ -202,35 +202,39 @@ private fun Num(n: YNumV, w: Dp, go: (Go) -> Unit, modifier: Modifier) {
 }
 
 private fun tileColour(P: Palette, icon: String): Color = when (icon) {
-    "goal", "box" -> P.fuel; "lift", "watch" -> P.move; "person" -> P.body; "link", "book" -> P.sleep; "checks" -> P.good; "list" -> P.pro; else -> P.soft
+    "goal", "box", "bell" -> P.fuel; "lift", "watch" -> P.move; "person" -> P.body; "link", "book" -> P.sleep; "checks" -> P.good; "list" -> P.pro; else -> P.soft
 }
 
+/** A group of settings as one card: a row each, with its picture, its name and where it stands. */
 @Composable
 private fun Group(g: YGroupV, go: (Go) -> Unit, modifier: Modifier) {
+    val P = LocalPalette.current
     Column(modifier.fillMaxWidth()) {
         Box(Modifier.padding(start = 4.dp, top = 6.dp, bottom = 8.dp)) { Eyebrow(g.h) }
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val full = maxWidth
-            Grid(g.tiles, 2, full, 8.dp) { t, w, m -> SetTile(t, w, go, m) }
+        Column(Modifier.fillMaxWidth().card().padding(vertical = 6.dp)) {
+            g.tiles.forEachIndexed { i, t ->
+                if (i > 0) Box(Modifier.padding(start = 62.dp).fillMaxWidth().height(1.dp).background(P.line))
+                SetRow(t, go)
+            }
         }
     }
 }
 
 @Composable
-private fun SetTile(t: YTileV, w: Dp, go: (Go) -> Unit, modifier: Modifier) {
+private fun SetRow(t: YTileV, go: (Go) -> Unit) {
     val P = LocalPalette.current; val moving = LocalMotion.current
     val pulse = if (t.warn && moving) rememberInfiniteTransition(label = "warn").animateFloat(0f, 1f, infiniteRepeatable(tween(1600), RepeatMode.Restart), label = "p")
         else remember { mutableFloatStateOf(0f) }
-    Box(modifier.width(w).squish("${t.l}: ${t.s}", sink = 0.94f) { go(Go.href(t.href)) }.card()) {
-        Column(Modifier.padding(14.dp)) {
-            Chip(t.icon, if (t.warn) P.bad else tileColour(P, t.icon), size = 36.dp)
-            Spacer(Modifier.height(10.dp))
-            Txt(t.l, 15.sp, P.ink, FontWeight.SemiBold, lines = 1)
-            Txt(t.s, 12.5.sp, if (t.warn) P.bad else P.soft, lines = 2)
+    Row(Modifier.fillMaxWidth().squish("${t.l}: ${t.s}", sink = 0.98f, tilt = 0f) { go(Go.href(t.href)) }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Chip(t.icon, if (t.warn) P.bad else tileColour(P, t.icon), size = 36.dp)
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Txt(t.l, 15.5.sp, P.ink, FontWeight.SemiBold, lines = 1)
+            Txt(t.s, 12.5.sp, if (t.warn) P.bad else P.soft, lines = 1)
         }
-        if (t.warn) Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(18.dp), contentAlignment = Alignment.Center) {
+        if (t.warn) Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) { val p = pulse.value; drawCircle(P.bad.copy(alpha = (1f - p) * 0.4f), size.minDimension / 2 * (0.35f + 0.65f * p)) }
             Box(Modifier.size(8.dp).background(P.bad, CircleShape))
         }
+        Icon("fwd", P.faint, 16.dp)
     }
 }

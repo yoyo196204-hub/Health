@@ -268,7 +268,7 @@ class HeartView(val F: Facts) {
         val nw = sec("wx").size; val ns = sec("steps").size; val cnt = if (nw + ns > 0) max(nw, ns) else 0
         val restS = n(H.rest); val maxS = n(H.max)
         return linkedMapOf(
-            "sub" to if (d.sub == "sleep") "sleep" else "rec", "cardio" to null, "rest" to H.rest,
+            "sub" to if (d.sub == "sleep") "sleep" else "rec", "cardio" to null, "am" to null, "rest" to H.rest,
             "eyebrow" to "Resting ${if (H.restDefault) "~" else ""}$restS · max ${if (H.maxSrc == "formula") "~" else ""}$maxS bpm${if (H.restDefault || H.maxSrc == "formula") " (est.)" else ""}",
             "strap" to d.strap, "sync" to if (d.native) d.sync else null, "pulling" to d.pulling,
             "due" to due, "hero" to hero, "trend" to if (d.trend == "rhr") "rhr" else "hrv", "hrv" to hrv(), "rhr" to rhr(), "ill" to ill(), "sleep" to sleep(d),
