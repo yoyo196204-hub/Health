@@ -16186,7 +16186,7 @@
        "food log",
        "weigh-ins"
       ],
-      "confidence": "good",
+      "confidence": "some",
       "word": "Within ±238 kcal (95%), from 44 weigh-ins and 30 complete days of food."
      },
      "1,954"
@@ -16219,7 +16219,7 @@
        "burn",
        "pace"
       ],
-      "confidence": "good",
+      "confidence": "some",
       "word": "kcal a day"
      },
      "1,600"
@@ -16321,6 +16321,7 @@
       ],
       "confidence": "good",
       "word": "−0.60 kg a week",
+      "recent": 13,
       "since": null
      },
      "90.9"
@@ -16414,7 +16415,7 @@
    "sure": [
     [
      "burn",
-     "30 complete days · sure"
+     "30 complete days · fairly sure"
     ],
     [
      "burnUsed",
@@ -16422,11 +16423,7 @@
     ],
     [
      "kcal",
-     "14 complete days · sure"
-    ],
-    [
-     "weight",
-     "44 weigh-ins · sure"
+     "14 complete days · fairly sure"
     ],
     [
      "stepTarget",
@@ -16447,6 +16444,10 @@
     [
      "experiment",
      "No data yet"
+    ],
+    [
+     "weight",
+     "44 weigh-ins · sure"
     ]
    ],
    "burnWords": "Within ±238 kcal (95%), from 44 weigh-ins and 30 complete days of food."
@@ -17025,7 +17026,7 @@
       "targetTxt": "1,600",
       "targetSure": "14 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -17472,7 +17473,7 @@
       "targetTxt": "1,600",
       "targetSure": "14 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -20557,7 +20558,7 @@
          "f": 0.49,
          "l": "±238 kcal a day (95% interval)"
         },
-        "fs": "30 complete days · sure"
+        "fs": "30 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -20698,7 +20699,7 @@
        "more": "+2",
        "empty": ""
       },
-      "bread": "",
+      "gaps": [],
       "lines": [
        {
         "t": "Test one change",
@@ -22122,7 +22123,7 @@
       "targetTxt": "1,600",
       "targetSure": "14 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -22569,7 +22570,7 @@
       "targetTxt": "1,600",
       "targetSure": "14 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -25667,7 +25668,7 @@
          "f": 0.49,
          "l": "±238 kcal a day (95% interval)"
         },
-        "fs": "30 complete days · sure"
+        "fs": "30 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -25808,7 +25809,7 @@
        "more": "+2",
        "empty": ""
       },
-      "bread": "",
+      "gaps": [],
       "lines": [
        {
         "t": "Test one change",
@@ -27232,7 +27233,7 @@
       "targetTxt": "1,600",
       "targetSure": "14 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -27679,7 +27680,7 @@
       "targetTxt": "1,600",
       "targetSure": "14 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -30777,7 +30778,7 @@
          "f": 0.49,
          "l": "±238 kcal a day (95% interval)"
         },
-        "fs": "30 complete days · sure"
+        "fs": "30 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -30918,7 +30919,7 @@
        "more": "+2",
        "empty": ""
       },
-      "bread": "",
+      "gaps": [],
       "lines": [
        {
         "t": "Test one change",
@@ -32342,7 +32343,7 @@
       "targetTxt": "1,600",
       "targetSure": "14 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -32801,7 +32802,7 @@
       "targetTxt": "1,600",
       "targetSure": "14 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -35899,7 +35900,7 @@
          "f": 0.49,
          "l": "±238 kcal a day (95% interval)"
         },
-        "fs": "30 complete days · sure"
+        "fs": "30 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -36040,7 +36041,7 @@
        "more": "+2",
        "empty": ""
       },
-      "bread": "",
+      "gaps": [],
       "lines": [
        {
         "t": "Test one change",
@@ -37464,7 +37465,7 @@
       "targetTxt": "1,600",
       "targetSure": "14 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -37923,7 +37924,7 @@
       "targetTxt": "1,600",
       "targetSure": "14 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -41008,7 +41009,7 @@
          "f": 0.49,
          "l": "±238 kcal a day (95% interval)"
         },
-        "fs": "30 complete days · sure"
+        "fs": "30 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -41149,7 +41150,7 @@
        "more": "+2",
        "empty": ""
       },
-      "bread": "",
+      "gaps": [],
       "lines": [
        {
         "t": "Test one change",
@@ -42577,7 +42578,7 @@
       "targetTxt": "1,600",
       "targetSure": "14 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -43036,7 +43037,7 @@
       "targetTxt": "1,600",
       "targetSure": "14 complete days · fairly sure",
       "burn": "1,954",
-      "burnSure": "30 complete days · sure",
+      "burnSure": "30 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -46121,7 +46122,7 @@
          "f": 0.49,
          "l": "±238 kcal a day (95% interval)"
         },
-        "fs": "30 complete days · sure"
+        "fs": "30 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -46262,7 +46263,7 @@
        "more": "+2",
        "empty": ""
       },
-      "bread": "",
+      "gaps": [],
       "lines": [
        {
         "t": "Test one change",
@@ -48466,36 +48467,6 @@
       "nMore": 3,
       "nCut": 1,
       "nKeep": 5,
-      "read": [
-       [
-        "food days",
-        19
-       ],
-       [
-        "weigh-ins",
-        28
-       ],
-       [
-        "waists",
-        2
-       ],
-       [
-        "strap checks",
-        17
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        15
-       ]
-      ],
       "all": [
        {
         "w": 0.14,
@@ -48950,36 +48921,6 @@
       "nMore": 3,
       "nCut": 1,
       "nKeep": 4,
-      "read": [
-       [
-        "food days",
-        18
-       ],
-       [
-        "weigh-ins",
-        28
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        18
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        14
-       ]
-      ],
       "all": [
        {
         "w": 0.06,
@@ -49410,36 +49351,6 @@
       "nMore": 2,
       "nCut": 1,
       "nKeep": 5,
-      "read": [
-       [
-        "food days",
-        18
-       ],
-       [
-        "weigh-ins",
-        26
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        17
-       ],
-       [
-        "watch nights",
-        26
-       ],
-       [
-        "step days",
-        26
-       ],
-       [
-        "sessions",
-        13
-       ]
-      ],
       "all": [
        {
         "w": 0.13,
@@ -49863,36 +49774,6 @@
       "nMore": 3,
       "nCut": 0,
       "nKeep": 3,
-      "read": [
-       [
-        "food days",
-        8
-       ],
-       [
-        "weigh-ins",
-        12
-       ],
-       [
-        "waists",
-        0
-       ],
-       [
-        "strap checks",
-        8
-       ],
-       [
-        "watch nights",
-        12
-       ],
-       [
-        "step days",
-        12
-       ],
-       [
-        "sessions",
-        6
-       ]
-      ],
       "all": [
        {
         "w": 0.06,
@@ -50065,36 +49946,6 @@
      "nMore": 3,
      "nCut": 1,
      "nKeep": 5,
-     "read": [
-      [
-       "food days",
-       18
-      ],
-      [
-       "weigh-ins",
-       27
-      ],
-      [
-       "waists",
-       1
-      ],
-      [
-       "strap checks",
-       19
-      ],
-      [
-       "watch nights",
-       27
-      ],
-      [
-       "step days",
-       27
-      ],
-      [
-       "sessions",
-       14
-      ]
-     ],
      "all": [
       {
        "w": 0.14,
@@ -50288,36 +50139,6 @@
      "nMore": 2,
      "nCut": 1,
      "nKeep": 5,
-     "read": [
-      [
-       "food days",
-       19
-      ],
-      [
-       "weigh-ins",
-       28
-      ],
-      [
-       "waists",
-       2
-      ],
-      [
-       "strap checks",
-       18
-      ],
-      [
-       "watch nights",
-       28
-      ],
-      [
-       "step days",
-       28
-      ],
-      [
-       "sessions",
-       14
-      ]
-     ],
      "all": [
       {
        "w": 0.13,

@@ -351,7 +351,7 @@ class ParityTest {
         val C = { c: Week.Cmp? -> c?.let { o("d" to nn(it.d), "lo" to nn(it.lo), "hi" to nn(it.hi), "es" to nn(it.es), "clear" to it.clear) } }
         val line = { x: Week.Line -> o("w" to x.w, "t" to x.t, "v" to x.v, "ev" to x.ev, "n" to x.n?.let { o("v" to it.v, "s" to it.s, "a" to it.a, "d" to it.d) }) }
         val br = { B: Week.Brief -> o("more" to B.more.map(line), "cut" to B.cut.map(line), "keep" to B.keep.map(line), "nMore" to n(B.nMore), "nCut" to n(B.nCut), "nKeep" to n(B.nKeep),
-            "read" to B.read.map { listOf(it.first, n(it.second)) }, "all" to B.all.values.map(line)) }
+            "all" to B.all.values.map(line)) }
         val item = { x: Week.Item -> o("t" to x.t, "good" to x.good) }
         val focus = { F: Week.Focus -> o("t" to F.t, "b" to F.b, "why" to F.why) }
         val e0 = Wk.weekEnd()

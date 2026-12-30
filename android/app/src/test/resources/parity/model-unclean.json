@@ -16808,7 +16808,7 @@
        "burn",
        "pace"
       ],
-      "confidence": "good",
+      "confidence": "some",
       "word": "kcal a day"
      },
      "1,700"
@@ -16907,6 +16907,7 @@
       ],
       "confidence": "low",
       "word": "trend",
+      "recent": 3,
       "since": "2026-11-01"
      },
      "93.3"
@@ -17010,11 +17011,7 @@
     ],
     [
      "kcal",
-     "21 complete days · sure"
-    ],
-    [
-     "weight",
-     "5 weigh-ins · a rough guide"
+     "21 complete days · fairly sure"
     ],
     [
      "stepTarget",
@@ -17035,6 +17032,10 @@
     [
      "experiment",
      "No data yet"
+    ],
+    [
+     "weight",
+     "5 weigh-ins · a rough guide"
     ]
    ],
    "burnWords": "Not enough clean data yet: some weigh-ins or logged days look wrong (see Data checks)."
@@ -17537,7 +17538,7 @@
       "target": 1800,
       "f": 0.24833333333333332,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "21 complete days · fairly sure",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -17964,7 +17965,7 @@
       "target": 1800,
       "f": 0.265,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "21 complete days · fairly sure",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -20162,7 +20163,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks.",
+      "gaps": [],
       "lines": [
        {
         "t": "Bed 30 minutes earlier: day 6 of 14",
@@ -20586,7 +20587,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "21 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -20745,7 +20746,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "21 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -21126,7 +21127,7 @@
       "target": 1800,
       "f": 0.24833333333333332,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "21 complete days · fairly sure",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -21553,7 +21554,7 @@
       "target": 1800,
       "f": 0.265,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "21 complete days · fairly sure",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -23751,7 +23752,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks.",
+      "gaps": [],
       "lines": [
        {
         "t": "Bed 30 minutes earlier: day 6 of 14",
@@ -24175,7 +24176,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "21 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -24334,7 +24335,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "21 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -24715,7 +24716,7 @@
       "target": 1800,
       "f": 0.24833333333333332,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "21 complete days · fairly sure",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -25142,7 +25143,7 @@
       "target": 1800,
       "f": 0.265,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "21 complete days · fairly sure",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -27340,7 +27341,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks.",
+      "gaps": [],
       "lines": [
        {
         "t": "Bed 30 minutes earlier: day 6 of 14",
@@ -27764,7 +27765,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "21 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -27923,7 +27924,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "21 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -28304,7 +28305,7 @@
       "target": 1800,
       "f": 0.24833333333333332,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "21 complete days · fairly sure",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -28731,7 +28732,7 @@
       "target": 1800,
       "f": 0.265,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "21 complete days · fairly sure",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -30929,7 +30930,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks.",
+      "gaps": [],
       "lines": [
        {
         "t": "Bed 30 minutes earlier: day 6 of 14",
@@ -31353,7 +31354,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "21 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -31512,7 +31513,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "21 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -31895,7 +31896,7 @@
       "target": 1800,
       "f": 0.24833333333333332,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "21 complete days · fairly sure",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -32374,7 +32375,7 @@
       "target": 1800,
       "f": 0.265,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "21 complete days · fairly sure",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -34572,7 +34573,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks.",
+      "gaps": [],
       "lines": [
        {
         "t": "Bed 30 minutes earlier: day 6 of 14",
@@ -35000,7 +35001,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "21 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -35159,7 +35160,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "21 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -35542,7 +35543,7 @@
       "target": 1800,
       "f": 0.24833333333333332,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "21 complete days · fairly sure",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -36021,7 +36022,7 @@
       "target": 1800,
       "f": 0.265,
       "targetTxt": "1,800",
-      "targetSure": "21 complete days · sure",
+      "targetSure": "21 complete days · fairly sure",
       "burn": "–",
       "burnSure": "19 complete days · not enough yet",
       "macs": [
@@ -38219,7 +38220,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks.",
+      "gaps": [],
       "lines": [
        {
         "t": "Bed 30 minutes earlier: day 6 of 14",
@@ -38647,7 +38648,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "21 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -38806,7 +38807,7 @@
        "v": "1,800",
        "u": "kcal",
        "hi": true,
-       "s": "21 complete days · sure"
+       "s": "21 complete days · fairly sure"
       },
       {
        "href": "#why-protein",
@@ -40065,36 +40066,6 @@
       "nMore": 6,
       "nCut": 3,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        28
-       ],
-       [
-        "weigh-ins",
-        3
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        7
-       ]
-      ],
       "all": [
        {
         "w": 0.4,
@@ -40547,36 +40518,6 @@
       "nMore": 6,
       "nCut": 3,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        28
-       ],
-       [
-        "weigh-ins",
-        2
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        5
-       ]
-      ],
       "all": [
        {
         "w": 0.4,
@@ -41029,36 +40970,6 @@
       "nMore": 6,
       "nCut": 3,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        28
-       ],
-       [
-        "weigh-ins",
-        1
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        3
-       ]
-      ],
       "all": [
        {
         "w": 0.4,
@@ -41505,36 +41416,6 @@
       "nMore": 5,
       "nCut": 3,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        24
-       ],
-       [
-        "weigh-ins",
-        2
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        1
-       ]
-      ],
       "all": [
        {
         "w": 0.4,
@@ -41743,36 +41624,6 @@
      "nMore": 6,
      "nCut": 3,
      "nKeep": 1,
-     "read": [
-      [
-       "food days",
-       28
-      ],
-      [
-       "weigh-ins",
-       5
-      ],
-      [
-       "waists",
-       2
-      ],
-      [
-       "strap checks",
-       0
-      ],
-      [
-       "watch nights",
-       28
-      ],
-      [
-       "step days",
-       28
-      ],
-      [
-       "sessions",
-       8
-      ]
-     ],
      "all": [
       {
        "w": 0.4,
@@ -41990,36 +41841,6 @@
      "nMore": 6,
      "nCut": 3,
      "nKeep": 1,
-     "read": [
-      [
-       "food days",
-       28
-      ],
-      [
-       "weigh-ins",
-       3
-      ],
-      [
-       "waists",
-       1
-      ],
-      [
-       "strap checks",
-       0
-      ],
-      [
-       "watch nights",
-       28
-      ],
-      [
-       "step days",
-       28
-      ],
-      [
-       "sessions",
-       6
-      ]
-     ],
      "all": [
       {
        "w": 0.4,

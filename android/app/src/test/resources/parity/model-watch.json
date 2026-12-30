@@ -14176,7 +14176,7 @@
        "food log",
        "weigh-ins"
       ],
-      "confidence": "good",
+      "confidence": "some",
       "word": "Within ±282 kcal (95%), from 25 weigh-ins and 8 complete days of food."
      },
      "1,736"
@@ -14207,7 +14207,7 @@
        "burn",
        "pace"
       ],
-      "confidence": "good",
+      "confidence": "some",
       "word": "kcal a day"
      },
      "1,550"
@@ -14310,6 +14310,7 @@
       ],
       "confidence": "good",
       "word": "−0.42 kg a week",
+      "recent": 13,
       "since": null
      },
      "69.6"
@@ -14403,7 +14404,7 @@
    "sure": [
     [
      "burn",
-     "8 complete days · sure"
+     "8 complete days · fairly sure"
     ],
     [
      "burnUsed",
@@ -14411,11 +14412,7 @@
     ],
     [
      "kcal",
-     "6 complete days · sure"
-    ],
-    [
-     "weight",
-     "25 weigh-ins · sure"
+     "6 complete days · fairly sure"
     ],
     [
      "stepTarget",
@@ -14436,6 +14433,10 @@
     [
      "experiment",
      "No data yet"
+    ],
+    [
+     "weight",
+     "25 weigh-ins · sure"
     ]
    ],
    "burnWords": "Within ±282 kcal (95%), from 25 weigh-ins and 8 complete days of food."
@@ -14930,7 +14931,7 @@
       "targetTxt": "1,550",
       "targetSure": "6 complete days · fairly sure",
       "burn": "1,736",
-      "burnSure": "8 complete days · sure",
+      "burnSure": "8 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -15321,7 +15322,7 @@
       "targetTxt": "1,550",
       "targetSure": "6 complete days · fairly sure",
       "burn": "1,736",
-      "burnSure": "8 complete days · sure",
+      "burnSure": "8 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -17172,7 +17173,7 @@
          "f": 0.65,
          "l": "±282 kcal a day (95% interval)"
         },
-        "fs": "8 complete days · sure"
+        "fs": "8 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -17289,7 +17290,18 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: waists.",
+      "gaps": [
+       {
+        "t": "Food: 2 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       },
+       {
+        "t": "Waist: none yet",
+        "s": "Body fat is estimated from it.",
+        "href": "#review-body"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -18427,7 +18439,7 @@
       "targetTxt": "1,550",
       "targetSure": "6 complete days · fairly sure",
       "burn": "1,736",
-      "burnSure": "8 complete days · sure",
+      "burnSure": "8 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -18818,7 +18830,7 @@
       "targetTxt": "1,550",
       "targetSure": "6 complete days · fairly sure",
       "burn": "1,736",
-      "burnSure": "8 complete days · sure",
+      "burnSure": "8 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -20669,7 +20681,7 @@
          "f": 0.65,
          "l": "±282 kcal a day (95% interval)"
         },
-        "fs": "8 complete days · sure"
+        "fs": "8 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -20786,7 +20798,18 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: waists.",
+      "gaps": [
+       {
+        "t": "Food: 2 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       },
+       {
+        "t": "Waist: none yet",
+        "s": "Body fat is estimated from it.",
+        "href": "#review-body"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -21924,7 +21947,7 @@
       "targetTxt": "1,550",
       "targetSure": "6 complete days · fairly sure",
       "burn": "1,736",
-      "burnSure": "8 complete days · sure",
+      "burnSure": "8 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -22315,7 +22338,7 @@
       "targetTxt": "1,550",
       "targetSure": "6 complete days · fairly sure",
       "burn": "1,736",
-      "burnSure": "8 complete days · sure",
+      "burnSure": "8 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -24166,7 +24189,7 @@
          "f": 0.65,
          "l": "±282 kcal a day (95% interval)"
         },
-        "fs": "8 complete days · sure"
+        "fs": "8 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -24283,7 +24306,18 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: waists.",
+      "gaps": [
+       {
+        "t": "Food: 2 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       },
+       {
+        "t": "Waist: none yet",
+        "s": "Body fat is estimated from it.",
+        "href": "#review-body"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -25424,7 +25458,7 @@
       "targetTxt": "1,550",
       "targetSure": "6 complete days · fairly sure",
       "burn": "1,736",
-      "burnSure": "8 complete days · sure",
+      "burnSure": "8 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -25827,7 +25861,7 @@
       "targetTxt": "1,550",
       "targetSure": "6 complete days · fairly sure",
       "burn": "1,736",
-      "burnSure": "8 complete days · sure",
+      "burnSure": "8 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -27678,7 +27712,7 @@
          "f": 0.65,
          "l": "±282 kcal a day (95% interval)"
         },
-        "fs": "8 complete days · sure"
+        "fs": "8 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -27795,7 +27829,18 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: waists.",
+      "gaps": [
+       {
+        "t": "Food: 2 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       },
+       {
+        "t": "Waist: none yet",
+        "s": "Body fat is estimated from it.",
+        "href": "#review-body"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -28936,7 +28981,7 @@
       "targetTxt": "1,550",
       "targetSure": "6 complete days · fairly sure",
       "burn": "1,736",
-      "burnSure": "8 complete days · sure",
+      "burnSure": "8 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -29339,7 +29384,7 @@
       "targetTxt": "1,550",
       "targetSure": "6 complete days · fairly sure",
       "burn": "1,736",
-      "burnSure": "8 complete days · sure",
+      "burnSure": "8 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -31190,7 +31235,7 @@
          "f": 0.65,
          "l": "±282 kcal a day (95% interval)"
         },
-        "fs": "8 complete days · sure"
+        "fs": "8 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -31307,7 +31352,18 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: waists.",
+      "gaps": [
+       {
+        "t": "Food: 2 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       },
+       {
+        "t": "Waist: none yet",
+        "s": "Body fat is estimated from it.",
+        "href": "#review-body"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -32452,7 +32508,7 @@
       "targetTxt": "1,550",
       "targetSure": "6 complete days · fairly sure",
       "burn": "1,736",
-      "burnSure": "8 complete days · sure",
+      "burnSure": "8 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -32855,7 +32911,7 @@
       "targetTxt": "1,550",
       "targetSure": "6 complete days · fairly sure",
       "burn": "1,736",
-      "burnSure": "8 complete days · sure",
+      "burnSure": "8 complete days · fairly sure",
       "macs": [
        {
         "l": "Protein",
@@ -34706,7 +34762,7 @@
          "f": 0.65,
          "l": "±282 kcal a day (95% interval)"
         },
-        "fs": "8 complete days · sure"
+        "fs": "8 complete days · fairly sure"
        },
        {
         "href": "#review-energy",
@@ -34823,7 +34879,18 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: waists.",
+      "gaps": [
+       {
+        "t": "Food: 2 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       },
+       {
+        "t": "Waist: none yet",
+        "s": "Body fat is estimated from it.",
+        "href": "#review-body"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -36587,36 +36654,6 @@
       "nMore": 5,
       "nCut": 0,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        7
-       ],
-       [
-        "weigh-ins",
-        20
-       ],
-       [
-        "waists",
-        0
-       ],
-       [
-        "strap checks",
-        6
-       ],
-       [
-        "watch nights",
-        26
-       ],
-       [
-        "step days",
-        26
-       ],
-       [
-        "sessions",
-        7
-       ]
-      ],
       "all": [
        {
         "w": 0.2,
@@ -36958,36 +36995,6 @@
       "nMore": 5,
       "nCut": 0,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        5
-       ],
-       [
-        "weigh-ins",
-        14
-       ],
-       [
-        "waists",
-        0
-       ],
-       [
-        "strap checks",
-        3
-       ],
-       [
-        "watch nights",
-        19
-       ],
-       [
-        "step days",
-        19
-       ],
-       [
-        "sessions",
-        5
-       ]
-      ],
       "all": [
        {
         "w": 0.2,
@@ -37317,36 +37324,6 @@
       "nMore": 2,
       "nCut": 0,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        3
-       ],
-       [
-        "weigh-ins",
-        9
-       ],
-       [
-        "waists",
-        0
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        12
-       ],
-       [
-        "step days",
-        12
-       ],
-       [
-        "sessions",
-        3
-       ]
-      ],
       "all": [
        {
         "w": 0.14,
@@ -37558,36 +37535,6 @@
       "nMore": 0,
       "nCut": 0,
       "nKeep": 0,
-      "read": [
-       [
-        "food days",
-        0
-       ],
-       [
-        "weigh-ins",
-        1
-       ],
-       [
-        "waists",
-        0
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        0
-       ],
-       [
-        "step days",
-        0
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": []
      }
     }
@@ -37650,36 +37597,6 @@
      "nMore": 6,
      "nCut": 0,
      "nKeep": 1,
-     "read": [
-      [
-       "food days",
-       8
-      ],
-      [
-       "weigh-ins",
-       22
-      ],
-      [
-       "waists",
-       0
-      ],
-      [
-       "strap checks",
-       8
-      ],
-      [
-       "watch nights",
-       28
-      ],
-      [
-       "step days",
-       28
-      ],
-      [
-       "sessions",
-       10
-      ]
-     ],
      "all": [
       {
        "w": 0.2,
@@ -37811,36 +37728,6 @@
      "nMore": 6,
      "nCut": 0,
      "nKeep": 0,
-     "read": [
-      [
-       "food days",
-       6
-      ],
-      [
-       "weigh-ins",
-       19
-      ],
-      [
-       "waists",
-       0
-      ],
-      [
-       "strap checks",
-       5
-      ],
-      [
-       "watch nights",
-       24
-      ],
-      [
-       "step days",
-       24
-      ],
-      [
-       "sessions",
-       6
-      ]
-     ],
      "all": [
       {
        "w": 0.2,

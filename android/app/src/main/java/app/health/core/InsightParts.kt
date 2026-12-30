@@ -40,7 +40,10 @@ class InsightParts(private val c: Core) {
             legend("fuel", "line" to "your burn", "band" to "95% interval", "bar" to "days eaten", "goal" to "target") }
         val rho = E.rho!!
         stats(listOf(fmt(L.formula) to "textbook burn", "${signed((e - L.formula) / L.formula * 100, 0)}%" to "yours vs textbook", fmt(rho) to "kcal in 1 kg of change"))
-        E.week?.let { w -> p("Last 7 days: a ${if (w.bal < 0) "deficit" else "surplus"} of <b>${fmt(abs(w.bal))}</b> kcal a day, about ${jsStr(r1(abs(w.bal * 7 / rho)))} kg a week.") }
+        E.week?.let { w -> // a gap inside the burn's own error is not called a deficit (view-review.js weekBalance)
+            val b = abs(w.bal); val err = 1.96 * E.sd!!; val d = if (w.n == 7) "Last 7 days" else "Last 7 days, ${w.n} complete"
+            p(if (b < err) "$d: <b>${fmt(b)}</b> kcal a day ${if (w.bal < 0) "under" else "over"} your burn. That is inside its ±${fmt(err)}, so your weight decides."
+                else "$d: a ${if (w.bal < 0) "deficit" else "surplus"} of <b>${fmt(b)}</b> kcal a day, about ${jsStr(r1(b * 7 / rho))} kg a week.") }
         more("ledger", "The ledger, 21 days") {
             val n = Days.range(21, c.today).count { c.sec("food")[it] != null && c.M.isComplete(it) }
             table(listOf("Eaten, ${plural(n, "complete day")}", L.intake?.let { "${fmt(it)} kcal" } ?: Facts.DASH, "", ""),

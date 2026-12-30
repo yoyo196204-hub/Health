@@ -422,9 +422,10 @@
    "t": "What the watch measures overnight",
    "g": "Wearable validation studies; an illness-detection cohort",
    "lv": 3,
-   "body": "Overnight HRV from a wrist sensor is measured asleep, from light rather than the heart's electrical signal, by the watch maker's own method. Some devices agree well with an ECG at rest and others badly; Amazfit has no independent validation that the app knows of. So the watch's HRV gets its own usual range, is never mixed with the strap's morning check, and on a day with no strap reading can only nudge the verdict to \"listen to your body\".<br><br>Breathing rate during sleep is steadier from night to night than HRV. In 2,745 people with COVID-19, breathing rate and heart rate rose and HRV fell with illness, often before symptoms. The app flags a night 1 or more breaths a minute above your usual and beyond twice your usual spread. Wrist SpO2 and VO2max are shown as interest only.",
+   "body": "Overnight HRV from a wrist sensor is measured asleep, from light rather than the heart's electrical signal, by the watch maker's own method. Some devices agree well with an ECG at rest and others badly; Amazfit has no independent validation that the app knows of. So the watch's HRV gets its own usual range, is never mixed with the strap's morning check, and on a day with no strap reading can only nudge the verdict to \"listen to your body\".<br><br>The 7-day average needs at least 3 nights, the fewest that matched a full week in trained triathletes (Plews 2014). When that average is low but last night was back at your usual or better, it counts half as much: that is the app's own rule, not from a study. Nights the watch was off are named, not filled in.<br><br>Breathing rate during sleep is steadier from night to night than HRV. In 2,745 people with COVID-19, breathing rate and heart rate rose and HRV fell with illness, often before symptoms. The app flags a night 1 or more breaths a minute above your usual and beyond twice your usual spread. Wrist SpO2 and VO2max are shown as interest only.",
    "refs": [
     "Stone JD, et al. Front Sports Act Living. 2021;3:585870",
+    "Plews DJ, et al. Int J Sports Physiol Perform. 2014;9:783–90",
     "Natarajan A, et al. NPJ Digit Med. 2020;3:156"
    ]
   },
@@ -453,9 +454,10 @@
    "t": "Reading the scale",
    "g": "Robust statistics; energy-balance models",
    "lv": 2,
-   "body": "Body weight swings 1–2 kg in a day on water, salt and food in the gut. The trend line smooths each weigh-in toward the last, so a single reading moves it only a tenth of the way. The weekly rate uses the median of the slopes between every pair of weigh-ins in the last three weeks (the Theil–Sen estimate) rather than a straight least-squares line, so one festival dinner or a missed reading cannot swing it. It needs 6 weigh-ins across 10 days.",
+   "body": "Body weight swings 1–2 kg in a day on water, salt and food in the gut. The trend line smooths each weigh-in toward the last, so a single reading moves it only a tenth of the way. The weekly rate uses the median of the slopes between every pair of weigh-ins in the last three weeks (the Theil–Sen estimate) rather than a straight least-squares line, so one festival dinner or a missed reading cannot swing it. It needs 6 weigh-ins across 10 days. The burn model can give a rate sooner, but not from fewer than 3 weigh-ins in the last 14 days: under that it would be reading your food log, not your scale.<br><br>A rise over a holiday is common: in 1,062 people keeping weight off, the average went up 1.35% over Christmas, and not all of it came off in the months after.",
    "refs": [
     "Sen PK. J Am Stat Assoc. 1968;63:1379–89",
+    "Turicchi J, et al. PLoS One. 2020;15:e0232152",
     "Hall KD, et al. Lancet. 2011;378:826–37"
    ]
   },

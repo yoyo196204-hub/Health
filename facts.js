@@ -14,7 +14,7 @@ const FACTS = {
     const value = M.unclean ? null : own ? M.E : targets().formula; // the textbook figure the target and the burn card use
     return {
       value, lo: own ? M.lo : value * 0.85, hi: own ? M.hi : value * 1.15, n: M.nI || 0,
-      sources: own ? ['food log', 'weigh-ins'] : ['formula'], confidence: M.unclean ? 'none' : own ? (M.conf === 'tight' || M.conf === 'good' ? 'good' : 'some') : 'formula',
+      sources: own ? ['food log', 'weigh-ins'] : ['formula'], confidence: M.unclean ? 'none' : own ? (M.conf === 'tight' ? 'good' : M.conf === 'good' ? 'some' : 'low') : 'formula',
       word: burnWords(M),
     };
   },
@@ -25,7 +25,7 @@ const FACTS = {
     return { value: B.v, lo: null, hi: null, n: T.model.nI || 0, sources: T.trust ? ['food log', 'weigh-ins', 'formula'] : ['formula'],
       confidence: T.trust >= 1 ? 'good' : T.trust ? 'some' : 'formula', word: B.label };
   },
-  kcal() { const T = targets(); return { value: T.kcal, lo: null, hi: null, n: T.complete, sources: ['burn', 'pace'], confidence: T.locked ? 'good' : 'some', word: 'kcal a day' }; },
+  kcal() { const T = targets(); return { value: T.kcal, lo: null, hi: null, n: T.complete, sources: ['burn', 'pace'], confidence: T.locked && T.model.conf === 'tight' ? 'good' : 'some', word: 'kcal a day' }; },
   protein() { const T = targets(); return { value: T.protein, lo: null, hi: null, n: 1, sources: ['weight', 'height'], confidence: 'good', word: 'g a day' }; },
   // Recovery: a score only from 2 of the 4 signals (A2); with one, that signal stands alone and there is no score.
   recovery() {
@@ -53,7 +53,7 @@ const FACTS = {
     // No weigh-ins: no value. The profile's start weight is a starting point, never a reading.
     const v = M.W ?? (series().length ? T.wt : null);
     return { value: v, lo: M.sdW && v != null ? v - 1.96 * M.sdW : null, hi: M.sdW && v != null ? v + 1.96 * M.sdW : null, n: M.nW || 0, sources: ['weigh-ins'],
-      confidence: M.nW >= 6 ? 'good' : M.nW ? 'low' : 'none', word: M.rate != null ? `${sign(M.rate, 2)} kg a week` : 'trend', since: G ? G.to : null };
+      confidence: M.nW >= 6 && M.nR >= RATE_MIN ? 'good' : M.nW ? 'low' : 'none', recent: M.nR, word: M.rate != null ? `${sign(M.rate, 2)} kg a week` : 'trend', since: G ? G.to : null };
   },
   // What is left of today's protein, and the three foods that would close it at the next meal (proteinClose, model.js).
   // value: grams short of the target. word: the same in a sentence. picks, m (the meal), behind (short for the hour).
@@ -131,7 +131,7 @@ const SURE_WORD = { none: 'no data yet', formula: 'a textbook estimate', low: 'a
 // What each figure is counted in: [how many, of what].
 const SURE_BASIS = {
   burn: F => [F.n, 'complete day'], burnUsed: F => [F.n, 'complete day'], kcal: F => [F.n, 'complete day'],
-  weight: F => [F.n, 'weigh-in'], stepTarget: F => [F.n, 'step day'],
+  stepTarget: F => [F.n, 'step day'],
   recovery: F => [F.n, 'signal', 4], verdict: () => [factOf('recovery').n, 'signal', 4],
   hrvRange: F => [F.n, F.sources[0] === 'strap' ? 'morning check' : 'night'],
   experiment: F => [F.n, 'day'],
@@ -140,6 +140,8 @@ const SURE_BASIS = {
 const SURE_FROM = { verdict: 'recovery' };
 // The step target says how it is set in the same breath: "28-day median · sure", "Up from 8,000 · 28 days · sure".
 const SURE_OWN = {
+  // A trend is as good as its last fortnight: with few weigh-ins there, those are counted, and no rate is given.
+  weight: F => F.value == null ? 'No data yet' : F.recent >= RATE_MIN ? `${plural(F.n, 'weigh-in')} · ${SURE_WORD[F.confidence]}` : `${F.recent ? plural(F.recent, 'weigh-in') : 'No weigh-in'} in 14 days · ${SURE_WORD.low}`,
   stepTarget: F => F.mode === 'fixed' ? 'Fixed by you' : F.mode === 'start' ? `An estimate · ${plural(F.n, 'step day')} so far`
     : F.value >= STEP.ceil ? `Levels off at ${fmt(STEP.ceil)} · ${SURE_WORD[F.confidence]}`
     : F.value > F.base ? `Up from ${fmt(F.base)} · ${plural(F.n, 'day')} · ${SURE_WORD[F.confidence]}` : `${F.n}-day median · ${SURE_WORD[F.confidence]}`,
@@ -161,11 +163,37 @@ function strapState() {
   const ks = Object.keys(S.hrv).sort(), last = ks[ks.length - 1] || null, owned = !!S.meta.h9 || !!last;
   return { owned, last, stale: owned && (!last || gapDays(last, todayKey()) >= STRAP_DAYS) };
 }
+// The latest run of WATCH_OFF or more nights the watch did not record, among the last fortnight's, while it can still
+// colour this week: how many, and the first and last of them. Null when it has never recorded a night before it.
+const WATCH_OFF = 3;
+function watchOff(k = todayKey()) {
+  const off = range(14, shift(k, -1)).filter(d => sleepOn(d) == null);
+  let to = off[off.length - 1], from = to, n = 1;
+  if (!to || gapDays(to, k) >= 7) return null;
+  while (off.includes(shift(from, -1))) { from = shift(from, -1); n++; }
+  return n >= WATCH_OFF && Object.keys(S.sleep).some(d => d < from) ? { from, to, n, whole: n === 14 } : null;
+}
 function recoveryNote(RS, st = strapState()) {
+  const off = watchOff();
+  if (off) return off.whole ? 'The watch recorded no nights in the last two weeks.' : `No nights from the watch ${dateLabel(off.from, { day: 'numeric', month: 'short' })}–${dateLabel(off.to, { day: 'numeric', month: 'short' })}, so this week rests on ${plural(range(7).filter(d => sleepOn(d) != null).length, 'night')}.`;
   const watchOnly = (RS.parts || []).some(p => p.id === 'whrv') && !(RS.parts || []).some(p => p.id === 'hrv');
   if (st.stale && watchOnly) return `From the watch's overnight HRV only: no strap morning check since ${st.last ? dateLabel(st.last, { day: 'numeric', month: 'short' }) : 'you paired it'}.`;
   if (st.stale) return `No strap morning check since ${st.last ? dateLabel(st.last, { day: 'numeric', month: 'short' }) : 'you paired it'}.`;
   return '';
+}
+
+// ---------- what is not logged ----------
+// What the app has too little of to read well, in one list: each stream short of what its figures need, what that costs,
+// and where to put it right. A day without a log is left out of every average, never counted as zero.
+function missingData() {
+  const k = todayKey(), out = [], add = (t, s, href) => out.push({ t, s, href }), day = d => dateLabel(d, { day: 'numeric', month: 'short' });
+  const full = range(7, shift(k, -1)).filter(d => S.food[d] && isComplete(d)).length, ws = Object.keys(S.weights).filter(d => d <= k).sort(), wt = Object.keys(S.waist).filter(d => d <= k).sort();
+  const near = ws.filter(d => gapDays(d, k) < 14).length, nights = range(14, shift(k, -1)).filter(d => sleepOn(d) != null).length;
+  if (full < 5) add(`Food: ${full} of the last 7 days complete`, 'The other days are left out, not counted as zero.', '#food');
+  if (near < RATE_MIN) add(ws.length ? `Weight: last on ${day(ws[ws.length - 1])}` : 'Weight: none yet', `${RATE_MIN} weigh-ins a fortnight show which way it is going.`, '#review-body');
+  if (!wt.length || gapDays(wt[wt.length - 1], k) >= 14) add(wt.length ? `Waist: last on ${day(wt[wt.length - 1])}` : 'Waist: none yet', 'Body fat is estimated from it.', '#review-body');
+  if (nights < 10 && Object.keys(S.sleep).length) add(`Sleep: ${nights} of the last 14 nights`, 'Wear the watch to bed: recovery is read from it.', '#recovery-sleep');
+  return out;
 }
 
 // Loaded: this file ran to the end.

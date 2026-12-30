@@ -66,6 +66,8 @@ class CoreParityTest {
             // The same with the barcode note on the form: only its first words came through.
             want is List<*> && (want.firstOrNull() as? List<*>)?.firstOrNull() == "Barcode 4006381333931" -> if ((((got as? List<*>)?.firstOrNull() as? List<*>)?.firstOrNull()) != "Barcode 4006381333931") out.add("$at: ${JsonText.write(got)}")
             want is List<*> && got is List<*> -> { if (want.size != got.size) out.add("$at: ${want.size} against ${got.size}: ${JsonText.write(want).take(260)}  <>  ${JsonText.write(got).take(260)}"); for (i in 0 until minOf(want.size, got.size)) diff("$at[$i]", want[i], got[i], out) }
+            // A moment the clock was read at (ms since 1970) differs by how fast the two runs went: the same within 5 seconds.
+            want is Double && got is Double && want > 1e12 && got > 1e12 && kotlin.math.abs(want - got) <= 5000 -> {}
             // The order a sum is taken in moves the last digits (ParityTest allows the same).
             want is Double && got is Double && kotlin.math.abs(want - got) <= 1e-9 * maxOf(1.0, kotlin.math.abs(want)) -> {}
             want is String && got is String && stamped.matches(want) && stamped.matches(got) -> if (want[0] != got[0]) out.add("$at: $want against $got")

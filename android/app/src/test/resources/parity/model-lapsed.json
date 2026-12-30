@@ -17244,6 +17244,7 @@
       ],
       "confidence": "good",
       "word": "−0.23 kg a week",
+      "recent": 12,
       "since": "2026-09-27"
      },
      "93.4"
@@ -17350,10 +17351,6 @@
      "21 complete days · sure"
     ],
     [
-     "weight",
-     "50 weigh-ins · sure"
-    ],
-    [
      "stepTarget",
      "Levels off at 10,000 · sure"
     ],
@@ -17372,6 +17369,10 @@
     [
      "experiment",
      "3 days · a rough guide"
+    ],
+    [
+     "weight",
+     "50 weigh-ins · sure"
     ]
    ],
    "burnWords": "Within ±195 kcal (95%), from 50 weigh-ins and 54 complete days of food."
@@ -21307,7 +21308,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks, sessions.",
+      "gaps": [],
       "lines": [
        {
         "t": "Last caffeine by 2 pm: day 4 of 14",
@@ -26313,7 +26314,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks, sessions.",
+      "gaps": [],
       "lines": [
        {
         "t": "Last caffeine by 2 pm: day 4 of 14",
@@ -31319,7 +31320,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks, sessions.",
+      "gaps": [],
       "lines": [
        {
         "t": "Last caffeine by 2 pm: day 4 of 14",
@@ -36325,7 +36326,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks, sessions.",
+      "gaps": [],
       "lines": [
        {
         "t": "Last caffeine by 2 pm: day 4 of 14",
@@ -41385,7 +41386,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks, sessions.",
+      "gaps": [],
       "lines": [
        {
         "t": "Last caffeine by 2 pm: day 4 of 14",
@@ -46449,7 +46450,7 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: strap checks, sessions.",
+      "gaps": [],
       "lines": [
        {
         "t": "Last caffeine by 2 pm: day 4 of 14",
@@ -48914,36 +48915,6 @@
       "nMore": 6,
       "nCut": 4,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        28
-       ],
-       [
-        "weigh-ins",
-        25
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        3
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.4,
@@ -49406,36 +49377,6 @@
       "nMore": 6,
       "nCut": 4,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        28
-       ],
-       [
-        "weigh-ins",
-        26
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        10
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.4,
@@ -49898,36 +49839,6 @@
       "nMore": 6,
       "nCut": 4,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        28
-       ],
-       [
-        "weigh-ins",
-        26
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        11
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.4,
@@ -50390,36 +50301,6 @@
       "nMore": 6,
       "nCut": 4,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        24
-       ],
-       [
-        "weigh-ins",
-        20
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        8
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        28
-       ],
-       [
-        "sessions",
-        1
-       ]
-      ],
       "all": [
        {
         "w": 0.4,
@@ -50652,36 +50533,6 @@
      "nMore": 6,
      "nCut": 4,
      "nKeep": 1,
-     "read": [
-      [
-       "food days",
-       28
-      ],
-      [
-       "weigh-ins",
-       25
-      ],
-      [
-       "waists",
-       2
-      ],
-      [
-       "strap checks",
-       0
-      ],
-      [
-       "watch nights",
-       28
-      ],
-      [
-       "step days",
-       28
-      ],
-      [
-       "sessions",
-       0
-      ]
-     ],
      "all": [
       {
        "w": 0.4,
@@ -50911,36 +50762,6 @@
      "nMore": 6,
      "nCut": 4,
      "nKeep": 1,
-     "read": [
-      [
-       "food days",
-       28
-      ],
-      [
-       "weigh-ins",
-       25
-      ],
-      [
-       "waists",
-       1
-      ],
-      [
-       "strap checks",
-       5
-      ],
-      [
-       "watch nights",
-       28
-      ],
-      [
-       "step days",
-       28
-      ],
-      [
-       "sessions",
-       0
-      ]
-     ],
      "all": [
       {
        "w": 0.4,

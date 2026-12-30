@@ -6662,7 +6662,7 @@
        "burn",
        "pace"
       ],
-      "confidence": "good",
+      "confidence": "some",
       "word": "kcal a day"
      },
      "1,950"
@@ -6756,6 +6756,7 @@
       ],
       "confidence": "none",
       "word": "trend",
+      "recent": 0,
       "since": null
      },
      "–"
@@ -6857,11 +6858,7 @@
     ],
     [
      "kcal",
-     "0 complete days · sure"
-    ],
-    [
-     "weight",
-     "No data yet"
+     "0 complete days · fairly sure"
     ],
     [
      "stepTarget",
@@ -6881,6 +6878,10 @@
     ],
     [
      "experiment",
+     "No data yet"
+    ],
+    [
+     "weight",
      "No data yet"
     ]
    ],
@@ -8266,7 +8267,23 @@
        "more": "",
        "empty": "Nothing in its best band yet."
       },
-      "bread": "Nothing read in 4 weeks from: food days, weigh-ins, waists, strap checks, watch nights, step days, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       },
+       {
+        "t": "Weight: none yet",
+        "s": "3 weigh-ins a fortnight show which way it is going.",
+        "href": "#review-body"
+       },
+       {
+        "t": "Waist: none yet",
+        "s": "Body fat is estimated from it.",
+        "href": "#review-body"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -9963,7 +9980,23 @@
        "more": "",
        "empty": "Nothing in its best band yet."
       },
-      "bread": "Nothing read in 4 weeks from: food days, weigh-ins, waists, strap checks, watch nights, step days, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       },
+       {
+        "t": "Weight: none yet",
+        "s": "3 weigh-ins a fortnight show which way it is going.",
+        "href": "#review-body"
+       },
+       {
+        "t": "Waist: none yet",
+        "s": "Body fat is estimated from it.",
+        "href": "#review-body"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -11660,7 +11693,23 @@
        "more": "",
        "empty": "Nothing in its best band yet."
       },
-      "bread": "Nothing read in 4 weeks from: food days, weigh-ins, waists, strap checks, watch nights, step days, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       },
+       {
+        "t": "Weight: none yet",
+        "s": "3 weigh-ins a fortnight show which way it is going.",
+        "href": "#review-body"
+       },
+       {
+        "t": "Waist: none yet",
+        "s": "Body fat is estimated from it.",
+        "href": "#review-body"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -13357,7 +13406,23 @@
        "more": "",
        "empty": "Nothing in its best band yet."
       },
-      "bread": "Nothing read in 4 weeks from: food days, weigh-ins, waists, strap checks, watch nights, step days, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       },
+       {
+        "t": "Weight: none yet",
+        "s": "3 weigh-ins a fortnight show which way it is going.",
+        "href": "#review-body"
+       },
+       {
+        "t": "Waist: none yet",
+        "s": "Body fat is estimated from it.",
+        "href": "#review-body"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -15041,7 +15106,23 @@
        "more": "",
        "empty": "Nothing in its best band yet."
       },
-      "bread": "Nothing read in 4 weeks from: food days, weigh-ins, waists, strap checks, watch nights, step days, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       },
+       {
+        "t": "Weight: none yet",
+        "s": "3 weigh-ins a fortnight show which way it is going.",
+        "href": "#review-body"
+       },
+       {
+        "t": "Waist: none yet",
+        "s": "Body fat is estimated from it.",
+        "href": "#review-body"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -16729,7 +16810,23 @@
        "more": "",
        "empty": "Nothing in its best band yet."
       },
-      "bread": "Nothing read in 4 weeks from: food days, weigh-ins, waists, strap checks, watch nights, step days, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       },
+       {
+        "t": "Weight: none yet",
+        "s": "3 weigh-ins a fortnight show which way it is going.",
+        "href": "#review-body"
+       },
+       {
+        "t": "Waist: none yet",
+        "s": "Body fat is estimated from it.",
+        "href": "#review-body"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -17871,36 +17968,6 @@
       "nMore": 0,
       "nCut": 0,
       "nKeep": 0,
-      "read": [
-       [
-        "food days",
-        0
-       ],
-       [
-        "weigh-ins",
-        0
-       ],
-       [
-        "waists",
-        0
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        0
-       ],
-       [
-        "step days",
-        0
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": []
      }
     },
@@ -18061,36 +18128,6 @@
       "nMore": 0,
       "nCut": 0,
       "nKeep": 0,
-      "read": [
-       [
-        "food days",
-        0
-       ],
-       [
-        "weigh-ins",
-        0
-       ],
-       [
-        "waists",
-        0
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        0
-       ],
-       [
-        "step days",
-        0
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": []
      }
     },
@@ -18251,36 +18288,6 @@
       "nMore": 0,
       "nCut": 0,
       "nKeep": 0,
-      "read": [
-       [
-        "food days",
-        0
-       ],
-       [
-        "weigh-ins",
-        0
-       ],
-       [
-        "waists",
-        0
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        0
-       ],
-       [
-        "step days",
-        0
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": []
      }
     },
@@ -18441,36 +18448,6 @@
       "nMore": 0,
       "nCut": 0,
       "nKeep": 0,
-      "read": [
-       [
-        "food days",
-        0
-       ],
-       [
-        "weigh-ins",
-        0
-       ],
-       [
-        "waists",
-        0
-       ],
-       [
-        "strap checks",
-        0
-       ],
-       [
-        "watch nights",
-        0
-       ],
-       [
-        "step days",
-        0
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": []
      }
     }
@@ -18483,36 +18460,6 @@
      "nMore": 0,
      "nCut": 0,
      "nKeep": 0,
-     "read": [
-      [
-       "food days",
-       0
-      ],
-      [
-       "weigh-ins",
-       0
-      ],
-      [
-       "waists",
-       0
-      ],
-      [
-       "strap checks",
-       0
-      ],
-      [
-       "watch nights",
-       0
-      ],
-      [
-       "step days",
-       0
-      ],
-      [
-       "sessions",
-       0
-      ]
-     ],
      "all": []
     },
     {
@@ -18522,36 +18469,6 @@
      "nMore": 0,
      "nCut": 0,
      "nKeep": 0,
-     "read": [
-      [
-       "food days",
-       0
-      ],
-      [
-       "weigh-ins",
-       0
-      ],
-      [
-       "waists",
-       0
-      ],
-      [
-       "strap checks",
-       0
-      ],
-      [
-       "watch nights",
-       0
-      ],
-      [
-       "step days",
-       0
-      ],
-      [
-       "sessions",
-       0
-      ]
-     ],
      "all": []
     }
    ],

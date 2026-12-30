@@ -470,7 +470,11 @@ function readiness(k = todayKey()) {
     // The watch overnight: only when the strap has no verdict of its own this week. A low week weighs like resting heart
     // rate 5 bpm up; a single low night stays a nudge.
     const WH = nightly('hv', k, true), BR = nightly('br', k);
-    if (!V.state && WH.state === 'low') why.push([2, `The watch's overnight HRV, 7-day average ${Math.round(WH.roll)} ms, is below its own range of ${Math.round(WH.lo)}–${Math.round(WH.hi)}`, 'night']);
+    if (!V.state && WH.state === 'low') {
+      // Last night back at your usual or better: the week is still low, but it is turning, so it is only a nudge.
+      const back = WH.z != null && WH.z >= 0;
+      why.push([back ? 1 : 2, `The watch's overnight HRV, 7-day average ${Math.round(WH.roll)} ms, is below its own range of ${Math.round(WH.lo)}–${Math.round(WH.hi)}${back ? `, but last night was back to ${Math.round(WH.now)}` : ''}`, 'night']);
+    }
     // A day without a morning check: last night stands in, read against the watch's own nights, and still only a nudge.
     else if (!V.now && WH.z != null && WH.z <= -1.5) why.push([1, `No morning check today, and the watch's overnight HRV last night (${Math.round(WH.now)} ms) is well below its usual ${Math.round(WH.base)}`, 'night']);
     // Breathing rate during sleep rises with fever and infection, often before you feel it (Natarajan 2020).

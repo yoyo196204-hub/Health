@@ -686,7 +686,10 @@ class Model(
         val sx = sec("sleepx")[k]; val sh = sleepStats(28, Days.shift(k, -1)); val shr = sleepHrOn(k)
         if (shr != null && shr != 0.0 && sh.hr != null && sh.hr != 0.0 && shr - sh.hr >= 4) why.add(Why(1.0, "Sleeping heart rate ${r(shr)}, ${r(shr - sh.hr)} above your 4-week average", "rhr"))
         val WH = hrv.nightly("hv", k, true); val BR = hrv.nightly("br", k)
-        if (V.state == null && WH.state == "low") why.add(Why(2.0, "The watch's overnight HRV, 7-day average ${r(WH.roll!!)} ms, is below its own range of ${r(WH.lo!!)}–${r(WH.hi!!)}", "night"))
+        if (V.state == null && WH.state == "low") {
+            val back = WH.z != null && WH.z >= 0 // last night back at your usual or better: the week is turning, so only a nudge
+            why.add(Why(if (back) 1.0 else 2.0, "The watch's overnight HRV, 7-day average ${r(WH.roll!!)} ms, is below its own range of ${r(WH.lo!!)}–${r(WH.hi!!)}${if (back) ", but last night was back to ${r(WH.now!!)}" else ""}", "night"))
+        }
         else if (V.now == null && WH.z != null && WH.z <= -1.5) why.add(Why(1.0, "No morning check today, and the watch's overnight HRV last night (${r(WH.now!!)} ms) is well below its usual ${r(WH.base!!)}", "night"))
         if (BR.now != null && BR.base != null && BR.now - BR.base >= maxOf(1.0, 2 * BR.sd!!)) why.add(Why(1.0, "Breathing rate in sleep ${t1(BR.now)} a minute, ${t1(BR.now - BR.base)} above your usual ${t1(BR.base)}", "night"))
         val SK = skinDev(k)

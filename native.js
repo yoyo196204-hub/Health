@@ -806,7 +806,7 @@ function shellBrief() {
     lists: B.lists.map(L => ({ cls: L.cls, h: L.h, of: L.of, empty: L.empty,
       items: L.items.map(x => ({ href: x.href, t: p(x.t), v: p(x.v), lv: x.lv, chg: { t: p(x.chg.t), cls: x.chg.cls, was: p(x.chg.was) } })) })),
     keep: { items: B.keep.items.map(x => ({ href: x.href, t: p(x.t), s: p(x.s), arr: x.arr })), more: B.keep.more, empty: B.keep.empty },
-    bread: B.bread,
+    gaps: B.gaps,
     lines: [expLineData(), linksHold() ? null : linksLineData()].filter(Boolean).map(x => ({ t: p(x.t), s: p(x.s), href: x.href })),
     grades: shellWhy('markers', 'Grades'),
   };

@@ -193,7 +193,7 @@ class Week(val F: Facts) {
     // ---------- the four-week brief ----------
     class Line(val w: Double, val t: String, val v: String, val ev: String) { var n: Num? = null }
     data class Brief(val more: List<Line>, val cut: List<Line>, val keep: List<Line>, val nMore: Int, val nCut: Int, val nKeep: Int,
-                     val read: List<Pair<String, Int>>, val all: Map<String, Line>)
+                     val all: Map<String, Line>)
     /** Everything the app reads, in three lists: what to do more of, what to cut down, what to keep. Each line is one of your
      * numbers against the threshold the evidence sets; at most three a list, the largest gap first. */
     fun brief(end: String = M.today): Brief = M.cached("BR$end") {
@@ -240,7 +240,7 @@ class Week(val F: Facts) {
         val all = LinkedHashMap<String, Line>()
         for (x in more + cut + keep) { x.n = briefNum(x.v); all[x.t] = x }
         fun top(a: List<Line>) = a.sortedByDescending { it.w }.take(BRIEF_MAX)
-        Brief(top(more), top(cut), keep.take(BRIEF_MAX), more.size, cut.size, keep.size, read, all)
+        Brief(top(more), top(cut), keep.take(BRIEF_MAX), more.size, cut.size, keep.size, all)
     }
 
     // ---------- the weekly review ----------

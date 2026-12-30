@@ -140,7 +140,7 @@ class TrainSheets(private val c: Core) {
         val A = M.activityWeek(); val H = M.hrProfile(); val met = A.who >= 150
         head("Cardio, 14 days", "zones", "Zones")
         kpi(rnd(A.who), "of 150 active min this week"); text("${rnd(A.mod)} moderate + ${rnd(A.vig)} vigorous ×2", "small"); bar(A.who / 150, if (met) "good" else "move")
-        p(if (met) "<b>The WHO aim is met</b> for this week. More still helps, up to about 300." else "<b>${rnd(150 - A.who)} min to go:</b> about ${Math.ceil((150 - A.who) / 30).toInt()} brisk 30-minute walks above ${jsStr(H.zones[0])} bpm.")
+        p(if (met) "<b>The WHO aim is met</b> for this week. More still helps, up to about 300." else "<b>${rnd(150 - A.who)} min to go:</b> ${if (150 - A.who <= 30) "one brisk ${Math.ceil((150 - A.who) / 5).toInt() * 5}-minute walk" else "about ${Math.ceil((150 - A.who) / 30).toInt()} brisk 30-minute walks"} above ${jsStr(H.zones[0])} bpm.")
         val list = Days.range(14, c.today).flatMap { k -> M.sessions(k).filter { it.strength != true }.map { k to it } }.reversed()
         if (list.isEmpty()) text("No cardio in the last 14 days. Workouts the watch records arrive here by themselves.")
         for ((k, s) in list) link("", s.kind, "${if (s.src == "strap") "H9" else if (s.src == "manual") "typed" else if (s.corrected == true) "watch, corrected" else "watch"} · ${Text.wdShort(k)}${s.t?.takeIf { it != 0.0 }?.let { " · ${c.clock(it)}" } ?: ""} · ${dur(s.dur / 60)}${

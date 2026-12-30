@@ -114,12 +114,11 @@ class InsightsView(val F: Facts) {
             val lvl = d == null || abs(d) <= abs(pl!!.n!!.v) * 0.03
             linkedMapOf("href" to "#why-${x.ev}", "t" to p(x.t), "s" to p("${x.v}${if (pl != null) "; last week ${pl.v}" else ""}"), "arr" to if (lvl) "" else if (d!! > 0) "↑" else "↓")
         }
-        val missing = B.read.filter { it.second == 0 }.map { it.first }
         return linkedMapOf(
             "range" to range, "tiles" to tiles,
             "lists" to listOf(list("more", "Do more", B.more, B.nMore, "Nothing below its evidence band."), list("cut", "Cut down", B.cut, B.nCut, "Nothing over its band.")),
             "keep" to linkedMapOf("items" to keep, "more" to (if (B.nKeep > B.keep.size) "+${B.nKeep - B.keep.size}" else ""), "empty" to (if (B.keep.isNotEmpty()) "" else "Nothing in its best band yet.")),
-            "bread" to if (missing.isNotEmpty()) "Nothing read in 4 weeks from: ${missing.joinToString(", ")}." else "",
+            "gaps" to F.missingData(),
             "lines" to listOfNotNull(expLine(), if (linksHold()) null else linksLine()),
             "grades" to why("markers", "Grades"),
         )

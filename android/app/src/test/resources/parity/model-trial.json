@@ -13743,7 +13743,7 @@
        "burn",
        "pace"
       ],
-      "confidence": "good",
+      "confidence": "some",
       "word": "kcal a day"
      },
      "1,950"
@@ -13848,6 +13848,7 @@
       ],
       "confidence": "good",
       "word": "−0.49 kg a week",
+      "recent": 9,
       "since": null
      },
      "81.8"
@@ -13951,11 +13952,7 @@
     ],
     [
      "kcal",
-     "0 complete days · sure"
-    ],
-    [
-     "weight",
-     "27 weigh-ins · sure"
+     "0 complete days · fairly sure"
     ],
     [
      "stepTarget",
@@ -13976,6 +13973,10 @@
     [
      "experiment",
      "21 days · sure"
+    ],
+    [
+     "weight",
+     "27 weigh-ins · sure"
     ]
    ],
    "burnWords": "Learning: 27 weigh-ins and 0 complete days so far. Until about 2 weeks of both, it leans on the formula."
@@ -19259,7 +19260,13 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: food days, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -25219,7 +25226,13 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: food days, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -31179,7 +31192,13 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: food days, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -37194,7 +37213,13 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: food days, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -43169,7 +43194,13 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: food days, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -49148,7 +49179,13 @@
        "more": "",
        "empty": ""
       },
-      "bread": "Nothing read in 4 weeks from: food days, sessions.",
+      "gaps": [
+       {
+        "t": "Food: 0 of the last 7 days complete",
+        "s": "The other days are left out, not counted as zero.",
+        "href": "#food"
+       }
+      ],
       "lines": [
        {
         "t": "Test one change",
@@ -51171,36 +51208,6 @@
       "nMore": 4,
       "nCut": 1,
       "nKeep": 2,
-      "read": [
-       [
-        "food days",
-        0
-       ],
-       [
-        "weigh-ins",
-        17
-       ],
-       [
-        "waists",
-        3
-       ],
-       [
-        "strap checks",
-        28
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        26
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.08,
@@ -51577,36 +51584,6 @@
       "nMore": 2,
       "nCut": 1,
       "nKeep": 2,
-      "read": [
-       [
-        "food days",
-        0
-       ],
-       [
-        "weigh-ins",
-        16
-       ],
-       [
-        "waists",
-        3
-       ],
-       [
-        "strap checks",
-        28
-       ],
-       [
-        "watch nights",
-        28
-       ],
-       [
-        "step days",
-        19
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.1,
@@ -51941,36 +51918,6 @@
       "nMore": 2,
       "nCut": 1,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        0
-       ],
-       [
-        "weigh-ins",
-        16
-       ],
-       [
-        "waists",
-        2
-       ],
-       [
-        "strap checks",
-        26
-       ],
-       [
-        "watch nights",
-        26
-       ],
-       [
-        "step days",
-        12
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.1,
@@ -52277,36 +52224,6 @@
       "nMore": 1,
       "nCut": 1,
       "nKeep": 1,
-      "read": [
-       [
-        "food days",
-        0
-       ],
-       [
-        "weigh-ins",
-        7
-       ],
-       [
-        "waists",
-        1
-       ],
-       [
-        "strap checks",
-        12
-       ],
-       [
-        "watch nights",
-        12
-       ],
-       [
-        "step days",
-        0
-       ],
-       [
-        "sessions",
-        0
-       ]
-      ],
       "all": [
        {
         "w": 0.1,
@@ -52431,36 +52348,6 @@
      "nMore": 4,
      "nCut": 1,
      "nKeep": 2,
-     "read": [
-      [
-       "food days",
-       0
-      ],
-      [
-       "weigh-ins",
-       18
-      ],
-      [
-       "waists",
-       4
-      ],
-      [
-       "strap checks",
-       28
-      ],
-      [
-       "watch nights",
-       28
-      ],
-      [
-       "step days",
-       28
-      ],
-      [
-       "sessions",
-       0
-      ]
-     ],
      "all": [
       {
        "w": 0.08,
@@ -52618,36 +52505,6 @@
      "nMore": 2,
      "nCut": 1,
      "nKeep": 2,
-     "read": [
-      [
-       "food days",
-       0
-      ],
-      [
-       "weigh-ins",
-       17
-      ],
-      [
-       "waists",
-       3
-      ],
-      [
-       "strap checks",
-       28
-      ],
-      [
-       "watch nights",
-       28
-      ],
-      [
-       "step days",
-       24
-      ],
-      [
-       "sessions",
-       0
-      ]
-     ],
      "all": [
       {
        "w": 0.1,

@@ -1229,7 +1229,7 @@ function expectedModel(raw, prep = '') {
       facts: get(`(() => {
         const o = (x, ks) => Object.fromEntries(ks.map(k => [k, x[k] ?? null]));
         const K = ['value', 'lo', 'hi', 'n', 'sources', 'confidence', 'word'];
-        const X = { recovery: ['note', 'strap'], sleep: ['need'], weight: ['since'], stepTarget: ['long', 'mode', 'base', 'median', 'next'],
+        const X = { recovery: ['note', 'strap'], sleep: ['need'], weight: ['recent', 'since'], stepTarget: ['long', 'mode', 'base', 'median', 'next'],
           morningCheck: ['owned', 'done', 'lapsed'], kcalNote: ['on', 'seen'], experiment: ['nB'] };
         const keys = Object.keys(FACTS).filter(k => k !== 'checks');
         return {
@@ -1261,7 +1261,7 @@ function expectedModel(raw, prep = '') {
       week: get(`(() => {
         const nul = x => x ?? null, C = c => c && { d: c.d, lo: c.lo, hi: c.hi, es: nul(c.es), clear: c.clear };
         const line = x => ({ w: x.w, t: x.t, v: x.v, ev: x.ev, n: nul(x.n) });
-        const br = B => ({ more: B.more.map(line), cut: B.cut.map(line), keep: B.keep.map(line), nMore: B.nMore, nCut: B.nCut, nKeep: B.nKeep, read: B.read, all: Object.values(B.all).map(line) });
+        const br = B => ({ more: B.more.map(line), cut: B.cut.map(line), keep: B.keep.map(line), nMore: B.nMore, nCut: B.nCut, nKeep: B.nKeep, all: Object.values(B.all).map(line) });
         const item = x => ({ t: x.t, good: nul(x.good) });
         const e0 = weekEnd(), ends = [e0, shift(e0, -7), shift(e0, -14), shift(e0, -28)];
         return {
