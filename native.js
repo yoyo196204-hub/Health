@@ -135,7 +135,7 @@ NEV['hc-write'] = R => {
   if ((R.put || []).length || (R.del || []).length) save();
   renderSoft();
 };
-NEV['hc-status'] = st => { SYNC.status = st; autoSync(); hcwSoon(); renderSoft(); };
+NEV['hc-status'] = st => { SYNC.status = st; autoSync(); watchSync(); hcwSoon(); renderSoft(); };
 NEV['hc-data'] = P => {
   SYNC.busy = SYNC.back = false; clearTimeout(SYNC.timer);
   if (SYNC.again) { SYNC.again = false; setTimeout(() => syncNow(), 0); }
@@ -146,12 +146,49 @@ NEV['hc-data'] = P => {
     // Kept with the data, so the app can always say how old the newest watch data is, not just when it last asked.
     const f = cleanFresh(Object.assign({}, obj(P.fresh) || {}, { read: num(P.read, 1e12, 1e13) || Date.now(), err: Array.isArray(P.errors) ? P.errors : [] }));
     if (f) S.meta.fresh = f;
+    readAgainOnce();
     save();
     widgetPush();
     setTimeout(backStep, 1500);
   }
   renderSoft();
 };
+// ---------- asking the watch ----------
+// Gadgetbridge passes data to Health Connect only after it has fetched from the watch, so opening Health asks it to
+// fetch (WatchSync.kt), and Health Connect is read again when it says it has. Asked at most every 10 minutes by itself
+// and once a minute by hand. No answer in 90 seconds: its Intent API is off, or the watch is out of reach, and Sources
+// says so (watchAskLine). Zepp has no such request.
+const WS = { at: 0, ok: 0, t: 0 };
+function watchSync(byHand) {
+  if (!NATIVE || typeof NATIVE.watchSync !== 'function' || !APP?.gb || watchApp() !== 'Gadgetbridge') return;
+  if (Date.now() - WS.at < (byHand ? 6e4 : 6e5)) return;
+  WS.at = Date.now(); nat('watchSync');
+  clearTimeout(WS.t); WS.t = setTimeout(renderSoft, 91000);
+}
+NEV['watch-sync'] = () => {
+  WS.ok = Date.now(); clearTimeout(WS.t);
+  // Gadgetbridge writes to Health Connect a few seconds after its fetch; a slow write is caught by the second read.
+  for (const ms of [3000, 25000]) setTimeout(() => { if (!document.hidden) autoSync(true); }, ms);
+  renderSoft();
+};
+function watchAskLine() {
+  if (!NATIVE || typeof NATIVE.watchSync !== 'function' || !APP?.gb) return '';
+  const on = 'In Gadgetbridge: Settings › Developer options › Intent API, allow activity sync';
+  if (WS.ok && WS.ok >= WS.at) return `Your watch was fetched ${ago(WS.ok)}, asked by Health.`;
+  if (WS.at && Date.now() - WS.at < 9e4) return 'Asking Gadgetbridge to fetch from your watch…';
+  return WS.at ? `Gadgetbridge did not answer. ${on}, and keep the watch in range.` : `${on}, and Health fetches from your watch each time you open it.`;
+}
+// ---------- read again once, after a change in how the watch is read ----------
+// From 3.393 overnight HRV and breathing come from the main sleep, not the whole day, and the phone's steps stand where
+// the watch missed walks. History read before that is walked through once more so a baseline never mixes the two.
+function readAgainOnce() {
+  try { if (localStorage.getItem('health.v1.reread') === '1') return; localStorage.setItem('health.v1.reread', '1'); } catch (e) { return logError(e); }
+  for (const k of Object.keys(S.stb)) {
+    const v = S.manual.steps[k] || S.gone?.steps?.[k] ? null : stepPick(k);
+    if (v != null && v > (S.steps[k] || 0)) S.steps[k] = v;
+  }
+  if (S.meta.back) S.meta.back = { to: todayKey(), empty: 0, done: false, at: Date.now() };
+}
 // ---------- reading back through history ----------
 // A sync reads the last few days. After it, the app walks back through everything Health Connect holds, 90 days at a
 // time, one chunk after each sync, until two chunks in a row come back empty (with the history permission Health
@@ -202,8 +239,8 @@ function hcBgIn() {
   if (n) save();
   return n;
 }
-NEV.resume = () => { sheetSettle(); batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); autoBackup(); ogAuto(); devInfo(); devScan(); actIn(); renderSoft(); };
-NEV.pause = () => { if (QUICK.on) quickClose(); PEEK.cancel?.(); remindPlan(); flushMirror(); widgetPush(); devWrite(); };
+NEV.resume = () => { sheetSettle(); batteryFreeAt = 0; rollDay(); if (hcBgIn()) widgetPush(); strapAuto(); if (!zeppBack()) autoSync(); watchSync(); autoBackup(); ogAuto(); devInfo(); devScan(); actIn(); renderSoft(); };
+NEV.pause = () => { HR.autoAt = 0; if (QUICK.on) quickClose(); PEEK.cancel?.(); remindPlan(); flushMirror(); widgetPush(); devWrite(); };
 // The home-screen widget (TodayWidget.kt) shows today's three rings and the kcal left. The page hands it plain
 // values when the app goes to the background and after each sync; the widget does no sums of its own.
 // The HRV widget (HrvWidget.kt): 28 mornings, the 7-day average under each, and the usual range. Only real
@@ -264,7 +301,7 @@ function mergeSync(P, back = false) {
     if (!DATE.test(k) || k > today || !d) continue;
     let any = false;
     // Each source's own count, kept, and the day's count picked from them (stepPick, model.js).
-    const sb = obj(d.sb) ? Object.fromEntries(Object.entries(d.sb).slice(0, 8).map(([a, v]) => [str(a, 40).trim(), reading(v)]).filter(([a, v]) => a && v != null && v >= 1).map(([a, v]) => [a, Math.round(v)])) : null;
+    const sb = obj(d.sb) ? Object.fromEntries(Object.entries(d.sb).slice(0, 8).map(([a, v]) => [srcKey(str(a, 40).trim()), reading(v)]).filter(([a, v]) => a && v != null && v >= 1).map(([a, v]) => [a, Math.round(v)])) : null;
     if (sb && Object.keys(sb).length && !no('steps', k)) S.stb[k] = Object.assign({}, S.stb[k], sb);
     const st0 = reading(d.st), st = st0 == null ? null : stepPick(k, S.stb[k], Math.round(st0));
     if (st != null) { any = true; got.steps++; if (!S.manual.steps[k] && !no('steps', k)) S.steps[k] = Math.round(st); }
@@ -277,7 +314,8 @@ function mergeSync(P, back = false) {
     // Minutes worn, from the day's 5-minute heart rate, kept after the curve itself is let go at 45 days.
     const wm = d.wm ?? (Array.isArray(d.hd) && d.hd.length === 288 ? wornMin(d.hd.map(v => num(v, 25, 230) || 0)) : null);
     const x = cleanWx(Object.assign({}, d, { rp: d.rh == null && d.rp != null, wm }));
-    if (x && !no('wx', k)) S.wx[k] = x;
+    // Reading back adds to a day; what a file brought that Health Connect does not have stays.
+    if (x && !no('wx', k)) S.wx[k] = back ? Object.assign({}, S.wx[k], x) : x;
     // The day's heart rate in 5-minute steps, for the 24-hour curve.
     if (Array.isArray(d.hd) && d.hd.length === 288 && !no('hrd', k)) { const h = d.hd.map(v => Math.round(num(v, 25, 230) || 0)); if (h.filter(Boolean).length >= 12) S.hrd[k] = h; }
     // The watch's steps hour by hour, for the day's timeline.

@@ -819,7 +819,7 @@ const SSCENES = {
     pairs: { '1700000000000': { a: '80', n: 3 }, 'abc': { a: 80, n: 3 } },
     calr: { '1700000000000': { s: 61.25, q: 'x', w: 60.6, hn: 1.6 }, '1700000000001': { s: 61, h: { a: 60.04, n: 12.4 } } },
     wmin: { '1700000000000': [70, 'x', null, 300], '1700000000001': [] },
-    stb: { [TODAY]: { '  Zepp ': 1200.6, '': 5, a: 'x' } },
+    stb: { [TODAY]: { '  Zepp ': 1200.6, '': 5, a: 'x', J914c36286ee2385a9bb5a886842ae086: 40, J9bf760590c593689bdcd944a4d4b8645: 900, Android: 300 } },
     freq: { breakfast: { egg: 3, toString: 1, ['__proto__']: 2, zero: 0 }, nope: { a: 1 } },
     manual: { weights: { [TODAY]: true, [days(TODAY, 1)]: 2 } },
     skip: { [TODAY]: ['lunch', 'lunch', 'snack', 3] }, full: { [TODAY]: 'yes', [days(TODAY, 1)]: false },
@@ -981,7 +981,9 @@ const MSCENES = {
         const z = Math.round(5000 + R() * 6000);
         S.stb[k] = { Zepp: z, 'Google Fit': Math.round(z * 1.08) };
         if (n % 5 === 0) S.stb[k]['Mi Fitness'] = Math.round(z * 0.4);
-        S.steps[k] = z;
+        // Days the watch missed walks the phone counted, the phone under one of Health Connect's made-up ids.
+        if (n % 7 === 0) S.stb[k]['J914c36286ee2385a9bb5a886842ae086'] = z + 2600;
+        S.steps[k] = n % 14 === 0 ? z + 2600 : z;
       }
       if (n >= 1 && n <= 21) S.food[k] = [F('egg', 'Egg', '1 egg', 78, 6, 'breakfast', 2), F('dal', 'Dal', '1 katori', 160, 9, 'lunch'), F('roti', 'Roti', '1 medium', 100, 3, 'dinner', 3)];
     }

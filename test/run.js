@@ -2875,6 +2875,32 @@ test('steps far below the walks the watch recorded are caught, left out, and the
   assert.strictEqual(C.status, 'look');
   assert.ok(C.items.length >= 2 && C.items.every(i => i.k !== k(2)), 'the day fixed by the better source is not listed');
 });
+test('the phone’s step counter is one source under every id Health Connect gives it, and stands in where the watch missed walks', c => {
+  trust(c);
+  const k = d => run(c, `shift(todayKey(), -${d})`), A = 'J9bf760590c593689bdcd944a4d4b8645', B = 'J914c36286ee2385a9bb5a886842ae086';
+  run(c, `S = sanitize(Object.assign({}, S, { stb: { '${k(6)}': { ${A}: 300, ${B}: 3738, Gadgetbridge: 102 }, '${k(7)}': { ${A}: 5900, Gadgetbridge: 5000 } } })); memo.clear()`);
+  assert.deepStrictEqual(run(c, `S.stb['${k(6)}']`), { 'This phone': 3738, Gadgetbridge: 102 }, 'the fullest count, never their sum');
+  assert.strictEqual(run(c, `appLabel('${A}')`), 'This phone');
+  assert.strictEqual(run(c, `stepPick('${k(6)}')`), 3738, 'the watch was off most of the day');
+  assert.strictEqual(run(c, `stepPick('${k(7)}')`), 5000, 'close counts stay the watch’s');
+  // A day the phone counted is read even though the watch was off; the watch's own count that day is not.
+  run(c, `delete S.ex['${k(6)}']; S.hrd['${k(6)}'] = Array(288).fill(0).map((_, i) => i < 24 ? 70 : 0); S.steps['${k(6)}'] = 3738; memo.clear()`);
+  assert.deepStrictEqual([run(c, `validDay('${k(6)}')`), run(c, `stepsOn('${k(6)}')`)], [false, 3738]);
+  run(c, `S.steps['${k(6)}'] = 102; memo.clear()`);
+  assert.strictEqual(run(c, `stepsOn('${k(6)}')`), null);
+});
+test('a cardio trace cut short by the screen going off is rebuilt from its recording, once, and a whole one is left alone', c => {
+  const t0 = T0, k = run(c, `dk(new Date(${t0}))`), rec = strapSynth('cardio', t0);
+  c.rec = Object.assign(rec, { ref: { s: 'cardio', k, t: t0 } });
+  run(c, `RSTORE.map.set(rec.id, cleanRec(rec)); S.cardio['${k}'] = [cleanCardio({ t: ${t0}, dur: 1400, avg: 128, max: 164, z: [500, 500, 300, 100], tr: Array(38).fill(120) })]`);
+  assert.strictEqual(run(c, 'cardioRepair()'), 1);
+  const x = run(c, `S.cardio['${k}'][0]`);
+  assert.strictEqual(x.tr.length, 280);
+  assert.ok(x.tr[2] < 105 && x.tr[270] > 145 && x.tr.filter(v => !v).length <= 1, `the ramp is there: ${x.tr[2]} → ${x.tr[270]}`);
+  assert.ok(x.a1.length > 25 && x.a1[2][1] > x.a1[x.a1.length - 3][1], 'α1 falls as it gets harder');
+  assert.deepStrictEqual([x.avg, x.max, x.z], [128, 164, [500, 500, 300, 100]], 'what was counted from the beats stands');
+  assert.strictEqual(run(c, 'cardioRepair()'), 0, 'not done twice');
+});
 test('a confirmed resting heart rate above 100 stays on screen but never enters a baseline', c => {
   trust(c);
   const k = run(c, 'shift(todayKey(), -10)');

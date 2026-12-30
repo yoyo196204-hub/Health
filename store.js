@@ -143,6 +143,11 @@ function cleanLift(v) {
   return r;
 }
 // A cardio session from the strap (heart rate and zones), or one typed in by hand (m: 1, with an effort).
+// The phone's own step counter. Health Connect names it with a made-up id that differs by phone and changes over time
+// (developer.android.com, "Attribution change for on-device steps", June 2026; before that, plain "android"), so one
+// phone can appear under several ids on one day. All of them are this phone, and the fullest count stands.
+const THIS_PHONE = 'This phone';
+function srcKey(x) { return x === 'Android' || /^J[0-9a-f]{32}$/.test(x) ? THIS_PHONE : x; }
 function cleanCardio(c) {
   if (!obj(c)) return null;
   const dur = num(c.dur, 1, 36000), t = num(c.t, 1e12, 1e13), kind = str(c.kind, 12);
@@ -382,7 +387,7 @@ function sanitize(raw) {
     cardio: dated(raw.cardio, a => { const x = list(a, 10, cleanCardio); return x.length ? x : null; }),
     pairs, calr, wmin,
     // Each source's own step count for the day ({ app: steps }), so a source can be chosen per metric (stepPick, model.js).
-    stb: dated(raw.stb, v => { if (!obj(v)) return null; const r = {}; for (const a of Object.keys(v).slice(0, 8)) { const n = num(v[a], 1, 1e6), nm = str(a, 40).trim(); if (n != null && nm) r[nm] = Math.round(n); } return Object.keys(r).length ? r : null; }),
+    stb: dated(raw.stb, v => { if (!obj(v)) return null; const r = {}; for (const a of Object.keys(v).slice(0, 8)) { const n = num(v[a], 1, 1e6), nm = srcKey(str(a, 40).trim()); if (n != null && nm) r[nm] = Math.max(r[nm] || 0, Math.round(n)); } return Object.keys(r).length ? r : null; }),
     custom: list(raw.custom, 300, e => cleanFood(e, false)), freq,
     // Your own plates: a meal saved under a name, logged again in one tap. Each item keeps its own numbers.
     plates: list(raw.plates, 40, cleanPlate),

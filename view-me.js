@@ -224,7 +224,7 @@ function sourcesPick() {
   const W = wornWatch(), others = dataApps().filter(a => a !== W), src = stepSources();
   const line = W ? `Your watch: <b>${esc(W)}</b>, from your sleep and heart rate.${others.length ? ` Also writing: ${others.map(esc).join(', ')}.` : ''}` : '';
   const pick = src.length > 1 ? `<div class="opts"><span class="sub">Steps from</span>${seg('stepsrc', [['auto', 'Auto'], ...src.map(a => [a, esc(appLabel(a))])], S.settings.stepSrc, 'tight scroll')}</div>`
-    + para(S.settings.stepSrc === 'auto' ? `Auto: ${W ? esc(W) : 'your watch'}, unless it plainly misses walks it recorded. Never added together.` : 'Only this app’s count is used.', 'sub small') : '';
+    + para(S.settings.stepSrc === 'auto' ? `Auto: ${W ? esc(W) : 'your watch'}, unless another source shows it missed walks. Never added together.` : 'Only this app’s count is used.', 'sub small') : '';
   return line || pick ? `${line ? para(line) : ''}${pick}` : '';
 }
 function sourcesSection() {
@@ -249,7 +249,7 @@ function sourcesSection() {
           `<button class="ghost" data-act="fullsync">Re-read 90 days</button>` : ''}<button class="${granted ? 'ghost' : 'solid'}" data-act="hcask">${granted ? 'Permissions' : 'Allow access'}</button>` +
           `</div>
         ${sourcesPick()}
-        ${watchSetup()}`;
+        ${watchSetup()}${part(() => { const l = watchAskLine(); return l ? para(l, 'sub small') : ''; })}`;
   } else {
     hc = `${para('The Android app gets watch data by itself; here, import a file.')}
       <div class="rowb"><a class="solid link" href="${APK}" download>Get the Android app</a><button class="ghost" data-act="move">Move my data to the app</button></div>

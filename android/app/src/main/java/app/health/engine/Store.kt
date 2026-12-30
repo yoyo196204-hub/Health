@@ -13,6 +13,11 @@ package app.health.engine
 typealias J = Map<String, Any?>
 typealias MJ = LinkedHashMap<String, Any?>
 
+/** The phone's own step counter, under whichever made-up id Health Connect gave it (store.js srcKey). */
+const val THIS_PHONE = "This phone"
+private val PHONE_ID = Regex("J[0-9a-f]{32}")
+fun srcKey(x: String) = if (x == "Android" || PHONE_ID.matches(x)) THIS_PHONE else x
+
 @Suppress("UNCHECKED_CAST")
 object Store {
     private val DATE = Regex("\\d{4}-\\d{2}-\\d{2}")
@@ -437,7 +442,7 @@ object Store {
             "pairs" to pairs, "calr" to calr, "wmin" to wmin,
             "stb" to dated(rw["stb"]) { v, _ ->
                 val m = obj(v) ?: return@dated null
-                val r = MJ(); for (a in m.keys.take(8)) { val n = num(m[a], 1.0, 1e6); val nm = jsTrim(str(a, 40)); if (n != null && nm.isNotEmpty()) r[nm] = round(n) }; r.ifEmpty { null }
+                val r = MJ(); for (a in m.keys.take(8)) { val n = num(m[a], 1.0, 1e6); val nm = srcKey(jsTrim(str(a, 40))); if (n != null && nm.isNotEmpty()) r[nm] = maxOf(r[nm] as? Double ?: 0.0, round(n)) }; r.ifEmpty { null }
             },
             "custom" to list(rw["custom"], 300) { cleanFood(it, false) }, "freq" to freq,
             "plates" to list(rw["plates"], 40, ::cleanPlate),

@@ -414,7 +414,7 @@ const ACT = {
   importno: () => { pending = null; render(); },
   move: () => moveToApp(),
   // The button turns to Syncing… at once (the read itself takes a few seconds); a tap while one runs says so.
-  sync: () => { buzz('tick'); if (NATIVE && SYNC.busy) return toast('Already reading Health Connect'); syncNow(); if (NATIVE) renderSoft(); },
+  sync: () => { buzz('tick'); if (NATIVE && SYNC.busy) return toast('Already reading Health Connect'); watchSync(true); syncNow(); if (NATIVE) renderSoft(); },
   stepsrc: el => { S.settings.stepSrc = el.dataset.v; const n = stepsRepick(); save(); buzz('ok'); render(); if (n) toast(`Steps taken again for ${plural(n, 'day')}`); },
   hcwrite: el => { S.settings.hcWrite = el.dataset.v; save(); buzz('ok'); render(); if (el.dataset.v === 'on') hcwPush(); },
   fullsync: () => syncNow(90),

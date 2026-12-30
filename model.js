@@ -609,7 +609,9 @@ function validDay(k) {
 }
 // The day's steps for any trend or model: none from a day the watch was worn under 10 h. A count you typed stands.
 // A count far below the walks the watch itself recorded (stepsLow) is left out too, and listed in Data checks.
-function stepsOn(k) { const v = S.steps[k]; return v == null || !sane('steps', v) ? null : S.manual.steps[k] ? v : validDay(k) !== false && stepsLow(k) == null ? v : null; }
+// A day counted by the phone, not the watch, does not depend on the watch being worn.
+function stepsOn(k) { const v = S.steps[k]; return v == null || !sane('steps', v) ? null : S.manual.steps[k] ? v : (validDay(k) !== false || stepsByOther(k)) && stepsLow(k) == null ? v : null; }
+function stepsByOther(k) { const by = S.stb[k], w = wornWatch(); return !!by && !!w && by[w] !== S.steps[k] && Object.values(by).includes(S.steps[k]); }
 // ---------- sources: which app is the watch, and which source each metric comes from ----------
 // Health Connect names the apps that wrote data by package; the app shows a friendly name, and an id it does not know
 // (a long opaque string) as "another app". Known apps only: never a guess from the id itself.
@@ -620,6 +622,7 @@ const WATCH_APPS = ['Zepp', 'Gadgetbridge', 'Mi Fitness', 'Polar Flow', 'Garmin 
 function appLabel(x) {
   if (!x) return 'another app';
   if (APP_NAMES[x]) return APP_NAMES[x];
+  if (srcKey(x) === THIS_PHONE) return THIS_PHONE;
   // A plain word or two (an app named after itself) reads as it is; anything with digits or past 20 letters is an id.
   return /^[A-Za-z][A-Za-z ]{1,19}$/.test(x) ? x : 'another app';
 }
@@ -671,7 +674,10 @@ function stepsLow(k, v = S.steps[k]) {
 }
 // The day's steps from its sources ({ app: steps }): the one you chose, else the watch you wear, else the most any one
 // source counted. Never a sum: two sources count the same steps. A source that plainly undercounts (stepsLow) gives
-// way to one that does not.
+// way to one that does not. So does a watch that another source clearly outcounts: two counters worn by one person see
+// the same steps, so one that has many more saw walks the other missed (the watch off, or the hand still on a rail or
+// a trolley).
+const STEP_MISS = { times: 1.5, more: 1000 };
 function stepPick(k, by = S.stb[k], fallback = null) {
   if (!by || !Object.keys(by).length) return fallback;
   const pref = S.settings.stepSrc;
@@ -679,7 +685,8 @@ function stepPick(k, by = S.stb[k], fallback = null) {
   const w = wornWatch(), order = Object.keys(by).sort((a, b) => by[b] - by[a]);
   const first = w && by[w] != null ? w : order[0];
   if (stepsLow(k, by[first]) != null) { const better = order.find(a => stepsLow(k, by[a]) == null); if (better) return by[better]; }
-  return by[first];
+  const top = by[order[0]];
+  return top >= STEP_MISS.times * by[first] && top - by[first] >= STEP_MISS.more ? top : by[first];
 }
 // After the choice changes: every synced day takes its steps from the chosen source again. Typed days stand.
 function stepsRepick() {

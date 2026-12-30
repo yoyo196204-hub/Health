@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
     val main = Handler(Looper.getMainLooper())
     lateinit var health: HealthReader
     lateinit var strap: Strap
+    lateinit var watch: WatchSync
     lateinit var files: Files
     lateinit var feel: Feel
     lateinit var og: OpenGym
@@ -92,6 +93,7 @@ class MainActivity : ComponentActivity() {
         Crash.install(this)
         shortcuts()
         health = HealthReader(this, this); strap = Strap(this); files = Files(this); feel = Feel(this); og = OpenGym(this); devsync = DeviceSync(this)
+        watch = WatchSync(this)
         updater = Updater(this).also { Updater.live = it }
         vault = Vault(this) { e, j -> emit(e, j) }
         // Today from the app's own engine, drawn before the page has loaded (NativeToday.kt).
@@ -271,6 +273,7 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         main.removeCallbacks(tick)
         if (ready) emit("pause", "{}")
+        strap.rest()
         SyncFolder.onScreen(this)
         super.onPause()
     }
@@ -312,7 +315,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         Acts.listener = null
         if (Updater.live === updater) Updater.live = null
-        host.close(); strap.close()
+        watch.close(); host.close(); strap.close()
         web.destroy()
         super.onDestroy()
     }

@@ -214,7 +214,12 @@ class Model(
         val v = sec("steps").d(k)
         if (v == null || !Sane.ok("steps", v)) return null
         if (truthy(sec("manual").m("steps")[k])) return v
-        return if (validDay(k) != false && stepsLow(k) == null) v else null
+        return if ((validDay(k) != false || stepsByOther(k)) && stepsLow(k) == null) v else null
+    }
+    /** A day counted by the phone, not the watch: it does not depend on the watch being worn. */
+    private fun stepsByOther(k: String): Boolean {
+        val by = sec("stb")[k] as? J ?: return false; val w = wornWatch() ?: return false; val v = sec("steps").d(k)
+        return by.d(w) != v && by.keys.any { by.d(it) == v }
     }
     data class Run(val vals: List<Double>, val out: List<String>, val valid: Int)
     fun stepRun(days: List<String>): Run {
@@ -770,6 +775,7 @@ class Model(
     fun appLabel(x: String?): String {
         if (x.isNullOrEmpty()) return "another app"
         R.appNames[x]?.let { return it }
+        if (srcKey(x) == THIS_PHONE) return THIS_PHONE
         return if (PLAIN_NAME.matches(x)) x else "another app"
     }
     private fun topOf(n: Map<String, Int>) = n.keys.sortedByDescending { n[it] }.firstOrNull()
@@ -803,7 +809,9 @@ class Model(
         val w = wornWatch(); val order = by.keys.sortedByDescending { by.d(it) }
         val first = if (w != null && by[w] != null) w else order[0]
         if (stepsLow(k, by.d(first)) != null) order.firstOrNull { stepsLow(k, by.d(it)) == null }?.let { return by.d(it) }
-        return by.d(first)
+        // Another source with many more steps saw walks the watch missed (model.js STEP_MISS).
+        val top = by.d(order[0])!!; val own = by.d(first)!!
+        return if (top >= 1.5 * own && top - own >= 1000) top else own
     }
     /** After the choice changes: every synced day takes its steps from the chosen source again. Typed days stand. */
     fun stepsRepick(): Int {

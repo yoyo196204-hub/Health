@@ -148,6 +148,8 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun hcBgTake(): String = HcSync.take(a).toString()
     @JavascriptInterface fun hcBgInfo(): String = HcSync.info(a)
     @JavascriptInterface fun setTheme(dark: Boolean) { a.setTheme(dark) }
+    // Gadgetbridge asked to fetch from the watch now (WatchSync.kt); it answers with a "watch-sync" event
+    @JavascriptInterface fun watchSync() = a.main.post { a.watch.ask() }
     @JavascriptInterface fun openZepp() = a.main.post { a.zeppIntent()?.let { try { a.startActivity(it) } catch (e: Exception) { } } }
     @JavascriptInterface fun openGadgetbridge() = a.main.post { a.gadgetbridgeIntent()?.let { try { a.startActivity(it) } catch (e: Exception) { } } }
 }

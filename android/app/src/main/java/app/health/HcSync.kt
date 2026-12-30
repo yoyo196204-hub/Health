@@ -73,7 +73,8 @@ class HcWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
             val days = if (last == 0L) 3 else ((System.currentTimeMillis() - last) / 86_400_000L + 2).toInt().coerceIn(3, 30)
             val data = reader.readQuietly(days).put("bg", true)
             HcSync.put(c, data)
-            HcSync.mark(c)
+            // A kind that failed to read is asked for again: the time of the last read only moves on when all of it came in.
+            if ((data.optJSONArray("errors")?.length() ?: 0) == 0) HcSync.mark(c)
             HcSync.failed(c, "")
             TodayWidget.sleepFrom(c, data)
             Result.success()
