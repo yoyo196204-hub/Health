@@ -266,7 +266,7 @@ class ParityTest {
             Insights.lnGamma(4.5), Insights.lnGamma(0.5), Insights.betaI(2.0, 3.0, 0.4), Insights.betaI(0.5, 7.0, 0.9), Insights.tP2(2.1, 9.0), Insights.tP2(0.3, 40.0),
             Insights.bhAdjust(listOf(0.01, 0.04, 0.03, 0.2, 0.04))))
         close("$name ins day", ins["day"], Days.range(30, today).map { k -> listOf(k, I.lastMealHour(k), I.onsetDev(k), I.setsOn(k), I.kcalOf(k), I.lnHrv(k),
-            I.sleepWindow(k)?.let { listOf(it.first, it.second) }) })
+            I.sleepWindow(k)?.let { listOf(it.first, it.second) }, I.linesUp(k)) })
         close("$name ins links", ins["links"], I.allLinks().map { l -> o("id" to l.L.id, "n" to n(l.n), "status" to l.status, "need" to l.need?.let(::n)) + assoc(l.A) +
             o("eff" to l.eff, "elo" to l.elo, "ehi" to l.ehi, "agrees" to l.agrees) })
         val D = I.hrvDrivers()

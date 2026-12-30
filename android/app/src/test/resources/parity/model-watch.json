@@ -8105,7 +8105,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-10-23",
@@ -8114,7 +8115,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-10-24",
@@ -8123,7 +8125,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-10-25",
@@ -8132,7 +8135,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-10-26",
@@ -8141,7 +8145,8 @@
      0,
      1025,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-10-27",
@@ -8150,7 +8155,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-10-28",
@@ -8159,7 +8165,8 @@
      0,
      1025,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-10-29",
@@ -8168,7 +8175,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-10-30",
@@ -8177,7 +8185,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-10-31",
@@ -8186,7 +8195,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-01",
@@ -8195,7 +8205,8 @@
      0,
      1025,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-02",
@@ -8204,7 +8215,8 @@
      0,
      null,
      4.02535169073515,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-03",
@@ -8213,7 +8225,8 @@
      0,
      1025,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-04",
@@ -8222,7 +8235,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-05",
@@ -8231,7 +8245,8 @@
      0,
      null,
      3.970291913552122,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-06",
@@ -8240,7 +8255,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-07",
@@ -8249,7 +8265,8 @@
      0,
      1025,
      3.9318256327243257,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-08",
@@ -8258,7 +8275,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-09",
@@ -8267,7 +8285,8 @@
      0,
      1025,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-10",
@@ -8276,7 +8295,8 @@
      0,
      null,
      3.8712010109078907,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-11",
@@ -8285,7 +8305,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-12",
@@ -8294,7 +8315,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-13",
@@ -8303,7 +8325,8 @@
      0,
      null,
      3.8066624897703196,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-14",
@@ -8312,7 +8335,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-15",
@@ -8321,7 +8345,8 @@
      0,
      1025,
      3.7612001156935624,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-16",
@@ -8330,7 +8355,8 @@
      0,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-17",
@@ -8339,7 +8365,8 @@
      null,
      null,
      null,
-     null
+     null,
+     ""
     ],
     [
      "2026-11-18",
@@ -8351,7 +8378,8 @@
      [
       -40,
       380
-     ]
+     ],
+     "Lines up with a hard session on 17 Nov."
     ],
     [
      "2026-11-19",
@@ -8363,7 +8391,8 @@
      [
       -40,
       380
-     ]
+     ],
+     "Lines up with a hard session on 17 Nov."
     ],
     [
      "2026-11-20",
@@ -8372,7 +8401,8 @@
      0,
      null,
      3.6375861597263857,
-     null
+     null,
+     "Lines up with a hard session on 19 Nov."
     ]
    ],
    "links": [
@@ -15731,6 +15761,10 @@
        {
         "t": "HRV 7-day average 40 ms, below your usual range of 43–50",
         "href": "#why-hrv"
+       },
+       {
+        "t": "Lines up with a hard session on 19 Nov.",
+        "href": "#why-score"
        }
       ],
       "note": "2 of 4 signals · fairly sure. Morning check done · 38 ms.",
@@ -16464,6 +16498,10 @@
        {
         "t": "HRV 7-day average 40 ms, below your usual range of 43–50",
         "href": "#why-hrv"
+       },
+       {
+        "t": "Lines up with a hard session on 19 Nov.",
+        "href": "#why-score"
        }
       ],
       "note": "2 of 4 signals · fairly sure. Morning check done · 38 ms.",
@@ -19239,6 +19277,10 @@
        {
         "t": "HRV 7-day average 40 ms, below your usual range of 43–50",
         "href": "#why-hrv"
+       },
+       {
+        "t": "Lines up with a hard session on 19 Nov.",
+        "href": "#why-score"
        }
       ],
       "note": "2 of 4 signals · fairly sure. Morning check done · 38 ms.",
@@ -19972,6 +20014,10 @@
        {
         "t": "HRV 7-day average 40 ms, below your usual range of 43–50",
         "href": "#why-hrv"
+       },
+       {
+        "t": "Lines up with a hard session on 19 Nov.",
+        "href": "#why-score"
        }
       ],
       "note": "2 of 4 signals · fairly sure. Morning check done · 38 ms.",
@@ -22747,6 +22793,10 @@
        {
         "t": "HRV 7-day average 40 ms, below your usual range of 43–50",
         "href": "#why-hrv"
+       },
+       {
+        "t": "Lines up with a hard session on 19 Nov.",
+        "href": "#why-score"
        }
       ],
       "note": "2 of 4 signals · fairly sure. Morning check done · 38 ms.",
@@ -23480,6 +23530,10 @@
        {
         "t": "HRV 7-day average 40 ms, below your usual range of 43–50",
         "href": "#why-hrv"
+       },
+       {
+        "t": "Lines up with a hard session on 19 Nov.",
+        "href": "#why-score"
        }
       ],
       "note": "2 of 4 signals · fairly sure. Morning check done · 38 ms.",
@@ -26270,6 +26324,10 @@
        {
         "t": "HRV 7-day average 40 ms, below your usual range of 43–50",
         "href": "#why-hrv"
+       },
+       {
+        "t": "Lines up with a hard session on 19 Nov.",
+        "href": "#why-score"
        }
       ],
       "note": "2 of 4 signals · fairly sure. Morning check done · 38 ms.",
@@ -27003,6 +27061,10 @@
        {
         "t": "HRV 7-day average 40 ms, below your usual range of 43–50",
         "href": "#why-hrv"
+       },
+       {
+        "t": "Lines up with a hard session on 19 Nov.",
+        "href": "#why-score"
        }
       ],
       "note": "2 of 4 signals · fairly sure. Morning check done · 38 ms.",
@@ -29793,6 +29855,10 @@
        {
         "t": "HRV 7-day average 40 ms, below your usual range of 43–50",
         "href": "#why-hrv"
+       },
+       {
+        "t": "Lines up with a hard session on 19 Nov.",
+        "href": "#why-score"
        }
       ],
       "note": "2 of 4 signals · fairly sure. Morning check done · 38 ms.",
@@ -30526,6 +30592,10 @@
        {
         "t": "HRV 7-day average 40 ms, below your usual range of 43–50",
         "href": "#why-hrv"
+       },
+       {
+        "t": "Lines up with a hard session on 19 Nov.",
+        "href": "#why-score"
        }
       ],
       "note": "2 of 4 signals · fairly sure. Morning check done · 38 ms.",
@@ -33320,6 +33390,10 @@
        {
         "t": "HRV 7-day average 40 ms, below your usual range of 43–50",
         "href": "#why-hrv"
+       },
+       {
+        "t": "Lines up with a hard session on 19 Nov.",
+        "href": "#why-score"
        }
       ],
       "note": "2 of 4 signals · fairly sure. Morning check done · 38 ms.",
@@ -34053,6 +34127,10 @@
        {
         "t": "HRV 7-day average 40 ms, below your usual range of 43–50",
         "href": "#why-hrv"
+       },
+       {
+        "t": "Lines up with a hard session on 19 Nov.",
+        "href": "#why-score"
        }
       ],
       "note": "2 of 4 signals · fairly sure. Morning check done · 38 ms.",

@@ -36,7 +36,7 @@ function recoveryHero() {
     <div class="rh-top">${ring('rec', RS.score != null ? RS.score / 100 : 0, { c: zc, size: 112, stroke: 9, glow: RS.score != null, inner })}
       <div><span class="zone">${fact('verdict')}</span><h2>${head}</h2><p class="sub">${sub}</p></div></div>
     ${parts ? `<div class="parts">${parts}</div>` : ''}
-    ${R.why.length ? `<ul class="reasons">${R.why.map(([, t, ev]) => `<li><a href="#why-${ev}">${t}</a></li>`).join('')}</ul>` : ''}
+    ${R.why.length ? `<ul class="reasons">${R.why.map(([, t, ev]) => `<li><a href="#why-${ev}">${t}</a></li>`).join('')}${linesUp() ? `<li class="lines"><a href="#why-score">${linesUp()}</a></li>` : ''}</ul>` : ''}
     <p class="sub small amline">${rests ? rests + ' ' : ''}${S.hrv[todayKey()] ? `Morning check done · ${r1(S.hrv[todayKey()].rmssd)} ms. ` : ''}${why('score', 'How the number is made')}</p>
     ${amCardDue() || S.hrv[todayKey()] ? '' : strapState().owned ? `<div class="rowb"><button class="solid" data-act="amstart">Start morning check</button></div>`
       : NATIVE && watchAppHere() && !R.src.night ? `<div class="rowb"><button class="solid" data-act="zepp">Sync ${watchApp()}</button></div>` : ''}

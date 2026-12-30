@@ -737,7 +737,7 @@ function shellHeart() {
       : O ? { f: 0, v: String(O.n), u: O.u === 'hours' ? '' : O.u, l: O.id === 'whrv' ? 'HRV' : O.label } : { f: 0, v: DASH, u: '', l: 'learning' },
     pips: RS.score != null || O ? (RS.signals || []).map(x => ({ l: x.label, on: x.on })) : [],
     parts: heroParts(RS),
-    why: R.why.map(([, t, ev]) => ({ t: plainText(t), href: `#why-${ev}` })),
+    why: [...R.why.map(([, t, ev]) => ({ t: plainText(t), href: `#why-${ev}` })), ...(linesUp() ? [{ t: linesUp(), href: '#why-score' }] : [])],
     note: `${shellSaid()} ${rests} ${S.hrv[k] ? `Morning check done · ${r1(S.hrv[k].rmssd)} ms.` : ''}`.trim(), how: shellWhy('score', 'How the number is made'),
     btn: S.hrv[k] ? null : strapState().owned ? { t: 'Start morning check', go: { act: 'amstart', d: {} } }
       : NATIVE && watchAppHere() && !R.src.night ? { t: `Sync ${watchApp()}`, go: { act: 'zepp', d: {} } } : null,

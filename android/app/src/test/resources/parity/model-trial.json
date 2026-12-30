@@ -7432,7 +7432,8 @@
      [
       132,
       620
-     ]
+     ],
+     "Lines up with a night begun 3.5 h late."
     ],
     [
      "2026-10-23",
@@ -7444,7 +7445,8 @@
      [
       101,
       501
-     ]
+     ],
+     "Lines up with a night begun 2.5 h late."
     ],
     [
      "2026-10-24",
@@ -7456,7 +7458,8 @@
      [
       161,
       555
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-25",
@@ -7468,7 +7471,8 @@
      [
       104,
       525
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-26",
@@ -7480,7 +7484,8 @@
      [
       -135,
       278
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-27",
@@ -7492,7 +7497,8 @@
      [
       -73,
       451
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-28",
@@ -7504,7 +7510,8 @@
      [
       123,
       546
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-29",
@@ -7516,7 +7523,8 @@
      [
       -35,
       435
-     ]
+     ],
+     ""
     ],
     [
      "2026-10-30",
@@ -7528,7 +7536,8 @@
      [
       -62,
       415
-     ]
+     ],
+     "Lines up with a night begun 2.1 h late."
     ],
     [
      "2026-10-31",
@@ -7540,7 +7549,8 @@
      [
       -113,
       356
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-01",
@@ -7552,7 +7562,8 @@
      [
       17,
       521
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-02",
@@ -7564,7 +7575,8 @@
      [
       -147,
       289
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-03",
@@ -7576,7 +7588,8 @@
      [
       165,
       529
-     ]
+     ],
+     "Lines up with a night begun 3 h late and alcohol."
     ],
     [
      "2026-11-04",
@@ -7588,7 +7601,8 @@
      [
       -47,
       382
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-05",
@@ -7600,7 +7614,8 @@
      [
       -16,
       413
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-06",
@@ -7612,7 +7627,8 @@
      [
       -44,
       490
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-07",
@@ -7624,7 +7640,8 @@
      [
       -73,
       449
-     ]
+     ],
+     "Nothing you logged in the last two days explains it."
     ],
     [
      "2026-11-08",
@@ -7636,7 +7653,8 @@
      [
       78,
       573
-     ]
+     ],
+     "Lines up with a night begun 1.7 h late."
     ],
     [
      "2026-11-09",
@@ -7648,7 +7666,8 @@
      [
       146,
       650
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-10",
@@ -7660,7 +7679,8 @@
      [
       84,
       605
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-11",
@@ -7672,7 +7692,8 @@
      [
       168,
       558
-     ]
+     ],
+     "Lines up with a night begun 2.8 h late."
     ],
     [
      "2026-11-12",
@@ -7684,7 +7705,8 @@
      [
       -46,
       352
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-13",
@@ -7696,7 +7718,8 @@
      [
       -86,
       365
-     ]
+     ],
+     ""
     ],
     [
      "2026-11-14",
@@ -7708,7 +7731,8 @@
      [
       -71,
       346
-     ]
+     ],
+     "Lines up with a stressful day."
     ],
     [
      "2026-11-15",
@@ -7720,7 +7744,8 @@
      [
       41,
       580
-     ]
+     ],
+     "Lines up with alcohol."
     ],
     [
      "2026-11-16",
@@ -7732,7 +7757,8 @@
      [
       28,
       491
-     ]
+     ],
+     "Lines up with alcohol."
     ],
     [
      "2026-11-17",
@@ -7744,7 +7770,8 @@
      [
       -168,
       221
-     ]
+     ],
+     "Lines up with a stressful day."
     ],
     [
      "2026-11-18",
@@ -7756,7 +7783,8 @@
      [
       103,
       520
-     ]
+     ],
+     "Lines up with a hard session on 17 Nov and a night begun 1.7 h late."
     ],
     [
      "2026-11-19",
@@ -7768,7 +7796,8 @@
      [
       12,
       542
-     ]
+     ],
+     "Lines up with a hard session on 17 Nov and a night begun 1.7 h late."
     ],
     [
      "2026-11-20",
@@ -7780,7 +7809,8 @@
      [
       153,
       683
-     ]
+     ],
+     "Lines up with a night begun 2.6 h late."
     ]
    ],
    "links": [
@@ -15286,6 +15316,10 @@
        {
         "t": "Skin temperature in sleep +0.9 °C from your usual",
         "href": "#why-night"
+       },
+       {
+        "t": "Lines up with a night begun 2.6 h late.",
+        "href": "#why-score"
        }
       ],
       "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
@@ -17224,6 +17258,10 @@
        {
         "t": "Skin temperature in sleep +0.9 °C from your usual",
         "href": "#why-night"
+       },
+       {
+        "t": "Lines up with a night begun 2.6 h late.",
+        "href": "#why-score"
        }
       ],
       "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
@@ -21252,6 +21290,10 @@
        {
         "t": "Skin temperature in sleep +0.9 °C from your usual",
         "href": "#why-night"
+       },
+       {
+        "t": "Lines up with a night begun 2.6 h late.",
+        "href": "#why-score"
        }
       ],
       "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
@@ -23190,6 +23232,10 @@
        {
         "t": "Skin temperature in sleep +0.9 °C from your usual",
         "href": "#why-night"
+       },
+       {
+        "t": "Lines up with a night begun 2.6 h late.",
+        "href": "#why-score"
        }
       ],
       "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
@@ -27218,6 +27264,10 @@
        {
         "t": "Skin temperature in sleep +0.9 °C from your usual",
         "href": "#why-night"
+       },
+       {
+        "t": "Lines up with a night begun 2.6 h late.",
+        "href": "#why-score"
        }
       ],
       "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
@@ -29156,6 +29206,10 @@
        {
         "t": "Skin temperature in sleep +0.9 °C from your usual",
         "href": "#why-night"
+       },
+       {
+        "t": "Lines up with a night begun 2.6 h late.",
+        "href": "#why-score"
        }
       ],
       "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
@@ -33239,6 +33293,10 @@
        {
         "t": "Skin temperature in sleep +0.9 °C from your usual",
         "href": "#why-night"
+       },
+       {
+        "t": "Lines up with a night begun 2.6 h late.",
+        "href": "#why-score"
        }
       ],
       "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
@@ -35177,6 +35235,10 @@
        {
         "t": "Skin temperature in sleep +0.9 °C from your usual",
         "href": "#why-night"
+       },
+       {
+        "t": "Lines up with a night begun 2.6 h late.",
+        "href": "#why-score"
        }
       ],
       "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
@@ -39220,6 +39282,10 @@
        {
         "t": "Skin temperature in sleep +0.9 °C from your usual",
         "href": "#why-night"
+       },
+       {
+        "t": "Lines up with a night begun 2.6 h late.",
+        "href": "#why-score"
        }
       ],
       "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
@@ -41158,6 +41224,10 @@
        {
         "t": "Skin temperature in sleep +0.9 °C from your usual",
         "href": "#why-night"
+       },
+       {
+        "t": "Lines up with a night begun 2.6 h late.",
+        "href": "#why-score"
        }
       ],
       "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
@@ -45205,6 +45275,10 @@
        {
         "t": "Skin temperature in sleep +0.9 °C from your usual",
         "href": "#why-night"
+       },
+       {
+        "t": "Lines up with a night begun 2.6 h late.",
+        "href": "#why-score"
        }
       ],
       "note": "4 of 4 signals · sure. Morning check done · 26 ms.",
@@ -47143,6 +47217,10 @@
        {
         "t": "Skin temperature in sleep +0.9 °C from your usual",
         "href": "#why-night"
+       },
+       {
+        "t": "Lines up with a night begun 2.6 h late.",
+        "href": "#why-score"
        }
       ],
       "note": "4 of 4 signals · sure. Morning check done · 26 ms.",

@@ -3431,6 +3431,14 @@ test('recovery is called sure on 3 signals, but not while the watch has nights m
   assert.ok(run(c, 'factOf("recovery").n') >= 3 && !!run(c, 'watchOff()'), 'as many signals, after a gap');
   assert.strictEqual(run(c, 'factOf("recovery").confidence'), 'some');
 });
+test('a signal that is off names what it lines up with in the last two days, and says when nothing does', c => {
+  run(c, `S = sanitize({}); const T3 = todayKey(); for (const k of range(40)) { S.sleep[k] = 7.5; S.sleepx[k] = { on: 660, d: 90, r: 90, l: 270, a: 5 }; S.steps[k] = 6000; S.rhr[k] = gapDays(k, T3) < 7 ? 66 : 60; } memo.clear();`);
+  assert.ok(run(c, 'readiness().why.length') > 0); assert.strictEqual(run(c, 'linesUp()'), 'Nothing you logged in the last two days explains it.');
+  run(c, 'S.sleepx[shift(T3, -1)].on = 540; memo.clear()'); assert.match(run(c, 'linesUp()'), /^Nothing/, 'an early night is not a late one');
+  run(c, 'S.sleepx[shift(T3, -1)].on = 780; S.tags[T3] = ["ill"]; memo.clear()'); assert.strictEqual(run(c, 'linesUp()'), 'Lines up with feeling ill and a night begun 2 h late.');
+  run(c, 'for (const k of range(7)) S.rhr[k] = 60; memo.clear()'); assert.strictEqual(run(c, 'linesUp()'), '', 'nothing is off: nothing to explain');
+  run(c, 'S = sanitize({}); memo.clear()'); assert.strictEqual(run(c, 'linesUp()'), '', 'a fresh install explains nothing');
+});
 test('recovery after a gap: a low week with last night back at the usual is a nudge, not an easy day', c => {
   run(c, `S = sanitize({}); const T1 = todayKey(); for (const k of range(28, shift(T1, -11))) S.wx[k] = { hv: 58 + dayNum(k) % 7 };
     S.wx[shift(T1, -2)] = { hv: 44 }; S.wx[shift(T1, -1)] = { hv: 44 }; S.wx[T1] = { hv: 45 }; memo.clear();`);

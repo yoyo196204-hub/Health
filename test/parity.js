@@ -1205,7 +1205,7 @@ function expectedModel(raw, prep = '') {
         const days = range(30);
         return {
           stats: [t975(3), t975(10.5), t975(40), phi(-1.3), phi(0.4), phi(0), lnGamma(4.5), lnGamma(0.5), betaI(2, 3, 0.4), betaI(0.5, 7, 0.9), tP2(2.1, 9), tP2(0.3, 40), bhAdjust([0.01, 0.04, 0.03, 0.2, 0.04])],
-          day: days.map(k => [k, lastMealHour(k), onsetDev(k), setsOn(k), kcalOf(k), lnHrv(k), sleepWindow(k)]),
+          day: days.map(k => [k, lastMealHour(k), onsetDev(k), setsOn(k), kcalOf(k), lnHrv(k), sleepWindow(k), linesUp(k)]),
           links: allLinks().map(l => o(l, LK)),
           drivers: { factors: D.factors.map(f => o(f, DK)), tested: D.tested, mornings: D.mornings, r: D.r },
           sri: [sri(), sri(7), sri(28)],

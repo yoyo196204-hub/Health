@@ -255,7 +255,7 @@ class HeartView(val F: Facts) {
                 else linkedMapOf("f" to 0, "v" to DASH, "u" to "", "l" to "learning"),
             "pips" to if (RS.score != null || O != null) RS.signals.map { linkedMapOf("l" to it.label, "on" to it.on) } else emptyList(),
             "parts" to heroParts(RS, d),
-            "why" to Rd.why.map { linkedMapOf("t" to p(it.text), "href" to "#why-${it.kind}") },
+            "why" to Rd.why.map { linkedMapOf("t" to p(it.text), "href" to "#why-${it.kind}") } + (I.linesUp().takeIf { it.isNotEmpty() }?.let { listOf(linkedMapOf("t" to it, "href" to "#why-score")) } ?: emptyList()),
             "note" to "${d.said} $rests ${if (am != null) "Morning check done · ${r1(am.d("rmssd")!!)} ms." else ""}".trim(), "how" to why("score", "How the number is made"),
             "btn" to if (am != null) null else if (F.strapState().owned) linkedMapOf("t" to "Start morning check", "go" to linkedMapOf("act" to "amstart", "d" to linkedMapOf<String, Any?>()))
                 else if (d.native && appHere(d) && !Rd.night) linkedMapOf("t" to "Sync $app", "go" to linkedMapOf("act" to "zepp", "d" to linkedMapOf<String, Any?>())) else null,
