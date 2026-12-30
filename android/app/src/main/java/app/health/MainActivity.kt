@@ -140,6 +140,7 @@ class MainActivity : ComponentActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (shell.shutStory()) return
                 if (host.on) host.back { went -> if (!went) leave() } else if (web.canGoBack()) web.goBack() else leave()
             }
             private fun leave() {

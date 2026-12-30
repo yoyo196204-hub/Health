@@ -18,6 +18,9 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
+/** The tabs whose figures are made ready while you are on another. */
+private val BESIDE = listOf("food", "recovery", "review", "today")
+
 /**
  * Runs the app's own core (core/Core.kt) on the phone: one thread for all of it, the vault for your data, the phone's own
  * haptics, sounds and settings, and the page for what the core does not do yet.
@@ -84,7 +87,17 @@ class CoreHost(private val a: MainActivity) : Phone {
     // ---------- what the core asks of the phone ----------
     override fun now(): ZonedDateTime = ZonedDateTime.now(ZoneId.systemDefault())
     private var last = ""
-    override fun show(msg: Map<String, Any?>) { val t = JsonText.write(msg); if (t == last) return; last = t; a.main.post { if (on) a.shell.take(t) } }
+    override fun show(msg: Map<String, Any?>) { val t = JsonText.write(msg); if (t == last) return; last = t; a.main.post { if (on) a.shell.take(t) }; lookAhead(BESIDE) }
+    private val ahead = HashMap<String, String>()
+    /** The other tabs' figures, once nothing has changed for a moment, one at a time so a tap never waits for them. */
+    private fun lookAhead(ids: List<String>) {
+        timers.remove("beside")?.cancel(false)
+        val id = ids.firstOrNull() ?: return
+        timers["beside"] = ex.schedule({ core?.let { c ->
+            // Only a look: one that fails is noted, and never counts against the core.
+            try { c.beside(id)?.let { val t = JsonText.write(it); if (ahead.put(id, t) != t) a.main.post { if (on) a.shell.takeBeside(id, t) } }; lookAhead(ids.drop(1)) } catch (e: Throwable) { Crash.note(a, e) }
+        } }, if (ids.size == BESIDE.size) 350 else 30, TimeUnit.MILLISECONDS)
+    }
     override fun toast(msg: String, ms: Long, label: String) { said = msg to System.currentTimeMillis(); val t = JSONObject().put("msg", msg).put("ms", ms).put("label", label).toString(); a.main.post { a.shell.takeToast(t) } }
     private val timers = ConcurrentHashMap<String, ScheduledFuture<*>>()
     override fun after(ms: Long, key: String, fn: () -> Unit) { timers.remove(key)?.cancel(false); timers[key] = ex.schedule({ core?.let { c -> guard { c.later(fn) } } }, ms, TimeUnit.MILLISECONDS) }

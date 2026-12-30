@@ -1,5 +1,6 @@
 package app.health
 
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -101,11 +102,12 @@ fun AddScreen(d: AddData, go: (Go) -> Unit, query: (String) -> Unit) {
     fun set(t: String) { q = t.take(60); query(q) }
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).squish("Back", sink = 0.9f, tilt = 0f) { go(Go.act("close")) }, contentAlignment = Alignment.Center) { Icon("back", P.ink, 22.dp) }
-            Column(Modifier.weight(1f)) {
-                Txt(d.sub, 12.sp, P.soft, lines = 1)
-                Txt(d.title, 22.sp, P.ink, FontWeight.Bold, lines = 1)
+        // The search stays in reach over a list that can be hundreds long, so this top is one size, set as the others are.
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            BackButton { go(Go.act("close")) }
+            Column(Modifier.weight(1f).padding(start = 4.dp)) {
+                Eyebrow(d.sub)
+                Txt(d.title, 26.sp, P.ink, FontWeight.Bold, lines = 1, spacing = (-0.4).sp, modifier = Modifier.semantics { heading() })
             }
         }
         Column(Modifier.padding(horizontal = 16.dp)) {
